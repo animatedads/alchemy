@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Limits, said plainly, and what comes next",
+ "version": "0.1",
+ "summary": "This is version 0.1, made in one sitting on 28 December 2026. It runs real programs in the old style: records in, a report out, conditions, pointers and lists. It was not compared with a compiler, because none was at hand. This article says what is not there and what is not proven, so that nobody builds on a guess. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "No PL/I compiler judged the answers. They are worked out from the rules of the language. The witness to use is PL/I (F) on AlchemyOS3xx, the estate's IBM 4361 emulator with MVS 3.8j TK5 (lane ibm-4361-emulator), and Enterprise PL/I where someone has it. Until then every expected output in tests/programs is the engine's own, read and checked by hand.",
+  "Three points were checked against published manuals on 28 December 2026: the defaults of DEFAULT(IBM); that LEAVE leaves the nearest DO group; and that compilers differ on what follows the end of an ON ZERODIVIDE unit, which is why the engine refuses there.",
+  "Not sure, and marked so: the exact form of PUT DATA output; the ONCODE numbers of CONVERSION (600 and above) and of UNDEFINEDFILE; whether a decimal target that is too small raises FIXEDOVERFLOW on z/OS (the engine notes SIZE_LOST and says so); the full list of what PL/I (F) lacks.",
+  "Floating point is decimal. A float is kept to 7, 16 or 33 decimal digits. The last digit of a hexadecimal or IEEE binary float is not modelled, and functions from rxmath have at most 16 digits.",
+  "Not there: COMPLEX; DEFINED and UNSPEC and every other way to lay one layout over another; REFER; AREA and OFFSET; UNSIGNED; GRAPHIC and WIDECHAR; the ENTRY statement; the FORMAT statement and R format item; GET DATA; assignment BY NAME; array and structure expressions (A = B + 1) and cross-sections (A(*,2)); KEYED, DIRECT and UPDATE files, LOCATE mode; the macro preprocessor beyond %INCLUDE; tasking; FETCH and RELEASE; GO TO into a group from outside it; EBCDIC bytes of strings.",
+  "Speed is about 10000 statements a second on the workspace machine. It is not quick; it is inspectable. A loop of a million passes takes minutes.",
+  "Next: step back and snapshots, as the assembly engine has; DEFINED and UNSPEC on a byte model of storage; array expressions; the Cornerman Bench plug; a witness run on AlchemyOS3xx; the progress lines through oorexx_logging, which was not in the workspace where this was made.",
+  "A request for something missing goes to lane rexxmas-pl1."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.1/README.md",
+   "sha256": "586ab70e559672ee30bdeb091a84af7350e4880ee67ef425a988f60535b60d40"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.1/src/PlEngine.cls",
+   "sha256": "073103b469dd13a6eeacb9bff1dd9903b154fea64cff35814dc3b75ba514620f"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.1/src/PlParser.cls",
+   "sha256": "b92d9775b3934c4afc820e60d27410ac46c64c545391f7a505aad57979f0c25c"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.language",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.inside"
+ ]
+}
