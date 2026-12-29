@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "asm.device",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev52",
+ "title": "How to add another device",
+ "section": "extension",
+ "summary": "AsmDevice in the core is the contract of anything that answers at a window of addresses. The FPGA is the first; a timer or a display written in ooRexx fulfils the same few methods.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Keep everything that matters in set(): that puts it on the tape and into a frozen machine",
+  "busRead returns the data characters followed by one known character for each byte; reading may change the device",
+  "begin and elapsed frame each instruction; a refusal in either takes the whole instruction back",
+  "A device that should freeze answers stateSchema, frozenOptions and accepts, and has its line in newDevice of AsmMachines.cls"
+ ],
+ "procedure": [
+  "Subclass AsmDevice: windowSize, busRead, busWrite, setRegister, stateSchema, accepts",
+  "machine~attach(device,address,space,size) before the first step"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev52/src/AsmMachineCore.cls",
+   "sha256": "fbcbce8730f088ba47388c35e5c54be9b7967be56c4bc64ba8ca4fceefb86a6b",
+   "claim": "AsmDevice, attach"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev52/src/FpgaDevice.cls",
+   "sha256": "776460f288bf08a7e91343b61bf07f468978cb878d24821a9156a7edaaf85847",
+   "claim": "a full example"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
