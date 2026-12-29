@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "emu.umicrypto",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev67",
+ "title": "Native crypto for a job in a µMI: oorexx_umi_crypto",
+ "section": "model",
+ "summary": "Tom Dyer, 24 Dec 2026: no crypto written in Rexx; it comes through the library slot. umicrypto.so is one closed library made from OpenSSL 3.5.4 source: SHA-256, SHA-512, HMAC-SHA-256, a constant-time compare, Ed25519 sign and verify. The same file runs in the native guest and on Linux. In the native guest 1 MB is hashed in 0.3 s, boot included, without KVM.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; native ooRexx guest and ROM2 rules ChatGPT; µMI BIOS and QEMU cut Muse",
+ "invariants": [
+  "Without the injected library a job that names it does not load: there is no substitute in Rexx",
+  "Estate keys stay with the parent; a key given to a job is in the guest",
+  "No key is made in a guest"
+ ],
+ "procedure": [
+  "::routine UmiSha256 external \"LIBRARY umicrypto UmiSha256\""
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_umi_crypto_v0.1-dev1/README.md",
+   "sha256": "64f053aeb877b2990a60b344983b77001a7682fc7d2426fe4cdac12ef3eaea70",
+   "claim": "use, keys, build"
+  },
+  {
+   "artifact": "packages/oorexx_umi_crypto_v0.1-dev1/src/umicrypto.cpp",
+   "sha256": "d57c39534deece678d67c716095391ce66fc770dc538928dc20580d89a17a96b",
+   "claim": "the ooRexx side"
+  },
+  {
+   "artifact": "packages/oorexx_umi_crypto_v0.1-dev1/lib/SHA256SUMS",
+   "sha256": "a1ad41a00a693d82337c4f99703bc6e14a7b53c59208df9114a722daa2757ed0",
+   "claim": "the shipped library"
+  },
+  {
+   "artifact": "packages/oorexx_umi_crypto_v0.1-dev1/tests/test_vectors.rex",
+   "sha256": "7a27d2cc7da0ee5836a6c97ab825f4e94389fb8ff422a4e084bb4c6b335c35b3",
+   "claim": "published vectors"
+  }
+ ],
+ "related": [
+  "emu.umiprofile",
+  "emu.provision"
+ ],
+ "qualification_boundaries": {
+  "status": "dev67 Autobuild PASS 20261224T211112Z-41bf9fa5c94b-45aeaef1; guest bundles dev7 Autobuild PASS 20261224T200810Z-ea0ef55c93af-e356cc34; oorexx_umi_crypto v0.1-dev1 Autobuild PASS 20261224T165125Z-44ee87079daa-de5aff88",
+  "field": "QEMU without KVM, on the published guest; not on a node"
+ }
+}
