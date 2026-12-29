@@ -1,0 +1,22 @@
+oorexx_cornerman_rules v0.1-dev14 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev13 stay in force (expected_dev1.txt to expected_dev13.txt).
+
+FROM OLD CODE TO AN ENDPOINT. A customer has the rule in old code already. Before that code is replaced, they want to know that the
+endpoint decides the same. rules.examples gives cases where a difference would show, and a program that runs the old code on them.
+
+EX01 rules.examples gives at most 200 cases (100 when nothing is said) for main, a stage or a release: parameters, what the rules
+     decide, and which rule said it. The same request gives the same cases.
+EX02 Every rule that can decide a case decides at least one of them, for rule sets of up to 40 rules, and each limit is met at the limit
+     itself and right beside it on both sides (whole numbers and days: the next one; other numbers: 0.01 away).
+EX03 What is in a case is what rules.call gives for it: random rule sets, 0 differences.
+EX04 With language python, javascript, php or oorexx it gives a program with the cases in it. The customer puts the old code into one
+     function. It lists each difference with the case, both answers and the rule, and ends with 1 when there is one, else 0. It needs
+     no key, no network and no package.
+EX05 An old function that stops is a difference, and the program goes on.
+EX06 A case that no rule covers, or where rules disagree, is told apart and is not counted as a difference.
+EX07 Planted faults: one limit moved by one, < and <= exchanged, or a result changed, in one rule of a random set. Of the faults that
+     change any answer at all, at least 95 in 100 are seen with 100 cases. Measured once on seeds that were not used before.
+EX08 The answers to questions for an LLM stand apart from the parameters. Nothing is asked.
+EX09 It is under the limit of DP28 with 60 rules on 10 parameters.
+EX10 The tool tells the agent what to do with a difference: ask the user which answer is right; then correct the rule, or keep the case.
