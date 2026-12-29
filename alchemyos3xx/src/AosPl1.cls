@@ -20,13 +20,17 @@
   return bad>0
 ::method keep private; use arg path,text; o=.stream~new(path); o~open("write replace"); o~charout(text); o~close
 ::method codes                                             /* PL1L=0000 LKED=0000 GO=0000 */
-  use arg text; r=""
+  use arg text; r=""; k=text~pos("IEF236I"); if k>0 then text=self~abends(text~left(k-1),text~substr(k))     /* the log of the job names an abend before the steps */
   do l over text~makearray("0a"x)
     parse var l "IEF142I" . step . "COND CODE" code .; if code\="" then r=r step"="code
     parse var l "IEF450I" . step . "- ABEND" code .; if code\="" then r=r step"=ABEND" code
     parse var l "IEF272I" . step . "- STEP WAS NOT" rest; if rest\="" then r=r step"=not-run"
   end
   return self~once(r)
+::method abends private                                    /* the abend of a step goes where the step ends */
+  use arg log,text
+  do l over log~makearray("0a"x); parse var l "IEF450I" job step . "- ABEND"; if step=="" | l~pos("- ABEND")=0 then iterate; n="0a"x||l~strip("T","0d"x)||"0a"x; k=text~pos("STEP /"step~left(8)"/ STOP"); if k=0 then text=text||n; else text=text~left(k-1)||n||text~substr(k); end
+  return text
 ::method once private; use arg r; o=""; do w over r~makearray(" "); if o~wordpos(w)=0 then o=o w; end; return o~strip
 ::method messages; use arg text; r=""; on=.false                                                             /* between the heading and the end of the diagnostics */
   do l over text~makearray("0a"x); if l~pos("COMPILER DIAGNOSTICS")>0 then on=.true; if on & l\="" then r=r||l~strip("T","0d"x)~strip("T")"0a"x; if l~pos("END OF DIAGNOSTICS")>0 then on=.false; end; return r

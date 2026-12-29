@@ -30,11 +30,17 @@ sh aos.sh build TK5/mvs-tk5/dasd WORK        load MVS, apply the overlays, keep 
 sh aos.sh start TK5/mvs-tk5/dasd WORK        a fresh start with the changes; every overlay is checked
 sh aos.sh verify TK5/mvs-tk5/dasd WORK       the same checks again, from the saved state, without a new start
 sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; go on from the saved state
+sh aos.sh plex TK5/mvs-tk5/dasd WORK                    two systems as a sysplex
+sh aos.sh run TK5/mvs-tk5/dasd WORK OUT A.jcl B.jcl     card decks, any JCL
 sh aos.sh pl1 TK5/mvs-tk5/dasd WORK OUT A.pl1 B.pl1     PL/I sources through the PL/I (F) compiler of MVS
 ```
 
 `sh aos.sh list TK5/mvs-tk5/dasd WORK` shows the overlays. `build` takes names as well: `... WORK 10-logon 30-rexx`. If it stops, mend the cause and say `build` again; it goes on with the overlay that is missing.
 A new terminal is empty until its first key: press CLEAR.
+
+`run` needs `start` first. A deck may hold several jobs. For each one it writes the whole printout, `OUT/DECK.JOBNAME.prt`, and `OUT/DECK.codes` has a line for each job:
+`PAYROLL COB=0000 LKED=0000 GO=0000`, `GO=ABEND S0C7`, or `NOT-RUN JCL error`. The name of the job is that of the deck, everything else of the JOB statement comes from your `jobcard.txt`.
+All decks of one call run on the same system, and **nothing they change on the disks is kept afterwards**. The answer of the command is 0 when every job ran; codes and abends are answers, not faults.
 
 `pl1` needs `start` first. For each source it compiles, links and runs, and writes `OUT/A.out` (what the program printed), `OUT/A.msg` (the messages of the compiler)
 and `OUT/A.prt` (everything). The log has the codes, for example `A: PL1L=0004 LKED=0000 GO=0000`; `GO=2000` is a program that ended by the ERROR condition. The compiler reads
@@ -57,6 +63,35 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `20-services` | HTTPD at 8080 and FTPD at 2121 come up at every start | SYS2.LINKLIB(X75OFFL), SYS1.PROCLIB(X75OFFL), SYS1.PARMLIB(COMMND75) |
 | `30-rexx` | proves BREXX/370 3.1.0, which TK5 Update 6 has, and adds our exec AOS: `RX AOS` | SYS2.EXEC(AOS) |
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
+| `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
+
+### 50-sysplex
+
+`sh aos.sh plex` starts two systems, TK5R and TK5S, on one clock with a coupling facility made of ooRexx: one JES2 spool, TSO001 to TSO003 as common disks with their catalog SYS1.UCAT.TSO, everything else private to each.
+A catalog and the volumes it owns are shared together or not at all: with the catalog on a private disk each system would keep books of its own on the same files.
+It takes three to five minutes with the block engine. Both show **PLEXISH** on their logon screen while the locks hold for all systems.
+
+| At the console of either system | |
+|---|---|
+| `F AOSXCF,GLOBAL` | locks (ENQ) and VSAM hold for all systems; the names that count are in SYS1.PARMLIB(AOSGRS00) |
+| `F AOSXCF,LOCAL` and `F AOSXCF,LOCAL,FORCE` | back to MVS as it was |
+| `F AOSXCF,STATUS`, `P AOSXCF` | how it is; goodbye |
+
+A system that dies is cut off after about 6 seconds, and the other one takes its jobs (`/*JOBPARM RESTART=Y`) after about 24. On a machine without a sysplex the same AOSXCF says so and ends.
+**The proof is a ticket office** (`tests/plexsale.sh`): 900 seats in one VSAM file, three sellers on each system, each thinks 30 ms with the seat in hand.
+
+| 29 December 2026, v0.4-dev21 | tickets | sold twice | |
+|---|---|---|---|
+| both systems, locks for all | 900 | 0 | |
+| the same without the locks | 2056 | 1156 | the control |
+| one system loses its power: TK5R 4 times, TK5S 4 times, all within 33 ms | 900 each time | 0 | its sellers go on at the other system |
+| TK5R dies with a seat in its hands | 900 | 0 | the others wait 6 seconds, then the seat is sold to somebody else |
+| it dies after the seat is written and before the ticket is printed, each system once | 899 | 0 | one seat in doubt: taken, and no ticket. Nobody else gets it |
+
+The last line is not a fault of the sysplex: a file and a printer are not one act. A real seller keeps a journal and looks there when it is started again. After a system died, its VSAM files are still marked as open: `VERIFY` first.
+
+What was tested, and what is not covered, is in docs/SYSPLEX.md of the emulator. **It is an experiment: do not trust it with anything you cannot lose.** Terminals from outside (`serve`) are for a single system
+so far; the two systems of a sysplex are worked from ooRexx, see `src/AosPlex.cls`.
 
 ### 40-kicks
 
@@ -70,6 +105,7 @@ Then, at TSO: `EXEC 'HERC01.KICKSSYS.V1R5M0.CLIST(KICKS)'`. PF1 is help, KSSF en
 2. An overlay submits its jobs through the card reader.
 3. The tracks they wrote are kept in `WORK/layers`, one file for each volume. At every start they are laid over the volume; each track carries a sum of what must be below it.
 4. Delete `WORK/layers` and you have TK5 again.
+5. To apply an overlay once more, for example after you changed it, delete its line in `WORK/layers/applied.txt` and say `build` again.
 
 `WORK/layers` has pieces of TK5's own libraries, and of KICKS if you applied it. **Never publish `WORK`.** `.gitignore` leaves it out if it is in this folder and is called `work`.
 
@@ -93,6 +129,9 @@ On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 (`build`, `start`), v0.4-d
 | `start` | a fresh IPL, then every overlay is checked: 10-logon, 20-services, 30-rexx and 40-kicks work |
 | the check of 40-kicks | what a person does at a terminal: logon, KICKS, its first screen, KSSF, READY |
 | `pl1`, v0.4-dev19 | four small programs: conditions with ONCODE and ONSOURCE, FIXED DECIMAL division, FIXEDOVERFLOW, a program with syntax errors; 7 to 11 seconds each |
+| all five overlays from nothing, v0.4-dev21, 29 December 2026 | `build` 160 seconds, `start` one minute, then every overlay is checked: all work |
+| `plex`, v0.4-dev21 | two systems in 3 minutes: both in the sysplex, locks for all systems, PLEXISH on both logon screens |
+| `run`, v0.4-dev21 | a deck of four jobs: one good with cards that look like a job in DD DATA, one without its data set, one with a JCL error, one with a program that is not there; each answer as it should be |
 | `sh run_tests.sh` | the parts that need no MVS |
 
 The times need the block engine of the emulator, which `aos.sh` builds once if there is g++ and the headers of ooRexx are found (`OOREXX_HOME`). Without it the result is the same, and `start` takes 10 to 15 minutes instead of one or two.

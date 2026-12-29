@@ -5,10 +5,12 @@
      start  VOLUMES WORK              load from the start with the layers, check every overlay, keep WORK/aos.state
      verify VOLUMES WORK [OVERLAY..]  the same checks again, from WORK/aos.state
      serve  VOLUMES WORK              terminals at 127.0.0.1:3270, by the clock on the wall
+     plex   VOLUMES WORK              two systems as a sysplex, with every overlay that is applied; needs 10-logon and 50-sysplex
+     run    VOLUMES WORK OUT DECK..   card decks, any JCL: the printout and the codes of each job come into OUT
      pl1    VOLUMES WORK OUT FILE..   each PL/I source through the PL/I (F) compiler of MVS: OUT/name.out, .msg and .prt
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 December 2026. */
 numeric digits 20
-parse arg command volumes work names; if work="" then do; do i=1 to 10; say sourceline(i); end; exit 2; end
+parse arg command volumes work names; if work="" then do; do i=1 to 12; say sourceline(i); end; exit 2; end
 root=.context~package~name; root=root~left(root~lastPos("/")-1); emulator=value("AOS_EMULATOR",,"ENVIRONMENT"); build=.AosBuild~new(root,absolute(volumes),absolute(work),emulator); p=.ToolProgress~new("aos",build,"RUN"); build~log=p~logger; signal on syntax
 select case command~lower
   when "check" then exit build~checkVolumes>0
@@ -24,8 +26,13 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   end
   when "serve" then do; x=build~configure("tn3270:3270"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first");
     say "terminals at 127.0.0.1:3270, press CLEAR first; create" s".stop to end"; q="27"~x2c; address system "rexx" q||emulator"/tools/live.rex"q q||x||q q||build~path("volumes")q q||s||q q||s||q; end
-  when "pl1" then do; parse var names out files; if files="" then build~wrong("say where to, and which sources"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
-    build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); exit .AosPl1~new(build)~run(here(out),files~makearray(" "))
+  when "plex" then do; do n over .array~of("10-logon","50-sysplex"); if \build~applied~hasItem(n) then build~wrong("a sysplex needs the overlay" n": sh aos.sh build VOLUMES WORK" n); end
+    build~unpack; names=.array~of("TK5R","TK5S"); x=.AosPlex~new(build~path("plex"),build~path("volumes"),emulator,names,build~path("layers")); x~log=build~log; x~start; bad=0
+    do i=1 to 2; x~command(i,"S AOSXCF,LOCKS=GLOBAL",8); end; do i=1 to 2; ok=x~said[i]~has("AOSX021I"); d=x~screen(i); ok=ok & d~has("P L E X I S H") & d~has("this is" names[i]); say word("FAILED works",1+ok)~left(8) names[i]": in the sysplex, locks for all systems, PLEXISH on its logon screen"; if \ok then bad=bad+1; end
+    x~save("aos.plex"); say "kept in" build~path("plex")"/aos.plex"; exit bad>0
+  end
+  when "pl1","run" then do; parse var names out files; if files="" then build~wrong("say where to, and which files"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
+    build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); if command~lower=="run" then exit .AosDeck~new(build)~run(here(out),files~makearray(" ")); exit .AosPl1~new(build)~run(here(out),files~makearray(" "))
   end
   otherwise say "no such command:" command; exit 2
 end
@@ -36,4 +43,6 @@ here: h=value("AOS_HERE",,"ENVIRONMENT"); if arg(1)~left(1)=="/" | h=="" then re
 ::options digits 20
 ::requires "AosBuild.cls"
 ::requires "AosPl1.cls"
+::requires "AosDeck.cls"
+::requires "AosPlex.cls"
 ::requires "LogStreamTarget.cls"
