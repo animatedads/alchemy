@@ -1,0 +1,726 @@
+# Published instruction set: Intel 64 / AMD64, 64-bit mode, integer, SSE and SSE2 instructions
+# Notation follows the Intel 64 and IA-32 Architectures Software Developer's Manual, volume 2.
+#   = MNEMONIC | what it does | flag effects, one letter per flag in the order of the flags: line
+#       m modified by the result   0 cleared   1 set   - unchanged   u undefined
+#       c depends on the shift or repeat count, see the manual   t modified, or tested
+#   operands | encoding
+#       V stands for 16, 32 and 64 and is expanded to three forms (66 prefix, none, REX.W)
+#       immZ is 16, 32, 32 sign-extended    imm8s is a sign-extended byte    immV is full width
+#       /0../7 and /r are the ModRM reg field    +r is a register in the opcode    +cc a condition
+#       d64 means 64 bits without REX.W     ib iw id iz iv are immediates    cb cd are branch offsets
+#       ~ marks an operand order that assemblers accept but the chip does not distinguish
+#   ! MNEMONIC... | why this chip file refuses it
+chip: x86-64
+title: Intel 64 / AMD64, 64-bit mode, integer, SSE and SSE2 instructions
+source: Intel 64 and IA-32 Architectures Software Developer's Manual, volume 2 (instruction set reference)
+byteorder: little
+flags: OF SF ZF AF PF CF
+= ADD | Add | mmmmmm
+acc8, imm8 | 04 ib
+accV, immZ | 05 iz
+r/m8, imm8 | 80 /0 ib
+r/mV, imm8s | 83 /0 ib
+r/mV, immZ | 81 /0 iz
+r/m8, r8 | 00 /r
+r/mV, rV | 01 /r
+r8, r/m8 | 02 /r
+rV, r/mV | 03 /r
+= OR | Logical inclusive or | 0mmum0
+acc8, imm8 | 0C ib
+accV, immZ | 0D iz
+r/m8, imm8 | 80 /1 ib
+r/mV, imm8s | 83 /1 ib
+r/mV, immZ | 81 /1 iz
+r/m8, r8 | 08 /r
+r/mV, rV | 09 /r
+r8, r/m8 | 0A /r
+rV, r/mV | 0B /r
+= ADC | Add with carry | mmmmmm
+acc8, imm8 | 14 ib
+accV, immZ | 15 iz
+r/m8, imm8 | 80 /2 ib
+r/mV, imm8s | 83 /2 ib
+r/mV, immZ | 81 /2 iz
+r/m8, r8 | 10 /r
+r/mV, rV | 11 /r
+r8, r/m8 | 12 /r
+rV, r/mV | 13 /r
+= SBB | Subtract with borrow | mmmmmm
+acc8, imm8 | 1C ib
+accV, immZ | 1D iz
+r/m8, imm8 | 80 /3 ib
+r/mV, imm8s | 83 /3 ib
+r/mV, immZ | 81 /3 iz
+r/m8, r8 | 18 /r
+r/mV, rV | 19 /r
+r8, r/m8 | 1A /r
+rV, r/mV | 1B /r
+= AND | Logical and | 0mmum0
+acc8, imm8 | 24 ib
+accV, immZ | 25 iz
+r/m8, imm8 | 80 /4 ib
+r/mV, imm8s | 83 /4 ib
+r/mV, immZ | 81 /4 iz
+r/m8, r8 | 20 /r
+r/mV, rV | 21 /r
+r8, r/m8 | 22 /r
+rV, r/mV | 23 /r
+= SUB | Subtract | mmmmmm
+acc8, imm8 | 2C ib
+accV, immZ | 2D iz
+r/m8, imm8 | 80 /5 ib
+r/mV, imm8s | 83 /5 ib
+r/mV, immZ | 81 /5 iz
+r/m8, r8 | 28 /r
+r/mV, rV | 29 /r
+r8, r/m8 | 2A /r
+rV, r/mV | 2B /r
+= XOR | Logical exclusive or | 0mmum0
+acc8, imm8 | 34 ib
+accV, immZ | 35 iz
+r/m8, imm8 | 80 /6 ib
+r/mV, imm8s | 83 /6 ib
+r/mV, immZ | 81 /6 iz
+r/m8, r8 | 30 /r
+r/mV, rV | 31 /r
+r8, r/m8 | 32 /r
+rV, r/mV | 33 /r
+= CMP | Compare: subtract, keep only the flags | mmmmmm
+acc8, imm8 | 3C ib
+accV, immZ | 3D iz
+r/m8, imm8 | 80 /7 ib
+r/mV, imm8s | 83 /7 ib
+r/mV, immZ | 81 /7 iz
+r/m8, r8 | 38 /r
+r/mV, rV | 39 /r
+r8, r/m8 | 3A /r
+rV, r/mV | 3B /r
+= ROL | Rotate left | c----c
+r/m8, 1 | D0 /0
+r/mV, 1 | D1 /0
+r/m8, CL | D2 /0
+r/mV, CL | D3 /0
+r/m8, imm8 | C0 /0 ib
+r/mV, imm8 | C1 /0 ib
+= ROR | Rotate right | c----c
+r/m8, 1 | D0 /1
+r/mV, 1 | D1 /1
+r/m8, CL | D2 /1
+r/mV, CL | D3 /1
+r/m8, imm8 | C0 /1 ib
+r/mV, imm8 | C1 /1 ib
+= RCL | Rotate left through carry | c----c
+r/m8, 1 | D0 /2
+r/mV, 1 | D1 /2
+r/m8, CL | D2 /2
+r/mV, CL | D3 /2
+r/m8, imm8 | C0 /2 ib
+r/mV, imm8 | C1 /2 ib
+= RCR | Rotate right through carry | c----c
+r/m8, 1 | D0 /3
+r/mV, 1 | D1 /3
+r/m8, CL | D2 /3
+r/mV, CL | D3 /3
+r/m8, imm8 | C0 /3 ib
+r/mV, imm8 | C1 /3 ib
+= SHL | Shift left | cccccc
+r/m8, 1 | D0 /4
+r/mV, 1 | D1 /4
+r/m8, CL | D2 /4
+r/mV, CL | D3 /4
+r/m8, imm8 | C0 /4 ib
+r/mV, imm8 | C1 /4 ib
+= SHR | Shift right, zero fill | cccccc
+r/m8, 1 | D0 /5
+r/mV, 1 | D1 /5
+r/m8, CL | D2 /5
+r/mV, CL | D3 /5
+r/m8, imm8 | C0 /5 ib
+r/mV, imm8 | C1 /5 ib
+= SAR | Shift right, sign fill | cccccc
+r/m8, 1 | D0 /7
+r/mV, 1 | D1 /7
+r/m8, CL | D2 /7
+r/mV, CL | D3 /7
+r/m8, imm8 | C0 /7 ib
+r/mV, imm8 | C1 /7 ib
+= NOT | One's complement | ------
+r/m8 | F6 /2
+r/mV | F7 /2
+= NEG | Two's complement | mmmmmm
+r/m8 | F6 /3
+r/mV | F7 /3
+= MUL | Unsigned multiply, double-width result | muuuum
+r/m8 | F6 /4
+r/mV | F7 /4
+= DIV | Unsigned divide of a double-width dividend | uuuuuu
+r/m8 | F6 /6
+r/mV | F7 /6
+= IDIV | Signed divide of a double-width dividend | uuuuuu
+r/m8 | F6 /7
+r/mV | F7 /7
+= MOVSB | Copy string element, byte | ------
+ | A4 str8
+= MOVSW | Copy string element, word | ------
+ | 66 A5 str16
+= MOVSD | Copy string element, doubleword; or move scalar double | ------
+ | A5 str32
+xmm1, xmm2/m64 | F2 0F 10 /r
+xmm2/m64, xmm1 | F2 0F 11 /r
+= MOVSQ | Copy string element, quadword | ------
+ | REX.W A5 str64
+= CMPSB | Compare string elements, byte | cccccc
+ | A6 str8
+= CMPSW | Compare string elements, word | cccccc
+ | 66 A7 str16
+= CMPSD | Compare string elements, doubleword; or compare scalar double, giving all ones or zeros | cccccc
+ | A7 str32
+xmm1, xmm2/m64, imm8 | F2 0F C2 /r ib
+= CMPSQ | Compare string elements, quadword | cccccc
+ | REX.W A7 str64
+= STOSB | Store accumulator to string, byte | ------
+ | AA str8
+= STOSW | Store accumulator to string, word | ------
+ | 66 AB str16
+= STOSD | Store accumulator to string, doubleword | ------
+ | AB str32
+= STOSQ | Store accumulator to string, quadword | ------
+ | REX.W AB str64
+= LODSB | Load string element, byte | ------
+ | AC str8
+= LODSW | Load string element, word | ------
+ | 66 AD str16
+= LODSD | Load string element, doubleword | ------
+ | AD str32
+= LODSQ | Load string element, quadword | ------
+ | REX.W AD str64
+= SCASB | Compare accumulator with string element, byte | cccccc
+ | AE str8
+= SCASW | Compare accumulator with string element, word | cccccc
+ | 66 AF str16
+= SCASD | Compare accumulator with string element, doubleword | cccccc
+ | AF str32
+= SCASQ | Compare accumulator with string element, quadword | cccccc
+ | REX.W AF str64
+= BT | Test a bit | uu-uum
+r/mV, rV | 0F A3 /r
+r/mV, imm8 | 0F BA /4 ib
+= BTS | Test a bit and set it | uu-uum
+r/mV, rV | 0F AB /r
+r/mV, imm8 | 0F BA /5 ib
+= BTR | Test a bit and clear it | uu-uum
+r/mV, rV | 0F B3 /r
+r/mV, imm8 | 0F BA /6 ib
+= BTC | Test a bit and flip it | uu-uum
+r/mV, rV | 0F BB /r
+r/mV, imm8 | 0F BA /7 ib
+= TEST | And, keep only the flags | 0mmum0
+acc8, imm8 | A8 ib
+accV, immZ | A9 iz
+r/m8, imm8 | F6 /0 ib
+r/mV, immZ | F7 /0 iz
+r/m8, r8 | 84 /r
+r/mV, rV | 85 /r
+~r8, r/m8 | 84 /r
+~rV, r/mV | 85 /r
+= MOV | Copy | ------
+r/m8, r8 | 88 /r
+r/mV, rV | 89 /r
+r8, r/m8 | 8A /r
+rV, r/mV | 8B /r
+r8, imm8 | B0+r ib
+rV, immV | B8+r iv
+r/m8, imm8 | C6 /0 ib
+r/mV, immZ | C7 /0 iz
+= MOVZX | Copy, zero-extended | ------
+rV, r/m8 | 0F B6 /r
+r32, r/m16 | 0F B7 /r
+r64, r/m16 | REX.W 0F B7 /r
+= MOVSX | Copy, sign-extended | ------
+rV, r/m8 | 0F BE /r
+r32, r/m16 | 0F BF /r
+r64, r/m16 | REX.W 0F BF /r
+= MOVSXD | Copy a doubleword, sign-extended to 64 bits | ------
+r64, r/m32 | REX.W 63 /r
+= LEA | Load effective address: arithmetic, memory is not touched | ------
+rV, m | 8D /r
+= PUSH | Push 64 bits on the stack | ------
+r64 | d64 50+r
+r/m64 | d64 FF /6
+imm8s | d64 6A ib
+imm32s | d64 68 id
+= POP | Pop 64 bits from the stack | ------
+r64 | d64 58+r
+r/m64 | d64 8F /0
+= XCHG | Exchange | ------
+accV, rV | 90+r
+~rV, accV | 90+r
+r/m8, r8 | 86 /r
+r/mV, rV | 87 /r
+~r8, r/m8 | 86 /r
+~rV, r/mV | 87 /r
+= XADD | Exchange and add | mmmmmm
+r/m8, r8 | 0F C0 /r
+r/mV, rV | 0F C1 /r
+= CMPXCHG | Compare with the accumulator and exchange if equal | mmmmmm
+r/m8, r8 | 0F B0 /r
+r/mV, rV | 0F B1 /r
+= INC | Add 1, carry flag untouched | mmmmm-
+r/m8 | FE /0
+r/mV | FF /0
+= DEC | Subtract 1, carry flag untouched | mmmmm-
+r/m8 | FE /1
+r/mV | FF /1
+= IMUL | Signed multiply | muuuum
+r/m8 | F6 /5
+r/mV | F7 /5
+rV, r/mV | 0F AF /r
+rV, r/mV, imm8s | 6B /r ib
+rV, r/mV, immZ | 69 /r iz
+= SHLD | Shift left, bits come in from the second register | cccccc
+r/mV, rV, imm8 | 0F A4 /r ib
+r/mV, rV, CL | 0F A5 /r
+= SHRD | Shift right, bits come in from the second register | cccccc
+r/mV, rV, imm8 | 0F AC /r ib
+r/mV, rV, CL | 0F AD /r
+= CBW | Sign-extend AL into AX | ------
+ | 66 98
+= CWDE | Sign-extend AX into EAX | ------
+ | 98
+= CDQE | Sign-extend EAX into RAX | ------
+ | REX.W 98
+= CWD | Sign-extend AX into DX:AX | ------
+ | 66 99
+= CDQ | Sign-extend EAX into EDX:EAX | ------
+ | 99
+= CQO | Sign-extend RAX into RDX:RAX | ------
+ | REX.W 99
+= JMP | Jump | ------
+rel8 | EB cb
+rel32 | E9 cd
+r/m64 | d64 FF /4
+= Jcc | Jump if the condition holds | ------
+rel8 | 70+cc cb
+rel32 | 0F 80+cc cd
+= SETcc | Set a byte to 1 or 0 by a condition | ------
+r/m8 | 0F 90+cc /0
+= CMOVcc | Copy if the condition holds | ------
+rV, r/mV | 0F 40+cc /r
+= CALL | Push the return address and jump | ------
+rel32 | E8 cd
+r/m64 | d64 FF /2
+= RET | Pop the return address and jump to it | ------
+ | C3
+imm16 | C2 iw
+= LEAVE | Undo a stack frame: RSP = RBP, pop RBP | ------
+ | C9
+= LOOP | Decrement RCX, jump if it is not 0 | ------
+rel8 | E2 cb
+= LOOPE | Decrement RCX, jump if it is not 0 and ZF is 1 | ------
+rel8 | E1 cb
+= LOOPNE | Decrement RCX, jump if it is not 0 and ZF is 0 | ------
+rel8 | E0 cb
+= JRCXZ | Jump if RCX is 0 | ------
+rel8 | E3 cb
+= BSF | Find the lowest set bit | uumuuu
+rV, r/mV | 0F BC /r
+= BSR | Find the highest set bit | uumuuu
+rV, r/mV | 0F BD /r
+= TZCNT | Count trailing zero bits | uumuum
+rV, r/mV | F3 0F BC /r
+= LZCNT | Count leading zero bits | uumuum
+rV, r/mV | F3 0F BD /r
+= POPCNT | Count the set bits | 00m000
+rV, r/mV | F3 0F B8 /r
+= BSWAP | Reverse the byte order | ------
+r32 | 0F C8+r
+r64 | REX.W 0F C8+r
+= CLC | Clear the carry flag | -----0
+ | F8
+= STC | Set the carry flag | -----1
+ | F9
+= CMC | Flip the carry flag | -----m
+ | F5
+= CLD | String instructions go up | ------
+ | FC
+= STD | String instructions go down | ------
+ | FD
+= NOP | Nothing | ------
+ | 90
+r/mV | 0F 1F /0
+= ENDBR64 | Marks a legal target of an indirect branch | ------
+ | F3 0F 1E FA
+= SYSCALL | Ask the operating system; RCX and R11 are destroyed | ------
+ | 0F 05
+= INT3 | Breakpoint | ------
+ | CC
+= UD2 | Deliberately undefined | ------
+ | 0F 0B
+= HLT | Stop the processor (operating system only) | ------
+ | F4
+alias: SAL=SHL RETN=RET LOOPZ=LOOPE LOOPNZ=LOOPNE
+# SSE and SSE2.  NP: no 66, F2 or F3 in front.  xmm1 is the ModRM reg field, or the r/m field where that is a digit; xmm2 is r/m.
+= MOVAPS | Move 16 aligned bytes, packed single | ------
+xmm1, xmm2/m128 | NP 0F 28 /r
+xmm2/m128, xmm1 | NP 0F 29 /r
+= MOVAPD | Move 16 aligned bytes, packed double | ------
+xmm1, xmm2/m128 | 66 0F 28 /r
+xmm2/m128, xmm1 | 66 0F 29 /r
+= MOVUPS | Move 16 bytes, packed single | ------
+xmm1, xmm2/m128 | NP 0F 10 /r
+xmm2/m128, xmm1 | NP 0F 11 /r
+= MOVUPD | Move 16 bytes, packed double | ------
+xmm1, xmm2/m128 | 66 0F 10 /r
+xmm2/m128, xmm1 | 66 0F 11 /r
+= MOVDQA | Move 16 aligned bytes, integers | ------
+xmm1, xmm2/m128 | 66 0F 6F /r
+xmm2/m128, xmm1 | 66 0F 7F /r
+= MOVDQU | Move 16 bytes, integers | ------
+xmm1, xmm2/m128 | F3 0F 6F /r
+xmm2/m128, xmm1 | F3 0F 7F /r
+= MOVSS | Move scalar single | ------
+xmm1, xmm2/m32 | F3 0F 10 /r
+xmm2/m32, xmm1 | F3 0F 11 /r
+= MOVD | Move doubleword between XMM and general registers or memory | ------
+xmm1, r/m32 | 66 0F 6E /r
+r/m32, xmm1 | 66 0F 7E /r
+= MOVQ | Move quadword between XMM and general registers or memory | ------
+xmm1, xmm2/m64 | F3 0F 7E /r
+xmm2/m64, xmm1 | 66 0F D6 /r
+xmm1, r/m64 | 66 REX.W 0F 6E /r
+r/m64, xmm1 | 66 REX.W 0F 7E /r
+= MOVLPS | Move the low 8 bytes to or from memory | ------
+xmm1, m64 | NP 0F 12 /r
+m64, xmm1 | NP 0F 13 /r
+= MOVLPD | Move the low 8 bytes to or from memory | ------
+xmm1, m64 | 66 0F 12 /r
+m64, xmm1 | 66 0F 13 /r
+= MOVHPS | Move the high 8 bytes to or from memory | ------
+xmm1, m64 | NP 0F 16 /r
+m64, xmm1 | NP 0F 17 /r
+= MOVHPD | Move the high 8 bytes to or from memory | ------
+xmm1, m64 | 66 0F 16 /r
+m64, xmm1 | 66 0F 17 /r
+= MOVHLPS | Move the high half of the source to the low half | ------
+xmm1, xmm2 | NP 0F 12 /r
+= MOVLHPS | Move the low half of the source to the high half | ------
+xmm1, xmm2 | NP 0F 16 /r
+= MOVMSKPS | Collect the 4 sign bits | ------
+r32, xmm2 | NP 0F 50 /r
+= MOVMSKPD | Collect the 2 sign bits | ------
+r32, xmm2 | 66 0F 50 /r
+= PMOVMSKB | Collect the 16 sign bits of the bytes | ------
+r32, xmm2 | 66 0F D7 /r
+= MOVNTPS | Store 16 aligned bytes, bypassing the cache | ------
+m128, xmm1 | NP 0F 2B /r
+= MOVNTPD | Store 16 aligned bytes, bypassing the cache | ------
+m128, xmm1 | 66 0F 2B /r
+= MOVNTDQ | Store 16 aligned bytes, bypassing the cache | ------
+m128, xmm1 | 66 0F E7 /r
+= MOVNTI | Store a register, bypassing the cache | ------
+m32, r32 | NP 0F C3 /r
+m64, r64 | NP REX.W 0F C3 /r
+= ADDPS | Add packed single | ------
+xmm1, xmm2/m128 | NP 0F 58 /r
+= ADDPD | Add packed double | ------
+xmm1, xmm2/m128 | 66 0F 58 /r
+= ADDSS | Add scalar single | ------
+xmm1, xmm2/m32 | F3 0F 58 /r
+= ADDSD | Add scalar double | ------
+xmm1, xmm2/m64 | F2 0F 58 /r
+= MULPS | Multiply packed single | ------
+xmm1, xmm2/m128 | NP 0F 59 /r
+= MULPD | Multiply packed double | ------
+xmm1, xmm2/m128 | 66 0F 59 /r
+= MULSS | Multiply scalar single | ------
+xmm1, xmm2/m32 | F3 0F 59 /r
+= MULSD | Multiply scalar double | ------
+xmm1, xmm2/m64 | F2 0F 59 /r
+= SUBPS | Subtract packed single | ------
+xmm1, xmm2/m128 | NP 0F 5C /r
+= SUBPD | Subtract packed double | ------
+xmm1, xmm2/m128 | 66 0F 5C /r
+= SUBSS | Subtract scalar single | ------
+xmm1, xmm2/m32 | F3 0F 5C /r
+= SUBSD | Subtract scalar double | ------
+xmm1, xmm2/m64 | F2 0F 5C /r
+= MINPS | Minimum of packed single | ------
+xmm1, xmm2/m128 | NP 0F 5D /r
+= MINPD | Minimum of packed double | ------
+xmm1, xmm2/m128 | 66 0F 5D /r
+= MINSS | Minimum of scalar single | ------
+xmm1, xmm2/m32 | F3 0F 5D /r
+= MINSD | Minimum of scalar double | ------
+xmm1, xmm2/m64 | F2 0F 5D /r
+= DIVPS | Divide packed single | ------
+xmm1, xmm2/m128 | NP 0F 5E /r
+= DIVPD | Divide packed double | ------
+xmm1, xmm2/m128 | 66 0F 5E /r
+= DIVSS | Divide scalar single | ------
+xmm1, xmm2/m32 | F3 0F 5E /r
+= DIVSD | Divide scalar double | ------
+xmm1, xmm2/m64 | F2 0F 5E /r
+= MAXPS | Maximum of packed single | ------
+xmm1, xmm2/m128 | NP 0F 5F /r
+= MAXPD | Maximum of packed double | ------
+xmm1, xmm2/m128 | 66 0F 5F /r
+= MAXSS | Maximum of scalar single | ------
+xmm1, xmm2/m32 | F3 0F 5F /r
+= MAXSD | Maximum of scalar double | ------
+xmm1, xmm2/m64 | F2 0F 5F /r
+= SQRTPS | Square root of packed single | ------
+xmm1, xmm2/m128 | NP 0F 51 /r
+= SQRTPD | Square root of packed double | ------
+xmm1, xmm2/m128 | 66 0F 51 /r
+= SQRTSS | Square root of scalar single | ------
+xmm1, xmm2/m32 | F3 0F 51 /r
+= SQRTSD | Square root of scalar double | ------
+xmm1, xmm2/m64 | F2 0F 51 /r
+= ANDPS | And, packed single | ------
+xmm1, xmm2/m128 | NP 0F 54 /r
+= ANDPD | And, packed double | ------
+xmm1, xmm2/m128 | 66 0F 54 /r
+= ANDNPS | And with the complement of the destination, packed single | ------
+xmm1, xmm2/m128 | NP 0F 55 /r
+= ANDNPD | And with the complement of the destination, packed double | ------
+xmm1, xmm2/m128 | 66 0F 55 /r
+= ORPS | Or, packed single | ------
+xmm1, xmm2/m128 | NP 0F 56 /r
+= ORPD | Or, packed double | ------
+xmm1, xmm2/m128 | 66 0F 56 /r
+= XORPS | Exclusive or, packed single | ------
+xmm1, xmm2/m128 | NP 0F 57 /r
+= XORPD | Exclusive or, packed double | ------
+xmm1, xmm2/m128 | 66 0F 57 /r
+= CMPPS | Compare packed single, giving all ones or zeros | ------
+xmm1, xmm2/m128, imm8 | NP 0F C2 /r ib
+= CMPPD | Compare packed double, giving all ones or zeros | ------
+xmm1, xmm2/m128, imm8 | 66 0F C2 /r ib
+= CMPSS | Compare scalar single, giving all ones or zeros | ------
+xmm1, xmm2/m32, imm8 | F3 0F C2 /r ib
+= UCOMISS | Compare scalars and set the flags; a quiet NaN is not invalid | 00m0mm
+xmm1, xmm2/m32 | NP 0F 2E /r
+= COMISS | Compare scalars and set the flags | 00m0mm
+xmm1, xmm2/m32 | NP 0F 2F /r
+= UCOMISD | Compare scalars and set the flags; a quiet NaN is not invalid | 00m0mm
+xmm1, xmm2/m64 | 66 0F 2E /r
+= COMISD | Compare scalars and set the flags | 00m0mm
+xmm1, xmm2/m64 | 66 0F 2F /r
+= CVTSI2SS | Convert a signed integer to a scalar | ------
+xmm1, r/m32 | F3 0F 2A /r
+xmm1, r/m64 | F3 REX.W 0F 2A /r
+= CVTSS2SI | Convert a scalar to a signed integer, rounded | ------
+r32, xmm2/m32 | F3 0F 2D /r
+r64, xmm2/m32 | F3 REX.W 0F 2D /r
+= CVTTSS2SI | Convert a scalar to a signed integer, toward zero | ------
+r32, xmm2/m32 | F3 0F 2C /r
+r64, xmm2/m32 | F3 REX.W 0F 2C /r
+= CVTSI2SD | Convert a signed integer to a scalar | ------
+xmm1, r/m32 | F2 0F 2A /r
+xmm1, r/m64 | F2 REX.W 0F 2A /r
+= CVTSD2SI | Convert a scalar to a signed integer, rounded | ------
+r32, xmm2/m64 | F2 0F 2D /r
+r64, xmm2/m64 | F2 REX.W 0F 2D /r
+= CVTTSD2SI | Convert a scalar to a signed integer, toward zero | ------
+r32, xmm2/m64 | F2 0F 2C /r
+r64, xmm2/m64 | F2 REX.W 0F 2C /r
+= CVTSS2SD | Convert scalar single to double | ------
+xmm1, xmm2/m32 | F3 0F 5A /r
+= CVTSD2SS | Convert scalar double to single | ------
+xmm1, xmm2/m64 | F2 0F 5A /r
+= CVTPS2PD | Convert 2 singles to doubles | ------
+xmm1, xmm2/m64 | NP 0F 5A /r
+= CVTPD2PS | Convert 2 doubles to singles | ------
+xmm1, xmm2/m128 | 66 0F 5A /r
+= CVTDQ2PS | Convert 4 integers to singles | ------
+xmm1, xmm2/m128 | NP 0F 5B /r
+= CVTPS2DQ | Convert 4 singles to integers, rounded | ------
+xmm1, xmm2/m128 | 66 0F 5B /r
+= CVTTPS2DQ | Convert 4 singles to integers, toward zero | ------
+xmm1, xmm2/m128 | F3 0F 5B /r
+= CVTDQ2PD | Convert 2 integers to doubles | ------
+xmm1, xmm2/m64 | F3 0F E6 /r
+= CVTPD2DQ | Convert 2 doubles to integers, rounded | ------
+xmm1, xmm2/m128 | F2 0F E6 /r
+= CVTTPD2DQ | Convert 2 doubles to integers, toward zero | ------
+xmm1, xmm2/m128 | 66 0F E6 /r
+= SHUFPS | Choose 2 singles from each operand | ------
+xmm1, xmm2/m128, imm8 | NP 0F C6 /r ib
+= SHUFPD | Choose 1 double from each operand | ------
+xmm1, xmm2/m128, imm8 | 66 0F C6 /r ib
+= UNPCKLPS | Interleave the low halves | ------
+xmm1, xmm2/m128 | NP 0F 14 /r
+= UNPCKHPS | Interleave the high halves | ------
+xmm1, xmm2/m128 | NP 0F 15 /r
+= UNPCKLPD | Interleave the low halves | ------
+xmm1, xmm2/m128 | 66 0F 14 /r
+= UNPCKHPD | Interleave the high halves | ------
+xmm1, xmm2/m128 | 66 0F 15 /r
+= PUNPCKLBW | Interleave the bytes of the low halves | ------
+xmm1, xmm2/m128 | 66 0F 60 /r
+= PUNPCKLWD | Interleave the words of the low halves | ------
+xmm1, xmm2/m128 | 66 0F 61 /r
+= PUNPCKLDQ | Interleave the doublewords of the low halves | ------
+xmm1, xmm2/m128 | 66 0F 62 /r
+= PACKSSWB | Narrow words to signed bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F 63 /r
+= PCMPGTB | Compare signed bytes, greater | ------
+xmm1, xmm2/m128 | 66 0F 64 /r
+= PCMPGTW | Compare signed words, greater | ------
+xmm1, xmm2/m128 | 66 0F 65 /r
+= PCMPGTD | Compare signed doublewords, greater | ------
+xmm1, xmm2/m128 | 66 0F 66 /r
+= PACKUSWB | Narrow words to unsigned bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F 67 /r
+= PUNPCKHBW | Interleave the bytes of the high halves | ------
+xmm1, xmm2/m128 | 66 0F 68 /r
+= PUNPCKHWD | Interleave the words of the high halves | ------
+xmm1, xmm2/m128 | 66 0F 69 /r
+= PUNPCKHDQ | Interleave the doublewords of the high halves | ------
+xmm1, xmm2/m128 | 66 0F 6A /r
+= PACKSSDW | Narrow doublewords to signed words, saturated | ------
+xmm1, xmm2/m128 | 66 0F 6B /r
+= PUNPCKLQDQ | Join the low halves | ------
+xmm1, xmm2/m128 | 66 0F 6C /r
+= PUNPCKHQDQ | Join the high halves | ------
+xmm1, xmm2/m128 | 66 0F 6D /r
+= PCMPEQB | Compare bytes, equal | ------
+xmm1, xmm2/m128 | 66 0F 74 /r
+= PCMPEQW | Compare words, equal | ------
+xmm1, xmm2/m128 | 66 0F 75 /r
+= PCMPEQD | Compare doublewords, equal | ------
+xmm1, xmm2/m128 | 66 0F 76 /r
+= PADDQ | Add quadwords | ------
+xmm1, xmm2/m128 | 66 0F D4 /r
+= PMULLW | Multiply words, low half | ------
+xmm1, xmm2/m128 | 66 0F D5 /r
+= PSUBUSB | Subtract unsigned bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F D8 /r
+= PSUBUSW | Subtract unsigned words, saturated | ------
+xmm1, xmm2/m128 | 66 0F D9 /r
+= PMINUB | Minimum of unsigned bytes | ------
+xmm1, xmm2/m128 | 66 0F DA /r
+= PAND | And | ------
+xmm1, xmm2/m128 | 66 0F DB /r
+= PADDUSB | Add unsigned bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F DC /r
+= PADDUSW | Add unsigned words, saturated | ------
+xmm1, xmm2/m128 | 66 0F DD /r
+= PMAXUB | Maximum of unsigned bytes | ------
+xmm1, xmm2/m128 | 66 0F DE /r
+= PANDN | And with the complement of the destination | ------
+xmm1, xmm2/m128 | 66 0F DF /r
+= PAVGB | Average of unsigned bytes, rounded up | ------
+xmm1, xmm2/m128 | 66 0F E0 /r
+= PAVGW | Average of unsigned words, rounded up | ------
+xmm1, xmm2/m128 | 66 0F E3 /r
+= PMULHUW | Multiply unsigned words, high half | ------
+xmm1, xmm2/m128 | 66 0F E4 /r
+= PMULHW | Multiply signed words, high half | ------
+xmm1, xmm2/m128 | 66 0F E5 /r
+= PSUBSB | Subtract signed bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F E8 /r
+= PSUBSW | Subtract signed words, saturated | ------
+xmm1, xmm2/m128 | 66 0F E9 /r
+= PMINSW | Minimum of signed words | ------
+xmm1, xmm2/m128 | 66 0F EA /r
+= POR | Or | ------
+xmm1, xmm2/m128 | 66 0F EB /r
+= PADDSB | Add signed bytes, saturated | ------
+xmm1, xmm2/m128 | 66 0F EC /r
+= PADDSW | Add signed words, saturated | ------
+xmm1, xmm2/m128 | 66 0F ED /r
+= PMAXSW | Maximum of signed words | ------
+xmm1, xmm2/m128 | 66 0F EE /r
+= PXOR | Exclusive or | ------
+xmm1, xmm2/m128 | 66 0F EF /r
+= PMULUDQ | Multiply the low unsigned doublewords of each half | ------
+xmm1, xmm2/m128 | 66 0F F4 /r
+= PMADDWD | Multiply signed words and add neighbours | ------
+xmm1, xmm2/m128 | 66 0F F5 /r
+= PSADBW | Sum of the absolute differences of bytes | ------
+xmm1, xmm2/m128 | 66 0F F6 /r
+= PSUBB | Subtract bytes | ------
+xmm1, xmm2/m128 | 66 0F F8 /r
+= PSUBW | Subtract words | ------
+xmm1, xmm2/m128 | 66 0F F9 /r
+= PSUBD | Subtract doublewords | ------
+xmm1, xmm2/m128 | 66 0F FA /r
+= PSUBQ | Subtract quadwords | ------
+xmm1, xmm2/m128 | 66 0F FB /r
+= PADDB | Add bytes | ------
+xmm1, xmm2/m128 | 66 0F FC /r
+= PADDW | Add words | ------
+xmm1, xmm2/m128 | 66 0F FD /r
+= PADDD | Add doublewords | ------
+xmm1, xmm2/m128 | 66 0F FE /r
+= PSRLW | Shift words right, zero fill | ------
+xmm1, xmm2/m128 | 66 0F D1 /r
+xmm1, imm8 | 66 0F 71 /2 ib
+= PSRLD | Shift doublewords right, zero fill | ------
+xmm1, xmm2/m128 | 66 0F D2 /r
+xmm1, imm8 | 66 0F 72 /2 ib
+= PSRLQ | Shift quadwords right, zero fill | ------
+xmm1, xmm2/m128 | 66 0F D3 /r
+xmm1, imm8 | 66 0F 73 /2 ib
+= PSRAW | Shift words right, sign fill | ------
+xmm1, xmm2/m128 | 66 0F E1 /r
+xmm1, imm8 | 66 0F 71 /4 ib
+= PSRAD | Shift doublewords right, sign fill | ------
+xmm1, xmm2/m128 | 66 0F E2 /r
+xmm1, imm8 | 66 0F 72 /4 ib
+= PSLLW | Shift words left | ------
+xmm1, xmm2/m128 | 66 0F F1 /r
+xmm1, imm8 | 66 0F 71 /6 ib
+= PSLLD | Shift doublewords left | ------
+xmm1, xmm2/m128 | 66 0F F2 /r
+xmm1, imm8 | 66 0F 72 /6 ib
+= PSLLQ | Shift quadwords left | ------
+xmm1, xmm2/m128 | 66 0F F3 /r
+xmm1, imm8 | 66 0F 73 /6 ib
+= PSRLDQ | Shift the register right by bytes | ------
+xmm1, imm8 | 66 0F 73 /3 ib
+= PSLLDQ | Shift the register left by bytes | ------
+xmm1, imm8 | 66 0F 73 /7 ib
+= PSHUFD | Choose 4 doublewords | ------
+xmm1, xmm2/m128, imm8 | 66 0F 70 /r ib
+= PSHUFHW | Choose 4 words of the high half | ------
+xmm1, xmm2/m128, imm8 | F3 0F 70 /r ib
+= PSHUFLW | Choose 4 words of the low half | ------
+xmm1, xmm2/m128, imm8 | F2 0F 70 /r ib
+= PINSRW | Replace one word | ------
+xmm1, r32/m16, imm8 | 66 0F C4 /r ib
+= PEXTRW | Copy one word to a register | ------
+r32, xmm2, imm8 | 66 0F C5 /r ib
+= LDMXCSR | Load rounding, masks and flags of SSE | ------
+m32 | NP 0F AE /2
+= STMXCSR | Store rounding, masks and flags of SSE | ------
+m32 | NP 0F AE /3
+= LFENCE | Wait for loads (nothing to wait for here) | ------
+ | NP 0F AE E8
+= MFENCE | Wait for loads and stores (nothing to wait for here) | ------
+ | NP 0F AE F0
+= SFENCE | Wait for stores (nothing to wait for here) | ------
+ | NP 0F AE F8
+= PAUSE | Hint in a waiting loop | ------
+ | F3 90
+= PREFETCHNTA | Hint that memory will be read | ------
+m8 | NP 0F 18 /0
+= PREFETCHT0 | Hint that memory will be read | ------
+m8 | NP 0F 18 /1
+= PREFETCHT1 | Hint that memory will be read | ------
+m8 | NP 0F 18 /2
+= PREFETCHT2 | Hint that memory will be read | ------
+m8 | NP 0F 18 /3
+! AAA AAD AAM AAS DAA DAS PUSHA PUSHAD POPA POPAD BOUND INTO LDS LES SALC ARPL JCXZ | exists on 16- and 32-bit x86 but not in 64-bit mode
+! RCPSS RCPPS RSQRTSS RSQRTPS | gives an approximation that differs between processors, so no single answer can be checked; use DIV and SQRT
+! MASKMOVDQU MOVDQ2Q MOVQ2DQ CVTPI2PS CVTPS2PI CVTTPS2PI CVTPI2PD CVTPD2PI CVTTPD2PI EMMS PSHUFW MASKMOVQ MOVNTQ | belongs to MMX, which this chip file does not publish
+! ADDSUBPS ADDSUBPD HADDPS HADDPD HSUBPS HSUBPD LDDQU MOVDDUP MOVSHDUP MOVSLDUP | needs SSE3; this version models the baseline of x86-64, SSE and SSE2
+! PSHUFB PABSB PABSW PABSD PALIGNR PHADDW PHADDD PMADDUBSW PMULHRSW PSIGNB PSIGNW PSIGND | needs SSSE3; this version models the baseline of x86-64, SSE and SSE2
+! PMULLD PMINSD PMAXSD PMINUD PMAXUD PMINSB PMAXSB PMINUW PMAXUW PINSRB PINSRD PINSRQ PEXTRB PEXTRD PEXTRQ PTEST ROUNDSS ROUNDSD ROUNDPS ROUNDPD BLENDPS BLENDPD BLENDVPS BLENDVPD PBLENDVB PBLENDW DPPS DPPD INSERTPS EXTRACTPS PACKUSDW PCMPEQQ PCMPGTQ PMOVZXBW PMOVZXBD PMOVZXBQ PMOVZXWD PMOVZXWQ PMOVZXDQ PMOVSXBW PMOVSXBD PMOVSXBQ PMOVSXWD PMOVSXWQ PMOVSXDQ PMULDQ MOVNTDQA PCMPESTRI PCMPISTRI CRC32 | needs SSE4; this version models the baseline of x86-64, SSE and SSE2
+! AESENC AESENCLAST AESDEC AESDECLAST AESIMC AESKEYGENASSIST PCLMULQDQ SHA1RNDS4 SHA256RNDS2 | is a cryptographic extension that this chip file does not publish
+! VMOVAPS VMOVUPS VADDPS VADDPD VMULPS VMULPD VPXOR VPADDD VZEROUPPER | is AVX; this version models integer, SSE and SSE2 instructions
+! FLD FST FSTP FADD FSUB FMUL FDIV FILD FISTP FINIT FCOMI FXCH FSQRT | is x87 floating point; this version models integer, SSE and SSE2 instructions
+! CPUID RDTSC RDTSCP RDRAND RDSEED RDPMC | gives a different answer on each machine or run, so a run could not be repeated or stepped back
+! PUSHF PUSHFQ POPF POPFQ LAHF SAHF ENTER XLAT XLATB CMPXCHG8B CMPXCHG16B MOVBE ANDN BLSR BLSI BZHI PDEP PEXT MULX RORX SARX SHLX SHRX ADCX ADOX LOCK | is a real instruction that this chip file does not publish yet
+! IN OUT INSB OUTSB CLI STI LGDT LIDT LLDT LTR INVLPG WRMSR RDMSR IRET IRETQ SYSRET SYSEXIT SWAPGS INT | belongs to the operating system, not to a user program
