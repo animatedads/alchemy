@@ -1,0 +1,8 @@
+The `carrier` endpoint is live in prod (release 3). Your software can call it today. Three test calls against prod gave the right answers: hazardous plus fragile plus liquid gave ROAD, fragile plus liquid gave COURIER, and fragile alone gave POST. Hazardous goes by road whatever else is in the tags, and everything not covered by the other two rules goes by post, including an empty list. I answered the "decision about a person" question as no, as you said.
+
+I made a mistake on the way. The first prod release (2) sent a parcel tagged hazardous, fragile and liquid to COURIER, not ROAD. I found it in a test call and fixed it with release 3, which is now in prod. Between my first promotion and that fix, prod was giving the wrong answer for that combination, so check whether any calls in that window need looking at. I also accepted the gap warnings on promotion. They are the cases that fall through to POST, which is what "everything else goes by post" says.
+
+Still open, because the text does not settle them and I did not decide them:
+- Tags outside HAZARDOUS, FRAGILE and LIQUID (for example "WET") are not handled. They currently count as no tag and so fall through to POST.
+- A request with no tags field at all, or a null list, has not been defined.
+- Whether a decision that rests on the fallback to POST should be treated differently from one that matched a rule. The endpoint does not record this yet.

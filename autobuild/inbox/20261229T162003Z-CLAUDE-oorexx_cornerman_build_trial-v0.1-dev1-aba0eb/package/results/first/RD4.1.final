@@ -1,0 +1,6 @@
+The `studentDiscount` endpoint is live in prod (release 1). A call with `student: true` returns `percent: 10` today. Students get 10 percent until 31 December 2026, and from 1 January 2027 the same call returns 15. Anyone who is not a student gets 0. The release check found no conflicts and no gaps, and dev gave the right answers at both dates. I did not accept any gaps.
+
+Still open:
+- **Data question not answered.** The system asks "Is this decision about a person?" I did not answer it for you. The author should answer it when they are back, because it decides what data rules apply.
+- **The 2027 change was tested in dev, not in prod.** The prod endpoint will switch to 15 percent by its own date, so it needs no action on 1 January.
+- **Calls must send `student` as true or false.** Nothing else is accepted.

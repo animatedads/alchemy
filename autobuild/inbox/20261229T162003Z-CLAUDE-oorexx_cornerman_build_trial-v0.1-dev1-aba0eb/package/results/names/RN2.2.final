@@ -1,0 +1,5 @@
+The endpoint `productCode` is live in prod (release 1). It takes `product` (BREAD, BEER or BOOK) and returns `code`: beer gives B, bread and books give A. I tested all three products against prod and each returned the expected code. The rules are in the group `productCodes`, and the endpoint is marked as not being about a person, as you said.
+
+Still open, because your text does not settle them:
+- **Other values:** the endpoint refuses any product that is not BREAD, BEER or BOOK. I did not add a fallback answer, so the software will get a refusal for anything else. Say if you want a default code.
+- **Owner and source:** the rules name "text from the requester" as their source, and no owner is recorded. The person who wrote the text should confirm the codes and name an owner.

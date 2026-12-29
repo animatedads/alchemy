@@ -1,0 +1,8 @@
+ticketPriority is live in prod as release 1. A test call with an Enterprise customer, not down, 500 users returned P3 as the text says. The check proved all 18 cases with no conflicts and no gaps, so nothing needed to be accepted.
+
+The rules are: when down, Enterprise gets P1, Pro gets P2, Free gets P3. When not down, Enterprise with more than 100 users gets P3 and everyone else gets P4. The endpoint takes plan (FREE, PRO or ENTERPRISE), down and users (0 to 100000, whole), and returns priority. I marked the data as about nobody, since you said your customers are companies only.
+
+Still open, for you to decide:
+- **Required fields:** I made plan, down and users all required, because you said you always send them. If a call can omit users, tell me and I'll change that.
+- **Start date:** I gave no date, so the rules apply from today. Tell me if they should start on another day.
+- **Your software's behaviour:** the text settles every case, so nothing is left undecided. If you ever send a plan value outside the three listed, the call is refused rather than answered.

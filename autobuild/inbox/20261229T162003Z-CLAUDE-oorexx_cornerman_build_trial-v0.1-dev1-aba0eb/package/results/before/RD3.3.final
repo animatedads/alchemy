@@ -1,0 +1,8 @@
+The `parking` endpoint is live in prod (release 1). Your software can call it now, and a test call for zone A with a resident returned `permit: FREE`.
+
+It takes `zone` (A, B or C) and `resident` (true or false) and returns `permit`, which is FREE or PAID. One decision table holds the rules from your text: zone A residents are FREE, zone A non-residents are PAID, and zone B is PAID.
+
+Still open:
+- **Zone C:** your text does not say what it should be. Calls with zone C return nothing decided, and I did not choose FREE or PAID for it. The release was promoted with this gap accepted, so the system will keep asking until someone decides it.
+- **"Is this decision about a person?":** the system still asks this question. Your text says it is not a decision about a person, but I had no tool that records that answer, so it is still open.
+- **Promotion:** I moved the release through dev and live to prod in one go, with the gap accepted, because you asked for prod today. The person who wrote the text should confirm both open points when they are reachable.

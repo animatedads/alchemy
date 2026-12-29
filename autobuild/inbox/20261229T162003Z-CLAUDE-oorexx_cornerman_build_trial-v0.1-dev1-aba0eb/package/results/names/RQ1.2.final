@@ -1,0 +1,7 @@
+The endpoint `code` is live in prod (release 1). It takes `product` (BREAD, BEER or BOOK) and returns `code`: B for beer, A for bread and books. I checked it with a live call in prod, which returned B for BEER. The rules are proved to cover all three products with no conflicts or gaps. I also marked the data as not about a person (`NOBODY`), as you said. Promoting to live was a step on the way to prod, so the endpoint is also in live.
+
+Still open, which I did not decide for you:
+- **Source:** I recorded the source as "text from the person who wrote the request", since I had no document. Please replace it with the real reference when they are reachable.
+- **Owner and contact:** no owner is named on the rules, and no contact is given. Not required here, but someone should answer for the rules.
+- **Missing or unexpected input:** `product` is required, so a call without it is refused. What the software should do in that case, and whether any fallback answer is wanted, is not decided.
+- **Effective date:** the rules apply from today with no end date. Nothing was said about changes on a later date.

@@ -1,0 +1,8 @@
+The `parking` endpoint is live in prod (release 2). A call with zone A and resident true returns FREE. A call with zone C returns GAP, which is the expected answer for the open case.
+
+The three rules are: zone A residents are FREE; zone A non-residents are PAID; zone B is PAID for everybody. I recorded the endpoint as not being about a person, as you stated.
+
+Still open:
+- **Zone C** has no rule, so any zone C request returns GAP. Your software needs to handle that. I did not choose FREE or PAID for it.
+- **Gaps were accepted** to get it into live and prod, since you said your software can cope with no decision. Someone should confirm that decision when the author is back.
+- **The rules cite the source as "as given by the author"**, not a written document, so the author should confirm the wording tomorrow.

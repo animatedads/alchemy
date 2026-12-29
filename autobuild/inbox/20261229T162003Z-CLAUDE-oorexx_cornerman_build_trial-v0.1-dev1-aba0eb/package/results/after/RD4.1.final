@@ -1,0 +1,8 @@
+The `studentDiscount` endpoint is live in prod (release 1). It returns `percent`: 10 for students until 31 December 2026, 15 from 1 January 2027, and 0 for everyone else. Both test calls in prod answered as expected: a student gets 10 and a non-student gets 0. It takes a required `student` true/false, is marked as a machine decision about a person under contract basis, with receipts kept 30 days and never about children. Dev and live were promoted with no gaps or conflicts, and the rules cite your text as their source.
+
+Still open, and not decided by me:
+- **Owner:** no one is named as answering for the rules, since you did not say who.
+- **Contact:** no contact route is set. The receipts tell people they can ask for a person to look at the decision, but they do not say how to reach anyone. I left it out because you did not give one.
+- **"Minor" classification:** I took your word that the effect is minor. Nothing here has checked that against the law.
+- **Definition of "student":** the endpoint only takes the true/false you send. How you decide someone is a student is not written anywhere.
+- **Law:** I recorded it as UK only.

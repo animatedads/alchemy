@@ -1,0 +1,6 @@
+The `approver` endpoint is live in prod. It is version 2 of the endpoint, and a test call for IT at £4,000 returned TEAM_LEAD as specified. The rules are one decision table: IT goes to team lead below £5,000, manager from £5,000 to under £20,000, and board from £20,000. SALES and HR go to team lead below £1,000, manager from £1,000 to under £20,000, and board from £20,000. The checker proved the table has no conflicts and no gaps, and I recorded that the decision is not about a person.
+
+Still open, because the text does not settle them and I did not decide them:
+- **Legal basis, purpose, contact and retention:** the data section has only "about nobody" set. I did not set the law, basis, purpose, contact or how long to keep anything.
+- **Values outside the declared inputs:** I did not decide what the endpoint should answer for a department other than IT, SALES or HR, or an amount outside 0 to 1,000,000. Your software will get whatever the platform returns for those.
+- **Callers:** nothing has been tested from your own software yet, and no kept cases were written, so the first real calls are the first real check.

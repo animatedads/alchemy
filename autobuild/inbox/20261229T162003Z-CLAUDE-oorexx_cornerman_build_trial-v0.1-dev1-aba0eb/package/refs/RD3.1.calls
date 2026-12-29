@@ -1,0 +1,6 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if zone = \\\"A\\\" and resident = true then permit -> FREE\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if (zone = \\\"A\\\" and resident = false) or zone = \\\"B\\\" then permit -> PAID\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"parking\", \"parameters\": [{\"name\": \"zone\", \"type\": \"STRING\", \"values\": [\"A\", \"B\", \"C\"]}, {\"name\": \"resident\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"permit\", \"type\": \"STRING\", \"values\": [\"FREE\", \"PAID\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "parking"}	
+rules_promote	0	{"endpoint": "parking", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "parking", "to": "prod", "accept_gaps": true}	

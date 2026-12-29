@@ -1,0 +1,8 @@
+The `shipping` endpoint is live in prod (release 1), and a test basket of two £30 toys returned FREE.
+
+- **Rules:** Free when goods total £50 or more and there are at most 6 bottles of wine, where bottles means the summed quantity of WINE rows. More than 6 bottles of wine always returns PAID. Outputs are FREE or PAID only.
+- **Open:** Baskets under £50 with at most 6 bottles of wine get no decision. The endpoint returns a gap, so your software needs to handle that response. Someone needs to say whether that case is FREE or PAID. I left it open because the text doesn't say.
+- **Things you should know:**
+  - I accepted that gap when promoting to live and prod, because you asked for it to go out today.
+  - The system asked whether the decision is about a person. I answered "no, about things only", as you told me.
+  - I promoted through dev and live to prod in one session. The endpoint is new, so no existing callers are affected.

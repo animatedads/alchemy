@@ -1,0 +1,5 @@
+The `carrier` endpoint is live in prod as release 1. It takes `tags` (a list with none, one or more of HAZARDOUS, FRAGILE, LIQUID) and returns `carrier` as ROAD, COURIER or POST. Three rules make it up: hazardous goes by road; fragile and liquid, when not hazardous, goes by courier; everything else goes by post. The check found no conflicts and no gaps, and I ran three test calls in prod (fragile and liquid gave COURIER, hazardous gave ROAD, an empty list gave POST). I marked the endpoint as not about a person, as you said.
+
+Still open, which I did not decide for you:
+- **Missing tags:** I marked `tags` as required, so a call that leaves it out is refused. Your text says you always send the list, but it does not say what to do if it is absent. If you want an empty list to be the default instead, tell me and I will change it.
+- **Hazardous with fragile and liquid:** I read "whatever is hazardous goes by road" as taking precedence, so this case gives ROAD. Your text implies this, but please confirm it is what you mean.

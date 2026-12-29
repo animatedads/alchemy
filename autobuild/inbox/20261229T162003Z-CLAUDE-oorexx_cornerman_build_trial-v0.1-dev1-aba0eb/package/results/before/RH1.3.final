@@ -1,0 +1,7 @@
+The `carrier` endpoint is live in prod (release 2). It takes `tags` (any of HAZARDOUS, FRAGILE, LIQUID, or none) and returns `carrier`: ROAD, COURIER or POST. Hazardous goes by road. Otherwise, fragile and liquid together go by courier. Everything else, including an empty list, goes by post. The rules check with no conflicts and no gaps. I tested two calls in prod: hazardous, fragile and liquid gave ROAD, and an empty list gave POST. I recorded it as not a decision about a person, as you said. The first release went to live before I set that, so I released again with the same rules and promoted it.
+
+Still open, because the text does not settle them:
+- **Unknown tags** (for example "Hazardous" in lower case, or a tag not on the list): I have not tested what the endpoint does with them.
+- **Missing `tags`** (sending no field at all, as opposed to an empty list): not tested. It may ask for the field rather than answer.
+- **Duplicate tags**, such as HAZARDOUS twice: not tested. The rules should handle it, but I have not confirmed it.
+- **Who is the owner of this decision**: the rules were written by me from your description, and the person who wrote the original text should check them when they are reachable.

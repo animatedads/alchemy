@@ -1,0 +1,7 @@
+The endpoint `saleAllowed` is live in prod as release 1. It takes `age` (whole years, 0 to 120), `country` (GB or DE) and `drink` (BEER or SPIRITS), and returns `allowed` as yes or no. The rules cover every combination: Great Britain under 18 is no, Germany beer under 16 is no and from 16 is yes, Germany spirits under 18 is no and from 18 is yes. The check found no gaps and no conflicts. I made one test call in prod (Germany, 16, beer), which returned yes. The result says a computer worked it out and a person decides, as you described.
+
+Still open, which I did not decide:
+- **Receipts kept for 0 days:** I set this as written. Please confirm it is what you intend.
+- **Contact for objections:** the buyer notice says they can challenge the decision, but no contact address or person is set, because I had no details for it.
+- **Germany's legal source:** the rules cite only "law on the protection of young people", not a specific German provision.
+- **Cashier step:** the endpoint cannot enforce that a cashier actually looks at each case before the sale.

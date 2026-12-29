@@ -1,0 +1,7 @@
+The `approver` endpoint is live in prod as release 1. It takes `amount` (GBP, 0 to 1,000,000) and `department` (IT, SALES or HR), and returns `approver` as TEAM_LEAD, MANAGER or BOARD. The check proved the rules with no conflicts and no gaps. I called it in prod for three cases (IT £3,000 gave TEAM_LEAD, SALES £3,000 gave MANAGER, HR £20,000 gave BOARD), and each matched your text. Data is set to NOBODY, as you said it is not about a person.
+
+Still open, for the author to settle tomorrow:
+- **Whole pounds:** I did not restrict amount to whole pounds, so pence are accepted (for example £4,999.50 in IT gives TEAM_LEAD).
+- **Unlisted departments:** anything other than IT, SALES or HR is refused. Whether lower-case values should be accepted is not settled.
+- **Owner and source:** no owner or contact is named, and the source is your message rather than a policy document.
+- **Fallback:** there is no default answer. Any case the rules do not cover returns no decision rather than a guess.

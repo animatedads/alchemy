@@ -1,0 +1,7 @@
+The `fan` endpoint is live in prod as release 1. It takes `t` (degrees Celsius, -20 to 100) and returns `on`: `yes` at 40 or more, `no` below 40. I marked it as not about a person, so it holds no personal data. The check found no gaps and no conflicts. I called it in prod at 40 (returned `yes`) and at 39 (returned `no`).
+
+Left open, because the text does not settle them:
+- **Whether `t` must be a whole number.** I did not set it, so decimals are accepted.
+- **Anything outside the rules.** I set no fallback. With the range -20 to 100 enforced, both rules cover every allowed value, so nothing is undecided in practice.
+- **Whether `t` is required.** I marked it required, which the text does not say. Software that sends no `t` will get a refusal.
+- **Whether the fan rule has a named owner or source.** Neither is recorded.

@@ -1,0 +1,10 @@
+The `returnAllowed` endpoint is live in prod as release 1. A test call with 30 days, clothes and not opened returned `allowed: yes`.
+
+It is one decision table with 6 rows. The checker found no conflicts and no gaps, and proved all 30 cases. Food is never returnable, opened electronics are never returnable, electronics are returnable up to and including day 14, and clothes up to and including day 30. Anything not covered returns `no`.
+
+Still open, for you or the person who wrote the rules:
+
+- **Opened clothes:** your spec says nothing about opened goods other than electronics, so I made clothes returnable whether opened or not. Confirm that is right.
+- **Person question:** the publishing step asked "Is this decision about a person?" and the tool gave no way to answer it. I went ahead on the basis that it is about goods. Please confirm.
+- **No kept test cases:** I did not record any cases to protect these answers from later changes. Consider adding some.
+- **Start date:** the rule has no start date, so it is in force from today.

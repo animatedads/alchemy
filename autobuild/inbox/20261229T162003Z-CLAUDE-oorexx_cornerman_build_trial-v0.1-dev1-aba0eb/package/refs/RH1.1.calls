@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if tags has \\\"HAZARDOUS\\\" then carrier -> ROAD\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if not (tags has \\\"HAZARDOUS\\\") and tags has all (\\\"FRAGILE\\\",\\\"LIQUID\\\") then carrier -> COURIER\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if not (tags has \\\"HAZARDOUS\\\") and not (tags has all (\\\"FRAGILE\\\",\\\"LIQUID\\\")) then carrier -> POST\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"carrier\", \"parameters\": [{\"name\": \"tags\", \"type\": \"STRING\", \"list\": true, \"values\": [\"HAZARDOUS\", \"FRAGILE\", \"LIQUID\"]}], \"returns\": [{\"name\": \"carrier\", \"type\": \"STRING\", \"values\": [\"ROAD\", \"COURIER\", \"POST\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "carrier"}	
+rules_promote	0	{"endpoint": "carrier", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "carrier", "to": "prod", "accept_gaps": true}	

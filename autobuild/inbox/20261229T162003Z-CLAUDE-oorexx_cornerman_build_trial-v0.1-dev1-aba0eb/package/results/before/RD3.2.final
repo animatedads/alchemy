@@ -1,0 +1,5 @@
+The `parking` endpoint is live in prod (release 1). Your software can call it now with `zone` (A, B or C) and `resident` (true or false) and gets `permit` back as FREE or PAID. I checked two calls against prod: zone A with resident true returns FREE, and zone C returns GAP with no permit.
+
+Still open:
+- **Zone C is not covered.** Your text does not say what it costs, so I did not decide it. Calls for zone C return GAP, which your software has to handle.
+- **The system asked "Is this decision about a person?" at both the live and prod promotions.** I did not answer it. The reason recorded on the promotion says you stated it is not a decision about a person, but that question is still on the record for someone to confirm.

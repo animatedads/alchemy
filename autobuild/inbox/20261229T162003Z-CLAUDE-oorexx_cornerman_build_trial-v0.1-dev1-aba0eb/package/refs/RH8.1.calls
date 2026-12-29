@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if level = \\\"GOLD\\\" then perPound -> 3\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if level = \\\"SILVER\\\" then perPound -> 2\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if level = \\\"BRONZE\\\" then perPound -> 1\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"points\", \"parameters\": [{\"name\": \"level\", \"type\": \"STRING\", \"values\": [\"BRONZE\", \"SILVER\", \"GOLD\", \"PLATINUM\"]}], \"returns\": [{\"name\": \"perPound\", \"type\": \"NUMBER\"}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "points"}	
+rules_promote	0	{"endpoint": "points", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "points", "to": "prod", "accept_gaps": true}	

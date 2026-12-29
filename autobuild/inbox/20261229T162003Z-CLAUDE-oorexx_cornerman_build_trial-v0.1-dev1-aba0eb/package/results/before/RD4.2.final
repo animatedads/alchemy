@@ -1,0 +1,10 @@
+The `studentDiscount` endpoint is live in prod as release 1. Students get 10 percent through 2026 and 15 percent from 1 January 2027; everyone else gets 0. It has a single input, `student` (true or false), and returns `percent`. The endpoint was checked and has no conflicts or gaps. I made two test calls in prod that returned 10 for a student and 0 for a non-student, and those test calls are on the record.
+
+Still open, for the author to settle:
+- **Legal basis and effect:** I recorded the decision as machine-only and minor, as you described it, and I did not check whether it is a significant decision under UK GDPR Articles 22A to 22D. Please confirm that before relying on it.
+- **Missing or unknown student status:** the text doesn't say what should happen if `student` is not sent. The endpoint asks for it rather than guessing.
+- **Start date of the 10 percent rule:** it has no start date, so it applies to any date up to 31 December 2026. The text doesn't say whether it should have one.
+- **Definition of "student":** the text doesn't say who counts, so the endpoint takes the flag as given.
+- **Retention:** I set 30 days for receipts, as you said, but I did not confirm that this matches your records policy.
+
+I filled one open question myself: the decision is in the UK, which is what your text says. Prod only accepts a release that has been through live, so I promoted it to live and then to prod on the same day.

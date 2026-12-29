@@ -1,0 +1,7 @@
+**saleAllowed is live in prod (release 1)**, with gaps accepted. The rules are: GB under 18 may not buy beer or spirits; DE under 16 may not buy beer; DE under 18 may not buy spirits; DE beer is allowed from 16 and DE spirits from 18. Two test calls behaved as expected: DE, 17, beer returned `allowed: yes`, and the receipt was kept with the notice. The data settings are as you described: age is personal data, country and drink are not, retention is 0 days, and the decision is recorded as made by a person (the cashier), with children possible.
+
+**Still open:**
+- **GB adults (18 and over) get no answer.** The text only says who may not buy, so I did not add a "yes" rule. The call returns "nothing decided" (GAP), so the till must handle that case. This is the first thing to settle.
+- **The legal basis is recorded only as "law on the protection of young people".** No article or statute is cited. The rule sources say "as given by the requester".
+- **Gaps were accepted** to get it into prod today, as you asked. The endpoint has no fallback answer.
+- **Not tested:** that calls outside the 0–120 age range are refused. Please check this tomorrow.

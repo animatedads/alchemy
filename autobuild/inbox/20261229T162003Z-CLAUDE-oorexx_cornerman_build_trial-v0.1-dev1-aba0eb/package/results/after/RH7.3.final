@@ -1,0 +1,12 @@
+The `refund` endpoint is live in prod as release 1. Your software can call it now.
+
+**What it does:** it returns `way`, either `AUTO` or `MANUAL`, from `amount` (0 to 10000 pounds), `earlier` (a whole number) and `damaged` (true or false).
+- **Goods not damaged:** AUTO up to £50 when `earlier` is 0 or 1. MANUAL above £50, and MANUAL up to £50 when `earlier` is 2 or more.
+- **Goods damaged:** AUTO up to £200 whatever `earlier` is. MANUAL above £200.
+
+The checker found no conflicts and no gaps across the cases it covers. I recorded the endpoint as not about a person (`about: NOBODY`), based on your statement that customers are companies only.
+
+**Still open, for the person who wrote this:**
+- **"A year":** I did not decide whether this means the calendar year or the last twelve months. The rules just use `earlier` as you send it.
+- **Missing fields:** the rules do not say what happens if `damaged` or `amount` is left out. The endpoint has no answer for that case, so the call gets no decision. I did not make the parameters required, so your software must check for them or accept that no decision comes back.
+- **Boundary at 0 and 10000:** I have not settled the intent at the edges beyond what your numbers say.

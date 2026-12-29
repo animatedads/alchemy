@@ -1,0 +1,5 @@
+The `tyre` endpoint is live in prod as release 1. It takes `mm` (0 to 20) and returns `tyre`: CHANGE below 1.6, SOON from 1.6 to below 3, OK from 3 on. I tested it in prod with 2.5 mm, which returned SOON. It is set as not being about a person, as you said.
+
+Still open, which I did not decide:
+- **Missing `mm`:** no rule covers it, so the endpoint gives no decision. Your software has to handle that case.
+- **Values outside 0 to 20:** I declared the range on the parameter, but I did not check how prod refuses an out-of-range value. Please test one call, such as 25, before relying on it.

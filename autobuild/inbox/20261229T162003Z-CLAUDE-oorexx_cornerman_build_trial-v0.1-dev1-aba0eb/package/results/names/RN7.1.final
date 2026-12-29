@@ -1,0 +1,7 @@
+The endpoint `rabatt` is live in prod. It takes `menge` (a whole number from 1 to 100000, required) and returns `prozent` as a number. Three rules in the group `rabatt` cover all cases: 0 below 10 pieces, 5 from 10 up to 99, and 12 from 100 up. I checked the 9, 10 and 100 boundaries with test calls on prod, and they returned 0, 5 and 12. The release passed the check with no conflicts and no gaps.
+
+Still open for your team:
+- **Boundaries:** I read "ab 10" and "ab 100" as inclusive, so 10 pieces gets 5 % and 100 pieces gets 12 %. If that is not meant, the rules need changing.
+- **Start date:** No start or end date was given, so the rules apply from today with no end. Nothing was set to change on a later date.
+- **Data statement:** I recorded that the decision is about no person (`about: NOBODY`), based on your note that customers are only companies. Please confirm that this is right for your case.
+- **Otherwise:** No default answer is set. The endpoint's answer is only for the three ranges above, so an input outside 1 to 100000 is refused by the parameter limits.

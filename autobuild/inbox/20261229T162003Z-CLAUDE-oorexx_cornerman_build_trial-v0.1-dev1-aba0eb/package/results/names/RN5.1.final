@@ -1,0 +1,6 @@
+The `tyre` endpoint is live in prod, release 1. Your software can call it now with `mm` and gets back `tyre`: `CHANGE` below 1.6, `SOON` from 1.6 to below 3, `OK` from 3 on. I tested it in prod with `mm` = 2.5, and it returned `SOON`. The rules cover every value from 0 to 20 with no gaps, and the check proved there are no conflicts. The endpoint is marked as not about a person, as you said.
+
+Still open, and left that way on purpose:
+- **Values outside 0 to 20:** the endpoint refuses them rather than answering, because I set those limits as you described. Your software needs to handle that refusal.
+- **Decimal places:** nothing limits how many decimals `mm` may have, since the text did not say.
+- **Default answer:** there is no fallback result, since the text did not say what to answer in any other case.

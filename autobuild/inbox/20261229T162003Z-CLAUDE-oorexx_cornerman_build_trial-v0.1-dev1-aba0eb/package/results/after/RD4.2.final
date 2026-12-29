@@ -1,0 +1,7 @@
+The `studentDiscount` endpoint is live in prod. It takes `student` (true or false) and returns `percent`. Today's date in the system is 2026-12-29, so a student gets 10 now, and the 15 percent rule starts tomorrow, 1 January 2027. Everyone else gets 0. The rules are proved complete with no gaps, and test calls in dev, live and prod returned the expected results. I set the data statement as you described: about a person, basis contract, UK, a minor effect, decided by the machine alone, `student` as ordinary personal data, no children, receipts kept 30 days.
+
+Still open, for you to decide:
+- **Contact for objections.** You gave no contact address. Each decision notice tells the person they can object and ask for a person to look at it, but there is nowhere to send them yet.
+- **Whether the effect is really minor.** I recorded it as minor because you said so. I did not judge whether a price discount counts as significant under UK GDPR 22A to 22D. If it does, the endpoint needs a contact and possibly a person in the loop.
+- **Start date of the 10 percent rule.** You gave only the end date, so the rule has no start and applies to any date before 2027.
+- **Unknown student status.** `student` is required, so a call without it is refused. Your software must always send it.

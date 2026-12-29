@@ -1,0 +1,10 @@
+The signature endpoint `signatureRequired` is live in prod. It takes `amount` (pounds, 0 to 100000) and `trusted` (true or false), and returns `signature` as `yes` or `no`. It is marked as not about a person (companies only), as you said.
+
+The three rules are:
+- Over 500 pounds from a customer that is not trusted: signature `yes`.
+- Trusted customers up to 500 pounds: signature `no`.
+- Other orders up to 500 pounds: signature `no`.
+
+**Still open, for you to decide:** an order over 500 pounds from a trusted customer. Your text says both that orders over 500 always need a signature and that trusted customers never need one, so I wrote no rule for that case. When it is called, the endpoint answers with nothing decided (status GAP), not yes or no. I checked this with a real call in prod, and that is the answer it gives. Your software must handle that answer. Once you say which rule should win, it can be added as a rule and released again.
+
+I also accepted the known gap on promotion to live and prod, because you said your software can cope when nothing is decided. If you want that gap closed before anyone relies on the endpoint, tell me and we will change it.

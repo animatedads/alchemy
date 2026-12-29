@@ -1,0 +1,9 @@
+The `ticketPriority` endpoint is live in prod (release 2). It takes `plan`, `down` and `users` and returns `priority`.
+
+The rules are:
+- **Service down:** Enterprise gets P1, Pro gets P2, Free gets P3.
+- **Not down:** Enterprise with more than 100 users gets P3, and everyone else gets P4.
+
+The check found no gaps or conflicts, and I recorded that the decision is not about a person, based on your statement that customers are companies only. Two prod calls returned the expected results: Enterprise, down, 500 users gave P1, and Enterprise, not down, 101 users gave P3.
+
+Nothing is open in the rules as you wrote them, so I did not accept any gaps. The one thing I could not confirm is how the endpoint handles a value outside the listed ones, such as an unknown plan. Your text does not cover that, so it is left to the platform's default behaviour.

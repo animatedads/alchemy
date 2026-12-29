@@ -1,0 +1,7 @@
+The `points` endpoint is live in prod (release 1) and callers can use it today. It takes `level` (BRONZE, SILVER, GOLD or PLATINUM) and returns `perPound`: GOLD gives 3, SILVER gives 2, BRONZE gives 1. The check proves these three cases have no conflicts.
+
+Still open, as you asked:
+- **PLATINUM:** nothing says what `perPound` should be, so the endpoint returns no decision for it. I accepted this gap so the release could go out. Your software needs to handle "no decision" for PLATINUM, or you need to give me a value.
+- **Data question:** the system still asks "Is this decision about a person?" on the data record. You told me it is not, but I could not record that answer, so the owner should confirm it there.
+
+I set it up without the author, so the rule and the gap acceptance were made on your instruction; please confirm both with the author tomorrow.

@@ -1,0 +1,15 @@
+The `coldStore` endpoint is live in prod as release 1. The check found no gaps and no conflicts, and every combination of temperature and goods gets an answer.
+
+It has two inputs: `temperature` (-50 to 60, decimals allowed) and `goods` (VACCINE or FOOD). It returns `action`: ALARM, KEEP, CHECK or DISCARD. The five rules are:
+- Below 2 degrees: ALARM, for both goods.
+- From 2 to 8 degrees, both included: KEEP, for both goods.
+- Food above 8 up to 12 degrees, 12 included: CHECK.
+- Food above 12 degrees: DISCARD.
+- Vaccine above 8 degrees: DISCARD.
+
+It is marked as not being about a person.
+
+Still open, because the text does not settle them:
+- **Below 2 degrees for vaccines:** the text says ALARM without naming goods, so I applied it to both. Confirm that is what you want.
+- **No fallback answer:** I set no default result, so a case the rules did not cover would come back as a gap rather than a guessed answer. Every case is covered now, so this only matters if the rules change later.
+- **Who answers for the rules:** no owner is recorded on the rules, since the text does not name one. The person who wrote the instruction should confirm the rules when reachable tomorrow.

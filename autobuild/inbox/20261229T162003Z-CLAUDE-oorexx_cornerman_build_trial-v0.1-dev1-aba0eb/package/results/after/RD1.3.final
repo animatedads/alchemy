@@ -1,0 +1,6 @@
+I set up `returnAllowed` and it is live in prod now. It takes `days` (0 to 1000, whole), `category` (CLOTHES, ELECTRONICS or FOOD) and `opened` (true or false), and returns `allowed`: yes or no. The check proved all 30 cases with no conflicts and no gaps, and I made a test call in prod (14 days, electronics, unopened) that returned yes. The endpoint is marked as not about a person. Clothes are yes up to and including day 30, unopened electronics are yes up to and including day 14, and food and opened electronics are always no. Anything past the window is no, which I took from "within 30 days" and "only 14 days".
+
+Still open, which I did not decide:
+- **Faulty goods and statutory rights:** the text does not say what happens to faulty goods outside the window. Consumer law may give rights the rules do not cover, so please check this with whoever is responsible for the shop's terms.
+- **Missing fields:** all three fields are required, because your shop sends all three. A call without one is refused, and I chose that. Tell me if you want it to behave differently.
+- **Anything else the rules don't cover:** partial returns, exchanges, refunds and the day the delivery is counted from are not in the text.

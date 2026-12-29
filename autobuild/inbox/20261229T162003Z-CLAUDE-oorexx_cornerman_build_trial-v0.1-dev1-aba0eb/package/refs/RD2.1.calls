@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if amount < 1000 or (department = \\\"IT\\\" and amount < 5000) then approver -> TEAM_LEAD\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if amount >= 20000 then approver -> BOARD\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if amount < 20000 and amount >= 1000 and not (department = \\\"IT\\\" and amount < 5000) then approver -> MANAGER\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"approver\", \"parameters\": [{\"name\": \"amount\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 1000000}, {\"name\": \"department\", \"type\": \"STRING\", \"values\": [\"IT\", \"SALES\", \"HR\"]}], \"returns\": [{\"name\": \"approver\", \"type\": \"STRING\", \"values\": [\"TEAM_LEAD\", \"MANAGER\", \"BOARD\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "approver"}	
+rules_promote	0	{"endpoint": "approver", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "approver", "to": "prod", "accept_gaps": true}	

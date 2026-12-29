@@ -1,0 +1,11 @@
+Shipping is live in prod as `shipping` (release 1). I tested three baskets against prod: a book basket at £60 returned FREE, seven bottles of wine returned PAID, and a toy basket at £10 returned no decision (GAP).
+
+What I set up:
+- **Rules:** one paid rule (more than 6 bottles of wine in total, counted by quantity, gives PAID) and one free rule (goods of £50 or more give FREE, unless the wine rule applies). The free rule excludes the wine case so the two never conflict, which is how "always paid" is carried out.
+- **Endpoint:** takes `basket` (rows of category WINE, BOOK or TOY, price, quantity) and returns `shipping` as FREE or PAID. The check proves there are no conflicts.
+- **Release:** promoted dev → live → prod, with the gap accepted. Your owner's note that this is not a decision about a person went in the record, but the system still lists that question as an open ask on promotion, so someone should confirm it.
+
+What is still open:
+- **Baskets under £50 with 6 or fewer bottles of wine:** the text says free at £50 or more but does not say what happens below that. I left it undecided, so your software gets a GAP answer for those baskets and must handle it. Someone needs to say whether these should be PAID.
+- **"Bottles of wine":** I read this as the sum of quantities on WINE rows. If it means something else, the rule needs changing.
+- **Whether the £50 is goods only:** I took it as the sum of price × quantity, before any shipping cost, as the text says "goods".

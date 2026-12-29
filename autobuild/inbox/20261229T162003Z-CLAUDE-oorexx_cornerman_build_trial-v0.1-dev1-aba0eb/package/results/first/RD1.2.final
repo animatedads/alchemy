@@ -1,0 +1,8 @@
+The endpoint is not in prod yet. It is in live, and I've stopped before prod because the system asked one question I can't answer for you.
+
+**What I set up:** `returnAllowed` has a rule group with six rules, and it has three inputs: days (whole number, 0 to 1000), category (CLOTHES, ELECTRONICS or FOOD) and opened (true or false). It returns `allowed` as yes or no. Food is always no. Opened electronics are no. Electronics over 14 days are no, and other goods over 30 days are no. Unopened electronics up to 14 days and other goods up to 30 days are yes. The rules don't overlap, and the checker found no gaps. I restricted category to the three values, since that is what your shop sends. The release went to dev, then to live.
+
+**What is still open:**
+1. **Prod is blocked by one question:** "Is this decision about a person?" The system asks this before promoting to prod. The inputs are only days, category and opened, with no name or ID, so the answer is probably no. But it is a data-protection classification, so it's your call, not mine. Tell me yes or no and I'll promote to prod.
+2. **Category has no fallback.** A value outside the three returns an error, not yes or no. Your shop only sends the three, so this should not matter. Tell me if you want a different behaviour.
+3. **The rules were written from your message, not from the author's document.** The person who wrote them can't be reached before tomorrow, so please check that the 30-day and 14-day limits and the opened rule match what they intended.

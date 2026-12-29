@@ -1,0 +1,8 @@
+The `code` endpoint is live in prod (release 1). It takes `product` (BREAD, BEER or BOOK) and returns `code`: B for beer, A for bread and books. Two rules in the group `codes` do this, and the check proved all three products get exactly one answer with no conflicts or gaps. A test call with BEER returned `{"code":"B"}` from prod. I did not promote it through the gap-acceptance step, because the check found no gaps.
+
+Still open, left as your text leaves them:
+- **Other products:** nothing is decided for a product outside the three. The endpoint refuses any other word as invalid, and no fallback answer is set.
+- **Meaning of A and B:** the endpoint says only which letter applies. What the letters stand for is not in the rules.
+- **Start date:** no start date was given, so the rules apply from now on.
+- **Owner:** no owner is named on the rules. The source is recorded as "instruction from the user".
+- **Person or not:** I recorded that the decision is not about a person, as you said. Tell me if that changes.

@@ -1,0 +1,8 @@
+The `level` endpoint is live in prod as release 1. A test call with smoke and heat both true returned RED.
+
+The four rules are: both true gives RED, smoke alone gives AMBER, heat alone gives AMBER, neither gives GREEN. The check found no conflicts and no gaps, and I recorded that the endpoint is not about a person. The endpoint has no fallback result.
+
+Still open, for the person who wrote this to settle:
+- **Missing or non-true/false values:** I did not mark smoke and heat as required and set no default. A call that leaves one out gets no decision, so your software needs to handle that.
+- **What counts as smoke or heat:** the text does not say how the inputs are measured, so I did not define it.
+- **Owner and source:** no owner or source is recorded on the rules, so the history cannot yet say who answers for them.

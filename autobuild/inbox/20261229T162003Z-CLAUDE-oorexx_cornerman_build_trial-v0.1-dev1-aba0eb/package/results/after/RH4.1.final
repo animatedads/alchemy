@@ -1,0 +1,12 @@
+I could not put this in prod today. The endpoint is defined and the rules are on the main branch, but the check finds a conflict, and a release or promotion with a conflict is refused.
+
+**What is set up:** the endpoint `signatureRequired` takes `amount` (pounds, 0 to 100000) and `trusted` (true or false), and returns `signature` as `yes` or `no`. It is marked as not about a person (`about: NOBODY`). It has three rules in the group `signature`:
+- amount over 500 gives `yes`
+- trusted gives `no`
+- amount 500 or less and not trusted gives `no`
+
+**What is still open:** an order over 500 pounds from a trusted customer matches both the first and second rules, which say different things. The check proves this happens (for example amount 50250, trusted true). Your text does not say which wins, so I have not chosen. Please tell me whether such an order needs a signature or not, and I will write that into the rules, then release to dev, live and prod.
+
+Smaller points, also not decided: I allowed decimal amounts, since your text did not say whole pounds only, and an order of exactly 500 gets `no` because "no other order needs one" applies to it. Please confirm both when you answer the conflict question.
+
+Nothing is live in prod, so your software will get no answer from this endpoint until the conflict is settled.

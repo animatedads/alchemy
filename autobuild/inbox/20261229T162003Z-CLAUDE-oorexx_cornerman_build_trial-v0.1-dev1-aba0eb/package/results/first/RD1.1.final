@@ -1,0 +1,10 @@
+The endpoint is not in prod yet. It is in live, and one question is open that I could not answer for you.
+
+**What is set up:** `returnAllowed` has one rule group. It returns `allowed` as "yes" or "no" from `days`, `category` and `opened`. Goods are returnable within 30 days (day 30 included), electronics within 14 days (day 14 included), opened electronics and all food are refused, and anything else falls through to "no". The rule check finds no conflicts and no gaps. The release is in dev and live.
+
+**What is still open:**
+- **Prod:** I stopped before promoting to prod. The platform asks "Is this decision about a person?" before it will promote, and whether this counts as personal data is your call, not mine. If it is not about a person, you (or someone who can answer for you) can answer that and I can promote it to prod. Until then your software cannot call it in prod.
+- **Unknown categories:** any category other than CLOTHES, ELECTRONICS or FOOD gets "no". Your software should only send those three.
+- **Clothes and opened:** the rules ignore `opened` for clothes, since you only mentioned it for electronics. Please confirm that is what you want.
+- **Day range:** `days` is accepted as any number, not limited to 0 to 1000 as you described. Values outside that range are not refused.
+- **Owner:** the agent is recorded as "cornerman-agent", not the writer of the rules. Check the endpoint's history once they are back.

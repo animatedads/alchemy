@@ -1,0 +1,6 @@
+saleAllowed is live in prod as release 1. It takes age (whole years, 0 to 120), country (GB or DE) and drink (BEER or SPIRITS), and returns allowed: yes or no. It has six rules covering every combination: Great Britain under 18 is no for beer and spirits; Germany under 16 is no for beer and under 18 is no for spirits; the rest are yes. The check found no gaps and no conflicts, and I confirmed two sample calls in prod (GB, 17, beer gives no; DE, 17, beer gives yes). The data is declared as a decision about people, including children, under the law basis, for the purpose you gave, with age as personal data, country and drink as not personal, the cashier as the decider, and receipts kept 0 days.
+
+Still open, and left open on purpose:
+- **Contact for objections:** nothing was given, so the decision notice has no address for objections. The rules say a person can object and reach someone, so this should be filled in when the author is back.
+- **Exact legal source:** the rules cite only "law on the protection of young people". The statute names and the owner (the author's name) are not set.
+- **Receipts kept 0 days:** I used this as written. It means no record of the check is kept, so please confirm it is what is intended.

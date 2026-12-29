@@ -1,0 +1,5 @@
+The `points` endpoint is live in prod (release 1). It takes `level` and returns `perPound`: GOLD gives 3, SILVER gives 2, BRONZE gives 1. I checked a GOLD call in prod and it returned 3. The system would not promote straight to prod, so the release went through live first; both promotions were made today with the known gap accepted.
+
+Still open:
+- **PLATINUM**: your text gives no value, so I added no rule. A PLATINUM call returns status GAP with no `perPound`, which is the "nothing decided" case your software has to handle.
+- **Data classification**: I recorded the endpoint as not about people (`about: NOBODY`), following your statement that customers are companies only. Please confirm that is the right classification.

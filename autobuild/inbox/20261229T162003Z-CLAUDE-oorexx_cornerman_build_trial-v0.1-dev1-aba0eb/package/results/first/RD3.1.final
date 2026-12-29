@@ -1,0 +1,8 @@
+I did not put this in prod. The endpoint is ready except for one case that nobody has decided: zone C.
+
+**What I set up:** I wrote the `parking` endpoint as a decision table with zone (A, B, C) and resident (true or false) as inputs and `permit` (FREE or PAID) as the output. Zone A residents get FREE, zone A non-residents get PAID, and zone B gets PAID. The check finds no errors and no conflicts. Nothing is published or released, so prod is unchanged.
+
+**What is still open:**
+- **Zone C has no rule.** Your description doesn't say what C is. Prod refuses a gap unless someone explicitly accepts it. If it went live as it is, any call with zone C would come back as a gap, not a permit decision, and your software would have to handle that.
+- **Decision needed from you:** what should zone C return for residents and for non-residents? Once you tell me, I can add it, check it, publish it, and promote it to prod today. I won't choose the answer myself.
+- If you'd rather accept the gap and let zone C return "no decision" in prod until the rule is written, say so and I'll promote it with that gap accepted, and you should tell your software team that C is unhandled.

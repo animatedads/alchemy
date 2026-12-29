@@ -1,0 +1,7 @@
+The `fee` endpoint is live in prod. Your software can call it now: send `sz` as S, M or L and it returns `amt`. S gives 2, M gives 4 and L gives 7. I checked it with an M call, which returned 4. The endpoint is marked as not being about a person, as you said.
+
+Still open, for you to decide when the author is reachable:
+- **Currency or unit:** the text does not say whether the amounts are pounds, euros or something else, so the endpoint has no unit.
+- **Other values:** any `sz` other than S, M or L is refused, and a call without `sz` is refused too. I did not add a fallback result, because the text does not say what should happen then.
+- **Start date:** the rules have no start or end date, so they apply from now on. If the prices change later, the change should be dated.
+- **Regions:** the text says nothing about regions, so none are set.

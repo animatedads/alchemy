@@ -1,0 +1,7 @@
+The `coldStore` endpoint is live in prod as release 1, and a test call returned the right result (vaccine at 10 degrees gives DISCARD). It is one decision table: below 2 gives ALARM; 2 to 8 inclusive gives KEEP; food above 8 up to 12 gives CHECK; food above 12 gives DISCARD; vaccine above 8 gives DISCARD. The table was checked as compatible, with no gaps, on all 14 cases. I recorded that it is not a decision about a person, as you said.
+
+Still open, for you or the writer:
+- **Below 2 degrees:** I applied ALARM to both vaccines and food, because the text gives no goods qualifier. Please confirm that is intended.
+- **Owner and source:** I entered "user's team" as owner and "Text from the user" as source. Replace these with the real names.
+- **Out-of-range input:** the text does not say what should happen for a temperature outside -50 to 60, or for a goods value other than VACCINE or FOOD. The endpoint is set up to refuse those inputs; the response to the caller has not been agreed.
+- **Order of steps:** I answered the "about a person" question after the prod promotion, not before, so the record shows the promotion first. The result is the same.

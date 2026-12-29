@@ -1,0 +1,8 @@
+The `approver` endpoint is live in prod (release 2). Your software can call it now. I tested three cases in prod and each gave the expected approver: IT at £2,000 gave TEAM_LEAD, SALES at £1,500 gave MANAGER, and HR at £25,000 gave BOARD.
+
+The rules are: below £1,000 the team lead approves; from £1,000 to under £20,000 the manager approves; from £20,000 the board approves. In IT the team lead approves below £5,000, and from £5,000 IT follows the same bands as the others. The check found no conflicts and no gaps. When I was asked whether the decision is about a person, I answered "no, about things or companies only", as you said. The record notes that this came from your instruction.
+
+Still open, because the text does not settle them and I did not decide them:
+- **Missing input:** if `amount` or `department` is left out, the endpoint has no rule for it and will not give an approver. Your software has to handle that case.
+- **Bad input:** I did not add checks for amounts outside 0 to 1,000,000 or for departments other than IT, SALES and HR. Such calls still get an answer from the rules as written.
+- **Boundaries:** I read "from" as inclusive, so exactly £1,000 goes to the manager, exactly £20,000 goes to the board, and exactly £5,000 in IT goes to the manager. Please confirm these.

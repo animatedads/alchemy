@@ -1,0 +1,15 @@
+The `approver` endpoint is live in prod, with release 1. A test call with IT and 4,000 pounds returned TEAM_LEAD as expected.
+
+It has four rules in one group, `approvals`:
+- Under 1,000 pounds: TEAM_LEAD.
+- IT from 1,000 to under 5,000 pounds: TEAM_LEAD.
+- From 1,000 to under 20,000 pounds, except IT under 5,000: MANAGER.
+- From 20,000 pounds: BOARD.
+
+The rules don't overlap and cover every amount from 0 to 1,000,000 for IT, SALES and HR. The check proved this, with no conflicts and no gaps. The data is marked as not being about a person, as you said.
+
+Still open, for the author to settle tomorrow:
+- **Owner:** no one is named as answering for the rules.
+- **Start date:** no date was given, so the rules apply from now on.
+- **Decimals:** amounts such as 999.50 are accepted; the text didn't say whether only whole pounds are allowed.
+- **Fallback:** I set no fallback answer, since every case in range is already covered. Calls outside the range or with another department are refused, not answered.

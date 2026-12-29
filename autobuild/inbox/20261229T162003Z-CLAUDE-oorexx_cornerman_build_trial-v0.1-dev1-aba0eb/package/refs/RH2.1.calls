@@ -1,0 +1,6 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if sum(basket.price * basket.quantity) >= 50 and sum(basket.quantity where category = \\\"WINE\\\") <= 6 then shipping -> FREE\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if sum(basket.price * basket.quantity) < 50 or sum(basket.quantity where category = \\\"WINE\\\") > 6 then shipping -> PAID\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"shipping\", \"parameters\": [{\"name\": \"basket\", \"type\": \"ROWS\", \"columns\": [{\"name\": \"category\", \"type\": \"STRING\"}, {\"name\": \"price\", \"type\": \"NUMBER\"}, {\"name\": \"quantity\", \"type\": \"NUMBER\"}]}], \"returns\": [{\"name\": \"shipping\", \"type\": \"STRING\", \"values\": [\"FREE\", \"PAID\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "shipping"}	
+rules_promote	0	{"endpoint": "shipping", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "shipping", "to": "prod", "accept_gaps": true}	

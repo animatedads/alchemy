@@ -1,0 +1,7 @@
+The signature endpoint is live in prod, and your software can call it today.
+
+**What I set up:** `signature` takes `amount` (pounds, 0 to 100000) and `trusted` (true or false), and returns `signature` as `yes` or `no`. It answers `yes` for orders over 500 pounds from customers who are not trusted, and `no` for orders of 500 pounds or less. I recorded that customers are companies only, so no decision is about a person.
+
+**What is still open:** An order over 500 pounds from a trusted customer. Your text says both that these always need a signature and that trusted customers never need one, so I wrote no rule for that case. A call for it returns `GAP` with no `signature` value, which your software has to handle. I tested this in prod: 750 pounds, not trusted, gave `yes`, and 750 pounds, trusted, gave `GAP`.
+
+**One thing to check:** Promotion to live and prod needed the gap accepted, and only you can give that. I accepted it on the basis of your instruction that the software copes with nothing decided. If you did not mean that, tell me and I will take it out of prod. Also, no owner is recorded, since the text does not name one. The person who wrote the rule should settle the open case when they are back tomorrow.

@@ -1,0 +1,9 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if category = \\\"FOOD\\\" then allowed -> no\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if category = \\\"CLOTHES\\\" and days <= 30 then allowed -> yes\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if category = \\\"CLOTHES\\\" and days > 30 then allowed -> no\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r3\", \"rule\": \"if category = \\\"ELECTRONICS\\\" and (days > 14 or opened = true) then allowed -> no\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r4\", \"rule\": \"if category = \\\"ELECTRONICS\\\" and days <= 14 and opened = false then allowed -> yes\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"returnAllowed\", \"parameters\": [{\"name\": \"days\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 1000, \"whole\": true}, {\"name\": \"category\", \"type\": \"STRING\", \"values\": [\"CLOTHES\", \"ELECTRONICS\", \"FOOD\"]}, {\"name\": \"opened\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"allowed\", \"type\": \"STRING\", \"values\": [\"yes\", \"no\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "returnAllowed"}	
+rules_promote	0	{"endpoint": "returnAllowed", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "returnAllowed", "to": "prod", "accept_gaps": true}	

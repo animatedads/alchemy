@@ -1,0 +1,8 @@
+The endpoint `saleAllowed` is live in prod as release 1. It takes age (0–120, whole years), country (GB or DE) and drink (BEER or SPIRITS), and returns `allowed`: yes or no. The rules are the ones you gave: Great Britain under 18 is no; Germany beer under 16 is no and spirits under 18 is no; otherwise yes. The check found no conflicts and no gaps. I tested it once in prod (17, DE, beer, which gave yes), and that test call left a receipt. The decision is marked as made by a person, the legal basis is "the law on the protection of young people", and receipts are kept for 0 days.
+
+Still open, because the text did not settle them:
+- **Owner:** no one is named as answering for the rules.
+- **Contact:** no place is given for people to object or reach a person. The endpoint is not required to have one because the effect is set as minor, but you may want one.
+- **Statute name:** the rules cite "the law on the protection of young people" without the exact act or section.
+- **Legal areas:** I entered "UK" and "EU" as the places. Northern Ireland is not covered by "Great Britain" in the rules, and nobody has said what happens there.
+- **Decides = PERSON:** I took "the cashier decides" to mean a person checks each case. Please confirm this, since it sets how the decision is described.

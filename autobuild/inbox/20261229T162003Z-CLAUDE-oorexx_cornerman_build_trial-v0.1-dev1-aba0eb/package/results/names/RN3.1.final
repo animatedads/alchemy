@@ -1,0 +1,5 @@
+The `queue` endpoint is live in prod as release 1. Your software can call it now with `lang` (EN, CY or PL) and `vip` (true or false), and it returns `q` as MAIN, WELSH or FAST. The routing follows your text: VIP goes to FAST, other Welsh-speaking callers go to WELSH, and everyone else goes to MAIN. The rules are in one group, `queue`, and the checker found no conflicts and no gaps. A test call with `lang` CY and `vip` false returned WELSH from prod.
+
+Still open, because your text does not settle them:
+- **Values outside the list:** a `lang` other than EN, CY or PL, or a missing `lang` or `vip`, is refused by the endpoint. I did not decide what your software should do then.
+- **Decision about a person:** I recorded the endpoint as being about nobody, since you said the callers are companies only. Please confirm this is right.

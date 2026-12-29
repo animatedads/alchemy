@@ -1,0 +1,7 @@
+I set up `studentDiscount` and it is live in prod. Your software can call it now. A call with `student: true` returns `percent: 10` today, and `student: false` returns `percent: 0`. The rules are: 10 percent for students up to 31 December 2026, 15 percent from 1 January 2027, and 0 for everyone else. The check proves there are no gaps and no conflicts. Each decision gets a receipt, and the data is recorded as personal data, under contract basis, kept 30 days, with no children. I recorded the decision as automated and minor, as your text said, but I did not assess that against UK GDPR Articles 22A to 22D.
+
+Still open, because the text did not settle them:
+- **Automated decision:** nobody has checked the legal basis for a machine-only decision here, and the minor classification is your statement, not a finding.
+- **Who counts as a student:** the endpoint takes your true or false flag and does not define the term.
+- **Existing contracts:** it is not stated whether the 15 percent applies to contracts priced before 2027.
+- **Missing or invalid input:** what should happen if `student` is left out is not defined, so it returns the `otherwise` value of 0.

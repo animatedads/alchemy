@@ -1,0 +1,7 @@
+The `fee` endpoint is live in prod (release 1). It takes `sz` (S, M or L) and returns `amt` as a number: S gives 2, M gives 4, L gives 7. I checked it in prod with `sz = M`, which returned 4. It is marked as not being about a person, as you said.
+
+Still open, because your text does not settle them:
+- **Unit of `amt`:** no currency or unit is set.
+- **Start date:** no start date is set, so the rules apply from the day they were published.
+- **Regions:** nothing says whether the fee differs by place, so none is set.
+- **Other values of `sz`:** I set no fallback. Any value other than S, M or L is refused as invalid, and lowercase letters count as other values.

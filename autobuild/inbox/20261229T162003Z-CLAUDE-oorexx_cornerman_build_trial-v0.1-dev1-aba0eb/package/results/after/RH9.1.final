@@ -1,0 +1,7 @@
+The endpoint `kaution` is live in prod (release 1). It takes `mietwert` (euro, 0 to 100000) and `stammkunde` (true or false), and returns `euro` as a number. I encoded your rules as five rules, and the check found no conflicts and no gaps. A test call with 300 euro and not a regular customer returned 50. Customers are recorded as companies only, so the endpoint is marked as not about a person.
+
+Still open, because your text does not settle them:
+- **Owner:** no person is recorded as answering for the rules, since you did not name one.
+- **Start date:** the rules are in force from today with no end date. If the change should take effect on another day, tell me.
+- **Source:** the rules cite "Vorgabe des Auftraggebers" rather than a contract or document number.
+- **Whole euros:** the amounts are not restricted to whole numbers, so a non-whole `mietwert` is accepted.

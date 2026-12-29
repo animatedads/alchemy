@@ -1,0 +1,11 @@
+The `queue` endpoint is live in prod as release 1, and I checked it with three test calls there. It takes `lang` (EN, CY or PL) and `vip` (true or false), and returns `q`:
+
+- **FAST** when `vip` is true, whatever the language.
+- **WELSH** when `vip` is false and `lang` is CY.
+- **MAIN** in every other case, when `vip` is false.
+
+The release check found no conflicts and no gaps, and I did not need to accept any gaps. I marked the data as NOBODY, because you said the callers are companies only.
+
+Still open, and left as the text does not settle it:
+- **Missing or unexpected input.** I did not mark either parameter as required, and I did not write a rule for a call with no `lang` or no `vip`, or with a value outside the allowed list. Those calls get no decision, so your software needs to handle that case.
+- **Whether the decision is about a person.** I took your word that it is not, and I left out the fields for human review and a contact point, which apply only to decisions about people.

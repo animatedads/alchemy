@@ -1,0 +1,12 @@
+The `parking` endpoint is live in prod (release 1). A test call with zone A and resident true returned `permit: FREE`.
+
+**What it does:**
+- Zone A, resident true → FREE
+- Zone A, resident false → PAID
+- Zone B, any → PAID
+- It takes `zone` (A, B or C) and `resident` (true or false), and returns `permit` (FREE or PAID).
+- I recorded it as not being about a person (`data.about: NOBODY`), as you said.
+
+**Still open:**
+- **Zone C** has no rule. Calls for zone C get no decision, and I left it that way because the text does not say what happens there. I accepted that gap for prod, since you said your software can cope with no decision.
+- **Who decides and how it is reviewed** (whether the decision is made by a machine or a person, and the effect on people) is not set. The text did not say, so I did not fill it in.

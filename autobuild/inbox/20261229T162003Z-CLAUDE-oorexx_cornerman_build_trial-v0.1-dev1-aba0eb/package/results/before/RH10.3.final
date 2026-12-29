@@ -1,0 +1,7 @@
+The endpoint `saleAllowed` is live in prod as release 1. I checked it with one call (17-year-old, GB, beer), which returned `allowed: no` with the rule and the notice behind it. The rules cover the age limits you gave: GB under 18 for beer and spirits, DE under 16 for beer and under 18 for spirits, and yes otherwise. The data settings follow your brief: age is personal data, country and drink are not, receipts are kept 0 days, the basis is law, and it can concern children. I went through dev and live on the way, and I accepted no gaps. I did not make any decisions the text left open.
+
+Still open, for your colleague to settle:
+- **Statute:** the brief gives only "the law on the protection of young people". The rule cites that wording, not specific sections for the UK or Germany.
+- **Zero-day retention:** kept exactly as written. Confirm this is intended, since it also removes any record of refusals.
+- **Values outside the declared sets:** the rules only cover GB/DE and BEER/SPIRITS. I did not test what the endpoint does with other countries, drinks or ages outside 0–120.
+- **Cashier step:** the answer is advice for the cashier. If the till acts on `no` by itself, that goes against the brief.

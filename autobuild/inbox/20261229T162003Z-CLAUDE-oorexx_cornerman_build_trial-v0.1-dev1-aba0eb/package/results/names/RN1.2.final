@@ -1,0 +1,6 @@
+The `speed` endpoint is live in prod (release 1). A call with `road` set to TOWN returned `limit: 30`, and the check proved all three road types return the values you gave: TOWN 30, COUNTRY 60, MOTORWAY 70. I did not run the COUNTRY and MOTORWAY calls against prod myself. The endpoint takes `road` as a required value, so it refuses anything other than those three words. I marked it as not being about a person.
+
+Still open, for the person who wrote this:
+- **Unit:** the text gives only numbers. I left the unit off the result rather than guess between km/h and mph. Speed limits in the UK are usually in mph, so please confirm.
+- **Data:** I recorded that the decision is not about a person, as you said. Confirm that before relying on it.
+- **Other values:** no answer is defined for anything outside the three road types, because the text does not say what should happen then. Such calls are refused.

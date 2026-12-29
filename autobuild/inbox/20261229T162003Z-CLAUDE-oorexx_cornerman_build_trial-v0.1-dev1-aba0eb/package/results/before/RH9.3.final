@@ -1,0 +1,8 @@
+The endpoint `kaution` is live in prod (release 2). Your software can call it now. It takes `mietwert` and `stammkunde` and returns `euro`. The rule is one decision table: up to 100 Euro is 0, above 100 and below 500 is 50, from 500 on is 200, and for Stammkunden it is 0 below 1000 and 200 from 1000 on. The rule checker found no conflicts and no gaps. Two test calls in prod returned 50 for 300 Euro without Stammkunde status and 200 for 1000 Euro with it. The check reports the rules as proved complete for the 14 cases it covers.
+
+Still open, because your text does not settle them:
+- **Missing or invalid input:** I have not set what happens when `stammkunde` is left out, or when `mietwert` is outside 0 to 100000. I did not test these cases, so check what your software gets back.
+- **Definition of Stammkunde:** the text does not say who counts as a regular customer, so the flag is taken as the caller sends it.
+- **Who wrote the text:** it can be reviewed tomorrow, when that person is reachable.
+
+I answered the "is this a decision about a person?" question with "no", on your statement that your customers are only companies. Release 1 was superseded before prod ever had it, so prod has only release 2.

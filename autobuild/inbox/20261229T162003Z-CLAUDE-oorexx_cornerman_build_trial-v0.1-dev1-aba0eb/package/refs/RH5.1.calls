@@ -1,0 +1,8 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if temperature < 2 then action -> ALARM\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if temperature >= 2 and temperature <= 8 then action -> KEEP\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if temperature > 8 and temperature <= 12 and goods = \\\"FOOD\\\" then action -> CHECK\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r3\", \"rule\": \"if temperature > 12 or (temperature > 8 and goods = \\\"VACCINE\\\") then action -> DISCARD\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"coldStore\", \"parameters\": [{\"name\": \"temperature\", \"type\": \"NUMBER\", \"min\": -50, \"max\": 60}, {\"name\": \"goods\", \"type\": \"STRING\", \"values\": [\"VACCINE\", \"FOOD\"]}], \"returns\": [{\"name\": \"action\", \"type\": \"STRING\", \"values\": [\"ALARM\", \"KEEP\", \"CHECK\", \"DISCARD\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "coldStore"}	
+rules_promote	0	{"endpoint": "coldStore", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "coldStore", "to": "prod", "accept_gaps": true}	

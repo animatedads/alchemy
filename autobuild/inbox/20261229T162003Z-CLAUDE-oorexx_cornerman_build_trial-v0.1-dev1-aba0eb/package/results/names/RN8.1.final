@@ -1,0 +1,9 @@
+The `level` endpoint is live in prod as release 1. A test call with smoke true and heat false returned AMBER.
+
+- **Rules:** RED when smoke and heat are both true, AMBER when only one is true, GREEN when neither is. The four cases are proved to cover every input with no conflicts.
+- **Data:** marked as not about a person, as you said.
+- **Promotion:** it went dev, then live, then prod, all today.
+
+Still open:
+- **Missing values:** your text does not say what should happen if smoke or heat is not sent. I marked both as required, so a call without either is refused rather than answered. Please confirm that is what you want, or tell me what it should do instead.
+- **Anything else:** your text doesn't cover contact details, retention or other data questions, because the endpoint is not about a person, so I left them alone.
