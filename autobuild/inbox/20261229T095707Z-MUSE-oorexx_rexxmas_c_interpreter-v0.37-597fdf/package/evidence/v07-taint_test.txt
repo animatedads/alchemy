@@ -1,0 +1,20 @@
+PASS tainted copied buffer rejected
+PASS taint diagnostic
+PASS dummy never invoked
+PASS sink finding journaled
+PASS origin stdin preserved
+execute:arg1 stdin SEC_TAINT:command
+PASS constant string accepted
+PASS dummy result
+PASS dummy invoked once
+PASS tainted printf format rejected
+PASS format taint diagnostic
+PASS percent n security policy
+PASS explicit policy category
+PASS unbounded gets refused
+PASS gets policy
+PASS unregistered command refused
+PASS command policy
+PASS unbounded scanf refused
+PASS scanf policy
+18 taint/security assertions, 0 failures
