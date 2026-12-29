@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "ibm_4361_oorexx", "version": "0.4-dev19", "kind": "oorexx" },
+  "tests": [
+    { "name": "suite", "argv": ["sh", "run_tests.sh"], "timeout_seconds": 600 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/ibm_4361_oorexx_v0.4-dev19" } },
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [] }
+}
