@@ -12,7 +12,7 @@
 ::attribute time get
 ::attribute quantum                                        /* tenths of a microsecond that a machine may go before the next one has its turn */
 ::attribute counts get
-::constant module_version "0.4-dev20"
+::constant module_version "0.4-dev21"
 ::constant module_lastChanged "2026-12-29"
 ::constant HELD_FREE 1; ::constant LIST_FILLED 2; ::constant CALLED 4; ::constant MEMBER_GONE 8
 ::method init

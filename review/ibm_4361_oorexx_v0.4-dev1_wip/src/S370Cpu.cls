@@ -46,7 +46,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev20"
+::constant module_version "0.4-dev21"
 ::constant module_lastChanged "2026-12-28"
 ::constant behaviour "0.4-dev15"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */

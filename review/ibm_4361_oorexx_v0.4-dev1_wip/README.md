@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev20
+# IBM 4361 ooRexx machine, v0.4-dev21
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -136,7 +136,8 @@ of before are reported as reset. Without the device the programs end with 0C1, a
 ## Several machines as one
 
 `src/S370Sysplex.cls` is the hardware of a sysplex: one clock, a coupling facility with locks, lists and validity bits, signals, disks that several
-machines share with a real RESERVE, and fencing. Programs reach it with DIAGNOSE; [docs/SYSPLEX.md](docs/SYSPLEX.md) has the orders. MVS does not use it yet.
+machines share with a real RESERVE, and fencing. Programs reach it with DIAGNOSE; [docs/SYSPLEX.md](docs/SYSPLEX.md) has the orders. MVS 3.8j uses it through
+`guest/aosxcf.asm`, a started task that is switched on and off while MVS runs: takeover, ENQ and VSAM for all systems. `sh aos.sh plex` in `alchemyos3xx` starts two systems. It is an experiment.
 
 ## Speed
 
@@ -149,7 +150,7 @@ One steps when one wants to see under the hood, and has the performance when one
 
 The configuration uses it when it is there. `processor engine=step`, or `S370_BLOCKS=0` in the environment, has every instruction done in ooRexx, and so
 does a trace, for as long as it is set: `cpu~trace=...` steps, `cpu~trace=.nil` goes on in blocks. Without the library the machine is what it was, only slower, and since
-v0.4-dev20 it says so once, on the error stream and through the Alchemy logging framework when that is in REXX_PATH, with the command that builds the engine
+v0.4-dev21 it says so once, on the error stream and through the Alchemy logging framework when that is in REXX_PATH, with the command that builds the engine
 (`src/S370Notice.cls`). Before that nothing told you: a Muse waited 20 minutes for a compilation that takes less than two.
 
 - **Nothing is copied.** `native/s370block.cpp` works on the data of the machine's own `MutableBuffer`s: 16 MB of storage, the storage keys, the registers.

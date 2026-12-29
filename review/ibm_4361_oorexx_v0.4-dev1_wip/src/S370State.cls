@@ -6,7 +6,7 @@
    It is given back only to a connection of the same kind. In a state of /3 every panel is off: say switchOn, and its session goes on. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev20"
+::constant module_version "0.4-dev21"
 ::constant module_lastChanged "2026-12-28"
 ::method save class
   use arg machine,path

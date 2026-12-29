@@ -15,7 +15,7 @@
 ::attribute holder                                         /* the drive that has reserved it */
 ::attribute waiting get                                    /* drives that were told busy, and shall hear when it is free */
 ::attribute touched                                        /* tracks written since somebody looked, S370Timeline.cls */
-::constant module_version "0.4-dev20"
+::constant module_version "0.4-dev21"
 ::constant module_lastChanged "2026-12-28"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
@@ -95,7 +95,7 @@
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev20"
+::constant module_version "0.4-dev21"
 ::constant module_lastChanged "2026-12-28"
 ::method init
   expose volume type cyl head pos state mask xmark found sector t joint

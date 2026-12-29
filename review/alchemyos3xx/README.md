@@ -30,11 +30,17 @@ sh aos.sh build TK5/mvs-tk5/dasd WORK        load MVS, apply the overlays, keep 
 sh aos.sh start TK5/mvs-tk5/dasd WORK        a fresh start with the changes; every overlay is checked
 sh aos.sh verify TK5/mvs-tk5/dasd WORK       the same checks again, from the saved state, without a new start
 sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; go on from the saved state
+sh aos.sh plex TK5/mvs-tk5/dasd WORK                    two systems as a sysplex
+sh aos.sh run TK5/mvs-tk5/dasd WORK OUT A.jcl B.jcl     card decks, any JCL
 sh aos.sh pl1 TK5/mvs-tk5/dasd WORK OUT A.pl1 B.pl1     PL/I sources through the PL/I (F) compiler of MVS
 ```
 
 `sh aos.sh list TK5/mvs-tk5/dasd WORK` shows the overlays. `build` takes names as well: `... WORK 10-logon 30-rexx`. If it stops, mend the cause and say `build` again; it goes on with the overlay that is missing.
 A new terminal is empty until its first key: press CLEAR.
+
+`run` needs `start` first. A deck may hold several jobs. For each one it writes the whole printout, `OUT/DECK.JOBNAME.prt`, and `OUT/DECK.codes` has a line for each job:
+`PAYROLL COB=0000 LKED=0000 GO=0000`, `GO=ABEND S0C7`, or `NOT-RUN JCL error`. The name of the job is that of the deck, everything else of the JOB statement comes from your `jobcard.txt`.
+All decks of one call run on the same system, and **nothing they change on the disks is kept afterwards**. The answer of the command is 0 when every job ran; codes and abends are answers, not faults.
 
 `pl1` needs `start` first. For each source it compiles, links and runs, and writes `OUT/A.out` (what the program printed), `OUT/A.msg` (the messages of the compiler)
 and `OUT/A.prt` (everything). The log has the codes, for example `A: PL1L=0004 LKED=0000 GO=0000`; `GO=2000` is a program that ended by the ERROR condition. The compiler reads
@@ -57,6 +63,22 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `20-services` | HTTPD at 8080 and FTPD at 2121 come up at every start | SYS2.LINKLIB(X75OFFL), SYS1.PROCLIB(X75OFFL), SYS1.PARMLIB(COMMND75) |
 | `30-rexx` | proves BREXX/370 3.1.0, which TK5 Update 6 has, and adds our exec AOS: `RX AOS` | SYS2.EXEC(AOS) |
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
+| `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
+
+### 50-sysplex
+
+`sh aos.sh plex` starts two systems, TK5R and TK5S, on one clock with a coupling facility made of ooRexx: one JES2 spool, TSO002 as a common disk, everything else private to each.
+It takes three to five minutes with the block engine. Both show **PLEXISH** on their logon screen while the locks hold for all systems.
+
+| At the console of either system | |
+|---|---|
+| `F AOSXCF,GLOBAL` | locks (ENQ) and VSAM hold for all systems; the names that count are in SYS1.PARMLIB(AOSGRS00) |
+| `F AOSXCF,LOCAL` and `F AOSXCF,LOCAL,FORCE` | back to MVS as it was |
+| `F AOSXCF,STATUS`, `P AOSXCF` | how it is; goodbye |
+
+A system that dies is cut off after about 6 seconds, and the other one takes its jobs (`/*JOBPARM RESTART=Y`) after about 24. On a machine without a sysplex the same AOSXCF says so and ends.
+What was tested, and what is not covered, is in docs/SYSPLEX.md of the emulator. **It is an experiment: do not trust it with anything you cannot lose.** Terminals from outside (`serve`) are for a single system
+so far; the two systems of a sysplex are worked from ooRexx, see `src/AosPlex.cls`.
 
 ### 40-kicks
 

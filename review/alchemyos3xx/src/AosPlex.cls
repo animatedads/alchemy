@@ -1,17 +1,27 @@
-/* MvsPlex.cls - two or more MVS systems on one JES2 spool. TK5 stays as it is: every system has its own copy of the volumes in the machine,
-   a few cards are exchanged there, and the volume with the spool is one object for all.
+/* AosPlex.cls - a sysplex of two AlchemyOS3xx systems: one JES2 spool, TSO002 as a common disk, one clock, a coupling facility. The hardware is S370Sysplex.cls
+   of the emulator. TK5 stays as it is: every system has its own copy of the volumes in the machine, and a few cards are exchanged there.
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 29 December 2026. */
 ::options digits 20
-::class MvsPlex public
+::class AosPlex public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-29"
+::attribute log
 ::attribute plex get
 ::attribute machines get
 ::attribute said get
 ::constant SHARED "0249 0191"                              /* the spool, and TSO002 for ordinary data */
 ::method init
   expose plex machines names said work volumes emulator layers
-  use arg work,volumes,emulator,names,layers=""            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
+  self~log=.nil; use arg work,volumes,emulator,names,layers=""            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
   plex=.S370Sysplex~new; plex~quantum=3000; machines=.array~new; said=.array~new; call SysMkDir work
   do i=1 to names~items; self~define(i); end
+/* both systems from the start: the first one makes the common spool new, the second joins it. Answers the questions that MVS and JES2 ask */
+::method start
+  expose machines names said
+  do i=1 to machines~items; self~load(i); up=.false
+    do 400 until up; up=self~await(i,"system initialization complete",2); if said[i]~lines~items=0 then iterate; l=said[i]~lines~lastItem
+      if l~pos("IEA120A")>0 then self~command(i,"R 0,CONT",1); if l~pos("$HASP436")>0 then self~command(i,"R 0,Y",1); end
+    if \up then raise syntax 40.900 array(names[i] "does not come up, see said.log"); self~go(20); self~note(names[i] "is complete"); end
 ::method define private
   expose plex machines names said work volumes emulator layers
   use arg i
@@ -38,7 +48,7 @@
   do r over volume~update(track%h,track//h); c=r[3]~countstr(a); if c>0 then do; r[3]=r[3]~changestr(a,b); n=n+c; end; end
   if n=0 then raise syntax 40.900 array("not on track" track":" old); return n
 ::method load; expose machines names; use arg i; machines[i]~load("0390"); self~note(names[i] "is loaded")
-::method note; expose plex; use arg t; say format(plex~time/10000000,6,1) t
+::method note; expose plex; use arg t; t="clock" format(plex~time/10000000,,1)":" t; if self~log==.nil then say t; else self~log~log(.Log~INFO,t)
 ::method clock; expose plex; return plex~time/10000000
 ::method go; expose plex; use arg seconds; w=plex~run((seconds*10000000)%1); do m over plex~members; if m~stopped\=="" & m~stopped\=="not loaded" then raise syntax 40.900 array("member" m~number "stopped:" m~stopped m~machine~cpu~pswString~c2x); end; return w
 ::method await                                             /* until system I says this; .false when it does not within so many seconds of their clock */
@@ -64,3 +74,4 @@
 ::requires "S370State.cls"
 ::requires "S370Configuration.cls"
 ::requires "S370Sysplex.cls"
+::requires "LoggingCore.cls"
