@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.extproc",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev62",
+ "title": "ILE RPG: arrays of characters of varying length; procedures of the host (open, read, close of a stream file)",
+ "section": "start",
+ "summary": "Since 0.1-dev47, parts B8 and C of Tom Dyer's order through the AS/400 platform (REQ-00016375).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "VARCHAR(n) DIM(m): an array that stands alone; each element has its own length; in expressions, as a target, with +=, %LEN",
+  "Not: in a procedure or data structure, as a parameter, with first values, in %LOOKUP, as a whole array",
+  "DCL-PR NAME INT(10) EXTPROC('name') of a procedure that is in no source: a call goes to the host",
+  "machine~environment~programs with knowsProcedure(name), which answers 1, and callProcedure(name, parameters); the name is as written between the apostrophes",
+  "parameters: an array of bytes. First the value that comes back, 4 bytes binary, when the prototype has a type; then one for each parameter",
+  "INT(10) and UNS(10) with VALUE or CONST: 4 bytes binary. POINTER VALUE with %ADDR(field): the bytes of the field, which the host can change. POINTER VALUE OPTIONS(*STRING): a work field with the characters and X'00' behind them; read to the first X'00'",
+  "The answer: .nil, or a directory with PARAMETERS, and ID, TEXT, DATA for an escape message",
+  "%ADDR is modelled only as such a parameter; pointers as values are not",
+  "Without a host, or for a name it does not know: OBJECT_NOT_FOUND when the call runs",
+  "Not checked against IBM's compiler"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_flylo.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev62/src/IbmRpgFree.cls",
+   "sha256": "b1280c1b30d9df184cd88f4f604e8f86f25db5a988f9384bafe27607f7847f0d",
+   "claim": "RpgFreeForm: externals, statement (DCL-PR)"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev62/src/IbmRpg.cls",
+   "sha256": "14f0f3c905da1527af17c818a5f1eac21a63ecd253ccc44e181673e9337d70b9",
+   "claim": "RpgTranslator: external, callExternal, xBif (%ADDR), xPrimary and assign (varying elements), declarations"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev62/src/IbmMi.cls",
+   "sha256": "1b23ce7e0360bdc47a7c42a31421c5ce47565d4d7aea2c3c4899841901f61016",
+   "claim": "MiCpu: hostProgram; MiAssembler: systemName"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev62/tests/test_rpg4_flylo.rex",
+   "sha256": "748e8dee140026d30073e9d63ec470cffc93af4edba8e4248569d9520f0abb06",
+   "claim": "47 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
