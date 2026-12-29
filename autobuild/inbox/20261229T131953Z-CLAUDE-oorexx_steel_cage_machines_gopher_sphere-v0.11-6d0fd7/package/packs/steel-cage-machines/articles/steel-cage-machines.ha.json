@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.ha",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "High availability as a client sees it: a PC on the takeover address of a two-node AlchemyOS4",
+ "summary": "Tom Dyer noted on 29 December 2026 that AlchemyOS4 runs in HA mode if it is given a buddy. From v0.1-dev8 tests/test_ha.rex shows what an application on a virtual PC sees of that: a cluster of two systems in AlchemyOS4's own laboratory (PowerHA of oorexx_as400_platform v0.1-dev40: independent ASP IASP1, geographic mirroring, cluster resource group PAYCRG with the takeover address 10.0.10.50), and a PC of this package plugged into the laboratory's switch, whose ODBC data source names the takeover address. The host servers are the system's own, started with STRHOSTSVR; no front of this package is used, and the password is the one of that run (lab~door~text). AlchemyOS4 is unchanged. Architecture: Tom Dyer. Code: Claude (Fable 5.2); AlchemyOS4 and its PowerHA by Claude (Opus 5.6). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "The PC joins the laboratory like any switch: net~add(lab~switch); net~add(card); net~link(card~port, lab~switch~port(4), .NetworkConnector~fibre). The card of oorexx_cisco_switch v3.5 and the line of AlchemyOS4 speak the same TCP on that switch.",
+  ".Os4LabTurns~join(room, lab) of src/CageOs4.cls: the laboratory's servers work in turns (lab~turn); the room gives them a turn whenever a client waits (room~pump).",
+  "1. Through the takeover address the PC reads PAYLIB.WAGES in the independent ASP and inserts a row. A wrong password of the run is refused with 28000.",
+  "2. CHGCRGPRI PAY PAYCRG (a planned switchover): RUNSQL at NODEB counts the row that the PC wrote; the address is NODEB's now and answers ping; the old node at its own address says CPF2110, there is no library PAYLIB.",
+  "3. twin NODEB off while NODEB is primary: failover. The same data source, nothing changed on the PC, reads both rows from the first node and writes again.",
+  "4. After STRCLUNOD PAY NODEB, CHGASPSSN PAYSSN *RESUME and CHGCRGPRI, the port of NODEB on the switch is shut: DSPCLUINF at the first node says NODEB PARTITION, the takeover address is silent (CWBCO1048), and the first node does not take the library by itself. With the port open again NODEB is ACTIVE.",
+  "A limit that the test states: a twin of the laboratory does not serve the host servers (STRHOSTSVR there answers ALC0021). While NODEB is primary the PC gets CWBCO1049, the server application is not started, at an address that answers ping. It is asked of lane as400-platform; when a twin serves them, checks 2b, 2c and 4e change to reading rows.",
+  "Not shown: a session that stays open across the switchover (isql connects for each run), performance, any comparison with a real cluster. The cage shows whether the behaviour is right, not how fast a real system would be.",
+  "Checked: tests/test_ha.rex, 19 checks, with oorexx_as400_platform v0.1-dev40, oorexx_cisco_switch v3.5, ooRexx 5.4.0."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev12.zip",
+   "sha256": "49ed618c3e1b2ae9e5035effcd7a17934ddd6a84cefbbd82fdd5354efd17f980"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.db2",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.machine"
+ ],
+ "version": "0.11"
+}
