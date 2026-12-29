@@ -1,0 +1,10 @@
+#@ title Green screens
+#@ CORE 340 60
+#@ PROD 340 250
+#@ GREEN 120 250
+#@ BLUE 560 250
+switch CORE
+vlan 10 SHOP
+as400 PROD 10.0.10.10 vlan 10 port 1 {shop}
+terminal GREEN 10.0.10.30 vlan 10 port 2
+terminal3270 BLUE 10.0.10.31 vlan 10 port 3

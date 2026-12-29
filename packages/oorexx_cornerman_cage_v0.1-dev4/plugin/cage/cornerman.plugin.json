@@ -1,0 +1,127 @@
+{ "schema": "cornerman.plugin/1",
+ "id": "cage",
+ "version": "0.1-dev4",
+ "title": "Steel Cage",
+ "summary": "Draw a network of emulated machines (Cisco switches, AS/400, Linux, Windows, Mac, Active Directory, a cloud), switch it on, work at every machine, break it and wind it back. It is sealed: it has no way to any real network.",
+ "credits": {"architect": "Tom Dyer", "coder": "Claude (Opus 5.6); switch and cloud Muse; computers Claude (Fable 5.2); terminals ChatGPT", "lane": "steel-cage"},
+ "package": {"files": [{"path": "CageSurface.cls", "sha256": "18918e614ec2ecd9d735988cd65cf3161e60399140da3d9db9525bfb29011a15"}, {"path": "cage.html", "sha256": "6e2e299de4bac84d78f13d0abe9dee54a46be64abbaf01fa082a2109c0c9e36b"}, {"path": "cage.css", "sha256": "3bf6321e53d9730e7eee0ad2bcf2bb7088296b2a9d6aa40873e7cad608f1bfb0"}, {"path": "cage.js", "sha256": "622306ec92c69d75b76d158dcff25bbca54957527397339a11b28a45215bd9a7"}], "main": "CageSurface.cls"},
+ "surface": "CageSurface",
+ "placement": "OWN_MI",
+ "requires": {"core": ">=0.1-dev43"},
+ "scopes": {"cage.read": "READONLY", "cage.use": "USER"},
+ "data": {"stores": [{"name": "designs", "residency": "ZONED"}]},
+ "meters": ["cage.starts", "cage.steps"],
+ "page": {"html": "cage.html", "files": ["cage.css", "cage.js"], "tools": ["cage.kinds", "cage.designs", "cage.open", "cage.read", "cage.place", "cage.wire", "cage.unwire", "cage.vlan", "cage.change", "cage.pair", "cage.remove", "cage.write", "cage.undo", "cage.delete", "cage.start", "cage.state", "cage.type", "cage.screen", "cage.key", "cage.break", "cage.rewind", "cage.stop"]},
+ "tools": [
+  {"name": "cage.kinds", "title": "Show what can be placed", "description": "Every machine that can be placed, with its console, its choices of system, whether it can be a pair, and what to try first. Call this first.",
+   "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+   "method": "TOOL_KINDS", "scope": "cage.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.designs", "title": "List my networks", "description": "List my networks.",
+   "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+   "method": "TOOL_DESIGNS", "scope": "cage.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.open", "title": "Begin a network", "description": "Begin a new network, empty, from an example, or from the text of a model. The answer has its id. An example is the quickest way to see how a model looks: read gives its text.",
+   "inputSchema": {"type": "object", "properties": {"from": {"type": "string", "maxLength": 16, "description": "empty, or an example: office, pair, ring, cloud, domain, terminals"}, "text": {"type": "string", "maxLength": 60000, "description": "or the text of a model"}}, "required": [], "additionalProperties": false},
+   "method": "TOOL_OPEN", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.read", "title": "Read a network", "description": "The whole network: things with addresses and VLANs, cables with their names and ports, problems (stops true: it cannot start), and its text.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "from open or designs, such as d1"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_READ", "scope": "cage.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.place", "title": "Place a machine", "description": "Place a machine. Its name, a free address and a cable to the nearest switch are found for you. Place a switch first. With pair, two of a kind are placed at two switches where there are two, and an AS/400 pair becomes a PowerHA cluster with a shared address.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "kind": {"type": "string", "maxLength": 20, "description": "from kinds, such as linux"}, "name": {"type": "string", "maxLength": 12, "description": "found for you when left out"}, "x": {"type": "integer", "minimum": 0, "maximum": 4000, "description": "place on the board, to the right"}, "y": {"type": "integer", "minimum": 0, "maximum": 4000, "description": "and down"}, "words": {"type": "string", "maxLength": 200, "description": "the system, one of the choices that kinds gives"}, "vlan": {"type": "integer", "minimum": 1, "maximum": 4094, "description": "the first VLAN when left out"}, "inside": {"type": "string", "maxLength": 12, "description": "the name of a cloud, to start it there"}, "pair": {"type": "boolean", "description": "place two of it as a pair"}}, "required": ["design", "kind"], "additionalProperties": false},
+   "method": "TOOL_PLACE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.wire", "title": "Draw a cable", "description": "Draw a cable from a machine to a switch, or between two switches. A machine has one cable; a new one replaces it.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "name": {"type": "string", "maxLength": 12, "description": "a machine or a switch"}, "to": {"type": "string", "maxLength": 16, "description": "a switch, or a port of it such as CORE2:7"}}, "required": ["design", "name", "to"], "additionalProperties": false},
+   "method": "TOOL_WIRE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.unwire", "title": "Take a cable away", "description": "Take a cable away.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "cable": {"type": "string", "maxLength": 40, "description": "its name, as read gives it"}}, "required": ["design", "cable"], "additionalProperties": false},
+   "method": "TOOL_UNWIRE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.vlan", "title": "Add, rename or remove a VLAN", "description": "Add, rename or remove a VLAN.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "id": {"type": "integer", "minimum": 1, "maximum": 4094, "description": "its number"}, "name": {"type": "string", "maxLength": 32, "description": "empty removes it"}}, "required": ["design", "id"], "additionalProperties": false},
+   "method": "TOOL_VLAN", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.change", "title": "Change a thing", "description": "Change a thing.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "name": {"type": "string", "maxLength": 12, "description": "which one"}, "field": {"type": "string", "maxLength": 8, "description": "name, address, vlan, words, x, y, or title for the network itself"}, "value": {"type": "string", "maxLength": 200, "description": "the new one"}}, "required": ["design", "field"], "additionalProperties": false},
+   "method": "TOOL_CHANGE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.pair", "title": "Make two machines a pair", "description": "Make two AS/400 of one VLAN a PowerHA pair: a mirrored library SHOPHA and an address that goes with the primary system. In the running network a switchover is CHGCRGPRI SHOPCLU SHOPCRG at the primary.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "one": {"type": "string", "maxLength": 12, "description": "the first, which will be primary"}, "two": {"type": "string", "maxLength": 12, "description": "the second"}, "address": {"type": "string", "maxLength": 15, "description": "goes with the primary; found for you"}, "apart": {"type": "boolean", "description": "take a pair apart instead"}}, "required": ["design", "one", "two"], "additionalProperties": false},
+   "method": "TOOL_PAIR", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.remove", "title": "Remove a thing", "description": "Remove a thing.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "name": {"type": "string", "maxLength": 12, "description": "which one. What a cloud started goes with it"}}, "required": ["design", "name"], "additionalProperties": false},
+   "method": "TOOL_REMOVE", "scope": "cage.use", "effect": "DESTRUCTIVE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.write", "title": "Replace the whole text", "description": "Replace the network by the text of a model. It is read as a whole or refused as a whole, with the line that is wrong.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "text": {"type": "string", "maxLength": 60000, "description": "the model"}}, "required": ["design", "text"], "additionalProperties": false},
+   "method": "TOOL_WRITE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.undo", "title": "Undo the last change of the drawing", "description": "Undo the last change of the drawing.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_UNDO", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.delete", "title": "Delete a network", "description": "Delete a network.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_DELETE", "scope": "cage.use", "effect": "DESTRUCTIVE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.start", "title": "Switch the network on", "description": "Switch the network on. It runs in a process of its own, sealed from every real network. It takes 5 to 15 seconds; ask state until it says UP or FAILED with the reason. Changes of the drawing count at the next start.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network. It stands after some seconds: call state"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_START", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.state", "title": "How does it stand?", "description": "OFF, STARTING, UP, FAILED with why, or STOPPED when nobody used it for a while. When UP: which machines are off, which cables are cut, which terminal is connected to what, and the last steps.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_STATE", "scope": "cage.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.type", "title": "Type at a machine", "description": "Type lines at a machine and get what it shows. It is an emulator: what it does not model it says so, and never pretends.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network, which must run"}, "machine": {"type": "string", "maxLength": 12, "description": "where"}, "lines": {"type": "string", "maxLength": 20000, "description": "what: IOS at a switch, CL at an AS/400, bash, zsh or PowerShell at a computer, the provider's words at a cloud. Several lines are run one after the other"}}, "required": ["design", "machine", "lines"], "additionalProperties": false},
+   "method": "TOOL_TYPE", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.screen", "title": "Look at a terminal", "description": "The screen of a terminal as rows of text and its input fields with row, col, length and hidden. With connect it calls an AS/400 first. Sign on as QSECOFR with the password SESAME.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "machine": {"type": "string", "maxLength": 12, "description": "a 5250 or 3270 terminal"}, "connect": {"type": "string", "maxLength": 40, "description": "the name or the address of an AS/400 to connect to first"}}, "required": ["design", "machine"], "additionalProperties": false},
+   "method": "TOOL_SCREEN", "scope": "cage.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "cage.key", "title": "Press a key at a terminal", "description": "Fill in fields of the screen and press a key. Take row and col of the fields from screen or from the last answer.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "machine": {"type": "string", "maxLength": 12, "description": "the terminal"}, "key": {"type": "string", "maxLength": 8, "description": "ENTER, F1 to F24, PAGEUP, PAGEDOWN, HELP, CLEAR; at a 3270 PF1 to PF24 and PA1 to PA3"}, "fields": {"type": "string", "maxLength": 20000, "description": "what is typed first: a JSON list of {row, col, text}"}}, "required": ["design", "machine"], "additionalProperties": false},
+   "method": "TOOL_KEY", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.break", "title": "Break or mend something", "description": "Cut or mend a cable, take the power from a machine or give it back, or make a cable bad. Use it to see what a design does when something fails.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "action": {"type": "string", "maxLength": 5, "description": "cut or mend a cable, off or on for the power of a machine, spoil for a bad cable"}, "what": {"type": "string", "maxLength": 40, "description": "the cable or the machine"}, "fault": {"type": "string", "maxLength": 60, "description": "with spoil: loss 20 7, latency 3, or another fault of the switch's cables"}}, "required": ["design", "action", "what"], "additionalProperties": false},
+   "method": "TOOL_BREAK", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.rewind", "title": "Go back", "description": "Undo the last steps that were done in the running network, or all of them. The network is built again and the steps before are repeated.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network"}, "count": {"type": "integer", "minimum": 0, "maximum": 100000, "description": "how many steps; all of them when left out"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_REWIND", "scope": "cage.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "cage.stop", "title": "Switch the network off", "description": "Switch the network off.",
+   "inputSchema": {"type": "object", "properties": {"design": {"type": "string", "maxLength": 8, "description": "the network. What was done in it is gone; the drawing stays"}}, "required": ["design"], "additionalProperties": false},
+   "method": "TOOL_STOP", "scope": "cage.use", "effect": "DESTRUCTIVE", "content":"UNTRUSTED",
+   "idempotent": false
+}
+ ]
+}
