@@ -1,0 +1,14 @@
+# Tom's test, steps 1 and 2, with the machines of oorexx_steel_cage_machines
+switch   CORE
+vlan     10  SHOP
+vlan     30  CLOUDLINE
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.30.1 vlan 30 port 22
+uses     CageMachines.cls
+cloud    IBMC    ibm 10.0.30.2 vlan 30 port 6  10.3.0.0/16  10.0.10.0/24
+in       IBMC    create-vpc shop 10.3.0.0/16
+in       IBMC    create-subnet back shop 10.3.1.0/24 az-a private
+in       IBMC    create-sg plant shop
+in       IBMC    sg-rule plant in allow tcp 10.0.10.0/24 22
+in       IBMC    sg-rule plant in allow icmp 10.0.10.0/24 0-65535
+linux    WEB     10.0.10.40 vlan 10 port 3
+windows  OFFICE  10.0.10.50 vlan 10 port 4
