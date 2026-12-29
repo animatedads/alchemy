@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.judge",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "ringer",
+ "version": "0.1-dev1",
+ "title": "How it was tested",
+ "summary": "The judge is the real MySQL 8.0.46. tests/mysql/judge.py sends the same statements to both and compares answers, ids and error numbers. replay.py needs no MySQL: 1026 statements with recorded answers. hard.py: two who write, broken lines, kill -9 in the middle of transactions, restarts; 160 kills in the main run lost nothing that was confirmed. A web application of a stranger gave 57 identical results on Ringer and on MySQL. All three versions v0.22-dev1 to dev3 have PASS from Autobuild. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Expectations were sealed before the code: tests/mysql/expected.txt."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/tests/mysql/judge.py",
+   "sha256": "fbbadfdb8a4c6010b6bafe04444d0661994eed9daf862edb6bfbf90ca2eb4730"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/tests/mysql/replay.py",
+   "sha256": "203ecc68a350571f7bbc1a9969469ebe265d6ce231b9eaca3418476856cb4303"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/tests/mysql/hard.py",
+   "sha256": "c03d13824d0ca352a0c534b853bedfc3c737f41e6bf5c582a0019a4f9b7cdb26"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/tests/mysql/expected.txt",
+   "sha256": "45528bf78c061f897c1e10e76c24dab000b5b1afc8e6f3d096f291164cf3b918"
+  }
+ ],
+ "related": [
+  "ringer.start",
+  "ringer.move",
+  "ringer.sql",
+  "ringer.differs",
+  "ringer.cage"
+ ]
+}

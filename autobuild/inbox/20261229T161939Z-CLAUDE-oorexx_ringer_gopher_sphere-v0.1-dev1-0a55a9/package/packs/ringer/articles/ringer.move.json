@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.move",
+ "kind": "article",
+ "section": "start",
+ "sphere": "ringer",
+ "version": "0.1-dev1",
+ "title": "Leave v0.21.2: SQL injection",
+ "summary": "Do not use v0.21.2 or older with texts from outside. MySQL programs write a quote inside a text as backslash quote. The old version gave that to the database unread, and the database does not know the backslash, so a text from a web form could become part of the statement although the program did everything right. Since v0.22-dev1 a statement is read once by MySQL's rules (src/MySQLText.cls) and texts become values. No program has to change for the move. Databases of the old version are read as they are. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "A text never reaches the database as part of a statement."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/src/MySQLText.cls",
+   "sha256": "3e67eca8d9f31e24ee7a2239f38ddcec3bb005e2294f130d41a52df34caceb78"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/README.md",
+   "sha256": "5d9044c880ab9bf626c18a42d40b53f7659406a47b46438ac222dbe149c52b10"
+  }
+ ],
+ "related": [
+  "ringer.start",
+  "ringer.sql",
+  "ringer.differs",
+  "ringer.judge",
+  "ringer.cage"
+ ]
+}
