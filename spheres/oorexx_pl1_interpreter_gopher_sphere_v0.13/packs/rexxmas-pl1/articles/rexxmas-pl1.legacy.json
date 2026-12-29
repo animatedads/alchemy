@@ -1,0 +1,58 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.legacy",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Source as card images, and one layout laid over another: DEFINED, two BASED layouts, UNSPEC",
+ "version": "0.13",
+ "summary": "Since v0.6. Tom Dyer, 29 December 2026: most people's PL/I was compiled thirty years ago and nobody has touched it since. Such source is card images, and such programs read the same bytes in more than one way. Both are run now. No compiler judged these results; the bytes are those the manuals give for records. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Margins: e~margins = .array~of(2, 72), or pl1.rex --margins 2,72. Only the text in those columns is read; the sequence numbers in 73 to 80 and the control character in column 1 are left out. Line numbers stay those of the file.",
+  "A first line *PROCESS MARGINS(2,72); sets the margins by itself. Every *PROCESS or %PROCESS line is passed over; its other options are not read.",
+  "With no margins set, a REFUSE SYNTAX of a source in which more than half the lines have digits in columns 73 to 80 says that it looks like card images and names the option. The engine does not guess the margins by itself.",
+  "DEFINED: DCL B ... DEFINED A, with POSITION(n) or without. B can be a scalar, an array or a structure. Each reference to B makes B anew from the bytes of A; each store into B writes only the bytes of the item stored into back to A.",
+  "Two BASED layouts on one pointer: when the pointer addresses storage with another layout than the BASED variable used, the variable is a view of that storage in the same way. Before v0.6 this was REFUSE OVERLAY.",
+  "Since v0.13 UNSPEC takes an expression too, as UNSPEC(SUBSTR(W, 3, 2)) or UNSPEC(H + 1): the bytes its value has in storage. Found when the record-file witness job was written.",
+  "UNSPEC(x) answers the bytes of x as a bit string; UNSPEC(x) = bits sets them, short values filled with zero bits on the right, long ones cut.",
+  "The bytes: CHARACTER one byte a character; PICTURE as its characters; FIXED DECIMAL packed, sign C or D in the last half byte; FIXED BINARY in 1, 2, 4 or 8 bytes in the byte order of the flavour; VARYING with a length of two bytes in front. Characters are code page 037 in the flavours zos, f and as400, whatever ebcdicRecords says, and ISO 8859-1 otherwise.",
+  "REFUSE OVERLAY: a view that needs more bytes than lie under it (the real program would read or spoil its neighbour); a view over or of BIT, FLOAT, POINTER or any other data without a byte model; a view of a constant.",
+  "REFUSE UNINITIALIZED with the count of bytes: a value used when only some of its bytes were given a value. Storage that is filled piece by piece through a view holds together: the bytes that were set are kept.",
+  "Bytes that are no value of the type raise CONVERSION when the value is used (a PICTURE over letters) or are refused as they were before (a packed decimal with no sign).",
+  "The AS/400 flavour refuses DEFINED (manual p. B-9) and has UNSPEC (p. 15-25).",
+  "Limits: a view passed as an argument is a copy of that moment; watch and stopOnChange see the name stored into, not the other names of the same bytes; no alignment or padding between items; no iSUB; SUBSTR of a string that is only partly set is refused whole.",
+  "tests/programs: cards, cards_process, f_cards, overlay, overlay_zos, f_overlay_long, f_overlay_garbage, f_overlay_float."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/src/PlEngine.cls",
+   "sha256": "3713ad3a31afe967805aee0b7faf208ce9cef1c23435215ea7343bdc5df96661"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/src/PlStreamIO.cls",
+   "sha256": "d9ae5b698722ffe40e19a72239113436e29fa0c23046efc052d3c0943238c972"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/src/PlBuiltins.cls",
+   "sha256": "614ff84b1d980426e3245f25d21ed6ccdc6c0c47a5c87d3563f5bdeaf64c702e"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/src/PlParser.cls",
+   "sha256": "2c2ff08d9d0d9a7220ada08c38d7afd70df3c9a3afe906f5c1fc61cddff94e79"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/src/PlDialect.cls",
+   "sha256": "bc5e83f427ebc8436f29fe0ffbcc557af4e21611230841918e292a5be72d0176"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.13/bin/pl1.rex",
+   "sha256": "0db586eaa585a49d5cfb32541ea97459d84d162b35207288205661e1c348c47b"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits"
+ ]
+}
