@@ -1,0 +1,2 @@
+ [[nodiscard]] int g(){ return 4; } [[deprecated("old")]] int old(); struct [[nodiscard]] S{ [[no_unique_address]] struct E{} e; int v = 5; }; [[noreturn]] void die(){ throw 1; }
+int main(){ [[maybe_unused]] int u = 1; [[nodiscard]] auto f = []{ return 1; }; if(u > 0) [[likely]] std::cout<<1; else [[unlikely]] std::cout<<2; std::cout<<g()<<S{}.v; switch(u){ [[likely]] case 1: std::cout<<3; break; } return 0; }
