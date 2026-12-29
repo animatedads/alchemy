@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.tools",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-pl1",
+ "title": "The doors for looking inside: listener, inspect, watch, inject, coverage",
+ "version": "0.16",
+ "summary": "The engine is made to be looked into and to be broken. A bench or an LLM is told of every statement before it runs, can read any variable at that moment, can have every change of a variable written down, and can put PL/I statements of its own in front of any line: a condition, a changed value, a jump. So a path that needs an end of file, a division by zero or an overdrawn balance can be made to run without the data that would cause it. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "e~listener = obj: the engine sends obj~statement(engine, line, kind, frame) before every statement. kind is ASSIGN, IF, LOOP, GROUP, SELECT, CALL, RETURN, GOTO, PUT, GET, READ, WRITE, ON, SIGNAL and so on. Statements that an injection runs are not told.",
+  "e~inspect(name [, frame]) gives the value as text from where the program is: a number plain, 'text', '1010'B, NULL or ->NAME for a pointer, (a, b, c) for an array, {A=1; B='x'} for a structure, ? where no value was given yet. e~varsOf(frame) gives a directory of all variables of a frame.",
+  "e~watch(name): every store into the variable is put in r[\"watch\"] as: line N: NAME old -> new.",
+  "e~injectAt(line, text, occurrence): text is one or more whole PL/I statements. They run in the block of that line just before its statement: SIGNAL ENDFILE(SYSIN); or BALANCE = -1; or GO TO L;. occurrence 0 (where nothing is given) is every time the line is reached, n is only the n-th time. Each injection that ran is noted as INJECTED. The second statement of a line (the THEN unit of an IF on the same line) does not fire it again.",
+  "e~traceOn = .true: r[\"trace\"] holds one entry for each statement run: line, kind, procedure (at most 20000).",
+  "r[\"coverage\"] is a directory from line to the number of times it ran. pl1.rex --coverage lists the lines with statements that never ran.",
+  "When a program ends by a condition or a refusal, r[\"calls\"] is the chain of calls from the fault outwards (procedure, line, and whether it is an ON-unit) and r[\"vars\"] holds the variables of the main procedure as they stood.",
+  "e~maxSteps (5000000) and e~maxDepth (400) end a program that does not end: REFUSE STEP_LIMIT, REFUSE DEPTH.",
+  "Step forward and back, breakpoints and stops are in rexxmas-pl1.bench. The integration with Cornerman Bench (lane cornerman-bench) is not made; these doors and PlBench are what it needs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.16/src/PlEngine.cls",
+   "sha256": "0ab08b60f5a38e9c57ea9b356ccb17e2d5fa1cbb4d8c92e6d71ef5ed3c69d85b"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.16/tests/test_doors.rex",
+   "sha256": "2346049ab3a470d2ea57aaf718395fd4b466877d806c544a923e84ea05c22454"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.16/bin/pl1.rex",
+   "sha256": "0db586eaa585a49d5cfb32541ea97459d84d162b35207288205661e1c348c47b"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.notes",
+  "rexxmas-pl1.limits"
+ ]
+}
