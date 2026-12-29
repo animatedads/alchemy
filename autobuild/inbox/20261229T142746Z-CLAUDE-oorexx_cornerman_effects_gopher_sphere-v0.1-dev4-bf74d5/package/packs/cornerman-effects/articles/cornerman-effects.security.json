@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-effects.security",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-effects",
+ "version": "0.1-dev4",
+ "title": "security: what may be done now, with what you found out",
+ "summary": "actions, findings and rules, all from the caller. Each action has an answer of its own: ALLOW, CAUTION, REVIEW_REQUIRED, HOLD or REJECT, with the rule, the findings and what to require. One suspicion does not close everything. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Models: ChatGPT.",
+ "invariants": [
+  "There is no field for who somebody is, no score, and nothing is kept. Which findings may be collected about people is a matter of the law and of the caller.",
+  "A finding is CONCERN, SUPPORT or UNKNOWN. SUPPORT speaks for the customer and holds nothing back.",
+  "What is not known is never a silent yes: REVIEW_REQUIRED, and open names the rule, what is missing and what it would say.",
+  "A finding that nobody sent counts as not there. Look at findingsNotGiven and findingsNotUsed for a misspelt name.",
+  "NO_RULE is not a permission. ALLOW never lifts a stricter rule.",
+  "It counts at the meter only when every action was decided.",
+  "Somebody who is held back must be able to reach a human."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_effects_v0.1-dev4.zip",
+   "sha256": "b2abade9c2421f0b74286f2057df818b65242e1b09475d2f9ce1d0b70935d41f"
+  }
+ ],
+ "related": [
+  "cornerman-effects.words",
+  "cornerman-effects.legal",
+  "cornerman-effects.limits"
+ ]
+}
