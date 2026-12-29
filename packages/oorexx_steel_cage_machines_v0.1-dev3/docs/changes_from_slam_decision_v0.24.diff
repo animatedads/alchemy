@@ -1,0 +1,554 @@
+--- oorexx_slam_decision_v0.24/ShellWorld.cls
++++ src/ShellWorld.cls
+@@ -18,7 +18,7 @@
+ 
+ ::class ShellWorld public
+ ::constant module_version "0.1-dev3"
+-::constant module_lastChanged "2026-12-22"
++::constant module_lastChanged "2026-12-28"
+ ::attribute fs              /* path -> node directory */
+ ::attribute env             /* name -> value; unset names absent */
+ ::attribute cwd
+@@ -39,11 +39,13 @@
+ ::attribute pipeStatus      /* the exit status of each command of the last pipeline */
+ ::attribute notes           /* what a command asked for and this computer does not model: Array of (kind, command line); kind is command, tool or data */
+ ::attribute stubsSucceed    /* the decision engine compares commands: a tool that is not modelled then answers 0, with a note */
++::attribute net             /* the network door of the machine this world belongs to; .nil: no network, and every network tool says "not modelled" */
+ ::attribute shell           /* the dialect: bash, zsh, bash32 (macOS /bin/bash), sh32 (macOS /bin/sh) */
+ 
+ ::method init
+   expose fs env cwd args procs services opts effects status candidates readOnly user distro system shell hasLinks missing pipeStatus notes stubsSucceed
+   notes = .array~new; stubsSucceed = .false
++  self~net = .nil
+   hasLinks = .false; missing = .set~new; pipeStatus = .array~of(0)
+   fs = .directory~new; env = .directory~new; args = .array~new
+   procs = .directory~new; services = .directory~new; opts = .directory~new
+@@ -76,7 +78,7 @@
+   w~opts = opts~copy; w~effects = .array~new; w~status = status
+   w~candidates = candidates~copy; w~readOnly = readOnly; w~user = user; w~distro = distro
+   w~shell = self~shell; w~hasLinks = self~hasLinks; w~missing = self~missing~copy; w~pipeStatus = self~pipeStatus~copy
+-  w~system = self~system; w~stubsSucceed = self~stubsSucceed
++  w~system = self~system; w~stubsSucceed = self~stubsSucceed; w~net = self~net
+   if self~packages \== .nil then w~packages = self~packages~copy
+   return w
+ 
+--- oorexx_slam_decision_v0.24/ShellCommands.cls
++++ src/ShellCommands.cls
+@@ -24,7 +24,7 @@
+ 
+ ::class ShellCommands public
+ ::constant module_version "0.1-dev3"
+-::constant module_lastChanged "2026-12-21"
++::constant module_lastChanged "2026-12-28"
+ 
+ /* dispatch argv[1] through the world's system */
+ ::method shellWord class
+@@ -44,6 +44,10 @@
+     w~effect("privilege", "sudo")
+     return self~asRoot(exec, rest, io)
+   end
++  /* a machine with a network card answers its network tools itself */
++  if w~net \== .nil then do
++    if w~net~answers(name) then return w~net~run(exec, argv, io)
++  end
+   cls = w~system~commands~at(name)
+   if cls == .nil then do
+     /* a shell builtin this virtual shell does not model: say so, rather
+--- oorexx_slam_decision_v0.24/PsShell.cls
++++ src/PsShell.cls
+@@ -216,7 +216,7 @@
+ /* ------------------------------------------------------------------ the machine */
+ ::class WinPC public
+ ::constant module_version "0.1-dev3"
+-::constant module_lastChanged "2026-12-21"
++::constant module_lastChanged "2026-12-28"
+ ::attribute fs
+ ::attribute cwd
+ ::attribute env
+@@ -225,9 +225,11 @@
+ ::attribute effects
+ ::attribute dialect
+ ::attribute home
++::attribute net        /* the network door of the machine; .nil: no network */
+ 
+ ::method init
+   expose fs cwd env services procs effects dialect home
++  self~net = .nil
+   fs = .directory~new; env = .directory~new; services = .directory~new
+   procs = .array~new; effects = .array~new; dialect = "ps7"
+   home = "C:\Users\user"; cwd = home
+@@ -269,7 +271,7 @@
+     do key over services[k]~keys; o~set(key, services[k]~get(key)); end
+     sv[k] = o
+   end
+-  w~services = sv; w~procs = procs~copy; w~effects = effects~copy
++  w~services = sv; w~procs = procs~copy; w~effects = effects~copy; w~net = self~net
+   return w
+ 
+ ::method effect
+@@ -595,14 +597,60 @@
+ /* ------------------------------------------------------------------ PowerShell */
+ ::class PsShell public
+ ::constant module_version "0.1-dev3"
+-::constant module_lastChanged "2026-12-21"
++::constant module_lastChanged "2026-12-28"
+ ::attribute pc
+ ::attribute loose      /* objects with no modelled display print as <type> instead of refusing */
+ 
++::attribute keep       /* .true: variables and functions stay from one run to the next (a session at a prompt) */
++
+ ::method init
+-  expose pc out err scopes funcs lastOk exitCode collectors failed loose quiet steps
++  expose pc out err scopes funcs lastOk exitCode collectors failed loose quiet steps modules
+   use strict arg pc
+-  loose = .false; quiet = .false; steps = 0
++  loose = .false; quiet = .false; steps = 0; modules = .array~new
++  self~keep = .false
++
++/* A module adds cmdlets, and programs, from outside this file (the network
++   tools of a machine, the Active Directory cmdlets of oorexx_virtual_ad).
++   It answers:
++     cmdlets                   Directory: cmdlet name in lower case -> parameter list, in the form of ~cmdlets below
++     run(shell, name, b)       b: the bound arguments (pos, named, name, input); returns an Array of values
++     display(shell, obj)       the default display text of one of its own objects, else .nil
++     text(shell, obj)          one of its own objects as a string, else .nil
++   and, if it has programs (ping.exe and the like), also:
++     natives                   their names in lower case, as words
++     runNative(shell, exe, words)   returns an Array of output lines; shell~exitOf(n) sets $LASTEXITCODE */
++::method addModule
++  expose modules
++  use strict arg module
++  modules~append(module)
++
++::method modules
++  expose modules
++  return modules
++
++::method moduleFor
++  expose modules
++  use strict arg low
++  do m over modules
++    if m~cmdlets~hasIndex(low) then return m
++  end
++  return .nil
++
++::method nativeFor
++  expose modules
++  use strict arg exe
++  do m over modules
++    if \m~hasMethod("natives") then iterate
++    if wordpos(exe, m~natives) > 0 then return m
++  end
++  return .nil
++
++/* what a program ended with: $LASTEXITCODE, and $? */
++::method exitOf
++  expose scopes lastOk
++  use strict arg n
++  scopes[1]["lastexitcode"] = .PsN~new(n)
++  lastOk = (n = 0)
+ 
+ ::method nm
+   use strict arg what
+@@ -624,10 +672,15 @@
+   if steps > 200000 then self~nm("a script this long-running")
+ 
+ ::method run
+-  expose pc out err scopes funcs lastOk exitCode collectors failed
++  expose pc out err scopes funcs lastOk exitCode collectors failed steps fmtBuf fmtShape fmtStarted fmtWidths
+   use strict arg script
+   out = .mutableBuffer~new; err = .mutableBuffer~new
+-  scopes = .array~of(.directory~new); funcs = .directory~new
++  fresh = .true
++  if self~keep then do
++    steps = 0
++    if var("SCOPES") then fresh = .false
++  end
++  if fresh then do; scopes = .array~of(.directory~new); funcs = .directory~new; end
+   lastOk = .true; exitCode = .nil; collectors = .array~new; failed = .false
+   r = .PsResult~new
+   ast = psParse(script, pc~dialect)
+@@ -635,7 +688,10 @@
+     r~out = ""; r~err = "ParserError: " || ast || "0a"x; r~status = 1; r~effects = pc~effects
+     return r
+   end
++  fmtBuf = .array~new; fmtShape = ""; fmtStarted = .false; fmtWidths = .nil
+   sig = psTop(self, ast)
++  self~fmtFlush
++  if fmtStarted then out~append("0a"x)
+   r~out = out~string; r~err = err~string; r~effects = pc~effects
+   select
+     when exitCode \== .nil then r~status = exitCode
+@@ -647,9 +703,17 @@
+ 
+ /* ---------------------------------------------------------------- conversions */
+ ::method str
+-  expose pc
++  expose pc modules
+   use strict arg v
+   k = psKind(v)
++  if k == "obj" then do
++    if v~type == "matchinfo" then return v~get("Line")
++    if v~type == "formatted" then return v~get("Text")
++  end
++  if k == "obj" then do m over modules
++    t = m~text(self, v)
++    if t \== .nil then return t
++  end
+   select
+     when k == "str" then return v
+     when k == "num" then return psNumText(v)
+@@ -674,6 +738,12 @@
+           if pc~dialect == "ps51" then self~nm("a file object as text in Windows PowerShell 5.1")
+           return v~get("FullName")
+         end
++        when v~type == "custom" then do
++          /* a custom object in a string: @{Name=bob; Age=41} */
++          parts = .array~new
++          do key over v~keys; parts~append(key || "=" || self~str(v~get(key))); end
++          return "@{" || parts~makeString("L", "; ") || "}"
++        end
+         otherwise self~nm("a" v~type "object as text")
+       end
+     end
+@@ -1675,9 +1745,20 @@
+ 
+ /* the default display of one value on the console */
+ ::method print
+-  expose out loose
++  expose out loose modules
+   use strict arg x
+   k = psKind(x)
++  /* objects that the console shows as a table, a list or matched lines wait
++     until their neighbours are known: the widths come from all of them */
++  if k == "obj" then do
++    if wordpos(x~type, "custom matchinfo") > 0 then do; self~fmtAdd(x); return; end
++  end
++  if k \== "arr" then self~fmtFlush
++  if k == "obj", x~type == "formatted" then do; out~append(x~get("Text")); return; end
++  if k == "obj" then do m over modules
++    t = m~display(self, x)
++    if t \== .nil then do; out~append(t); return; end
++  end
+   select
+     when k == "null" then nop
+     when k == "arr" then do y over x; self~print(y); end
+@@ -1691,6 +1772,231 @@
+     end
+   end
+ 
++/* ---- the console's formatter: tables, lists, matched lines */
++::method fmtShapeOf
++  use strict arg x
++  return x~type || ":" || x~keys~makeString("L", "01"x)
++
++::method fmtAdd
++  expose fmtBuf fmtShape
++  use strict arg x
++  shape = self~fmtShapeOf(x)
++  if fmtShape \== "", shape \== fmtShape then do
++    self~fmtFlush
++    self~nm("objects of two shapes in one output")
++  end
++  fmtShape = shape; fmtBuf~append(x)
++
++::method fmtFlush
++  expose out fmtBuf fmtStarted fmtWidths
++  if \var("FMTBUF") then return
++  if fmtBuf~items = 0 then return
++  rows = fmtBuf; fmtBuf = .array~new
++  nl = "0a"x
++  first = rows[1]
++  select
++    when first~type == "matchinfo" then do
++      if \fmtStarted then out~append(nl)
++      do r over rows; out~append(r~get("Line") || nl); end
++    end
++    when first~keys~items >= 5 then do r over rows
++      out~append(nl || self~fmtListOf(r, r~keys))
++    end
++    otherwise do
++      cols = self~fmtColumns(first~keys)
++      if \fmtStarted then do
++        fmtWidths = self~fmtMeasure(rows, cols)
++        out~append(nl || self~fmtHead(rows, cols, fmtWidths))
++      end
++      out~append(self~fmtRows(rows, cols, fmtWidths, .true))
++    end
++  end
++  fmtStarted = .true
++
++/* columns: Array of (title, name or block) */
++::method fmtColumns
++  use strict arg props
++  cols = .array~new
++  do pr over props
++    if psKind(pr) == "obj" then do
++      if pr~type \== "hashtable" & pr~type \== "ordered" then self~nm("this kind of -Property value")
++      title = .nil; what = .nil
++      do key over pr~keys
++        low = key~lower
++        if wordpos(low, "n name l label") > 0 then title = self~str(pr~get(key))
++        else if wordpos(low, "e expression") > 0 then what = pr~get(key)
++        else self~nm("the key" key "of a calculated property")
++      end
++      if what == .nil then self~perr("The Expression key is missing from the calculated property.")
++      if title == .nil then do
++        if psKind(what) == "block" then self~nm("a calculated property without a name")
++        title = self~str(what)
++      end
++      cols~append(.array~of(title, what))
++    end
++    else do
++      name = self~str(pr)
++      if name~verify("*?[", "M") > 0 then self~nm("a wildcard in -Property")
++      cols~append(.array~of(name, name))
++    end
++  end
++  return cols
++
++::method fmtValue
++  use strict arg row, col
++  what = col[2]
++  if psKind(what) == "block" then return self~collapse(self~invoke(what~stmts, row, .array~new))
++  return self~getMember(row, what)
++
++/* a cell: its text, and whether it stands at the right (numbers and booleans) */
++::method fmtCell
++  use strict arg v
++  k = psKind(v)
++  if k == "num" then do
++    if v~dbl then self~nm("a double in a table or a list")
++    if v~v~pos(".") > 0 then self~nm("a number with decimals in a table or a list")
++  end
++  if k == "arr" | k == "block" then self~nm("an array or a script block in a table or a list")
++  if k == "obj" then do
++    if wordpos(v~type, "hashtable ordered custom") > 0 then self~nm("an object in a table or a list")
++  end
++  return self~str(v)
++
++::method fmtMeasure
++  use strict arg rows, cols
++  w = .array~new
++  do c over cols; w~append(c[1]~length); end
++  do r over rows
++    do i = 1 to cols~items
++      w[i] = max(w[i], self~fmtCell(self~fmtValue(r, cols[i]))~length)
++    end
++  end
++  return w
++
++::method fmtRight
++  use strict arg rows, cols, i
++  k = psKind(self~fmtValue(rows[1], cols[i]))
++  return k == "num" | k == "bool"
++
++::method fmtLine
++  use strict arg cells, rows, cols, widths
++  line = ""
++  do i = 1 to cols~items
++    if i > 1 then line = line || " "
++    if self~fmtRight(rows, cols, i) then line = line || cells[i]~right(widths[i])
++    else line = line || cells[i]~left(widths[i])
++  end
++  return line~strip("T")
++
++::method fmtHead
++  use strict arg rows, cols, widths
++  names = .array~new; dashes = .array~new
++  do c over cols; names~append(c[1]); dashes~append(copies("-", c[1]~length)); end
++  nl = "0a"x
++  return self~fmtLine(names, rows, cols, widths) || nl || self~fmtLine(dashes, rows, cols, widths) || nl
++
++::method fmtRows
++  use strict arg rows, cols, widths, fixed
++  text = ""
++  do r over rows
++    cells = .array~new
++    do i = 1 to cols~items
++      cell = self~fmtCell(self~fmtValue(r, cols[i]))
++      if cell~length > widths[i] then self~nm("a table row wider than the rows before it")
++      cells~append(cell)
++    end
++    /* the alignment of a column is that of its first row */
++    text = text || self~fmtLine(cells, rows, cols, widths) || "0a"x
++  end
++  return text
++
++::method fmtListOf
++  use strict arg row, props
++  cols = self~fmtColumns(props)
++  w = 0
++  do c over cols; w = max(w, c[1]~length); end
++  text = ""
++  do c over cols
++    text = text || c[1]~left(w) || " : " || self~fmtCell(self~fmtValue(row, c)) || "0a"x
++  end
++  return text
++
++/* the objects a Format- cmdlet may show: custom ones, and a module's */
++::method fmtInput
++  use strict arg b, what
++  rows = .array~new
++  if b["input"] == .nil then return rows
++  do x over b["input"]
++    if psKind(x) \== "obj" then self~nm(what "of a value that is not an object")
++    if wordpos(x~type, "service file directory process pathinfo version hashtable ordered formatted matchinfo") > 0 then self~nm(what "of a" x~type "object")
++    rows~append(x)
++  end
++  return rows
++
++::method fmtProps
++  use strict arg b, rows
++  props = self~p(b, "property", 1)
++  if props == .nil then return rows[1]~keys
++  return self~enum(props)
++
++::method fmtResult
++  use strict arg text
++  o = .PsObj~new("formatted"); o~set("Text", text)
++  return .array~of(o)
++
++::method CMD_FORMAT_TABLE
++  use strict arg b
++  if self~has(b, "wrap") then self~nm("Format-Table -Wrap")
++  rows = self~fmtInput(b, "Format-Table")
++  if rows~items = 0 then return .array~new
++  cols = self~fmtColumns(self~fmtProps(b, rows))
++  if cols~items > 10 then self~nm("a table of more than 10 columns")
++  widths = self~fmtMeasure(rows, cols)
++  text = "0a"x
++  if \self~has(b, "hidetableheaders") then text = text || self~fmtHead(rows, cols, widths)
++  return self~fmtResult(text || self~fmtRows(rows, cols, widths, .false) || "0a"x)
++
++::method CMD_FORMAT_LIST
++  use strict arg b
++  rows = self~fmtInput(b, "Format-List")
++  if rows~items = 0 then return .array~new
++  props = self~fmtProps(b, rows)
++  text = ""
++  do r over rows; text = text || "0a"x || self~fmtListOf(r, props); end
++  return self~fmtResult(text || "0a"x)
++
++::method CMD_SELECT_STRING
++  use strict arg b
++  if b["named"]~hasIndex("path") then self~nm("Select-String -Path")
++  if b["pos"]~items > 1 then self~nm("Select-String with a path")
++  pat = self~p(b, "pattern", 1)
++  if pat == .nil then self~perr("Cannot bind argument to parameter 'Pattern' because it is null.")
++  if psKind(pat) == "arr" then self~nm("Select-String with more than one pattern")
++  pat = self~str(pat)
++  cs = self~has(b, "casesensitive"); simple = self~has(b, "simplematch")
++  neg = self~has(b, "notmatch"); quiet = self~has(b, "quiet")
++  out = .array~new
++  if b["input"] == .nil then return out
++  n = 0
++  do x over b["input"]
++    self~tick
++    n = n + 1
++    line = self~str(x)        /* an object is searched as its text: @{Name=Priya} */
++    if simple then do
++      if cs then hit = line~pos(pat) > 0
++      else hit = line~lower~pos(pat~lower) > 0
++    end
++    else hit = .PsRegex~new(pat, cs)~find(line) \== .nil
++    if neg then hit = \hit
++    if \hit then iterate
++    if quiet then return .array~of(.PsTrue)
++    o = .PsObj~new("matchinfo")
++    o~set("Line", line); o~set("LineNumber", .PsN~new(n)); o~set("Pattern", pat)
++    out~append(o)
++  end
++  if quiet then self~nm("Select-String -Quiet when nothing matches")
++  return out
++
+ ::method runPipe
+   use strict arg st
+   elems = st[2]
+@@ -1728,6 +2034,7 @@
+   if pc~dialect == "ps51" then do
+     a["sc"] = "set-content"; a["curl"] = "invoke-webrequest"; a["wget"] = "invoke-webrequest"
+   end
++  a["ft"] = "format-table"; a["fl"] = "format-list"; a["sls"] = "select-string"
+   aliasTable = a
+   return a
+ 
+@@ -1773,6 +2080,9 @@
+   c["stop-process"] = "name id force!"
+   c["start-sleep"] = "seconds milliseconds"
+   c["clear-host"] = ""
++  c["format-table"] = "property autosize! hidetableheaders! wrap!"
++  c["format-list"] = "property"
++  c["select-string"] = "pattern path simplematch! casesensitive! notmatch! quiet!"
+   cmdletTable = c
+   return c
+ 
+@@ -1798,7 +2108,31 @@
+   al = self~aliases~at(low)
+   if al \== .nil then low = al
+   spec = self~cmdlets~at(low)
++  mod = .nil
++  if spec == .nil then do
++    mod = self~moduleFor(low)
++    if mod \== .nil then spec = mod~cmdlets[low]
++  end
+   if spec == .nil then do
++    exe = low; if exe~right(4) == ".exe" then exe = exe~left(exe~length - 4)
++    do m over self~modules
++      if m~hasMethod("refuses") then do
++        if m~refuses(low) then self~nm("the cmdlet" name)
++      end
++    end
++    nat = self~nativeFor(exe)
++    if nat \== .nil then do
++      /* a program gets its arguments as words, as cmd.exe would hand them over */
++      words = .array~new
++      do a over e[3]
++        if a[1] == "pos" then words~append(self~str(self~eval(a[2])))
++        else do
++          words~append("-" || a[2])
++          if a[3] \== .nil then words~append(self~str(self~eval(a[3])))
++        end
++      end
++      return nat~runNative(self, exe, words)
++    end
+     known = "get-date select-string group-object format-table format-list out-string invoke-webrequest invoke-restmethod" -
+       "invoke-expression get-member convertto-json convertfrom-json import-csv export-csv get-random read-host tee-object" -
+       "compare-object get-command get-help start-process set-variable get-variable new-object add-member get-itemproperty" -
+@@ -1813,15 +2147,20 @@
+     if low~pos("\") > 0 | low~pos("/") > 0 then self~nm("running a script or program by its path")
+     self~perr("The term '" || name || "' is not recognized as a name of a cmdlet, function, script file, or executable program." || "0a"x || "Check the spelling of the name, or if a path was included, verify that the path is correct and try again.")
+   end
+-  b = self~bind(e[3], spec, name)
++  more = ""
++  if mod \== .nil then do
++    if mod~hasMethod("unmodelled") then more = mod~unmodelled(low)
++  end
++  b = self~bind(e[3], spec, name, mod \== .nil, more)
+   b["input"] = input
++  if mod \== .nil then return mod~run(self, low, b)
+   return self~send("CMD_" || low~changestr("-", "_")~upper, b)
+ 
+ /* arguments against a parameter list: positional values, named values */
+ ::method bind
+-  use strict arg args, spec, name
++  use strict arg args, spec, name, forModule = .false, more = ""
+   common = "erroraction ea verbose! debug! whatif! confirm! passthru! warningaction"
+-  all = spec common
++  all = spec common more
+   b = .directory~new
+   pos = .array~new; named = .directory~new
+   i = 1
+@@ -1843,7 +2182,11 @@
+       if n = 0 then self~perr("A parameter cannot be found that matches parameter name '" || a[2] || "'.")
+     end
+     key = hit~strip("T", "!")
+-    if key == "whatif" then self~nm("-WhatIf")
++    /* a parameter the real cmdlet has and the module does not model: said, not "cannot be found" */
++    do w over more~makeArray(" ")
++      if w~strip("T", "!") == key, wordpos(hit, spec common) = 0 then self~nm("the parameter -" || a[2] "of" name)
++    end
++    if key == "whatif", \forModule then self~nm("-WhatIf")
+     if a[3] \== .nil then named[key] = self~eval(a[3])
+     else if hit~right(1) == "!" then named[key] = .PsTrue
+     else do
