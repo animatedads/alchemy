@@ -1,0 +1,77 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "security_effect",
+    "version": "0.15",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib",
+      "ALCHEMY_ROOT": "${REPO_ROOT}/packages/alchemy_objects_v0.8",
+      "CRYPTO_ROOT": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6",
+      "POLICY_ROOT": "${REPO_ROOT}/packages/institutional_policy_v0.8",
+      "INTERACTION_ROOT": "${REPO_ROOT}/packages/interaction_event_v0.3",
+      "CASE_ROOT": "${REPO_ROOT}/packages/relationship_case_v0.2",
+      "CASE_SERVICE_ROOT": "${REPO_ROOT}/packages/relationship_case_service_v0.2",
+      "RELATIONSHIP_CASE_ROOT": "${REPO_ROOT}/packages/relationship_case_v0.2",
+      "RELATIONSHIP_CASE_SERVICE_ROOT": "${REPO_ROOT}/packages/relationship_case_service_v0.2",
+      "ACCESS_PERMISSIONS_ROOT": "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT",
+      "REXXSQL_LIB",
+      "RULES_PLUGIN"
+    ]
+  },
+  "tests": [
+    {
+      "name": "suite",
+      "argv": [
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "interaction-events",
+      "argv": [
+        "bash",
+        "run_integration_tests.sh"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "cases",
+      "argv": [
+        "bash",
+        "run_case_integration_tests.sh"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "permissions",
+      "argv": [
+        "bash",
+        "run_permissions_integration_tests.sh"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/security_effect_v0.15"
+    }
+  }
+}
