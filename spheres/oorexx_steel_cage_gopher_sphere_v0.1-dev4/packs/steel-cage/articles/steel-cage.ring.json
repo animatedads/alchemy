@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.ring",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev4",
+ "title": "Several switches, trunks and power",
+ "summary": "models/ring.cage: three switches in a ring. A VLAN is on all of them. cut CORE1-CORE2 leaves a way round, and ping still works; a second cut leaves none. power off CORE2 takes all its machines from the network, and nobody can type at it; a cable with a dark end cannot be mended. power on brings its configuration back. One port takes one cable: a second is refused with the name of the first. A rematch brings power, cables and files back. The frame path of switch v3.5 computes the spanning tree for every frame, so large networks are slow; lane virtual-ad measured that the repair in v3.6.2 makes whole test suites 3 to 5 times faster. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Rewind after you have broken several things, instead of mending them one by one: it is what the cage is for."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/models/ring.cage",
+   "sha256": "3bedf8d0d02c927fa98ae61d20909ed2cb3f2749c855dd19f48cd45438635b9d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/tests/ring.rex",
+   "sha256": "030cc6043ed8116dc23adf55c41f94ebe2a4a2f60e199f2685f6810a29986c78"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/src/SteelCage.cls",
+   "sha256": "453239cbb33b3cc21428b342b41d8ee0246e564ca9a2197c877e6983bb5f54c5"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.pair",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}

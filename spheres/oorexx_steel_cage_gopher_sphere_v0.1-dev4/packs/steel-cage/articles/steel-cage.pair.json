@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.pair",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev4",
+ "title": "Two AlchemyOS4 that stand in for each other",
+ "summary": "models/pair.cage: NODEA and NODEB, each at its own switch, are the PowerHA cluster SHOPCLU. The library SHOPHA is on the mirrored disk, and 10.0.10.10 goes with the primary system, so a clerk who connects there does not notice who answers. NODEA: CHGCRGPRI SHOPCLU SHOPCRG is a switchover. power off NODEA is worse: NODEB says PARTITION and does nothing, for it cannot know whether NODEA is dead or only the cable. A person decides: NODEB: CHGCLUNODE SHOPCLU NODEA *CHGSTS, then VRYCFG IASP1 *DEV *ON and STRTCPIF '10.0.10.10'. They hear each other over the cables only, so cut LEFT-RIGHT is a real partition. A class of another package can be a pair too: one method, pairWith(other, address, words); a pair may refuse an address, as two domain controllers do. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Never bring up the second node by itself: two that both think they are primary write two truths."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/models/pair.cage",
+   "sha256": "31a9b88635671aec0f33151aad0058b49e8e45500371ceda72dc553bedf1e27b"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/tests/pair.rex",
+   "sha256": "d693fbee1434a0d94a291ea3571b725b5dab1c50bd35bdd72caa1fb3f8dc9d67"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/src/Os4.cls",
+   "sha256": "9be81edf10bbb73f045021bd02743c31fb0e57cc1a506584ca831e8db2207ad4"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
