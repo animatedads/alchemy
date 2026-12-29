@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "asm.hostpgm",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev61",
+ "title": "Programs of the host: a CALL of a program that is in no source; and the 16 MB layout of a program",
+ "section": "start",
+ "summary": "Since 0.1-dev46, asked for by the AS/400 platform (REQ-00016075, REQ-00016177). A program that is called and is in no source can be a program of the host, as QUSCRTUS or QSNDDTAQ.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "machine~environment~programs = object with knows(name), which answers 1, and call(name, parameters)",
+  "parameters: an array with the bytes of each parameter as they stand in the storage of the caller, in the length the caller declared",
+  "The answer: .nil, or a directory with PARAMETERS (an entry that is not .nil is the new bytes of that parameter, not more than came) and for an escape message ID, TEXT, DATA",
+  "From CL, RPG, a prototype with EXTPGM, and CALLX of the Machine Interface. Order: the source, the modelled programs of the system, the host",
+  "Without the object or for an unknown name: OBJECT_NOT_FOUND, MCH3401, as before",
+  "What the host does is outside of the machine: a step back does not undo it. The object is not frozen with the job. State key HOSTPGMS has the names",
+  "Layout since 0.1-dev46: 16 MB for each program (2 MB before). Stream 10000, object table 100000 (13,105 objects), constants 200000, storage 400000 (4 MB), first values of automatic storage 800000, automatic storage A00000 (6 MB). Up to 127 programs, invocations 4,096 deep",
+  "Use .MiCpu~stride, .MiAssembler~static, .MiJob~arguments and not the numbers",
+  "Too much is DOES_NOT_FIT with the number; MAP_OVERLAP for a program with too many objects is gone"
+ ],
+ "procedure": [
+  "rexx tests/test_host_programs.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev61/src/IbmMi.cls",
+   "sha256": "1b23ce7e0360bdc47a7c42a31421c5ce47565d4d7aea2c3c4899841901f61016",
+   "claim": "MiCpu: hostProgram, hostPointer, hostNames, the constants of the layout; MiJob: programs; MiAssembler: outsideNumber, storage"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev61/src/AsmAssembler.cls",
+   "sha256": "e32e8e65ccbeb61f860bbbe54b5cf3f8cddb008f7eb9b199d64edf436c3133c5",
+   "claim": "AsmProgram: outside"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev61/tests/test_host_programs.rex",
+   "sha256": "2242d5f31174d930fa0dd194d4ba0aaf54e37e334ff56936e10e480729fcf927",
+   "claim": "15 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
