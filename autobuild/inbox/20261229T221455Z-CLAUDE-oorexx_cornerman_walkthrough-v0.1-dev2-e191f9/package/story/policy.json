@@ -1,0 +1,11 @@
+{"name":"COMPLAINTS","title":"Complaints of customers","ends":["CLOSED"],
+ "calendar":{"holidays":["2026-12-25","2026-12-28","2027-01-01"]},
+ "opens":[{"id":"open","kind":"COMPLAINT","state":"NEW","priority":"HIGH","owner":"COMPLAINTS"}],
+ "attach":[{"id":"anything"},{"id":"no-answer-by-service","what":"ANSWER","by":"SERVICE","allow":false}],
+ "steps":[{"id":"take","from":"NEW","do":"TAKE_UP","to":"LOOKING","by":"COMPLAINTS","needs":[{"what":"SUBJECT"},{"what":"CONVERSATION"},{"what":"DECISION","sort":"ROUTE"}]},
+          {"id":"judge","from":"LOOKING","do":"JUDGE","to":"JUDGED","by":"COMPLAINTS","needs":[{"what":"ASSESSMENT"}]},
+          {"id":"close","from":"JUDGED","do":"CLOSE","to":"CLOSED","by":"COMPLAINTS","needs":[{"what":"ANSWER","sort":"SENT"}]}],
+ "views":[{"id":"staff","upTo":"INTERNAL","above":"SHELL"}],
+ "deadlines":[{"id":"taken-up","stops":["LOOKING"],"within":2,"unit":"WORKDAYS"},{"id":"answered","stops":["CLOSED"],"within":56,"unit":"DAYS"}],
+ "promises":[{"id":"call-back","what":"CALLBACK","do":"MAKE","within":2,"unit":"WORKDAYS"},{"id":"keep","do":"KEEP"},{"id":"move","do":"MOVE","by":"COMPLAINTS"},{"id":"cancel","do":"CANCEL","by":"COMPLAINTS"}],
+ "reminders":[{"id":"call-today","about":"PROMISE","what":"CALLBACK","when":"BEFORE","count":0,"unit":"DAYS"},{"id":"call-late","about":"PROMISE","what":"CALLBACK","when":"AFTER","count":0,"unit":"HOURS","to":"COMPLAINTS"}]}

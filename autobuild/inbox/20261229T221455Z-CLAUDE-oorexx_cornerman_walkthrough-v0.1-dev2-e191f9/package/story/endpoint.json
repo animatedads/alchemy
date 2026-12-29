@@ -1,0 +1,3 @@
+{"endpoint":"complaintRoute","title":"Who takes this complaint, and when do we call back?",
+ "parameters":[{"name":"effect","type":"STRING","values":["CLEAR","WARN","REVIEW","HOLD","NOT_ASSESSED"],"required":true,"title":"status of effects.customer"},{"name":"complaintsBefore","type":"NUMBER","min":0,"max":99,"whole":true,"required":true}],
+ "groups":["complaints"],"returns":[{"name":"team","type":"STRING","values":["SERVICE","SENIOR"]},{"name":"callBack","type":"STRING","values":["NEXT_WORKDAY","IN_TWO_WORKDAYS"]}]}
