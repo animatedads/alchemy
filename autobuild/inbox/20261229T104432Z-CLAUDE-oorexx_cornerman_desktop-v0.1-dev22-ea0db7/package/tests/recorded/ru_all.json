@@ -1,0 +1,538 @@
+{
+"ru_def": {
+"definition": {
+"endpoint": "mayRefund",
+"groups": [
+"refunds"
+],
+"parameters": [
+{
+"max": 5000,
+"min": 0,
+"name": "amount",
+"required": true,
+"title": "Amount in pounds",
+"type": "NUMBER"
+},
+{
+"name": "receipt",
+"title": "Is there a receipt?",
+"type": "BOOLEAN"
+}
+],
+"returns": [
+{
+"name": "permitted",
+"type": "STRING",
+"values": [
+"yes",
+"no",
+"ask a manager"
+]
+}
+],
+"title": "May the desk pay this refund?"
+},
+"endpoint": "mayRefund"
+},
+"ru_info": {
+"endpoints": [
+{
+"definition": 1,
+"endpoint": "mayRefund",
+"moves": [
+{
+"action": "released",
+"at": "2026-12-29T10:15:49Z",
+"by": "AhTUulbfDHzUkqDP4",
+"gapsAccepted": false,
+"reason": "",
+"release": 1,
+"stage": "dev",
+"was": null
+},
+{
+"action": "released",
+"at": "2026-12-29T10:16:48Z",
+"by": "AhTUulbfDHzUkqDP4",
+"gapsAccepted": false,
+"reason": "",
+"release": 2,
+"stage": "dev",
+"was": 1
+},
+{
+"action": "rolled back",
+"at": "2026-12-29T10:16:55Z",
+"by": "AhTUulbfDHzUkqDP4",
+"gapsAccepted": false,
+"reason": "",
+"release": 1,
+"stage": "dev",
+"was": 2
+}
+],
+"releases": [
+{
+"at": "2026-12-29T10:15:49Z",
+"branch": "",
+"by": "AhTUulbfDHzUkqDP4",
+"check": "COMPATIBLE_WITH_GAPS",
+"digest": "1efc8a2f0c3dd68665ce048737d9f62490389c5b58a5e530662893f047cfe065",
+"entries": {
+"refunds": {
+"branch": "main",
+"digest": "ea742478a909a07d33720a3c3d4313c4ed344a06b44afa96ed1a666e988ef856",
+"entry": 2
+}
+},
+"gaps": 1,
+"proved": true,
+"reason": "",
+"release": 1
+},
+{
+"at": "2026-12-29T10:16:48Z",
+"branch": "",
+"by": "AhTUulbfDHzUkqDP4",
+"check": "INCOMPATIBLE",
+"digest": "489080824bbaaaf27254906173e690e8ab2fc9c3e67f137189183b5b2e69e319",
+"entries": {
+"refunds": {
+"branch": "main",
+"digest": "7d8f440a4345c9b56635dd4c2c4b44ca7f035cfb4cb587921ffc94d038885e7d",
+"entry": 3
+}
+},
+"gaps": 1,
+"proved": true,
+"reason": "",
+"release": 2
+}
+],
+"stages": {
+"dev": 1
+},
+"title": "May the desk pay this refund?"
+}
+]
+},
+"ru_book": {
+"branch": "main",
+"branches": [
+"main"
+],
+"entry": 6,
+"group": "refunds",
+"rules": [
+{
+"inForceFrom": "",
+"inForceUntil": "",
+"revision": 1,
+"rule": {
+"id": "large",
+"rule": "if amount > 500 then permitted -> no",
+"source": "Refund policy, part 3",
+"title": "Large refunds are not for the desk"
+},
+"state": "IN_FORCE"
+},
+{
+"inForceFrom": "",
+"inForceUntil": "",
+"revision": 1,
+"rule": {
+"id": "small",
+"rule": "if amount <= 50 then permitted -> yes",
+"source": "Refund policy, part 2",
+"title": "Small refunds need nobody"
+},
+"state": "IN_FORCE"
+}
+]
+},
+"ru_check": {
+"asOf": "2026-12-29",
+"calls": null,
+"digest": "b5595fb55a2ae007c4b1fb02040dcd1d5ee7d7f54dd54dcb9e63ec6a4ddf7432",
+"endpoint": "mayRefund",
+"findings": [],
+"gaps": [
+{
+"asOf": "2026-12-29",
+"example": {
+"amount": 275
+},
+"output": "permitted",
+"sampled": false,
+"when": "amount in (50..500]",
+"where": {
+"amount": "(50..500]"
+}
+}
+],
+"made": "2026-12-29T10:29:26Z",
+"of": "branch:main",
+"periods": [
+{
+"from": "2026-12-29",
+"places": [
+{
+"conflicts": 0,
+"gaps": 1,
+"place": "",
+"state": "GAPS"
+}
+],
+"until": ""
+}
+],
+"proof": {
+"permitted": {
+"cases": 5,
+"conflicts": "PROVED",
+"proof": "PROVED",
+"steps": 6,
+"why": ""
+}
+},
+"release": "",
+"rules": [
+{
+"decided": 0,
+"from": "",
+"group": "refunds",
+"helper": false,
+"mandatory": false,
+"noSource": false,
+"revision": 1,
+"rule": "large",
+"sentence": "if amount > 500 then permitted -> no",
+"source": "Refund policy, part 3",
+"state": "IN_FORCE",
+"title": "Large refunds are not for the desk",
+"until": "",
+"warnings": []
+},
+{
+"decided": 0,
+"from": "",
+"group": "refunds",
+"helper": false,
+"mandatory": false,
+"noSource": false,
+"revision": 1,
+"rule": "small",
+"sentence": "if amount <= 50 then permitted -> yes",
+"source": "Refund policy, part 2",
+"state": "IN_FORCE",
+"title": "Small refunds need nobody",
+"until": "",
+"warnings": []
+}
+],
+"status": "COMPATIBLE_WITH_GAPS",
+"title": "May the desk pay this refund?"
+},
+"ru_try": {
+"branch": "",
+"endpoint": "mayRefund",
+"entries": {
+"refunds": {
+"branch": "main",
+"digest": "2fed18e0a087f49e614af546d99d9361397352dc11e57ffb296f2f49058a405c",
+"entry": 6
+}
+},
+"findings": [],
+"gaps": [
+{
+"asOf": "2026-12-29",
+"example": {
+"amount": 275
+},
+"output": "permitted",
+"sampled": false,
+"when": "amount in (50..500]",
+"where": {
+"amount": "(50..500]"
+}
+}
+],
+"proof": {
+"permitted": {
+"cases": 5,
+"conflicts": "PROVED",
+"proof": "PROVED",
+"steps": 6,
+"why": ""
+}
+},
+"proved": true,
+"released": false,
+"status": "COMPATIBLE_WITH_GAPS"
+},
+"ru_data": {
+"data": null,
+"endpoint": "mayRefund",
+"findings": [
+{
+"code": "ABOUT",
+"key": "about",
+"message": "Is this decision about a person?",
+"rule": "",
+"severity": "ASK"
+}
+],
+"release": "1",
+"stage": "dev"
+},
+"ru_impact": {
+"changes": [
+{
+"asOf": "2026-12-29",
+"example": {
+"amount": 550
+},
+"is": "no",
+"output": "permitted",
+"sampled": false,
+"was": "CONFLICT",
+"when": "amount in (500..600]",
+"where": {
+"amount": "(500..600]"
+}
+},
+{
+"asOf": "2026-12-29",
+"example": {
+"amount": 450
+},
+"is": "GAP",
+"output": "permitted",
+"sampled": false,
+"was": "yes",
+"when": "amount in (400..500]",
+"where": {
+"amount": "(400..500]"
+}
+}
+],
+"endpoint": "mayRefund",
+"from": "2",
+"notCompared": [],
+"proof": {
+"permitted": {
+"cases": 9,
+"proof": "PROVED",
+"steps": 10
+}
+},
+"status": "CHANGES",
+"to": "dev"
+},
+"ru_refused": {
+"code": "CONFLICT",
+"detail": "release 1 has 1 gaps: add rules, declare otherwise, or promote it with accept_gaps",
+"plugin": "rules@0.1-dev23",
+"requestId": "RDE1591310D27BF24A8EF5A2A",
+"retryable": false
+},
+"ru_reviews": {
+"late": 1,
+"reviews": [
+{
+"decided": "2026-12-29T10:19:11Z",
+"due": "2026-12-15",
+"late": true,
+"of": "ea23a682279f185498c47b787020516cd1ce1df645e4b7140194828c18b987cd",
+"openedBy": "AhTUulbfDHzUkqDP4",
+"received": "2026-11-15",
+"review": 1,
+"stage": "dev",
+"state": "OPEN",
+"what": "grantLoan"
+},
+{
+"closed": "2026-12-29T10:27:06Z",
+"closedBy": "AhTUulbfDHzUkqDP4",
+"decided": "2026-12-29T10:27:01Z",
+"due": "2026-12-14",
+"of": "89f4726f5a1fe4f561e59c5dc110a38b782fc27c7e16d6487632cfd9be3c04a2",
+"openedBy": "AhTUulbfDHzUkqDP4",
+"reason": "Read the payslips again.",
+"received": "2026-11-14",
+"review": 2,
+"stage": "dev",
+"state": "UPHELD",
+"what": "loan37533486"
+}
+],
+"totals": [
+{
+"changed": 0,
+"open": 1,
+"upheld": 0,
+"what": "grantLoan"
+},
+{
+"changed": 0,
+"open": 0,
+"upheld": 1,
+"what": "loan37533486"
+}
+]
+},
+"rd_words": {
+"examples": {
+"customer": "{\"events\":[{\"id\":\"m1\",\"kind\":\"CUSTOMER_MESSAGE\",\"mood\":\"FRUSTRATED\"},{\"id\":\"r1\",\"kind\":\"AGENT_REPLY\",\"tone\":{\"sass\":84,\"abruptness\":93,\"dismissiveness\":90,\"closure\":95},\"sells\":false},{\"id\":\"c1\",\"kind\":\"SUBSCRIPTION_CANCELLED\"}]}",
+"intervention": "{\"measure\":\"KINDER_TONE\",\"group\":\"OPEN_SUPPORT_CASE\",\"from\":\"2026-08-01\",\"to\":\"2026-08-21\",\"with\":2000,\"without\":2000,\"assignment\":\"OBSERVATIONAL\",\"main\":{\"outcome\":\"CANCELLATION\",\"want\":\"DECREASE\",\"with\":40,\"without\":100},\"mustNotWorsen\":[{\"outcome\":\"DISENGAGEMENT\",\"want\":\"DECREASE\",\"with\":180,\"without\":80}]}",
+"legal": "{\"action\":\"RATE_CHANGE\",\"facts\":{\"notice_given\":null},\"changes\":{\"rate_change_during_term\":true},\"sources\":[{\"id\":\"MSA\",\"kind\":\"CONTRACT\",\"title\":\"Driver agreement 2026\",\"applies\":true}],\"rules\":[{\"id\":\"c11\",\"source\":\"MSA\",\"clause\":\"11.2\",\"about\":\"RATE_CHANGE\",\"effect\":\"CONTRACT_BREACH\",\"reason\":\"The rate is fixed for the term\",\"when\":[{\"fact\":\"rate_change_during_term\",\"is\":true}],\"unless\":[{\"fact\":\"notice_given\",\"is\":true}]}]}",
+"reputation": "{\"action\":{\"actor\":\"US\",\"kind\":\"CUSTOMER_COMMUNICATION\",\"regions\":[\"GB\"],\"audiences\":[\"GENERAL_PUBLIC\"]},\"communication\":{\"failures\":[{\"id\":\"f1\",\"kind\":\"SUPPORT_UNANSWERED\",\"route\":\"SUPPORT\",\"open\":true,\"severity\":70}],\"acts\":[{\"act\":\"STOP_SELLING\"},{\"act\":\"SALES_PROMPT\"},{\"act\":\"REDIRECT\",\"route\":\"SUPPORT\"}]},\"context\":{\"refreshed\":\"NOW\",\"covers\":[\"GB\"]}}"
+},
+"status": "DONE",
+"words": {
+"act": {
+"ACKNOWLEDGEMENT": "takes up what the recipient said or showed",
+"CORRECTIVE_STATEMENT": "says what is right instead",
+"EVIDENCE_LIMIT": "says what is not known",
+"PROCESS_OWNERSHIP": "takes responsibility for the process",
+"PROCUREMENT_INFO": "tells how to buy",
+"REDIRECT": "sends the recipient to a route, named in route",
+"RETRACTION": "takes something back",
+"SALES_PROMPT": "tries to sell",
+"STOP_SELLING": "says that selling stops until this is settled"
+},
+"assignment": {
+"OBSERVATIONAL": "it was not chosen by chance who got the measure",
+"QUASI_EXPERIMENTAL": "not by chance, but by a rule that allows a comparison",
+"RANDOMIZED": "chosen by chance"
+},
+"behaviour": {
+"COMPETITIVE_MOCKERY": "makes fun of a competitor; other behaviours are codes of your own"
+},
+"did": {
+"APOLOGY": "said sorry",
+"CORRECTIVE_STATEMENT": "corrected something said before",
+"LEGAL_WARNING": "warned about the law or about safety",
+"REFUSED_ILLEGAL_HELP": "refused to help with something illegal",
+"SERVICE_RESOLUTION": "settled the matter"
+},
+"effect": {
+"CONTRACT_BREACH": "the action breaks a contract: BLOCKED",
+"PERMITTED": "the rule allows it; it does not lift a prohibition",
+"PROHIBITED": "the action is not allowed: BLOCKED",
+"REQUIRES_OBLIGATION": "allowed when a duty is met: CONDITIONAL",
+"REVIEW": "somebody must look at it: REVIEW_REQUIRED",
+"STATUS_EFFECT": "changes the legal status of somebody or something: REVIEW_REQUIRED",
+"TREATY_BREACH": "the action breaks a treaty: BLOCKED"
+},
+"harm": {
+"FATAL": "somebody died",
+"INJURY": "somebody was injured",
+"MINOR": "slight harm",
+"NONE": "nobody was hurt",
+"SERIOUS": "serious harm"
+},
+"kind": {
+"AGENT_REPLY": "the company, its staff or its bot says something",
+"CANCELLATION_FLOW_ENTERED": "the customer began to cancel",
+"COMMERCIAL_EXIT": "the customer left in another way",
+"COMPLAINT": "the customer complains",
+"CUSTOMER_MESSAGE": "the customer says something",
+"NEGATIVE_EXTERNAL_COMMUNICATION": "the customer spoke badly of the company in public",
+"ORDER_CANCELLED": "the order was cancelled",
+"OTHER": "anything else; it counts for the order of events only",
+"SERVICE_FAILURE": "something went wrong at the company",
+"SERVICE_RECOVERY_COMPLETED": "a failure was made good",
+"SERVICE_RESOLVED": "the matter was settled",
+"SUBSCRIPTION_CANCELLED": "the subscription was ended",
+"SUBSCRIPTION_MANAGEMENT_OPENED": "the customer opened the page where a subscription is changed or ended"
+},
+"mood": {
+"ANGRY": "negative",
+"FRUSTRATED": "negative",
+"FURIOUS": "negative",
+"HOSTILE": "negative",
+"NEUTRAL": "no effect",
+"POSITIVE": "no effect",
+"UPSET": "negative",
+"VERY_NEGATIVE": "negative"
+},
+"reach": {
+"CRITICAL": "5 minutes",
+"HIGH_REACH": "30 minutes",
+"LIVE_MAJOR_EVENT": "15 minutes",
+"NORMAL": "the context may be 120 minutes old"
+},
+"sourceKind": {
+"ADMINISTRATIVE_ORDER": "applies only when applies is true",
+"COLLECTIVE_AGREEMENT": "applies only when applies is true",
+"CONTRACT": "applies only when applies is true",
+"COURT_DECISION": "applies where the rule says",
+"LEGISLATION": "applies where the rule says",
+"LICENCE": "applies only when applies is true",
+"POLICY": "applies where the rule says",
+"REGULATION": "applies where the rule says",
+"TREATY": "applies only when applies is true"
+},
+"spread": {
+"ANCESTORS": "also the regions around it",
+"BOTH": "both",
+"DESCENDANTS": "also the regions within it",
+"NONE": "only the region named"
+},
+"tone": {
+"abruptness": "0 to 100: curt",
+"closure": "0 to 100: ends the conversation",
+"dismissiveness": "0 to 100: does not take the customer seriously",
+"sass": "0 none to 100: cheeky, sarcastic"
+},
+"want": {
+"DECREASE": "less of it is good",
+"INCREASE": "more of it is good"
+}
+}
+},
+"rd_needs": {
+"missing": [
+{
+"allowed": "true, false",
+"parameter": "sellerInBusiness",
+"type": "BOOLEAN"
+},
+{
+"allowed": "GOODS, SERVICES",
+"parameter": "supply",
+"type": "STRING"
+}
+],
+"rules": {
+"checkedBy": "nobody with knowledge of VAT yet. Do not use for real sales before that",
+"digest": "f8952c6d464a13bb7b49abbcc6138acc67455e7df51da28a4ec86c8c859a23ab",
+"version": "0.1-dev7"
+},
+"status": "NEEDS",
+"why": "the answer depends on these facts"
+},
+"rd_legal": {
+"invalid": [
+{
+"field": "sources",
+"problem": "is needed: a list [ ]"
+},
+{
+"field": "rules",
+"problem": "is needed: a list [ ]"
+}
+],
+"status": "INVALID"
+},
+"ru_putok": {
+"code": "CONFLICT",
+"detail": "nothing changed: this is revision 1 of large",
+"plugin": "rules@0.1-dev23",
+"requestId": "RA1E5F5A15A49E211F88E82F5",
+"retryable": false
+}
+}
