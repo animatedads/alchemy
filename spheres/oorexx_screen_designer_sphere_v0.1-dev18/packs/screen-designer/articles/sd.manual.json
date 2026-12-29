@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "sd.manual",
+ "sphere": "screen-designer",
+ "version": "0.1-dev18",
+ "title": "A manual, written by using the program",
+ "section": "rpg",
+ "summary": "Since 0.1-dev17 ringside/RsProgramTarget.cls makes a program with 5250 screens a product for oorexx_ringside (lane ringside): an LLM writes a manual by using the program in the engine of the designer. The writer gets the screen as text, each field by the words a reader sees before or above it, with length, VALUES, RANGE and CHECK from the display file, and the keys, also those that no text names. Ringside is used unchanged.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A step is written by doing it; You see is written only when it was seen",
+  "A value that the field does not take is refused when it is typed and never becomes a step",
+  "No name of a field, record or indicator of the program is given to the writer",
+  "A column of a list is called by its head; near says which line",
+  "Only 5250 programs: no 3270 on MVS and no pictures yet",
+  "No LLM but its author has written with it"
+ ],
+ "procedure": [
+  "rexx ringside/write.rex PLUGINS BOOK ringside/maint.said NAME|TITLE|READER MEMBER...",
+  "With - in place of the file: one call a line, answered at once",
+  "MD or HTML prints the page from the book alone",
+  "CHECK does the book again for a new version of the program and names task and step"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/ringside/RsProgramTarget.cls",
+   "sha256": "0c9d7ee2c1453da2f7c551851f4cbe34511a20f4068d6cb1ccdbf456e259ba06",
+   "claim": "the target"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/ringside/write.rex",
+   "sha256": "9fc323d5e5827bce44abe26382ec71863279aa50d656044f10e495bd26636b80",
+   "claim": "the command"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/ringside/maint.said",
+   "sha256": "80247ac054f7d7ffbe00210f61494f0de1e3240dcf364e4b25b815057072dda7",
+   "claim": "an example"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/tests/t15_ringside.rex",
+   "sha256": "dd65acfec1466a297462ff93ed156256f51f50989f896ce848f036686a09a1dd",
+   "claim": "19 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}

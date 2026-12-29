@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "sd.kicks",
+ "sphere": "screen-designer",
+ "version": "0.1-dev18",
+ "title": "KICKS: maps and COBOL with EXEC CICS on MVS",
+ "section": "rpg",
+ "summary": "Since 0.1-dev18 plugins/rpg/Kicks.rex takes a BMS map and an ANS COBOL program with EXEC CICS into KICKS for TSO 1.5.0 (Mike Noel) on AlchemyOS3xx: it translates and compiles them, adds them to the tables PPT, PCT and FCT, logs on, starts KICKS and works the transaction from a script that says what is typed and what must be on the screen. The example is the customer screen with a VSAM file, transaction SHOP.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "Nothing of KICKS is in the package or on GitHub: its licence forbids passing on parts. Fetch it whole and read kicks-license.txt",
+  "A printout of a compile has copybooks of KICKS in it: do not publish it",
+  "The tables are read from the installed KICKS and assembled there under the suffix ZZ; nothing is kept after the run",
+  "The field given as RIDFLD of READ UPDATE must keep the key until the REWRITE, or KICKS answers INVREQ",
+  "Entry fields need FSET, or a field that was not typed again does not come back",
+  "os3Deck refuses a program with EXEC CICS and names Kicks.rex"
+ ],
+ "procedure": [
+  "sh aos.sh build VOLUMES WORK 40-kicks",
+  "sh aos.sh start VOLUMES WORK",
+  "AOS_PROGRAM=PACKAGE/plugins/rpg/Kicks.rex REXX_PATH=PACKAGE/plugins/rpg:PACKAGE/plugins/screens sh aos.sh kicks VOLUMES WORK examples/SHOP.kicks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/plugins/rpg/Kicks.rex",
+   "sha256": "c753ad7ef089be3d871f38abb0db3175569cf5d5b0ade4885b2da2d0d077b464",
+   "claim": "the command and the verbs of a script"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/plugins/rpg/Kicks.cls",
+   "sha256": "509846736a6bec51c669a5bd5a23e88d6019f4df297e0c8476783e16ac655359",
+   "claim": "the work"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/examples/SHOP.kicks",
+   "sha256": "764bd30dc85b6aad9d6abf7c3ddd723cf7256153363abdcbd1f9c410e45cb347",
+   "claim": "the example"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev18/tests/t16_kicks.rex",
+   "sha256": "95f678fc14d9dc654a6278c8672630dde692340afd27e0dbb57e53107a504f48",
+   "claim": "the checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
