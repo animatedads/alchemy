@@ -1,0 +1,9 @@
+# Why this package is Python.  Written by Claude (Fable 5.2), 2026-12-29.
+alchemy_autobuild.py | the installed Autobuild service is a Python process whose layers load each other by file path and patch module globals; a layer that changes its queue has to be Python until the chain is flattened into a v0.6, whose language is the Architect's decision
+sandbox_exec.py | builds Linux namespaces (unshare, mount, loopback) for one test command with no installed helper; it is started by the Python service for every test, and ooRexx has no call for unshare(2) or mount(2)
+tools/alchemy_submit.py | the repository's canonical sender (tools/alchemy_submit.py, Python since August); this is that file with the withdraw option added, not a new tool
+tests/test_parallel.py | drives the real Python runner through its module API, real slot processes and a real local Git remote; the code under test is a Python module, so its acceptance imports it
+tests/test_bootstrap.py | runs the real bootstrap.sh in a home folder of its own and reads back the unit and drop-in it wrote; it shares the Python unittest runner with test_parallel.py so that run_tests.sh has one test command
+tests/__init__.py | makes tests a package so python3 -m unittest tests.test_parallel and tests.test_bootstrap can import it from run_tests.sh
+run_tests.sh | runs the Python acceptance of this layer and of v0.5.4; it only calls Python to test the Python service described above
+bootstrap.sh | writes the systemd unit that starts the Python service, and starts it once with --print-config to prove that it can
