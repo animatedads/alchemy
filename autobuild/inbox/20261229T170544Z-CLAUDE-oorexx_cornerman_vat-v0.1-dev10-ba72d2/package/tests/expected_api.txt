@@ -1,0 +1,19 @@
+The VAT chain as a Cornerman plugin. Architecture: Tom Dyer. Text: Claude (Opus 5.6), 27 December 2026. Written before the code. DRAFT until
+Tom Dyer approves it.
+AP01 The plugin loads in the real core (oorexx_cornerman v0.1-dev42) beside nothing else, and the plugin guard refuses nothing.
+AP02 A program with a key asks POST /api/vat/sale, /api/vat/digital and /api/vat/invoice over TLS and gets the same as the classes give.
+AP03 An agent gets the same over MCP: vat.sale, vat.digital, vat.invoice, vat.rules.
+AP04 GET /api/vat/rules gives every rule with its source, state and dates.
+AP05 Without a key: 401. Not JSON, a name twice, a query, a wrong address: 400 or 404. An input that is wrong: 422 with the reason. What the rules do not
+     say: 200 with its status, never an amount.
+AP06 A read-only account may ask. Nothing is written into the customer's store.
+AP07 Each answer names the version and the digest of the rules, and says that nobody with knowledge of VAT has checked them, as long as that is so.
+AP08 The day is the day of the core when the request gives none. A rule that starts tomorrow holds tomorrow without a restart.
+AP09 Every call takes less than 1 second in the core, also the first and also with 200 lines. More lines are refused.
+AP10 The tables in the plugin are the ones in data/, to the last character.
+
+AP09, corrected on 27 December 2026 for v0.1-dev4: the limit of 1 second is the core's limit for one call of a plugin. The test counted the start of curl and
+     the TLS connection too, 0.25 to 0.3 seconds here. Now the plugin's own time has to be below 1 second and the whole round trip below 5.
+
+Added 29 December 2026, before the code, by order of Tom Dyer ("No charge for no decision"):
+AP10 Only an answer with the status DONE counts. NEEDS, GAP, NOT_CHECKED, INVALID and the list of the rules do not.
