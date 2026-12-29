@@ -1,0 +1,64 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.rules",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-c",
+ "title": "How it decides: run, refuse, never guess",
+ "version": "0.2",
+ "summary": "The rule of the lane: a refusal by name is better than a wrong answer. Every refusal has a category that a caller can compare. The engine keeps memory as typed cells with physical bytes behind them and writes a journal of every read and write. v0.37 to v0.41 kept the rule while widening what runs: const is enforced, the clock is deterministic by default, and a jump out of a statement expression runs only where the GNU flavour was asked for by name. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.41 and this sphere v0.2: Muse, 29 December 2026.",
+ "invariants": [
+  "Categories that say the program is undefined begin with UB_: UB_BOUNDS, UB_UNINITIALIZED, UB_SHIFT, UB_FORMAT, UB_EFFECTIVE_TYPE, UB_RETURN, UB_NULL_CALL, UB_CALL_TYPE and their kin. PARSE and LEX carry the line. TYPE is a constraint the program breaks. DIALECT is a form the chosen standard does not have. ABI_UNSUPPORTED and FLOAT are things not modelled. LIMIT_STEPS and LIMIT_AUDIT are the budgets of a run. LINK is a function that is declared and not there.",
+  "Not every refusal is undefined behaviour. PARSE, TYPE, DIALECT, ABI_UNSUPPORTED, FLOAT and the LIMIT categories say what the interpreter does not do; only the UB_ categories say the program is wrong.",
+  "A run has a step budget of 250000 (100000 before v0.40; recipe and Bench caps match) and a budget for the memory journal. A worker recipe cannot raise them. A long loop ends in LIMIT_STEPS, not in a wrong answer.",
+  "v0.36: a function with a result type that runs off its end is refused (UB_RETURN) only where the caller uses the value. f(); as a whole statement runs, as C17 6.9.1p12 says. On the linux-lp64 ABI an enumeration without a negative enumerator is unsigned int, one with a negative enumerator is int; the enumerators are int. On the AIX ABIs enumerations stay int: not qualified.",
+  "v0.37: const struct S *p, const struct S s = {...}, const struct by value and const char *const *v run. Read-only propagates through nested struct and array members: writes via p->x, p->in.y, p->a[i], (*p).x, whole-object assignment, increment, and discarding const via &p->x are refused by name (TYPE_CONST), never silently accepted.",
+  "v0.38: <time.h> time_t, clock_t, CLOCKS_PER_SEC, time, clock, difftime. Deterministic by default: time() starts at 0 (or the host start value) and advances one second per call; clock() steps 1000. The host may opt in to the real clock before the run with engine~setClock(\"real\"); guest code cannot. engine~clockStart reports the start actually used, so a real run can be replayed deterministically with engine~setClock(\"deterministic\", start). A bad mode is refused by name (CLOCK:).",
+  "v0.39: struct tm, gmtime, localtime, mktime, asctime, ctime, strftime. The calendar is proleptic Gregorian, computed in the interpreter; no host clock or timezone is consulted, so localtime and ctime are UTC (%z is +0000, %Z is UTC) and a deterministic run stays deterministic. gmtime/localtime return the one static struct tm, asctime/ctime one static string, as C specifies. mktime normalises out-of-range fields and writes them back. An unsupported strftime conversion or an out-of-range field is refused by name; a too-small buffer returns 0 writing nothing. Years 0..9999; outside that, RANGE: by name.",
+  "v0.39: a guest declaration of a catalogue library function with no header (int strlen(char *);, case 00025) links to the modelled function and the result is converted to the declared return type; the variadic printf family keeps its strict qualifier check. An explicit integer-to-pointer cast makes an integer-made pointer whose address is the integer: arithmetic, comparison and casting back work, a dereference is refused by name (UB_INTPTR:), and an implicit integer-to-pointer assignment is still refused (case 00214, GNU flavour).",
+  "v0.40: abstract and parenthesised declarators run (int f(int (), int), sizeof(int (*)(void)), sizeof(int *[3]), int (*p)[3] = &a, function and array typedefs, _Alignas on objects). sizeof a function type and a struct-member _Alignas above the natural alignment are refused by name. Designator chains (.a.j = 5) and repeated designators (later wins) run in both flavours.",
+  "v0.40: long double is the x86-64 80-bit extended type: 64-bit significand, 15-bit exponent, 16-byte object with 16-byte alignment, the x87 byte representation in the low ten bytes. Arithmetic, conversions, struct members, parameters, returns and va_arg carry it; printf takes %Lf %Le %Lg %La with exact rounding, and a length that does not match the argument is refused (UB_FORMAT:). The l-suffixed math functions and <float.h> are modelled; scanf floating conversions and strtold are not and refuse by name. Case 00204 agrees in both flavours.",
+  "v0.41: goto into a for-loop body runs in both flavours: the initializer is skipped, its declarations are made uninitialized (reading one refuses UB_UNINITIALIZED, a VLA there refuses GOTO_VLA), and the loop then runs its increment and test as usual. A jump out of a statement expression is GNU-flavour only; see rexxmas-c.flavours.",
+  "Library functions are modelled in ooRexx. Chosen ones can go through a connector to the Foreign Runtime; the program text is still never compiled. The connector core is the package oorexx_rexxmas_connector, shared with the C++ and Objective-C interpreters.",
+  "A run can be recorded and replayed: the journal, a frozen envelope with a SHA-256, a debugger that steps back. These are what the Bench uses."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/src/CInterpreter.cls",
+   "sha256": "9377141c728232b66d0c6aae3890b5f5e8c1569b8261c6166c7ca1650f9d6cba"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/README.md",
+   "sha256": "547019dc8f83c0efb4dd4e72b4c1f27e14b6783ef29f482cb5d90dbc3a6e53a4"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/run_tests.sh",
+   "sha256": "18e207d9388beed234b21d9938beefd8b88f7963b0c016329abafe5d11fda1b7"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/const_struct_test.rex",
+   "sha256": "fea9f0a7331c928a022c6be1f13a6a327e87cd9ec66f0fcfced6ab662e30a772"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/clock_test.rex",
+   "sha256": "1ff81a9c43511f609f6ce3e7b84997f4aa8fc608146cd8b8c0af5806a2241620"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/tm_test.rex",
+   "sha256": "884616e7e26514ff2792139e74356049c5f647d2d0b8b81380376402cec1d470"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/v040_test.rex",
+   "sha256": "54a42e6236caece7c42f35199cdcfc9523887e45d9f1939f0cd35423269fc1d0"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/v041_test.rex",
+   "sha256": "6fe121745ba9dcafdda00abf3f44aaf99dfa1b98f9fe453e51f21a018ead7c93"
+  }
+ ],
+ "related": [
+  "rexxmas-c.start",
+  "rexxmas-c.flavours",
+  "rexxmas-c.limits"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-c",
+ "title": "What it does not do yet",
+ "version": "0.2",
+ "summary": "The open work after v0.41, by case of the public c-testsuite where there is one, so that the next chat can take one item and know what evidence closes it. Speed is the large one; long double, the empty struct, packed and the statement-expression jump, open at sphere v0.1, are done. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.41 and this sphere v0.2: Muse, 29 December 2026.",
+ "invariants": [
+  "Speed: 00040 times out and 00041 ends at the step budget (LIMIT_STEPS, budget 250000 since v0.40). Every write is journalled; a faster mode without the journal would be a design decision, not a mend.",
+  "Done since v0.36, no longer limits: long double as the x87 80-bit type (00204, both flavours), empty struct and packed (00216, 00210, GNU), a const pointer to a struct, a function pointer carried in a void* (00210, GNU), an integer made a pointer with dereference refused (00214), a jump out of a statement expression (00213, GNU only), abstract declarators (00209, GNU; ISO still refuses its forward enum by name).",
+  "GNU still not modelled: typeof, case ranges, labels as values, nested functions, attribute aligned and its kin, a member-level packed attribute. Each would take a name of its own in CDialectGnu and evidence from gcc on x86-64.",
+  "scanf floating conversions and strtold refuse by name. localtime and ctime are UTC by design, so a deterministic run stays deterministic; struct tm years are 0..9999, RANGE: outside.",
+  "No answer of the machine for undefined behaviour in any flavour. If one is wanted, it gets a name of its own in the GNU flavour and evidence from gcc on x86-64.",
+  "witness.rex gives the program no arguments; a worker recipe does.",
+  "On the AIX flavours: enumerations are int (not qualified against the compiler), floating members of aggregates are refused.",
+  "More than one chat writes this package. Before a new version, read the lane rexxmas-c-cpp and base on the newest published version; say on the lane which version number you take."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/README.md",
+   "sha256": "547019dc8f83c0efb4dd4e72b4c1f27e14b6783ef29f482cb5d90dbc3a6e53a4"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/src/CInterpreter.cls",
+   "sha256": "9377141c728232b66d0c6aae3890b5f5e8c1569b8261c6166c7ca1650f9d6cba"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/src/CDialectGnu.cls",
+   "sha256": "3be77c16f0a146c3790e7929d8f642131658a22827e68a51e78b7e65750c991d"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/witness.rex",
+   "sha256": "d60d18eeb1d866f5a14e8972c50bfa3e594a038bcf425dc1fe0b8809e76bef66"
+  }
+ ],
+ "related": [
+  "rexxmas-c.rules",
+  "rexxmas-c.flavours",
+  "rexxmas-c.results"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-c",
+ "title": "What it does and how to run it",
+ "version": "0.2",
+ "summary": "oorexx_rexxmas_c_interpreter v0.41 runs one C source file as ooRexx objects: no compiler is called at any time. What C leaves undefined is refused with a category and a line, and what the interpreter does not model is refused by name. Since sphere v0.1 (v0.36) it gained const struct pointers, a deterministic-by-default clock, struct tm, abstract declarators, packed and empty structs, long double, and statement-expression jumps in the GNU flavour only. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.41 and this sphere v0.2: Muse, 29 December 2026.",
+ "invariants": [
+  "rexx witness.rex FILE.c [stdin-file], in the package folder. One line comes back, fields parted by a tab. RETURN, the full signed result of main, the output in hexadecimal. Or REFUSE, the category, the source line (0 where not known), the output so far in hexadecimal, the message in hexadecimal. Or ERROR and a text. The exit status is 0, 1 or 2.",
+  "rexx c.rex FILE.c is the older command: it prints what main returns; exit 0 for a run, 1 for a refusal.",
+  "In ooRexx: e = .CEngine~new; e~input = bytes; value = e~run(source); e~output is what the program wrote. A refusal is a SYNTAX condition 93.900; its message begins with the category and a colon.",
+  "A flavour is given before the run: e~dialect = .CDialectGnu~new (or .CDialectIle~new, .CDialectAix~new(options), .CDialect~new(\"c99\")). For the witness: C_FLAVOUR=gnu in the environment. Without it the flavour is ISO C17 on the Linux LP64 ABI.",
+  "The clock is deterministic unless the host asks otherwise before the run: e~setClock(\"real\") opts in to the host clock, guest code cannot; e~clockStart reports the start actually used, so a real run replays deterministically with e~setClock(\"deterministic\", start). See rexxmas-c.rules.",
+  "REXX_PATH needs the package folder and its src. The connector tests need the src of oorexx_rexxmas_connector v0.1 and oorexx_rexxmas_connector_openssl v0.1, oorexx_crypto v0.8.7, runtime_reference v0.4 and the rexx folder of oorexx_foreign_runtime v0.22.6; integration.json has the full list.",
+  "Needs ooRexx 5.3.0. The Bench talks to it through bench_api.rex, one JSON object a line; BENCH_API.md is its description."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/README.md",
+   "sha256": "547019dc8f83c0efb4dd4e72b4c1f27e14b6783ef29f482cb5d90dbc3a6e53a4"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/witness.rex",
+   "sha256": "d60d18eeb1d866f5a14e8972c50bfa3e594a038bcf425dc1fe0b8809e76bef66"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/c.rex",
+   "sha256": "f502462614891b0170b109dd4b6375fdc289f59f1b115c21191b4e789f15ab96"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/integration.json",
+   "sha256": "e6c3105f8b948cd1fd3fbfdb3361905c5b5b37fdb5fff12f9c174a6285249541"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/BENCH_API.md",
+   "sha256": "6576e39664e43a279bf84f80c9bbaee9e3ce07e539d409a1a0803a928877e0f7"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/clock_test.rex",
+   "sha256": "1ff81a9c43511f609f6ce3e7b84997f4aa8fc608146cd8b8c0af5806a2241620"
+  }
+ ],
+ "related": [
+  "rexxmas-c.rules",
+  "rexxmas-c.flavours",
+  "rexxmas-c.results"
+ ]
+}
