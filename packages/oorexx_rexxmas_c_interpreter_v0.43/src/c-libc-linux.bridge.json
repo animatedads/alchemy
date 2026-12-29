@@ -1,0 +1,108 @@
+{
+  "schema": "oorexx.foreign/0.14",
+  "abiProfile": "linux-x86_64-le-lp64",
+  "library": {
+    "provider": "native",
+    "names": [
+      "libc.so.6"
+    ],
+    "threading": "thread-safe",
+    "affinity": "none"
+  },
+  "functions": {
+    "abs": {
+      "return": "i32",
+      "args": [
+        "i32"
+      ]
+    },
+    "labs": {
+      "return": "long",
+      "args": [
+        "long"
+      ]
+    },
+    "llabs": {
+      "return": "i64",
+      "args": [
+        "i64"
+      ]
+    },
+    "strlen": {
+      "return": "size_t",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        }
+      ]
+    },
+    "strcmp": {
+      "return": "i32",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        {
+          "type": "pointer",
+          "direction": "in"
+        }
+      ]
+    },
+    "memcmp": {
+      "return": "i32",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        "size_t"
+      ]
+    },
+    "strncmp": {
+      "return": "i32",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        "size_t"
+      ]
+    },
+    "strspn": {
+      "return": "size_t",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        {
+          "type": "pointer",
+          "direction": "in"
+        }
+      ]
+    },
+    "strcspn": {
+      "return": "size_t",
+      "args": [
+        {
+          "type": "pointer",
+          "direction": "in"
+        },
+        {
+          "type": "pointer",
+          "direction": "in"
+        }
+      ]
+    }
+  }
+}
