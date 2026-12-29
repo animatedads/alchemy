@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-effects.words",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-effects",
+ "version": "0.1-dev2",
+ "title": "The words, and why others are refused",
+ "summary": "The models pass over a word that they do not know in silence, and nothing found then looks like all is well. This plugin refuses it with 422, the place and the words that count. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 28 December 2026. Models: ChatGPT.",
+ "invariants": [
+  "effects.words gives every word with its meaning, and an example of each question that can be sent as it is.",
+  "notSaid names what was left out; matchedNothing and factsNotUsed name what met nothing. Look there for a name spelt in two ways.",
+  "NOT_ASSESSED and NO_RULE are not an all-clear.",
+  "Codes only: no text of a customer, no name, no address. An @ is refused.",
+  "modelStatus is the status of the model itself; changedBecause says why the status differs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_effects_v0.1-dev2.zip",
+   "sha256": "673d88fd0c5d3355a1eadf587c253ece3ae81b1cf2929a8c3e3d8e005ce0941c"
+  }
+ ],
+ "related": [
+  "cornerman-effects.start",
+  "cornerman-effects.limits"
+ ]
+}
