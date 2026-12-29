@@ -1,0 +1,1 @@
+int main(){ std::map<int,std::shared_ptr<int>> m; m[1]=std::make_shared<int>(4); auto n=m; std::cout<<m[1].use_count(); n.clear(); std::cout<<m[1].use_count(); std::vector<std::vector<std::shared_ptr<int>>> v{{m[1]}}; std::cout<<m[1].use_count(); auto w=v; std::cout<<m[1].use_count(); return 0; }

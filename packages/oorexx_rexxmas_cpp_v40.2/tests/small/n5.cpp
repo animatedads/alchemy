@@ -1,0 +1,1 @@
+constexpr int R=2,C=3; struct M{ int a[R][C]={}; static constexpr int K=R*C; int b[K+1]; int sum(){ int s=0; for(int i=0;i<R;i++) for(int j=0;j<C;j++) s+=a[i][j]; return s; } }; int main(){ M m; m.a[1][2]=5; m.a[0][0]=1; m.b[6]=4; std::cout<<m.sum()<<m.b[6]<<M::K; return 0; }
