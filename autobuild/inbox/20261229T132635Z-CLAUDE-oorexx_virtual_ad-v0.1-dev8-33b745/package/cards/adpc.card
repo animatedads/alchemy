@@ -1,0 +1,13 @@
+kind     adpc
+title    Windows PC of a domain
+group    Active Directory
+icon     desktop
+console  powershell
+base     PC
+uses     VirtualAd.cls
+words    shop.example dns {dc} = Windows 11 with PowerShell 7.4
+words    shop.example dns {dc} Windows 11 with Windows PowerShell 5.1. = Windows 11 with Windows PowerShell 5.1
+note     Needs a domain controller above it in the model. The administrator is Administrator with the password Lab-Admin-1.
+try      logon Administrator Lab-Admin-1
+try      gpresult /r
+try      Get-ADUser -Filter *
