@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "ad.network",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev3",
+ "title": "Controllers, ports, logon and replication",
+ "section": "use",
+ "summary": "A controller is a TcpEndpoint. Members find it by DNS SRV records, their own site first.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "53 udp DNS; 88 tcp logon; 135 tcp says where replication is; 49667 tcp replication and RID blocks; 389 tcp real LDAP; 9389 tcp for AD PowerShell",
+  "Only 389 is the real protocol. 88, 135, 49667 and 9389 carry our own simple forms",
+  "A TcpEndpoint is needed as the network card; VirtualHost of the switch package carries no bytes",
+  "Replication happens when lab~replicate or controller~pull is called, not by a timer"
+ ],
+ "procedure": [
+  "lab~nextController(\"DC2\", mac, ip, vlan, \"DC1\", gateway, mask, site), connect it, then lab~replicate",
+  "lab~replicate answers one line for each link that failed: 1722 not reachable, 8456 refused after a rollback",
+  "pc~logon(user, password) answers code and text; codes: OK CACHED NO-DC SKEW TRUST 52e 532 533 701 773 775",
+  "controller~stop and controller~start: the directory service without the machine",
+  "tests/TwoSites.cls is a complete network of two sites with a router"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/src/AdController.cls",
+   "sha256": "c4b7d89e2aa32a0011dca1a11070aa829d47a3511b3c38975b3a6c92227522f7",
+   "claim": "ports and services"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/src/AdClient.cls",
+   "sha256": "6d8b2e814bb97e110a0abbc4dcd9fe674f5f1437a23595e34efa85ebfb0583de",
+   "claim": "join and logon"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/tests/test_network.rex",
+   "sha256": "dc29f9b65b3d07c40528333b05e44901831afaa257cc97f05b42eea7a1257f04",
+   "claim": "the faults that are shown"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-29, run 20261229T065343Z-cf749af88363-45f0b94d: 220 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
