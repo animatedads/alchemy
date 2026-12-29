@@ -57,6 +57,44 @@ WNEW     DS    XL256
 WNEW2    DS    XL256
          DS    0D
 WSIZE    EQU   *-WS
+VNSLOTS  EQU   40
+VNFILES  EQU   16
+SLOT     DSECT
+SCODE    DS    XL26
+SCODEL   EQU   *-SCODE
+SBASE    DS    A
+SACB     DS    A
+SASCB    DS    A
+SAMBL    DS    A
+SFILE    DS    A
+SWORK    DS    A
+SGEN     DS    F
+SLOTL    EQU   *-SLOT
+VFILE    DSECT
+VFNAME   DS    CL44
+VFBIT    DS    F
+VFBYTE   DS    A
+VFGEN    DS    F
+VFMASK   DS    X
+         DS    XL7
+VFILEL   EQU   *-VFILE
+VWORK    DSECT
+VWNAME   DS    CL44
+VWSAVE   DS    18F
+VWLINK   DS    A
+VWRPLS   DS    8A
+VWENQ    DS    3F
+VWORKL   EQU   *-VWORK
+VB       DSECT
+VBSTRUC  DS    CL8
+VBNAMEA  DS    A
+VBNAMEL  DS    H
+VBMODE   DS    X
+VBREASON DS    X
+VBDATA   DS    A
+VBROOM   DS    F
+VBNUMBER DS    F
+         DS    5F
 AOSXCF   CSECT
          STM   14,12,12(13)
          BALR  12,0
@@ -275,12 +313,70 @@ HAVEAREA CLI   GMODE,1
          LA    15,SCAN
          BALR  14,15
          LTR   15,15
-         BZ    ISGLOBAL
+         BZ    VSMON
          MVC   W023+13(44),GNAME+8
          WTO   MF=(E,W023)
          BAL   10,GOLOCAL
          L     10,BACK
          BR    10
+*  AND THE DOOR OF VSAM: THE ENTRY OF IDA019L1 IN THE DIRECTORY OF
+*  MODULES IN USE. FILES OPENED FROM NOW ON COME THROUGH VSM
+VSMON    ICM   8,15,VAREA
+         BNZ   VSMHAVE
+         L     5,=A(VSMEND-VSM)
+         GETMAIN RU,LV=(5),SP=245
+         LR    8,1
+         ST    8,VAREA
+         LR    2,1
+         LR    3,5
+         L     4,=A(VSM)
+         MVCL  2,4
+         USING VSM,8
+         LOAD  EP=IDA019L1         SO THAT ITS ENTRY STAYS
+         L     2,16
+         L     1,188(2)            CVTQLPAQ
+         L     1,0(1)
+VSMFIND  LA    1,0(1)
+         LTR   1,1
+         BZ    VSMNONE
+         CLC   8(8,1),=CL8'IDA019L1'
+         BE    VSMCDE
+         L     1,0(1)
+         B     VSMFIND
+VSMCDE   ST    1,VCDE
+         MVC   VORIG,16(1)
+         L     1,560(2)            GDA
+         L     3,16(1)             PRIVATE STORAGE BEGINS
+         AL    3,20(1)             AND SO LONG IT IS
+         ST    3,VLIMIT
+         LA    1,GRULES
+         ST    1,VRULES
+         MVC   VNRULES,GNRULES
+         LA    1,VSLOTS
+         ST    1,VNEXT
+         LRA   1,VBITS
+         ST    1,BLOCK+16
+         MVC   NUMBER,=F'64'
+         LA    1,BLOCK
+         DC    X'8310',S(X'C03')   MY VALIDITY BITS
+         MVC   BLOCK(8),VCACHE
+         MVI   MODE,3
+         MVC   NUMBER,=F'1024'
+         XC    BLOCK+12(2),BLOCK+12
+         LA    1,BLOCK
+         DC    X'8310',S(X'C02')
+VSMHAVE  ICM   1,15,VCDE
+         BZ    VSMNONE
+         L     2,SVCTAB
+         MVC   VOLD249,249*8(2)
+         LA    3,VSMSVC
+         ST    3,249*8(2)
+         MVC   249*8+4(4,2),56*8+4(2)   TYPE 2, AS ENQ
+         MVI   VON,1
+         LA    3,VSMFE
+         ST    3,16(1)
+         DROP  8
+VSMNONE  DS    0H
 ISGLOBAL WTO   MF=(E,W021)
          L     10,BACK
          BR    10
@@ -290,7 +386,17 @@ GOLOCAL  ST    10,BACK2
          BZ    LOCDONE
          CLI   GMODE,1
          BNE   LOCDONE
-         MVI   GMODE,0
+         ICM   8,15,VAREA
+         BZ    VSMOFF
+         USING VSM,8
+         ICM   1,15,VCDE
+         BZ    VSMOFF
+         MVC   16(4,1),VORIG
+         MVI   VON,0
+         L     2,SVCTAB
+         MVC   249*8(8,2),VOLD249
+         DROP  8
+VSMOFF   MVI   GMODE,0
          L     2,SVCTAB
          MVC   56*8(4,2),GORIG56
          MVC   48*8(4,2),GORIG48
@@ -477,6 +583,7 @@ WANTED   DC    X'00'
 WORD     DS    CL8
 OTHERS   DC    F'0'                SOMEBODY ELSE IS PRESENT
 AREA     DC    A(0)                THE COPY OF GRS IN COMMON STORAGE
+VAREA    DC    A(0)                AND THAT OF VSM
 SVCTAB   DS    A
 SWEPT    DC    2F'0'
 BACK     DS    A
@@ -1090,6 +1197,387 @@ GW020L   EQU   *-GW020
          DS    0D
 GWS      DC    (WSIZE)X'00'
 GRSEND   EQU   *
+         EJECT
+***********************************************************************
+* VSM: COPIED INTO FIXED COMMON STORAGE. EVERY VSAM REQUEST COMES HERE
+* WHILE THE SWITCH IS ON. FILES WITH A GLOBAL NAME ARE KEPT RIGHT FOR
+* ALL SYSTEMS, AND THE PROGRAMS KNOW NOTHING OF IT:
+*  READING    ONE BIT SAYS WHETHER ANOTHER SYSTEM HAS WRITTEN. IF SO
+*             THE BUFFERS ARE MARKED EMPTY AND VSAM READS THE DISK
+*  UPDATING   THE LOCK OF THE FILE FROM GET FOR UPDATE UNTIL PUT
+*  WRITTEN    THE BITS OF THE OTHERS GO OUT
+* 0 WHAT, 1 RPL, 13 SAVE AREA, 14 BACK, 15 HERE. IN THE STATE OF THE
+* PROGRAM; WHAT NEEDS RIGHTS IS DONE BY SVC 249
+***********************************************************************
+VSM      CSECT
+         USING VSM,12
+*  FIRST REQUEST OF AN OPENED FILE
+VSMFE    B     12(15)
+         DC    CL8'AOSVSAM'
+         STM   14,12,12(13)
+         LR    12,15
+         BAL   14,VREGS
+         B     VNEW
+*  ALL OTHERS, FROM THE ENTRY THAT THE FILE HAS IN ITS SLOT, REGISTER 6
+VSLOTE   BAL   14,VREGS
+         USING SLOT,6
+         C     8,SACB
+         BNE   VNEW
+         C     7,SASCB
+         BNE   VNEW
+         CLC   SAMBL,4(8)
+         BE    VGOT
+         B     VNEW
+VREGS    LR    10,0
+         LR    9,1
+         LA    10,0(10)
+         L     8,24(9)             ACB
+         LA    8,0(8)
+         L     7,X'224'            ASCB
+         CLI   VON,1
+         BNE   VPASS
+         CH    10,VH5
+         BH    VPASS
+         TM    40(9),X'08'         ASYNCHRONOUS: NOT DONE HERE
+         BO    VPASS
+         C     8,VLIMIT            A CATALOG, NOT OF A PROGRAM
+         BNL   VPASS
+         BR    14
+*  A FILE NOT SEEN BEFORE: ITS NAME, BY TIOT AND JFCB
+VNEW     L     2,X'21C'
+         LTR   2,2
+         BZ    VPASS
+         L     2,12(2)
+         LH    3,40(8)
+         N     3,VFFFF
+         BZ    VPASS
+         AR    2,3
+         L     2,12(2)
+         SRL   2,8
+         LA    2,16(2)             THE NAME IN THE JFCB
+         L     3,VRULES
+         L     4,VNRULES
+         LTR   4,4
+         BZ    VLOCAL
+         USING RULE,3
+VRULE1   CLC   RQ,VSYSDSN
+         BNE   VRULE3
+         SR    5,5
+         IC    5,RLEN
+         LTR   5,5
+         BZ    VRULE2
+         BCTR  5,0
+         EX    5,VCOMP
+         BNE   VRULE3
+VRULE2   CLI   RGEN,1
+         BE    VRULE4
+         LA    11,1(5,2)           NOT GENERIC: THE NAME ENDS HERE
+         CLI   0(11),C' '
+         BE    VRULE4
+VRULE3   LA    3,RULELEN(3)
+         BCT   4,VRULE1
+VLOCAL   MVC   8(4,8),VORIG        LOCAL: FROM NOW ON STRAIGHT TO VSAM
+         B     VPASS
+VRULE4   CLI   RACT,C'G'
+         BNE   VLOCAL
+         DROP  3
+         GETMAIN R,LV=VWORKL
+         LR    11,1
+         USING VWORK,11
+         XC    0(VWORKL,11),0(11)
+         MVC   VWNAME,0(2)
+         LR    0,8
+         LR    1,11
+         LA    15,1                A SLOT FOR IT
+         SVC   249
+         LTR   6,1
+         BZ    VPASS
+         ST    6,8(8)              ITS OWN ENTRY FROM NOW ON
+VGOT     L     11,SWORK
+         LR    2,10
+         SLL   2,2
+         B     *+4(2)
+         B     VGET
+         B     VWRITE              PUT
+         B     VPASS               CHECK
+         B     VLET                POINT
+         B     VLET                ENDREQ
+*                                  ERASE FALLS THROUGH
+VWRITE   BAL   14,VLOCK
+         BAL   14,VFRESH
+         BAL   14,VCALL
+         LR    0,6
+         LA    15,3                WRITTEN: THE OTHERS' BITS GO OUT
+         SVC   249
+         BAL   14,VFREE
+         B     VBACK
+VGET     TM    41(9),X'02'
+         BO    VGETUPD
+VLET     BAL   14,VFREE            ANOTHER REQUEST ENDS THE UPDATE
+         BAL   14,VFRESH
+         B     VPASS
+VGETUPD  BAL   14,VLOCK
+         BAL   14,VFRESH
+         BAL   14,VCALL
+         LTR   15,15
+         BZ    VBACK
+         BAL   14,VFREE            NOTHING THERE TO UPDATE
+VBACK    LM    14,12,12(13)
+         BR    14
+VPASS    L     15,VORIG
+         ST    15,16(13)
+         LM    14,12,12(13)
+         BR    15
+*  VSAM ITSELF, WITH A SAVE AREA OF OURS
+VCALL    ST    14,VWLINK
+         LA    2,VWSAVE
+         ST    13,4(2)
+         ST    2,8(13)
+         LR    13,2
+         LR    1,9
+         LR    0,10
+         L     15,VORIG
+         BALR  14,15
+         L     13,VWSAVE+4
+         STM   15,1,16(13)         ITS ANSWER FOR THE PROGRAM
+         L     14,VWLINK
+         BR    14
+*  THE LOCK OF THE FILE, FOR THIS RPL
+VLOCK    ST    14,VWLINK
+         LA    3,VWRPLS
+         LA    4,8
+         SR    5,5
+VLOCK1   C     9,0(3)
+         BE    VLOCK4
+         C     5,0(3)
+         BE    VLOCK2
+         LA    3,4(3)
+         BCT   4,VLOCK1
+         B     VLOCK3
+VLOCK2   ST    9,0(3)
+VLOCK3   BAL   14,VPARM
+         SVC   56
+VLOCK4   L     14,VWLINK
+         BR    14
+VFREE    ST    14,VWLINK
+         LA    3,VWRPLS
+         LA    4,8
+         SR    5,5
+         SR    2,2
+VFREE1   C     9,0(3)
+         BNE   VFREE2
+         ST    5,0(3)
+         LA    2,1
+VFREE2   LA    3,4(3)
+         BCT   4,VFREE1
+         LTR   2,2                 IT HAD NONE
+         BZ    VFREE4
+         XC    VWSAVE(4),VWSAVE
+         CLC   VWRPLS(32),VZERO    ANOTHER ONE STILL NEEDS IT
+         BNE   VFREE4
+         BAL   14,VPARM
+         SVC   48
+VFREE4   L     14,VWLINK
+         BR    14
+VPARM    MVC   VWENQ(4),VENQ
+         LA    1,VQNAME
+         ST    1,VWENQ+4
+         LA    1,VWNAME
+         ST    1,VWENQ+8
+         LA    1,VWENQ
+         BR    14
+*  ARE MY BUFFERS STILL GOOD
+VFRESH   L     4,SFILE
+         USING VFILE,4
+         L     3,VFBYTE
+         SR    1,1
+         IC    1,VFMASK
+         EX    1,VTEST
+         BZ    VSTALE
+         CLC   SGEN,VFGEN
+         BER   14                  NOBODY HAS WRITTEN
+VSTALE   LR    0,6
+         LA    15,2
+         SVC   249                 FIRST THE BIT,
+         L     1,SAMBL
+         L     2,52(1)             THEN DATA AND INDEX EMPTY
+         BAL   7,VEMPTY
+         L     1,SAMBL
+         L     2,56(1)
+VEMPTY2  LTR   2,2
+         BZR   14
+         BAL   7,VEMPTY
+         BR    14
+VEMPTY   LTR   2,2
+         BZR   7
+         ICM   3,15,8(2)           BUFC HEADER
+         BZR   7
+         SR    5,5
+         IC    5,1(3)              HOW MANY
+         LTR   5,5
+         BZR   7
+         CLI   0(3),X'70'          AS I KNOW IT, OR HANDS OFF
+         BNER  7
+         L     3,12(3)             THE FIRST ONE
+VEMPTY1  L     1,24(3)             EACH POINTS INTO A RING OF THEM
+         LA    1,0(1)
+         LTR   1,1
+         BZR   7
+         ICM   1,15,20(3)          IT HAS A BUFFER
+         BZ    *+8
+         NI    1(3),X'FF'-X'04'    NOT GOOD ANY MORE
+         LA    3,64(3)
+         BCT   5,VEMPTY1
+         BR    7
+         DROP  4
+VTEST    TM    0(3),0
+VTEST2   TM    0(2),0
+VCOMP    CLC   RN-RULE(0,3),0(2)
+*  SVC 249, AS A TYPE 2: 15 WHAT, 5 SVRB
+*   1  0 ACB, 1 WORK AREA WITH THE NAME -> 1 SLOT
+*   2  0 SLOT: BIT ON, AND ITS BUFFERS COUNT AS NEW
+*   3  0 SLOT: WRITTEN
+VSMSVC   LR    12,6
+         SH    12,VSVCD-VSMSVC(12)
+         LA    10,96(5)            RBEXSAVE IS THE BLOCK
+         USING VB,10
+         XC    VB(48),VB
+         MVC   VBSTRUC,VCACHE
+         CH    15,VH1
+         BNE   VSVC20
+         CLI   VON,1
+         BNE   VSVCNO
+         LR    8,0
+         LR    11,1
+         L     4,VFILESD           KNOWN FILE
+         AR    4,12
+         LA    2,VNFILES
+         USING VFILE,4
+VSVC1    CLI   VFNAME,0
+         BE    VSVC2
+         CLC   VFNAME,VWNAME
+         BE    VSVC3
+         LA    4,VFILEL(4)
+         BCT   2,VSVC1
+VSVCNO   SR    1,1                 TOO MANY FILES: LIKE BEFORE
+         BR    14
+VSVC2    MVC   VFNAME,VWNAME
+         LA    3,VNFILES           ITS BIT
+         SR    3,2
+         ST    3,VFBIT
+         LR    1,3
+         SRL   1,3
+         LA    1,VBITS(1)
+         ST    1,VFBYTE
+         N     3,VF7
+         LA    1,128
+         SRL   1,0(3)
+         STC   1,VFMASK
+VSVC3    LA    6,VSLOTS            A SLOT: THE SAME, OR A FREE ONE
+         LA    2,VNSLOTS
+         SR    3,3
+VSVC4    C     8,SACB
+         BNE   VSVC5
+         C     7,SASCB
+         BE    VSVC7
+VSVC5    ICM   1,15,SACB
+         BNZ   VSVC6
+         LTR   3,3
+         BNZ   VSVC6
+         LR    3,6
+VSVC6    LA    6,SLOTL(6)
+         BCT   2,VSVC4
+         LTR   6,3
+         BNZ   VSVC7
+         L     6,VNEXT             ALL TAKEN: THE NEXT IN TURN
+         LA    1,SLOTL(6)
+         LA    2,VSLOTEND
+         CR    1,2
+         BL    *+8
+         LA    1,VSLOTS
+         ST    1,VNEXT
+VSVC7    MVC   SCODE(SCODEL),VSTUB
+         ST    12,SBASE
+         ST    8,SACB
+         ST    7,SASCB
+         MVC   SAMBL,4(8)
+         ST    4,SFILE
+         ST    11,SWORK
+         XC    SGEN,SGEN
+         LR    1,6
+         SR    15,15
+         BR    14
+VSVC20   LR    6,0
+         LA    1,VSLOTS            IS IT A SLOT
+         CR    6,1
+         BLR   14
+         LA    1,VSLOTEND
+         CR    6,1
+         BNLR  14
+         ICM   4,15,SFILE
+         BZR   14
+         LA    1,VFNAME
+         ST    1,VBNAMEA
+         MVC   VBNAMEL,VH44
+         MVC   VBNUMBER,VFBIT
+         LR    1,10
+         CH    15,VH3
+         BE    VSVC30
+         L     2,VFBYTE
+         SR    3,3
+         IC    3,VFMASK
+         EX    3,VTEST2
+         BNZ   VSVC42              ONLY THIS FILE BLOCK WAS BEHIND
+         DC    X'8310',S(X'C30')   READ AND REGISTER
+         B     VSVC40
+VSVC30   DC    X'8310',S(X'C31')   WRITE AND INVALIDATE
+VSVC40   BC    14,VSVC41
+         CLI   VBREASON,1
+         BNE   VSVC41
+         LPSW  VDEAD
+VSVC41   L     1,VFGEN             OTHER PROGRAMS HERE LOOK AT THIS
+         LA    1,1(1)
+         ST    1,VFGEN
+VSVC42   MVC   SGEN,VFGEN
+         SR    15,15
+         BR    14
+         DROP  4,6,10,11
+VSVCD    DC    AL2(VSMSVC-VSM)
+VH1      DC    H'1'
+VH3      DC    H'3'
+VH5      DC    H'5'
+VH44     DC    H'44'
+         CNOP  0,8
+VDEAD    DC    X'000A0000000000A2'
+VBITS    DC    XL8'00'
+VZERO    DC    XL32'00'
+VF7      DC    F'7'
+VFFFF    DC    X'0000FFFF'
+VENQ     DC    X'C02C4900'         LAST, 44, E SYSTEMS RET=HAVE
+VQNAME   DC    CL8'AOSVSAM'
+VSYSDSN  DC    CL8'SYSDSN'
+VCACHE   DC    CL8'SYSVSAM'
+VON      DC    X'00'
+VORIG    DC    A(0)
+VCDE     DC    A(0)
+VLIMIT   DC    A(0)
+VRULES   DC    A(0)
+VNRULES  DC    F'0'
+VNEXT    DC    A(0)
+VFILESD  DC    A(VFILES-VSM)
+*  THE CODE AT THE BEGINNING OF EACH SLOT
+VSTUB    B     12(15)
+         DC    CL8'AOSVSAM'
+         STM   14,12,12(13)
+         LR    6,15
+         L     12,SBASE-SLOT(15)
+         B     VSLOTE
+VOLD249  DC    XL8'00'
+         DS    0F
+VSLOTS   DC    (VNSLOTS)XL(SLOTL)'00'
+VSLOTEND EQU   *
+VFILES   DC    (VNFILES)XL(VFILEL)'00'
+VSMEND   EQU   *
 CIB      DSECT
          IEZCIB
          END

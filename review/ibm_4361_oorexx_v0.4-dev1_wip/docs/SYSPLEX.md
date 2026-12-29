@@ -116,6 +116,28 @@ An ordinary disk for both: TSO002 is one volume object for both systems. MVS kno
 120 updates of one record (84 arrive with the locks local, 120 with them global), 60 data sets left of 120 made at the same time, and 16 members in one library. With RESERVE switched off
 in the emulator the same test damages the table of contents: tracks given twice, data sets missing. Catalogs, VSAM and the system's own disks are still private to each system.
 
+### VSAM
+
+`F AOSXCF,GLOBAL` also opens a second door. MVS keeps the entry of VSAM (IDA019L1) in its directory of modules in use; that one address leads to AOSXCF while the switch is on, for every file
+opened from then on. A file whose name is global by the rules gets an entry of its own in its ACB; any other gets the address of VSAM back and costs nothing. Programs are not changed.
+
+* Reading: one validity bit for each file, in our own storage. While it is on, VSAM answers from its buffers, without a disk and without the facility. When another system has written it is
+  off: the buffers are marked empty (bit X'04' in the second byte of a BUFC, found by experiment) and VSAM reads what it needs.
+* Writing: the lock of the file, from GET for update until PUT, ERASE or ENDREQ, and around each insert. Then the facility puts out the bits of all others.
+
+| Two systems at the same moment | off | on |
+|---|---|---|
+| 400 updates of ten records, programs without any lock | 215 (SHAREOPTIONS 3), 274 (4) | 400 |
+| the same, programs that lock single records, SHAREOPTIONS 4 | 318 | 400 |
+| a reader looks 60 times while the other system writes 6 times | the old value 60 times | every change |
+| 600 inserts into one file; every PUT is answered with 0 | 244 are there | 600, in order |
+
+The catalog of such files is one user catalog on the shared disk, connected on both systems (IMPORT CONNECT). RESERVE, given by catalog management itself, protects it.
+
+Limits of this part: one lock for a whole file, not for a record. Asynchronous requests (OPTCD=ASY) go past it. A program that reads for update and then neither writes nor gives ENDREQ keeps the lock until
+its step ends. Files that grow by new control areas from two systems are not tested; alternate indexes and paths neither. 16 files and 40 open ACBs in a system at a time. A file that was open before the
+switch was turned on is not protected.
+
 Limits. A task that waits looks again every tenth of a second, not in the order of asking, so a stream of sharers could keep one that wants it alone waiting.
 RET=CHNG that MVS itself refuses leaves the lock stricter than needed until DEQ. A job that waits for a data set waits inside ENQ, so a CANCEL may take effect only afterwards (not tested).
 At most 32 tasks of a system wait in good order, and 16 rules.
@@ -129,5 +151,5 @@ without a lock updates get lost, with a lock in the facility or with RESERVE non
 
 ## Not there yet
 
-The configuration file for it, catalogs and VSAM on shared disks, a second facility as a spare,
+The configuration file for it, the master catalog and the system's own disks shared, locks for single VSAM records, a second facility as a spare,
 running each machine on a processor core of its own.
