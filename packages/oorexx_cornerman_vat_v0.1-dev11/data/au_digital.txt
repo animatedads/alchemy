@@ -1,0 +1,7 @@
+# Who accounts for Australian GST when a seller outside Australia sells a digital product to a consumer. Same form as uk_sale.txt.
+# Architecture: Tom Dyer. Data: Claude (Opus 5.6), 27 December 2026.
+au-elsewhere|sellerInBusiness=true customerIn=ELSEWHERE|NO_GST|IN_FORCE|||ATO: GST is for sales of digital products to Australian consumers
+au-market|sellerInBusiness=true customerIn=AU marketplace=true customerIsBusiness=false|MARKETPLACE|IN_FORCE|||ATO, If you are a merchant: the operator of the platform is generally responsible
+au-seller|sellerInBusiness=true customerIn=AU marketplace=false customerIsBusiness=false turnover>=75000|SELLER|IN_FORCE|||ATO and business.gov.au: register from A$75,000 in 12 months of sales connected with Australia
+au-below|sellerInBusiness=true customerIn=AU marketplace=false customerIsBusiness=false turnover<75000|NOT_REGISTERED|IN_FORCE|||ATO: below A$75,000 a seller need not register and charges no GST
+au-private|sellerInBusiness=false|NO_GST|IN_FORCE|||A New Tax System (Goods and Services Tax) Act 1999, section 9-5: a taxable supply is made in the course of an enterprise
