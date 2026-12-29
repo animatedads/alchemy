@@ -1,0 +1,2 @@
+namespace g{ struct P{ int x; }; P operator+(P a,P b){ return {a.x+b.x}; } P operator-(P a){ return {-a.x}; } bool operator<(P a,P b){ return a.x<b.x; } std::ostream& operator<<(std::ostream& o,P p){ return o<<"["<<p.x<<"]"; } int dist(P a,P b){ return b.x-a.x; } }
+int main(){ g::P a{1},b{2}; std::cout<<(a+b).x<<a<<(a<b)<<dist(a,b)<<-a; std::vector<g::P> v{b,a}; std::sort(v.begin(),v.end()); std::cout<<v[0]; return 0; }
