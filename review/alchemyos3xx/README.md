@@ -66,6 +66,13 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
 
+### How near to z/OS
+
+`sh aos.sh zos TK5/mvs-tk5/dasd WORK` types what somebody who knows z/OS types, and puts the answer of this system beside the answer of z/OS: operator commands at the console, TSO commands and ISPF options
+at a 3270 terminal of the Terminal Machine over TN3270, and jobs. `zos/probe.txt` is the table; a line is `KIND | what is typed | what z/OS answers | area`. The report is `WORK/zos.report.txt`, its last line the score.
+`zos AREA..` runs some areas only (operator, sysplex, JES2, ISPF, TSO, RACF, network, JCL), `zos /TEXT` the lines with that text. The answers of z/OS in the table are from the manuals as Claude remembers them, not measured on z/OS: correct them where you know better.
+TK5 itself brings much of z/OS already, made by the MVS 3.8j community: ISPF 2.2 with a data set list and SDSF, RAKF, and mvsMF, with which the Zowe CLI and Zowe Explorer work (`--port 8080 --protocol http`).
+
 ### 50-sysplex
 
 `sh aos.sh plex` starts two systems, TK5R and TK5S, on one clock with a coupling facility made of ooRexx: one JES2 spool, TSO001 to TSO003 as common disks with their catalog SYS1.UCAT.TSO, everything else private to each.

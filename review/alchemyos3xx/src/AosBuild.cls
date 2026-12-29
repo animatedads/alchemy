@@ -13,10 +13,11 @@
 ::attribute emulator get
 ::attribute root get
 ::attribute log
+::attribute port                                           /* not .nil: the displays are TN3270 at this port and the next ones, else panels inside */
 ::method init
   expose root volumes work emulator card machine
   use arg root,volumes,work,emulator
-  card=.array~new; machine=.nil; self~log=.LogNullLogger~instance; call SysMkDir work; do d over .array~of("layers","cards","tapes"); call SysMkDir work"/"d; end
+  card=.array~new; machine=.nil; self~port=.nil; self~log=.LogNullLogger~instance; call SysMkDir work; do d over .array~of("layers","cards","tapes"); call SysMkDir work"/"d; end
 ::method path; expose work; use arg name; return work"/"name
 ::method note; use arg text; self~log~log(.Log~INFO,text)
 ::method wrong; use arg text; self~log~log(.Log~ERROR,text); raise syntax 40.900 array(text)
@@ -42,7 +43,7 @@
 /* ---- the machine: tk5.conf of the emulator, our folders, our layers, and what the applied overlays add ---- */
 ::method configure
   expose volumes work emulator
-  use arg terminals="panel:"
+  use arg terminals="panel:"; if arg(1,"O") then if self~port\==.nil then terminals="tn3270:"self~port
   o=.array~new; o~append("# made by AosBuild.cls from tk5.conf; it is written again each time"); more=.array~new; answers=.array~new; done=self~applied
   do x over self~overlays; if done~hasItem(x~id) then do; more~appendAll(x~configuration); answers~appendAll(x~replies); end; end
   do l over .stream~new(emulator"/tools/tk5.conf")~arrayin
@@ -61,6 +62,7 @@
   do until ready; self~go(1); if machine~cpu~ic-at>=25000000 then do; at=machine~cpu~ic; self~note(at%1000000 "million instructions,"  (time("F")-t)%1000000 "s"); end; if machine~cpu~ic>900000000 then self~wrong("MVS is not complete after 900 million instructions"); end
   self~go(20); self~note("MVS is complete after" (time("F")-t)%1000000 "s")
 ::method line; expose ready said; use arg s; said~append(s~strip("T")); if s~pos("system initialization complete")>0 then ready=.true
+::method heard; expose said; return said                    /* all that the console said, as it grows */
 ::method said; expose said; use arg text; do l over said; if l~pos(text)>0 then return .true; end; return .false
 ::method go; expose machine; use arg n; do n; why=machine~run(100000); machine~poll; if why\=="LIMIT" & why\=="IDLE" then self~wrong("the machine stopped:" why machine~cpu~reason); end
 ::method save; expose machine; use arg name; .S370State~save(machine,self~path(name)); self~note("state in" name)
