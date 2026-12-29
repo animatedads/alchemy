@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "asm.varlookup",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev54",
+ "title": "ILE RPG: %LOOKUP in an array of VARCHAR, and CLEAR of such an array or of one element",
+ "section": "start",
+ "summary": "Since 0.1-dev54, asked for by the AS/400 platform (REQ-00016609) for the loader of the blind airline.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "%LOOKUP(value : array : start : number) in an array of characters of varying length answers the first index whose element is equal, or 0",
+  "Equal is as RPG compares characters: with blanks behind the shorter one",
+  "CLEAR array: every element has the length 0. CLEAR array(i): that element",
+  "What lies behind the length of an element is always blank; a test makes elements shorter and looks for what they held",
+  "Still refused by name: such an array in a procedure or a data structure, as a parameter, with first values",
+  "%SUBST with a start one behind the end and no length ends with RPG0100, unchanged: IBM's page of %SUBST says that the start is greater than zero and the length zero or more, and nothing about this case"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_flylo.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev54/src/IbmRpg.cls",
+   "sha256": "2c98d6e66fc06167a4cf6caa07802effa15d7aecdd158dfa77b67939eadd02bc",
+   "claim": "RpgTranslator: xLookup, clear"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev54/tests/test_rpg4_flylo.rex",
+   "sha256": "748e8dee140026d30073e9d63ec470cffc93af4edba8e4248569d9520f0abb06",
+   "claim": "50 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
