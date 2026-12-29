@@ -11,8 +11,8 @@
 ::attribute said get
 ::constant SHARED "0249 0190 0191 0192"                    /* the spool, and TSO001 to TSO003: SYS1.UCAT.TSO is on the first and owns all three. A catalog and its volumes are shared together or not at all */
 ::method init
-  expose plex machines names said work volumes emulator layers
-  self~log=.nil; use arg work,volumes,emulator,names,layers=""            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
+  expose plex machines names said work volumes emulator layers ports
+  self~log=.nil; use arg work,volumes,emulator,names,layers="",ports=.nil            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
   plex=.S370Sysplex~new; plex~quantum=3000; machines=.array~new; said=.array~new; call SysMkDir work
   do i=1 to names~items; self~define(i); end
 /* both systems from the start: the first one makes the common spool new, the second joins it. Answers the questions that MVS and JES2 ask */
@@ -23,12 +23,12 @@
       if l~pos("IEA120A")>0 then self~command(i,"R 0,CONT",1); if l~pos("$HASP436")>0 then self~command(i,"R 0,Y",1); end
     if \up then raise syntax 40.900 array(names[i] "does not come up, see said.log"); self~go(20); self~note(names[i] "is complete"); end
 ::method define private
-  expose plex machines names said work volumes emulator layers
+  expose plex machines names said work volumes emulator layers ports
   use arg i
   w=work"/"names[i]; call SysMkDir w; o=.array~new
   do l over .stream~new(emulator"/tools/tk5.conf")~arrayin
     k=l~word(1); if k="folder" then l="folder dasd="volumes "operator="w "spool="w "cards="w"/cards tapes="w"/tapes"; if k="reader" then l="reader" l~word(2)
-    if k="console" then l="console 0009 connect=operator:console.log replies="emulator"/tools/tk5.conf.replies"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then l=l~changestr("tn3270:3270","panel:"); if k="lan" then iterate
+    if k="console" then l="console 0009 connect=operator:console.log replies="emulator"/tools/tk5.conf.replies"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then if ports==.nil then l=l~changestr("tn3270:3270","panel:"); else l=l~changestr("tn3270:3270","tn3270:"ports[i]); if k="lan" then iterate
     if k="disk" & layers\=="" then if .stream~new(layers"/"l~word(2))~query("exists")\=="" then l=l "changes="layers"/"l~word(2)
     o~append(l)
   end
@@ -43,11 +43,16 @@
   self~exchange(r,1950,"********       * NOTE: CHANGING ANY OF THE FOLLOWING WILL","S1  SID="names[1]"                     THE SYSTEMS ON THIS SPOOL")
   if names~items>1 then self~exchange(r,1950,"********       * REQUIRE A COLD START OR FORMAT","S2  SID="names[2])
 ::method exchange                                          /* a text on a track for another one of the same length */
-  use arg volume,track,old,new
+  use arg volume,track,old,new,maybe=.false
   h=volume~heads; new=new~left(max(old~length,new~length)); old=old~left(new~length); a=.S370Text~toEbcdic(old); b=.S370Text~toEbcdic(new); n=0
   do r over volume~update(track%h,track//h); c=r[3]~countstr(a); if c>0 then do; r[3]=r[3]~changestr(a,b); n=n+c; end; end
-  if n=0 then raise syntax 40.900 array("not on track" track":" old); return n
+  if n=0 & \maybe then raise syntax 40.900 array("not on track" track":" old); return n
 ::method load; expose machines names; use arg i; machines[i]~load("0390"); self~note(names[i] "is loaded")
+/* a system that was cut off is switched on again: loaded from its own disks, as a new member at its old place. The spool belongs to the other one now, so never COLD */
+::method again
+  expose plex machines names
+  use arg i
+  n=self~exchange(machines[i]~channels~device("0390")~volume,756,"PARM='COLD,NOREQ'","PARM='WARM,NOREQ'",.true); self~load(i)       /* loading a machine gives it its place in the sysplex anew */
 ::method note; expose plex; use arg t; t="clock" format(plex~time/10000000,,1)":" t; if self~log==.nil then say t; else self~log~log(.Log~INFO,t)
 ::method clock; expose plex; return plex~time/10000000
 ::method go; expose plex; use arg seconds; w=plex~run((seconds*10000000)%1); do m over plex~members; if m~stopped\=="" & m~stopped\=="not loaded" then raise syntax 40.900 array("member" m~number "stopped:" m~stopped m~machine~cpu~pswString~c2x); end; return w

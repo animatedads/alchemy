@@ -206,8 +206,22 @@ ABSENT   CLI   0(3),0
          WTO   MF=(E,W003)
          XC    0(8,3),0(3)
          B     NEXT
+*  HE MAY HAVE DIED WITH THE LOCK OF THE JES2 CHECKPOINT. MY JES2 WAITS
+*  FOR IT FOR EVER THEN, AND FORGETS EVERY $E SYS THAT IS GIVEN TO IT.
+*  IT HEARS RESET ONLY WHILE IT WAITS: SO SAY IT SEVERAL TIMES
 TAKEOVER C     5,NOW
-         BH    NEXT                JES2 WOULD NOT BELIEVE IT YET
+         BNH   MINENOW
+         S     5,NOW
+         N     5,=F'3'
+         C     5,=F'2'
+         BNE   NEXT                JES2 WOULD NOT BELIEVE $E SYS YET
+         MVC   UNLOCK+17(4),0(3)
+         MVC   WORKCMD(24),UNLOCK
+         SR    0,0
+         LA    1,WORKCMD
+         SVC   34
+         B     NEXT
+MINENOW  DS    0H
          MVC   COMMAND+11(4),0(3)
          MVC   W011+13(4),MYSID
          MVC   W011+42(4),0(3)
@@ -605,7 +619,8 @@ SILENT   DC    F'6'                SO LONG NOTHING: CUT OFF
 PATIENCE DC    F'24'               AFTER HIS LAST WORD: TAKE HIS WORK
 LISTNAME DC    CL8'SYSPLEX'
 COMMAND  DC    H'15',H'0',CL16'$E SYS,....'
-WORKCMD  DS    CL20
+UNLOCK   DC    H'21',H'0',CL20'$E SYS,RESET=....'
+WORKCMD  DS    CL24
 TWO      DS    CL2
 W001     WTO   'AOSX001I ....  IS IN THE SYSPLEX, MEMBER ..',MF=L
 W002     WTO   'AOSX002I ....  IS IN THE SYSPLEX, MEMBER ..',MF=L

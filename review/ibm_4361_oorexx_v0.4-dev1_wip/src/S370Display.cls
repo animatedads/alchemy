@@ -8,7 +8,7 @@
    panel~type(row,column,text) and press("ENTER"). */
 ::options digits 20
 ::class S370Display public subclass S370Device
-::constant module_version "0.4-dev21"
+::constant module_version "0.4-dev22"
 ::constant module_lastChanged "2026-12-28"
 ::attribute panel get
 ::attribute resumed private

@@ -9,7 +9,7 @@
      tapes:FOLDER      a tape drive: mount(name) takes an AWSTAPE file from there */
 ::options digits 20
 ::class S370Connection public
-::constant module_version "0.4-dev21"
+::constant module_version "0.4-dev22"
 ::constant module_lastChanged "2026-12-28"
 ::attribute devices get
 ::attribute rest get
@@ -118,6 +118,7 @@
   expose clients
   use arg wanted
   do d over self~devices; if wanted\="" then if d~number\=wanted~right(4,0) then iterate; if \self~present(d) then return d; end; return .nil
+::method hangUp; expose clients; do c over clients; c~gone; end; clients~empty      /* the machine has no power: everybody is cut off, and may call again */
 ::method close; expose listener clients; do c over clients; c~socket~close; end; listener~close
 
 ::class S370TN3270Client public

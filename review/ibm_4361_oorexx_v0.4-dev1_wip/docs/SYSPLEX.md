@@ -149,6 +149,19 @@ At most 32 tasks of a system wait in good order, and 16 rules.
 `tests/test_sysplex.rex`, stepped and in blocks, with S/370 programs on machines without an operating system. Two and four machines add to one record on one disk:
 without a lock updates get lost, with a lock in the facility or with RESERVE none.
 
+## A system that comes back
+
+With MVS, tried on 29 December 2026: a system lost its power, was cut off after 6 seconds and taken over after 25, was loaded again and was a member again, while the other one worked on. What to look at:
+
+* JES2 of the one that comes back must start **WARM**. A COLD start would make the common spool new under the hands of the other system.
+* **A system can die with the lock of the JES2 checkpoint in its hands.** The JES2 that lives says `$HASP264 WAITING FOR RELEASE OF JES2 CKPT LOCK BY name`, waits for ever, and drops every `$E SYS,name` without a word.
+  Only `$E SYS,RESET=name` helps, and it is heard only while JES2 waits. AOSXCF of v0.4-dev22 says it five times between the cut and the takeover; it may, because who was cut off cannot write any more.
+  **AOSXCF of v0.4-dev21 does not: it says AOSX011I and takes over nothing.** Seen side by side from the same state at the same moment.
+* Load the dead system only after AOSX011I. Before that a RESET could break a lock that it has rightly taken again.
+* `$HASP479 UNABLE TO OBTAIN CKPT DATA SET LOCK` at the start of JES2: the lock was never broken. `$HASP419 REPLY Y OR N TO CONFIRM RESET ON SYSTEM(S) name` after it: **never Y while that system lives**, it would be started anew under its own hands.
+* A catalog and the volumes it owns must be shared together. In TK5 SYS1.UCAT.TSO on TSO001 owns TSO001 to TSO003.
+* SYSDSN of the data sets of a user held for all systems means: a user can be logged on at one system only. The second LOGON says `JCL ERROR IN LOGON PROCEDURE`.
+
 ## Not there yet
 
 The configuration file for it, the master catalog and the system's own disks shared, locks for single VSAM records, a second facility as a spare,

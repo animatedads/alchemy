@@ -46,7 +46,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev21"
+::constant module_version "0.4-dev22"
 ::constant module_lastChanged "2026-12-28"
 ::constant behaviour "0.4-dev15"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
@@ -938,6 +938,16 @@ EVENT:
   t=self~event; if t\=="" then do; if held then self~takeBack; return t; end
   signal NEXT2
 
+/* TIO and a branch back to it, until the channel is ready: MVS does that 600,000 times while it is loaded. Nothing can change before the next event or
+   before the next work of a channel is due, so all these turns are counted at once: the same number of instructions, the same clock, the same state.
+   Only with the block engine, so that stepping stays the thing it is compared with */
+::method stare private
+  expose engine trace r ia ic skew stop channels
+  if engine==.nil | trace\==.nil | ia//2048>2040 then return
+  x=self~f(ia+4,4); if x==.nil then return; if x~left(1)\=="47"x then return; x=x~c2x~substr(3); if x2d(x~left(1))%2//2=0 then return            /* BC with the bit for busy */
+  t=x2d(x~right(3)); do n over .array~of(x2d(x~subchar(2)),x2d(x~subchar(3))); if n>0 then t=t+r[n+1]; end; if t//16777216\=ia then return
+  k=min((channels~nextDue-skew-ic-1)%2,(stop-ic)%2); if k>0 then ic=ic+2*k
+
 /* old PSW out, new PSW in */
 ::method swapPsw
   expose mem
@@ -1039,7 +1049,7 @@ EVENT:
       end
     end
     when "9C" then do; cc=channels~start(ea//65536,self,ic+skew); self~setctx; return 1; end
-    when "9D" then do; cc=channels~test(ea//65536,self,ic+skew,d[8]//2); return 1; end
+    when "9D" then do; cc=channels~test(ea//65536,self,ic+skew,d[8]//2); if cc=2 then if d[8]//2=0 then self~stare; return 1; end
     when "9E" then do; cc=channels~halt(ea//65536,self,ic+skew); return 1; end
     when "9F" then do; cc=channels~testChannel(ea//65536); return 1; end
     otherwise nop
