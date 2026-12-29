@@ -1,0 +1,36 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.remote",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "PowerShell remoting between Windows machines: Invoke-Command -ComputerName and Enter-PSSession over the virtual switch",
+ "summary": "From v0.1-dev19 a person at one Windows machine of a room can run a script block on another (Invoke-Command -ComputerName NAME { ... }) or work there at a prompt (Enter-PSSession NAME). The connection is a TCP probe of port 5985 of the other machine's card through Muse's virtual switch, so what breaks the network breaks the remoting. Objects come back, not text. Passwords are not modelled: the user of the machine that asks must be a user of the other one. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Where: class WinNet in src/CageMachine.cls has the cmdlets invoke-command, enter-pssession, exit-pssession; method remote(shell, b, name, cmdlet) makes the checks. PsShell~runBlock(stmts, args) in src/PsShell.cls runs the statements of a block in the shell of the other machine and returns (objects, error text).",
+  "The checks, in this order: -Credential is not modelled. localhost, '.', 127.0.0.1 and the machine's own name are the machine itself. The name is resolved by the card (in a cage with v0.1-dev5 cards also the names of the drawing). machine~tcpProbe(ip, 5985) must say OPEN. The machine at the address must be a machine of the room and of kind windows. The default user of the asking card must be a user of the target (target~hasUser), else 'Access is denied'.",
+  "Not resolved, not reachable, or port 5985 not open (a Linux machine): '[NAME] Connecting to remote server NAME failed with the following error message : WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled and allows access from this computer.' It is a cmdlet error: reported and the script goes on, or caught with -ErrorAction Stop and try.",
+  "Invoke-Command: the block is the -ScriptBlock or the first positional value that is a block; the computers are -ComputerName or the first positional value that is not a block; several computers run one after the other. Without a computer the block runs here. -ArgumentList becomes $args in the block. The block runs in the PowerShell of the target (target~powershell), with its modules, on its WinPC; target~enter and target~leave put the current directory to C:\\Users\\user\\Documents for the block and back after it.",
+  "What comes back are the objects themselves, each PsObj with PSComputerName set to the name as typed. The shell that asked formats them. The extra table column PSComputerName that PowerShell adds is not shown for a service. A variable of the asking side is not known in the block; $using: is not modelled.",
+  "An error reported on the target is reported here (shell~fail with the target's error text). throw or a statement-ending error in the block ends the block; the script here goes on. 'is not modelled' raised on the target passes through to the prompt here: nothing is hidden.",
+  "Enter-PSSession NAME: sets machine~login = (target, user) and machine~loginName = the name as typed; CageSession~execute takes it as it takes ssh's login. CageSession~prompt is then '[NAME]: PS C:\\Users\\user\\Documents> '. exit or Exit-PSSession (any case) leaves without a message. Exit-PSSession at a prompt that is not remote does nothing. Enter-PSSession to the machine itself is not modelled.",
+  "CageMachine~homeOf of a Windows machine is world~home (before v0.1-dev19 it answered a Linux path, which nothing used).",
+  "A limit to know: one PowerShell a machine. A remote session and a person at that machine's own prompt share variables and functions. A real Windows gives each session its own.",
+  "ssh from a Linux machine to a Windows machine: port 22 of the Windows card is closed, so 'Connection refused'. A Windows machine with an ssh server is not modelled.",
+  "Check: tests/test_ps_remote.rex, 38 checks: ADMINPC (Windows 11), FILESRV (Windows Server 2022) and a Debian machine on one switch; a file written on the other machine and not here, a service started in a remote session and still started after, two computers in one command, the refusals, and the switch port of FILESRV shut. Not compared with a run: it needs two Windows machines."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev19.zip",
+   "sha256": "4a6fc734b3a6d8c92c70a961fb5be8756622101c27c463ca386dbeaa81f85c64"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.ssh",
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.trycatch",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.domain"
+ ],
+ "version": "0.17"
+}
