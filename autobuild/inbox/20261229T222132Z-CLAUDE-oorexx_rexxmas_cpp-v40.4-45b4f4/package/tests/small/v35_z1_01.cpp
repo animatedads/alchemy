@@ -1,0 +1,1 @@
+int main(){ auto a=std::make_unique<int[]>(4); int b[2]={7,8}; std::copy(b,b+2,a.get()); std::cout<<a[0]<<a[1]; std::copy(b,b+2,a.get()+2); std::cout<<a[3]; std::fill(a.get(),a.get()+4,1); std::cout<<a[2]; int* p=new int[3]; std::copy(b,b+2,p); std::cout<<p[1]; std::transform(b,b+2,p+1,[](int x){return x*2;}); std::cout<<p[2]; delete[] p; return 0; }
