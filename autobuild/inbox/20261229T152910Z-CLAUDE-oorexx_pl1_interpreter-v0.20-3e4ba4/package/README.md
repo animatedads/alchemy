@@ -1,0 +1,349 @@
+# oorexx_pl1_interpreter v0.20 — Rexxmas PL/I
+
+Architecture: Tom Dyer. Code: Claude (Fable 5.2). This README written by Claude (Fable 5.2), 29 December 2026.
+Rasen Falcon lane: `rexxmas-pl1`. Sphere: `rexxmas-pl1` (spheres/oorexx_pl1_interpreter_gopher_sphere_v0.20).
+
+A PL/I interpreter written in ooRexx. It is the sixth Rexxmas engine, beside C (ChatGPT), C++ and Fortran (Muse),
+Objective-C and assembly (Claude). It exists so that a person or an LLM can see what a PL/I program really does,
+break it on purpose, and so keep old PL/I code alive without a mainframe on the desk.
+
+It follows the house rule of the family: **what the language leaves undefined is refused in words; what is legal,
+silent and seldom meant is noted.** It needs ooRexx 5.3 and nothing else. An interpreted program can reach no file,
+clock or network of the host.
+
+## Run it
+
+Put `src` on `REXX_PATH`.
+
+```
+rexx bin/pl1.rex FILE.pli
+```
+
+Options: `--zos`, `--f` or `--as400` (flavour), `--dec31`, `--input FILE` (SYSIN), `--dd NAME=FILE` (a dataset),
+`--key NAME=START,LEN` (where the key of a keyed file lies), `--margins L,R` (card-image source), `--ebcdic` (EBCDIC characters in records, after `--zos` or `--f`), `--include NAME=FILE` (a member for %INCLUDE), `--trace`, `--coverage`, `--watch NAME`, `--inject LINE=STMT`,
+`--vars`, `--lax`, `--steps N`. Program output goes to standard output; notes and the verdict to standard error.
+Exit 0 returned, 1 refused, 3 ended by a condition, 4 internal.
+
+From ooRexx:
+
+```
+e = .PlEngine~new
+r = e~run(source, input)
+```
+
+`r["outcome"]` is `RETURN`, `REFUSE` (`code`, `line`, `what`), `CONDITION` (`name`, `oncode`, `line`, `what`) or
+`INTERNAL`. `output`, `notes`, `steps`, `retcode`, `files`, `vars`, `calls`, `coverage`, `trace`, `watch`,
+`display` and `flavour` come always.
+
+## The doors for looking inside
+
+| Door | What it gives |
+|---|---|
+| `.PlBench` | step forward and back, breakpoints, stops: see "Step forward and back" |
+| `e~listener = obj` | `obj~statement(engine, line, kind, frame)` before every statement |
+| `e~inspect(name)` | the value of a variable as text, from where the program is now |
+| `e~watch(name)` | every change of the variable, with its line, in `r["watch"]` |
+| `e~injectAt(line, text, occurrence)` | runs PL/I statements just before a line: `SIGNAL ENDFILE(SYSIN);`, `BALANCE = -1;`, `GO TO L;` |
+| `e~traceOn = .true` | every statement run, in `r["trace"]` |
+| `r["coverage"]` | how often each line ran; `--coverage` lists the lines that never ran |
+| `r["vars"]`, `r["calls"]` | the variables of the main procedure and the chain of calls at the end |
+| `e~datasets[NAME]` | the records (or text) of an input file; output files come back in `r["files"]` |
+| `e~members[NAME]` | the text of a member for `%INCLUDE NAME;` |
+| `e~clock` | what DATE, TIME and DATETIME answer (17 characters); the same on every run |
+| `e~strictInit = .false` | a variable used before it is set is zero or blanks, with a note, not a refusal |
+
+## Step forward and back (new in v0.4)
+
+```
+b = .PlBench~new(engine, source, input, args)
+r = b~start        -- stop before the first statement
+r = b~step(3)      -- three statements forward
+r = b~back         -- one statement back
+r = b~continue     -- on to the next breakpoint, stop or the end
+```
+
+A stop is the outcome `PAUSED`, with `why` (`STEP`, `LINE`, `CHANGE:NAME old -> new`, `CONDITION:NAME (what)`,
+`WAIT:SYSIN`, `WAIT:REPLY`), `line` (the statement that is next), `steps` (statements done) and `frames`: for
+each active block its procedure, line and variables, innermost first. `output` is what was printed so far.
+
+The engine cannot undo a statement and does not need to. A run is the same every time, because the program
+reaches no clock, file or network of the host. So `back` runs again from the start and stops one statement
+sooner. It costs the time of the run so far, and it is never wrong. Declarations are no steps.
+
+| On the engine | What |
+|---|---|
+| `e~breakAt(line, occurrence)` | pause before the statement on a line; occurrence n is only the n-th arrival |
+| `e~stopOnChange(name)` | pause after the statement that changes the variable |
+| `e~stopOnCondition(name)` | pause where the condition is raised, before any ON-unit; `*` is every condition |
+| `e~clearBreaks` | take them all away |
+| `e~pauseAtStep = n` | pause before statement n; `b~goto(n)` does this |
+
+On the command line: `--break LINE`, `--pause N`; a paused run shows the active blocks and their variables and
+exits 5. A file host or commander is asked again on every replay; its `close` gets `ended` = `PAUSED`, which
+is its word to undo.
+
+### A program that waits for a person (hook 6 of AlchemyOS4)
+
+With `e~waitForInput = .true` a GET on an empty SYSIN, and a `DISPLAY(text) REPLY(variable)` with no answer
+left in `e~replies`, end the run as `PAUSED` with `why` `WAIT:SYSIN` or `WAIT:REPLY`. `r["output"]` and
+`r["display"]` hold what the program has said so far. The host shows it, takes the person's answer, and runs
+again with the longer input or one more reply: the program comes to the same place and goes on. Without
+`waitForInput` an empty SYSIN raises ENDFILE as before and a missing reply is REFUSE REPLY.
+
+## Source as it lies in the library (new in v0.6)
+
+Most PL/I was compiled long ago and is kept as card images: text in columns 2 to 72, a sequence number
+in 73 to 80, sometimes a control character in column 1.
+
+    rexx bin/pl1.rex --margins 2,72 PAYROLL.pli
+
+In ooRexx: `e~margins = .array~of(2, 72)`. A first line `*PROCESS MARGINS(2,72);` sets the margins by
+itself; other `*PROCESS` lines are passed over. Line numbers stay those of the file. Without margins, a
+syntax refusal of a source that has sequence numbers says so and names the option.
+
+## One layout over another (new in v0.6)
+
+Old programs read the same bytes in two ways. Three ways are now run, on the bytes a record would have
+(characters, pictures as characters, FIXED DECIMAL packed, FIXED BINARY in the byte order of the flavour;
+characters are EBCDIC in the zos and f flavours):
+
+    DCL DATE_TEXT CHAR(8);
+    DCL 1 DATE_PARTS DEFINED DATE_TEXT, 2 YYYY PIC '9999', 2 MM PIC '99', 2 DD PIC '99';
+    DCL MONTH_DAY CHAR(4) DEFINED DATE_TEXT POSITION(5);
+
+    DCL BUFFER CHAR(20);                      /* two record layouts on one buffer */
+    DCL 1 CUSTOMER BASED(P), ...;
+    DCL 1 SUPPLIER BASED(P), ...;
+    P = ADDR(BUFFER);
+
+    BITS = UNSPEC(HALF);   UNSPEC(HALF) = '0000000000000011'B;
+    BITS = UNSPEC(SUBSTR(TEXT, 3, 2));        /* of an expression too, since v0.13 */
+
+What the engine says where the machine would say nothing:
+
+- a view longer than what lies under it is `REFUSE OVERLAY`: the real program reads its neighbour's storage;
+- a value of which only some bytes were ever set is `REFUSE UNINITIALIZED`, with the count of bytes;
+- bytes that are not a value of the type (a PICTURE '99' over letters) raise CONVERSION when used, as on the machine;
+- READ with OPTIONS in the as400 flavour, since v0.20 (manual p. 11-12 and 11-13): for a file the interpreter holds itself, POSITION(NEXT, PREVIOUS, FIRST, LAST, NXTUNQ, PRVUNQ, NXTEQL, PRVEQL; NXT and PRV for short) says which record comes, and KEYSEARCH(EQUAL, AFTER, BEFORE, EQLAFT, EQLBFR) how the key of READ with KEY is looked for. The records lie in the order of their keys and each key is there once, so NXTUNQ and PRVUNQ are NEXT and PREVIOUS, and NXTEQL and PRVEQL raise KEY (ONCODE 51) when there is a neighbour. PREVIOUS in front of the first record raises ENDFILE; the manual does not say what the system does there. KEY with POSITION, and KEYSEARCH with no KEY, are `REFUSE FLAVOUR`. RECORD, INDICATORS, NBRKEYFLDS and MODIFIED are refused in words for such a file: they belong to the system and go to a file host. With a file host nothing changes: it gets the text of OPTIONS as before. OPTIONS on WRITE, REWRITE and DELETE still need a file host. tests/programs/as400_position.pli.
+- BIT VARYING and FLOAT of extended precision have no byte model: a view over them is `REFUSE OVERLAY`.
+- Bit strings as bytes, since v0.19: BIT of fixed length has a byte model in every flavour, in records, under views, in UNSPEC and in STORAGE. Bit strings that follow one another share bytes: eight BIT(1) flags are one byte, DCL SW(16) BIT(1) is two. The mapping of structures is worked out in bits by the rule of the IBM manuals (members taken in pairs from the left, the unit before moved up to the next boundary). Two things follow from it. A run of bits that does not fill its byte, with a byte-aligned member after it, is filled up with unused bits behind it: A CHAR(1), F BIT(3), C CHAR(1) has F in the high bits of the second byte. But bits that stand first in a structure, major or minor, lie against the member that follows them: F BIT(3), C CHAR(1) has F in the low three bits of the first byte, and K BIT(1), N FIXED BINARY(31) has K in the last bit before the word. Old programs fill their flags up to eight with a spare member; then there is no difference. ALIGNED, written for the bit string or for a structure it is in, puts it on a byte. UNSPEC of a bit string is its own bits. BIT VARYING has no byte model. A limit: when one bit string of a shared byte has no value yet, a store through a view over that byte leaves its neighbours in that byte without a value too. No compiler judged this version; the witness order PLW9 asks PL/I (F) for it. tests/programs/bit_bytes_zos.pli and bit_bytes_ws.pli.
+
+## Whole arrays and structures (new in v0.8)
+
+| What | How it runs |
+|---|---|
+| `VALUE = PRICE * QTY;` | array expressions in an assignment, element by element in order; single values are used for every element. Arrays in one expression need the same number of elements, or the run is `REFUSE AGGREGATE`. As on the machine, `N = N * N(1);` changes N(1) first and the other elements see its new value. |
+| `LINE = RECORD, BY NAME;` | members of the same name are assigned, at every level; the others stay as they are. |
+| `STRING(S) = text;` | the characters go to the CHARACTER and PICTURE members one after another. |
+| `L: FORMAT(A(6), F(8,2));` and `R(L)` | a format list with a label, used from PUT EDIT and GET EDIT. |
+| `GET DATA;` and `GET DATA(A, B);` | `NAME = value` items to the semicolon, parted by commas or blanks; subscripts and qualified names are taken; a name the statement cannot take raises NAME and the rest is read on. |
+| `INITIAL((3)(1)'AB')` | a string repetition factor after an iteration factor. |
+
+The AS/400 flavour has BY NAME (manual p. 13-3) and READ with SET, and whole arrays and structures can be
+assigned. Since v0.11 it refuses, each with its page of the manual: an array or structure as the operand of
+an operator (p. 9-4), the FORMAT, ENTRY and LOCATE statements (p. B-2), a label with a subscript and a second
+label on one statement (p. B-4), RECORD, STREAM, KEYED, DIRECT, SEQUENTIAL and PRINT on OPEN (p. B-3), STRING
+as a target, ANY and ALL (Appendix B), subscripts that do not stand to the right of the whole qualified name
+(`A(2).X`; write `A.X(2)`), a member of an array of structures without its subscripts, and cross-sections
+(p. 5-5, 5-6).
+
+## The old shapes (new in v0.9)
+
+| What | How it runs |
+|---|---|
+| `GO TO HANDLE(KIND);` with `HANDLE(1):`, `HANDLE(2):` | labels with a subscript, the CASE statement of programs written before SELECT. A value with no label is `REFUSE GOTO`: the real program jumps wherever the table points. |
+| `POP: ENTRY RETURNS(FIXED BINARY(15));` | a second way into a procedure, with its own parameters and RETURNS. The run begins after the ENTRY statement; control that comes to one passes it. |
+| `SALES(2,*)`, `SUM(SALES(*,3))`, `SALES(*,4) = 0;` | cross-sections: a row or a column as an array. The elements are those of the array, not copies. |
+| `ITEM.PRICE = 2.50;`, `SUM(ITEM.PRICE * ON_HAND)` (v0.10) | a member of an array of structures without subscripts is the array of that member. |
+| `PUT LIST(A + 1);`, `IF ANY(A > 35)`, `ALL(...)` (v0.10) | array expressions anywhere, not only in an assignment; ANY and ALL. |
+| `LOCATE REC FILE(F);` (v0.11) | locate mode for output: storage for the record is made and the pointer set; the record is written at the next LOCATE or WRITE on the file, or when it is closed. A member never set is `REFUSE UNINITIALIZED` at that point: the real file gets what lay in the buffer. |
+| `CHANGE = THIS_YEAR - LAST_YEAR;` (v0.11) | structure expressions in an assignment, member by member; the structures need the same number of single members. |
+| `READ FILE(F) SET(P);` | locate mode for input. The pointer addresses the record as it was read; BASED structures laid over it see its bytes, also two layouts told apart by the first byte. A structure longer than the record is `REFUSE OVERLAY`. |
+
+## The hooks for a host system (new in v0.2)
+
+Asked for by AlchemyOS4 (lane as400-platform, REQ-00016445), so that PL/I can be a language of that system.
+Tested in `tests/test_host.rex`.
+
+| Hook | What it does |
+|---|---|
+| `r = e~check(source)` | parses and asks the flavour, runs nothing. `outcome` is `CHECKED` or `REFUSE` (`code`, `line`, `what`) as `run` gives it. `main`, `parameters`, `procedures`, `files` and `externals` are told. |
+| `e~run(source, input, args)` | `args` is an array of text, one for each parameter of the main procedure. Each is converted to the declared type of its parameter (`CHAR(*)` takes its length). `r["args"]` gives them back as text after the run. |
+| `e~commander = obj` | `CALL X(a, b)` where X is not in the source sends `obj~callProgram("X", values)`. `values` is an array of text; what the host changes in it is stored back into arguments that are variables. Answer `.true` when the program ran, `.false` when there is none (then REFUSE UNKNOWN). |
+| `e~fileHost = obj` | at OPEN (also the implied one) `obj~open(name, title, mode, kind)` answers the records (an array, or text) or `.nil` for UNDEFINEDFILE; for OUTPUT anything but `.nil` allows it. At CLOSE, and for files still open at the end, `obj~close(name, title, mode, kind, data, ended)`: `data` is what was written (`.nil` for input), `ended` is `""` at a CLOSE statement and the outcome at the end. With a file host `e~datasets` is not asked. |
+| CLOSE and OPEN again | a file that was written and closed can be opened for INPUT and read, with or without a file host. Attributes given on OPEN hold for that opening only. |
+| `e~dialect~ebcdicRecords = .true` | on the z/OS flavour, CHARACTER and PICTURE fields of a record are code page 037 bytes, as packed and binary fields already were the bytes of the machine. Inside the program strings stay as they are. |
+| source as an array | `run` and `check` take an array of lines as well as text. |
+
+### Keyed and UPDATE files (new in v0.3)
+
+`READ FILE(f) INTO(v) KEY(k)`, `READ ... KEYTO(k)`, `WRITE FILE(f) FROM(v) KEYFROM(k)`, `REWRITE FILE(f) FROM(v) [KEY(k)]`,
+`DELETE FILE(f) [KEY(k)]`, the attributes KEYED, DIRECT, SEQUENTIAL and UPDATE, the KEY condition (ONCODE 51 no such
+key, 52 key there already) and ONKEY. The KEY ON-unit may come to its end: the program goes on after the statement.
+REWRITE and DELETE without KEY mean the record read last. An UPDATE file is handed back whole at CLOSE.
+
+Two ways to hold the file:
+
+| Way | How |
+|---|---|
+| The engine holds the records | as for any file (`e~datasets`, or `fileHost~open` answers an array). Say where the key lies: `e~keyed(name, start, length)`. New records are filed in key order, in the order of characters of the flavour. |
+| The host holds the records | `fileHost~open` answers the text `RECORD-AT-A-TIME`. Then each statement is one message: `readKey(name, key)` and `readNext(name)` answer a record or `.nil`; `write(name, record, key)`, `rewrite(name, record, key)` and `delete(name, key)` answer `.true` or `.false`. `key` is `.nil` where the statement has none (the record read last is meant; the host keeps that place). Keys and records are bytes as they lie in the file, EBCDIC with `ebcdicRecords`. So the host's locks and commitment control see every operation. `close` gets no data. Sequential files can be held this way too. |
+
+### More for the host (new in v0.7, asked in REQ-00016593 and REQ-00016543)
+
+| What | How |
+|---|---|
+| Zoned fields with a sign | `PICTURE '99R'`: the last digit carries the sign when the value is negative (`}` and J to R for 0 to 9), and is a plain digit otherwise. -12 is the bytes F0F1D2 in an EBCDIC record; +12 is written F0F1F2. `T` (sign always: `{` and A to I, or `}` and J to R) and `I` (sign when not negative) are there too. Reading is strict: for `R` a last byte C1 is no value and raises CONVERSION. |
+| KEY at a READ without KEY | `readNext` may answer the text `KEY`: the engine raises KEY with ONCODE 51 (the next record has another key, as with POSITION(NXTEQL)). |
+| What the file is | if the file host has a method `describe`, the engine sends `describe(name, title, attributes, environment)` before `open`: the attributes in force (as `RECORD INPUT SEQUENTIAL KEYED`) and the text inside ENVIRONMENT(...). On the AS/400 the ENVIRONMENT option, not KEYED, says the order of a sequential read: CONSECUTIVE, the default, is arrival sequence; INDEXED is by key (manual p. 7-2). |
+| A called program that fails | `callProgram` may answer the text `ESCAPE` and a message: the engine raises ERROR with ONCODE 9000, the code of a function check (manual p. D-10). |
+
+Not taken yet: function references to programs of the host, and keys that are not part of the record
+(REGIONAL files, relative record numbers).
+
+## What it runs
+
+- **Program shape**: external and nested procedures, parameters by reference with dummy arguments, RETURNS,
+  recursion, BEGIN blocks, labels, multiple closure (`END L1;`), `%INCLUDE`. No reserved words:
+  `IF IF = THEN THEN ELSE = IF;` runs.
+- **Data**: FIXED and FLOAT, BINARY and DECIMAL, with the precision rules of the language reference;
+  CHARACTER and BIT, fixed and VARYING; PICTURE (9 Z * V S + - $ , . / B CR DB, drifting, character pictures);
+  POINTER, LABEL, ENTRY and FILE variables; arrays with any bounds; structures with levels, arrays of structures,
+  LIKE, partly qualified names; INITIAL with iteration factors; AUTOMATIC, STATIC, BASED and CONTROLLED.
+- **Statements**: assignment (also many targets, and a value or a like aggregate into an array or structure),
+  IF, DO in every form (TO BY WHILE UNTIL REPEAT, several specifications, FOREVER), SELECT, LEAVE, ITERATE,
+  GO TO (also by label variable, and out of blocks), CALL, RETURN, STOP, ALLOCATE, FREE, DISPLAY,
+  ON, SIGNAL, REVERT.
+- **Conditions**: ZERODIVIDE, FIXEDOVERFLOW, OVERFLOW, SIZE, CONVERSION, STRINGRANGE, STRINGSIZE,
+  SUBSCRIPTRANGE, ENDFILE, ENDPAGE, UNDEFINEDFILE, RECORD, ERROR, FINISH, CONDITION(name), ANYCONDITION;
+  condition prefixes; ONCODE, ONLOC, ONSOURCE, ONCHAR, ONFILE; ONSOURCE and ONCHAR as targets, so a
+  CONVERSION can be put right and tried again.
+- **Stream I/O**: PUT and GET, LIST, EDIT and DATA (GET DATA is not there), SKIP PAGE LINE, format items
+  A B E F P X SKIP COLUMN PAGE LINE with iteration factors, repetitive data lists, STRING option,
+  FILE option, tab stops and pages of a PRINT file.
+- **Record I/O**: READ INTO and WRITE FROM in order, and by key with REWRITE and DELETE on UPDATE files.
+  A record is the bytes of the variable: CHARACTER, PICTURE, packed FIXED DECIMAL and FIXED BINARY in the
+  byte order of the flavour.
+- **Built-in functions**: the list is `PlBuiltins~builtinNames` (about seventy).
+
+## What it says that a compiler does not
+
+Refusals (the program stops, with code, line and words): `SUBSCRIPT` (outside the bounds with SUBSCRIPTRANGE
+off), `STRING_RANGE`, `UNINITIALIZED`, `USE_AFTER_FREE`, `NULL_POINTER`, `OVERLAY`, `UNDEFINED` (an ON-unit that comes back to the point of an arithmetic fault in a statement that is not an assignment; in an assignment the program goes on, the target is marked as having no value, and the note `UNDEFINED_VALUE` says so (since v0.17 also when the fault is found while the value is stored, as SIZE is); a fault with its condition disabled), `STEP_LIMIT`, `DEPTH`.
+
+Notes (the program goes on): `SIZE_LOST`, `STRING_CUT`, `BIT_FROM_NUMBER` (`FLAG = 1;` gives `'0'B`),
+`DUMMY_ARGUMENT` (what the procedure stores is lost), `IMPLICIT_DECLARATION`, `SCALE_DEFAULTED`,
+`DECIMAL_AS_BINARY` (`I * 0.1` is `I * 0.0625`), `FRACTION_LOST` (`'1.5' + 1` is 2), `SIGN_LOST`,
+`LEAVE_PLAIN_GROUP`, `PICTURE_POINT`, `RECORD_SHORT`, `FIELD_TOO_SMALL`, `VALUE_DROPPED`, `RETURNS_MISSING`,
+`NOT_FREED`, `CONDITION_NO_UNIT`, `BUILTIN_NOT_DECLARED`, `NO_MAIN`.
+
+## Flavours
+
+A flavour is an object of a class made from `PlDialect` (src/PlDialect.cls): `e~dialect = .PlDialectF~new`.
+
+| Flavour | Class | What it changes |
+|---|---|---|
+| workstation (where nothing is given) | `PlDialect` | Enterprise PL/I rules, ASCII order, least byte first |
+| enterprise-zos | `PlDialectEnterpriseZos` | EBCDIC order (code page 037), greatest byte first, hexadecimal float range |
+| f | `PlDialectF` | as z/OS, and SELECT, LEAVE, ITERATE, UNTIL, REPEAT and DO FOREVER are refused: PL/I (F) has not got them |
+
+| as400 | `PlDialectAs400` | AS/400 PL/I of 1988, written from the manual SC09-1156-00: see below |
+
+`maxFixedDec` (15) may be set to 31, as LIMITS(FIXEDDEC(31)) does.
+
+### The AS/400 flavour (new in v0.5)
+
+Written from "AS/400 Languages: PL/I User's Guide and Reference", SC09-1156-00, June 1988, which Tom Dyer
+supplied. AS/400 PL/I is the General-Purpose Subset (ANSI X3.74-1981) with restrictions and extensions.
+Each rule in `src/PlDialect.cls` has its page of the manual beside it. No AS/400 compiler judged it.
+
+What the flavour does:
+
+- Every name must be declared; only built-in functions are known without it (REFUSE UNDECLARED). An arithmetic
+  variable needs a base or a scale; the defaults are BINARY and FIXED, and the precisions (15), (5,0), FLOAT
+  BINARY (24) and FLOAT DECIMAL (7). FIXED BINARY has no scale factor and takes 16 or 32 bits.
+- Only ENDFILE, ENDPAGE, ERROR, KEY, TRANSMIT and UNDEFINEDFILE can be written in ON and SIGNAL. A division by
+  zero, a conversion or an overflow raises ERROR: write ON ERROR and ask ONCODE (320, 612, 310). No REVERT, no
+  condition prefixes.
+- A value too large for its target raises fixedoverflow (ONCODE 310) and so ERROR; it is not cut silently.
+- Only edit-directed stream transmission: PUT LIST, PUT DATA, GET LIST, the STRING option and the P format item
+  are refused. No DISPLAY.
+- Lower bounds are 1; bounds and lengths are a constant or one variable; no CONTROLLED, no VARYING bit strings,
+  no file variables.
+- A comparison needs both sides arithmetic, or both character, or both bit; & and | need bit strings; a decimal
+  value with a fraction cannot meet a binary one; FIXED BINARY division gives an integer.
+- The built-in functions are those of Appendix B: no BOOL, CEIL, FLOOR, STRING, TRIM and so on; MAX and MIN take
+  two arguments. ACOS, ASIN, ATANH, COSH, SINH, TANH and DIMENSION were added to the engine for it.
+- ONCODE is 71 at an end of file, 91 at an end of page, 84 for a file that is not found; a record shorter than
+  its variable raises the record condition (22).
+- Records are EBCDIC (code page 037), greatest byte first; characters are compared in EBCDIC order.
+- `OPTIONS(...)` on READ, WRITE, REWRITE and DELETE (KEYSEARCH, POSITION, RECORD and the rest) is kept as text
+  and handed to a file host that holds the file one record at a time, as the last argument of its message.
+  CALL PLICOMMIT and CALL PLIROLLBACK go to the commander like any program of the host.
+
+Read in the manual and not enforced yet: no nested factoring in DECLARE, no interleaved subscripts, the limits
+on INITIAL, the options of OPEN, the 512-character limit of constants, the 15 levels and 32 767 bytes of a
+structure. Not there: the built-in functions SAMEKEY, STORAGE, UNSPEC and PLISHUTDN, the subroutines
+PLIIOFDB, PLIOPNFDB and PLIRCVMSG, ENVIRONMENT options, %INCLUDE of record formats from DDS, display files.
+The precision of FIXED BINARY division could not be read in the scan of figure 9-2; 31 is used.
+
+## Tests
+
+```
+bash run_tests.sh
+```
+
+runs the estate pitfall lint (Boston Crab, found through ALCHEMY_REPO_ROOT), the bench `tests/run_tests.rex` (83 programs in tests/programs, each with its expected
+output) `tests/test_doors.rex`, `tests/test_host.rex` and `tests/test_bench.rex`. Every test prints a progress line. `rexx tests/run_tests.rex NAME`
+runs one; `--bless` writes the expected outputs anew.
+
+## Limits, said plainly
+
+- **One compiler has judged eight programs.** PL/I (F), on AlchemyOS3xx (the estate's IBM 4361 emulator, lane
+  ibm-4361-emulator) and again on an untouched TK5 under Hercules, with the same 79 lines from both
+  (REQ-00016489, REQ-00016563, REQ-00016583). The programs are `tests/programs/w_*.pli`; under the `f` flavour
+  the engine prints what the compiler printed, for arithmetic and precision, strings and bits, conditions,
+  PICTURE editing and stream output in LIST, EDIT and DATA form. Mended for it: ONCODE, LENGTH and INDEX are
+  FIXED BINARY(15) in that flavour; ROUND keeps the scale of its argument there; a float of precision 1 has
+  its own form; `2**10` is a float of precision 1 in every flavour (it prints 1E+03); FINISH is raised when
+  the main procedure ends, while its ON-units stand; after an ON ZERODIVIDE unit the program goes on.
+  Two differences are left on purpose. The compiler prints a line `IHE500I SUBSCRIPTRANGE AT OFFSET ...`
+  before the ERROR ON-unit runs; the engine prints no system messages. After the ON ZERODIVIDE unit comes
+  back, the compiler leaves 1 in the target, which the language does not promise; the engine refuses the use.
+  The flavours zos and as400 and every program outside those eight are worked out from the language rules
+  and the manuals, not compared with a compiler. Record files and stream input beyond one program are not
+  witnessed.
+- Floating point is decimal: a value is kept to 7, 16 or 33 decimal digits (short, long, extended) and printed
+  to its declared precision. The last-digit behaviour of hexadecimal and IEEE binary floats is not modelled.
+- DEFINED, UNSPEC and views through a pointer (v0.6) are made new at each reference and written back at each
+  store. A view passed as an argument is a copy of that moment: the procedure's stores reach the storage
+  beneath, a change of that storage by another name does not reach the argument. Watching and stop-on-change
+  see a store to the name used, not to the other names of the same bytes. iSUB and string overlay of BIT are
+  not there.
+- Alignment (v0.14): in the zos and f flavours FIXED BINARY members of a structure stand on halfword (up to 15
+  digits) or fullword boundaries, by the mapping rule of the IBM compilers: the members before are moved up
+  to the boundary, so padding appears only where both cannot be had. `UNALIGNED` on the structure or a member
+  takes it away. Records, UNSPEC, DEFINED and BASED views all see the padding. No compiler has judged these
+  layouts yet, but the rule is the one IBM prints in the AS/400 manual (SC09-1156, p. 5-12 and 5-13), and the
+  example there, an array of ten structures of 78 bytes, comes out the same (`tests/programs/as400_mapping.pli`).
+  Since v0.15 the as400 flavour has the same alignment, from its figure 5-1; the fields of a DDS record
+  format are declared UNALIGNED (p. 8-77) and have none. The workstation flavour has no padding.
+- Floating point as bytes (v0.16): FLOAT of short and long precision has its bytes in records, in UNSPEC and
+  under DEFINED and BASED views. The zos and f flavours use the hexadecimal form of System/360 (1 is
+  X'41100000', -118.625 is X'C276A00000000000'), the others IEEE 754 in the byte order of the flavour. A value
+  keeps its decimal digits as before; only the bytes are binary. Extended precision has no byte model. 
+- Pointers as bytes, since v0.18: a POINTER is 4 bytes (16 in as400, on a boundary of 16 bytes, figure 5-1; a fullword boundary in zos and f), in records, in UNSPEC and under views. The interpreter has no real addresses: the first time a pointer is wanted as bytes, what it points to gets the number X'00100000', the next X'00100010', and so on. Read back, the number finds the same storage, freed or not. NULL is X'FF000000' in zos and f and zero in the workstation and as400 flavours. Any other bytes are not a pointer of this run: the program goes on until that pointer is used, then `REFUSE BAD_POINTER`. A pointer that goes into a record gets the note `POINTER_IN_RECORD`. STORAGE(x) and STG(x) give the bytes of a variable with its padding, also of a BASED variable whose pointer is not set; the f flavour has no STORAGE. No compiler judged this: the numbers are made up, pointer arithmetic is not there, and the tags of AS/400 pointers are not modelled. tests/programs/pointer_bytes_zos.pli, pointer_bytes_ws.pli, pointer_bytes_as400.pli.
+- `pl1.rex` refuses an option it does not know (v0.18); before, the word was taken as the name of the source file.
+- Not there: COMPLEX, REFER, AREA and OFFSET, UNSIGNED, GRAPHIC and WIDECHAR, a structure expression
+  outside an assignment, an array expression as the argument of a procedure, cross-sections of an array of
+  structures, REGIONAL files, the macro preprocessor (only
+  %INCLUDE), tasking, FETCH, GO TO into a group from outside it. An ENTRY statement is taken at the top level
+  of its procedure only, not inside a DO group.
+- Speed: about 10,000 statements a second. It is not quick; it is inspectable.
+- Step back is by replay, not by undo: stepping back in a long run takes as long as the run so far.
+- Progress lines (v0.12): the test tools write them through the estate's logging framework, oorexx_logging
+  with oorexx_logging_stream_target, found through ALCHEMY_REPO_ROOT (`src/PlProgress.cls`, `call progress
+  text`). Each line is a log event: time, level, component, text; a line that begins FAIL is a WARN event.
+  Without the estate the lines are plain, and the first one says why. The engine itself does not log: its
+  doors (listener, trace, coverage) are the way to watch a program.
+- The integration with Cornerman Bench (lane cornerman-bench) is not made; the doors above are what it needs.
