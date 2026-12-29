@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.rules",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-c",
+ "title": "How it decides: run, refuse, never guess",
+ "version": "0.1",
+ "summary": "The rule of the lane: a refusal by name is better than a wrong answer. Every refusal has a category that a caller can compare. The engine keeps memory as typed cells with physical bytes behind them and writes a journal of every read and write. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36 and this article: Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Categories that say the program is undefined begin with UB_: UB_BOUNDS, UB_UNINITIALIZED, UB_SHIFT, UB_FORMAT, UB_EFFECTIVE_TYPE, UB_RETURN, UB_NULL_CALL, UB_CALL_TYPE and their kin. PARSE and LEX carry the line. TYPE is a constraint the program breaks. DIALECT is a form the chosen standard does not have. ABI_UNSUPPORTED and FLOAT are things not modelled. LIMIT_STEPS and LIMIT_AUDIT are the budgets of a run. LINK is a function that is declared and not there.",
+  "Not every refusal is undefined behaviour. PARSE, TYPE, DIALECT, ABI_UNSUPPORTED, FLOAT and the LIMIT categories say what the interpreter does not do; only the UB_ categories say the program is wrong.",
+  "A run has a step budget of 100000 and a budget for the memory journal. A worker recipe cannot raise them. A long loop ends in LIMIT_STEPS, not in a wrong answer.",
+  "v0.36: a function with a result type that runs off its end is refused (UB_RETURN) only where the caller uses the value. f(); as a whole statement runs, as C17 6.9.1p12 says.",
+  "v0.36: on the linux-lp64 ABI an enumeration without a negative enumerator is unsigned int, one with a negative enumerator is int; the enumerators are int. This is what GCC documents for that ABI. Before v0.36 every enumeration was int and e - 1 < 0 and an enum bit-field gave wrong answers. On the AIX ABIs enumerations stay int: not qualified.",
+  "Library functions are modelled in ooRexx. Chosen ones can go through a connector to the Foreign Runtime; the program text is still never compiled. The connector core is the package oorexx_rexxmas_connector, shared with the C++ and Objective-C interpreters.",
+  "A run can be recorded and replayed: the journal, a frozen envelope with a SHA-256, a debugger that steps back. These are what the Bench uses."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CInterpreter.cls", "sha256": "03c6c831fc12820de186a085b8f937e11d75e705e58693dd0c71f34683d74e90"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/README.md", "sha256": "dbf58dd1c61750b7b91dd89b5b945e2616530d01a3b7bd001a778b1eac45318b"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/run_tests.sh", "sha256": "9299262b7c23b4443f99730ecc68b593f436f502febcc161e9f08f02b59526f2"}
+ ],
+ "related": ["rexxmas-c.start", "rexxmas-c.flavours", "rexxmas-c.limits"]
+}

@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-c",
+ "title": "What is measured, and against what",
+ "version": "0.1",
+ "summary": "Numbers of v0.36 on ooRexx 5.3.0, measured by Claude (Fable 5.2) on 28 December 2026 and by Autobuild (run 20261228T235659Z-0d0d43b56ff8-4fab87cf, PASS). Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36 and this article: Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "run_tests.sh: exit 0, 1474 lines that begin with PASS, none with FAIL. 1448 of them are the tests of v0.35; 26 are gnu_flavour_test.rex.",
+  "The other tests of integration.json: generated witnesses with an oracle in Python and no compiler (scan 175 cases, AIX integers 338, formats 200, unions 660, floating and callbacks 180, declarations and Unicode 255), cold recording and replay in separate processes, the OpenSSL connector (27 assertions), the libc connector through the Foreign Runtime (14 and 33 checks). All pass.",
+  "The public c-testsuite (github.com/c-testsuite/c-testsuite, tests/single-exec, 220 cases), run with external_suite.py through witness.rex, each case 20 seconds at most. ISO flavour: 201 agree, 19 refused, 0 wrong. GNU flavour: 202 agree, 18 refused, 0 wrong. v0.35: 200 agree.",
+  "Of the 19 refusals of the ISO flavour, 8 are programs that are undefined, checked with gcc 13.3 and its address and undefined sanitizers or by the standard: 00032 (a pointer stepped below its array), 00141 and 00144 (an int read that was never set), 00178, 00179, 00184 (size_t given to %d), 00200 (left shift of a negative value), 00217 (a char array written through unsigned*). Two can be argued: 00025 (the program declares int strlen(char*) itself), 00103 (a void* object read as int*).",
+  "So the ISO flavour can reach about 210 of 220 and no more while the rule of the lane holds.",
+  "The 12 expected values of running programs in gnu_flavour_test.rex were checked against gcc 13.3 -std=gnu17 with sanitizers when they were written; the test itself calls no compiler.",
+  "The C++ interpreter runs the shared C corpus of this package (shared/, manifest.tsv) as a second engine: 238 of 240 as the manifest says."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/run_tests.sh", "sha256": "9299262b7c23b4443f99730ecc68b593f436f502febcc161e9f08f02b59526f2"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/integration.json", "sha256": "f34acdf775050b1929e311b2160f8c90f996277606349ba1ef6db256e7c95499"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/external_suite.py", "sha256": "59a6112bda9d7d750525c09df34ec9f3bb9c6392d699e5e6f1849fe12e6c3c08"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/gnu_flavour_test.rex", "sha256": "ac3b75358edba9bc3ae46ddc6b30dc6fe6601deba1d46a13a2bf4108eb93b8b4"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/README.md", "sha256": "dbf58dd1c61750b7b91dd89b5b945e2616530d01a3b7bd001a778b1eac45318b"}
+ ],
+ "related": ["rexxmas-c.start", "rexxmas-c.limits"]
+}
