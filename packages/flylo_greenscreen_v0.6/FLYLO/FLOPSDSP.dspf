@@ -1,0 +1,38 @@
+     A* FlyLo display file - 5250 DDS, 24x80. Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R CARGOF
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Cargo'
+     A                                      DSPATR(HI)
+     A                                  3  5'Action . . . . . :'
+     A            CGACT          1A  B  3 24
+     A                                  3 28'Q=Quote/book O=Operate DRAX'
+     A                                  4  5'AWB (operate) . . :'
+     A            CGAWB         10A  B  4 24
+     A                                  5  5'From / To . . . . :'
+     A            CGFROM         3A  B  5 24
+     A            CGTO           3A  B  5 30
+     A                                  6  5'L x W x H cm . . . :'
+     A            CGLEN          3S 0B  6 24
+     A            CGWID          3S 0B  6 30
+     A            CGHGT          3S 0B  6 36
+     A                                  7  5'Gross grams . . . :'
+     A            CGGROSS        9S 0B  7 24
+     A            CGLINE        76A  O  9  2
+     A            CGMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
+     A          R OPS
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Operations'
+     A                                      DSPATR(HI)
+     A                                  3  5'Flight . . . . . :'
+     A            OPFLT          8A  B  3 24
+     A                                  4  5'New status . . . :'
+     A            OPSTAT        10A  B  4 24
+     A                                  4 38'ON_TIME DELAYED CANCELLED'
+     A                                  5 38'DIVERTED DEPARTED ARRIVED'
+     A            OPLINE        76A  O  7  2
+     A            OPMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
