@@ -1,0 +1,1 @@
+int main(){ std::set<std::string> s{"b","a"}; auto n = s.extract("b"); n.value() = "0"; s.insert(std::move(n)); std::cout << *s.begin() << s.size() << n.empty(); std::unordered_set<std::string> u{"k"}; auto h = u.extract(u.begin()); h.value() += "!"; auto r = u.insert(std::move(h)); std::cout << *r.position << r.inserted << u.count("k!") << u.size(); return 0; }

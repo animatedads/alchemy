@@ -1,0 +1,33 @@
+Forms of the standard library that were taken out of the probe lines of v38.5 and v38.6 because the interpreter refuses them by name.
+Each one is refused with a message; none gives a wrong answer.
+
+<string>      string::capacity (its value is the library's own choice)
+<istream>     putback of another character than the one that was read; unget at the start; readsome; seekg and tellg of std::cin; sizeof(std::div_t) before the first std::div
+<ios>         setf of a base without std::ios::basefield (two bases at once); std::hexfloat
+<optional>    std::in_place_type and std::in_place_index for a variant (std::in_place for an optional works)
+<map>         extract of a multimap, a multiset; a node handle in a structured binding
+<forward_list> emplace_after of more than one value
+<exception>   noexcept of a call into the library that is not in the table of libraryThrows (README v39.4); noexcept of a temporary of the library; of a member function whose own noexcept depends on such a call
+<algorithm>   std::minmax of two values that are gone after the statement, kept in a pair of values
+<algorithm>   std::reverse, std::rotate, std::partition, std::nth_element and their kin by reverse iterators; std::sort by reverse iterators of a set
+<ranges>      std::span{v} without its element type as a temporary (std::span<int>{v}, std::span(v) and std::span s{v}; work)
+<ranges>      a member function of a library class as the function of a view: std::views::transform(&std::string::size)
+<ranges>      std::ranges::range_value_t and the other type aliases of <ranges>
+<ranges>      template <std::ranges::input_range R> f(R&&) and f(std::ranges::input_range auto&&): by value and by const reference they work
+<ranges>      begin(), end() and an algorithm on a view with a function that changes or prints something (a range-for over it works)
+<ranges>      std::views::split of what is no text; rbegin and rend of a view; std::views::reverse of a filter view with such a function
+<random>      std::random_device (other numbers at each run); the other distributions (poisson, binomial, discrete, exponential ...); seed_seq; uniform_real_distribution<float>; == of two engines; << and >> of an engine
+<istream>     after std::noskipws, a read of a number or a string that meets a blank
+<classes>     two classes of one name in two namespaces where one of the namespaces is inside another one, or where the class is reached by using namespace
+<regex>       a pattern that libstdc++ does not take (it throws std::regex_error; its text is not known here)
+<regex>       grammars other than ECMAScript (basic, extended, awk, grep, egrep); multiline; match flags (match_not_bol ...); format flags of regex_replace
+<regex>       regex_search and regex_match of two iterators; first and second of a sub_match; wregex; \u above 255; [. .] and [= =]
+<regex>       sregex_token_iterator over an empty text
+<chrono>      system_clock::now() counts from 0 here, not from 1970: a program that prints the date or the seconds since 1970 does not give the answer of the machine; time(nullptr) is refused
+<filesystem>  everything that looks at files but exists(): create_directory, remove, file_size, directory_iterator, current_path ... ; exists() asks the files of the interpreter, not those of the machine
+<filesystem>  path alone after using namespace std::filesystem; where the program has a variable of the name path too; lexically_relative, lexically_proximate; a path of wide characters
+<thread>      std::jthread, std::condition_variable, std::async, std::promise and std::future (std::thread with join, std::mutex and std::lock_guard run)
+
+<functional>  std::optional<std::reference_wrapper<T>> with ->get(); a std::reference_wrapper without a target (it does not compile); operator() through a wrapper of a function
+<iterator>    a named std::istream_iterator (the two ends inside one call work); std::make_move_iterator; std::make_reverse_iterator of a string; std::reverse_iterator as a declared type; istream_iterator with braces
+<ranges>      std::ranges::for_each and the other ranges algorithms that give back a pair of ends (copy, copy_if, transform do)

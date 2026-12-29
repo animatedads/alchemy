@@ -1,0 +1,1 @@
+int main(){ std::map<int,int> a{{1,2}},b; b[1]=2; std::cout<<(a==b); std::unordered_set<int> x{1,2},y{2,1}; std::cout<<(x==y); std::set<int> e,f; f.insert(3); e.insert(3); std::cout<<(e==f); return 0; }
