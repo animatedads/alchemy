@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::setprecision(10)<<M_PI<<' '<<std::numbers::pi<<' '<<std::numbers::e<<' '<<std::setprecision(3)<<std::sqrt(10.0)<<' '<<std::fixed<<1.0 / 3<<' '<<std::scientific<<12345.678<<' '<<std::defaultfloat<<std::setprecision(6)<<1e-5<<' '<<1e21<<' '<<100000.0<<' '<<1000000.0<<' '<<0.1 + 0.2<<' '<<(0.1 + 0.2 == 0.3)<<' '<<(float)0.1<<' '<<1.0f / 3; return 0; }

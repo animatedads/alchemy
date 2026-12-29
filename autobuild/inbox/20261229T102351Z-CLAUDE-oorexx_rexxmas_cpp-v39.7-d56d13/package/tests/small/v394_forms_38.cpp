@@ -1,0 +1,1 @@
+int main(){ std::set<std::string> a{"x","y"}, b; auto r = b.insert(a.extract("x")); std::cout << r.inserted << *r.position << a.size() << b.size(); std::unordered_set<int> u{5}; auto h = u.extract(5); std::cout << h.value() << u.size(); return 0; }

@@ -1,0 +1,6 @@
+#include <bits/stdc++.h>
+class Trie { struct Node { std::array<std::unique_ptr<Node>, 26> kid{}; int count = 0; }; Node root; static std::size_t at(char c) { return static_cast<std::size_t>(c - 'a'); }
+  void walk(const Node& n, std::string& path, std::vector<std::pair<std::string, int>>& out) const { if (n.count) out.emplace_back(path, n.count); for (std::size_t i = 0; i < 26; ++i) if (n.kid[i]) { path.push_back(char('a' + i)); walk(*n.kid[i], path, out); path.pop_back(); } }
+public: void add(std::string_view w) { Node* n = &root; for (char c : w) { auto& k = n->kid[at(c)]; if (!k) k = std::make_unique<Node>(); n = k.get(); } ++n->count; }
+  std::vector<std::pair<std::string, int>> with(std::string_view pre) const { const Node* n = &root; for (char c : pre) { n = n->kid[at(c)].get(); if (!n) return {}; } std::vector<std::pair<std::string, int>> out; std::string path(pre); walk(*n, path, out); return out; } };
+int main() { Trie t; std::istringstream in("tea ten to tea inn in i ten tea"); for (std::string w; in >> w;) t.add(w); for (const char* p : {"te", "i", "x", ""}) { std::cout << '[' << p << ']'; for (const auto& [w, c] : t.with(p)) std::cout << ' ' << w << ':' << c; std::cout << '\n'; } }
