@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "asm.nolock",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev59",
+ "title": "RPG: the operation extender N reads without a lock, and so reads a record that another job holds",
+ "section": "start",
+ "summary": "Since 0.1-dev55, reported by the AS/400 platform (REQ-00016645). Before, the N was passed over and the record was locked.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "READ(N), READE(N), READP(N) and CHAIN(N), in the free form and in columns",
+  "A record that another job holds (state key DBn.HELD) is read; without N the status is 1218 as before",
+  "No lock is left: an UPDATE or DELETE behind a read with N is the error of an update without a record",
+  "The data management (MIFILEIO) has the operations READN, READEN, READPN and CHAINN for it; a host that answers MIFILEIO itself must know them",
+  "READPE is not modelled, with or without N"
+ ],
+ "procedure": [
+  "rexx tests/test_held.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/src/IbmMi.cls",
+   "sha256": "de8d4ae45021d5f119ca63f4723b5ddbaa4c69ad8315f885d80d03bc8df14c49",
+   "claim": "MiCpu: fileIo"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/src/IbmRpg.cls",
+   "sha256": "1d60cdd0b8e698be39d787bdd3c3246a40595ef71f49cb0b5ef4296859a91c62",
+   "claim": "RpgTranslator: unlocked; RpgOperation: noLock"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/src/IbmRpgFree.cls",
+   "sha256": "2cf0810242370d13b82d4d2a93fb24e2b8541a2f527230f9b1a84ac90165ab79",
+   "claim": "RpgFreeForm: fileOperation"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/tests/test_held.rex",
+   "sha256": "8b3988164d616da1fc96b014b2402ddf4817e6576c01c1d18eefed8a29aff50a",
+   "claim": "15 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
