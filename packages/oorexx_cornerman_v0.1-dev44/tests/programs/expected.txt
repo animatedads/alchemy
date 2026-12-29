@@ -1,0 +1,41 @@
+Cornerman v0.1-dev34. A way in for a customer's program: program keys, and HTTP doors that a plugin declares.
+Architecture and decisions: Tom Dyer (23 Dec 2026: named decision endpoints that a program or an agent calls; billed in WLU). Expectations: Claude (Opus 5.6), Cornerman chat, 2026-12-23. Sealed before code.
+
+Program keys
+PK01 On /programs a signed-in person makes a key: a name, the plugin it opens, and 1 to 365 days. The key is shown once, in the answer to that form, and never again. A page asked without a sign-in answers 401; a form from another site is refused.
+PK02 The key is cmk_, a public part and a secret part of 192 random bits. The disk holds its SHA-256 only. The key is in no log, audit line or list.
+PK03 A bad name, a plugin that is not here or has no door, days outside 1 to 365, or a 21st live key is refused in words, and nothing is made.
+PK04 The page lists each key: name, plugin, made, ends, last used. Remove ends it at once. One person never sees or ends another person's key.
+PK05 Over MCP, programs.create and programs.revoke answer NEEDS_WEB. Making and removing need the one-use ticket.
+PK06 A key opens only the doors of its own plugin. It opens no MCP tool, no page and no other path, and an MCP token or a sign-in cookie opens no door.
+PK07 No key, a wrong secret, an ended or removed key, and a key of a purged account all answer the same 401, with no hint which. A key in the address (path or query) is refused with 400 and is not written to the log.
+PK08 Purging an account removes its keys here and in the retained snapshots. A tenant that moves takes no key along.
+PK09 One key makes at most 120 calls in a minute; then 429 with Retry-After. Another key is not affected.
+
+Doors
+DR01 A manifest door gives name, path (/api/WORD/), verbs, method, scope, effect, and the request and answer headers it uses. A door that is malformed, claims a path another plugin has, names a forbidden header, or whose method is not PROTECTED makes the plugin REFUSED with the reason. An empty list is accepted as before.
+DR02 The plugin's method gets verb, path, query, body and the named request headers as text, exactly as they came, and the request's id. It never gets the key, a cookie or a header it did not name.
+DR03 A call goes through the same gateway, dispatcher, zone check and Security Manager as a tool. The door's method cannot be called directly, by MCP name or by MCP operation.
+DR04 The method's status, body and named answer headers reach the program. Allowed statuses: 200 201 202 204 302 303 307 400 403 404 405 406 409 410 412 415 422 429 500 501 502 503 504. Allowed types: application/json, application/problem+json, text/plain. Location only with 302, 303 or 307, and only https. Anything else answers 500 and the log says why.
+DR05 Every answer has Cache-Control no-store unless the plugin names another, X-Content-Type-Options nosniff, no cookie and no CORS header.
+DR06 An unknown path under /api/ answers 404 to a good key and 401 without one. A verb that the door does not have answers 405 with Allow. HEAD is answered as GET without a body.
+DR07 A body over 65536 bytes answers 413, a type other than application/json 415, text that is not UTF-8 400.
+DR08 A plugin's own refusal becomes a status: INVALID_ARGUMENT 400, NOT_FOUND 404, CONFLICT 409, not entitled, not enabled or refused 403, unavailable 503, all else 500. The body is JSON with code, detail and requestId.
+DR09 A door whose effect is WRITE is refused with 503 on a SPARE or a draining node.
+DR10 Without a door in any loaded plugin, /api/ answers as before (404), and the policy digest is as before.
+
+The allowance
+DR11 A door call is charged by the plugin's facts, as a tool call is. Nothing is charged for a refused call or an answer of 500 or more. With nothing left the answer is 429 with the code ALLOWANCE_USED, and the plugin's code does not run.
+DR12 With the header Idempotency-Key, the same call by the same key on the same UTC day is charged once. Another body, path or day is another charge. A malformed Idempotency-Key answers 400.
+DR13 The log names the door, the key's public part, the status and the time taken, and never the path after the door, the query, the body or the key.
+
+DR14 A plugin made like the rules plugin answers POST /api/decide/NAME over TLS from curl with a key made on the page, start to end.
+
+PV13 ShCornerman, CmHttpDoor, CmPluginManifest and CmProgramKeys answer 0.1-dev34. All 554 earlier expectations pass.
+
+Limits, stated now:
+- A header sent twice reaches this service as the HTTPS server gives it; the plugin cannot tell.
+- The gateway door can answer and redirect. It cannot carry a call to another server; that door out is not built.
+- A key acts for the person who made it. Keys for a company, or for one endpoint of a plugin, are not built.
+- On a UKEU node a program is a recipient without a declared place, so a company's EUUK data is refused to it (zone rule DZ05).
+- The count for PK09 is kept in memory: a restart starts it again.

@@ -1,0 +1,57 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "needy2",
+ "version": "0.1",
+ "title": "Test plugin needy2",
+ "summary": "dev23 test fixture needy2",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "Needy2Surface.cls",
+    "sha256": "a1912ceabaafa30717e6bcd3a19b0269a042bb47bf737598f445134248c5ff5e"
+   }
+  ],
+  "main": "Needy2Surface.cls"
+ },
+ "surface": "Needy2Surface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23",
+  "uses": [
+   "echo.notes@2"
+  ]
+ },
+ "scopes": {
+  "needy2.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "needy2.say",
+   "title": "Say",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "needy2.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

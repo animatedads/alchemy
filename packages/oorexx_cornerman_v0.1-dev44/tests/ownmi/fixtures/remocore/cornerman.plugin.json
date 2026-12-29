@@ -1,0 +1,191 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "remo",
+ "version": "0.1",
+ "title": "Test plugin remo",
+ "summary": "dev38 test fixture remo",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "RemoSurface.cls",
+    "sha256": "cf966586c3ad29724d3cf7e9b4eb2ee454131ce1a7fb41f7f697ee86b61bf41a"
+   }
+  ],
+  "main": "RemoSurface.cls"
+ },
+ "surface": "RemoSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev38"
+ },
+ "scopes": {
+  "remo.read": "READONLY",
+  "remo.use": "USER"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "tools": [
+  {
+   "name": "remo.echo",
+   "title": "echo",
+   "description": "Test tool echo.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "ECHO",
+   "scope": "remo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "remo.count",
+   "title": "count",
+   "description": "Test tool count.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "seconds": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "seconds"
+    ],
+    "additionalProperties": false
+   },
+   "method": "COUNT",
+   "scope": "remo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "remo.put",
+   "title": "put",
+   "description": "Test tool put.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUT",
+   "scope": "remo.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "remo.get",
+   "title": "get",
+   "description": "Test tool get.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GET",
+   "scope": "remo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "remo.breaks",
+   "title": "breaks",
+   "description": "Test tool breaks.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "how": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "how"
+    ],
+    "additionalProperties": false
+   },
+   "method": "BREAKS",
+   "scope": "remo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "remo.page",
+   "title": "page",
+   "description": "Test tool page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "PAGE",
+   "scope": "remo.read",
+   "effect": "READ",
+   "idempotent": true,
+   "content": "UNTRUSTED"
+  }
+ ],
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "name": "remo",
+   "path": "/api/remo/",
+   "method": [
+    "POST"
+   ],
+   "handler": "doorRemo",
+   "scope": "remo.use",
+   "effect": "WRITE",
+   "requestHeaders": [
+    "x-mine"
+   ],
+   "responseHeaders": [
+    "x-remo"
+   ],
+   "content": "UNTRUSTED"
+  }
+ ],
+ "meters": [
+  "remo.work"
+ ],
+ "events": [
+  "remo.done"
+ ]
+}

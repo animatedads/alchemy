@@ -1,0 +1,6 @@
+# Cornerman v0.1-dev26 addendum, sealed after JT01-JT08 and the reader's code, before any change to ShOAuth.
+# Architecture: Tom Dyer. Written by Claude (Fable 5.2), 2026-12-22.
+# Found by JT05's test: ShOAuth~register uses left(120), which pads a shorter client_name with spaces to
+# 120 bytes and can cut inside a character. The fix is in ShOAuth, so its version changes.
+JT09 a registered client_name shorter than 120 bytes is stored and answered as given, with no padding
+PV05 ShOAuth answers module_version 0.1-dev26 and module_lastChanged 2026-12-22; this supersedes PV01's clause for ShOAuth

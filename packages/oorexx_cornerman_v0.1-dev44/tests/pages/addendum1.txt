@@ -1,0 +1,10 @@
+Addendum 1 to the expectations for Cornerman v0.1-dev43 (REQ-00015803). Architecture: Tom Dyer. Claude (Opus 5.6), 27 December 2026.
+
+EX06 is replaced. It cannot happen as it was written: a plugin in its own MI that declares an export is refused when it is loaded, since dev38.
+EX06 Such a plugin is still refused when it is loaded, with the reason. New: exports that call each other more than 8 deep are refused with CONFLICT, and the process goes on.
+
+PG04 has one limit that I did not see before the code. No browser rule stops WebRTC in a sandboxed page (Chromium does not know webrtc 'block'). A plugin's own script could send something out that way. Its script is in the manifest that Tom's book signs, no inline script and no eval runs, so text that a stranger wrote cannot do it.
+
+PG05 At most two calls of a page run at one time and the rest wait in the page, because a node lets only a quarter of its workers wait for other processes. 30 calls at once all get their own answer.
+
+PG14 is run by hand, not by run_tests.sh, because it needs the bench, its interpreters and a browser. The bench is dev6, its page changed only in tool(), with C v0.24.

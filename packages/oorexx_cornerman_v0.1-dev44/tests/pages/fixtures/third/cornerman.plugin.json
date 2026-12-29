@@ -1,0 +1,56 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "third",
+ "version": "0.1",
+ "title": "Test plugin third",
+ "summary": "dev43 test fixture <third>",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "ThirdSurface.cls",
+    "sha256": "b38b70e5da57775a2edf25cbd4b42cac77bc4a02c213d3166fcfde44feda11d3"
+   }
+  ],
+  "main": "ThirdSurface.cls"
+ },
+ "surface": "ThirdSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev43",
+  "exports": [
+   {
+    "capability": "third.word@1",
+    "method": "WORD"
+   }
+  ]
+ },
+ "scopes": {
+  "third.use": "USER",
+  "third.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "third.say",
+   "title": "say",
+   "description": "Test tool say.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "third.use",
+   "effect": "WRITE",
+   "idempotent": false
+  }
+ ],
+ "meters": [
+  "third.work"
+ ]
+}
