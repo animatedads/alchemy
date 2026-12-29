@@ -1,0 +1,62 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_cornerman_judgement_trial",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_cornerman_effects_v0.1-dev6",
+        "${REPO_ROOT}/packages/legal_effect_v0.15/src",
+        "${REPO_ROOT}/packages/security_effect_v0.15.1/src",
+        "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+        "${REPO_ROOT}/packages/reputation_effect_v0.3/src",
+        "${REPO_ROOT}/packages/brand_interaction_effect_v0.6/src",
+        "${REPO_ROOT}/packages/brand_intervention_effectiveness_v0.2/src",
+        "${REPO_ROOT}/packages/brand_intervention_v0.2.2/src",
+        "${REPO_ROOT}/packages/brand_journey_population_v0.3/src",
+        "${REPO_ROOT}/packages/brand_journey_v0.1/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_cornerman_rules_v0.1-dev25",
+        "${REPO_ROOT}/packages/oorexx_business_rules_v0.1-dev13",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT",
+      "REXXSQL_LIB",
+      "RULES_PLUGIN"
+    ]
+  },
+  "tests": [
+    {
+      "name": "marking",
+      "argv": [
+        "rexx",
+        "tests/test_judge.rex"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_cornerman_judgement_trial_v0.1-dev1"
+    }
+  }
+}
