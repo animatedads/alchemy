@@ -1,0 +1,135 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "grounds",
+ "version": "0.1-dev1",
+ "title": "What a decision rests on",
+ "summary": "Say what you hold to be true, what speaks for and against it, and which decisions rest on it. The answer says what may be said, what is settled, which decisions stand, and the weakest new evidence that would change each. By the fixed rules of Reasoned Thought, without a language model. No likelihood is worked out, and nothing checks a source: the class of evidence is the one you give.",
+ "surface": "CmGroundsSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "grounds.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "grounds.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-grounds",
+ "seals": {
+  "posted": "REQ-00017105, draft",
+  "prefix": "GR"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmGroundsSurface.cls",
+  "files": [
+   {
+    "path": "CmGroundsSurface.cls",
+    "sha256": "069d9fbaa12b6a9d5ebd333763c20a2d62de6ef7204dc6c41828380226c6d22d"
+   },
+   {
+    "path": "GroundsDoor.cls",
+    "sha256": "0d503ec55f22219142212bab70990d17aeb92f5eba569a956b9d14e780a6529b"
+   },
+   {
+    "path": "GroundsWords.cls",
+    "sha256": "f4e1441709948d96bff385d496828e8a43e58e3ab57e8e4a22a818e0a3885760"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorGrounds",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "grounds",
+   "path": "/api/grounds/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "grounds.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.weigh",
+   "method": "toolWeigh",
+   "title": "What may be said, and which decisions stand",
+   "description": "Before you act on a decision or state something as fact: send the claims, the evidence for and against each with its class, and the decisions that rest on them. Each claim comes back SETTLED, SUPPORTED, REBUTTED, DISPUTED, HINT or UNDETERMINED, each decision STANDS or FALLS with the reason, and wouldChange and fallsIf say what new evidence would turn it. Send only evidence that you have: do not fill in a class that nobody gave. A resemblance or your own guess is STYLOMETRIC. grounds.words gives every field and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. claims: a list, each with id and, if you wish, sayAt, settleAt (STYLOMETRIC, TESTIMONY, DOCUMENTARY or PROVENANCE) and accepts. evidence: a list, each with id, claim, kind (SUPPORT, REBUT or UNDERCUT), class, and if you wish source, binds, undercuts. decisions: a list, each with id, restsOn (ids of claims or decisions) and, if you wish, needsSettled."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.revise",
+   "method": "toolRevise",
+   "title": "What new evidence changes",
+   "description": "The state as it was, and then what came after: new evidence in then, ids of evidence that was taken back in withdraw. The answer names the claims that moved, the decisions that fell and those that stand again, and the whole new state. Use it when somebody corrects you or a record turns up, before you go on.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. As for grounds.weigh, and then: a list of new evidence; withdraw: a list of ids of evidence."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.words",
+   "method": "toolWords",
+   "title": "Every field and word, with examples",
+   "description": "Every field of a request and of an answer, every allowed word with its meaning, the limits, and two examples that can be sent as they are.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
