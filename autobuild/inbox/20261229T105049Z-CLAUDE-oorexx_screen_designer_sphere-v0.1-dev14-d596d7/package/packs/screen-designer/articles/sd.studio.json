@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "sd.studio",
+ "sphere": "screen-designer",
+ "version": "0.1-dev14",
+ "title": "The views in the running studio",
+ "section": "qualification",
+ "summary": "Six tests drive the studio of designer v0.85 with mouse and keyboard, on Qt6 and on the page (ooRexx/WASM in Chromium): a display file checked and put on a form, a BMS map set likewise, and an RPG IV program run, answered (NAME=Jones; F6 gives customer 1043) and left, then one that draws with GDDM. Then a screen moved from DDS to BMS by the buttons, an RPG program written, stepped and kept as a test, and COBOL run, stepped and punched. The engine and the Terminal Machine run in the page itself.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "Designer v0.85 has both plugins of dev13; prepare.rex puts a newer package into a copy",
+  "showDoc with a fourth item HERE (designer v0.85) chooses the line in the view's own editor, so Check, Step and Send stay in reach",
+  "On the page the engine must be laid out, its ibm-mi.isa too; without that the view opens and says there is no engine",
+  "A view that draws columns answers detailFixed with .true; on Qt6 a narrow window still wraps 80 columns"
+ ],
+ "procedure": [
+  "rexx tests/ui/prepare.rex PACKAGES/oorexx_oodialog_designer_v0.85 COPY",
+  "rexx COPY/tools/dialogtests.rex COPY PACKAGES OODIALOG_WASM_DIR QT6_DIR both sd01_screens sd02_mvs sd03_rpg sd04_move sd05_write sd06_cobol"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev14/tests/ui/README.md",
+   "sha256": "d4b75d8f6d52a34d216ff9813956181cb092d822c72f5c87eb61175a2f182ae0",
+   "claim": "how to run them"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev14/tests/ui/prepare.rex",
+   "sha256": "f710ff2bf8f9436207c5be17af196b1a44c28515bfc9fdc9d93b323f2d58fca1",
+   "claim": "the copy"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev14/tests/ui/sd03_rpg.steps",
+   "sha256": "00d838d95fa786bea96625440f44b31fbc5c7c105d52b5ab533772b920f1c02e",
+   "claim": "the RPG session"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
