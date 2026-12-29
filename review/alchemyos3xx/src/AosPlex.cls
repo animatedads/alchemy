@@ -1,4 +1,4 @@
-/* AosPlex.cls - a sysplex of two AlchemyOS3xx systems: one JES2 spool, TSO002 as a common disk, one clock, a coupling facility. The hardware is S370Sysplex.cls
+/* AosPlex.cls - a sysplex of two AlchemyOS3xx systems: one JES2 spool, TSO001 to TSO003 as common disks, one clock, a coupling facility. The hardware is S370Sysplex.cls
    of the emulator. TK5 stays as it is: every system has its own copy of the volumes in the machine, and a few cards are exchanged there.
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 29 December 2026. */
 ::options digits 20
@@ -9,7 +9,7 @@
 ::attribute plex get
 ::attribute machines get
 ::attribute said get
-::constant SHARED "0249 0191"                              /* the spool, and TSO002 for ordinary data */
+::constant SHARED "0249 0190 0191 0192"                    /* the spool, and TSO001 to TSO003: SYS1.UCAT.TSO is on the first and owns all three. A catalog and its volumes are shared together or not at all */
 ::method init
   expose plex machines names said work volumes emulator layers
   self~log=.nil; use arg work,volumes,emulator,names,layers=""            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
