@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_steel_cage", "version": "0.1-dev4", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [{"name": "steel-cage", "argv": ["sh", "tests/run_tests.sh"], "timeout_seconds": 900}],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_steel_cage_v0.1-dev4"}},
+  "environment": {"set": {"ALCHEMY_REPO_ROOT": "${REPO_ROOT}"}}
+}

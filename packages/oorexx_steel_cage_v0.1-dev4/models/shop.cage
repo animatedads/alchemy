@@ -1,0 +1,10 @@
+# a small company: two AS/400s, an office PC, a web server and a terminal
+switch   CORE
+vlan     10  TEST
+vlan     20  PRODUCTION
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 24
+as400    PROD    10.0.20.10 vlan 20 port 1  ./shop
+as400    TEST    10.0.10.10 vlan 10 port 2  ./shop
+linux    WEB     10.0.10.40 vlan 10 port 3
+windows  OFFICE  10.0.10.50 vlan 10 port 4
+terminal PC1     10.0.10.30 vlan 10 port 5
