@@ -1,0 +1,206 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_steel_cage_machines",
+    "version": "0.1-dev10",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native",
+      "ESTATE_PACKAGES": "${REPO_ROOT}/packages"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.5/src",
+        "${REPO_ROOT}/packages/oorexx_virtual_ad_v0.1-dev4/src",
+        "${REPO_ROOT}/packages/oorexx_ldap_identity",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/oorexx_secret_broker_v0.2/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_units_v0.1-dev4/rexx",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_dns_server_v0.1-dev10/src",
+        "${REPO_ROOT}/packages/msqlshim_v0.21.2",
+        "${REPO_ROOT}/packages/msqlshim_v0.21.2/src",
+        "${REPO_ROOT}/packages/nosqlserver_v0.94-dev9/src"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "machines-on-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_machines.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "an-apple-machine-on-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_mac.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "aix-and-pase-worlds",
+      "argv": [
+        "rexx",
+        "tests/test_aix.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "an-aix-machine-on-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_aix_machine.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "mysql-client-to-nosqlserver-front-over-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_mysql.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "isql-to-alchemyos4-database-server-over-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_ibmi.rex"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src",
+            "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.5/src",
+            "${REPO_ROOT}/packages/oorexx_as400_platform_v0.1-dev40/src",
+            "${REPO_ROOT}/packages/nosqlserver_v0.94-dev1/src",
+            "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.1/src",
+            "${REPO_ROOT}/packages/oorexx_asm_machine_v0.1-dev49/src",
+            "${REPO_ROOT}/packages/oorexx_pl1_interpreter_v0.6/src",
+            "${REPO_ROOT}/packages/oorexx_screen_designer_v0.1-dev10/plugins/screens",
+            "${REPO_ROOT}/packages/oorexx_oodialog_designer_v0.84/src",
+            "${REPO_ROOT}/packages/oorexx_terminal_machine_v0.22-candidate27/src",
+            "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev15/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+            "${REPO_ROOT}/packages/oorexx_text_extender_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev24-zoning2/src",
+            "${REPO_ROOT}/packages/oorexx_ldap_identity_v0.1-dev9",
+            "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.3.1/src",
+            "${REPO_ROOT}/packages/oorexx_cloud_emulator_v1.2.0/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+            "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_imap_v0.1-dev23/src",
+            "${REPO_ROOT}/packages/oorexx_smtp_secure_stack_v0.1-dev9.2",
+            "${REPO_ROOT}/packages/oorexx_crypto_auth/src"
+          ],
+          "require_entries": true
+        }
+      }
+    },
+    {
+      "name": "high-availability-as-a-client-sees-it",
+      "argv": [
+        "rexx",
+        "tests/test_ha.rex"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src",
+            "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.5/src",
+            "${REPO_ROOT}/packages/oorexx_as400_platform_v0.1-dev40/src",
+            "${REPO_ROOT}/packages/nosqlserver_v0.94-dev1/src",
+            "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.1/src",
+            "${REPO_ROOT}/packages/oorexx_asm_machine_v0.1-dev49/src",
+            "${REPO_ROOT}/packages/oorexx_pl1_interpreter_v0.6/src",
+            "${REPO_ROOT}/packages/oorexx_screen_designer_v0.1-dev10/plugins/screens",
+            "${REPO_ROOT}/packages/oorexx_oodialog_designer_v0.84/src",
+            "${REPO_ROOT}/packages/oorexx_terminal_machine_v0.22-candidate27/src",
+            "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev15/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+            "${REPO_ROOT}/packages/oorexx_text_extender_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev24-zoning2/src",
+            "${REPO_ROOT}/packages/oorexx_ldap_identity_v0.1-dev9",
+            "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.3.1/src",
+            "${REPO_ROOT}/packages/oorexx_cloud_emulator_v1.2.0/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+            "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_imap_v0.1-dev23/src",
+            "${REPO_ROOT}/packages/oorexx_smtp_secure_stack_v0.1-dev9.2",
+            "${REPO_ROOT}/packages/oorexx_crypto_auth/src"
+          ],
+          "require_entries": true
+        }
+      }
+    },
+    {
+      "name": "powershell-format-against-real-powershell",
+      "argv": [
+        "rexx",
+        "tests/test_ps_format.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "windows-services-and-registry-for-virtual-ad",
+      "argv": [
+        "rexx",
+        "tests/test_windows_policy.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "windows-machine-joins-the-virtual-active-directory",
+      "argv": [
+        "rexx",
+        "tests/test_domain_join.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "machines-in-a-steel-cage",
+      "argv": [
+        "sh",
+        "tests/test_cage.sh"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_steel_cage_machines_v0.1-dev10"
+    }
+  }
+}
