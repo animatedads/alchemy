@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.endpoint",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev27",
+ "title": "Make and call a decision endpoint",
+ "summary": "Five calls: rules.rule_put, rules.endpoint_put, rules.release, rules.promote, rules.call. The definition holds endpoint, title, parameters, returns, groups, regions, questions, lookups, derived and otherwise. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Call rules.words first (dev27): the calls in their order, every field, and an example that can be sent as it is. An agent on Haiku 5.5 then needs 12 calls in place of 25. Sphere cornerman-build-trial.",
+  "rules.check, publish, list, select and decide are for a declaration in one piece, not for an endpoint that software calls.",
+  "parameters may be absent: SourceControlLocation has none.",
+  "Without returns, permitted comes back: no, refer or yes, the most severe first.",
+  "rules.call answers DECIDED, QUESTIONS, CLARIFY, GAP, CONFLICT, INVALID or RULE_ERROR, with because: each rule, its revision, title and source.",
+  "Each answer has a mark, D- and 24 characters, to attach it to a case; the same call gives the same mark, and nothing is kept. It is made from the parameters too, so treat it as pseudonymous (dev26).",
+  "rules.describe gives parameters and an OpenAPI 3.1 text.",
+  "rules.coverage reports by period and region, with counts of real calls and no parameters."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev27.zip",
+   "sha256": "4fcb24a5689d2a0834875499658e3ac60c4300da006a2cf1862e799f3beda9f0"
+  }
+ ],
+ "related": [
+  "cornerman-rules.rules",
+  "cornerman-rules.stages"
+ ]
+}
