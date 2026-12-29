@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.start",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "start",
+ "title": "Start here: what the machines are, and the state after v0.1-dev8",
+ "summary": "Tom Dyer gave this lane the virtual Linux and Windows machines of Steel Cage on 28 December 2026. His aim: the more realistic the behaviour inside the box and the more correct the interactions with the rest of the virtual infrastructure, the safer the work space that Steel Cage can offer for testing. His target has three steps: use the virtual cloud to start a virtual server; log on to it and use it from a virtual PC behind the virtual router; from there connect to a NoSQLServer that pretends to be MySQL or DB2, connected to AlchemyOS4. Package oorexx_steel_cage_machines v0.1-dev1 does the first part: a machine is a SLAM world (ShellWorld or WinPC) joined to a network card (a VirtualHost of Muse's oorexx_cisco_switch), and the network tools of both shells go through the virtual network. ssh between two Linux machines works through the switch and the router. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Lane on Rasen Falcon: steel-cage-machines. Package: oorexx_steel_cage_machines, v0.1-dev8. Read README.md of the package first.",
+  "Four kinds of machine: linux (bash), mac (zsh, BSD tools; article steel-cage-machines.mac), aix (the Korn shell; article steel-cage-machines.aix, new in v0.1-dev5) and windows (PowerShell).",
+  "On main: v0.1-dev1, v0.1-dev2 and v0.1-dev3 (run 20261229T000113Z-05762a97f2d1-da09bd6b), all Autobuild PASS.",
+  "Steps 1 and 2 of Tom's target run in a real Steel Cage (article steel-cage-machines.cage). A Windows machine joins the virtual Active Directory (article steel-cage-machines.domain). Step 3, mysql and db2 clients, is not done.",
+  "The package adds. It does not change oorexx_cisco_switch, oorexx_cloud_emulator, oorexx_steel_cage or oorexx_virtual_ad.",
+  "Tests: test_machines.rex 88 checks, test_mac.rex 48 checks, test_ps_format.rex 36 scripts, test_domain_join.rex 23 checks (with oorexx_virtual_ad v0.1-dev4), test_cage.sh 17 and 12 lines in a cage."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev8.zip",
+   "sha256": "ef3853759ca9286ae71fa050165a66ab0940b529e1a9fe897cb01c7ae5856864"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.cage",
+  "steel-cage-machines.format",
+  "steel-cage-machines.domain",
+  "steel-cage-machines.mac"
+ ],
+ "version": "0.8"
+}
