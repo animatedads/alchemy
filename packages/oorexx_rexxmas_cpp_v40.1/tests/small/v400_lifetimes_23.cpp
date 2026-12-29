@@ -1,0 +1,2 @@
+ struct T { int n; T(int x) : n(x) {} T(const T& o) : n(o.n) {} T(T&& o) noexcept : n(o.n) {} T& operator=(const T&) = default; ~T() { std::cout << "d" << n << ' '; } bool operator<(const T& o) const { return n < o.n; } };
+int main(){ { std::stack<T> s; s.push(T{1}); s.push(T{2}); s.push(T{3}); std::cout << "| "; } std::cout << '\n'; { std::queue<T> q; q.push(T{1}); q.push(T{2}); q.push(T{3}); std::cout << "| "; } std::cout << '\n'; return 0; }

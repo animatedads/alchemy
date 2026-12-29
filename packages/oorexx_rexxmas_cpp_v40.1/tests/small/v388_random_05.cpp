@@ -1,0 +1,1 @@
+int main(){ std::cout<<rand()<<' '; srand(3); std::cout<<rand()<<' '<<rand()<<' '<<RAND_MAX; std::cout<<' '<<rand() % 6; srand(0); std::cout<<' '<<rand(); srand(2147483647); long s = 0; for (int i = 0; i < 500; ++i) s += rand() % 1000; std::cout<<' '<<s<<' '<<std::rand(); return 0; }

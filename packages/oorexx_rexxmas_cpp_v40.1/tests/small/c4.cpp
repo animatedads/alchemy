@@ -1,0 +1,1 @@
+struct N{ int k; std::unique_ptr<N> l; N(int x):k(x){} }; int main(){ std::unique_ptr<N> root; std::unique_ptr<N>* p=&root; std::cout<<(*p==nullptr); *p=std::make_unique<N>(4); std::cout<<root->k; p=&(*p)->l; *p=std::make_unique<N>(5); std::cout<<root->l->k; return 0; }

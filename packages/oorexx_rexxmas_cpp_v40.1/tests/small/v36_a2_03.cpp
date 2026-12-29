@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::numeric_limits<float>::is_iec559<<std::numeric_limits<int>::digits10<<std::numeric_limits<unsigned char>::digits<<std::numeric_limits<char>::is_signed<<std::numeric_limits<std::int64_t>::digits10<<std::numeric_limits<bool>::max(); return 0; }

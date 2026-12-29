@@ -1,0 +1,2 @@
+ struct S{ int v; auto get(){ return [this]{ return v; }; } auto copy(){ return [*this]{ return v; }; } };
+int main(){ S s{3}; auto f = s.get(); auto g = s.copy(); s.v = 9; std::cout<<f()<<g(); std::function<int(int)> fib = [&fib](int n){ return n < 2 ? n : fib(n - 1) + fib(n - 2); }; std::cout<<fib(10); auto fact = [](auto self, int n) -> int { return n <= 1 ? 1 : n * self(self, n - 1); }; std::cout<<fact(fact, 5); int (*fp)(int) = [](int x){ return x + 1; }; std::cout<<fp(1)<<(+[]{ return 7; })(); return 0; }
