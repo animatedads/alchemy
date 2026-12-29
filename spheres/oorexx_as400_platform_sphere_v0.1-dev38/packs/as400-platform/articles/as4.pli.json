@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "as4.pli",
+ "sphere": "as400-platform",
+ "version": "0.1-dev38",
+ "title": "PL/I: CRTPLIPGM",
+ "section": "architecture",
+ "summary": "PL/I programs run on the platform. The language is oorexx_pl1_interpreter v0.6 (lane rexxmas-pl1), used unchanged; As400Pli.cls is its host: source members, files, parameters, printer, calls, messages. FLAVOUR chooses *AS400, *ZOS or *F (PL/I F).",
+ "authority": "built and tested offline (architecture Tom Dyer; interpreter Claude (Fable 5.2); platform side Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "CRTPLIPGM asks the interpreter to check the source; a refusal gives a listing and no program",
+  "A PL/I program is interpreted: there is no Machine Interface code, and STEP_LIMIT stops an endless loop",
+  "%INCLUDE puts the member into the text before the interpreter sees it, so a message names the member and its own line",
+  "Files are read and written through the locks, the journal and the commitment control of the job",
+  "Parameters go by reference between CL, RPG and PL/I: CHARACTER and FIXED DECIMAL",
+  "CONDITION, REFUSE and STEP_LIMIT are escape messages: MONMSG catches them",
+  "The words of KEYSEARCH and POSITION other than EQLAFT are our reading; the lane rexxmas-pl1 was asked (REQ-00016543)"
+ ],
+ "procedure": [
+  "CRTSRCPF QPLISRC, CRTPLIPGM PGM(X) FLAVOUR(*AS400), CALL X",
+  "A new hook of the interpreter: As400PliHost in As400Pli.cls, and a check in tests/test_pli.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev38/src/As400Pli.cls",
+   "sha256": "475d9bc2e7eebbba641c51da56e5f327734148d3b91a66e03b36db3c27dfbfb8",
+   "claim": "host of the interpreter, files, calls, command"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev38/tests/test_pli.rex",
+   "sha256": "3f4f26364233ff8147c5020929b656d0d5be10def4b4aa340606ac0e0ea281bc",
+   "claim": "90 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 90 PL/I, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 582 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
