@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "asm.keys",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev60",
+ "title": "The command-key indicators KA to KY, the columns under a refusal of DDS, and +0 gone",
+ "section": "start",
+ "summary": "Since 0.1-dev44. Asked for by the Cornerman chat (REQ-00016155): in the trial a model looked for F3 through INDDS, *INKC and *INDDS before it found *IN03, and another lost its display file over counting columns. And a rule of the estate, restated by Tom Dyer on 27 December 2026: +0 behind a value is banned.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "KA to KY (no KO) are the keys F1 to F24. *INKC is on when the answer of the workstation came with F3, and all the others are off, with or without a response indicator in the DDS. They stand in the conditioning columns too",
+  "The key is in bytes 49 and 50 of the control block of the display file: binary, 1 to 24, or 0 for Enter and the paging keys. A host that answers through environment~workstation~exchange needs to do nothing: the machine writes it from the AID of the answer",
+  "A refusal of a line of DDS has in its hint the columns as IBM's editor heads them, for a display file AAN01N02N03T.Name++++++RLen++TDpBLinPosFunctions and for a physical file A..........T.Name++++++RLen++TDpB......Functions, and the line under them",
+  "+0 behind a value reads as a cast and is none. The 71 uses in the package are gone: trunc where a whole number had to be made plain, format where it can have decimal positions, nothing where the value was plain already. sh run_tests.sh fails when one comes back",
+  "Not modelled: INFDS and INDDS; the display DDS was not searched for entries that are passed over"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_strict.rex",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmRpg.cls",
+   "sha256": "1d60cdd0b8e698be39d787bdd3c3246a40595ef71f49cb0b5ef4296859a91c62",
+   "claim": "RpgTranslator: indicator, screen"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmMi.cls",
+   "sha256": "de8d4ae45021d5f119ca63f4723b5ddbaa4c69ad8315f885d80d03bc8df14c49",
+   "claim": "MiCpu: screenIo"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmDds.cls",
+   "sha256": "63f4272d8692684cd17b4a2b74fbb170d882bd667e3ee3192c570427977bf4bf",
+   "claim": "the two refused handlers"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/run_tests.sh",
+   "sha256": "92d0d8e66fbce9506e03e7bf7a4247834a83e0569645583f61635e6c36ad57da",
+   "claim": "the check for +0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/tests/test_rpg4_strict.rex",
+   "sha256": "65c41470774e9f1480ba73d831e84ea28501194fa33e8fabb38a499c1b51242b",
+   "claim": "47 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

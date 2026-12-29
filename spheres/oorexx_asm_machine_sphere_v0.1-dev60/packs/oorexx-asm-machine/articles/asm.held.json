@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "asm.held",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev60",
+ "title": "A record that another job holds: result 16, FILE STATUS 9D in COBOL, status 1218 in RPG",
+ "section": "start",
+ "summary": "Since 0.1-dev51, asked for by the AS/400 platform (REQ-00016581). This emulator has one job; a host with more says which records are held.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The host sets the state key DBn.HELD: record numbers with blanks between them; n is the number of the file in FILES. .nil or no key: nothing is held",
+  "A file that is open for update cannot take a held record: MIFILEIO answers 16, nothing is read, the file stands where it stood. A file open for input reads it",
+  "COBOL with FILE STATUS: the item gets 9D and the program goes on (READ, REWRITE, DELETE). Without FILE STATUS: escape CPF5027",
+  "RPG: status 1218, message RPG1218; to the error indicator of the operation when it has one",
+  "Part of the record state interface, with FILES, DBn and DBn.r",
+  "That COBOL/400 gives 9D is the finding of the platform chat; it was not confirmed here from a page of IBM's"
+ ],
+ "procedure": [
+  "rexx tests/test_held.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmMi.cls",
+   "sha256": "de8d4ae45021d5f119ca63f4723b5ddbaa4c69ad8315f885d80d03bc8df14c49",
+   "claim": "MiCpu: fileIo"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmCobol.cls",
+   "sha256": "88e70b1c73f79cd3d405e5a5af07e97095999769326edfe696f546d8e7c842a5",
+   "claim": "CobolTranslator: after"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/src/IbmRpg.cls",
+   "sha256": "1d60cdd0b8e698be39d787bdd3c3246a40595ef71f49cb0b5ef4296859a91c62",
+   "claim": "RpgTranslator: checked"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev60/tests/test_held.rex",
+   "sha256": "8b3988164d616da1fc96b014b2402ddf4817e6576c01c1d18eefed8a29aff50a",
+   "claim": "9 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
