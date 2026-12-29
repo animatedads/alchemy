@@ -1,0 +1,21 @@
+ /*# note: DUMMY_ARGUMENT */
+ AA: PROCEDURE OPTIONS(MAIN);
+   /* an array expression as an argument is a new array: SHOW changes  */
+   /* its first element, and A keeps its own after the second call     */
+   DCL A(3) FIXED BINARY(15) INIT(1, 2, 3);
+   DCL T FIXED BINARY(15);
+   CALL SHOW(A);
+   CALL SHOW(A + 10);
+   CALL SHOW((A));
+   T = TOTAL(A * 2);
+   PUT SKIP LIST(T, A(1));
+ SHOW: PROC(X);
+   DCL X(*) FIXED BINARY(15);
+   X(1) = X(1) + 100;
+   PUT SKIP LIST(X(1), X(2), X(3), HBOUND(X, 1));
+ END SHOW;
+ TOTAL: PROC(X) RETURNS(FIXED BINARY(15));
+   DCL X(3) FIXED BINARY(15);
+   RETURN(SUM(X));
+ END TOTAL;
+ END AA;

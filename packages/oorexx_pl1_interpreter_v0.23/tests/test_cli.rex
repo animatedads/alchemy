@@ -1,0 +1,71 @@
+/* test_cli.rex - the command line pl1.rex: what it writes where, and --log. */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2), 29 December 2026.       */
+signal on syntax name failed
+parse source . . me
+here = filespec("L", me)
+pkg = here".."
+fails = 0
+tmp = value("TMPDIR", , "ENVIRONMENT")
+if tmp == "" then tmp = "/tmp"
+out = tmp"/pl1_cli_"random(100000, 999999)".out"
+err = out".err"
+cli = 'rexx "'pkg'/bin/pl1.rex"'
+prog = '"'pkg'/tests/programs/size_return.pli"'
+
+/* 1. plain: the program's output on the output stream, the tool's lines on the error stream */
+address system cli prog '>' out '2>' err
+call check "plain: exit code 1 for a refusal", rc = 1
+o = charin(out, 1, chars(out))
+call stream out, "C", "CLOSE"
+e = charin(err, 1, chars(err))
+call stream err, "C", "CLOSE"
+call check "plain: the program's lines are on the output stream", o~pos("SIZE WAS RAISED") > 0
+call check "plain: no line of the tool is on the output stream", o~pos("note:") = 0 & o~pos("pl1:") = 0
+call check "plain: the note begins its line", (.endOfLine || e)~pos(.endOfLine"note: UNDEFINED_VALUE") > 0
+call check "plain: the outcome begins its line", (.endOfLine || e)~pos(.endOfLine"pl1: REFUSED UNINITIALIZED") > 0
+
+/* 2. --log: the same lines as log events (or with the time, where the framework is not there) */
+address system cli '--log' prog '>' out '2>' err
+call check "--log: exit code 1 for a refusal", rc = 1
+o = charin(out, 1, chars(out))
+call stream out, "C", "CLOSE"
+e = charin(err, 1, chars(err))
+call stream err, "C", "CLOSE"
+call check "--log: the program's lines are on the output stream", o~pos("SIZE WAS RAISED") > 0
+call check "--log: no line of the tool is on the output stream", o~pos("note:") = 0 & o~pos("pl1:") = 0 & o~pos("oorexx_logging") = 0
+call check "--log: the note is there, behind a time or a log head", e~pos(" note: UNDEFINED_VALUE") > 0
+call check "--log: no line begins with note:", (.endOfLine || e)~pos(.endOfLine"note:") = 0
+call check "--log: the outcome is there", e~pos(" REFUSED UNINITIALIZED") > 0
+if value("ALCHEMY_REPO_ROOT", , "ENVIRONMENT") \== "" then,
+  call check "--log: the refusal is a WARN event", e~pos("WARN") > 0 & e~pos("INFO") > 0
+
+/* 3. an option that is not known */
+address system cli '--dialect zos' prog '>' out '2>' err
+call check "an unknown option: exit code 2", rc = 2
+o = charin(out, 1, chars(out))
+call stream out, "C", "CLOSE"
+call check "an unknown option: it is named", o~pos("--dialect") > 0
+call SysFileDelete out
+call SysFileDelete err
+
+if fails = 0 then do
+  call progress "PASS cli"
+  exit 0
+end
+call progress "FAIL cli:" fails "checks"
+exit 1
+
+check: procedure expose fails
+  use arg label, ok
+  if \ok then do
+    fails = fails + 1
+    call progress "FAIL" label
+  end
+  return
+
+failed:
+  say "test_cli: failed, rc="rc "sigl="sigl "condition("condition("C")")" condition("D")
+  exit 4
+
+::requires "PlProgress.cls"
+::requires "rexxutil" LIBRARY
