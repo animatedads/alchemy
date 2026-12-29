@@ -1,0 +1,157 @@
+# oorexx_virtual_ad 0.1-dev7
+
+A virtual Active Directory for the virtual network (Steel Cage). It answers one question: what will happen to my AD if I do this?
+
+Architecture: Tom Dyer. Code and text: Claude (Opus 5.6), 29 December 2026. Lane: `virtual-ad`.
+
+## What is real and what is ours
+
+| Part | Comes from |
+|---|---|
+| People, groups, membership, addresses | `IdentityDirectory`, oorexx_ldap_identity, unmodified |
+| LDAP on port 389: server, client, BER, filters | oorexx_ldap_identity, unmodified |
+| DNS answers, SRV records | oorexx_dns_server, unmodified |
+| Switch, router, TCP, cable faults | oorexx_cisco_switch (Muse), unmodified |
+| Windows machine and PowerShell | oorexx_steel_cage_machines (Claude, Fable 5.2), unmodified |
+| The cloud, its VPN and its firewall | oorexx_cloud_emulator (Muse), unmodified |
+| The cage: model file, rematch, judge, seal | oorexx_steel_cage (Claude, Opus 5.6), unmodified |
+| AD's rules, logon, replication, Group Policy, cmdlets, rehearsal | this package |
+
+## Files
+
+- `src/AdSchema.cls`: names, flags, clock, matching rules (bit filter 803, chain filter 1941).
+- `src/AdDomain.cls`: one controller's copy of the domain; rules, passwords, tickets, replication stamps, freeze and thaw.
+- `src/AdPersonality.cls`: the adapter that makes the real LDAP server answer as AD.
+- `src/AdNet.cls`: ARP, DNS lookup and TCP streams for any `TcpEndpoint`.
+- `src/AdController.cls`: a domain controller on the switch.
+- `src/AdClient.cls`: a domain member: join, logon, trust, LDAP with a ticket.
+- `src/AdCmdlets.cls`: the ActiveDirectory module for a virtual PowerShell.
+- `src/VirtualAd.cls`: the machines `dc` and `adpc` for a Steel Cage.
+- `src/AdPolicy.cls`: Group Policy: which policy reaches whom, which value wins; and the member that asks and obeys.
+- `src/GpCmdlets.cls`: the GroupPolicy module, `gpupdate`, `gpresult`, and `gpme`.
+- `src/AdLab.cls`: the whole lab: replicate, freeze, thaw, `rehearse`.
+- `demo_ad.rex`: three stories. Run it first.
+
+## In a Steel Cage
+
+    sh bin/cage.sh models/ad.cage
+    sh bin/cage.sh models/adcloud.cage
+    sh bin/cage.sh models/adpair.cage
+    sh bin/cage.sh matches/payday.match
+    sh bin/cage.sh matches/nineports.match
+    sh bin/cage.sh matches/hardening.match
+
+In a model:
+
+    uses  VirtualAd.cls
+    dc    DC1   10.0.10.5 vlan 10 port 1   shop.example admin PASSWORD site HQ load ./people.ps1
+    dc    DC2   10.0.20.5 vlan 20 port 2   shop.example site BRANCH
+    adpc  HQPC  10.0.10.50 vlan 10 port 3  shop.example site HQ dns 10.0.10.5,10.0.20.5
+
+- `dc` words: the domain first; then `admin` (first controller only; without it Lab-Admin-1), `site`, `skew SECONDS`, `load FILE` (PowerShell, run once by the Administrator of the first controller).
+- `adpc` words: the domain first; then `site`, `dns A,B`, `skew SECONDS`, `workgroup yes` (not a member yet), then the words of the Windows machine.
+- Controllers stand above the machines that use them.
+- At a controller: `status`, `replicate`, `wait 3h`, `skew SECONDS`, `logon USER PASSWORD`, `whatif POWERSHELL`; every other line is PowerShell, as Administrator. `Stop-Service NTDS` stops the directory.
+- At a machine: `logon USER PASSWORD`, `logoff`, `restart`, `trust`, `join DOMAIN USER PASSWORD`, `skew SECONDS`; every other line is its PowerShell.
+- `wait` moves the clock of the domain. Controllers of one site replicate within 15 seconds, those of different sites every three hours.
+- A second controller fetches its copy when the whole network stands. If it cannot, it tries again at each piece of work.
+- What the cage holds has no password in it and no key made from one.
+
+### What would this do?
+
+At a controller, put `whatif` before a line of PowerShell:
+
+    DC1: whatif Move-ADObject 'CN=HQPC,CN=Computers,DC=shop,DC=example' 'OU=Desks,DC=shop,DC=example'
+    DC1: whatif gpme 'Front desk' computer deny-logon 'Domain Users'
+    DC1: whatif Set-ADDefaultDomainPasswordPolicy shop.example -MaxPasswordAge 15.00:00:00
+
+The line runs, the controllers replicate, the answer says who can no longer sign on, and where; which policies come and go for each person and machine; whose password is then too old; and every other change. Then all is put back. Lines with `!!` are the serious ones. The answer is for the time after the next refresh, the next restart and the next sign-on.
+
+### Two controllers as a pair
+
+`models/adpair.cage`: DC1 and DC2, each at its own switch. The line `pair DC1 DC2` checks that both hold the domain, lets them replicate, and gives every PC that has no word `dns` both as its DNS servers. A pair of controllers has no address of its own: clients find the one that answers.
+
+    power off DC1
+    TILL: logon priya Winter-2026x
+    DC2: Move-ADDirectoryServerOperationMasterRole DC2 PDCEmulator,RIDMaster -Force
+    power on DC1
+
+- Without `-Force` a role is only moved when its holder can be reached. With it, the role is taken. The old holder learns of that when it comes back.
+- Two of the five roles are here: PDCEmulator and RIDMaster. `Get-ADDomain` shows who has them.
+- Power off: the disk stays, which is the directory; the shell's variables and the sign-on at a PC are gone. Power on: the services start, a controller asks its partners what it missed, a PC asks for its policy. Both happen when the machine next has work.
+- Cut the cable LEFT-RIGHT and both halves work on. After `mend`, two accounts of one name become one name and one `$DUPLICATE`.
+- When the RID master is taken by force, 10000 numbers are left out. That is this package's own margin.
+
+### Speed
+
+- The switch is oorexx_cisco_switch v3.6.2, which computes the spanning tree when something changed and not for each frame. The suites in the cage take a third of the time or less.
+- The domain keeps the parsed form of a name, finds an account by its name without a search, and hands the LDAP server one view of the directory until something in it changes.
+
+### Cards for the network builder
+
+`cards/dc.card` and `cards/adpc.card` put the two machines into the palette of the Steel Cage builder in Cornerman. The format is that of lane steel-cage (REQ-00016703), and both were tried in oorexx_cornerman_cage v0.1-dev1: it reads them and draws two controllers and a PC. `{dc}` is the builder's word for the addresses of all controllers. The builder has no `pair` for controllers and needs none: they replicate by themselves, and `{dc}` tells each PC of all of them. The test builds a network from their lines and types each `try`.
+
+### Group Policy
+
+- Policies, links, link order, enforced, disabled links, block inheritance, half-disabled policies, security filtering, loopback (merge and replace). The nearest OU wins; `gpresult /r` and `/v` say what applies and why the rest does not.
+- Cmdlets: `New-GPO Get-GPO Rename-GPO Remove-GPO New-GPLink Set-GPLink Remove-GPLink Get-GPInheritance Set-GPInheritance Set-GPRegistryValue Get-GPRegistryValue Remove-GPRegistryValue Get-GPPermission Set-GPPermission`. Also `Get-ADDefaultDomainPasswordPolicy` and `Set-ADDefaultDomainPasswordPolicy`.
+- Windows edits the rest of a policy in a window. Here that is one line, `gpme POLICY computer|user THING WORDS`:
+
+      gpme 'Front desk' computer deny-logon GG-Finance 'Domain Guests'
+      gpme 'Front desk' computer allow-logon 'Domain Admins'
+      gpme 'Front desk' computer service Spooler disabled
+      gpme 'Front desk' computer startup-script 'Set-Content C:\started.txt yes'
+      gpme 'Drives' user logon-script 'New-Item C:\Users\Public\x -ItemType Directory'
+      gpme 'Drives' user environment SHARE '\\DC1\finance'
+
+  `none` in place of the words takes a thing out.
+- A machine asks for its policy when it starts (`restart`), every 90 minutes, and at `gpupdate`. The refresh that is due is done when the machine next has work. A person's side comes at sign-on.
+- A machine learns of a new group of its own at `restart`, a person at the next sign-on.
+- A person's policy must be readable by the machine (MS16-072).
+- Policy comes by port 445. If that port is closed, sign-on works and policy does not.
+- What a machine obeys: who may sign on, services, scripts, environment variables. Registry values arrive in the machine's registry (Claude (Fable 5.2), machines v0.1-dev9): `Get-ItemProperty HKLM:\Software\Policies\Acme`. What stands below a `Policies` key goes when the policy goes; the rest stays.
+- Of all registry values the machine itself obeys these: `UserPolicyMode` (loopback); `CachedLogonsCount` below `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon`: how many people it lets in while no controller answers, ten if nothing is set; `LegalNoticeCaption` and `LegalNoticeText` below `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`. `whatif` warns with `!! OFFLINE` when a policy sets the first of them to 0.
+
+Not modelled: links to sites, WMI filters, local policy, policy on the controllers themselves, Preferences other than the environment, folder redirection, software installation, the split between AD and SYSVOL versions, slow links. A service or an environment variable stays as it was set when the policy goes away. Account rules (password, lockout) stand at the domain and not in the Default Domain Policy.
+
+Sources for the rules: Microsoft Learn on link order and precedence, `Remove-GPO`, System Services, and MS16-072 (KB3163622). In `gPLink` the last entry is the strongest; Microsoft's page on it contradicts itself, so this order is worked out from two others of its statements.
+
+### A controller in a cloud
+
+`models/adcloud.cage` has DC2 in a cloud (oorexx_cloud_emulator v1.5.1, Muse), at the end of a VPN. The cloud needs four things:
+
+1. A VPN gateway, a VPN connection for the network at home, and a route to it: `add-route shop-main-rt 10.0.10.0/24 vpn:onprem`.
+2. Inward rules for tcp 88, 135, 389, 445, 9389 and 49667, and for udp 53.
+3. Outward rules, if the group has any limits, for tcp 135 and 49667. Windows takes a port from 49152 to 65535 instead of 49667. Port 135 only says which one.
+4. The controller DC1 above it in the model.
+
+To break it: `spoil IBMC vpn-tunnel-down onprem`, and `mend` with the same words.
+
+`matches/nineports.match`: the firewall has each port of a well-known list, and a person who left can still sign on by the cloud.
+
+## Use without a cage
+
+    lab = .AdLab~new("corp.example")
+    dc1 = lab~firstController("DC1", mac, ip, vlan, adminPassword, gateway)
+    pc  = lab~member(aTcpEndpoint, "dns1 dns2", gateway)
+    say pc~join("corp.example", "Administrator", adminPassword)~text
+    say lab~rehearse(work)      /* work~run is run, reported, and undone */
+    lab~close                   /* always: it ends the LDAP threads */
+
+`tests/TwoSites.cls` shows a complete network.
+
+## Not modelled
+
+- Kerberos, RPC and the SOAP of AD web services. Ports 88, 135, 445, 49667 and 9389 carry our own simple forms. Only 389 is the real protocol. Nothing is encrypted: use invented passwords only.
+- Trusts and more than one domain, delegated rights, AdminSDHolder, fine-grained password policy, password history, the recycle bin, certificates, schema changes.
+- Replication happens when `lab~replicate`, `lab~pass(seconds)` or a pull is called, not by a timer.
+- Dates come from the cmdlets as text.
+- `-Filter` with `-and` and `-or` together needs brackets.
+
+A real AD cmdlet or parameter that is not here answers "not modelled", and nothing is done. An invented one gets the answer of PowerShell. The lists of names are from general knowledge.
+
+Nothing here was compared with a Windows server. The behaviour and the messages are from general knowledge.
+
+## Tests
+
+`sh run_tests.sh` with the environment of `integration.json`. The cage's tests run sealed where the system allows it.
