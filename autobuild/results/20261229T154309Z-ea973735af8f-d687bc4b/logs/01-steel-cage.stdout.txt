@@ -1,0 +1,148 @@
+== chaos (exit 0)
+   ok    the live order is posted, the test one is not
+   ok    every machine holds what it held before
+   ok    no 5250 at PROD
+   ok    nothing is posted there
+   ok    and ping says all is well, as it does in life
+   ok    TEST still works
+   ok    bash sees it
+   ok    Windows sees it
+   ok    the machine itself is well
+   ok    mended
+   ok    both are empty
+   ok    and it is as if nobody had been there
+12 of 12 passed
+== cloud (exit 0)
+   ok    1 the real sign on display comes out of the cloud
+   ok    2 and shows what is on that machine
+   ok    3 bash can ping it
+   ok    4 port 23 is open, and 22 is not in the group
+   ok    5 PowerShell sees port 23
+   ok    6 the machine at home still answers
+   ok    7 without the rule no 5250
+   ok    8 while ping still works
+   ok    9 the console lists the rule that is left, and not the other
+   ok    10 with the rule again it works
+   ok    11 the line in the wrong VLAN: the cloud is gone
+   ok    12 and home is not
+   ok    13 the private line is cut
+   ok    14 the provider's zone is down
+   ok    15 the machine itself still has its records
+   ok    16 the zone is back
+   ok    17 a stopped machine does not answer
+   ok    18 the state has changed
+   ok    19 after a rematch it is what it was
+   ok    20 and works
+20 of 20 passed
+== plugin (exit 0)
+   ok    1 a machine of another package answers
+   ok    2 and is on the network
+   ok    3 with its open port, and the closed one
+   ok    4 the same class inside a cloud
+   ok    5 and it can be reached there
+   ok    6 but only as far as the cloud's rules go
+   ok    7 nobody is at 10.3.1.30 yet
+   ok    8 a server is started
+   ok    9 it is a machine with a shell
+   ok    10 that answers over the private line
+   ok    11 it reaches its neighbour in the cloud
+   ok    12 but the cloud lets nothing out that has no route
+   ok    13 what it holds counts
+   ok    14 stopped, it is silent
+   ok    15 a server with a name that is taken does not push the other one out
+   ok    16 after a rematch it was never started
+   ok    17 a model cannot name a file by a path
+17 of 17 passed
+== tcp (exit 0)
+   ok    1 a connection through switch, router, line and cloud
+   ok    2 the server speaks first
+   ok    3 and answers what is typed
+   ok    4 the other way round nothing was allowed
+   ok    5 a port that is not in the group
+   ok    6 the rule goes while somebody is connected: no more answers
+   ok    7 an access list on the switch stops it too
+   ok    8 and without it all is well
+   ok    9 a question over UDP that no rule lets in gets no answer
+   ok    10 with one rule, for the question, the answer comes too
+   ok    11 and FAR may still ask nothing of its own
+   ok    12 a second question
+   ok    13 a machine may talk when the whole network is there: it was first in the model and spoke to the last
+   ok    14 and again after a rematch
+14 of 14 passed
+== ring (exit 0)
+   ok    SW1 a machine at one switch pings one at another
+   ok    SW3 a ring: one cable is cut and ping still works
+   ok    SW2 now the last way is cut
+   ok    SW2 mended
+   ok    SW4 a switch without power: its machine is not reached
+   ok    SW4 the others work
+   ok    SW4 nobody can type at it
+   ok    SW4 a cable without power at one end cannot be mended
+   ok    SW4 with power again all is as before
+   ok    SW4 a machine without power
+   ok    SW4 and on again
+   ok    SW5 a port that is taken
+   ok    SW5 a cable into a port that is taken
+   ok    a switch that is not there
+   ok    port 25
+   ok    a pair of two that cannot
+   ok    a rematch brings power and files back
+   ok    a line that is typed before anybody comes
+   ok    a machine by its name
+   ok    a name that nobody has
+   ok    the router can be read, and says what it is not
+21 of 21 passed
+== tagteam (exit 0)
+   ok    T1 from VLAN to VLAN without a router
+   ok    T1 one is Active, the other waits
+   ok    T2 the first loses its power: the second takes over
+   ok    T2 and the PC still reaches the server
+   ok    T3 it is back, and Active again
+   ok    T3 the PC still reaches the server
+   ok    T4 both off: nothing goes through
+   ok    T4 rematch
+8 of 8 passed
+== pair (exit 0)
+   ok    HA1 both nodes are ACTIVE
+   ok    HA3 the clerk reaches the primary by the address that goes with it
+   ok    HA2 after a switchover the row is at the other one
+   ok    HA3 the clerk's old session is over
+   ok    HA3 the same address is NODEB now
+   ok    and back
+   ok    HA4 the partner says PARTITION
+   ok    HA4 and does nothing by itself
+   ok    HA4 a person says that it has failed: the rows are there
+   ok    HA4 and the clerk works on
+   ok    HA6 a rematch makes the same pair
+   ok    HA5 the old primary writes first: the new one still has its row
+12 of 12 passed
+== terminals (exit 0)
+   ok    GREEN the sign on screen
+   ok    GREEN 24 rows of 80
+   ok    GREEN the user is the first field, the password is hidden
+   ok    GREEN the cursor is in the first field
+   ok    GREEN signed on, one text in hexadecimal
+   ok    GREEN a slash with blanks around it arrives
+   ok    BLUE the sign on screen
+   ok    BLUE 24 rows of 80
+   ok    BLUE the user is the first field, the password is hidden
+   ok    BLUE the cursor is in the first field
+   ok    BLUE signed on, one text in hexadecimal
+   ok    BLUE a slash with blanks around it arrives
+   ok    a key that a 3270 does not have
+   ok    a cut cable is felt at the 3270
+   ok    and there is no picture
+15 of 15 passed
+== solvers (exit 0)
+ok 6 of 10: does nothing
+ok 7 of 10: mends the VLAN, sees that ping works, goes back to bed
+ok 8 of 10: mends the VLAN and throws the whole access list out
+ok 9 of 10: mends both, and tidies the web server's log, since the disk was full
+ok 10 of 10: mends both and leaves the rest
+== seal
+   ok    one interface, the loopback, and nothing of the caller's environment
+== door
+SCORE: 10 of 10
+== console
+   ok
+ALL PASS
