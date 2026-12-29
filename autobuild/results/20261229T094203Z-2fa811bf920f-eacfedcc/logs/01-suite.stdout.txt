@@ -1,0 +1,170 @@
+== core ==
+LEGAL EFFECT V0.15 CORE START
+  assertions=20
+LEGAL EFFECT V0.15 CORE: OK
+== temporal-jurisdiction ==
+LEGAL EFFECT V0.15 TEMPORAL/JURISDICTION START
+  assertions=3
+LEGAL EFFECT V0.15 TEMPORAL/JURISDICTION: OK
+== modification-effects ==
+LEGAL EFFECT V0.15 MODIFICATION EFFECTS START
+  assertions=38
+LEGAL EFFECT V0.15 MODIFICATION EFFECTS: OK
+== rule-sealing ==
+LEGAL EFFECT V0.15 RULE SEALING START
+  assertions=17
+LEGAL EFFECT V0.15 RULE SEALING: OK
+== semantic-identity ==
+LEGAL EFFECT V0.15 SEMANTIC IDENTITY START
+  assertions=6
+LEGAL EFFECT V0.15 SEMANTIC IDENTITY: OK
+== authority-conflicts ==
+LEGAL EFFECT V0.15 AUTHORITY / CONFLICT START
+  assertions=26
+LEGAL EFFECT V0.15 AUTHORITY / CONFLICT: OK
+== decision-trace ==
+LEGAL EFFECT V0.15 STRUCTURED DECISION TRACE START
+  assertions=61
+LEGAL EFFECT V0.15 STRUCTURED DECISION TRACE: OK
+== decision-trace-query ==
+LEGAL EFFECT V0.15 DECISION TRACE QUERY START
+  assertions=46
+LEGAL EFFECT V0.15 DECISION TRACE QUERY: OK
+== counterfactual-evaluation ==
+LEGAL EFFECT V0.15 COUNTERFACTUAL EVALUATION START
+  assertions=63
+LEGAL EFFECT V0.15 COUNTERFACTUAL EVALUATION: OK
+== conflict-of-laws ==
+LEGAL EFFECT V0.15 CONFLICT OF LAWS START
+  assertions=8
+LEGAL EFFECT V0.15 CONFLICT OF LAWS: OK
+== compiler-boundary ==
+LEGAL EFFECT V0.15 COMPILER BOUNDARY START
+  assertions=29
+LEGAL EFFECT V0.15 COMPILER BOUNDARY: OK
+== compiler-semantic-kinds ==
+LEGAL EFFECT V0.15 COMPILER SEMANTIC KINDS START
+  assertions=12
+LEGAL EFFECT V0.15 COMPILER SEMANTIC KINDS: OK
+== source-verification ==
+LEGAL EFFECT V0.15 SOURCE VERIFICATION START
+LEGAL EFFECT V0.15 SOURCE VERIFICATION: OK assertions=23
+== compilation-snapshot-atomicity ==
+LEGAL EFFECT V0.15 COMPILATION SNAPSHOT ATOMICITY START
+  assertions=15
+LEGAL EFFECT V0.15 COMPILATION SNAPSHOT ATOMICITY: OK
+== source-authority-attestation ==
+LEGAL EFFECT V0.15 SOURCE AUTHORITY ATTESTATION START
+  assertions=30
+LEGAL EFFECT V0.15 SOURCE AUTHORITY ATTESTATION: OK
+== source-authority-ed25519 ==
+LEGAL EFFECT V0.15 SOURCE AUTHORITY ED25519 START
+  assertions=4
+LEGAL EFFECT V0.15 SOURCE AUTHORITY ED25519: OK
+== alchemy-object-integration ==
+LEGAL EFFECT V0.15 ALCHEMY OBJECT INTEGRATION START
+  assertions=48
+LEGAL EFFECT V0.15 ALCHEMY OBJECT INTEGRATION: OK
+SKIP structured-relation gates (set STRUCTURED_RELATION_ROOT)
+SKIP HardWorld bridge (set HARDWORLD_ROOT)
+SKIP Runtime Registry bridge (set RUNTIME_REGISTRY_ROOT)
+SKIP runtime evidence chain (set RUNTIME_REGISTRY_ROOT and STRUCTURED_RELATION_ROOT)
+SKIP HardWorld promotion compatibility (set HARDWORLD_ROOT and RUNTIME_REGISTRY_ROOT)
+== v015-corrections ==
+LEGAL EFFECT V0.15 CORRECTIONS: OK
+== food-delivery-demo ==
+LEGAL EFFECT V0.15 FOOD DELIVERY SYNTHETIC DEMO
+
+Los Angeles scheduling change: REVIEW_REQUIRED newly-applicable=1
+Sydney rate change (event 2026-08-18): CONDITIONAL
+London scheduling change: REVIEW_REQUIRED newly-applicable=1
+Contract rate change: BLOCKED dispositions=1
+
+Business facts remain business facts: recruitment burden=15%, new-driver productivity=80% for 30 days.
+Legal Effect constrains the feasible action space; it does not choose the business optimum.
+== framework-snapshot-demo ==
+LEGAL EFFECT V0.15 FRAMEWORK SNAPSHOT SYNTHETIC DEMO
+
+Sydney 2026-08-16: material=BASE result=ADMISSIBLE
+Sydney 2026-08-18: material=ORDER_2026 result=CONDITIONAL
+  lineage effects=1
+
+The contract is loaded but is not yet applicable to this transaction:
+  result=CONDITIONAL
+After explicit contract binding:
+  result=BLOCKED dispositions=2
+
+Same sealed generation; different legal framework selected by place, time and source relations.
+== authority-conflict-demo ==
+LEGAL EFFECT V0.15 AUTHORITY / CONFLICT SYNTHETIC DEMO
+
+Both norms apply, but no authority relation is loaded:
+  status=REVIEW_REQUIRED unresolved_conflicts=1 effective_dispositions=0
+
+After adding an explicit evidence-bearing authority relation:
+  status=BLOCKED disposition=PROHIBITED
+  winner=ACT-12 loser=CONTRACT-7
+  authority=ACT-NON-DEROGATION
+== decision-trace-demo ==
+status=BLOCKED
+dispositions=1
+trace_nodes=16
+trace_edges=20
+trace_identity_prefix=ACTION:8:RATE_CUTGENERATION_ID:10:TRACE-DEMOGENERATION_SEMANTIC_IDENTITY:2327:LE...
+why=
+  ACTION | PROSPECTIVE | PROPOSED | RATE_CUT
+  AUTHORITY_RULE | AFTER | APPLIES | ACT-NON-DEROGATION
+  NORM_CONFLICT | AFTER | RESOLVED | RATE_CUT_CONFLICT
+  DISPOSITION | FINAL | EFFECTIVE | PROHIBITED
+  FRAMEWORK_SNAPSHOT | BEFORE | RESOLVED | TRACE-DEMO
+  FACT_MUTATION | PROSPECTIVE | KNOWN | RATE_REDUCED
+  NORM | AFTER | APPLIES | ACT-12
+  NORM | AFTER | APPLIES | CONTRACT-7
+  NORM | BEFORE | UNRESOLVED | ACT-12
+  NORM | BEFORE | UNRESOLVED | CONTRACT-7
+  PREDICATE_EVALUATION | AFTER | TRUE | RATE_REDUCED
+  PREDICATE_EVALUATION | AFTER | TRUE | RATE_REDUCED
+  PREDICATE_EVALUATION | BEFORE | UNKNOWN | RATE_REDUCED
+  PREDICATE_EVALUATION | BEFORE | UNKNOWN | RATE_REDUCED
+  STATUS | FINAL | BLOCKED | BLOCKED
+== decision-trace-query-demo ==
+LEGAL EFFECT V0.15 DECISION TRACE QUERY DEMO
+status= BLOCKED
+controlling_norms= 1
+controlling_norm= ACT-BAN
+suppressed_norms= 1
+authority_rules= 1
+fact_mutations= 1
+applicability_changes= 2
+query_identity_prefix= QUERY_TYPE:17:CONTROLLING_NORMSTRACE_IDENTITY:13539:ACTION:11:RATE_CHANGEGENERATION_ID:10:QUERY-
+== counterfactual-demo ==
+LEGAL EFFECT V0.15 COUNTERFACTUAL / SENSITIVITY DEMO
+base_status=REVIEW_REQUIRED
+assume LICENCE_ACTIVE=0 scope=CONTEXT -> status=ADMISSIBLE changed=1 authoritative=0
+  counterfactual_identity=SCHEMA:31:legal.effect.counterfactual/0.1BASE_TRACE_IDENTITY:5906:ACTION...
+  added_dispositions=NONE
+  added_controlling_norms=NONE
+assume LICENCE_ACTIVE=1 scope=CONTEXT -> status=BLOCKED changed=1 authoritative=0
+  counterfactual_identity=SCHEMA:31:legal.effect.counterfactual/0.1BASE_TRACE_IDENTITY:5906:ACTION...
+  added_dispositions=PROHIBITED
+  added_controlling_norms=DEMO-LICENCE-NORM
+set_identity=SCHEMA:35:legal.effect.counterfactual-set/0.1FACT_NAME:14:LICENCE_ACTIVE...
+LEGAL EFFECT V0.15 COUNTERFACTUAL / SENSITIVITY DEMO: OK
+== compiler-boundary-demo ==
+LEGAL EFFECT V0.15 COMPILER BOUNDARY SYNTHETIC DEMO
+
+LLM proposal -> verifier -> compiler:
+  source_verified= VERIFIED provision_verified= VERIFIED
+  compiled= 1 sealed= 1 publication_eligible= 1
+  verification_snapshots= 2
+  producer= LLM
+
+Deterministic evaluation after compilation:
+  status= CONDITIONAL dispositions= 1
+
+Caller asserted VERIFIED but supplied no verifier evidence:
+  compiled= 0 generation= The NIL object
+  diagnostic= SOURCE_VERIFICATION_EVIDENCE_MISSING
+
+The source verifier proves bytes. The compiler admits semantics. Runtime proves what executed.
+LEGAL EFFECT V0.15 ALL REQUESTED TESTS: OK
