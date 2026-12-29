@@ -1,0 +1,540 @@
+/* PlArith.cls - conversion and arithmetic of the Rexxmas PL/I interpreter.  */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+/* The precision rules are those of the PL/I language reference: the result   */
+/* of a fixed-point operation has a precision worked out from its operands,   */
+/* and a value that does not fit it raises FIXEDOVERFLOW.                     */
+::options digits 80 novalue error
+::requires "PlRuntime.cls"
+::requires "rxmath" LIBRARY
+
+::class PlArith public mixinclass Object
+::method module_version
+  return "0.10"
+::method module_lastChanged
+  return "2026-12-29"
+
+/* binary digits that hold p decimal digits: CEIL(p*3.32) */
+::method ceil332
+  use arg p
+  if p < 0 then return -((-p * 332 + 99) % 100)
+  return (p * 332 + 99) % 100
+
+/* decimal digits that hold p binary digits: CEIL(p/3.32) */
+::method decDigits
+  use arg p
+  if p < 0 then return -((-p * 100 + 331) % 332)
+  return (p * 100 + 331) % 332
+
+::method maxP
+  use arg base
+  if base == "BIN" then return self~dialect~maxFixedBin
+  return self~dialect~maxFixedDec
+
+::method truncScale
+  use arg v, base, q
+  if base == "DEC" then do
+    if q >= 0 then return v~trunc(q)
+    f = 10 ** (-q)
+    return (v / f)~trunc * f
+  end
+  if q = 0 then return v~trunc
+  if q > 0 then do
+    f = 2 ** q
+    return (v * f)~trunc / f
+  end
+  f = 2 ** (-q)
+  return (v / f)~trunc * f
+
+/* round to d significant digits: the multiplication does the rounding */
+::method roundSig
+  use arg v, d
+  numeric digits d
+  return v * 1
+
+/* decimal digits that a floating-point value is printed with: its precision */
+::method floatDigits
+  use arg t
+  if t~base == "BIN" then return max(1, self~decDigits(t~p))
+  return t~p
+
+/* decimal digits that a floating-point value is kept with: short, long or   */
+/* extended storage, whatever smaller precision was asked for                 */
+::method storeDigits
+  use arg t
+  d = self~floatDigits(t)
+  if d <= 6 then return 7
+  if d <= 16 then return 16
+  return 33
+
+/* ------------------------------------------------------ to arithmetic */
+::method bitToNum
+  use arg bits
+  v = 0
+  do ch over bits~makeArray("")
+    v = v * 2 + ch
+  end
+  return v
+
+::method charToNum
+  use arg s
+  do forever
+    t = s~strip
+    if t == "" then return 0
+    if t~datatype("N") then if t~verify("0123456789+-.Ee ") = 0 then return t * 1
+    u = t~upper
+    if u~right(1) == "B" then do
+      b = u~left(u~length - 1)
+      if b \== "" & b~verify("01") = 0 then return self~bitToNum(b)
+    end
+    bad = t~verify("0123456789+-.E ")
+    if bad = 0 then bad = 1
+    extra = .directory~new
+    extra~onsource = s
+    extra~onchar = t~subchar(bad)
+    r = self~raiseCond("CONVERSION", 612, "the character string '"s"' is not a number", extra)
+    s = r~onsource
+  end
+
+::method arithOf
+  use arg val
+  t = val~t
+  k = t~kind
+  if k == "FIXED" | k == "FLOAT" then return val
+  if k == "PIC" then do
+    if t~pic~numeric then return .PlVal~new(val~v, .PlType~fixed("DEC", t~p, t~q))
+    return self~arithOf(.PlVal~new(val~v, .PlType~char(val~v~length)))
+  end
+  if k == "CHAR" then do
+    n = self~charToNum(val~v)
+    mp = self~dialect~maxFixedDec
+    tn = n~trunc
+    if tn \= n then self~note("FRACTION_LOST", "the character string '"val~v"' used in arithmetic becomes FIXED DECIMAL("mp",0): its fraction is cut off")
+    tt = .PlType~fixed("DEC", mp, 0)
+    return .PlVal~new(self~fitFixed(tn, tt, "expr"), tt)
+  end
+  if k == "BIT" then do
+    tt = .PlType~fixed("BIN", self~dialect~maxFixedBin, 0)
+    return .PlVal~new(self~fitFixed(self~bitToNum(val~v), tt, "assign"), tt)
+  end
+  self~refuse("TYPE", "a" t~text "value cannot be used in arithmetic")
+
+/* make v a value of the fixed type t; ctx is expr (FIXEDOVERFLOW) or assign (SIZE) */
+::method fitFixed
+  use arg v, t, ctx
+  base = t~base
+  v = self~truncScale(v, base, t~q)
+  lim = t~limit
+  if v~abs < lim then return v
+  if ctx == "expr" then do
+    if \self~isEnabled("FIXEDOVERFLOW") then,
+      self~refuse("UNDEFINED", "a fixed-point result" self~plain(v) "needs more than" t~text "and FIXEDOVERFLOW is disabled: what the real program holds now is undefined")
+    self~raiseCond("FIXEDOVERFLOW", 310, "the fixed-point result" self~plain(v) "does not fit the precision ("t~p","t~q") that the language rules give it")
+  end
+  if self~dialect~assignOverflowRaises then self~raiseCond("FIXEDOVERFLOW", 310, self~plain(v) "does not fit" t~text": high-order digits would be lost")
+  if self~isEnabled("SIZE") then self~raiseCond("SIZE", 340, self~plain(v) "does not fit" t~text)
+  if base == "DEC" then do
+    a = v~abs
+    w = a - (a / lim)~trunc * lim
+    if v < 0 then w = -w
+  end
+  else do
+    bits = self~dialect~fixedBinBits(t~p)
+    f = 2 ** t~q
+    m = 2 ** bits
+    w = (v * f) // m
+    if w >= m / 2 then w = w - m
+    else if w < -(m / 2) then w = w + m
+    w = w / f
+  end
+  if base == "DEC" then self~note("SIZE_LOST", self~plain(v) "does not fit" t~text"; SIZE is not enabled, so the leading digits go silently and" self~plain(w) "is kept (some compilers raise FIXEDOVERFLOW here)")
+  else self~note("SIZE_LOST", self~plain(v) "does not fit" t~text"; SIZE is not enabled, so the number wraps round silently and" self~plain(w) "is kept")
+  return w
+
+/* a number without padding zeros, for messages */
+::method plain
+  use arg v
+  if v~pos(".") > 0 & v~pos("E") = 0 then do
+    v = v~strip("T", "0")
+    if v~right(1) == "." then v = v~left(v~length - 1)
+    if v == "" | v == "-" then v = 0
+  end
+  return v
+
+::method toFloat
+  use arg v, t
+  r = self~roundSig(v, self~storeDigits(t))
+  if r~abs > self~dialect~floatMax then self~raiseCond("OVERFLOW", 300, "the floating-point value" r "is beyond what" t~text "can hold")
+  return r
+
+/* a fixed value seen in the base of the operation: (value, p, q) */
+::method toBase
+  use arg val, base
+  t = val~t
+  if t~base == base then return .array~of(val~v, t~p, t~q)
+  mp = self~maxP(base)
+  if base == "BIN" then do
+    p2 = min(mp, 1 + self~ceil332(t~p))
+    q2 = self~ceil332(t~q)
+    v2 = self~truncScale(val~v, "BIN", q2)
+    if v2 \= val~v then self~note("DECIMAL_AS_BINARY", "the decimal value" self~plain(val~v) "meets a binary operand and becomes FIXED BINARY("p2","q2"):" self~plain(v2))
+    return .array~of(v2, p2, q2)
+  end
+  p2 = min(mp, 1 + self~decDigits(t~p))
+  q2 = self~decDigits(t~q)
+  return .array~of(self~truncScale(val~v, "DEC", q2), p2, q2)
+
+::method floatPrec
+  use arg t, base
+  if t~base == base then return t~p
+  if base == "BIN" then return self~ceil332(t~p)
+  return self~decDigits(t~p)
+
+/* ----------------------------------------------------------- operators */
+::method binop
+  use arg op, a, b, constExp = .false
+  select
+    when op == "||" then do
+      if a~t~kind == "BIT" & b~t~kind == "BIT" then do
+        s = a~v || b~v
+        return .PlVal~new(s, .PlType~bit(s~length))
+      end
+      s = self~toChar(a) || self~toChar(b)
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when op == "&" | op == "|" then do
+      if self~dialect~subsetG then if a~t~kind \== "BIT" | b~t~kind \== "BIT" then,
+        self~refuse("FLAVOUR", "the operands of" op "must be bit strings in this flavour (SC09-1156 p. 9-9);" a~t~text "and" b~t~text "are given")
+      x = self~toBit(a)
+      y = self~toBit(b)
+      l = max(x~length, y~length)
+      x = x~left(l, "0")
+      y = y~left(l, "0")
+      if op == "&" then r = x~bitAnd(y)
+      else r = x~bitOr(y)
+      return .PlVal~new(r, .PlType~bit(l))
+    end
+    when op == "**" then return self~power(a, b, constExp)
+    when "+-*/"~pos(op) > 0 then return self~arith2(op, a, b)
+    otherwise return .PlVal~new(self~compare(op, a, b), .PlType~bit(1))
+  end
+
+::method unop
+  use arg op, a
+  if op == "^" then do
+    x = self~toBit(a)
+    return .PlVal~new(x~translate("10", "01"), .PlType~bit(x~length))
+  end
+  a = self~arithOf(a)
+  if op == "+" then return a
+  return .PlVal~new(-a~v, a~t)
+
+::method arith2
+  use arg op, a, b
+  a = self~arithOf(a)
+  b = self~arithOf(b)
+  ta = a~t
+  tb = b~t
+  base = (ta~base == "BIN" | tb~base == "BIN")~?("BIN", "DEC")
+  if op == "/" then if b~v = 0 then do
+    if \self~isEnabled("ZERODIVIDE") then self~refuse("UNDEFINED", "division by zero with ZERODIVIDE disabled: the result is undefined")
+    self~raiseCond("ZERODIVIDE", 320, "division by zero")
+  end
+  if ta~kind == "FLOAT" | tb~kind == "FLOAT" then do
+    p = max(self~floatPrec(ta, base), self~floatPrec(tb, base))
+    t = .PlType~float(base, p)
+    x = a~v
+    y = b~v
+    select
+      when op == "+" then r = x + y
+      when op == "-" then r = x - y
+      when op == "*" then r = x * y
+      otherwise r = x / y
+    end
+    return .PlVal~new(self~toFloat(r, t), t)
+  end
+  if self~dialect~subsetG then if ta~base \== tb~base then do
+    /* SC09-1156 figure 9-2, note 4: a decimal operand beside a binary one must have the scale factor zero */
+    if (ta~base == "DEC" & ta~q \= 0) | (tb~base == "DEC" & tb~q \= 0) then,
+      self~refuse("FLAVOUR", "a FIXED DECIMAL value with a fraction meets a FIXED BINARY one: in this flavour its scale factor must be zero. Use DECIMAL(...) or BINARY(...) to say which arithmetic is meant")
+  end
+  xa = self~toBase(a, base)
+  xb = self~toBase(b, base)
+  x = xa[1]
+  y = xb[1]
+  pa = xa[2]
+  qa = xa[3]
+  pb = xb[2]
+  qb = xb[3]
+  mp = self~maxP(base)
+  select
+    when op == "+" | op == "-" then do
+      q = max(qa, qb)
+      p = min(mp, max(pa - qa, pb - qb) + q + 1)
+      if op == "+" then r = x + y
+      else r = x - y
+    end
+    when op == "*" then do
+      q = qa + qb
+      p = min(mp, pa + pb + 1)
+      r = x * y
+    end
+    otherwise
+      p = mp
+      q = mp - pa + qa - qb
+      r = x / y
+      if self~dialect~subsetG & base == "BIN" then do
+        /* SC09-1156 figure 9-2, note 5: the result of binary fixed division is an integer */
+        q = 0
+        r = r~trunc
+      end
+  end
+  t = .PlType~fixed(base, p, q)
+  return .PlVal~new(self~fitFixed(r, t, "expr"), t)
+
+::method power
+  use arg a, b, constExp
+  a = self~arithOf(a)
+  b = self~arithOf(b)
+  ta = a~t
+  tb = b~t
+  x = a~v
+  y = b~v
+  base = (ta~base == "BIN" | tb~base == "BIN")~?("BIN", "DEC")
+  yInt = (y = y~trunc)
+  if x = 0 & y <= 0 then self~raiseError(1550, "zero raised to the power" self~plain(y) "has no value")
+  if constExp & ta~kind == "FIXED" & tb~kind == "FIXED" & yInt & y > 0 then do
+    p = (ta~p + 1) * y - 1
+    if p <= self~maxP(ta~base) then do
+      t = .PlType~fixed(ta~base, p, ta~q * y)
+      return .PlVal~new(self~fitFixed(x ** y, t, "expr"), t)
+    end
+  end
+  p = max(self~floatPrec(ta, base), self~floatPrec(tb, base))
+  /* a whole-number exponent does not widen the result: 2**10 is FLOAT of    */
+  /* precision 1 and prints as one thousand (witness W1.07)                        */
+  if tb~kind == "FIXED" then if tb~q = 0 then p = self~floatPrec(ta, base)
+  t = .PlType~float(base, p)
+  if yInt then do
+    if y~abs > 999999999 then self~raiseCond("OVERFLOW", 300, "the exponent" y "is too large")
+    r = x ** y
+  end
+  else do
+    if x < 0 then self~raiseError(1552, "a negative number," self~plain(x)", raised to the power" self~plain(y)", which is not whole, has no real value")
+    r = rxCalcPower(x, y, 16)
+    if \r~datatype("N") then self~raiseError(1552, "the power" self~plain(x) "**" self~plain(y) "cannot be worked out")
+  end
+  return .PlVal~new(self~toFloat(r, t), t)
+
+/* 1 or 0 */
+::method compare
+  use arg op, a, b
+  ta = a~t
+  tb = b~t
+  ka = ta~kind
+  kb = tb~kind
+  if ka == "PTR" | kb == "PTR" then do
+    if ka \== kb | (op \== "=" & op \== "^=") then self~refuse("TYPE", "a POINTER can only be compared with a POINTER, by = or ^=")
+    same = (a~v == b~v)
+    if op == "=" then return same
+    return \same
+  end
+  if "LABEL ENTRY FILE"~wordPos(ka) > 0 | "LABEL ENTRY FILE"~wordPos(kb) > 0 then,
+    self~refuse("TYPE", "comparison of" ka "values is not supported")
+  if self~dialect~subsetG then do
+    /* SC09-1156 p. 9-10: both arithmetic, or both character, or both bit */
+    ca = (ta~isArith)~?("A", (ka == "BIT")~?("B", "C"))
+    cb = (tb~isArith)~?("A", (kb == "BIT")~?("B", "C"))
+    if ca \== cb then self~refuse("FLAVOUR", "a comparison of" ta~text "with" tb~text": in this flavour both sides must be arithmetic, or both character, or both bit")
+  end
+  if ta~isArith | tb~isArith then do
+    a = self~arithOf(a)
+    b = self~arithOf(b)
+    ta = a~t
+    tb = b~t
+    base = (ta~base == "BIN" | tb~base == "BIN")~?("BIN", "DEC")
+    if ta~kind == "FLOAT" | tb~kind == "FLOAT" then do
+      d = self~storeDigits(.PlType~float(base, max(self~floatPrec(ta, base), self~floatPrec(tb, base))))
+      x = self~roundSig(a~v, d)
+      y = self~roundSig(b~v, d)
+    end
+    else do
+      x = self~toBase(a, base)[1]
+      y = self~toBase(b, base)[1]
+    end
+    c = 0
+    if x < y then c = -1
+    else if x > y then c = 1
+  end
+  else if ka == "BIT" & kb == "BIT" then do
+    l = max(a~v~length, b~v~length)
+    x = a~v~left(l, "0")
+    y = b~v~left(l, "0")
+    c = 0
+    if x << y then c = -1
+    else if x >> y then c = 1
+  end
+  else do
+    x = self~toChar(a)
+    y = self~toChar(b)
+    l = max(x~length, y~length)
+    x = self~dialect~collate(x~left(l))
+    y = self~dialect~collate(y~left(l))
+    c = 0
+    if x << y then c = -1
+    else if x >> y then c = 1
+  end
+  select
+    when op == "=" then return (c = 0)
+    when op == "^=" then return (c \= 0)
+    when op == "<" then return (c < 0)
+    when op == ">" then return (c > 0)
+    when op == "<=" then return (c <= 0)
+    otherwise return (c >= 0)
+  end
+
+/* ------------------------------------------------------- to character */
+::method fixedDecToChar
+  use arg v, p, q
+  neg = (v < 0)
+  a = v~abs
+  if q <= 0 then s = a~trunc
+  else s = a~format(, q)
+  if neg then s = "-"s
+  return s~right(max(p + 3, s~length))
+
+::method floatToChar
+  use arg v, pd
+  if v = 0 then do
+    m = "0"
+    if pd > 1 then m = "0." || "0"~copies(pd - 1)
+    e = 0
+  end
+  else do
+    x = self~roundSig(v~abs, pd)
+    numeric digits pd
+    parse value x~format(1, pd - 1, 9, 0) with m "E" e
+    m = m~strip
+    if e == "" then e = 0
+  end
+  w = max(2, e~abs~length)
+  return self~dialect~floatPad(pd) || (v < 0)~?("-", " ") || m || "E" || (e < 0)~?("-", "+") || e~abs~right(w, "0")
+
+::method toChar
+  use arg val
+  t = val~t
+  k = t~kind
+  select
+    when k == "CHAR" | k == "BIT" then return val~v
+    when k == "PIC" then do
+      if t~pic~numeric then return t~pic~edit(val~v)
+      return val~v
+    end
+    when k == "FIXED" then do
+      if t~base == "DEC" then return self~fixedDecToChar(val~v, t~p, t~q)
+      p2 = 1 + self~decDigits(t~p)
+      q2 = self~decDigits(t~q)
+      return self~fixedDecToChar(self~truncScale(val~v, "DEC", max(q2, 0)), p2, q2)
+    end
+    when k == "FLOAT" then return self~floatToChar(val~v, self~floatDigits(t))
+    otherwise self~refuse("TYPE", "a" t~text "value has no character form")
+  end
+
+/* --------------------------------------------------------------- to bit */
+::method toBit
+  use arg val
+  t = val~t
+  k = t~kind
+  if k == "BIT" then return val~v
+  if k == "CHAR" | (k == "PIC" & \t~isArith) then do
+    s = val~v
+    do forever
+      if s~verify("01") = 0 then return s
+      extra = .directory~new
+      extra~onsource = s
+      extra~onchar = s~subchar(s~verify("01"))
+      r = self~raiseCond("CONVERSION", 615, "the character string '"s"' is not a string of 0 and 1", extra)
+      s = r~onsource
+    end
+  end
+  a = self~arithOf(val)
+  ta = a~t
+  mb = self~dialect~maxFixedBin
+  select
+    when ta~kind == "FIXED" & ta~base == "BIN" then l = min(mb, max(ta~p - ta~q, 0))
+    when ta~kind == "FIXED" then l = min(mb, max(self~ceil332(ta~p - ta~q), 0))
+    when ta~base == "BIN" then l = min(mb, ta~p)
+    otherwise l = min(mb, self~ceil332(ta~p))
+  end
+  n = a~v~abs~trunc
+  bits = ""
+  do while n > 0
+    bits = (n // 2) || bits
+    n = n % 2
+  end
+  return bits~right(l, "0")
+
+/* ----------------------------------------------- to the type of a target */
+::method convert
+  use arg val, t
+  k = t~kind
+  s = val~t
+  select
+    when k == "FIXED" then do
+      if s~kind == "CHAR" | (s~kind == "PIC" & \s~isArith) then n = self~charToNum(val~v)
+      else n = self~arithOf(val)~v
+      return self~fitFixed(n, t, "assign")
+    end
+    when k == "FLOAT" then do
+      if s~kind == "CHAR" | (s~kind == "PIC" & \s~isArith) then n = self~charToNum(val~v)
+      else n = self~arithOf(val)~v
+      return self~toFloat(n, t)
+    end
+    when k == "CHAR" then do
+      sv = self~toChar(val)
+      l = t~len
+      if sv~length > l then do
+        if self~isEnabled("STRINGSIZE") then self~raiseCond("STRINGSIZE", 150, "'"sv"' is longer than" t~text)
+        else if sv~substr(l + 1)~strip \== "" then self~note("STRING_CUT", "'"sv"' is cut to the" l "characters of" t~text "and nothing is said (STRINGSIZE is not enabled)")
+        return sv~left(l)
+      end
+      if t~varying = 1 then return sv
+      return sv~left(l)
+    end
+    when k == "BIT" then do
+      sv = self~toBit(val)
+      l = t~len
+      if s~isArith then if sv~left(l, "0")~verify("0") = 0 then if self~arithOf(val)~v \= 0 then,
+        self~note("BIT_FROM_NUMBER", "the number" self~plain(self~arithOf(val)~v) "becomes the bit string '" || sv || "'B and" t~text "takes its first" l "bit(s): '" || sv~left(l, "0") || "'B. Assign a bit constant ('1'B) to set a flag")
+      if sv~length > l then do
+        if self~isEnabled("STRINGSIZE") then self~raiseCond("STRINGSIZE", 150, "'" || sv || "'B is longer than" t~text)
+        return sv~left(l)
+      end
+      if t~varying = 1 then return sv
+      return sv~left(l, "0")
+    end
+    when k == "PIC" then do
+      pic = t~pic
+      if pic~numeric then do
+        if s~kind == "CHAR" | (s~kind == "PIC" & \s~isArith) then n = self~charToNum(val~v)
+        else n = self~arithOf(val)~v
+        n = self~fitFixed(n, .PlType~fixed("DEC", t~p, t~q), "assign")
+        if n < 0 & \pic~signed then do
+          self~note("SIGN_LOST", self~plain(n) "is stored in PICTURE '"pic~spec"', which has no place for a sign: it is kept as" self~plain(n~abs))
+          n = n~abs
+        end
+        return n
+      end
+      sv = self~toChar(val)~left(t~len)
+      do while \pic~fits(sv)
+        extra = .directory~new
+        extra~onsource = sv
+        extra~onchar = sv~left(1)
+        r = self~raiseCond("CONVERSION", 621, "'"sv"' does not fit PICTURE '"pic~spec"'", extra)
+        sv = r~onsource~left(t~len)
+      end
+      return sv
+    end
+    otherwise
+      if s~kind \== k then self~refuse("TYPE", "a" s~text "value cannot be assigned to a" t~text "variable")
+      return val~v
+  end
