@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coverage of checkPermitted</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2733;background:#f6f7f9}main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:34px 0 10px}p{margin:6px 0}.q{color:#5a6675}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #dde2e8;padding:7px 9px;text-align:left;vertical-align:top}th{background:#eef1f5;font-weight:600}.w{overflow-x:auto}.s{display:inline-block;padding:1px 8px;border-radius:9px;font-size:13px;white-space:nowrap}.COVERED,.IN_FORCE{background:#dcf1e3;color:#11532b}.GAPS{background:#ffe9c7;color:#6b4100}.CONFLICT{background:#fbd9d6;color:#7c1710}.NOT_PROVED,.COMING{background:#dfe8f7;color:#1f3f75}.ENDED{background:#e6e8eb;color:#4a5461}code{font-size:13px}</style></head><body><main>
+<h1>May this sale go ahead?</h1><p class="q">Coverage of <b>checkPermitted</b>, prod, release 1, from 2026-12-23. Made 2026-12-23T12:00:00Z.</p><p>The rules are <b>compatible with gaps</b>.</p>
+<h2>Is every allowed call covered?</h2><div class="w"><table><tr><th>In force</th><th>England</th><th>France</th><th>Scotland</th><th>Spain</th><th>Wales</th></tr>
+<tr><td>2026-12-23 to 2027-01-31</td><td><span class="s COVERED">covered</span></td><td><span class="s GAPS">1 gap</span></td><td><span class="s COVERED">covered</span></td><td><span class="s GAPS">1 gap</span></td><td><span class="s COVERED">covered</span></td></tr>
+<tr><td>2027-02-01 to 2027-06-30</td><td><span class="s COVERED">covered</span></td><td><span class="s COVERED">covered</span></td><td><span class="s COVERED">covered</span></td><td><span class="s COVERED">covered</span></td><td><span class="s COVERED">covered</span></td></tr>
+<tr><td>from 2027-07-01</td><td><span class="s GAPS">1 gap</span></td><td><span class="s COVERED">covered</span></td><td><span class="s GAPS">1 gap</span></td><td><span class="s COVERED">covered</span></td><td><span class="s GAPS">1 gap</span></td></tr>
+</table></div><p class="q">Covered: some rule speaks and the rules agree, for every allowed call. Not proved: nothing wrong was found, and not every case was looked at.</p>
+<h2>Where no rule speaks</h2><div class="w"><table><tr><th>Answer</th><th>When</th><th>A call that shows it</th><th>Then</th></tr>
+<tr><td>permitted</td><td>place one of &quot;France&quot;, &quot;Spain&quot; and age in [0..17] and harm one of &quot;remote chance&quot;, &quot;highly unlikely&quot;, &quot;unlikely&quot;, &quot;realistic possibility&quot; and as-of date in [2026-12-23..2027-01-31]</td><td><code>{&quot;age&quot;:17,&quot;place&quot;:&quot;France&quot;}</code> with the answers <code>{&quot;harm&quot;:&quot;remote chance&quot;}</code> on 2026-12-23</td><td>no answer</td></tr>
+<tr><td>permitted</td><td>place one of &quot;England&quot;, &quot;Scotland&quot;, &quot;Wales&quot; and age in [0..17] and harm one of &quot;remote chance&quot;, &quot;highly unlikely&quot;, &quot;unlikely&quot;, &quot;realistic possibility&quot; and as-of date &gt;= 2027-07-01</td><td><code>{&quot;age&quot;:17,&quot;place&quot;:&quot;England&quot;}</code> with the answers <code>{&quot;harm&quot;:&quot;remote chance&quot;}</code> on 2027-07-01</td><td>no answer</td></tr>
+</table></div>
+<h2>Rules</h2><div class="w"><table><tr><th>Rule</th><th>Where</th><th>In force</th><th>State</th><th>Decided</th><th>Notes</th></tr>
+<tr><td><b>adults</b> revision 1<br>Adults may buy<br><span class="q">House policy 4</span></td><td>everywhere</td><td>always</td><td><span class="s IN_FORCE">in force</span></td><td>12</td><td></td></tr>
+<tr><td><b>harm</b> revision 1<br>Refer a likely harm<br><span class="q">House policy 9</span></td><td>everywhere</td><td>always</td><td><span class="s IN_FORCE">in force</span></td><td>0</td><td>has not decided a call yet</td></tr>
+<tr><td><b>minors</b> revision 1<br>No sale to minors<br><span class="q">House policy 4.1</span></td><td>UK</td><td>until 2027-06-30</td><td><span class="s IN_FORCE">in force</span></td><td>1</td><td></td></tr>
+<tr><td><b>minors-eu</b> revision 1<br>No sale to minors in the EU<br><span class="q">House policy 4.2</span></td><td>EU</td><td>from 2027-02-01</td><td><span class="s COMING">coming</span></td><td>0</td><td></td></tr>
+</table></div>
+<h2>Calls</h2><p>13 calls from 2026-12-23T12:00:00Z to 2026-12-23T12:00:00Z. Only counts are kept: no parameters and no answers.</p><ul>
+<li>calls that were <b>DECIDED</b>: 13</li>
+<li>results <b>permitted = &quot;no&quot;</b>: 1</li>
+<li>results <b>permitted = &quot;yes&quot;</b>: 12</li>
+<li>question used <b>harm</b>: 12</li>
+<li>of these, assumed because nobody answered <b>harm</b>: 11</li>
+</ul><p class="q">Release digest <code>17f47b1b185bfd10e96c3840099fef86547b1e9b03509868ec0dfd56a17f99fe</code></p></main></body></html>

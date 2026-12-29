@@ -1,0 +1,95 @@
+{
+ "endpoint": "loan",
+ "version": "1",
+ "fields": [
+  {
+   "name": "age",
+   "type": "NUMBER",
+   "min": 0,
+   "max": 120,
+   "whole": true
+  },
+  {
+   "name": "country",
+   "type": "STRING",
+   "values": [
+    "UK",
+    "IE",
+    "FR"
+   ]
+  },
+  {
+   "name": "income",
+   "type": "NUMBER",
+   "min": 0,
+   "max": 1000000
+  },
+  {
+   "name": "debt",
+   "type": "NUMBER",
+   "min": 0
+  },
+  {
+   "name": "bankrupt",
+   "type": "BOOLEAN"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "decision",
+   "type": "STRING",
+   "values": [
+    "REJECT",
+    "REFER",
+    "APPROVE"
+   ],
+   "combine": "SEVEREST"
+  },
+  {
+   "name": "rate",
+   "type": "NUMBER"
+  }
+ ],
+ "derived": [
+  {
+   "name": "score",
+   "type": "NUMBER",
+   "rule": "score"
+  }
+ ],
+ "rules": [
+  {
+   "id": "score",
+   "language": "FEEL",
+   "definition": "income / 100 - debt",
+   "output": "",
+   "title": "what is left after debts"
+  },
+  {
+   "id": "age",
+   "language": "DECISION-TABLE",
+   "definition": "age | country || decision\n< 18 | - || \"REJECT\"\n>= 18 | \"UK\",\"IE\" || \"APPROVE\"",
+   "output": "decision"
+  },
+  {
+   "id": "br",
+   "language": "FEEL",
+   "definition": "if bankrupt = 1 then \"REJECT\" else \"NONE\"",
+   "from": "2026-01-01",
+   "output": "decision"
+  },
+  {
+   "id": "rates",
+   "language": "DECISION-TABLE",
+   "definition": "policy FIRST\nincome || rate\n>= 50000 || 3.5\n>= 20000 || 4.5",
+   "until": "2027-03-31"
+  },
+  {
+   "id": "debts",
+   "language": "FEEL",
+   "output": "decision",
+   "definition": "if score < 0 then \"REFER\" else \"NONE\""
+  }
+ ],
+ "title": "Loan request"
+}
