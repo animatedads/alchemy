@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.cobol",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev59",
+ "title": "COBOL as COBOL/400 has it: a translator to the Machine Interface",
+ "section": "start",
+ "summary": "Since 0.1-dev49. Code: Claude (Fable 5.2) in the chat of the AS/400 platform, as a patch over 0.1-dev46 that Tom Dyer handed to this lane; put in and checked here. ANSI X3.23-1985 as COBOL/400 has it; the README lists every statement.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "rexx asm.rex run PROGRAM.cbl; chip ibm-cobol; in a file with several programs the name stands in /* CRTCBLPGM: NAME */",
+  "Data: WORKING-STORAGE, LINKAGE, FILE SECTION; levels 01 to 49, 77, 88; PIC with X A 9 S V; DISPLAY, COMP-3, COMP; VALUE; OCCURS with INDEXED BY; REDEFINES below level 01",
+  "Edited numbers: 9 Z * , . B 0 / + - $ CR DB",
+  "Statements: MOVE, ADD SUBTRACT MULTIPLY DIVIDE COMPUTE with ROUNDED and ON SIZE ERROR, IF, EVALUATE, PERFORM, GO TO, DISPLAY, ACCEPT FROM DATE, CALL USING, INITIALIZE, SET, STRING, INSPECT",
+  "Files: SELECT name ASSIGN TO DATABASE-file, sequential or INDEXED; OPEN CLOSE READ WRITE REWRITE DELETE START; FILE STATUS; COPY DDS-ALL-FORMATS OF file",
+  "Refused by name: COPY of a member and EXEC CICS (the AS/400 platform does both before this translator sees the source), SORT MERGE SEARCH UNSTRING, the report writer, OCCURS DEPENDING ON, level 66, REDEFINES on level 01, and more: see README",
+  "Where the standard leaves a choice the README says what this translator does: an item without VALUE begins as blanks or zero; a subscript in a variable is not checked",
+  "CobolTranslator~layout(lines) gives the items of a source with their types and lengths, for whoever must know how long a data area is",
+  "No COBOL compiler of IBM's was at hand: nothing was compared with COBOL/400"
+ ],
+ "procedure": [
+  "rexx tests/test_cobol.rex",
+  "rexx asm.rex run examples/accounts.cbl"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/src/IbmCobol.cls",
+   "sha256": "88e70b1c73f79cd3d405e5a5af07e97095999769326edfe696f546d8e7c842a5",
+   "claim": "CobolTranslator, CobolItem, CobolFile, CobolValue"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/src/IbmLanguages.cls",
+   "sha256": "d23a01a5128b1b4f419502a2c947286f0e134a6070b9b271f7566981da2ac4c8",
+   "claim": "the language ibm-cobol"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/tests/test_cobol.rex",
+   "sha256": "f5dfdf22b131096bbcb21c082284ccc32d3c457758d5b59fdad445cf42b4dac9",
+   "claim": "218 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev59/examples/accounts.cbl",
+   "sha256": "b9ad1c35e38bfad4cd13b4f5f426a81a476ab302a96e1b13d3b469124b0e1a4e",
+   "claim": "a file with a key and one without"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
