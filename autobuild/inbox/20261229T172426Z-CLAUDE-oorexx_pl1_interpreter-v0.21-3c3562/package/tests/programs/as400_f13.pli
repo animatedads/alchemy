@@ -1,0 +1,7 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* subscripts stand to the right of the qualified name (manual p. 5-6) */
+   DECLARE 1 A(3), 2 X FIXED BINARY(15);
+   A(2).X = 5;
+ END P;

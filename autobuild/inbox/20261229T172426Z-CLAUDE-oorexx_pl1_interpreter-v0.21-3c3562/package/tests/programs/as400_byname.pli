@@ -1,0 +1,19 @@
+ /*# flavour: as400 */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* BY NAME is in AS/400 PL/I (manual p. 13-3): a record to a display line */
+   DECLARE 1 CUSTOMER,
+             2 NUMBER  PICTURE '9999R',
+             2 NAME    CHARACTER(8),
+             2 BALANCE FIXED DECIMAL(7,2);
+   DECLARE 1 LINE,
+             2 NAME    CHARACTER(8),
+             2 BALANCE FIXED DECIMAL(7,2),
+             2 STATUS  CHARACTER(2);
+   DECLARE SYSPRINT FILE STREAM OUTPUT;
+   CUSTOMER.NUMBER = 17;
+   CUSTOMER.NAME = 'HOPPER';
+   CUSTOMER.BALANCE = 12.5;
+   LINE.STATUS = 'OK';
+   LINE = CUSTOMER, BY NAME;
+   PUT FILE(SYSPRINT) EDIT(LINE.NAME, LINE.BALANCE, LINE.STATUS) (A(8), F(9,2), X(1), A(2));
+ END P;
