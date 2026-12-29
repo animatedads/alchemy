@@ -1,0 +1,1 @@
+int main(){ try{ throw std::underflow_error("u"); }catch(const std::runtime_error& e){ std::cout<<e.what(); } try{ throw std::length_error("l"); }catch(const std::logic_error& e){ std::cout<<e.what(); } return 0; }

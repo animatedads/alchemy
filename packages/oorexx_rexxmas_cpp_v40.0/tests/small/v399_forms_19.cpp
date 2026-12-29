@@ -1,0 +1,1 @@
+int main(){ std::function<int(int,int)> f = [](int a, int b){ return a * b; }; std::cout << f(2, 3) << bool(f); f = nullptr; std::cout << bool(f); try { f(1, 2); } catch (const std::bad_function_call& e) { std::cout << "bad"; } return 0; }
