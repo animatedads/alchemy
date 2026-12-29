@@ -1,0 +1,13 @@
+msqlshim v0.22-dev2: what is expected, before the code. Architecture: Tom Dyer. Claude (Opus 5.6), 29 December 2026. Base: nosqlserver v0.94-dev13, unchanged.
+JUDGE: MySQL 8.0.46. The same statements go to both servers, and the answers, the numbers of errors and the ids are compared.
+T1  Text comes back byte for byte: ' \' '' \\ \n \0 % _ " ; -- # /* */ an emoji, and 300 random texts, as sent by two drivers and by prepared statements.
+T2  No text of a program gets out of its quotes: 200 injection texts find nothing and change nothing.
+T3  Ids count up; LAST_INSERT_ID and the driver's lastrowid are MySQL's; a deleted last id is not given out again, also after a restart; NULL, 0 and a value of one's own behave as in MySQL.
+T4  DEFAULT and CURRENT_TIMESTAMP are filled in. A missing value without a default is 1364, NULL in NOT NULL 1048, a text that is too long 1406, a duplicate key 1062, a table that is not there 1146, an unknown column 1054.
+T5  START TRANSACTION, BEGIN, COMMIT, ROLLBACK, autocommit=0, SAVEPOINT: own changes are seen by oneself, not by others before the commit, and are gone after a rollback or when the line breaks.
+T6  Two who write: the second waits, and gets 1205 after its time. Nobody's change is lost.
+T7  kill -9 of the server in the middle of a commit: all of the transaction or none.
+T8  CREATE TABLE as mysqldump writes it: ENGINE, CHARSET, COLLATE, KEY, UNIQUE KEY, COMMENT, AUTO_INCREMENT=n. What cannot be kept is refused with its name or stands in SHOW WARNINGS.
+T9  i-love-cats runs unchanged with every one of its 57 checks as on the real MySQL.
+T10 All tests of v0.21.2 pass.
+KNOWN TO DIFFER, and to be said in the README: comparison by _ci collations; REPEATABLE READ; ALTER TABLE; information_schema; passwords are not checked.
