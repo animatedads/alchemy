@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "nd.runorders",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev45",
+ "section": "model",
+ "title": "How an order reaches a node: a checked file and plain words (rexxos_node_orders)",
+ "summary": "The steps of an order are files in git. The agent types four commands of plain words: fetch, archive, tar, run.sh ORDER. run.sh takes the deployer bundle out of git, checks its sha256, refuses the wrong node, runs the order files with the bundle's order runner, rolls back by its own rules and ends with one line, RUN RESULT. Orders G10.b and P9.b passed this way on 24 Dec 2026, after G10.a and P9.a had stopped at step 1 because the quotes of a quoted block were lost between the message and the node.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "No quotes, pipes or redirections in a command that an agent types on a node",
+  "--rollback goes to the release before the current one: run it only while the new release is the current one",
+  "A step that makes keys or stops units is in run.sh, not in an order file: the runner's guard refuses those words",
+  "On london1 only the grid's own three units may be stopped"
+ ],
+ "procedure": [
+  "git -C /root/alchemy fetch -q origin",
+  "git -C /root/alchemy archive -o /root/orders2.tar origin/main packages/rexxos_node_orders_v0.1-dev2",
+  "tar -xf /root/orders2.tar -C /root",
+  "sh /root/packages/rexxos_node_orders_v0.1-dev2/run.sh P11_A   (london1)",
+  "sh /root/packages/rexxos_node_orders_v0.1-dev2/run.sh G11_A   (newyork1, only after Tom's sign-in test)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev2/run.sh",
+   "sha256": "8b4c24bbd6d5858df48d0306e284f7989f77e07cd3c68fd67a04aea9a5966b63",
+   "claim": "the two orders"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev2/tests/check.sh",
+   "sha256": "db7b4912cdc353c67445c3959816a74764b1b249fe6c1348469eb663164782aa",
+   "claim": "48 checks on stand-in nodes, a failure at each stage"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev2/README.md",
+   "sha256": "738ab4cf33ab41df85848871ea38fd7f7455ca35ac799f0660db9202270eb081",
+   "claim": "use"
+  }
+ ],
+ "related": [
+  "nd.orders",
+  "nd.g11"
+ ],
+ "qualification_boundaries": {
+  "status": "dev45 20261224T130348Z-d12e4911c117-bab34ab6; orders 20261224T131052Z-1246da11a2ac-48ae0002",
+  "field": "dev1 ran on ed209m and ed209f; dev2 has not run on a node at the time of writing"
+ }
+}

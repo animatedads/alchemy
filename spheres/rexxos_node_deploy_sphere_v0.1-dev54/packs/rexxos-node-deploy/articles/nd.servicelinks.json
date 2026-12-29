@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "nd.servicelinks",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev54",
+ "section": "model",
+ "title": "A named link between two service MIs on one node (dev54)",
+ "summary": "service_links=cornerman>bench:7461 bench>cornerman:7462 in a node file says which service MI may open which TCP port of which other service MI on the same node. The forward step writes one accept rule for each, before the rule that keeps service MIs from private addresses. Everything between two service MIs that is not named stays closed. A service with a NIC but no ports= and no outbound= is allowed when a link or umi_starter_callers names it. INSTALL_BENCH.md in the bundle has the lines for a Bench MI beside Cornerman on ed209m, with a starter for zone US, and what is missing.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; the need found by Claude (Opus 5.6), Bench chat, REQ-00016477",
+ "invariants": [
+  "A link is one way; two lines make two ways",
+  "Both ends are services of this node with a service NIC; the port is 1 to 65535, never 22",
+  "It is part of table inet rexxos_service: a firewall change, so it needs Tom's yes",
+  "The link is TCP inside one host; between nodes the way is XTP",
+  "The node file of ed209m does not hold the Bench lines yet"
+ ],
+ "procedure": [
+  "Read INSTALL_BENCH.md in the bundle",
+  "sh deploy.sh ed209m --only=forward --service-forward (a plan; nothing changes without --apply)",
+  "bash tests/qualify/it_forward_packets.sh BUNDLE (root, namespaces; never on a node)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev54/README.md",
+   "sha256": "c33ed973124504b9d0e615af2ac9a31eda9fd472d43c560cef0797d87ef0ca89",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev54/evidence/dev54/forward-packets.log",
+   "sha256": "c6bab37f1fc9d5c3fad250c560de368f29e32f7f927548749104d1f89045f11c",
+   "claim": "30 checks with real packets"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev54/evidence/dev54/join.log",
+   "sha256": "f159afa9e8c5f5d8c1bb558628c180880acc0a71d0ac2d4d59a674f9c3634f64",
+   "claim": "the first join, and the plan of both steps on an empty node"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev54/tests/check.sh",
+   "sha256": "a3a0f7a1a134daacaf0dc3735f4c30ad8bd44e4e2f0e2191958934bcf990a8ce",
+   "claim": "the dev54 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev54/rexxos-node-deploy-0.1-dev54.tar.gz",
+   "sha256": "c6ec50292129eabbca36cf73a185349fd82859ce2a754d0522c4d6c27bb4aac4",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umijoin",
+  "nd.umiwire"
+ ],
+ "qualification_boundaries": {
+  "status": "dev54 20261229T112126Z-54e0120f05af-174a1652",
+  "field": "on no node; the Bench MI and the Cornerman MI have not run side by side over the link"
+ }
+}
