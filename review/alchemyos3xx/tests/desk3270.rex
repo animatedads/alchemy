@@ -7,14 +7,17 @@ second="HERC02"; f=room"/user2.txt"; if .stream~new(f)~query("exists")\=="" then
 desk=.stream~new(orders); desk~open("write append"); bad=0
 r=.Terminal3270~new(3270); s=.Terminal3270~new(3271)
 call check logon(r,"TK5R",user,word),"TK5R: PLEXISH, logon, READY"; call check logon(s,"TK5S",second,word2),"TK5S: PLEXISH, logon, READY, another user"
+x=.Terminal3270~new(3271); call check refused(x,user,word),"the same user cannot log on at TK5S while he is at TK5R:" why; x~close
 call check slowest(r,20)<10,"TK5R answers TIME in" shown "s, both systems are up"
 call tell "pull S"; do 100 until \s~pump; call SysSleep 0.1; end; call check \s~open,"the terminal at TK5S is cut off"
 call check slowest(r,20)<10,"TK5R answers in" shown "s, TK5S is dead"
-call SysSleep 30; call tell "load S"; call SysSleep 3; call check slowest(r,40)<30,"TK5R answers in" shown "s, TK5S is being loaded"
+call SysSleep 8; y=.Terminal3270~new(3270); call check logon(y,"TK5R",second,word2),"the user of the dead system logs on at TK5R"; call bye y; call SysSleep 12; call tell "load S"; call SysSleep 3; call check slowest(r,40)<30,"TK5R answers in" shown "s, TK5S is being loaded"
 r2=.nil; t=time("F"); do while time("F")-t<400000000; if r2~isNil then r2=.Terminal3270~new(3271); r~pump; r2~pump; if \r2~open then r2=.nil; else do; r2~press("CLEAR"); if r2~wait("P L E X I S H",8) then leave; end; end
 call check \r2~isNil,"TK5S is back in the sysplex after" (time("F")-t)%1000000 "s"; if \r2~isNil then call check logon(r2,"TK5S",second,word2),"TK5S: logon after its return"
 call check slowest(r,20)<10,"TK5R was never away:" shown "s"; if \r2~isNil then call bye r2; call bye r; call tell "end"; say word("PASS FAIL",1+(bad>0)); exit bad>0
 tell: say time() "desk:" arg(1); desk~lineout(arg(1)); desk~flush; return
+refused: procedure expose why; use arg t,user,word; do 5 until t~has("Logon ===>"); t~press("CLEAR"); call SysSleep 0.5; t~wait("Logon ===>",6); end; t~enter(user); if t~wait("PASSWORD",30) then t~enter(word); do 60 until t~has("IN USE") | t~has("ERROR") | t~has("IN PROGRESS") & t~has("***"); t~wait("IN USE",1); end; why=""
+  do l over t~text~makearray("0a"x); if l~pos("IKJ")>0 | l~pos(user)>0 then why=why l~strip; end; why=why~strip~left(150); if t~has("IN USE") then return .true; t~show; return .false
 check: use arg ok,text; say time() word("NOT-SO ok",1+ok) text; if \ok then bad=bad+1; return
 logon: procedure; use arg t,name,user,word
   do 5 until t~has("Logon ===>"); t~press("CLEAR"); call SysSleep 0.5; t~wait("Logon ===>",6); end; if \t~has("P L E X I S H") | \t~has("this is" name) then do; t~show; return .false; end

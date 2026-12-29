@@ -28,12 +28,12 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   when "serve" then do; x=build~configure("tn3270:3270"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first");
     say "terminals at 127.0.0.1:3270, press CLEAR first; create" s".stop to end"; q="27"~x2c; address system "rexx" q||emulator"/tools/live.rex"q q||x||q q||build~path("volumes")q q||s||q q||s||q; end
   when "plex" then do; do n over .array~of("10-logon","50-sysplex"); if \build~applied~hasItem(n) then build~wrong("a sysplex needs the overlay" n": sh aos.sh build VOLUMES WORK" n); end
-    build~unpack; names=.array~of("TK5R","TK5S"); x=.AosPlex~new(build~path("plex"),build~path("volumes"),emulator,names,build~path("layers")); x~log=build~log; x~start; bad=0
+    build~unpack; names=.array~of("TK5R","TK5S"); x=.AosPlex~new(build~path("plex"),build~path("volumes"),emulator,names,build~path("layers"),,build~applied~hasItem("20-services")); x~log=build~log; x~start; bad=0
     do i=1 to 2; x~command(i,"S AOSXCF,LOCKS=GLOBAL",8); end; do i=1 to 2; ok=x~said[i]~has("AOSX021I"); d=x~screen(i); ok=ok & d~has("P L E X I S H") & d~has("this is" names[i]); say word("FAILED works",1+ok)~left(8) names[i]": in the sysplex, locks for all systems, PLEXISH on its logon screen"; if \ok then bad=bad+1; end
     x~save("aos.plex"); say "kept in" build~path("plex")"/aos.plex"; exit bad>0
   end
   when "desk" then do; w=build~path("plex"); from="desk.plex"; if .stream~new(w"/"from)~query("exists")=="" then from="aos.plex"; if .stream~new(w"/"from)~query("exists")=="" then build~wrong("no two systems yet, say plex first")
-    names=.array~of("TK5R","TK5S"); ports=.array~of(3270,3271); x=.AosPlex~new(w,build~path("volumes"),emulator,names,build~path("layers"),ports); x~log=build~log; x~restore(from)
+    names=.array~of("TK5R","TK5S"); ports=.array~of(3270,3271); x=.AosPlex~new(w,build~path("volumes"),emulator,names,build~path("layers"),ports,build~applied~hasItem("20-services")); x~log=build~log; x~restore(from)
     d=.AosDesk~new(x,names,w,ports); d~log=build~log; do i=1 to 2; say names[i]": terminals at 127.0.0.1:"ports[i]", press CLEAR first"; end; say "here: R or S and a command for the console, pull S, load S, quiet, loud, end"; d~listen(.stdin); d~leave(d~run)
   end
   when "pl1","run" then do; parse var names out files; if files="" then build~wrong("say where to, and which files"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")

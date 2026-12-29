@@ -9,7 +9,7 @@
      tapes:FOLDER      a tape drive: mount(name) takes an AWSTAPE file from there */
 ::options digits 20
 ::class S370Connection public
-::constant module_version "0.4-dev22"
+::constant module_version "0.4-dev23"
 ::constant module_lastChanged "2026-12-28"
 ::attribute devices get
 ::attribute rest get
@@ -23,6 +23,7 @@
   return .false
 ::method sockets; return .array~new
 ::method close
+::method hangUp                                            /* the machine has no power */
 
 ::class S370OperatorConnection public subclass S370Connection
 ::attribute lines get

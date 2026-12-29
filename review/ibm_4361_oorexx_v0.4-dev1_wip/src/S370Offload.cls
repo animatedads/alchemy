@@ -7,6 +7,9 @@
    serve: ports a program of the guest may listen at. They open on 127.0.0.1 of this computer; 8080:18080 opens guest port 8080 here as 18080.
    reach: HOST:PORT a program of the guest may call. Without these two nothing is possible. Names are not looked up, except localhost.
 
+   share: ports with one door for several machines of this process, 8080 or 8080:HERE. Whoever comes there is given to the machine with the fewest
+   connections, of those that run and whose program listens. serve and share can name the same port with different numbers here: then a machine has the common door and one of its own.
+
    One request is WRITE with 32 bytes and the data, one answer READ with 32 bytes and the data; numbers have 4 bytes.
      request   0 kind: 01 call, 02 give the answer, 03 it has been taken   4 owner   8 task   12 id   16 function   20 and 24 its two values   28 length
      answer    0 0 or 1 unknown   4 id   8 result   12 length
@@ -14,17 +17,18 @@
    A socket belongs to its owner, an address space; nobody else can use its number. */
 ::options digits 20
 ::class S370Offload public subclass S370Device
-::constant module_version "0.4-dev22"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev23"
+::constant module_lastChanged "2026-12-29"
 ::constant MOST 4064                                       /* bytes with one request or answer */
 ::attribute counts get
 ::method init
-  expose ports calls sockets answers chosen errors heard counts id reply
-  use arg options
+  expose ports calls sockets answers chosen errors heard counts id reply shares hall
+  use arg options; shares=.directory~new; hall=.directory~new
   self~init:super; ports=.directory~new; calls=.set~new; sockets=.directory~new; answers=.directory~new; chosen=.directory~new; errors=.directory~new; heard=.directory~new; counts=.directory~new; id=0; reply=""
   s=options["serve"]; if s\==.nil then do x over s~makearray(",")
     parse var x a ":" b; parse var a lo "-" hi; if hi="" then hi=lo; if b="" then b=lo
     if \lo~datatype("W") | \hi~datatype("W") | \b~datatype("W") then raise syntax 40.900 array("serve is PORT, PORT:PORT HERE or FROM-TO, not" x); do p=lo to hi; ports[p]=b+p-lo; end; end
+  s=options["share"]; if s\==.nil then do x over s~makearray(","); parse var x a ":" b; if b="" then b=a; if \a~datatype("W") | \b~datatype("W") then raise syntax 40.900 array("share is PORT or PORT:PORT HERE, not" x); shares[a]=b; end
   s=options["reach"]; if s\==.nil then do x over s~makearray(","); parse var x h ":" p; if \p~datatype("W") then raise syntax 40.900 array("reach is ADDRESS:PORT, not" x); calls~put(x2c(self~address(h))||d2c(p,2)); end
 ::method address private; use arg s; if s="localhost" then s="127.0.0.1"; o=""; do 4; parse var s n "." s; if \n~datatype("W") then raise syntax 40.900 array("not an address" arg(1)); o=o||d2x(n,2); end; return o
 ::method delay; return 1
@@ -53,7 +57,7 @@
 ::method answer private; use arg id,a; r=a[1]; if r<0 then r=r+4294967296; return "00000000"x||d2c(id,4)||d2c(r,4)||d2c(a[2]~length,4)||copies("00"x,16)||a[2]
 /* ---- the functions ---- */
 ::method call private
-  expose sockets errors ports calls chosen
+  expose sockets errors ports calls chosen shares
   use arg owner,task,f,a,b,data
   high=f%65536; f=f//256; n=a~c2d; k=owner n; if f=6 | f=7 | f=15 then k=owner high; w=sockets[k]
   if wordpos(f,"6 7 8 9 10 11 15 16 19")>0 & w==.nil then return self~wrong(owner,38)                                   /* not a socket */
@@ -67,11 +71,10 @@
       sockets[owner n]=.S370OffloadSocket~new; return .array~of(n)
     end
     when 6 then do
-      p=b~right(2)~c2d; if ports[p]==.nil then return self~wrong(owner,13); if w~socket\==.nil then return self~wrong(owner,22)
+      p=b~right(2)~c2d; if ports[p]==.nil & shares[p]==.nil then return self~wrong(owner,13); if w~port>0 then return self~wrong(owner,22)
       do i over sockets~allIndexes; o=sockets[i]; if o~port\==p | \o~listens then iterate; parse var i old .                  /* a server that has not said anything for 5 seconds is gone */
         if self~silent(old)>5 then self~gone(old); else return self~wrong(owner,48); end
-      s=.Socket~new; s~setOption("SO_REUSEADDR",1); if s~bind(.InetAddress~new("127.0.0.1",ports[p]))<0 then do; s~close; return self~wrong(owner,48); end
-      w~socket=s; w~port=p; return .array~of(0)
+      if \self~open(w,p) then return self~wrong(owner,48); return .array~of(0)
     end
     when 7 then do
       if w~peer\=="" then return self~wrong(owner,56); if \calls~hasItem(a||b~right(2)) then return self~wrong(owner,61)
@@ -79,9 +82,9 @@
       if s~connect(.InetAddress~new(h,b~right(2)~c2d))<0 then do; s~close; return self~wrong(owner,61); end; if w~socket\==.nil then w~socket~close
       w~socket=s; w~peer="0002"x||b~right(2)||a||copies("00"x,8); if w~port=0 then w~port=40000+n//20000; return .array~of(0)
     end
-    when 8 then do; if w~socket==.nil then return self~wrong(owner,22); if w~socket~listen(max(1,min(128,b~c2d)))<0 then return self~wrong(owner,22); w~listens=.true; return .array~of(0); end
+    when 8 then do; if w~port=0 | w~peer\=="" then return self~wrong(owner,22); if w~socket\==.nil then if w~socket~listen(max(1,min(128,b~c2d)))<0 then return self~wrong(owner,22); if \w~listens then w~since=self~machine~cpu~now; w~listens=.true; return .array~of(0); end
     when 9 then do
-      if \w~listens then return self~wrong(owner,22); if \self~ready(w~socket) then return .array~of(-2); s=w~socket~accept; if s==.nil then return .array~of(-2)
+      if \w~listens then return self~wrong(owner,22); self~doors; s=.nil; if w~socket\==.nil then if self~ready(w~socket) then s=w~socket~accept; if s==.nil then s=self~fromHall(w~port); if s==.nil then return .array~of(-2)
       do n=1 to 1023 while sockets[owner n]\==.nil; end; if n>1023 then do; s~close; return self~wrong(owner,24); end
       q=.S370OffloadSocket~new; q~socket=s; q~port=w~port; q~peer="0002"x||d2c(50000+n,2)||"7F000001"x||copies("00"x,8); sockets[owner n]=q; return .array~of(n,q~peer)
     end
@@ -102,23 +105,40 @@
     when 19 then do; if w~peer=="" then return self~wrong(owner,57); return .array~of(0,w~peer); end
     otherwise return self~wrong(owner,45)
   end
+/* a port of this machine: a listener of its own, a place at the common door, or both */
+::method open private
+  expose ports shares
+  use arg w,p
+  if ports[p]\==.nil then do; s=.Socket~new; s~setOption("SO_REUSEADDR",1); if s~bind(.InetAddress~new("127.0.0.1",ports[p]))<0 then do; s~close; return .false; end; w~socket=s; end
+  if shares[p]\==.nil then if \.S370Door~at(shares[p])~join(self,p) then do; w~close; w~socket=.nil; return .false; end
+  w~port=p; return .true
+::method doors private; expose shares; do p over shares~allIndexes; .S370Door~at(shares[p])~poll; end
+::method hall; expose hall; use arg p; if hall[p]==.nil then hall[p]=.queue~new; return hall[p]
+::method fromHall private; expose shares; use arg p; if shares[p]==.nil then return .nil; return self~hall(p)~pull
+::method busy; expose sockets; use arg p; n=self~hall(p)~items; do w over sockets~allItems; if w~port=p then if w~peer\=="" then n=n+1; else if w~listens then if self~machine~cpu~now-w~since<200000000 then n=n+1000; end; return n                /* connections it has, and those that wait in its hall. A server that has listened for less than 20 seconds is the last choice: it may not have its files yet */
+::method takes                                             /* may somebody be sent here: the machine runs, and a program listens that has spoken lately */
+  expose sockets
+  use arg p
+  m=self~machine; if m==.nil then return .false; c=m~cpu~member; if c\==.nil then if c~stopped\=="" | c~fenced then return .false
+  do k over sockets~allIndexes; w=sockets[k]; if w~port=p & w~listens then if self~silent(k~word(1))<=5 then return .true; end; return .false
 ::method wrong private; expose errors; use arg owner,e; errors[owner]=e; return .array~of(-1)
 ::method ready private; use arg s; return s~select(.array~of(s),.array~new,.array~new,0)>0
-::method silent private; expose heard; use arg owner; return (self~machine~cpu~now-heard[owner])/10000000
+::method silent private; expose heard; use arg owner; if heard[owner]==.nil then return 999999; return (self~machine~cpu~now-heard[owner])/10000000
 ::method gone private; expose sockets; use arg owner; do i over sockets~allIndexes; if i~word(1)=owner then sockets~remove(i)~close; end
 /* select comes in parts: 0 begin, 1 to 3 the sets, 4 look, 5 to 7 the sets again, 8 end. Bit n is in word n%32, counted from the right */
 ::method select private
-  expose sockets chosen
+  expose sockets chosen shares
   use arg owner,task,part,high,data
   key=owner task; c=chosen[key]; if part=0 | c==.nil then do; c=.directory~new; chosen[key]=c; end
   select
     when part=0 then return .array~of(0)
     when part<=3 then do; c[part]=data; return .array~of(0); end
     when part=4 then do
-      sets=.array~of(.array~new,.array~new,.array~new); of=.array~of(.directory~new,.directory~new,.directory~new); any=.nil; now=.array~of("","","")
+      sets=.array~of(.array~new,.array~new,.array~new); of=.array~of(.directory~new,.directory~new,.directory~new); any=.nil; now=.array~of("","",""); waits=.directory~new
       do i=1 to 3; d=c[i]; if d==.nil then iterate; now[i]=copies("00"x,d~length)
-        do n over self~bits(d); w=sockets[owner n]; if w==.nil then return self~wrong(owner,38); if w~lost then return self~wrong(owner,54); if w~socket==.nil then iterate; sets[i]~append(w~socket); of[i][w~socket~string]=n; any=w~socket; end; end
-      n=0; if any\==.nil then if any~select(sets[1],sets[2],sets[3],0)>0 then do i=1 to 3; do x over sets[i]; if x==.nil then iterate; k=of[i][x~string]; if k==.nil then iterate; now[i]=self~put(now[i],k); n=n+1; end; end
+        do n over self~bits(d); w=sockets[owner n]; if w==.nil then return self~wrong(owner,38); if w~lost then return self~wrong(owner,54); if i=1 & w~listens then do; self~doors; if shares[w~port]\==.nil then if self~hall(w~port)~items>0 then waits[n]=1; end; if w~socket==.nil then iterate; sets[i]~append(w~socket); of[i][w~socket~string]=n; any=w~socket; end; end
+      n=0; if any\==.nil then if any~select(sets[1],sets[2],sets[3],0)>0 then do i=1 to 3; do x over sets[i]; if x==.nil then iterate; k=of[i][x~string]; if k==.nil then iterate; now[i]=self~put(now[i],k); n=n+1; waits~remove(k); end; end
+      do k over waits~allIndexes; now[1]=self~put(now[1],k); n=n+1; end
       c["found"]=now; if n=0 then return .array~of(-2); return .array~of(n)
     end
     when part<=7 then do; if c["found"]==.nil then return .array~of(0,""); return .array~of(0,c["found"][part-4]); end
@@ -135,11 +155,10 @@
   use arg d; self~restore:super(d); self~shut; if d["sockets"]==.nil then return
   do x over d["sockets"]; parse var x owner n port listens talks .; w=.S370OffloadSocket~new; w~port=port; w~lost=talks; w~listens=listens; sockets[owner n]=w; end
 ::method settled                                           /* now it is known what is connected */
-  expose sockets ports
+  expose sockets ports shares
   if self~connection==.nil then return
-  do w over sockets~allItems; if w~socket\==.nil | \w~listens then iterate; w~listens=.false; if ports[w~port]==.nil then iterate
-    s=.Socket~new; s~setOption("SO_REUSEADDR",1); if s~bind(.InetAddress~new("127.0.0.1",ports[w~port]))<0 then do; s~close; iterate; end; s~listen(16); w~socket=s; w~listens=.true; end
-::method shut; expose sockets; do w over sockets~allItems; w~close; end; sockets~empty
+  do w over sockets~allItems; if w~socket\==.nil | \w~listens then iterate; w~listens=.false; if ports[w~port]==.nil & shares[w~port]==.nil then iterate; if \self~open(w,w~port) then iterate; if w~socket\==.nil then w~socket~listen(16); w~listens=.true; end
+::method shut; expose sockets hall shares; do w over sockets~allItems; w~close; end; sockets~empty; do p over shares~allIndexes; .S370Door~at(shares[p])~leave(self); end; do q over hall~allItems; do s over q; s~close; end; q~empty; end
 ::method waiting; expose sockets; a=.array~new; do w over sockets~allItems; if w~socket\==.nil then a~append(w~socket); end; return a
 ::class S370OffloadSocket
 ::attribute socket
@@ -147,9 +166,37 @@
 ::attribute peer
 ::attribute listens
 ::attribute lost
-::method init; self~socket=.nil; self~port=0; self~peer=""; self~listens=.false; self~lost=.false
+::attribute since                                          /* when it began to listen */
+::method init; self~socket=.nil; self~port=0; self~peer=""; self~listens=.false; self~lost=.false; self~since=-999999999
 ::method close; if self~socket\==.nil then self~socket~close
 ::class S370ServicesConnection public subclass S370Connection
 ::method close; do d over self~devices; d~shut; end
+::method hangUp; do d over self~devices; d~shut; end       /* no power: whoever was connected is cut off */
+/* One port of this computer in front of several machines, as the Sysplex Distributor of IBM is one address in front of several systems. A connection that its machine
+   has not taken when it dies goes to another one; one that it has taken dies with it. If nobody listens, whoever comes waits, 30 seconds at most */
+::class S370Door public
+::attribute counts get                                     /* how many were sent to which machine: its place in the order of joining */
+::method at class; expose all; use arg here; if \var("all") then all=.directory~new; if all[here]==.nil then all[here]=self~new(here); return all[here]
+::method init; expose here listener members ports turn waiting counts; use arg here; listener=.nil; members=.array~new; ports=.array~new; turn=0; waiting=.array~new; counts=.array~new
+::method join
+  expose here listener members ports counts
+  use arg who,port
+  if listener==.nil then do; s=.Socket~new; s~setOption("SO_REUSEADDR",1); if s~bind(.InetAddress~new("127.0.0.1",here))<0 then do; s~close; return .false; end; s~listen(64); listener=s; end
+  i=members~index(who); if i==.nil then do; members~append(who); ports~append(port); counts~append(0); end; else ports[i]=port; return .true
+::method leave
+  expose listener members ports waiting
+  use arg who; i=members~index(who); if i==.nil then return
+  q=who~hall(ports[i]); do while q~items>0; waiting~append(.array~of(q~pull,time("F"))); end; ports[i]=0
+  do p over ports; if p\=0 then return; end; do x over waiting; x[1]~close; end; waiting~empty; if listener\==.nil then listener~close; listener=.nil
+::method poll
+  expose listener members ports turn waiting counts
+  if listener==.nil then return
+  do i=1 to members~items; if ports[i]=0 then iterate; if members[i]~takes(ports[i]) then iterate; q=members[i]~hall(ports[i]); do while q~items>0; waiting~append(.array~of(q~pull,time("F"))); end; end
+  do while listener~select(.array~of(listener),.array~new,.array~new,0)>0; s=listener~accept; if s==.nil then leave; waiting~append(.array~of(s,time("F"))); end
+  do while waiting~items>0
+    x=waiting[1]; to=0; least=0; do n=1 to members~items; i=(turn+n-1)//members~items+1; if ports[i]=0 then iterate; if \members[i]~takes(ports[i]) then iterate; k=members[i]~busy(ports[i]); if to=0 | k<least then do; to=i; least=k; end; end
+    if to=0 then do; if time("F")-x[2]<30000000 then return; x[1]~close; waiting~delete(1); iterate; end
+    turn=to; counts[to]=counts[to]+1; members[to]~hall(ports[to])~queue(x[1]); waiting~delete(1)
+  end
 ::requires "S370Connections.cls"
 ::requires "socket.cls"

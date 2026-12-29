@@ -11,7 +11,8 @@ AOSXCF   TITLE 'AOSXCF: MEMBERSHIP IN A SYSPLEX, AND TAKEOVER'
 * HOW IT IS: F AOSXCF,STATUS           GOODBYE: P AOSXCF
 * DD RULES SAYS WHICH NAMES COUNT:  GLOBAL|LOCAL QNAME RNAME  (THE
 * RNAME MAY END IN *). THE FIRST LINE THAT FITS IS TAKEN. WITHOUT ONE
-* A NAME WITH SCOPE SYSTEMS IS GLOBAL, ANY OTHER LOCAL.
+* A NAME WITH SCOPE SYSTEMS IS GLOBAL, ANY OTHER LOCAL. GLOBAL RULES
+* MAY NAME FOUR DIFFERENT QNAMES.
 * ON A MACHINE WITHOUT A SYSPLEX IT SAYS SO AND ENDS.
 * THE ORDERS ARE THOSE OF DOCS/SYSPLEX.MD.
 * ARCHITECTURE: TOM DYER. CODE: CLAUDE (OPUS 5.6), 29 DECEMBER 2026.
@@ -309,6 +310,7 @@ GOGLOBAL ST    10,BACK
          LR    5,3
          MVCL  2,4
          MVC   GNRULES,NRULES
+         MVC   GQTAB,QTAB
          L     1,X'224'            MY ASCB
          ST    1,GOWNASCB
 HAVEAREA CLI   GMODE,1
@@ -511,6 +513,23 @@ RULER    CLI   0(1),C' '
          B     RULER
 RULEGEN  MVI   RGEN,1
 RULEDONE STC   5,RLEN
+*  ENQ ASKS THE FACILITY ONLY FOR SCOPE SYSTEMS, AND FOR QNAMES THAT
+*  STAND IN THIS TABLE
+         CLI   RACT,C'G'
+         BNE   RULEQT9
+         LA    1,QTAB
+RULEQT1  CLC   0(8,1),RQ
+         BE    RULEQT9
+         CLI   0(1),0
+         BE    RULEQT2
+         LA    1,8(1)
+         C     1,=A(QTAB+32)
+         BL    RULEQT1
+         MVC   W026+40(8),RQ
+         WTO   MF=(E,W026)
+         B     RULEQT9
+RULEQT2  MVC   0(8,1),RQ
+RULEQT9  DS    0H
          LA    3,RULELEN(3)
          LA    4,1(4)
          C     4,=A(MAXRULES)
@@ -606,6 +625,8 @@ LOCKNAME DC    CL8'SYSLOCKS'
 BLANKS   DC    CL44' '
 CARD     DS    CL80
 NRULES   DC    F'0'
+QTAB     DC    XL32'0'
+W026     WTO   'AOSX026E TOO MANY QNAMES, NOT KEPT: ........',MF=L
 POSTL    DS    0F
          POST  0,ASCB=0,ERRET=0,MF=L
 W021     WTO   'AOSX021I LOCKS HOLD FOR ALL SYSTEMS NOW',MF=L
@@ -674,7 +695,13 @@ QUICK    TM    2(8),X'40'          SCOPE STEP, OR A RESERVE: NO
          TM    2(8),X'08'          SCOPE SYSTEMS: YES
          BNZR  11
          L     2,4(8)
-         CLC   0(8,2),GSYSDSN
+         CLC   0(8,2),GQTAB+0
+         BE    QUICKY
+         CLC   0(8,2),GQTAB+8
+         BE    QUICKY
+         CLC   0(8,2),GQTAB+16
+         BE    QUICKY
+         CLC   0(8,2),GQTAB+24
          BE    QUICKY
          SR    2,2
          LTR   2,2
@@ -1029,8 +1056,15 @@ MINOR    ST    11,WLINK
          IC    1,17(4)
          N     1,GX40              SCOPE SYSTEMS
          BNZ   MINOR1
-         CLC   16(8,3),GSYSDSN
-         BNE   MINORN
+         CLC   16(8,3),GQTAB+0
+         BE    MINOR1
+         CLC   16(8,3),GQTAB+8
+         BE    MINOR1
+         CLC   16(8,3),GQTAB+16
+         BE    MINOR1
+         CLC   16(8,3),GQTAB+24
+         BE    MINOR1
+         B     MINORN
 MINOR1   MVC   WSTRUC,GLOCKS
          MVC   WNAME(8),16(3)
          SR    2,2
@@ -1191,6 +1225,7 @@ GFF      DC    F'255'
 GX40     DC    X'00000040'
 GMAXNEW  DC    A(L'WNEW+L'WNEW2)
 GSYSDSN  DC    CL8'SYSDSN'
+GQTAB    DC    XL32'0'             QNAMES THAT THE RULES MAKE GLOBAL
 GLOCKS   DC    CL8'SYSLOCKS'
 GORIG56  DC    A(0)
 GORIG48  DC    A(0)

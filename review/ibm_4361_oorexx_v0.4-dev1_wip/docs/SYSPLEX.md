@@ -160,7 +160,8 @@ With MVS, tried on 29 December 2026: a system lost its power, was cut off after 
 * Load the dead system only after AOSX011I. Before that a RESET could break a lock that it has rightly taken again.
 * `$HASP479 UNABLE TO OBTAIN CKPT DATA SET LOCK` at the start of JES2: the lock was never broken. `$HASP419 REPLY Y OR N TO CONFIRM RESET ON SYSTEM(S) name` after it: **never Y while that system lives**, it would be started anew under its own hands.
 * A catalog and the volumes it owns must be shared together. In TK5 SYS1.UCAT.TSO on TSO001 owns TSO001 to TSO003.
-* SYSDSN of the data sets of a user held for all systems means: a user can be logged on at one system only. The second LOGON says `JCL ERROR IN LOGON PROCEDURE`.
+* A user must not be logged on at two systems: `GLOBAL SYSIKJUA *` in the rules, and LOGON itself says `USERID ... IN USE`. Without that line the second LOGON fails with `JCL ERROR IN LOGON PROCEDURE`, if SYSDSN of his data sets is GLOBAL, and works if it is not, which is worse.
+  Up to v0.4-dev22 a rule for any QNAME but SYSDSN and those with scope SYSTEMS was read and never applied. Now the rules may make four different QNAMEs global; a fifth is refused with AOSX026E.
 
 ## Not there yet
 

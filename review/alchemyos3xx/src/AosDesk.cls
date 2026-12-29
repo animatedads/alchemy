@@ -61,6 +61,7 @@ halt: self~say("interrupted: nothing is kept, the state of before is as it was. 
   expose pair names
   do i=1 to 2; m=pair~plex~member(i); c=pair~machines[i]~cpu; self~say(names[i] "at" format(c~now/10000000,,3) "after" c~ic "instructions, PSW" c~pswString~c2x m~stopped word("in out",1+m~fenced)); end
   do u over pair~SHARED~makearray(" "); do i=1 to 2; d=pair~machines[i]~channels~device(u); if d~volume~holder==d then self~say("    " names[i] "has reserved" u", in vain came" d~volume~waiting~items); end; end
+  do p over .array~of(8080,2121); n=.S370Door~at(p)~counts; if n~items>0 then self~say("     the door" p": connections given to each system" n~makestring("L"," ")); end
 ::method ask private; expose pair asked names; use arg i,text; asked[i]=pair~clock+5; pair~machines[i]~connection("0009")~say(text)
 ::method wait4lock private
   expose pair
@@ -72,7 +73,7 @@ halt: self~say("interrupted: nothing is kept, the state of before is as it was. 
   use arg i
   m=pair~plex~member(i); if m~stopped\=="" then do; self~say(names[i] "has no power already"); return; end
   m~stopped="not loaded"; phase[i]="off"; taken[i]=.false; self~say("****" names[i] "HAS LOST ITS POWER ****")
-  do c over pair~machines[i]~connections; if \c~isA(.S370TN3270Connection) then iterate; c~hangUp; end
+  do c over pair~machines[i]~connections; c~hangUp; end
 ::method load                                              /* not before the other one has taken over: until then it breaks the locks of the dead one, and must not meet those of a living one */
   expose pair names phase taken
   use arg i
@@ -93,3 +94,4 @@ halt: self~say("interrupted: nothing is kept, the state of before is as it was. 
   do t over .array~of("AOSX0","LOGON","SESS","ABEND","*IE","$HASP493","system initialization"); if l~pos(t)>0 then return .true; end; return .false
 ::requires "AosPlex.cls"
 ::requires "socket.cls"
+::requires "S370Offload.cls"

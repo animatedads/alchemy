@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sets the paths and runs aos.rex.   ALCHEMY_REPO_ROOT: a clone of animatedads/alchemy (default: the one this folder is in)
-AOS_HERE=$PWD; export AOS_HERE; H=$(cd "$(dirname "$0")" && pwd); P=$(cd "${ALCHEMY_REPO_ROOT:-$H/..}/packages" && pwd) || exit 1; export AOS_EMULATOR="${AOS_EMULATOR:-$P/ibm_4361_oorexx_v0.4-dev22}"
+AOS_HERE=$PWD; export AOS_HERE; H=$(cd "$(dirname "$0")" && pwd); P=$(cd "${ALCHEMY_REPO_ROOT:-$H/..}/packages" && pwd) || exit 1; export AOS_EMULATOR="${AOS_EMULATOR:-$P/ibm_4361_oorexx_v0.4-dev23}"
 for d in "$AOS_EMULATOR" "$P/oorexx_terminal_machine_v0.22-candidate23" "$P/alchemy_objects_v0.8" "$P/oorexx_crypto_v0.8.3" "$P/msqlshim_v0.21.2" "$P/oorexx_logging_v0.7" "$P/oorexx_logging_stream_target_v0.1"; do [ -d "$d" ] || { echo "missing: $d"; exit 1; }; done
 command -v rexx >/dev/null || { echo "missing: rexx (ooRexx 5.3)"; exit 1; }
 export REXX_PATH="$H/src:$AOS_EMULATOR/src:$AOS_EMULATOR/isa:$P/oorexx_terminal_machine_v0.22-candidate23/src:$P/alchemy_objects_v0.8/src:$P/oorexx_crypto_v0.8.3/src:$P/msqlshim_v0.21.2/src:$P/oorexx_logging_v0.7/src:$P/oorexx_logging_stream_target_v0.1/src:$REXX_PATH"

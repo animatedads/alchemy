@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev22
+# IBM 4361 ooRexx machine, v0.4-dev23
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -134,6 +134,8 @@ A machine frozen with the servers running takes them up again: they listen, and 
 of before are reported as reset. Without the device the programs end with 0C1, as they always did.
 
 ## Several machines as one
+
+The 3172 with Offload can have one port in front of several machines (`share=8080`, class S370Door): a connection goes to the machine with the fewest, of those that live and whose program listens. That is what the Sysplex Distributor of IBM does.
 
 `src/S370Sysplex.cls` is the hardware of a sysplex: one clock, a coupling facility with locks, lists and validity bits, signals, disks that several
 machines share with a real RESERVE, and fencing. Programs reach it with DIAGNOSE; [docs/SYSPLEX.md](docs/SYSPLEX.md) has the orders. MVS 3.8j uses it through

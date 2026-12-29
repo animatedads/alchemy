@@ -103,7 +103,12 @@ What was tested, and what is not covered, is in docs/SYSPLEX.md of the emulator.
 | `look` | how far each one is, and who has reserved a common disk |
 | `loud`, `quiet`, `end` | every line of both consoles, or what matters; `end` keeps both in `WORK/plex/desk.plex`, Ctrl-C keeps nothing |
 
-One user can be logged on at one system only, because his data sets are locked for both; the second LOGON says `JCL ERROR IN LOGON PROCEDURE`. HTTPD ends with S0C1 on the pair: it has no network adapter there.
+A user can be logged on at one system only: `IKJ56425I LOGON REJECTED, USERID HERC01 IN USE`. That is the rule `GLOBAL SYSIKJUA *`. When his system dies he can log on at the other one.
+
+**The web and FTP servers have one door in front of both systems** (with overlay 20-services): 8080 and 2121 at 127.0.0.1. Whoever comes there is given to the system with the fewest connections, of those that live and whose server listens;
+one that has only just begun to listen comes last. When a system dies, what it was sending breaks off, and everybody after that goes to the other one. Each one also has ports of its own: TK5R 8081 and 2122, TK5S 8082 and 2123.
+A page takes HTTPD nine million instructions, about a second. More than two at a time at one system starve one another, because MVS gives the processor to the first task that wants it; that is so with a single system, too.
+`TEST=deskweb sh tests/desk3270.sh` asks for pages without a pause while TK5S dies and comes back.
 `tests/desk3270.sh` is a person with two terminals: he works at TK5R while TK5S loses its power, is loaded and comes back. TK5R answers a TSO command in 0.3 to 0.5 seconds all the time, 2.9 at worst.
 
 ### 40-kicks
@@ -144,8 +149,9 @@ On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 (`build`, `start`), v0.4-d
 | `pl1`, v0.4-dev19 | four small programs: conditions with ONCODE and ONSOURCE, FIXED DECIMAL division, FIXEDOVERFLOW, a program with syntax errors; 7 to 11 seconds each |
 | all five overlays from nothing, v0.4-dev21, 29 December 2026 | `build` 160 seconds, `start` one minute, then every overlay is checked: all work |
 | `plex`, v0.4-dev21 | two systems in 3 minutes: both in the sysplex, locks for all systems, PLEXISH on both logon screens |
-| `desk3270.sh`, v0.4-dev22 | two terminals, one system dies and comes back while a person works at the other: 6 minutes, all as it should be |
-| a fresh IPL, v0.4-dev22 | 30 seconds until MVS is complete; the emulator does not stare at a channel any more |
+| `TEST=deskweb desk3270.sh`, v0.4-dev23 | 126 of 127 pages came while TK5S died and came back; one broke off at the moment of the cut. With both systems 16 connections each |
+| `desk3270.sh`, v0.4-dev23 | two terminals, one system dies and comes back while a person works at the other: 6 minutes, all as it should be |
+| a fresh IPL, v0.4-dev23 | 30 seconds until MVS is complete; the emulator does not stare at a channel any more |
 | `run`, v0.4-dev21 | a deck of four jobs: one good with cards that look like a job in DD DATA, one without its data set, one with a JCL error, one with a program that is not there; each answer as it should be |
 | `sh run_tests.sh` | the parts that need no MVS |
 

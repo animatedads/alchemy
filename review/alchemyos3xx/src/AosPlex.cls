@@ -11,8 +11,8 @@
 ::attribute said get
 ::constant SHARED "0249 0190 0191 0192"                    /* the spool, and TSO001 to TSO003: SYS1.UCAT.TSO is on the first and owns all three. A catalog and its volumes are shared together or not at all */
 ::method init
-  expose plex machines names said work volumes emulator layers ports
-  self~log=.nil; use arg work,volumes,emulator,names,layers="",ports=.nil            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
+  expose plex machines names said work volumes emulator layers ports services
+  self~log=.nil; use arg work,volumes,emulator,names,layers="",ports=.nil,services=.false        /* PORTS: one for the 3270 terminals of each system; SERVICES: HTTPD and FTPD */            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
   plex=.S370Sysplex~new; plex~quantum=3000; machines=.array~new; said=.array~new; call SysMkDir work
   do i=1 to names~items; self~define(i); end
 /* both systems from the start: the first one makes the common spool new, the second joins it. Answers the questions that MVS and JES2 ask */
@@ -23,15 +23,19 @@
       if l~pos("IEA120A")>0 then self~command(i,"R 0,CONT",1); if l~pos("$HASP436")>0 then self~command(i,"R 0,Y",1); end
     if \up then raise syntax 40.900 array(names[i] "does not come up, see said.log"); self~go(20); self~note(names[i] "is complete"); end
 ::method define private
-  expose plex machines names said work volumes emulator layers ports
+  expose plex machines names said work volumes emulator layers ports services
   use arg i
   w=work"/"names[i]; call SysMkDir w; o=.array~new
   do l over .stream~new(emulator"/tools/tk5.conf")~arrayin
     k=l~word(1); if k="folder" then l="folder dasd="volumes "operator="w "spool="w "cards="w"/cards tapes="w"/tapes"; if k="reader" then l="reader" l~word(2)
-    if k="console" then l="console 0009 connect=operator:console.log replies="emulator"/tools/tk5.conf.replies"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then if ports==.nil then l=l~changestr("tn3270:3270","panel:"); else l=l~changestr("tn3270:3270","tn3270:"ports[i]); if k="lan" then iterate
+    if k="console" then l="console 0009 connect=operator:console.log replies="w"/replies.txt"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then if ports==.nil then l=l~changestr("tn3270:3270","panel:"); else l=l~changestr("tn3270:3270","tn3270:"ports[i]); if k="lan" then iterate
     if k="disk" & layers\=="" then if .stream~new(layers"/"l~word(2))~query("exists")\=="" then l=l "changes="layers"/"l~word(2)
     o~append(l)
   end
+  /* TCP: one door for both, 8080 and 2121, and ports of its own for each: 8081 and 2122 lead to the first system, 8082 and 2123 to the second. The ports for
+     the data of FTP are the same numbers in both; whoever has one keeps the other from it */
+  a=.stream~new(emulator"/tools/tk5.conf.replies")~arrayin; if services then do; o~append("offload 07C0 type=3172-3 connect=services: share=8080,2121 serve=8080:"8080+i",2121:"2121+i",22000-22200"); a=.array~of("IEA101A R 00,CMD=(00,75)"); end
+  f=.stream~new(w"/replies.txt"); f~open("write replace"); f~arrayout(a); f~close
   p=w"/machine.conf"; f=.stream~new(p); f~open("write replace"); f~arrayout(o); f~close
   m=.S370Configuration~read(p)~build; machines~append(m); said~append(.PlexConsole~new(self,i,w"/said.log")); m~connection("0009")~listener=said[i]
   if i>1 then do u over self~SHARED~makearray(" "); m~attach(u,.S370Disk~new(machines[1]~channels~device(u)~volume)); end

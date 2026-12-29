@@ -7,7 +7,7 @@
    TCP here is a server only. RFC 791, 792, 793 and 826 say what the packets look like. */
 ::options digits 20
 ::class S370Gateway public
-::constant module_version "0.4-dev22"
+::constant module_version "0.4-dev23"
 ::constant module_lastChanged "2026-12-28"
 ::constant SIZE 1460                                       /* bytes in a segment */
 ::constant ROOM 32768                                      /* the window that is offered: a service here takes everything at once */
