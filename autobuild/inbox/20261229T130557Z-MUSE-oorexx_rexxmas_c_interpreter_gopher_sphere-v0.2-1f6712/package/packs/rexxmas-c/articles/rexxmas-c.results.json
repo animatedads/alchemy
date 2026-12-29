@@ -1,0 +1,65 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-c",
+ "title": "What is measured, and against what",
+ "version": "0.2",
+ "summary": "Numbers of v0.41 on ooRexx 5.3.0, as recorded in the package README of 29 December 2026: run_tests.sh 1614 PASS, and the public c-testsuite at ISO 203 agree, 16 refused, 1 timeout, 0 wrong and GNU 209 agree, 10 refused, 1 timeout, 0 wrong. Sphere v0.1 recorded v0.36 at 1474 PASS, ISO 201 and GNU 202, 0 wrong. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.41 and this sphere v0.2: Muse, 29 December 2026.",
+ "invariants": [
+  "run_tests.sh: exit 0, 1614 lines that begin with PASS, none with FAIL (v0.40: 1557; v0.39: 1508; v0.36: 1474). The checks added since v0.36: const_struct_test.rex 12 (v0.37), clock_test.rex 9 (v0.38), tm_test.rex 13 (v0.39, expected values checked against gcc with TZ=UTC), v040_test.rex 48, v041_test.rex 56.",
+  "The other tests of integration.json: generated witnesses with an oracle in Python and no compiler (scan 175 cases, AIX integers 338, formats 200, unions 660, floating and callbacks 180, declarations and Unicode 255), cold recording and replay in separate processes, the OpenSSL connector (27 assertions), the libc connector through the Foreign Runtime (14 and 33 checks). All pass unchanged at v0.41.",
+  "The public c-testsuite (github.com/c-testsuite/c-testsuite, tests/single-exec, 220 cases), run with external_suite.py through witness.rex, C_SUITE_WORKERS=2. ISO flavour: 203 agree, 16 refused, 1 timeout, 0 wrong. GNU flavour: 209 agree, 10 refused, 1 timeout, 0 wrong. At v0.36: ISO 201, GNU 202, 0 wrong; v0.39: ISO 202/17/1, GNU 204/14/2; v0.40: ISO 203/16/1, GNU 208/11/1.",
+  "The remaining GNU refusals are undefined behaviour correctly refused (00032 a pointer below its array, 00103 and 00217 access through another type, 00141 and 00144 uninitialized reads, 00178, 00179 and 00184 printf conversions that do not match their arguments, 00200 left shift of a negative value) and 00041 at the step budget; the timeout in both flavours is 00040, the other step-budget case. At the default 8 workers on a 1.5-CPU machine 00204 and 00041 also time out (v0.40 figures: 202/15/3 ISO, 207/10/3 GNU, still 0 wrong).",
+  "Cases that left the refused list since v0.36: 00025 and 00214 (v0.39), 00204 in both flavours, 00209, 00210 and 00216 in GNU (v0.40), 00213 in GNU (v0.41). Each was compared with its expected output before it was counted.",
+  "So the ISO flavour can reach about 210 of 220 and no more while the rule of the lane holds: the refusals that remain are mostly programs that are undefined, plus the step-budget cases.",
+  "No customer C source was compiled for any of these numbers; the expected values in the new tests were checked against gcc when they were written, and the tests themselves call no compiler."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/run_tests.sh",
+   "sha256": "18e207d9388beed234b21d9938beefd8b88f7963b0c016329abafe5d11fda1b7"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/integration.json",
+   "sha256": "e6c3105f8b948cd1fd3fbfdb3361905c5b5b37fdb5fff12f9c174a6285249541"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/external_suite.py",
+   "sha256": "59a6112bda9d7d750525c09df34ec9f3bb9c6392d699e5e6f1849fe12e6c3c08"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/gnu_flavour_test.rex",
+   "sha256": "e8037030a2e8bc4d9607f2346f0e14e48a62c2b5342f854d55dda8e010a8ad6b"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/README.md",
+   "sha256": "547019dc8f83c0efb4dd4e72b4c1f27e14b6783ef29f482cb5d90dbc3a6e53a4"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/const_struct_test.rex",
+   "sha256": "fea9f0a7331c928a022c6be1f13a6a327e87cd9ec66f0fcfced6ab662e30a772"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/clock_test.rex",
+   "sha256": "1ff81a9c43511f609f6ce3e7b84997f4aa8fc608146cd8b8c0af5806a2241620"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/tm_test.rex",
+   "sha256": "884616e7e26514ff2792139e74356049c5f647d2d0b8b81380376402cec1d470"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/v040_test.rex",
+   "sha256": "54a42e6236caece7c42f35199cdcfc9523887e45d9f1939f0cd35423269fc1d0"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.41/v041_test.rex",
+   "sha256": "6fe121745ba9dcafdda00abf3f44aaf99dfa1b98f9fe453e51f21a018ead7c93"
+  }
+ ],
+ "related": [
+  "rexxmas-c.start",
+  "rexxmas-c.limits"
+ ]
+}
