@@ -1,0 +1,1 @@
+int main(){ std::vector<std::vector<int>> t(2+1,std::vector<int>(3+1,0)); t[1][2]=5; std::cout<<t.size()<<t[1][2]; std::map<int,std::vector<std::vector<int>>> z; std::cout<<z.size()+1; int a=16>>2; std::cout<<a; return 0; }

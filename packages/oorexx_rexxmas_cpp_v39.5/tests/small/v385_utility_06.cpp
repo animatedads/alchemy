@@ -1,0 +1,1 @@
+int main(){ int x = 7; std::cout<<x<<std::as_const(x); auto mv = std::move(x); std::cout<<mv<<std::forward<int>(mv)<<std::max(1, 2)<<std::min(3.5, 2.5)<<std::cmp_less(-1, 1u)<<std::cmp_equal(1, 1u)<<std::in_range<short>(70000)<<std::is_same_v<decltype(std::declval<int&>()), int&>; std::pair<int, int> pr{4, 2}; std::swap(pr.first, pr.second); std::cout<<pr.first; return 0; }
