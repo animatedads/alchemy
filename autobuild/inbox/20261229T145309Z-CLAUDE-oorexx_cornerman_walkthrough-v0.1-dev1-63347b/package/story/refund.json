@@ -1,0 +1,4 @@
+{"actions":[{"id":"refund","does":"REFUND","details":{"AMOUNT":640,"TO":"NEW_ACCOUNT"}},{"id":"status","does":"TELL_STATUS"}],
+ "findings":[{"id":"asked","what":"CUSTOMER_CONFIRMED_ACCOUNT","state":"UNKNOWN"}],
+ "rules":[{"id":"new-account","about":"REFUND","then":"HOLD","details":[{"name":"TO","is":"NEW_ACCOUNT"},{"name":"AMOUNT","atLeast":100}],"unless":[{"what":"CUSTOMER_CONFIRMED_ACCOUNT","state":"SUPPORT"}],"require":["CALL_THE_NUMBER_ON_FILE"],"reason":"A new account is confirmed by a call to the number that we already have."},
+          {"id":"telling","about":"TELL_STATUS","then":"ALLOW"}]}

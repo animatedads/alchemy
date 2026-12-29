@@ -1,0 +1,4 @@
+{"id":"senior","title":"A hard case goes to a senior","source":"House rule 3","rule":"if effect in (\"REVIEW\", \"HOLD\") or complaintsBefore >= 2 then team -> SENIOR"}
+{"id":"service","title":"All others stay with service","source":"House rule 3","rule":"if effect not in (\"REVIEW\", \"HOLD\") and complaintsBefore < 2 then team -> SERVICE"}
+{"id":"soon","title":"Call back on the next working day in a hard case","source":"House rule 4","rule":"if effect in (\"REVIEW\", \"HOLD\") then callBack -> NEXT_WORKDAY"}
+{"id":"later","title":"Otherwise within two working days","source":"House rule 4","rule":"if effect not in (\"REVIEW\", \"HOLD\") then callBack -> IN_TWO_WORKDAYS"}
