@@ -1,0 +1,98 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_cloud_emulator/1.5.0/9ce7bf0a7db3635e0fcbfb7c05836b33f37fa9a42d4c657df0b02466082e6646.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_cloud_emulator",
+    "version": "1.5.0"
+  },
+  "published_tree": "packages/oorexx_cloud_emulator_v1.5.0",
+  "run": {
+    "elapsed_ms": 96.977,
+    "ended_at": "2026-12-29T00:34:46.792Z",
+    "started_at": "2026-12-29T00:34:46.695Z"
+  },
+  "run_id": "20261229T003446Z-9ce7bf0a7db3",
+  "runner": {
+    "started_at": "2026-12-28T06:58:18.327Z",
+    "started_ns": 1798441098327525010
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": 1798500923886498065,
+    "ctime_ns": 1798500923886498065,
+    "filename": "cloud-emulator-v1.5.zip",
+    "kind": "zip-wrapped",
+    "mtime_ns": 1798500923865497784,
+    "original_sha256": "653c6ee44c4ef2541fe80f621def8ba2b52d0f682a7dd6c429817cd6a29c6389",
+    "sha256": "9ce7bf0a7db3635e0fcbfb7c05836b33f37fa9a42d4c657df0b02466082e6646",
+    "size": 64833,
+    "tree_sha256": "9ce7bf0a7db3635e0fcbfb7c05836b33f37fa9a42d4c657df0b02466082e6646",
+    "wrapper_dir": "cloud-emulator"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/run_tests.rex"
+      ],
+      "elapsed_ms": 36.583,
+      "ended_at": "2026-12-29T00:34:46.737Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln/src"
+      },
+      "name": "cloud-tests",
+      "returncode": 0,
+      "started_at": "2026-12-29T00:34:46.700Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/01-cloud-tests.stderr.txt",
+      "stdout_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/01-cloud-tests.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/run_change_tests.rex"
+      ],
+      "elapsed_ms": 28.406,
+      "ended_at": "2026-12-29T00:34:46.766Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln/src"
+      },
+      "name": "change-tester-tests",
+      "returncode": 0,
+      "started_at": "2026-12-29T00:34:46.737Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/02-change-tester-tests.stderr.txt",
+      "stdout_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/02-change-tester-tests.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/run_v15_tests.rex"
+      ],
+      "elapsed_ms": 20.61,
+      "ended_at": "2026-12-29T00:34:46.787Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-xdd3apln/src"
+      },
+      "name": "v15-return-path-tests",
+      "returncode": 0,
+      "started_at": "2026-12-29T00:34:46.766Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/03-v15-return-path-tests.stderr.txt",
+      "stdout_path": "autobuild/results/20261229T003446Z-9ce7bf0a7db3/logs/03-v15-return-path-tests.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
