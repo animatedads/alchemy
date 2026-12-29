@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "asm.loops",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev64",
+ "title": "Virtual commands: a written-out loop in one snap",
+ "section": "architecture",
+ "summary": "Most long loops are no REP: load, store, move the two places on, count down, jump back. Since 0.1-dev34 the x86-64 chip reads such a loop when its branch at the end is taken, proves what one turn does, and does the turns that are sure in one step. With virtcomm off every turn is stepped.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Proved about a turn: registers that move in equal steps (INC, DEC, ADD, SUB with a constant or a register the loop leaves alone, LEA of a register on itself); registers set anew in every turn (MOV from memory, a constant or such a register, MOVZX, MOVSX, XOR of a register with itself); stores of a constant, such a register, a counter, or what the same turn loaded, at addresses that move by the size of the element or stay",
+  "The end: LOOP, or JNE JB JAE JA JBE JL JGE JG JLE JS JNS behind DEC, SUB, INC, ADD, CMP with a constant or a register, or TEST of a register with itself; from this the chip knows for how many turns the jump is sure to be taken",
+  "All of these turns but the last are one snap; the last is carried out instruction by instruction in the same step, so the flags and the registers a turn sets are the chip's own",
+  "One entry of the tape, AsmStep~turns says how many turns; one step back takes all of them back",
+  "Stepped as always: a loop with a second branch, a call, PUSH, a string instruction; a sum or any value that one turn hands to the next; a store that lies over a load or another store; a store into the program; bytes that were never set; a register without a value; fewer than four sure turns",
+  "Stepped also when a breakpoint lies in the loop (machine~stopsAt, or the breakpoints given to run), when somebody watches for a change (machine~watched), and when a device is attached",
+  "A range that runs out of memory: the turns before the end are snapped, the wrong turn is stepped and refused where the chip refuses it; a refusal is the same on and off",
+  "If a snap fails after it has begun, all of it is taken back, the loop is stepped from then on, and the run gets the note SNAP_WITHDRAWN",
+  "examples/blocks.asm: 16 MiB in 256 blocks of 64 KiB, 3,857 steps and 31 seconds with the switch on; one block with the switch off is 425,996 steps and 135 seconds",
+  "Witness: 1,050 random loops, the switch on against off, 0 differ; three planted defects were found (21 of 60, 12 of 80, 30 of 80)",
+  "Not in it: a branch inside the loop, sums, stores with gaps, a compare with memory at the end, every other chip"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/blocks.asm",
+  "rexx asm.rex trace FILE shows: [N turns of this loop in one snap]",
+  "rexx tests/witness/virtloop.rex 300 11"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev64/src/X86_64.cls",
+   "sha256": "b58b3f25b57f8fceb5283539b157f9f493aa8427ab6ab6066f93b72120fe2539",
+   "claim": "the methods loopSnap, loopPlan, loopAnalyse, loopTurns, loopBulk and the class X86Loop"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev64/src/AsmMachineCore.cls",
+   "sha256": "8eb03cf35c60eff353d2a8125aaa0ac7c9e6346e56db4fc01e13541764d24018",
+   "claim": "AsmMachine: snapped, stopsAt, watched, maySnap; AsmStep: turns"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev64/tests/test_virtloop.rex",
+   "sha256": "62fae9226af5c46487ade29ab72f223e309b20dcb60028c2bf239d815fd9c1f7",
+   "claim": "26 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev64/tests/witness/virtloop.rex",
+   "sha256": "36c319197c3df877079644f57e7268ad8eb57f364e65bbf2cc72a339b281fcf7",
+   "claim": "random loops, the switch on against the switch off"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev64/examples/blocks.asm",
+   "sha256": "819a3a2da3869e949b65cd20611ba7e6b069cc5b8ffb73653734427eab203045",
+   "claim": "the copy in blocks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
