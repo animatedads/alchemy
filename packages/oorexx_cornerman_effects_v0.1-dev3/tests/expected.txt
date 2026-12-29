@@ -1,0 +1,19 @@
+oorexx_cornerman_effects v0.1-dev1 -- expectations, written before the code. The estate's effect models as an API of Cornerman.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 28 December 2026. Order: Tom Dyer, 28 December 2026, 23:38. The models are by ChatGPT and are not changed.
+
+EF01 Four questions, each over MCP and over POST /api/effects/NAME: customer (what a conversation did to the relationship), reputation (what a planned
+     action risks, where and why), legal (what the caller's own rules and contracts say to an action), intervention (did a measure help, and did it harm).
+EF02 The status and the findings are those of the model. A direct call of the model with the same input gives the same. Where this package changes a
+     status, the answer says so and gives the status of the model too.
+EF03 A word that a model does not know is refused, with its place and the words that are allowed. The models pass over such a word in silence.
+EF04 Nothing found is not the same as nothing looked at: NOT_ASSESSED when nothing was given that could be judged, NO_RULE when no rule is about the action.
+     What was left out is named in notSaid, what met nothing in the context in matchedNothing.
+EF05 legal: a fact that nobody gave leads to REVIEW_REQUIRED, never to a yes. For each missing yes-or-no fact the answer says what each side would give.
+EF06 legal: the order of the rules never changes the answer.
+EF07 legal says that the rules are those of the caller, and that it is no legal advice. The package holds no law.
+EF08 customer never says that one thing caused another: a candidate, with other explanations. intervention: an association, never a cause.
+EF09 No text of a customer: codes, numbers and dates only, apart from titles and clauses of the caller's own rules. An address with @ is refused. Nothing is kept.
+EF10 Same question, same answer, byte for byte, but for a time that the caller left out.
+EF11 A broken body is refused with 400 and wrong content with 422 and its places. No input stops the program.
+EF12 In the real core: loads, no refusal by the plugin guard, a read-only account may ask, no key no answer, one meter. Under half a second a question.
+EF13 effects.words gives every allowed word with its meaning, and one example for each question that can be sent as it is.
