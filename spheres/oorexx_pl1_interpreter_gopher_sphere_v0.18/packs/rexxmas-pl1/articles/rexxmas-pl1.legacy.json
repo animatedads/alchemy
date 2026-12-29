@@ -1,0 +1,61 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.legacy",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Source as card images, and one layout laid over another: DEFINED, two BASED layouts, UNSPEC",
+ "version": "0.18",
+ "summary": "Since v0.6. Tom Dyer, 29 December 2026: most people's PL/I was compiled thirty years ago and nobody has touched it since. Such source is card images, and such programs read the same bytes in more than one way. Both are run now. No compiler judged these results; the bytes are those the manuals give for records. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Margins: e~margins = .array~of(2, 72), or pl1.rex --margins 2,72. Only the text in those columns is read; the sequence numbers in 73 to 80 and the control character in column 1 are left out. Line numbers stay those of the file.",
+  "A first line *PROCESS MARGINS(2,72); sets the margins by itself. Every *PROCESS or %PROCESS line is passed over; its other options are not read.",
+  "With no margins set, a REFUSE SYNTAX of a source in which more than half the lines have digits in columns 73 to 80 says that it looks like card images and names the option. The engine does not guess the margins by itself.",
+  "DEFINED: DCL B ... DEFINED A, with POSITION(n) or without. B can be a scalar, an array or a structure. Each reference to B makes B anew from the bytes of A; each store into B writes only the bytes of the item stored into back to A.",
+  "Two BASED layouts on one pointer: when the pointer addresses storage with another layout than the BASED variable used, the variable is a view of that storage in the same way. Before v0.6 this was REFUSE OVERLAY.",
+  "Since v0.13 UNSPEC takes an expression too, as UNSPEC(SUBSTR(W, 3, 2)) or UNSPEC(H + 1): the bytes its value has in storage. Found when the record-file witness job was written.",
+  "UNSPEC(x) answers the bytes of x as a bit string; UNSPEC(x) = bits sets them, short values filled with zero bits on the right, long ones cut.",
+  "The bytes: CHARACTER one byte a character; PICTURE as its characters; FIXED DECIMAL packed, sign C or D in the last half byte; FIXED BINARY in 1, 2, 4 or 8 bytes in the byte order of the flavour; VARYING with a length of two bytes in front. Characters are code page 037 in the flavours zos, f and as400, whatever ebcdicRecords says, and ISO 8859-1 otherwise.",
+  "REFUSE OVERLAY: a view that needs more bytes than lie under it (the real program would read or spoil its neighbour); a view over or of BIT, FLOAT of extended precision or any other data without a byte model; a view of a constant.",
+  "REFUSE UNINITIALIZED with the count of bytes: a value used when only some of its bytes were given a value. Storage that is filled piece by piece through a view holds together: the bytes that were set are kept.",
+  "Bytes that are no value of the type raise CONVERSION when the value is used (a PICTURE over letters) or are refused as they were before (a packed decimal with no sign).",
+  "The AS/400 flavour refuses DEFINED (manual p. B-9) and has UNSPEC (p. 15-25).",
+  "Limits: a view passed as an argument is a copy of that moment; watch and stopOnChange see the name stored into, not the other names of the same bytes; alignment in the flavours zos, f and as400 (see below); no iSUB; SUBSTR of a string that is only partly set is refused whole.",
+  "Alignment, since v0.14, in the flavours zos and f: a FIXED BINARY member of up to 15 digits stands on a halfword boundary and a longer one on a fullword boundary; CHARACTER, PICTURE and FIXED DECIMAL on any byte. The mapping is that of the IBM compilers: members are taken in pairs from the left, the next member is put on its boundary and the unit before it is moved up to it, so padding appears only where both alignments cannot be had; a minor structure is mapped first and carries its own alignment and the place of its first byte past a boundary. CHAR(1), BIN(31), CHAR(1), BIN(31) is 13 bytes with three bytes of padding before the last member; CHAR(4), DEC(5), DEC(7,2), BIN(15), BIN(31) needs none. UNALIGNED on the structure or on a member takes the alignment away; ALIGNED gives it back. The padding is in records, in UNSPEC and under DEFINED and BASED views. src/PlStreamIO.cls mapUnit; tests/programs/aligned.pli. No compiler has judged these layouts, but the rule is printed by IBM in SC09-1156, p. 5-12 and 5-13 (pad = mod(d2 - (d1 + l1), min(a1, a2))), and the example there comes out the same: DECLARE 1 A(2,5), 5 B BINARY(15), 5 C BINARY(31) is 78 bytes, each element 6 bytes beginning 2 bytes past a word boundary with 2 bytes of padding between elements. Since v0.15 the as400 flavour aligns as its figure 5-1 says: BINARY FIXED of 1 to 15 digits on a halfword, of 16 to 31 on a word, unless UNALIGNED. The fields of a record format from DDS are declared UNALIGNED (p. 8-77), so those records have no padding. tests/programs/as400_mapping.pli. The workstation flavour has no padding.",
+  "Floating point as bytes, since v0.16: FLOAT of short precision is 4 bytes and of long precision 8, in records, in UNSPEC and under views. In the flavours zos and f the form is the hexadecimal one of System/360: a sign, a power of 16 in excess 64 and 6 or 14 hexadecimal digits; FLOAT DECIMAL to 6 digits and FLOAT BINARY to 21 are short. 1 is X'41100000', 0.1 is X'4019999A', -118.625 is X'C276A00000000000'. In the workstation and as400 flavours the form is IEEE 754, in the byte order of the flavour; in as400 FLOAT DECIMAL to 7 digits and FLOAT BINARY to 24 are short (figure 5-1). A float member stands on a boundary of its own length where the flavour aligns. The value keeps its decimal digits as before; reading bytes back rounds to them. Extended precision has no byte model. tests/programs/float_bytes_zos.pli and float_bytes_ws.pli.",
+  "Pointers as bytes, since v0.18: a POINTER is 4 bytes (16 in as400, on a boundary of 16 bytes, figure 5-1; a fullword boundary in zos and f), in records, in UNSPEC and under views. The interpreter has no real addresses: the first time a pointer is wanted as bytes, what it points to gets the number X'00100000', the next X'00100010', and so on. Read back, the number finds the same storage, freed or not. NULL is X'FF000000' in zos and f and zero in the workstation and as400 flavours. Any other bytes are not a pointer of this run: the program goes on until that pointer is used, then REFUSE BAD_POINTER. A pointer that goes into a record gets the note POINTER_IN_RECORD. STORAGE(x) and STG(x) give the bytes of a variable with its padding, also of a BASED variable whose pointer is not set; the f flavour has no STORAGE. No compiler judged this: the numbers are made up, pointer arithmetic is not there, and the tags of AS/400 pointers are not modelled. tests/programs/pointer_bytes_zos.pli, pointer_bytes_ws.pli, pointer_bytes_as400.pli.",
+  "tests/programs: cards, cards_process, f_cards, overlay, overlay_zos, f_overlay_long, f_overlay_garbage, f_overlay_float."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/src/PlEngine.cls",
+   "sha256": "3ab841ca317f43a49e57b9893110a13db08b30ac3a67596caa2a282f4e1f82c1"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/src/PlStreamIO.cls",
+   "sha256": "d380d37664e380eaebd9a43a28b50ccce35baa4bef350b493cd5145bf18eb8cd"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/src/PlBuiltins.cls",
+   "sha256": "d93d4dbb9f4eb1a4a5fe2d245bfaf2b919ea6ba6d0ee079986ded63614e5fc19"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/src/PlParser.cls",
+   "sha256": "281b49df9227adc34cd727bd760a2bed782664a2cdcee6be610fdf1cac66c4ae"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/src/PlDialect.cls",
+   "sha256": "92b92c65452282a78201fa8d57df26e13830322ac059c0577d06ea98a0e91418"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.18/bin/pl1.rex",
+   "sha256": "b278f303b650c2c9e1f6904de03c963c57ee5b3408e7223ac7af605c9fb70b89"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits"
+ ]
+}
