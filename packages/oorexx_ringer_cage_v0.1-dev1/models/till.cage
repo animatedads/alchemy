@@ -1,0 +1,14 @@
+# step 3 of Tom Dyer's test: a PC behind the router, a web server, and a database that passes as MySQL
+switch CORE
+vlan   10 OFFICE
+vlan   20 SERVERS
+router EDGE 10.0.10.1 vlan 10 port 23 10.0.20.1 vlan 20 port 24
+uses   CageRinger.cls
+linux  PC   10.0.10.40 vlan 10 port 1 Debian 12 with bash.
+linux  PC2  10.0.10.41 vlan 10 port 2 Debian 12 with bash.
+linux  WEB  10.0.20.20 vlan 20 port 3 Debian 12 with bash.
+ringer DB   10.0.20.30 vlan 20 port 4
+at DB: ringer sql - CREATE DATABASE shop
+at DB: ringer sql shop CREATE TABLE stock (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, name VARCHAR(30) NOT NULL UNIQUE, n INT UNSIGNED NOT NULL) ENGINE=InnoDB
+at DB: ringer sql shop CREATE TABLE sales (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, stock_id INT NOT NULL, n INT NOT NULL, at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (stock_id) REFERENCES stock(id))
+at DB: ringer sql shop INSERT INTO stock (name, n) VALUES ('bolt', 500), ('nut', 40)
