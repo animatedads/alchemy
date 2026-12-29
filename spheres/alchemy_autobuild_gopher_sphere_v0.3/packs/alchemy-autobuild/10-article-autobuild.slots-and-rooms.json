@@ -1,0 +1,75 @@
+{
+  "kind": "article",
+  "id": "autobuild.slots-and-rooms",
+  "version": "0.3",
+  "sphere": "alchemy-autobuild",
+  "title": "v0.5.6: three builds at once, each isolated",
+  "summary": "From v0.5.6 up to three submissions run at the same time (config parallel, 1 to 8; 1 is v0.5.4's queue). Each runs in a slot, <root>/slots/N, with its own checkout of main as ALCHEMY_REPO_ROOT, its own staging folder and its own ALCHEMY_AUTOBUILD_ROOT. The checkout is put back to main and swept before every run. Each test command also gets rooms of its own: /tmp, /dev/shm, IPC, and a network with loopback only, so builds can use the same port or the same /tmp file name. A build that fails in a slot writes nothing; when everything older has finished it runs again alone, in the service's checkout, without rooms, and only that verdict is written. So a FAIL receipt is never the product of running side by side.",
+  "invariants": [
+    "A test must not write into ALCHEMY_REPO_ROOT. What it leaves there is swept, logged as slot-swept, and never published.",
+    "A test that needs the real network says so: \"parallel\": {\"network\": true} in integration.json. Without it the test sees loopback only, fails in the slot, and costs a second run alone.",
+    "A test that must have the machine to itself says \"parallel\": {\"exclusive\": true}.",
+    "The home folder, the display and D-Bus are shared between builds. Rooms separate builds; they are not a security boundary.",
+    "A really failing package runs twice: once in a slot, once alone. Only the second writes a result and a receipt.",
+    "ZIPs from Downloads and submissions in main's own inbox folder run alone, as before."
+  ],
+  "procedure": [
+    "Read ~/alchemy-autobuild/queue.log: one JSON line for each start, finish, not-yet, withdrawn, slot-swept, slot-refused.",
+    "python3 ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py --config ~/alchemy-autobuild/config.json --status",
+    "To go back to one at a time: \"parallel\": 1 in config.json, then systemctl --user restart alchemy-autobuild"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.6 tests (39 of its own, then v0.5.4's 14 and the inherited 12) in a cloud workspace on 2026-12-29; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 9,
+      "line_end": 14,
+      "claim": "Slots."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 16,
+      "line_end": 19,
+      "claim": "Rooms and the sandbox setting."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 21,
+      "line_end": 27,
+      "claim": "A FAIL comes only from a run alone."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "7c2d10df3be1aa802a3edfc9b6b8c2dc08988cb67052e750cf26b7b2d9621182",
+      "member": "packages/alchemy_autobuild_v0.5.6/sandbox_exec.py",
+      "line_start": 8,
+      "line_end": 16,
+      "claim": "What a room is."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "521fe41a7685f26d13211753367cf7828405fd895df48c269833aa98bcbd1db8",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_parallel.py",
+      "line_start": 210,
+      "line_end": 222,
+      "claim": "Three builds on one port and one /tmp name pass side by side."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "521fe41a7685f26d13211753367cf7828405fd895df48c269833aa98bcbd1db8",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_parallel.py",
+      "line_start": 249,
+      "line_end": 260,
+      "claim": "The slot's FAIL leaves no result."
+    }
+  ]
+}

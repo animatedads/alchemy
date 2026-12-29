@@ -1,0 +1,65 @@
+{
+  "kind": "article",
+  "id": "autobuild.what-waits-for-what",
+  "version": "0.3",
+  "sphere": "alchemy-autobuild",
+  "title": "v0.5.6: a submission that needs another one in the queue waits for it",
+  "summary": "With several builds at once, a submission must not start before something it needs is on main. v0.5.6 holds a submission while an OLDER waiting or running submission (1) will publish a folder whose name the held one mentions in its own text files (packages/foo_v0.1-dev7 gives the word foo_v0.1-dev7; whole names only), or (2) publishes to the same path; and (3) while any waiting submission is one it names itself in integration.json: \"parallel\": {\"requires\": [\"foo_v0.1-dev7\"]}. It starts when the other has its receipt, whatever the verdict. Spheres are not held for a mention (a sphere's tests do not need its package) and still go first; a sphere may say requires. The state file lists who is held and why.",
+  "invariants": [
+    "Depend on a package that is in the queue? Name its published folder in your files, or say it in parallel.requires. Then you are held, not failed.",
+    "Dependencies still come from ALCHEMY_REPO_ROOT, never from the network or the author's machine.",
+    "A dependency that is neither mentioned nor required is not seen. The submission then fails in the slot, writes nothing, and runs again in its turn after everything older.",
+    "A mention in prose (a changelog naming the previous version's folder) also holds. That costs waiting time only.",
+    "Submissions run oldest first among those that may start; a later version never waits for a withdrawn one."
+  ],
+  "procedure": [
+    "Put \"parallel\": {\"requires\": [\"<published folder name of the other package>\"]} in integration.json when your tests read another queued package.",
+    "Look at \"held\" in ~/alchemy-autobuild/runner-state.json to see who waits for whom."
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.6 tests (39 of its own, then v0.5.4's 14 and the inherited 12) in a cloud workspace on 2026-12-29; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 29,
+      "line_end": 39,
+      "claim": "The three reasons to hold, and the sphere rule."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 251,
+      "line_end": 253,
+      "claim": "Whole names only."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 272,
+      "line_end": 295,
+      "claim": "How holds are worked out."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "521fe41a7685f26d13211753367cf7828405fd895df48c269833aa98bcbd1db8",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_parallel.py",
+      "line_start": 319,
+      "line_end": 329,
+      "claim": "Held, run once, passed."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "521fe41a7685f26d13211753367cf7828405fd895df48c269833aa98bcbd1db8",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_parallel.py",
+      "line_start": 341,
+      "line_end": 350,
+      "claim": "Spheres: mention does not hold, requires does."
+    }
+  ]
+}
