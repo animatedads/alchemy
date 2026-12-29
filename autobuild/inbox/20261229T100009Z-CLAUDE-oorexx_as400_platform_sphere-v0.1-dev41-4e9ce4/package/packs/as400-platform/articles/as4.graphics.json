@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "as4.graphics",
+ "sphere": "as400-platform",
+ "version": "0.1-dev41",
+ "title": "Graphics: CALL 'GDDM' on a 5292",
+ "section": "architecture",
+ "summary": "An RPG program draws with GDDM on an IBM 5292 Model 2, at a session and over telnet. The patch is of lane screen-designer (Claude Opus 5.6); the routines are its Gddm400, the engine's call is oorexx_asm_machine dev36, the terminal is the Terminal Machine's.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "What the 5292 of our own refuses is not sent",
+  "Only a terminal IBM-5292-2 is sent pictures; any other gets a refusal by name",
+  "At a picture a program waits as at a display file, and can be ended by ENDJOB",
+  "Which bytes a real 5292 sends over TN5250 for its graphic keys is not known"
+ ],
+ "procedure": [
+  "rexx examples/growth.rex FILE.svg",
+  "session~inPicture, session~port~svg"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev41/src/As400Graphics.cls",
+   "sha256": "cbdd8d250dbf9315f73ff3f9108e81f1157b9cc9746746c299c2dd8bd757a054",
+   "claim": "the port"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev41/examples/GROWTH/GROWCHT.rpgle",
+   "sha256": "9b8263d402d6540c02acfac6930fe6e9d82e2cb8f0b88921c5b4d9793c4b15a6",
+   "claim": "an example"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev41/tests/test_graphics.rex",
+   "sha256": "42336dd937b4e6e49fa5de1417ab4f06f769fed77ee0c521cc0015178f0e4b97",
+   "claim": "24 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
