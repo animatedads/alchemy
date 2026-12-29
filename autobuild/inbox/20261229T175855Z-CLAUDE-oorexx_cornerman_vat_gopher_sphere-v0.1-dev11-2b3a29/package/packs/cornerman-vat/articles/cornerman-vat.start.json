@@ -1,0 +1,32 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev11",
+ "title": "What it is, and where things stand",
+ "summary": "oorexx_cornerman_vat is a Cornerman plugin: a seller without an establishment in the UK asks by API whether UK VAT applies to a sale, who accounts for it, the amount, and the VAT period. Also a digital product with a buyer in the UK or Australia, and rounding in the 27 EU states and the UK. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "dev11 has six new rules for a digital service bought by a business outside the UK. It asks whether it was bought for a UK office with permanent staff, whether the people who use it are in the UK, and whether the customer has a UK VAT number.",
+  "Since dev10 an answer to a sale names in restsOn the facts on which it hangs, and what would come out otherwise. Send only what the seller said: NEEDS names what is missing. An agent on Haiku 5.5 gave a made-up amount in 8 of 9 cases before and in 1 of 9 after. Sphere cornerman-vat-trial.",
+  "Tom Dyer approved AP10 on 29 December 2026 at 11:41 (yes please), as Claude read it. He approved SA27 to SA30 the same day at 17:30 (yes, but it indicates work). SA31 and SA32 are a draft until he approves them.",
+  "Nobody with knowledge of VAT has checked the rules. Do not use it for real sales before that. Each answer says so in checkedBy.",
+  "Tested in the real core, oorexx_cornerman v0.1-dev44, with oorexx_cornerman_rules v0.1-dev25 and oorexx_business_rules v0.1-dev13. None was changed.",
+  "6 of 6 integration tests pass from the unpacked zip. No rate changed since v0.1-dev6. dev8 changes only what is reported to the meter. Nothing is installed.",
+  "The lists SA01 to SA26 and VR01 to VR08 were approved by Tom Dyer on 27 December 2026. The lists UK01 to UK06 and AP01 to AP10 are drafts."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev11.zip",
+   "sha256": "df00ba79dff854bd14a50db2e5143c6962079b51331ecd7fe4c5235d8406e9c1"
+  }
+ ],
+ "related": [
+  "cornerman-vat.api",
+  "cornerman-vat.sale",
+  "cornerman-vat.card",
+  "cornerman-vat.rounding",
+  "cornerman-vat.limits"
+ ]
+}
