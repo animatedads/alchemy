@@ -1,0 +1,128 @@
+**FREE
+// FLYFMNT - FlyLo RPG IV, called by CL driver FLYRUN. Tom Dyer.
+DCL-PI *N;
+  SESCOMP CHAR(8);
+  SESROLE CHAR(10);
+  SESRULE CHAR(14);
+  USERID CHAR(10);
+  ACTION PACKED(2:0);
+END-PI;
+DCL-F FLMNTDSP WORKSTN;
+DCL-F FLIGHTS USAGE(*INPUT:*UPDATE:*OUTPUT:*DELETE) KEYED;
+DCL-F BOOKINGS USAGE(*INPUT:*UPDATE:*OUTPUT:*DELETE) KEYED;
+DCL-F JOURNAL USAGE(*INPUT:*OUTPUT) KEYED;
+DCL-S N PACKED(5:0);
+DCL-S JEV CHAR(20);
+DCL-S JDET CHAR(50);
+FMACT = 'D';
+EXSR FLTMNTSCR;
+*INLR = *ON;
+RETURN;
+
+BEGSR FLTMNTSCR;
+  DOW 1 = 1;
+  IF SESCOMP = 'ZORIN';
+    FMMSG = 'DENY_COMPANY flight maintenance needs FLYLO or DRAX';
+    EXFMT FLTMNT;
+    LEAVE;
+  ENDIF;
+  EXFMT FLTMNT;
+  IF *IN03 OR *IN12;
+    LEAVE;
+  ENDIF;
+  SELECT;
+    WHEN FMACT = 'A';
+      CHAIN FMFLT FLIGHTS;
+      IF %FOUND(FLIGHTS);
+        FMMSG = 'REJECT_DUPLICATE flight ' + %TRIM(FMFLT);
+      ELSEIF FMFLT = ' ' OR FMFROM = ' ' OR FMTO = ' ' OR FMCAP <= 0;
+        FMMSG = 'Flight, from, to and capacity are required';
+      ELSE;
+        FLTNO = FMFLT;
+        FROMC = FMFROM;
+        TOC = FMTO;
+        DEPTM = FMDEP;
+        ARRTM = FMARR;
+        FARE = FMFARE;
+        CUR = 'AUD';
+        CAPACITY = FMCAP;
+        OVERLIM = FMOVER;
+        SEATS = FMCAP + FMOVER;
+        FSEATS = FMFSEAT;
+        STATUS = 'ON_TIME';
+        OPERCO = FMOPER;
+        IF OPERCO = ' ';
+          OPERCO = SESCOMP;
+        ENDIF;
+        WRITE FLIGHTR;
+        JEV = 'FLIGHT_ADD';
+        JDET = %TRIM(FMFLT) + ' ' + FMFROM + '-' + FMTO
+               + ' cap ' + %CHAR(FMCAP) + ' over ' + %CHAR(FMOVER);
+        EXSR JOURNALIT;
+        FMLINE = %TRIM(FMFLT) + ' ' + FMFROM + '-' + FMTO
+                 + ' sell ' + %CHAR(SEATS) + ' cap ' + %CHAR(CAPACITY);
+        FMMSG = 'ADDED flight ' + %TRIM(FMFLT);
+      ENDIF;
+    WHEN FMACT = 'R';
+      N = 0;
+      CLOSE BOOKINGS;
+      OPEN BOOKINGS;
+      READ BOOKINGS;
+      DOW NOT %EOF(BOOKINGS);
+        IF FLTNO = FMFLT AND BSTATUS <> 'CANCELLED'
+           AND BSTATUS <> 'BUMPED';
+          N = N + 1;
+        ENDIF;
+        READ BOOKINGS;
+      ENDDO;
+      CHAIN FMFLT FLIGHTS;
+      IF NOT %FOUND(FLIGHTS);
+        FMMSG = 'Flight ' + %TRIM(FMFLT) + ' not in FLIGHTS';
+      ELSEIF N > 0;
+        FMMSG = 'REJECT_FLIGHT_IN_USE ' + %CHAR(N)
+                + ' active bookings on ' + %TRIM(FMFLT);
+      ELSE;
+        DELETE FLIGHTR;
+        JEV = 'FLIGHT_REMOVE';
+        JDET = %TRIM(FMFLT);
+        EXSR JOURNALIT;
+        FMLINE = ' ';
+        FMMSG = 'REMOVED flight ' + %TRIM(FMFLT);
+      ENDIF;
+    WHEN FMACT = 'D';
+      CHAIN FMFLT FLIGHTS;
+      IF NOT %FOUND(FLIGHTS);
+        FMMSG = 'Flight ' + %TRIM(FMFLT) + ' not in FLIGHTS';
+      ELSE;
+        FMLINE = %TRIM(FLTNO) + ' ' + FROMC + '-' + TOC + ' sell '
+                 + %CHAR(SEATS) + ' cap ' + %CHAR(CAPACITY)
+                 + ' over ' + %CHAR(OVERLIM) + ' F ' + %CHAR(FSEATS)
+                 + ' ' + %TRIM(STATUS);
+        FMMSG = 'Displayed from FLYLO/FLIGHTS';
+      ENDIF;
+    OTHER;
+      FMMSG = 'Action is A R or D';
+  ENDSL;
+  EXFMT FLTMNT;
+  LEAVE;
+  ENDDO;
+ENDSR;
+
+BEGSR JOURNALIT;
+  DOW 1 = 1;
+  N = 0;
+  CLOSE JOURNAL;
+  OPEN JOURNAL;
+  READ JOURNAL;
+  DOW NOT %EOF(JOURNAL);
+    N = N + 1;
+    READ JOURNAL;
+  ENDDO;
+  JSEQ = N + 1;
+  JEVENT = JEV;
+  JDETAIL = JDET;
+  JUSER = USERID;
+  WRITE JRNLR;
+  LEAVE;
+  ENDDO;
+ENDSR;

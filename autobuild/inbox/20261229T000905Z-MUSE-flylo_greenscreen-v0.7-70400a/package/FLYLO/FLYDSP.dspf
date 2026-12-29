@@ -1,0 +1,42 @@
+     A* FlyLo display file - 5250 DDS, 24x80. Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SIGNON
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Green Screen Sign-On'
+     A                                      DSPATR(HI)
+     A                                  3  5'Company . . . . :'
+     A            SCOMP          8A  B  3 24
+     A                                  3 36'FLYLO / DRAX / ZORIN'
+     A                                  4  5'Role  . . . . . :'
+     A            SROLE         10A  B  4 24
+     A                                  4 36'AGENT/OPERATOR/FORWARDER'
+     A                                  5  5'User ID . . . . :'
+     A            SUSER         10A  B  5 24
+     A                                  7  5'FLYLO sells; DRAX runs ops/cargo'
+     A                                  8  5'ZORIN books cargo, cannot operate'
+     A                                  9  5'Other ruleset: DENY_COMPANY'
+     A            SGMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
+     A          R MENU
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Main Menu'
+     A                                      DSPATR(HI)
+     A            MNHEAD        70A  O  2  5
+     A                                 21  5'Selection . . . :'
+     A            MNOPT          2S 0B 21 24
+     A                                  6  7'1  Flights'
+     A                                  7  7'2  Book'
+     A                                  8  7'3  Manage check-in/board/bag'
+     A                                  9  7'4  Cargo quote/book/operate'
+     A                                 10  7'5  Ops flight status (DRAX)'
+     A                                 11  7'6  Journal'
+     A                                 12  7'7  Flight maintenance add/remove'
+     A                                 13  7'8  Passenger add/remove'
+     A                                 14  7'9  Downgrade / seat / remove'
+     A                                 15  7'10 Depart / bump (DRAX)'
+     A                                 16  7'11 Passenger detail'
+     A                                 17  7'12 Volunteer (record Y/N)'
+     A            MNMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'

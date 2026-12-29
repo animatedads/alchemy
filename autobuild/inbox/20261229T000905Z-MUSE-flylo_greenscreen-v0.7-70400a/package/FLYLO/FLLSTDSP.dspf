@@ -1,0 +1,40 @@
+     A* FlyLo display file - 5250 DDS, 24x80. Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R FLIST
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Flights'
+     A                                      DSPATR(HI)
+     A            FLL01         76A  O  4  2
+     A            FLL02         76A  O  5  2
+     A            FLL03         76A  O  6  2
+     A            FLL04         76A  O  7  2
+     A            FLL05         76A  O  8  2
+     A            FLL06         76A  O  9  2
+     A            FLL07         76A  O 10  2
+     A            FLL08         76A  O 11  2
+     A            FLL09         76A  O 12  2
+     A            FLL10         76A  O 13  2
+     A            FLL11         76A  O 14  2
+     A            FLL12         76A  O 15  2
+     A            FLMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
+     A          R JLIST
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Journal'
+     A                                      DSPATR(HI)
+     A            JLL01         76A  O  4  2
+     A            JLL02         76A  O  5  2
+     A            JLL03         76A  O  6  2
+     A            JLL04         76A  O  7  2
+     A            JLL05         76A  O  8  2
+     A            JLL06         76A  O  9  2
+     A            JLL07         76A  O 10  2
+     A            JLL08         76A  O 11  2
+     A            JLL09         76A  O 12  2
+     A            JLL10         76A  O 13  2
+     A            JLL11         76A  O 14  2
+     A            JLL12         76A  O 15  2
+     A            JRMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'

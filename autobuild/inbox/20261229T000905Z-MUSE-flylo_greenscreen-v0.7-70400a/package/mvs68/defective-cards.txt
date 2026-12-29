@@ -1,0 +1,6 @@
+Defective cards must reject named, never accept/truncate:
+seat 5AB        -> SEAT FORMAT ROW THEN LETTER
+seat B5         -> SEAT FORMAT ROW THEN LETTER (not read as 5B)
+age "1 2"       -> AGE NOT NUMERIC NO SPACES
+flight FL-404X  -> FLIGHT LENGTH NOT 6
+PNR over 6      -> PNR TOO LONG MAX 6
