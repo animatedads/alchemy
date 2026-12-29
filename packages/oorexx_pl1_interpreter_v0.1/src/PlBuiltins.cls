@@ -1,0 +1,487 @@
+/* PlBuiltins.cls - built-in functions and pseudovariables of the Rexxmas    */
+/* PL/I interpreter.                                                          */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+::options digits 80 novalue error
+::requires "PlRuntime.cls"
+::requires "rxmath" LIBRARY
+
+::class PlBuiltins public mixinclass Object
+::method module_version
+  return "0.1"
+::method module_lastChanged
+  return "2026-12-28"
+
+::method builtinNames
+  return "ABS ADD ADDR ALLOCATION ATAN ATAND BINARY BIN BIT BOOL CEIL CHAR CHARACTER COPY COS COSD DATE DATETIME DECIMAL DEC DIM DIVIDE",
+         "EXP FIXED FLOAT FLOOR HBOUND HIGH INDEX LBOUND LEFT LENGTH LINENO LOG LOG10 LOG2 LOW LOWERCASE MAX MAXLENGTH MIN MOD MULTIPLY NULL",
+         "ONCHAR ONCODE ONFILE ONLOC ONSOURCE PAGENO PLIRETV PRECISION PREC PROD REM REPEAT REVERSE RIGHT ROUND SIGN SIN SIND SQRT STRING",
+         "SUBSTR SUBTRACT SUM SYSNULL TAN TAND TIME TRANSLATE TRIM TRUNC UPPERCASE VERIFY"
+
+::method isBuiltinName
+  use arg name
+  return self~builtinNames~wordPos(name) > 0
+
+::method isArgless
+  use arg name
+  return "NULL SYSNULL ONCODE ONLOC ONSOURCE ONCHAR ONFILE DATE TIME DATETIME PLIRETV"~wordPos(name) > 0
+
+::method isPseudo
+  use arg name
+  return "SUBSTR ONSOURCE ONCHAR UNSPEC STRING"~wordPos(name) > 0
+
+/* CALL of a built-in subroutine; .true when it was one */
+::method builtinCall
+  use arg name, argNodes, f
+  select
+    when name == "PLIRETC" then do
+      if argNodes == .nil then self~refuse("ARGUMENTS", "PLIRETC needs the return code")
+      self~retcode = self~intOf(self~ev(argNodes[1], f))
+      return .true
+    end
+    when name == "PLIDUMP" then do
+      self~note("PLIDUMP", "PLIDUMP is called; the variables are in the result of the run, no dump is printed")
+      return .true
+    end
+    otherwise return .false
+  end
+
+::method pseudo
+  use arg name, argNodes, val, f
+  select
+    when name == "SUBSTR" then do
+      if argNodes~items < 2 then self~refuse("ARGUMENTS", "SUBSTR as a target needs the string and a position")
+      st = self~resolveRef(argNodes[1], f)
+      if \st~isA(.PlVar) then self~refuse("TYPE", "SUBSTR as a target needs a string variable")
+      if \st~t~isString then self~refuse("TYPE", "SUBSTR as a target needs a string variable;" st~name "is" st~t~text)
+      cur = self~load(st)~v
+      i = self~intOf(self~ev(argNodes[2], f))
+      j = cur~length - i + 1
+      if argNodes~items > 2 then j = self~intOf(self~ev(argNodes[3], f))
+      r = self~rangeCheck("SUBSTR", cur~length, i, j)
+      i = r[1]
+      j = r[2]
+      if st~t~kind == "BIT" then piece = self~toBit(val)~left(j, "0")
+      else piece = self~toChar(val)~left(j)
+      new = cur~left(i - 1) || piece || cur~substr(i + j)
+      self~store(st, .PlVal~new(new, st~t))
+    end
+    when name == "ONSOURCE" | name == "ONCHAR" then do
+      info = self~condInfo
+      if info == .nil then self~refuse("CONDITION", name "is assigned to outside an ON-unit")
+      if info~onsource == .nil then self~refuse("CONDITION", name "is assigned to, and the condition" info~name "has no source string")
+      new = self~toChar(val)
+      if name == "ONCHAR" then do
+        src = info~onsource
+        at = src~pos(info~onchar)
+        if at = 0 then at = 1
+        new = src~overlay(new~left(1), at)
+      end
+      else new = new~left(info~onsource~length)
+      info~onsource = new
+      info~fixed = 1
+    end
+    otherwise self~refuse("UNSUPPORTED", name "as the target of an assignment is not supported")
+  end
+
+/* (start, length) of a substring, after STRINGRANGE has had its say */
+::method rangeCheck
+  use arg fn, len, i, j
+  if i >= 1 & j >= 0 & i + j - 1 <= len then return .array~of(i, j)
+  what = fn "from position" i "for" j "characters lies outside the string of" len
+  if \self~isEnabled("STRINGRANGE") then,
+    self~refuse("STRING_RANGE", what"; STRINGRANGE is not enabled, so the real program would read or write storage outside the string")
+  self~raiseCond("STRINGRANGE", 350, what)
+  a = max(i, 1)
+  b = min(i + j - 1, len)
+  if b < a then return .array~of(1, 0)
+  return .array~of(a, b - a + 1)
+
+::method needArgs
+  use arg name, args, lo, hi
+  n = 0
+  if args \== .nil then n = args~items
+  if n < lo | n > hi then do
+    if lo = hi then self~refuse("ARGUMENTS", name "takes" lo "argument(s) and is given" n)
+    self~refuse("ARGUMENTS", name "takes" lo "to" hi "arguments and is given" n)
+  end
+
+/* the common arithmetic type of some values, as + would see them */
+::method commonArith
+  use arg vals
+  base = "DEC"
+  flt = .false
+  do v over vals
+    if v~t~base == "BIN" then base = "BIN"
+    if v~t~kind == "FLOAT" then flt = .true
+  end
+  if flt then do
+    p = 1
+    do v over vals
+      p = max(p, self~floatPrec(v~t, base))
+    end
+    return .PlType~float(base, p)
+  end
+  ip = 1
+  q = 0
+  do v over vals
+    x = self~toBase(v, base)
+    ip = max(ip, x[2] - x[3])
+    q = max(q, x[3])
+  end
+  return .PlType~fixed(base, min(self~maxP(base), ip + q), q)
+
+::method fitType
+  use arg v, t
+  if t~kind == "FLOAT" then return .PlVal~new(self~toFloat(v, t), t)
+  return .PlVal~new(self~fitFixed(v, t, "expr"), t)
+
+::method math
+  use arg name, x, t
+  d = min(16, self~storeDigits(t))
+  select
+    when name == "SQRT" then do
+      if x < 0 then self~raiseError(1500, "SQRT of the negative number" self~plain(x))
+      r = rxCalcSqrt(x, d)
+    end
+    when name == "EXP" then r = rxCalcExp(x, d)
+    when name == "LOG" | name == "LOG10" | name == "LOG2" then do
+      if x <= 0 then self~raiseError(1504, name "of" self~plain(x)", which is not above zero")
+      if name == "LOG" then r = rxCalcLog(x, d)
+      else if name == "LOG10" then r = rxCalcLog10(x, d)
+      else r = rxCalcLog(x, d) / rxCalcLog(2, d)
+    end
+    when name == "SIN" then r = rxCalcSin(x, d, "R")
+    when name == "COS" then r = rxCalcCos(x, d, "R")
+    when name == "TAN" then r = rxCalcTan(x, d, "R")
+    when name == "SIND" then r = rxCalcSin(x, d, "D")
+    when name == "COSD" then r = rxCalcCos(x, d, "D")
+    when name == "TAND" then r = rxCalcTan(x, d, "D")
+    when name == "ATAN" then r = rxCalcArcTan(x, d, "R")
+    otherwise r = rxCalcArcTan(x, d, "D")
+  end
+  if \r~datatype("N") then self~raiseError(1500, name "of" self~plain(x) "cannot be worked out")
+  return r
+
+::method builtin
+  use arg name, argNodes, f, n
+  int31 = .PlType~fixed("BIN", 31, 0)
+  /* those that need the storage, not the value */
+  select
+    when name == "ADDR" then do
+      self~needArgs(name, argNodes, 1, 1)
+      if argNodes[1]~kind \== "REF" then self~refuse("ARGUMENTS", "ADDR needs a variable")
+      st = self~resolveRef(argNodes[1], f)
+      if st~isA(.PlEntry) | st~isA(.PlLabel) | st~isA(.PlFile) then self~refuse("ARGUMENTS", "ADDR needs a variable")
+      return .PlVal~new(st, .PlType~other("PTR"))
+    end
+    when name == "NULL" | name == "SYSNULL" then return .PlVal~new("NULL", .PlType~other("PTR"))
+    when name == "HBOUND" | name == "LBOUND" | name == "DIM" then do
+      self~needArgs(name, argNodes, 1, 2)
+      st = self~resolveRef(argNodes[1], f)
+      if \st~isA(.PlArray) then self~refuse("ARGUMENTS", name "needs an array")
+      d = 1
+      if argNodes~items = 2 then d = self~intOf(self~ev(argNodes[2], f))
+      if d < 1 | d > st~dims~items then self~refuse("ARGUMENTS", name": the array" st~name "has no dimension" d)
+      b = st~dims[d]
+      if name == "HBOUND" then return .PlVal~new(b[2], int31)
+      if name == "LBOUND" then return .PlVal~new(b[1], int31)
+      return .PlVal~new(b[2] - b[1] + 1, int31)
+    end
+    when name == "SUM" | name == "PROD" then do
+      self~needArgs(name, argNodes, 1, 1)
+      st = self~resolveRef(argNodes[1], f)
+      if \st~isA(.PlArray) then self~refuse("ARGUMENTS", name "needs an array")
+      acc = .nil
+      do c over st~cells
+        v = self~load(c)
+        if acc == .nil then acc = self~arithOf(v)
+        else acc = self~binop((name == "SUM")~?("+", "*"), acc, v)
+      end
+      return acc
+    end
+    when name == "ALLOCATION" then do
+      self~needArgs(name, argNodes, 1, 1)
+      thing = self~lookup(f, argNodes[1]~parts[1]~name)
+      if thing == .nil then self~refuse("ARGUMENTS", "ALLOCATION needs a CONTROLLED variable")
+      if \thing~isA(.PlCtl) then self~refuse("ARGUMENTS", "ALLOCATION needs a CONTROLLED variable")
+      return .PlVal~new(thing~stack~items, int31)
+    end
+    when name == "STRING" then do
+      self~needArgs(name, argNodes, 1, 1)
+      x = self~ev(argNodes[1], f)
+      if x~isA(.PlVal) then s = self~toChar(x)
+      else do
+        vars = .array~new
+        self~leaves(x, vars)
+        s = ""
+        do v over vars
+          if \v~t~isString & v~t~kind \== "PIC" then self~refuse("ARGUMENTS", "STRING needs strings and pictures;" v~name "is" v~t~text)
+          s = s || self~toChar(self~load(v))
+        end
+      end
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "MAXLENGTH" then do
+      self~needArgs(name, argNodes, 1, 1)
+      st = self~resolveRef(argNodes[1], f)
+      if \st~isA(.PlVar) then self~refuse("ARGUMENTS", "MAXLENGTH needs a string variable")
+      return .PlVal~new(st~t~len, int31)
+    end
+    otherwise nop
+  end
+  a = .array~new
+  if argNodes \== .nil then do an over argNodes
+    a~append(self~scalar(self~ev(an, f)))
+  end
+  self~cur~line = n~line
+  select
+    /* ---- conditions ---- */
+    when name == "ONCODE" then do
+      info = self~condInfo
+      if info == .nil then return .PlVal~new(0, int31)
+      return .PlVal~new(info~oncode, int31)
+    end
+    when name == "ONLOC" | name == "ONSOURCE" | name == "ONCHAR" | name == "ONFILE" then do
+      info = self~condInfo
+      s = ""
+      if info \== .nil then do
+        s = info[name]
+        if s == .nil then s = ""
+      end
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "PLIRETV" then return .PlVal~new(self~retcode, int31)
+    /* ---- the clock: what the host set, the same on every run ---- */
+    when name == "DATE" then return .PlVal~new(self~clock~substr(3, 6), .PlType~char(6))
+    when name == "TIME" then return .PlVal~new(self~clock~substr(9, 9), .PlType~char(9))
+    when name == "DATETIME" then return .PlVal~new(self~clock, .PlType~char(17))
+    when name == "LINENO" then return .PlVal~new(self~sysprint~lineNo, int31)
+    when name == "PAGENO" then return .PlVal~new(self~sysprint~pageNo, int31)
+    /* ---- strings ---- */
+    when name == "LENGTH" then do
+      self~needArgs(name, a, 1, 1)
+      if a[1]~t~kind == "BIT" then return .PlVal~new(a[1]~v~length, int31)
+      return .PlVal~new(self~toChar(a[1])~length, int31)
+    end
+    when name == "SUBSTR" then do
+      self~needArgs(name, a, 2, 3)
+      isBit = (a[1]~t~kind == "BIT")
+      if isBit then s = a[1]~v
+      else s = self~toChar(a[1])
+      i = self~intOf(a[2])
+      j = s~length - i + 1
+      if a~items = 3 then j = self~intOf(a[3])
+      r = self~rangeCheck("SUBSTR", s~length, i, j)
+      s = s~substr(r[1], r[2])
+      if isBit then return .PlVal~new(s, .PlType~bit(s~length))
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "INDEX" then do
+      self~needArgs(name, a, 2, 3)
+      s = self~toChar(a[1])
+      sub = self~toChar(a[2])
+      st = 1
+      if a~items = 3 then st = self~intOf(a[3])
+      if sub == "" | st < 1 then return .PlVal~new(0, int31)
+      return .PlVal~new(s~pos(sub, st), int31)
+    end
+    when name == "VERIFY" then do
+      self~needArgs(name, a, 2, 2)
+      return .PlVal~new(self~toChar(a[1])~verify(self~toChar(a[2])), int31)
+    end
+    when name == "TRANSLATE" then do
+      self~needArgs(name, a, 2, 3)
+      if a~items = 2 then self~refuse("UNSUPPORTED", "TRANSLATE with two arguments translates from the collating sequence; give the third argument")
+      s = self~toChar(a[1])
+      to = self~toChar(a[2])
+      from = self~toChar(a[3])
+      s = s~translate(to~left(from~length), from)
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "REPEAT" | name == "COPY" then do
+      self~needArgs(name, a, 2, 2)
+      k = self~intOf(a[2])
+      if name == "REPEAT" then k = k + 1
+      if k < 0 then k = 0
+      if a[1]~t~kind == "BIT" then do
+        s = a[1]~v~copies(k)
+        return .PlVal~new(s, .PlType~bit(s~length))
+      end
+      s = self~toChar(a[1])~copies(k)
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "TRIM" then do
+      self~needArgs(name, a, 1, 1)
+      s = self~toChar(a[1])~strip
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "LEFT" | name == "RIGHT" then do
+      self~needArgs(name, a, 2, 2)
+      k = self~intOf(a[2])
+      if k < 0 then self~refuse("ARGUMENTS", name "is asked for" k "characters")
+      if name == "LEFT" then s = self~toChar(a[1])~left(k)
+      else s = self~toChar(a[1])~right(k)
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "REVERSE" | name == "UPPERCASE" | name == "LOWERCASE" then do
+      self~needArgs(name, a, 1, 1)
+      s = self~toChar(a[1])
+      if name == "REVERSE" then s = s~reverse
+      else if name == "UPPERCASE" then s = s~upper
+      else s = s~lower
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "HIGH" | name == "LOW" then do
+      self~needArgs(name, a, 1, 1)
+      s = (name == "HIGH")~?("FF"x, "00"x)~copies(max(0, self~intOf(a[1])))
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "CHAR" | name == "CHARACTER" then do
+      self~needArgs(name, a, 1, 2)
+      s = self~toChar(a[1])
+      if a~items = 2 then s = s~left(self~intOf(a[2]))
+      return .PlVal~new(s, .PlType~char(s~length))
+    end
+    when name == "BIT" then do
+      self~needArgs(name, a, 1, 2)
+      s = self~toBit(a[1])
+      if a~items = 2 then s = s~left(self~intOf(a[2]), "0")
+      return .PlVal~new(s, .PlType~bit(s~length))
+    end
+    when name == "BOOL" then do
+      self~needArgs(name, a, 3, 3)
+      x = self~toBit(a[1])
+      y = self~toBit(a[2])
+      z = self~toBit(a[3])~left(4, "0")
+      l = max(x~length, y~length)
+      x = x~left(l, "0")
+      y = y~left(l, "0")
+      s = ""
+      do i = 1 to l
+        s = s || z~subchar(x~subchar(i) * 2 + y~subchar(i) + 1)
+      end
+      return .PlVal~new(s, .PlType~bit(l))
+    end
+    /* ---- arithmetic ---- */
+    when name == "ABS" | name == "SIGN" | name == "CEIL" | name == "FLOOR" | name == "TRUNC" then do
+      self~needArgs(name, a, 1, 1)
+      x = self~arithOf(a[1])
+      v = x~v
+      t = x~t
+      if name == "ABS" then return .PlVal~new(v~abs, t)
+      if name == "SIGN" then return .PlVal~new(v~sign, .PlType~fixed("BIN", 15, 0))
+      select
+        when name == "TRUNC" then r = v~trunc
+        when name == "FLOOR" then do
+          r = v~trunc
+          if r > v then r = r - 1
+        end
+        otherwise
+          r = v~trunc
+          if r < v then r = r + 1
+      end
+      if t~kind == "FLOAT" then return .PlVal~new(r, t)
+      return .PlVal~new(r, .PlType~fixed(t~base, min(self~maxP(t~base), max(t~p - t~q + 1, 1)), 0))
+    end
+    when name == "ROUND" then do
+      self~needArgs(name, a, 2, 2)
+      x = self~arithOf(a[1])
+      k = self~intOf(a[2])
+      t = x~t
+      if t~kind == "FLOAT" then return x
+      if t~base == "DEC" then sc = 10 ** k
+      else sc = 2 ** k
+      r = ((x~v~abs * sc) + 0.5)~trunc / sc
+      if x~v < 0 then r = -r
+      return self~fitType(r, .PlType~fixed(t~base, max(1, min(t~p - t~q + 1 + k, self~maxP(t~base))), k))
+    end
+    when name == "MOD" | name == "REM" then do
+      self~needArgs(name, a, 2, 2)
+      x = self~arithOf(a[1])
+      y = self~arithOf(a[2])
+      if y~v = 0 then do
+        if name == "REM" then self~raiseCond("ZERODIVIDE", 320, "REM by zero")
+        return x
+      end
+      t = self~commonArith(.array~of(x, y))
+      q = x~v / y~v
+      if name == "MOD" then do
+        k = q~trunc
+        if k > q then k = k - 1
+      end
+      else k = q~trunc
+      r = x~v - y~v * k
+      return self~fitType(r, t)
+    end
+    when name == "MAX" | name == "MIN" then do
+      if a~items < 2 then self~refuse("ARGUMENTS", name "takes two arguments or more")
+      xs = .array~new
+      do v over a
+        xs~append(self~arithOf(v))
+      end
+      t = self~commonArith(xs)
+      r = xs[1]~v
+      do v over xs
+        if name == "MAX" then r = max(r, v~v)
+        else r = min(r, v~v)
+      end
+      return self~fitType(r, t)
+    end
+    when name == "ADD" | name == "SUBTRACT" | name == "MULTIPLY" | name == "DIVIDE" then do
+      self~needArgs(name, a, 3, 4)
+      x = self~arithOf(a[1])
+      y = self~arithOf(a[2])
+      p = self~intOf(a[3])
+      q = 0
+      if a~items = 4 then q = self~intOf(a[4])
+      select
+        when name == "ADD" then r = x~v + y~v
+        when name == "SUBTRACT" then r = x~v - y~v
+        when name == "MULTIPLY" then r = x~v * y~v
+        otherwise
+          if y~v = 0 then self~raiseCond("ZERODIVIDE", 320, "DIVIDE by zero")
+          r = x~v / y~v
+      end
+      t = self~commonArith(.array~of(x, y))
+      if t~kind == "FLOAT" then return self~fitType(r, .PlType~float(t~base, p))
+      return self~fitType(r, .PlType~fixed(t~base, p, q))
+    end
+    when name == "FIXED" | name == "DECIMAL" | name == "DEC" | name == "BINARY" | name == "BIN" | name == "FLOAT" | name == "PRECISION" | name == "PREC" then do
+      self~needArgs(name, a, 1, 3)
+      x = self~arithOf(a[1])
+      t = x~t
+      base = t~base
+      kind = t~kind
+      if name == "DECIMAL" | name == "DEC" then base = "DEC"
+      if name == "BINARY" | name == "BIN" then base = "BIN"
+      if name == "FIXED" then kind = "FIXED"
+      if name == "FLOAT" then kind = "FLOAT"
+      if a~items = 1 then do
+        if kind == "FLOAT" then do
+          if t~kind == "FLOAT" then p = self~floatPrec(t, base)
+          else p = (base == t~base)~?(t~p, self~floatPrec(t, base))
+          return self~fitType(x~v, .PlType~float(base, p))
+        end
+        if t~kind == "FLOAT" then return self~fitType(x~v, .PlType~fixed(base, (base == "BIN")~?(15, 5), 0))
+        xb = self~toBase(x, base)
+        return .PlVal~new(xb[1], .PlType~fixed(base, xb[2], xb[3]))
+      end
+      p = self~intOf(a[2])
+      q = 0
+      if a~items = 3 then do
+        q = self~intOf(a[3])
+        kind = "FIXED"
+      end
+      if kind == "FLOAT" then return self~fitType(x~v, .PlType~float(base, p))
+      if p < 1 | p > self~maxP(base) then self~refuse("ARGUMENTS", name": the precision" p "is outside 1 to" self~maxP(base))
+      return self~fitType(x~v, .PlType~fixed(base, p, q))
+    end
+    when "SQRT EXP LOG LOG10 LOG2 SIN COS TAN SIND COSD TAND ATAN ATAND"~wordPos(name) > 0 then do
+      self~needArgs(name, a, 1, 1)
+      x = self~arithOf(a[1])
+      t = x~t
+      if t~kind == "FIXED" then t = .PlType~float(t~base, t~p)
+      return self~fitType(self~math(name, x~v, t), t)
+    end
+    otherwise self~refuse("UNSUPPORTED", "the built-in function" name "is not supported")
+  end
