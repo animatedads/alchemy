@@ -1,0 +1,1314 @@
+--- /dev/null
++++ src/ShellAix.cls
+@@ -0,0 +1,396 @@
++/* ShellAix.cls -- the virtual AIX machine, and PASE for i as a kind of it.
++ * Architecture: Tom Dyer (an AIX machine as a virtual PC; PASE pulls it together
++ *   with AlchemyOS4 and the ppc64 chip of oorexx_asm_machine).
++ * Coding: Claude (Fable 5.2), 2026-12-29.
++ *
++ * What it models, and where each fact comes from. No AIX and no IBM i were at
++ * hand: nothing here was compared with a real one.
++ *  - The shell of AIX is the Korn shell: /usr/bin/ksh is ksh88, and /usr/bin/sh
++ *    is the same program (AIX 7.3 Commands Reference, ksh and sh). There is no
++ *    bash in the base system. The dialect "ksh" lives in ShellExec.
++ *  - echo of the Korn shell reads backslash escapes; print is its own builtin
++ *    (-n no new line, -r no escapes, -u2 to standard error); whence names a
++ *    command (ksh in the Commands Reference).
++ *  - The System Resource Controller instead of systemd: lssrc -a, -s NAME,
++ *    -g GROUP; startsrc -s; stopsrc -s (lssrc, startsrc, stopsrc).
++ *  - oslevel, oslevel -s, oslevel -r; uname with -s -n -r -v -m -p -a: on AIX
++ *    -v is the version and -r the release (uname). lslpp -l, -L (lslpp).
++ *  - PASE for i (IBM i 7.5, "IBM PASE for i" in the IBM i documentation): the
++ *    AIX runtime of IBM i. Its root is the integrated file system; its own
++ *    files are under /QOpenSys; uname -s says OS400; there is no System
++ *    Resource Controller. The commands system and qsh belong to IBM i: they
++ *    come through the program door from the platform, not from here.
++ *  - Ours: the machine identifier, the list of file sets and of subsystems,
++ *    the service pack of oslevel -s. They are of the right form, and of no
++ *    real machine.
++ */
++::requires "ShellDistros.cls"
++
++/* ------------------------------------------------------------------ layout */
++::class VirtualFsLayoutAix subclass VirtualFsLayout public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant osName "AIX"
++::method dirs
++  return .array~of("/usr", "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/ccs", "/usr/ccs/bin", "/usr/lpp", "/usr/ucb", "/usr/local", -
++    "/etc", "/etc/security", "/sbin", "/home", "/home/user", "/tmp", "/var", "/var/adm", "/var/adm/ras", "/var/spool", -
++    "/opt", "/opt/freeware", "/opt/freeware/bin", "/proc", "/audit", "/admin", "/lpp")
++::method files
++  f = .directory~new; nl = "0a"x
++  f["/etc/shells"] = "/bin/csh" || nl || "/bin/ksh" || nl || "/bin/psh" || nl || "/bin/tsh" || nl || "/bin/bsh" || nl || "/usr/bin/csh" || nl || "/usr/bin/ksh" || nl || "/usr/bin/psh" || nl || "/usr/bin/tsh" || nl || "/usr/bin/bsh" || nl || "/usr/bin/ksh93" || nl
++  f["/etc/environment"] = "PATH=/usr/bin:/etc:/usr/sbin:/usr/ucb:/usr/bin/X11:/sbin" || nl || "TZ=UTC" || nl || "LANG=C" || nl
++  return f
++::method build
++  use strict arg world
++  self~build:super(world)
++  world~link("/bin", "/usr/bin")              /* on AIX /bin is a link to /usr/bin */
++
++::class VirtualFsLayoutPase subclass VirtualFsLayout public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant osName "PASE for i"
++::method dirs
++  return .array~of("/QOpenSys", "/QOpenSys/usr", "/QOpenSys/usr/bin", "/QOpenSys/usr/sbin", "/QOpenSys/usr/lib", "/QOpenSys/usr/ccs", "/QOpenSys/usr/ccs/bin", -
++    "/QOpenSys/etc", "/QOpenSys/var", "/QOpenSys/pkgs", "/QOpenSys/pkgs/bin", "/QOpenSys/pkgs/lib", "/QOpenSys/QIBM", "/QOpenSys/QIBM/ProdData", "/QOpenSys/QIBM/UserData", -
++    "/QIBM", "/QIBM/ProdData", "/QIBM/UserData", "/QSYS.LIB", "/QDLS", "/QOPT", "/home", "/tmp", "/etc", "/var", "/usr", "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/ccs", "/usr/ccs/bin", "/dev")
++::method files
++  return .directory~new
++
++/* ------------------------------------------------------------------ AIX */
++::class AIX subclass ShellSystem public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant name "AIX"
++::constant shell "ksh"
++::constant catalogueFile ""
++::constant pythonBare 0
++::constant version 7
++::constant release 3
++::constant level "7.3.0.0"
++::constant servicePack "7300-02-01-2346"
++::constant machine "00F9C1964C00"
++
++::method init
++  self~init:super
++  /* no systemd, no bash and no Linux package manager on AIX */
++  do c over .array~of("systemctl", "journalctl", "bash", "apt", "apt-get", "dpkg", "zypper", "dnf", "yum", "pacman", "shopt", "mapfile", "readarray")
++    self~commands~remove(c)
++  end
++
++::method layoutClass
++  return .VirtualFsLayoutAix
++
++::method layout
++  use strict arg world
++  self~layout:super(world)
++  world~shell = "ksh"
++  world~env["HOME"] = "/home/user"; world~env["SHELL"] = "/usr/bin/ksh"; world~env["LOGNAME"] = world~user
++  world~env["PATH"] = "/usr/bin:/etc:/usr/sbin:/usr/ucb:/home/user/bin:/usr/bin/X11:/sbin:."
++  world~cwd = "/home/user"
++  if world~programs == .nil then world~programs = .ShellProgramDoor~new
++  do s over self~subsystems
++    parse var s name group state
++    u = .directory~new; u["active"] = (state == "active"); u["enabled"] = .true; u["group"] = group
++    if world~services~at(name) == .nil then world~services[name] = u
++  end
++
++/* subsystem, group, state: ours, of the usual kind */
++::method subsystems
++  return .array~of("syslogd ras active", "sendmail mail active", "portmap portmap active", "inetd tcpip active", "snmpd tcpip active", "sshd ssh active", "xntpd tcpip inoperative", "named tcpip inoperative", "cron none active", "qdaemon spooler active", "writesrv spooler active")
++
++/* file set, level, text: ours, of the usual kind */
++::method fileSets
++  return .array~of("bos.rte 7.3.2.0 Base Operating System Runtime", "bos.rte.shell 7.3.2.0 Shells (bsh, ksh, csh)", "bos.rte.commands 7.3.2.0 Commands", "bos.rte.libc 7.3.2.0 libc Library", -
++    "bos.net.tcp.client_core 7.3.2.0 TCP/IP Client Core Support", "bos.mp64 7.3.2.0 Base Operating System 64-bit Multiprocessor Runtime", "bos.adt.include 7.3.2.0 Base Application Development Include Files", "openssh.base.server 9.2.112.2400 Open Secure Shell Server")
++
++::method platform
++  t = .array~new
++  t~append(.array~of("ksh", .CmdSh)); t~append(.array~of("print", .CmdPrintKsh)); t~append(.array~of("whence", .CmdWhence))
++  t~append(.array~of("oslevel", .CmdOslevel)); t~append(.array~of("uname", .CmdUnameAix)); t~append(.array~of("lslpp", .CmdLslpp))
++  t~append(.array~of("lssrc", .CmdLssrc)); t~append(.array~of("startsrc", .CmdStartsrc)); t~append(.array~of("stopsrc", .CmdStopsrc))
++  return t
++
++/* not modelled, and on every AIX in /usr/bin or /usr/sbin */
++::method everywhere
++  return "bsh csh psh tsh ksh93 date env expr id install join link logname nice nl nohup od paste pr printenv rmdir sum tee tty unlink who cksum comm fold fmt ps topas w ping tar compress uncompress zcat diff cmp man hostname uptime mount umount vi ed ex errpt lsattr lsdev lscfg lspv lsvg lslv lsfs lsuser mkuser rmuser chuser lsgroup installp instfix smit smitty mksysb bootlist prtconf nmon svmon vmstat iostat netstat ifconfig entstat no lparstat chdev mkdev rmdev crontab at awk nawk pax cpio bc dc"
++::method some
++  return "ssh scp sftp ssh-keygen rpm dnf yum bash perl python3 gzip gunzip sudo curl wget git xlc xlC cc gcc make"
++
++::method pathOf
++  use strict arg name
++  if wordpos(name, "lssrc startsrc stopsrc installp lsattr lsdev lscfg lspv lsvg lslv lsfs lsuser mkuser rmuser chuser lsgroup mksysb bootlist prtconf errpt mount umount ifconfig no chdev mkdev rmdev netstat entstat") > 0 then return "/usr/sbin/" || name
++  if wordpos(name, "ssh scp sftp ssh-keygen") > 0 then return "/usr/bin/" || name
++  if wordpos(name, "rpm dnf yum bash perl python3 gzip gunzip sudo curl wget git gcc make") > 0 then return "/opt/freeware/bin/" || name
++  return "/usr/bin/" || name
++
++/* what uname answers */
++::method unameOf
++  use strict arg letter, world
++  select case letter
++    when "s" then return "AIX"
++    when "n" then return self~hostOf(world)
++    when "r" then return self~release
++    when "v" then return self~version
++    when "m" then return self~machine
++    when "p" then return "powerpc"
++    otherwise return ""
++  end
++::method hostOf
++  use strict arg world
++  h = world~env~at("HOSTNAME"); if h == .nil then h = "aix1"
++  return h
++
++/* ------------------------------------------------------------------ PASE for i */
++::class PaseForI subclass AIX public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant name "PASE"
++::constant version 7
++::constant release 5
++::constant level "7.2.0.0"
++::constant servicePack "7200-05-07-2346"
++::method init
++  self~init:super
++  do c over .array~of("lssrc", "startsrc", "stopsrc", "lslpp")       /* no System Resource Controller and no installp in PASE */
++    self~commands~remove(c)
++  end
++::method layoutClass
++  return .VirtualFsLayoutPase
++::method layout
++  use strict arg world
++  self~layout:super(world)
++  world~env["SHELL"] = "/QOpenSys/usr/bin/sh"
++  world~env["PATH"] = "/QOpenSys/usr/bin:/usr/ccs/bin:/QOpenSys/usr/bin/X11:/usr/sbin:.:/usr/bin"
++  world~env["PASE_PATH"] = world~env["PATH"]; world~env["QIBM_MULTI_THREADED"] = "N"
++  do s over self~subsystems; parse var s name .; world~services~remove(name); end
++::method subsystems
++  return .array~new
++::method everywhere
++  return "system bsh csh date env expr id join logname nice nl nohup od paste pr printenv rmdir sum tee tty who cksum comm fold fmt ps w tar compress uncompress zcat diff cmp hostname vi ed ex awk nawk pax cpio bc dc"      /* system carries out a CL command: IBM i answers it through the program door */
++::method some
++  return "ssh scp sftp ssh-keygen rpm yum bash perl python3 gzip gunzip curl wget git gcc make db2 qsh"
++::method pathOf
++  use strict arg name
++  if wordpos(name, "rpm yum bash perl python3 gzip gunzip curl wget git gcc make") > 0 then return "/QOpenSys/pkgs/bin/" || name
++  return "/QOpenSys/usr/bin/" || name
++::method unameOf
++  use strict arg letter, world
++  if letter == "s" then return "OS400"
++  return self~unameOf:super(letter, world)
++::method hostOf
++  use strict arg world
++  h = world~env~at("HOSTNAME"); if h == .nil then h = "as400"
++  return h
++
++/* ------------------------------------------------------------------ the program door */
++/* A command with a slash in its name is a file. A text is a script, and its first
++   line may name the interpreter. A program for a processor needs a processor: a
++   subclass that has one answers binary (the AS/400 platform plugs in the ppc64
++   chip of oorexx_asm_machine). */
++::class ShellProgramDoor public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::method answers
++  use strict arg world, name
++  return name~pos("/") > 0
++::method kindOf class                      /* elf, xcoff, script */
++  use strict arg data
++  if data~left(4) == "7F454C46"x then return "elf"
++  if data~left(2) == "01DF"x | data~left(2) == "01F7"x then return "xcoff"      /* XCOFF32 and XCOFF64 of AIX */
++  return "script"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world; n = w~node(argv[1]); who = exec~class~shellName(w~shell)
++  if n == .nil then do
++    /* the path of a command that the system has, and that is no file here: /usr/bin/ls is ls */
++    b = .ShellPath~baseOf(argv[1]); p = w~system~pathOf(b)
++    if (w~system~commands~at(b) \== .nil | w~system~knows(b)) & (p == w~abs(argv[1]) | wordpos(.ShellPath~parentOf(w~abs(argv[1])), "/usr/bin /bin /usr/sbin /QOpenSys/usr/bin") > 0) then do
++      a = argv~copy; a[1] = b; if b == "sh" | b == "ksh" then return w~system~commands~at(b)~new~run(exec, argv, io)
++      return .ShellCommands~run(exec, a, io)
++    end
++    io[2]~write(who || ": " || argv[1] || ":  not found." || "0a"x); return 127
++  end
++  if n["type"] == "d" then do; io[2]~write(who || ": " || argv[1] || ": cannot execute" || "0a"x); return 126; end
++  if n["mode"]~right(3)~verify("1357", "M") = 0 then do; io[2]~write(who || ": " || argv[1] || ": cannot execute" || "0a"x); return 126; end
++  kind = self~class~kindOf(n["data"])
++  if kind \== "script" then return self~binary(exec, argv, io, n, kind)
++  script = n["data"]; shell = "sh"
++  if script~left(2) == "#!" then do; parse var script "#!" line "0a"x .; shell = .ShellPath~baseOf(line~word(1)); if shell == "env" then shell = line~word(2); end
++  cls = w~system~commands~at(shell)
++  if cls \== .CmdSh then do; io[2]~write(who || ": " || argv[1] || ": the interpreter" shell "is not modelled here; nothing was done" || "0a"x); w~notes~append(.array~of("tool", argv~makeString("L", " "))); return 126; end
++  saved = w~args; rest = .array~new; do i = 2 to argv~items; rest~append(argv[i]); end; w~args = rest
++  a = .array~of(shell, argv[1]); st = cls~new~run(exec, a, io); w~args = saved
++  return st
++::method binary
++  use strict arg exec, argv, io, node, kind
++  w = exec~world; w~notes~append(.array~of("tool", argv~makeString("L", " ")))
++  io[2]~write(exec~class~shellName(w~shell) || ": " || argv[1] || ": a program for a processor (" || kind || "), and no processor is plugged into this machine; nothing was done" || "0a"x)
++  return 126
++
++/* ------------------------------------------------------------------ commands */
++/* print [-nr] [-u2] [--] words: the Korn shell's own echo */
++::class CmdPrintKsh subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "shell_builtin"
++::method run
++  use strict arg exec, argv, io
++  nl = .true; esc = .true; to = 1; i = 2
++  do while i <= argv~items
++    a = argv[i]
++    if a == "--" | a == "-" then do; i += 1; leave; end
++    if a~left(1) \== "-" then leave
++    if a~left(2) == "-u" then do; u = a~substr(3); if u == "" then do; i += 1; u = argv[i]; end
++      if u \== 1 & u \== 2 then do; self~err(io, "print: -u" || u || ": only the units 1 and 2 are modelled"); return 1; end; to = u; i += 1; iterate; end
++    if a~substr(2)~verify("nrR") > 0 then do; self~err(io, "ksh: print: " || a || ": this option is not modelled"); return 1; end
++    if a~pos("n") > 0 then nl = .false
++    if a~caselessPos("r") > 0 then esc = .false
++    i += 1
++  end
++  s = ""; do k = i to argv~items; s = s || argv[k]; if k < argv~items then s = s || " "; end
++  if esc then s = .CmdPrintf~escapes(s)
++  if nl then s = s || "0a"x
++  io[to]~write(s)
++  return 0
++
++/* whence [-v] name ... */
++::class CmdWhence subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "shell_builtin"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world; v = .false; st = 0; i = 2
++  if argv[2] == "-v" then do; v = .true; i = 3; end
++  do k = i to argv~items
++    name = argv[k]; cls = w~system~commands~at(name); path = ""
++    if cls \== .nil then if cls~does == "shell_builtin" then do; if v then self~out(io, name "is a shell builtin" || "0a"x); else self~out(io, name || "0a"x); iterate; end
++    if cls \== .nil then path = w~system~pathOf(name); else if w~system~knows(name) then path = w~system~pathOf(name)
++    if name~pos("/") > 0 then if w~isFile(name) then path = w~abs(name)
++    if path == "" | path == "?" then do; if v then self~out(io, name "not found" || "0a"x); st = 1; iterate; end
++    if v then self~out(io, name "is" path || "0a"x); else self~out(io, path || "0a"x)
++  end
++  return st
++
++/* oslevel [-s | -r] */
++::class CmdOslevel subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "system_report"
++::method run
++  use strict arg exec, argv, io
++  s = exec~world~system
++  select
++    when argv~items = 1 then self~out(io, s~level || "0a"x)
++    when argv[2] == "-s" then self~out(io, s~servicePack || "0a"x)
++    when argv[2] == "-r" then self~out(io, s~servicePack~left(7) || "0a"x)
++    otherwise return self~notModelled(exec, argv, io, "command")
++  end
++  return 0
++
++/* uname [-snrvmpa]: on AIX -v is the version and -r the release */
++::class CmdUnameAix subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "system_report"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world; letters = ""
++  do i = 2 to argv~items
++    a = argv[i]; if a~left(1) \== "-" | a~substr(2)~verify("snrvmpa") > 0 then return self~notModelled(exec, argv, io, "command")
++    letters = letters || a~substr(2)
++  end
++  if letters == "" then letters = "s"
++  if letters~pos("a") > 0 then letters = "snrvm"
++  out = ""
++  do l over .array~of("s", "n", "r", "v", "m", "p"); if letters~pos(l) > 0 then out = out w~system~unameOf(l, w); end
++  self~out(io, out~strip || "0a"x)
++  return 0
++
++/* lslpp -l [fileset] and lslpp -L [fileset] */
++::class CmdLslpp subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "package_report"
++::method run
++  use strict arg exec, argv, io
++  if argv~items < 2 | wordpos(argv[2], "-l -L") = 0 then return self~notModelled(exec, argv, io, "command")
++  want = ""; if argv~items > 2 then want = argv[3]
++  rows = .array~new
++  do f over exec~world~system~fileSets
++    parse var f name level text
++    if want \== "" then do; if want~right(1) == "*" then do; if \name~abbrev(want~strip("T", "*")) then iterate; end; else if name \== want then iterate; end
++    rows~append(.array~of(name, level, text))
++  end
++  if rows~items = 0 then do; self~err(io, "lslpp: 0504-132  Fileset" want "not installed."); return 1; end
++  nl = "0a"x
++  self~out(io, "  Fileset                      Level  State      Description" || nl || "  " || copies("-", 76) || nl || "Path: /usr/lib/objrepos" || nl)
++  do r over rows; self~out(io, "  " || r[1]~left(max(27, r[1]~length)) r[2]~right(max(9, r[2]~length)) " COMMITTED " r[3] || nl); end
++  return 0
++
++/* lssrc -a | -s subsystem | -g group */
++::class CmdLssrc subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "service_report"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world; mode = ""; want = ""
++  if argv~items >= 2 then mode = argv[2]
++  if argv~items >= 3 then want = argv[3]
++  if wordpos(mode, "-a -s -g") = 0 | (mode \== "-a" & want == "") then return self~notModelled(exec, argv, io, "command")
++  rows = .array~new
++  do name over w~services~allIndexes~sort
++    u = w~services[name]; g = u~at("group"); if g == .nil then g = ""; if g == "none" then g = ""
++    if mode == "-s" & name \== want then iterate
++    if mode == "-g" & g \== want then iterate
++    rows~append(.array~of(name, g, u["active"]))
++  end
++  if rows~items = 0 then do
++    if mode == "-s" then self~err(io, "0513-085 The" want "Subsystem is not on file."); else self~err(io, "0513-086 The" want "Group is not on file.")
++    return 1
++  end
++  nl = "0a"x; self~out(io, "Subsystem         Group            PID          Status " || nl)
++  do r over rows
++    if r[3] then self~out(io, " " || r[1]~left(17) r[2]~left(16) .CmdLssrc~pidOf(r[1])~left(12) "active" || nl)
++    else self~out(io, " " || r[1]~left(17) r[2]~left(16) copies(" ", 12) "inoperative" || nl)
++  end
++  return 0
++::method pidOf class                       /* a number that stays the same for a name */
++  use strict arg name
++  n = 0; do i = 1 to name~length; n = (n * 31 + name~subChar(i)~c2d) // 9000000; end
++  return 2000000 + n * 2
++
++/* startsrc -s subsystem */
++::class CmdStartsrc subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "service_control"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world
++  if argv~items \= 3 | argv[2] \== "-s" then return self~notModelled(exec, argv, io, "command")
++  u = w~services~at(argv[3])
++  if u == .nil then do; self~err(io, "0513-085 The" argv[3] "Subsystem is not on file."); return 1; end
++  if w~user \== "root" then do; self~err(io, "0513-006 The System Resource Controller is experiencing problems with its socket communications. You must be root user to start a subsystem."); return 1; end
++  if u["active"] then do; self~err(io, "0513-029 The" argv[3] "Subsystem is already active." || "0a"x || "Multiple instances are not supported."); return 1; end
++  u["active"] = .true; w~effect("service", "start" argv[3])
++  self~out(io, "0513-059 The" argv[3] "Subsystem has been started. Subsystem PID is" .CmdLssrc~pidOf(argv[3]) || "." || "0a"x)
++  return 0
++
++/* stopsrc -s subsystem */
++::class CmdStopsrc subclass ShellCommand public
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
++::constant does "service_control"
++::method run
++  use strict arg exec, argv, io
++  w = exec~world
++  if argv~items \= 3 | argv[2] \== "-s" then return self~notModelled(exec, argv, io, "command")
++  u = w~services~at(argv[3])
++  if u == .nil then do; self~err(io, "0513-085 The" argv[3] "Subsystem is not on file."); return 1; end
++  if w~user \== "root" then do; self~err(io, "0513-006 You must be root user to stop a subsystem."); return 1; end
++  if \u["active"] then do; self~err(io, "0513-004 The Subsystem or Group," argv[3] || ", is currently inoperative."); return 1; end
++  u["active"] = .false; w~effect("service", "stop" argv[3])
++  self~out(io, "0513-044 The" argv[3] "Subsystem was requested to stop." || "0a"x)
++  return 0
+--- oorexx_slam_decision_v0.24/ShellCommands.cls
++++ src/ShellCommands.cls
+@@ -23,13 +23,14 @@
+ ::requires "ShellBase.cls"
+ 
+ ::class ShellCommands public
+-::constant module_version "0.24"
+-::constant module_lastChanged "2026-12-21"
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-28"
+ 
+ /* dispatch argv[1] through the world's system */
+ ::method shellWord class
+   use strict arg w
+   if w~shell == "sh32" then return "sh"
++  if w~shell == "ksh" then return "ksh"
+   return "bash"
+ 
+ ::method run class
+@@ -44,6 +45,14 @@
+     w~effect("privilege", "sudo")
+     return self~asRoot(exec, rest, io)
+   end
++  /* a machine with a network card answers its network tools itself */
++  if w~net \== .nil then do
++    if w~net~answers(name) then return w~net~run(exec, argv, io)
++  end
++  /* a file named with a slash goes through the program door, where the machine has one */
++  if w~programs \== .nil then do
++    if w~programs~answers(w, name) then return w~programs~run(exec, argv, io)
++  end
+   cls = w~system~commands~at(name)
+   if cls == .nil then do
+     /* a shell builtin this virtual shell does not model: say so, rather
+@@ -71,6 +80,7 @@
+ ::method notFound class
+   use strict arg w, name, io
+   if w~shell == "zsh" then io[2]~write("zsh: command not found: " || name || "0a"x)
++  else if w~shell == "ksh" then io[2]~write("ksh: " || name || ":  not found." || "0a"x)      /* the Korn shell of AIX: two blanks and a full stop */
+   else io[2]~write(.ShellCommands~shellWord(w) || ": " || name || ": command not found" || "0a"x)
+   return 127
+ 
+@@ -301,6 +311,7 @@
+   nl = .true; esc = .false; i = 2
+   /* zsh's echo interprets backslash escapes unless BSD_ECHO is set */
+   if exec~world~shell == "zsh", exec~world~opts~at("bsdecho") \== .true then esc = .true
++  if exec~world~shell == "ksh" then esc = .true        /* echo of the Korn shell reads escapes, as print does */
+   do while i <= argv~items
+     a = argv[i]
+     if a~left(1) \== "-" | a == "-" | a~verify("-neE") > 0 then leave
+@@ -2210,6 +2221,8 @@
+     when who == "bash", mac then w~shell = "bash32"
+     when who == "bash" then w~shell = "bash"
+     when who == "sh", mac then w~shell = "sh32"
++    when who == "ksh" then w~shell = "ksh"
++    when who == "sh", wordpos(w~system~name, "AIX PASE") > 0 then w~shell = "ksh"     /* sh of AIX is the Korn shell */
+     otherwise nop
+   end
+   /* a new shell starts with its own options */
+--- oorexx_slam_decision_v0.24/ShellExec.cls
++++ src/ShellExec.cls
+@@ -114,6 +114,7 @@
+   select
+     when dialect == "zsh" then return "zsh"
+     when dialect == "sh32" then return "sh"
++    when dialect == "ksh" then return "ksh"
+     otherwise return "bash"
+   end
+ 
+@@ -121,7 +122,7 @@
+    the first one outside quotes, or "" */
+ ::method oldSyntax class
+   use strict arg dialect, text
+-  if dialect \== "bash32", dialect \== "sh32" then return ""
++  if dialect \== "bash32", dialect \== "sh32", dialect \== "ksh" then return ""        /* in the Korn shell |& starts a coprocess, which is not modelled: refused as well */
+   q = ""; i = 1
+   do while i <= text~length
+     c = text~substr(i, 1)
+@@ -1050,7 +1051,7 @@
+   end
+   /* ${x,,} ${x^^} ${x,} ${x^}: bash 4 and later; bash 3.2 ends the line */
+   if pos(rest~left(1), ",^") > 0 then do
+-    if world~shell == "bash32" | world~shell == "sh32" then raise syntax 93.900 array("ABORT:" || .ShellExec~shellName(world~shell) || ": ${" || spec || "}: bad substitution")
++    if world~shell == "bash32" | world~shell == "sh32" | world~shell == "ksh" then raise syntax 93.900 array("ABORT:" || .ShellExec~shellName(world~shell) || ": ${" || spec || "}: bad substitution")
+     if v == .nil then v = ""
+     select
+       when rest == ",," then return v~lower
+--- oorexx_slam_decision_v0.24/ShellMac.cls
++++ src/ShellMac.cls
+@@ -81,7 +81,7 @@
+ ::method everywhere
+   return ""
+ ::method some
+-  return "date env expr id install join link logname mktemp mkfifo nice nl nohup od paste pr printenv rmdir seq split stty sum tee tty uname unlink users who yes comm fold fmt cksum ps top w ping ssh scp sftp ssh-keygen vi vim nano tar gzip gunzip zcat diff cmp column rev man hostname uptime mount umount open pbcopy pbpaste defaults dscl diskutil ifconfig netstat lsof nc perl crontab last clear tput su"
++  return "scutil networksetup dscacheutil traceroute date env expr id install join link logname mktemp mkfifo nice nl nohup od paste pr printenv rmdir seq split stty sum tee tty uname unlink users who yes comm fold fmt cksum ps top w ping ssh scp sftp ssh-keygen vi vim nano tar gzip gunzip zcat diff cmp column rev man hostname uptime mount umount open pbcopy pbpaste defaults dscl diskutil ifconfig netstat lsof nc perl crontab last clear tput su"
+ 
+ /* /bin holds the base tools; Homebrew's own command is under its prefix */
+ ::method pathOf
+@@ -397,11 +397,13 @@
+   return 0
+ 
+ ::class CmdSwVers subclass ShellCommand public
+-::constant module_version "0.24"
+-::constant module_lastChanged "2026-12-21"
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-29"
+ ::constant does "system_info"
+ ::method run
+   use strict arg exec, argv, io
++  if argv~items = 2, argv[2] == "-productName" then do; self~out(io, "macOS" || "0a"x); return 0; end
++  if argv~items > 1 then return .UnmodelledCommand~new~run(exec, argv, io)     /* -productVersion, -buildVersion: the version is not modelled */
+   self~out(io, "ProductName:" || "09"x || "macOS" || "0a"x)
+   return 0
+ 
+--- oorexx_slam_decision_v0.24/ShellWorld.cls
++++ src/ShellWorld.cls
+@@ -15,10 +15,11 @@
+ 
+ ::requires "ShellBase.cls"
+ ::requires "ShellMac.cls"
++::requires "ShellAix.cls"
+ 
+ ::class ShellWorld public
+-::constant module_version "0.24"
+-::constant module_lastChanged "2026-12-22"
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-28"
+ ::attribute fs              /* path -> node directory */
+ ::attribute env             /* name -> value; unset names absent */
+ ::attribute cwd
+@@ -39,11 +40,14 @@
+ ::attribute pipeStatus      /* the exit status of each command of the last pipeline */
+ ::attribute notes           /* what a command asked for and this computer does not model: Array of (kind, command line); kind is command, tool or data */
+ ::attribute stubsSucceed    /* the decision engine compares commands: a tool that is not modelled then answers 0, with a note */
++::attribute programs        /* the program door: what runs a file named with a slash (a script, or a program for a processor); .nil: such a name is not found */
++::attribute net             /* the network door of the machine this world belongs to; .nil: no network, and every network tool says "not modelled" */
+ ::attribute shell           /* the dialect: bash, zsh, bash32 (macOS /bin/bash), sh32 (macOS /bin/sh) */
+ 
+ ::method init
+   expose fs env cwd args procs services opts effects status candidates readOnly user distro system shell hasLinks missing pipeStatus notes stubsSucceed
+   notes = .array~new; stubsSucceed = .false
++  self~net = .nil; self~programs = .nil
+   hasLinks = .false; missing = .set~new; pipeStatus = .array~of(0)
+   fs = .directory~new; env = .directory~new; args = .array~new
+   procs = .directory~new; services = .directory~new; opts = .directory~new
+@@ -76,7 +80,7 @@
+   w~opts = opts~copy; w~effects = .array~new; w~status = status
+   w~candidates = candidates~copy; w~readOnly = readOnly; w~user = user; w~distro = distro
+   w~shell = self~shell; w~hasLinks = self~hasLinks; w~missing = self~missing~copy; w~pipeStatus = self~pipeStatus~copy
+-  w~system = self~system; w~stubsSucceed = self~stubsSucceed
++  w~system = self~system; w~stubsSucceed = self~stubsSucceed; w~net = self~net; w~programs = self~programs
+   if self~packages \== .nil then w~packages = self~packages~copy
+   return w
+ 
+@@ -335,10 +339,14 @@
+   do name over .array~of("macos", "mac os", "os x", "darwin", "sonoma", "sequoia", "tahoe", "ventura", "monterey", "a mac ", "the mac ", "macbook", "imac")
+     if low~pos(" " || name || " ") > 0 then w~distro = "macos"
+   end
++  if low~pos(" aix ") > 0 then w~distro = "aix"
++  if low~pos(" pase ") > 0 | low~pos(" ibm i ") > 0 | low~pos(" os/400 ") > 0 then w~distro = "pase"
+   if w~distro == "macos" then do
+     w~system = .MacOS~new
+     w~shell = .MacOS~shellFor(text)
+   end
++  else if w~distro == "aix" then w~system = .AIX~new          /* its layout sets the Korn shell */
++  else if w~distro == "pase" then w~system = .PaseForI~new
+   else do
+     w~system = .Distros~for(w~distro)
+     if low~pos(" zsh ") > 0 then w~shell = "zsh"
+--- oorexx_slam_decision_v0.24/PsShell.cls
++++ src/PsShell.cls
+@@ -225,9 +225,13 @@
+ ::attribute effects
+ ::attribute dialect
+ ::attribute home
++::attribute net        /* the network door of the machine; .nil: no network */
++::attribute registry   /* the registry: a Directory "HKLM\Software\...\Name" -> an Array of (type, value). A key is there when an index begins with it;
++                          an empty key is the index "HKLM\...\Key\" with ("Key", ""). Others may write into it (oorexx_virtual_ad does). */
+ 
+ ::method init
+   expose fs cwd env services procs effects dialect home
++  self~net = .nil; self~registry = .directory~new
+   fs = .directory~new; env = .directory~new; services = .directory~new
+   procs = .array~new; effects = .array~new; dialect = "ps7"
+   home = "C:\Users\user"; cwd = home
+@@ -269,7 +273,8 @@
+     do key over services[k]~keys; o~set(key, services[k]~get(key)); end
+     sv[k] = o
+   end
+-  w~services = sv; w~procs = procs~copy; w~effects = effects~copy
++  w~services = sv; w~procs = procs~copy; w~effects = effects~copy; w~net = self~net
++  rg = .directory~new; do k over self~registry~allIndexes; rg[k] = self~registry[k]~copy; end; w~registry = rg
+   return w
+ 
+ ::method effect
+@@ -418,6 +423,7 @@
+     s~append("service" k services[k]~get("Status") services[k]~get("StartType"))
+   end
+   do p over procs; s~append("process" p[1] p[2]); end
++  do k over self~registry~allIndexes~sort; s~append("registry" k self~registry[k][1] c2x(self~registry[k][2])); end
+   do e over effects; s~append("effect" e); end
+   return "cwd" cwd || "0a"x || s~makeString("L", "0a"x)
+ 
+@@ -594,15 +600,61 @@
+ 
+ /* ------------------------------------------------------------------ PowerShell */
+ ::class PsShell public
+-::constant module_version "0.24"
+-::constant module_lastChanged "2026-12-21"
++::constant module_version "0.1-dev9"
++::constant module_lastChanged "2026-12-28"
+ ::attribute pc
+ ::attribute loose      /* objects with no modelled display print as <type> instead of refusing */
+ 
++::attribute keep       /* .true: variables and functions stay from one run to the next (a session at a prompt) */
++
+ ::method init
+-  expose pc out err scopes funcs lastOk exitCode collectors failed loose quiet steps
++  expose pc out err scopes funcs lastOk exitCode collectors failed loose quiet steps modules
+   use strict arg pc
+-  loose = .false; quiet = .false; steps = 0
++  loose = .false; quiet = .false; steps = 0; modules = .array~new
++  self~keep = .false
++
++/* A module adds cmdlets, and programs, from outside this file (the network
++   tools of a machine, the Active Directory cmdlets of oorexx_virtual_ad).
++   It answers:
++     cmdlets                   Directory: cmdlet name in lower case -> parameter list, in the form of ~cmdlets below
++     run(shell, name, b)       b: the bound arguments (pos, named, name, input); returns an Array of values
++     display(shell, obj)       the default display text of one of its own objects, else .nil
++     text(shell, obj)          one of its own objects as a string, else .nil
++   and, if it has programs (ping.exe and the like), also:
++     natives                   their names in lower case, as words
++     runNative(shell, exe, words)   returns an Array of output lines; shell~exitOf(n) sets $LASTEXITCODE */
++::method addModule
++  expose modules
++  use strict arg module
++  modules~append(module)
++
++::method modules
++  expose modules
++  return modules
++
++::method moduleFor
++  expose modules
++  use strict arg low
++  do m over modules
++    if m~cmdlets~hasIndex(low) then return m
++  end
++  return .nil
++
++::method nativeFor
++  expose modules
++  use strict arg exe
++  do m over modules
++    if \m~hasMethod("natives") then iterate
++    if wordpos(exe, m~natives) > 0 then return m
++  end
++  return .nil
++
++/* what a program ended with: $LASTEXITCODE, and $? */
++::method exitOf
++  expose scopes lastOk
++  use strict arg n
++  scopes[1]["lastexitcode"] = .PsN~new(n)
++  lastOk = (n = 0)
+ 
+ ::method nm
+   use strict arg what
+@@ -624,10 +676,15 @@
+   if steps > 200000 then self~nm("a script this long-running")
+ 
+ ::method run
+-  expose pc out err scopes funcs lastOk exitCode collectors failed
++  expose pc out err scopes funcs lastOk exitCode collectors failed steps fmtBuf fmtShape fmtStarted fmtWidths
+   use strict arg script
+   out = .mutableBuffer~new; err = .mutableBuffer~new
+-  scopes = .array~of(.directory~new); funcs = .directory~new
++  fresh = .true
++  if self~keep then do
++    steps = 0
++    if var("SCOPES") then fresh = .false
++  end
++  if fresh then do; scopes = .array~of(.directory~new); funcs = .directory~new; end
+   lastOk = .true; exitCode = .nil; collectors = .array~new; failed = .false
+   r = .PsResult~new
+   ast = psParse(script, pc~dialect)
+@@ -635,7 +692,10 @@
+     r~out = ""; r~err = "ParserError: " || ast || "0a"x; r~status = 1; r~effects = pc~effects
+     return r
+   end
++  fmtBuf = .array~new; fmtShape = ""; fmtStarted = .false; fmtWidths = .nil
+   sig = psTop(self, ast)
++  self~fmtFlush
++  if fmtStarted then out~append("0a"x)
+   r~out = out~string; r~err = err~string; r~effects = pc~effects
+   select
+     when exitCode \== .nil then r~status = exitCode
+@@ -647,9 +707,17 @@
+ 
+ /* ---------------------------------------------------------------- conversions */
+ ::method str
+-  expose pc
++  expose pc modules
+   use strict arg v
+   k = psKind(v)
++  if k == "obj" then do
++    if v~type == "matchinfo" then return v~get("Line")
++    if v~type == "formatted" then return v~get("Text")
++  end
++  if k == "obj" then do m over modules
++    t = m~text(self, v)
++    if t \== .nil then return t
++  end
+   select
+     when k == "str" then return v
+     when k == "num" then return psNumText(v)
+@@ -674,6 +742,12 @@
+           if pc~dialect == "ps51" then self~nm("a file object as text in Windows PowerShell 5.1")
+           return v~get("FullName")
+         end
++        when v~type == "custom" then do
++          /* a custom object in a string: @{Name=bob; Age=41} */
++          parts = .array~new
++          do key over v~keys; parts~append(key || "=" || self~str(v~get(key))); end
++          return "@{" || parts~makeString("L", "; ") || "}"
++        end
+         otherwise self~nm("a" v~type "object as text")
+       end
+     end
+@@ -1675,9 +1749,20 @@
+ 
+ /* the default display of one value on the console */
+ ::method print
+-  expose out loose
++  expose out loose modules
+   use strict arg x
+   k = psKind(x)
++  /* objects that the console shows as a table, a list or matched lines wait
++     until their neighbours are known: the widths come from all of them */
++  if k == "obj" then do
++    if wordpos(x~type, "custom matchinfo service") > 0 then do; self~fmtAdd(x); return; end
++  end
++  if k \== "arr" then self~fmtFlush
++  if k == "obj", x~type == "formatted" then do; out~append(x~get("Text")); return; end
++  if k == "obj" then do m over modules
++    t = m~display(self, x)
++    if t \== .nil then do; out~append(t); return; end
++  end
+   select
+     when k == "null" then nop
+     when k == "arr" then do y over x; self~print(y); end
+@@ -1691,6 +1776,243 @@
+     end
+   end
+ 
++/* ---- the console's formatter: tables, lists, matched lines */
++::method fmtShapeOf
++  use strict arg x
++  return x~type || ":" || x~keys~makeString("L", "01"x)
++
++::method fmtAdd
++  expose fmtBuf fmtShape
++  use strict arg x
++  shape = self~fmtShapeOf(x)
++  if fmtShape \== "", shape \== fmtShape then do
++    self~fmtFlush
++    self~nm("objects of two shapes in one output")
++  end
++  fmtShape = shape; fmtBuf~append(x)
++
++::method fmtFlush
++  expose out fmtBuf fmtStarted fmtWidths
++  if \var("FMTBUF") then return
++  if fmtBuf~items = 0 then return
++  rows = fmtBuf; fmtBuf = .array~new
++  nl = "0a"x
++  first = rows[1]
++  select
++    when first~type == "matchinfo" then do
++      if \fmtStarted then out~append(nl)
++      do r over rows; out~append(r~get("Line") || nl); end
++    end
++    when first~type == "service" then do
++      /* the view of a service: Status 8, Name 18, DisplayName 38; what is longer ends in an ellipsis */
++      if \fmtStarted then out~append(nl || "Status   Name               DisplayName" || nl || "------   ----               -----------" || nl)
++      do r over rows
++        out~append((self~str(r~get("Status"))~left(8) self~fmtCut(self~str(r~get("Name")), 18)~left(18) self~fmtCut(self~str(r~get("DisplayName")), 38))~strip("T") || nl)
++      end
++    end
++    when first~keys~items >= 5 then do r over rows
++      out~append(nl || self~fmtListOf(r, r~keys))
++    end
++    otherwise do
++      cols = self~fmtColumns(first~keys)
++      if \fmtStarted then do
++        fmtWidths = self~fmtMeasure(rows, cols)
++        out~append(nl || self~fmtHead(rows, cols, fmtWidths))
++      end
++      out~append(self~fmtRows(rows, cols, fmtWidths, .true))
++    end
++  end
++  fmtStarted = .true
++
++::method fmtCut
++  use strict arg text, width
++  if text~length <= width then return text
++  return text~left(width - 1) || "e280a6"x          /* the ellipsis of PowerShell 7 */
++
++/* columns: Array of (title, name or block) */
++::method fmtColumns
++  use strict arg props
++  cols = .array~new
++  do pr over props
++    if psKind(pr) == "obj" then do
++      if pr~type \== "hashtable" & pr~type \== "ordered" then self~nm("this kind of -Property value")
++      title = .nil; what = .nil
++      do key over pr~keys
++        low = key~lower
++        if wordpos(low, "n name l label") > 0 then title = self~str(pr~get(key))
++        else if wordpos(low, "e expression") > 0 then what = pr~get(key)
++        else self~nm("the key" key "of a calculated property")
++      end
++      if what == .nil then self~perr("The Expression key is missing from the calculated property.")
++      if title == .nil then do
++        if psKind(what) == "block" then self~nm("a calculated property without a name")
++        title = self~str(what)
++      end
++      cols~append(.array~of(title, what))
++    end
++    else do
++      name = self~str(pr)
++      if name~verify("*?[", "M") > 0 then self~nm("a wildcard in -Property")
++      cols~append(.array~of(name, name))
++    end
++  end
++  return cols
++
++::method fmtValue
++  use strict arg row, col
++  what = col[2]
++  if psKind(what) == "block" then return self~collapse(self~invoke(what~stmts, row, .array~new))
++  return self~getMember(row, what)
++
++/* a cell: its text, and whether it stands at the right (numbers and booleans) */
++::method fmtCell
++  use strict arg v
++  k = psKind(v)
++  if k == "num" then do
++    if v~dbl then self~nm("a double in a table or a list")
++    if v~v~pos(".") > 0 then self~nm("a number with decimals in a table or a list")
++  end
++  if k == "arr" | k == "block" then self~nm("an array or a script block in a table or a list")
++  if k == "obj" then do
++    if wordpos(v~type, "hashtable ordered custom") > 0 then self~nm("an object in a table or a list")
++  end
++  return self~str(v)
++
++::method fmtMeasure
++  use strict arg rows, cols
++  w = .array~new
++  do c over cols; w~append(c[1]~length); end
++  do r over rows
++    do i = 1 to cols~items
++      w[i] = max(w[i], self~fmtCell(self~fmtValue(r, cols[i]))~length)
++    end
++  end
++  return w
++
++::method fmtRight
++  use strict arg rows, cols, i
++  k = psKind(self~fmtValue(rows[1], cols[i]))
++  return k == "num" | k == "bool"
++
++::method fmtLine
++  use strict arg cells, rows, cols, widths
++  line = ""
++  do i = 1 to cols~items
++    if i > 1 then line = line || " "
++    if self~fmtRight(rows, cols, i) then line = line || cells[i]~right(widths[i])
++    else line = line || cells[i]~left(widths[i])
++  end
++  return line~strip("T")
++
++::method fmtHead
++  use strict arg rows, cols, widths
++  names = .array~new; dashes = .array~new
++  do c over cols; names~append(c[1]); dashes~append(copies("-", c[1]~length)); end
++  nl = "0a"x
++  return self~fmtLine(names, rows, cols, widths) || nl || self~fmtLine(dashes, rows, cols, widths) || nl
++
++::method fmtRows
++  use strict arg rows, cols, widths, fixed
++  text = ""
++  do r over rows
++    cells = .array~new
++    do i = 1 to cols~items
++      cell = self~fmtCell(self~fmtValue(r, cols[i]))
++      if cell~length > widths[i] then self~nm("a table row wider than the rows before it")
++      cells~append(cell)
++    end
++    /* the alignment of a column is that of its first row */
++    text = text || self~fmtLine(cells, rows, cols, widths) || "0a"x
++  end
++  return text
++
++::method fmtListOf
++  use strict arg row, props
++  cols = self~fmtColumns(props)
++  w = 0
++  do c over cols; w = max(w, c[1]~length); end
++  text = ""
++  do c over cols
++    text = text || c[1]~left(w) || " : " || self~fmtCell(self~fmtValue(row, c)) || "0a"x
++  end
++  return text
++
++/* the objects a Format- cmdlet may show: custom ones, and a module's */
++::method fmtInput
++  use strict arg b, what
++  rows = .array~new
++  if b["input"] == .nil then return rows
++  do x over b["input"]
++    if psKind(x) \== "obj" then self~nm(what "of a value that is not an object")
++    if wordpos(x~type, "service file directory process pathinfo version hashtable ordered formatted matchinfo") > 0 then self~nm(what "of a" x~type "object")
++    rows~append(x)
++  end
++  return rows
++
++::method fmtProps
++  use strict arg b, rows
++  props = self~p(b, "property", 1)
++  if props == .nil then return rows[1]~keys
++  return self~enum(props)
++
++::method fmtResult
++  use strict arg text
++  o = .PsObj~new("formatted"); o~set("Text", text)
++  return .array~of(o)
++
++::method CMD_FORMAT_TABLE
++  use strict arg b
++  if self~has(b, "wrap") then self~nm("Format-Table -Wrap")
++  rows = self~fmtInput(b, "Format-Table")
++  if rows~items = 0 then return .array~new
++  cols = self~fmtColumns(self~fmtProps(b, rows))
++  if cols~items > 10 then self~nm("a table of more than 10 columns")
++  widths = self~fmtMeasure(rows, cols)
++  text = "0a"x
++  if \self~has(b, "hidetableheaders") then text = text || self~fmtHead(rows, cols, widths)
++  return self~fmtResult(text || self~fmtRows(rows, cols, widths, .false) || "0a"x)
++
++::method CMD_FORMAT_LIST
++  use strict arg b
++  rows = self~fmtInput(b, "Format-List")
++  if rows~items = 0 then return .array~new
++  props = self~fmtProps(b, rows)
++  text = ""
++  do r over rows; text = text || "0a"x || self~fmtListOf(r, props); end
++  return self~fmtResult(text || "0a"x)
++
++::method CMD_SELECT_STRING
++  use strict arg b
++  if b["named"]~hasIndex("path") then self~nm("Select-String -Path")
++  if b["pos"]~items > 1 then self~nm("Select-String with a path")
++  pat = self~p(b, "pattern", 1)
++  if pat == .nil then self~perr("Cannot bind argument to parameter 'Pattern' because it is null.")
++  if psKind(pat) == "arr" then self~nm("Select-String with more than one pattern")
++  pat = self~str(pat)
++  cs = self~has(b, "casesensitive"); simple = self~has(b, "simplematch")
++  neg = self~has(b, "notmatch"); quiet = self~has(b, "quiet")
++  out = .array~new
++  if b["input"] == .nil then return out
++  n = 0
++  do x over b["input"]
++    self~tick
++    n = n + 1
++    line = self~str(x)        /* an object is searched as its text: @{Name=Priya} */
++    if simple then do
++      if cs then hit = line~pos(pat) > 0
++      else hit = line~lower~pos(pat~lower) > 0
++    end
++    else hit = .PsRegex~new(pat, cs)~find(line) \== .nil
++    if neg then hit = \hit
++    if \hit then iterate
++    if quiet then return .array~of(.PsTrue)
++    o = .PsObj~new("matchinfo")
++    o~set("Line", line); o~set("LineNumber", .PsN~new(n)); o~set("Pattern", pat)
++    out~append(o)
++  end
++  if quiet then self~nm("Select-String -Quiet when nothing matches")
++  return out
++
+ ::method runPipe
+   use strict arg st
+   elems = st[2]
+@@ -1728,6 +2050,7 @@
+   if pc~dialect == "ps51" then do
+     a["sc"] = "set-content"; a["curl"] = "invoke-webrequest"; a["wget"] = "invoke-webrequest"
+   end
++  a["ft"] = "format-table"; a["fl"] = "format-list"; a["sls"] = "select-string"
+   aliasTable = a
+   return a
+ 
+@@ -1753,6 +2076,10 @@
+   c["get-childitem"] = "path filter recurse! file! directory! name! force!"
+   c["get-item"] = "path"
+   c["test-path"] = "path pathtype"
++  c["get-itemproperty"] = "path name"
++  c["get-itempropertyvalue"] = "path name"
++  c["set-itemproperty"] = "path name value type"
++  c["new-itemproperty"] = "path name value propertytype force!"
+   c["new-item"] = "path itemtype name value force! type"
+   c["mkdir"] = "path force!"
+   c["remove-item"] = "path recurse! force!"
+@@ -1767,12 +2094,16 @@
+   c["get-unique"] = ""
+   c["get-service"] = "name"
+   c["start-service"] = "name"
++  c["set-service"] = "name startuptype status"
+   c["stop-service"] = "name force!"
+   c["restart-service"] = "name force!"
+   c["get-process"] = "name id"
+   c["stop-process"] = "name id force!"
+   c["start-sleep"] = "seconds milliseconds"
+   c["clear-host"] = ""
++  c["format-table"] = "property autosize! hidetableheaders! wrap!"
++  c["format-list"] = "property"
++  c["select-string"] = "pattern path simplematch! casesensitive! notmatch! quiet!"
+   cmdletTable = c
+   return c
+ 
+@@ -1798,7 +2129,31 @@
+   al = self~aliases~at(low)
+   if al \== .nil then low = al
+   spec = self~cmdlets~at(low)
++  mod = .nil
+   if spec == .nil then do
++    mod = self~moduleFor(low)
++    if mod \== .nil then spec = mod~cmdlets[low]
++  end
++  if spec == .nil then do
++    exe = low; if exe~right(4) == ".exe" then exe = exe~left(exe~length - 4)
++    do m over self~modules
++      if m~hasMethod("refuses") then do
++        if m~refuses(low) then self~nm("the cmdlet" name)
++      end
++    end
++    nat = self~nativeFor(exe)
++    if nat \== .nil then do
++      /* a program gets its arguments as words, as cmd.exe would hand them over */
++      words = .array~new
++      do a over e[3]
++        if a[1] == "pos" then words~append(self~str(self~eval(a[2])))
++        else do
++          words~append("-" || a[2])
++          if a[3] \== .nil then words~append(self~str(self~eval(a[3])))
++        end
++      end
++      return nat~runNative(self, exe, words)
++    end
+     known = "get-date select-string group-object format-table format-list out-string invoke-webrequest invoke-restmethod" -
+       "invoke-expression get-member convertto-json convertfrom-json import-csv export-csv get-random read-host tee-object" -
+       "compare-object get-command get-help start-process set-variable get-variable new-object add-member get-itemproperty" -
+@@ -1813,15 +2168,20 @@
+     if low~pos("\") > 0 | low~pos("/") > 0 then self~nm("running a script or program by its path")
+     self~perr("The term '" || name || "' is not recognized as a name of a cmdlet, function, script file, or executable program." || "0a"x || "Check the spelling of the name, or if a path was included, verify that the path is correct and try again.")
+   end
+-  b = self~bind(e[3], spec, name)
++  more = ""
++  if mod \== .nil then do
++    if mod~hasMethod("unmodelled") then more = mod~unmodelled(low)
++  end
++  b = self~bind(e[3], spec, name, mod \== .nil, more)
+   b["input"] = input
++  if mod \== .nil then return mod~run(self, low, b)
+   return self~send("CMD_" || low~changestr("-", "_")~upper, b)
+ 
+ /* arguments against a parameter list: positional values, named values */
+ ::method bind
+-  use strict arg args, spec, name
++  use strict arg args, spec, name, forModule = .false, more = ""
+   common = "erroraction ea verbose! debug! whatif! confirm! passthru! warningaction"
+-  all = spec common
++  all = spec common more
+   b = .directory~new
+   pos = .array~new; named = .directory~new
+   i = 1
+@@ -1843,7 +2203,11 @@
+       if n = 0 then self~perr("A parameter cannot be found that matches parameter name '" || a[2] || "'.")
+     end
+     key = hit~strip("T", "!")
+-    if key == "whatif" then self~nm("-WhatIf")
++    /* a parameter the real cmdlet has and the module does not model: said, not "cannot be found" */
++    do w over more~makeArray(" ")
++      if w~strip("T", "!") == key, wordpos(hit, spec common) = 0 then self~nm("the parameter -" || a[2] "of" name)
++    end
++    if key == "whatif", \forModule then self~nm("-WhatIf")
+     if a[3] \== .nil then named[key] = self~eval(a[3])
+     else if hit~right(1) == "!" then named[key] = .PsTrue
+     else do
+@@ -2183,10 +2547,142 @@
+   if v == .nil then return out
+   do x over self~enum(v)
+     if psKind(x) == "obj" then x = x~get("FullName")
++    if self~regKey(self~str(x)) \== "" then self~nm("the registry in" b["name"])       /* only Test-Path, New-Item and the ItemProperty cmdlets know it */
+     out~append(self~str(x))
+   end
+   return out
+ 
++/* ---- the registry: HKLM: and HKCU: */
++/* a path of the registry -> "HKLM\Software\X" without a last backslash; "" when it is no path of the registry */
++::method regKey
++  use strict arg path
++  low = path~lower; hive = ""
++  do pair over .array~of("hklm:\ HKLM", "hkcu:\ HKCU", "hklm: HKLM", "hkcu: HKCU", "registry::hkey_local_machine\ HKLM", "registry::hkey_current_user\ HKCU", "registry::hkey_local_machine HKLM", "registry::hkey_current_user HKCU")
++    parse var pair prefix hive
++    if low~abbrev(prefix) then return (hive || "\" || path~substr(prefix~length + 1))~strip("T", "\")
++  end
++  return ""
++
++::method regShow                            /* as PowerShell writes it in a message */
++  use strict arg key
++  return key~left(4) || ":" || key~substr(5)
++
++::method regLong
++  use strict arg key
++  if key~left(4) == "HKLM" then return "HKEY_LOCAL_MACHINE" || key~substr(5)
++  return "HKEY_CURRENT_USER" || key~substr(5)
++
++/* is the key there? The hive itself always is */
++::method regHas
++  expose pc
++  use strict arg key
++  if key~pos("\") = 0 then return .true
++  /* the keys that every Windows has */
++  if wordpos(key~lower, "hklm\software hklm\system hklm\software\policies hklm\software\microsoft hkcu\software hkcu\software\policies hkcu\software\microsoft hkcu\environment") > 0 then return .true
++  low = key~lower || "\"
++  do k over pc~registry~allIndexes; if k~lower~abbrev(low) then return .true; end
++  return .false
++
++/* the values of a key -> Array of (name, type, value), sorted by name */
++::method regValues
++  expose pc
++  use strict arg key
++  low = key~lower || "\"; out = .array~new
++  do k over pc~registry~allIndexes~sort
++    if \k~lower~abbrev(low) then iterate
++    name = k~substr(low~length + 1); if name == "" | name~pos("\") > 0 then iterate
++    out~append(.array~of(name, pc~registry[k][1], pc~registry[k][2]))
++  end
++  return out
++
++::method regIndex                           /* the index of a value as it is written in the registry, or .nil */
++  expose pc
++  use strict arg key, name
++  low = (key || "\" || name)~lower
++  do k over pc~registry~allIndexes; if k~lower == low then return k; end
++  return .nil
++
++::method regValueOf                         /* (type, value) -> a value of PowerShell */
++  use strict arg type, value
++  if wordpos(type~lower, "dword qword") > 0, datatype(value, "W") then return .PsN~new(value)
++  return value
++
++::method regPath private                    /* the key that -Path names, checked; "" after an error */
++  use strict arg b, cmdlet
++  path = self~p(b, "path", 1)
++  if path == .nil then self~perr(cmdlet || ": Cannot bind argument to parameter 'Path' because it is null.")
++  key = self~regKey(self~str(path))
++  if key == "" then self~nm(cmdlet "on a path that is not in the registry")
++  if \self~regHas(key) then do; self~cmdErr(b, "Cannot find path '" || self~str(path) || "' because it does not exist."); return ""; end
++  return key
++
++::method CMD_GET_ITEMPROPERTY
++  use strict arg b
++  out = .array~new
++  key = self~regPath(b, "Get-ItemProperty"); if key == "" then return out
++  want = self~p(b, "name", 2)
++  o = .PsObj~new("custom"); found = .false
++  do v over self~regValues(key)
++    if want \== .nil then if \v[1]~caselessEquals(self~str(want)) then iterate
++    o~set(v[1], self~regValueOf(v[2], v[3])); found = .true
++  end
++  if want \== .nil, \found then do; self~cmdErr(b, "Property" self~str(want) "does not exist at path" self~regLong(key) || "."); return out; end
++  if \found then return out                  /* a key without values gives nothing */
++  up = ""; if key~lastPos("\") > 5 then up = key~left(key~lastPos("\") - 1); else up = key~left(4)
++  o~set("PSPath", "Microsoft.PowerShell.Core\Registry::" || self~regLong(key))
++  o~set("PSParentPath", "Microsoft.PowerShell.Core\Registry::" || self~regLong(up))
++  o~set("PSChildName", key~substr(key~lastPos("\") + 1))
++  o~set("PSDrive", key~left(4)); o~set("PSProvider", "Microsoft.PowerShell.Core\Registry")
++  out~append(o)
++  return out
++
++::method CMD_GET_ITEMPROPERTYVALUE
++  expose pc
++  use strict arg b
++  out = .array~new
++  key = self~regPath(b, "Get-ItemPropertyValue"); if key == "" then return out
++  want = self~p(b, "name", 2)
++  if want == .nil then self~perr("Get-ItemPropertyValue: Cannot bind argument to parameter 'Name' because it is null.")
++  k = self~regIndex(key, self~str(want))
++  if k == .nil then do; self~cmdErr(b, "Property" self~str(want) "does not exist at path" self~regLong(key) || "."); return out; end
++  out~append(self~regValueOf(pc~registry[k][1], pc~registry[k][2]))
++  return out
++
++::method regSet private
++  expose pc
++  use strict arg b, cmdlet, typeName, mustBeNew
++  out = .array~new
++  key = self~regPath(b, cmdlet); if key == "" then return out
++  want = self~p(b, "name", 2); value = self~p(b, "value", 3)
++  if want == .nil then self~perr(cmdlet || ": Cannot bind argument to parameter 'Name' because it is null.")
++  if value == .nil then value = ""
++  k = self~regIndex(key, self~str(want))
++  if k \== .nil, mustBeNew, \self~has(b, "force") then do; self~cmdErr(b, "The property already exists."); return out; end
++  type = ""; if b["named"]~hasIndex(typeName) then type = self~str(b["named"][typeName])
++  if type == "" then do
++    if k \== .nil then type = pc~registry[k][1]
++    else if psKind(value) == "num" then type = "DWord"
++    else type = "String"
++  end
++  known = "String ExpandString DWord QWord"
++  if wordpos(type~lower, known~lower) = 0 then self~nm("the registry type" type)
++  type = known~word(wordpos(type~lower, known~lower))
++  text = self~str(value)
++  if wordpos(type, "DWord QWord") > 0, \datatype(text, "W") then do; self~cmdErr(b, "The parameter is incorrect."); return out; end
++  if k == .nil then k = key || "\" || self~str(want)
++  pc~registry[k] = .array~of(type, text)
++  pc~effect("regset" k)
++  return out
++
++::method CMD_SET_ITEMPROPERTY
++  use strict arg b
++  return self~regSet(b, "Set-ItemProperty", "type", .false)
++
++/* Windows shows the new value with its PS properties; here nothing is shown */
++::method CMD_NEW_ITEMPROPERTY
++  use strict arg b
++  return self~regSet(b, "New-ItemProperty", "propertytype", .true)
++
+ ::method item
+   expose pc
+   use strict arg n
+@@ -2360,6 +2856,11 @@
+   out = .array~new
+   kind = ""
+   if b["named"]~hasIndex("pathtype") then kind = self~str(b["named"]["pathtype"])~lower
++  first = self~p(b, "path", 1)
++  if first \== .nil, psKind(first) == "str", self~regKey(self~str(first)) \== "" then do
++    if kind == "leaf" then return .array~of(psB(.false))
++    return .array~of(psB(self~regHas(self~regKey(self~str(first)))))
++  end
+   list = self~paths(b)
+   if list~items = 0 then self~perr("Test-Path: Cannot bind argument to parameter 'Path' because it is null.")
+   do p over list
+@@ -2386,6 +2887,18 @@
+   if type == .nil then type = "file"
+   type = self~str(type)~lower
+   if path == .nil, name == .nil then self~perr("New-Item: Cannot bind argument to parameter 'Path' because it is null.")
++  if path \== .nil, psKind(path) == "str", self~regKey(self~str(path)) \== "" then do
++    /* a key of the registry. Windows shows the new key; here nothing is shown */
++    key = self~regKey(self~str(path)); if name \== .nil then key = key || "\" || self~str(name)
++    if self~regHas(key) then do
++      if \self~has(b, "force") then self~cmdErr(b, "A key in this path already exists.")
++      return out
++    end
++    up = key~left(key~lastPos("\") - 1)
++    if up~pos("\") > 0, \self~regHas(up), \self~has(b, "force") then do; self~cmdErr(b, "Cannot find path '" || self~regShow(up) || "' because it does not exist."); return out; end
++    pc~registry[key || "\"] = .array~of("Key", ""); pc~effect("regkey" key)
++    return out
++  end
+   if path == .nil then path = "."
+   do pth over self~enum(path)
+     full = pc~norm(self~str(pth))
+@@ -2583,11 +3096,39 @@
+   do nmx over self~serviceNames(b)
+     s = pc~services~at(nmx~lower)
+     if s == .nil then do; self~cmdErr(b, "Cannot find any service with service name '" || nmx || "'."); iterate; end
++    /* Windows does not start a service that is disabled */
++    if status == "Running", self~str(s~get("StartType")) == "Disabled" then do
++      self~cmdErr(b, "Service '" || self~str(s~get("DisplayName")) "(" || self~str(s~get("Name")) || ")' cannot be started due to the following error: Cannot start service '" || self~str(s~get("Name")) || "' on computer '.'."); iterate
++    end
+     s~set("Status", status)
+     pc~effect(verb s~get("Name"))
+   end
+   return .array~new
+ 
++/* Set-Service -Name N [-StartupType Automatic|Manual|Disabled] [-Status Running|Stopped] */
++::method CMD_SET_SERVICE
++  expose pc
++  use strict arg b
++  type = b["named"]~at("startuptype"); status = b["named"]~at("status")
++  if type \== .nil then do
++    k = wordpos(self~str(type)~lower, "automatic manual disabled")
++    if k = 0 then self~nm("Set-Service -StartupType" self~str(type))
++    type = word("Automatic Manual Disabled", k)
++  end
++  if status \== .nil then do
++    k = wordpos(self~str(status)~lower, "running stopped")
++    if k = 0 then self~nm("Set-Service -Status" self~str(status))
++    status = word("Running Stopped", k)
++  end
++  do nmx over self~serviceNames(b)
++    s = pc~services~at(nmx~lower)
++    if s == .nil then do; self~cmdErr(b, "Service" nmx "was not found on computer '.'."); iterate; end
++    if type \== .nil then do; s~set("StartType", type); pc~effect("starttype" s~get("Name") type); end
++  end
++  if status == .nil then return .array~new
++  if status == "Running" then return self~serviceSet(b, "Running", "start")
++  return self~serviceSet(b, "Stopped", "stop")
++
+ ::method CMD_START_SERVICE
+   use strict arg b
+   return self~serviceSet(b, "Running", "start")
