@@ -1,0 +1,7 @@
+ /*# expect: REFUSE NULL_POINTER */
+ T: PROC OPTIONS(MAIN);
+   DCL X FIXED BIN(31) BASED(P);
+   DCL P POINTER;
+   P = NULL();
+   X = 1;
+ END T;
