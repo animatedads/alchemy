@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "as4.office",
+ "sphere": "as400-platform",
+ "version": "0.1-dev47",
+ "title": "The office: mail, calendar, documents, letters",
+ "section": "architecture",
+ "summary": "STROFC and its commands: a directory, mail kept in two worlds, a calendar with free and busy, documents in folders, letters merged with a file. Mail for outside goes to a carrier of the host.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Mail from people here is SIGNED; mail from outside is what the host's gateway says, SIGNED or UNSIGNED, once, at system~office~receive",
+  "Unsigned mail stands apart from the first line on",
+  "No SMTP is spoken here; without system~office~carrier mail for outside is refused",
+  "Everybody is found, and the carrier has agreed, before anything is delivered",
+  "A person reads only the own mail log; *DOC and *FLR are objects in QDOC with authorities",
+  "Not there: SNADS, attachments, distribution lists"
+ ],
+ "procedure": [
+  "STROFC, or SNDDST TOUSRID((USER SYSTEM)) DSTD('subject') LONGMSG('text')",
+  "The carrier is an object with send(from, .Array of addresses, subject, .Array of lines), which gives '' or why not",
+  "MRGDOC SHLDOC(LATE.FEE) SHLFLR(LETTERS) DTAFILE(SHOP/STOCK) OUTDOC(OUT)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev47/src/As400Office.cls",
+   "sha256": "25c70df1cbbfcd96dab00b8da9848e3b85c576db4694384d70d106a8867717ec",
+   "claim": "all of it"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev47/screens/QOFNOTE.dspf",
+   "sha256": "666036e3689a25ca10671a960f7694cd64ddca47a390a310705a632f615e46db",
+   "claim": "the note"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev47/tests/test_office.rex",
+   "sha256": "88b7341a1ee541638923d0921b945db3e5cbd1f8e283f847b96f5fc1a7d26df6",
+   "claim": "141 checks, with a carrier of its own; no mail leaves"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
