@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "ad.trust",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev14",
+ "title": "Two domains and a trust between them",
+ "section": "use",
+ "summary": "Each dc line with a new domain name founds a domain in the same cage. A trust has a direction: the trusting domain lets the people of the trusted one in.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "netdom trust TRUSTING /d:TRUSTED /add. An administrator of the other side must agree with /ud: and /pd:",
+  "The other domain must be found in DNS first: a conditional forwarder, in each domain that asks",
+  "Both sides keep one key. When the keys differ nobody comes through; /reset sets both, /resetOneSide one",
+  "Each sign-on across the trust is asked at the other domain: its lockouts, passwords and clock count",
+  "Guests go into domain local groups only",
+  "With selective authentication a guest needs Allowed to Authenticate at the computer",
+  "Not modelled: several domains in one forest, forest trusts, transitive trusts, SID history"
+ ],
+ "procedure": [
+  "sh bin/cage.sh models/adtrust.cage",
+  "DC1: Add-DnsServerConditionalForwarderZone -Name corp.example -MasterServers 10.0.20.5",
+  "DC1: netdom trust shop.example /d:corp.example /add /ud:CORP\\Administrator /pd:Corp-Admin-1",
+  "DC1: net localgroup DL-Payroll CORP\\GG-Audit /add",
+  "HQPC: logon CORP\\eva Autumn-2026c",
+  "DC1: whatif netdom trust shop.example /d:corp.example /remove /force : the lines TRUST",
+  "sh bin/cage.sh matches/merger.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdTrust.cls",
+   "sha256": "edbdd9e738dbe928db786c845a9e688815d3c881fec8ac6d35d65d72be728622",
+   "claim": "netdom, net localgroup, forwarders"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdController.cls",
+   "sha256": "cd2aa0b8607a845b08c9810ccea574ee2263ddbcc2a0eeb46cd1f54a7fc0c991",
+   "claim": "guest, cross, crossed, resolve"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/models/adtrust.cage",
+   "sha256": "8c0c4e69c2ae6ea47c07650a8aa5ec7faa76da93fec23d6f53f459727d464566",
+   "claim": "the model"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/tests/test_trust.rex",
+   "sha256": "42e7f07daf428ac8c374c4ee46800122dd8123e9b08669bd08700b62dadcf0bd",
+   "claim": "74 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/matches/merger.match",
+   "sha256": "efcaa6b0d721ebee6865e8ae21686f28a25cd1cdd4010397529dbdb0225e862d",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-29, run 20261229T194446Z-303faaa609f9-c568c756: 888 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}

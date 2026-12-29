@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "ad.sites",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev14",
+ "title": "Sites and subnets: which controller a PC takes",
+ "section": "use",
+ "summary": "A controller looks up the address of a PC among the subnets and tells it its site. Site links set how soon controllers of different sites hear each other.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "The narrowest subnet counts. Without one the PC is in no site and takes any controller; netlogon.log of that controller says NO_CLIENT_SITE",
+  "A PC keeps a controller of its site for twelve hours and one of another site for fifteen minutes; restart and nltest /dsgetdc /force make it look at once",
+  "A site without a controller is looked after by the cheapest site over the links",
+  "Links poll every 180 minutes at first, 15 at least; options 1 passes changes on at once",
+  "A site that no link joins hears nothing by itself, and no tool reports a failure. Each controller judges by its own copy: that is a reading, not a quotation"
+ ],
+ "procedure": [
+  "DC1: whatif Remove-ADReplicationSubnet 10.0.20.0/24 -Confirm:$false : the lines SITE say who loses its site",
+  "BRPC: nltest /dsgetsite, and nltest /dsgetdc:shop.example /force",
+  "DC1: New-ADReplicationSubnet 10.0.20.0/24 -Site BRANCH",
+  "DC1: Set-ADReplicationSiteLink DEFAULTIPSITELINK -ReplicationFrequencyInMinutes 15",
+  "DC1: Move-ADDirectoryServer DC2 HQ",
+  "sh bin/cage.sh matches/longway.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdSites.cls",
+   "sha256": "45c727fd4434bbab298bf39bfdbd68c04583d626b6f8b980640d3b3d16f4a33f",
+   "claim": "subnets, links, who answers"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdClient.cls",
+   "sha256": "73ab7aaae24e245b1fcd860b19ce375e9974d522b615239eaea340747cce1972",
+   "claim": "settleOn and looksAgain: the choice of a controller"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/tests/test_sites.rex",
+   "sha256": "4207ebac9b9b1dd20c687a86cf133f1bc5bd7d62397e2f9c68698c2ca7b26d2c",
+   "claim": "86 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/matches/longway.match",
+   "sha256": "df229d49da34ba34bcfc51d65552dce7a4e6a53fe37402b8ea17ed187c71569f",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-29, run 20261229T194446Z-303faaa609f9-c568c756: 888 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
