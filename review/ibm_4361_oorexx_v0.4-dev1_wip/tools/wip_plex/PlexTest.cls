@@ -1,7 +1,7 @@
 /* what the experiments with two systems share. Architecture: Tom Dyer. Code: Claude (Opus 5.6) */
 ::options digits 20
 ::class PlexTest public subclass MvsPlex
-::method init; expose names user; use arg work,from; names=.array~of("TK5R","TK5S"); user=.stream~new("/tmp/guide.kvC9/work/jobcard.txt")~arrayin[2]; call SysMkDir work; self~init:super(work,"/tmp/guide.kvC9/work/volumes","/home/claude/s370/new/ibm_4361_oorexx_v0.4-dev1",names); self~restore(from)
+::method init; expose names user; use arg work,from,layers=""; names=.array~of("TK5R","TK5S"); user=.stream~new("/tmp/guide.kvC9/work/jobcard.txt")~arrayin[2]; call SysMkDir work; self~init:super(work,"/tmp/guide.kvC9/work/volumes","/home/claude/s370/new/ibm_4361_oorexx_v0.4-dev1",names,layers); if from\=="" then self~restore(from)
 ::method card; expose user names; use arg job,sys; return .array~of("//"job~left(8) "JOB (1),'PLEX',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),",user,"/*JOBPARM SYSAFF="names[sys]",RESTART=Y")
 ::method hold                                              /* a job that has a data set for so many hundredths of a second; ABEND: it ends badly then */
   use arg job,sys,dsn,disp,time,how=""

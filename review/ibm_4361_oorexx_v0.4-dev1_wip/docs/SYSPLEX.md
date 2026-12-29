@@ -112,6 +112,10 @@ back what this ENQ has just taken, waits, and begins again, so lists taken cross
 an exit of its own, not by register 14: nothing can be done behind it). Whatever a task leaves without DEQ is found by a sweep that compares the facility with the queues of MVS,
 twice in a row, about 4 seconds in all. When a system is cut off its locks are free at once.
 
+An ordinary disk for both: TSO002 is one volume object for both systems. MVS knows it as shared and gives RESERVE before it changes the table of contents. Both systems made
+120 updates of one record (84 arrive with the locks local, 120 with them global), 60 data sets left of 120 made at the same time, and 16 members in one library. With RESERVE switched off
+in the emulator the same test damages the table of contents: tracks given twice, data sets missing. Catalogs, VSAM and the system's own disks are still private to each system.
+
 Limits. A task that waits looks again every tenth of a second, not in the order of asking, so a stream of sharers could keep one that wants it alone waiting.
 RET=CHNG that MVS itself refuses leaves the lock stricter than needed until DEQ. A job that waits for a data set waits inside ENQ, so a CANCEL may take effect only afterwards (not tested).
 At most 32 tasks of a system wait in good order, and 16 rules.
@@ -125,5 +129,5 @@ without a lock updates get lost, with a lock in the facility or with RESERVE non
 
 ## Not there yet
 
-The configuration file for it, shared data on ordinary disks (catalog, VTOC, VSAM), a second facility as a spare,
+The configuration file for it, catalogs and VSAM on shared disks, a second facility as a spare,
 running each machine on a processor core of its own.

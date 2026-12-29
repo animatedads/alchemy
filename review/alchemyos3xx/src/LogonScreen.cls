@@ -11,18 +11,18 @@
   use arg path
   parts=.array~new; f=.stream~new(path); if f~query("exists")=="" then raise syntax 40.900 array("no such map" path)
   do l over f~arrayin
-    if l="" | l~left(1)="#" then iterate; big=l~word(1)="banner"; if big then l=l~subword(2); parse var l row column colour text; text=text~strip
+    if l="" | l~left(1)="#" then iterate; big=l~word(1)="banner"; slot=""; if l~word(1)="slot" then do; slot=l~word(2); l=l~subword(3); end; if big then l=l~subword(2); parse var l row column colour text; text=text~strip
     if \row~datatype("W") | \column~datatype("W") | wordpos(colour,"low high blue red pink green turquoise yellow white")=0 then raise syntax 40.900 array("not a line of a map:" l)
-    if \big then do; self~put(row,column,colour,text); iterate; end
+    if \big then do; self~put(row,column,colour,text,slot); iterate; end
     do i=1 to 7; s=""; do c over text~makearray(""); s=s||self~class~letter(c)[i]" "; end; b=s~verify(" "); if b>0 then self~put(row+i-1,column+b-1,colour,s~strip); end
   end
   f~close
 ::method put private
   expose parts
-  use arg row,column,colour,text
+  use arg row,column,colour,text,slot=""                   /* a slot is empty; whoever sends the screen fills it, under this label */
   if column<2 | column+text~length>80 | row<1 | row>24 then raise syntax 40.900 array("does not fit:" row column text)
   if row<3 | (row>=22 & row<24) | (row=24 & column<60) then raise syntax 40.900 array("this place belongs to NETSOL:" row column text)
-  parts~append(.array~of(row,column,colour,text))
+  parts~append(.array~of(row,column,colour,text,slot))
 /* letters of 5 by 7, made of themselves, as on the separator pages of JES2 */
 ::method letter class
   use arg c
@@ -40,15 +40,16 @@
   c~at(2,1); c~op("$SF","(SKIP,HI)"); c~at(2,66); c~op("$SF","(SKIP,HI)"); c~text("Time"); c~at(2,72); c~op("$SF","(SKIP,HI)"); c~op("DC","CL8' '","TK5MTIME")
   do p over parts                                          /* every part is a field of its own */
     hi="HI"; if p[3]="low" then hi=""; a="(SKIP,HI)"; if hi="" then a="(SKIP)"; c~at(p[1],p[2]-1); c~op("$SF",a)
-    k=self~class~colour(p[3]); if k\==.nil then c~op("DC","X'2842"k"'"); c~text(p[4]); if k\==.nil then c~op("DC","X'280000'")
+    k=self~class~colour(p[3]); if k\==.nil then c~op("DC","X'2842"k"'"); if p[5]\=="" then c~op("DC","CL"p[4]~length"' '",p[5]); else c~text(p[4]); if k\==.nil then c~op("DC","X'280000'")
   end
   c~at(22,80); c~op("$SF","(SKIP,HI)"); c~text("Logon ===>"); c~at(23,11); c~op("$SF","(UNPROT,HI)"); c~op("$IC",""); c~op("DC","CL128' '","TK5MINP"); c~at(24,59); c~op("$SF","(SKIP,HI)"); c~at(24,80); c~op("$SF","(SKIP,HI)")
   o~append("TK5MLOGL EQU   *-TK5MLOG"); o~append("         POP   PRINT"); return o
-::method record                                            /* the same as bytes, to look at it without MVS: erase write */
+::method record                                            /* the same as bytes, to look at it without MVS: erase write. SLOTS=1 with the slots filled */
   expose parts
+  use arg slots=0
   s="F5C3"x; a=.Address3270; f="1DF8"x; e=.S370Text
   s=s||at(1,1)||f||e~toEbcdic("Terminal")||at(1,11)||f||e~toEbcdic("CUU0C0")||at(1,66)||f||e~toEbcdic("Date")||at(1,72)||f||e~toEbcdic("28.12.26")||at(2,1)||f||at(2,66)||f||e~toEbcdic("Time")||at(2,72)||f||e~toEbcdic("12:00:00")
-  do p over parts; x=f; if p[3]="low" then x="1DF0"x; k=self~class~colour(p[3]); q=""; r=""; if k\==.nil then do; q=x2c("2842"k); r="280000"x; end; s=s||at(p[1],p[2]-1)||x||q||e~toEbcdic(p[4])||r; end
+  do p over parts; x=f; if p[3]="low" then x="1DF0"x; k=self~class~colour(p[3]); q=""; r=""; if k\==.nil then do; q=x2c("2842"k); r="280000"x; end; s=s||at(p[1],p[2]-1)||x||q||e~toEbcdic(word("text blank",1+(p[5]\=="" & \slots))~changestr("text",p[4])~changestr("blank",copies(" ",p[4]~length)))||r; end
   return s||at(22,80)||f||e~toEbcdic("Logon ===>")||at(23,11)||"1DC8"x||"13"x||at(24,59)||f||at(24,80)||f
 at: return "11"x||.Address3270~encode((arg(1)-1)*80+arg(2)-1)
 /* cards of the assembler */

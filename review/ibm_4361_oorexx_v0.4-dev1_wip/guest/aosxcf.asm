@@ -518,7 +518,9 @@ MYRULES  DC    (MAXRULES)XL(RULELEN)'00'
 ***********************************************************************
 GRS      CSECT
          USING GRS,12
-ENQFE    LR    12,6
+ENQFE    B     12(6)
+         DC    CL8'AOSPLEX'        BY THIS THE LOGON SCREEN KNOWS IT
+         LR    12,6
          CLI   GMODE,1
          BNE   ENQLOC
          C     7,GOWNASCB

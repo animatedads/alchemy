@@ -6,23 +6,25 @@
 ::attribute plex get
 ::attribute machines get
 ::attribute said get
+::constant SHARED "0249 0191"                              /* the spool, and TSO002 for ordinary data */
 ::method init
-  expose plex machines names said work volumes emulator
-  use arg work,volumes,emulator,names                      /* NAMES: the SMF identifications, four characters each */
+  expose plex machines names said work volumes emulator layers
+  use arg work,volumes,emulator,names,layers=""            /* NAMES: the SMF identifications, four characters each; LAYERS: a folder of AlchemyOS3xx, laid over the volumes of every system */
   plex=.S370Sysplex~new; plex~quantum=3000; machines=.array~new; said=.array~new; call SysMkDir work
   do i=1 to names~items; self~define(i); end
 ::method define private
-  expose plex machines names said work volumes emulator
+  expose plex machines names said work volumes emulator layers
   use arg i
   w=work"/"names[i]; call SysMkDir w; o=.array~new
   do l over .stream~new(emulator"/tools/tk5.conf")~arrayin
     k=l~word(1); if k="folder" then l="folder dasd="volumes "operator="w "spool="w "cards="w"/cards tapes="w"/tapes"; if k="reader" then l="reader" l~word(2)
     if k="console" then l="console 0009 connect=operator:console.log replies="emulator"/tools/tk5.conf.replies"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then l=l~changestr("tn3270:3270","panel:"); if k="lan" then iterate
+    if k="disk" & layers\=="" then if .stream~new(layers"/"l~word(2))~query("exists")\=="" then l=l "changes="layers"/"l~word(2)
     o~append(l)
   end
   p=w"/machine.conf"; f=.stream~new(p); f~open("write replace"); f~arrayout(o); f~close
   m=.S370Configuration~read(p)~build; machines~append(m); said~append(.PlexConsole~new(self,i,w"/said.log")); m~connection("0009")~listener=said[i]
-  if i>1 then m~attach("0249",.S370Disk~new(machines[1]~channels~device("0249")~volume))
+  if i>1 then do u over self~SHARED~makearray(" "); m~attach(u,.S370Disk~new(machines[1]~channels~device(u)~volume)); end
   plex~join(m); plex~member(i)~stopped="not loaded"
   r=m~channels~device("0390")~volume
   self~exchange(r,758,"    SID=TK5R,","    SID="names[i]",")
@@ -44,6 +46,10 @@
   use arg i,text,seconds=300,from=1
   e=self~clock+seconds; do while self~clock<e; if said[i]~has(text,from) then return .true; self~go(0.5); end; return said[i]~has(text,from)
 ::method command; expose machines said names; use arg i,text,seconds=3; at=said[i]~lines~items+1; machines[i]~connection("0009")~say(text); self~note(names[i] "<" text); self~go(seconds); return said[i]~lines~section(at)
+::method screen                                            /* what a terminal of system I shows after CLEAR, as rows; 3270 records of it in RECORD */
+  expose machines
+  use arg i,unit="00C1"
+  m=machines[i]; if \m~connection(unit)~present then m~connection(unit)~switchOn; d=m~channels~device(unit); self~go(1); d~press("CLEAR"); do 30 until d~panel~has("Logon ===>"); self~go(0.5); end; self~go(1); return d~panel
 ::method job                                               /* cards for the reader of system I */
   expose machines
   use arg i,cards
