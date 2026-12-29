@@ -1,0 +1,18 @@
+oorexx_cornerman_rules v0.1-dev9 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev8 stay in force (expected_dev1.txt to expected_dev8.txt).
+
+WHY. Autobuild refused dev5, dev6 and dev7 for one line: DP28, no call over 60 rules takes a second. It measured 1.56, 1.46 and 1.24 s.
+The limit is right, because the core does all its work on one activity. It stays. The work gets less.
+
+CA01 What was compiled once is not compiled again while nothing changed: an endpoint by the SHA-256 of its text, and the text of an
+     endpoint by its definition, the branch and the digest of each group's entry. Never by a name.
+CA02 With the shelf and without it, every answer is the same, byte for byte: random rule sets, changes, branches, releases, calls,
+     holes and reports.
+CA03 A change is seen at once: a rule, a branch, a definition, a rollback.
+CA04 What two customers have never mixes: the same names with other rules give each its own answer.
+CA05 The shelf is bounded: at most 48 of each kind and 4,000,000 characters of text; the ones not used for longest go first.
+CA06 Only what compiled without a fault is kept.
+CA07 A release that was altered on the disk is still refused: its digest is checked at each call, before the shelf is asked.
+DP28 The slowest call over 60 rules on 10 parameters takes at most half of the limit here, so that a machine that is half as fast passes.
+GW18 A gateway call over 60 rules takes less than half of what it took in dev8, on the same machine, measured in turn.

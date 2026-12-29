@@ -1,0 +1,21 @@
+oorexx_cornerman_rules v0.1-dev20 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-27. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev19 stay in force (expected_dev1.txt to expected_dev19.txt).
+
+BASKETS. A parameter of type ROWS: a list of rows with named columns, for example product, price and quantity.
+
+BK01 A rule can say: count(basket) > 10; count(basket where category = "wine" and price > 50) > 0; sum(basket.price * basket.quantity) > 100;
+     sum(basket.quantity where category in ("wine", "beer")) > 6. In a sentence, in when and applies, and at the head of a table column.
+BK02 rules.call checks every row and names what is wrong with its place: a column that is missing, a wrong type, a limit. A column that the
+     endpoint does not know is not used, and named in "ignored". 0 to 1,000 rows. Sums are exact decimals: 0.1 + 0.2 is 0.3.
+BK03 Random rule sets and baskets against a separate judge that adds up itself: 0 differences.
+BK04 A gap or a conflict is reported only with a basket that shows it: each example, sent as a call, shows it. PROVED is never wrong. Where no such
+     basket was found the check says so in a note and does not say PROVED. Against trying every small basket: no gap that is there is left out in
+     silence. How often a real gap is only a "maybe" is measured, with no aim set.
+BK05 The walk through the holes, kept cases, receipts, the notice, impact, describe (with a schema for the rows), code to paste, a chain and the
+     gateway (from a JSON body) take rows. A change of columns that breaks callers is told as one.
+BK06 rules.examples gives baskets, with the sums at the limits and beside them where that can be reached, and the programs run on them.
+BK07 What cannot be done is refused when the endpoint is made, with the way to write it: basket has "x", basket = 3, a column that is not there, a sum
+     over text, rows from an address.
+BK08 Endpoints without rows decide as in dev19, to the last character. DP28 holds. The plugin asks for core dev42, because older cores leave a plugin's
+     data behind when an account is deleted (REQ-00015713).
