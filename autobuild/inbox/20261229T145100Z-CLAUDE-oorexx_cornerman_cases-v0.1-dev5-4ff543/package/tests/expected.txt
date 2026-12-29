@@ -1,0 +1,51 @@
+oorexx_cornerman_cases v0.1-dev1 -- expectations, written before the code. Relationship cases as a decision service of Cornerman.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 29 December 2026. Order: Tom Dyer, 29 December 2026, 09:30. Model: Relationship Case v0.2, by ChatGPT.
+
+CA01 A company gives its way of working as a policy: how a case opens, what may be attached, which steps there are with what they need, and who sees what.
+     A policy has versions; a version that was published never changes. Two policies come as examples that can be sent as they are.
+CA02 A policy is checked before it is published. Refused: a word that is not known, a state that a case cannot leave and that is not an end, a state that no
+     case reaches, a step that needs something that nobody may attach, a role that can act on a case but not see it.
+CA03 For a case and a role: which steps are open now, and for each step that is not, what is missing or who may do it. Nothing is changed by asking.
+CA04 A step is taken only when the policy allows it. A refusal says why: what is missing, whose step it is, or that the policy knows no such step.
+CA05 A case keeps the version of the policy under which it was opened. Who sees what always follows the newest version.
+CA06 A role that may not see a case cannot act on it, and gets the answer that it does not exist. A role that may only know that there is one gets no more.
+CA07 Things attached are references: a kind, a system and a number there. No text about a person, no address with @. The case holds no content.
+CA08 The history of a case names for each entry who, in which role, when, and under which version. It cannot be changed; the entries are chained by SHA-256.
+CA09 The same key again gives the same answer and changes nothing. The same key with another request is refused.
+CA10 No charge for no decision (Tom Dyer, 29 December 2026, 09:31): only a step that was decided counts, allowed or forbidden by a rule. Missing things, a
+     step that the policy does not know, wrong input, reading, and changes of a policy do not count.
+CA11 A case can be erased, with everything in it; its number is not given again. A list of cases by subject, state or owner is possible, by role.
+CA12 The model decides: a direct call gives the same. A separate judge that shares no code agrees on random policies and random work.
+CA13 In the real core: loads, no refusal by the plugin guard, a read-only account may look and not change, no key no answer, under half a second a call.
+CA14 The role is what the caller says. The caller's own system must know who its people are. The answers and the documents say so.
+
+v0.1-dev3 -- promises, callbacks and deadlines. Written before the code, 29 December 2026. Order: Tom Dyer, 29 December 2026, 11:41.
+CA15 A policy may say which deadlines run by themselves: from the opening of a case or from a state, for so many hours, days, working days or months, until one of
+     the named states, or the end of the case. A deadline is worked out from the history alone, so nobody can forget to start it or move it.
+CA16 A day ends at 23:59:59 UTC, and the day of the start is not counted. A month ends on the day with the same number, or the last day of the month. Working
+     days are Monday to Friday, or the days that the policy names, without its holidays. The plugin knows no holidays itself and says when a date lies beyond the list.
+CA17 A promise belongs to a case: what, until when, whose. The policy says who may make, keep, move or cancel which promise, and how far ahead it may lie.
+CA18 Kept after its time is KEPT_LATE. A promise that is moved shows its first date and how often it was moved. Nothing of this can be taken out of the history.
+CA19 cases.due lists for a role what is overdue and what comes next, over all cases, in order, page by page, without a gap and without anything twice. It names nothing
+     that the role may not see. The plugin sends no reminders: somebody has to ask.
+CA20 Refused before it is published: a deadline that stops where it starts, that starts or stops in a state that no case reaches, a promise that nobody may keep, and a
+     rule for a promise that nobody may make.
+CA21 No charge for no decision: a promise that a rule forbids, or that lies too far ahead for the rule, counts. Making, keeping, moving, cancelling, lists do not.
+CA22 A policy and a case of dev1 or dev2 work as before. The separate judge also covers deadlines, promises and the list.
+
+v0.1-dev4 -- reminders. Written before the code, 29 December 2026. Order: Tom Dyer, 29 December 2026, 12:41. CA15 to CA22 approved by him in the same message.
+CA23 A policy may say who is reminded of what and when: so many hours, days or working days before or after a deadline or the date of a promise, to a named role or
+     to the role whose it is. A reminder by days is ripe from the beginning of that day in UTC.
+CA24 cases.reminders lists the ripe reminders for a role. It changes nothing. A reminder comes again at every call until cases.reminded says that it arrived: a sender
+     that stops in the middle loses none. After that it never comes again.
+CA25 When a promise is moved, kept or cancelled, or a deadline is stopped, its old reminders are gone. A moved promise is reminded of again, by its new date.
+CA26 A role gets no reminder about something that it may not see. A policy is not published when a reminder goes to a role that sees no such case, goes to nobody,
+     or names a deadline or a promise that is not there.
+CA27 A reminder has codes and moments only, and one sentence made from them. Reminders cost nothing.
+CA28 bin/remind.rex fetches the reminders of the roles given, hands each to a command of the customer, and acknowledges it only when the command ended with 0. The key
+     stands in no process list and in no log. Two of them at the same time do not start: the second one says so and ends.
+CA29 The plugin does not start itself. Something has to start bin/remind.rex, or ask the API: cron today, the core when it can.
+
+v0.1-dev5 -- from the worked example, 29 December 2026.
+CA30 A promise may be given as within and unit instead of a date. The calendar of the case's own policy finds the day, so that a rule that says "one working day" can be
+     passed on as it is. The limits of the policy hold for it as for a date.
