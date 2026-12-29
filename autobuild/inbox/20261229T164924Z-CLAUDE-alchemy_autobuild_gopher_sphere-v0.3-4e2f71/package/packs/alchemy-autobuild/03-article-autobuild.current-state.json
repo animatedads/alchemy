@@ -1,0 +1,55 @@
+{
+  "kind": "article",
+  "id": "autobuild.current-state",
+  "version": "0.3",
+  "sphere": "alchemy-autobuild",
+  "title": "Current state of autobuild (2026-12-29, 16:45 UTC)",
+  "summary": "The service on Tom's workstation runs v0.5.4 since about 16:17 UTC on 29 Dec 2026: from then the results show spheres built before packages, which is v0.5.4's order, and the drop-in that starts the service names v0.5.4 (through rexxenv.sh). Before that it ran v0.5.2, although v0.5.4 had been installed: see failure 8 in autobuild.failure-modes. No package was failed by the change of version; the restarts only made the package that was running start again. On main the newest versions are v0.5.3 (the Python gate, not in the chain) and v0.5.4. v0.5.5 (three builds at once, what waits for what, withdraw) and v0.5.6 (the same with the installer corrected) were submitted on 29 Dec and wait in the queue. Install v0.5.6, not v0.5.5. Until then the queue runs one submission at a time and a withdrawal is not honoured.",
+  "invariants": [
+    "A version is installed only when bootstrap.sh --check of that version prints PASS on the build host. Being on main is not being installed, and a written unit file is not a running service.",
+    "v0.5.6 loads v0.5.4, which loads v0.5.2: all three folders must be in the checkout the service runs from.",
+    "v0.5.3 (the Python gate) is not in the v0.5.4 / v0.5.6 chain; joining them is the Architect's decision."
+  ],
+  "procedure": [
+    "sh ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.6/bootstrap.sh --check",
+    "python3 ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py --config ~/alchemy-autobuild/config.json --status"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.6 tests (39 of its own, then v0.5.4's 14 and the inherited 12) in a cloud workspace on 2026-12-29; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "cb25dcda00ff1ca9592e6e53445c0680be1c90d9ae3b9fd1d51f791aa3b3d429",
+      "member": "autobuild/receipts/20261229T114318Z-CLAUDE-oorexx_virtual_ad-v0.1-dev6-616602.json",
+      "line_start": 16,
+      "line_end": 16,
+      "claim": "A receipt written on 29 Dec 2026."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "fcb842936dbc22152390f9d5a51114bcb25a65d20faabc56ccb1c5e0231450f3",
+      "member": "packages/alchemy_autobuild_v0.5.4/alchemy_autobuild.py",
+      "line_start": 251,
+      "line_end": 257,
+      "claim": "v0.5.4 takes spheres first."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 6,
+      "line_end": 7,
+      "claim": "v0.5.6 is built on v0.5.4."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "1ba973b9e8a47f34ca3fc8e3fa6ffef40501fb960b7e3b491ddc2c26f5f83630",
+      "member": "packages/alchemy_autobuild_v0.5.6/README.md",
+      "line_start": 119,
+      "line_end": 136,
+      "claim": "How v0.5.6 is installed and checked."
+    }
+  ]
+}
