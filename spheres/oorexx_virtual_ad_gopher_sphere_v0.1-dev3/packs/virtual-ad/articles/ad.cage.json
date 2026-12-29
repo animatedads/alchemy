@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "ad.cage",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev3",
+ "title": "A domain in a Steel Cage",
+ "section": "use",
+ "summary": "VirtualAd.cls gives the cage two kinds of machine: dc, a domain controller, and adpc, a Windows machine of a domain.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "Controllers stand above the machines that use them in the model",
+  "At a controller: status, replicate, wait 3h, skew SECONDS, logon USER PASSWORD; every other line is PowerShell as Administrator",
+  "At a machine: logon USER PASSWORD, logoff, trust, join DOMAIN USER PASSWORD, skew SECONDS; every other line is its PowerShell",
+  "Controllers of one site replicate within 15 seconds, those of different sites every three hours; only wait moves the clock",
+  "A second controller fetches its copy when the whole network stands, by the method ready; if it cannot, it tries again at each piece of work",
+  "What the cage holds has no password in it and no key made from one",
+  "A controller in a cloud needs cloud emulator v1.5.1: see ad.cloud"
+ ],
+ "procedure": [
+  "sh bin/cage.sh models/ad.cage",
+  "sh bin/cage.sh matches/payday.match",
+  "uses VirtualAd.cls",
+  "dc DC1 10.0.10.5 vlan 10 port 1 shop.example admin PASSWORD site HQ load ./people.ps1",
+  "adpc HQPC 10.0.10.50 vlan 10 port 3 shop.example site HQ dns 10.0.10.5,10.0.20.5"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/src/VirtualAd.cls",
+   "sha256": "0cb95664ff535a6feda6b14f84539c40b1beb2a7a56e1d8af4ddd8c3eef8451a",
+   "claim": "the two kinds"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/models/ad.cage",
+   "sha256": "1321fc06d7329106d6ef60194df8ef8e777a4a2a052dc02de96927dd489365bf",
+   "claim": "two sites"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/matches/payday.match",
+   "sha256": "4c8cf163c56cea9b77a339158b60a97fac5577aa21c7356d2796681f57464945",
+   "claim": "two faults, one behind the other"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev3/tests/test_cage.rex",
+   "sha256": "a15b1afbb8636ebf9bfa0fd3cf1243e6724fc513c3c5984a9558476f4c5ce9d4",
+   "claim": "37 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-29, run 20261229T065343Z-cf749af88363-45f0b94d: 220 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
