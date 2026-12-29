@@ -1,0 +1,79 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_cornerman_cage/0.1-dev1/0a740db4c16fc85b335e263f0a86f075d6801df74ddcfcf355af5e1a7bf951ac.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_cornerman_cage",
+    "version": "0.1-dev1"
+  },
+  "run": {
+    "elapsed_ms": 75159.088,
+    "ended_at": "2026-12-29T14:50:20.821Z",
+    "started_at": "2026-12-29T14:49:05.662Z"
+  },
+  "run_id": "20261229T144905Z-0a740db4c16f-1387800b",
+  "runner": {
+    "started_at": "2026-12-28T06:58:18.327Z",
+    "started_ns": 1798441098327525010
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "0a740db4c16fc85b335e263f0a86f075d6801df74ddcfcf355af5e1a7bf951ac",
+    "size": 81599,
+    "source_branch": "autobuild-submit/20261229T122644Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev1-912090",
+    "source_commit": "3ae8f289e5ebc450ad7cad87ddd67d4f4bcdaeec",
+    "source_path": "autobuild/inbox/20261229T122644Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev1-912090/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261229T122644Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev1-912090",
+    "submission_id": "20261229T122644Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev1-912090",
+    "tree_sha256": "0a740db4c16fc85b335e263f0a86f075d6801df74ddcfcf355af5e1a7bf951ac"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 38052.47,
+      "ended_at": "2026-12-29T14:49:43.724Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-4_c_co0i",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "suite",
+      "returncode": 0,
+      "started_at": "2026-12-29T14:49:05.671Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261229T144905Z-0a740db4c16f-1387800b/logs/01-suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261229T144905Z-0a740db4c16f-1387800b/logs/01-suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "run_cornerman.sh"
+      ],
+      "elapsed_ms": 37094.907,
+      "ended_at": "2026-12-29T14:50:20.819Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-4_c_co0i",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "cornerman",
+      "returncode": 1,
+      "started_at": "2026-12-29T14:49:43.724Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261229T144905Z-0a740db4c16f-1387800b/logs/02-cornerman.stderr.txt",
+      "stdout_path": "autobuild/results/20261229T144905Z-0a740db4c16f-1387800b/logs/02-cornerman.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
