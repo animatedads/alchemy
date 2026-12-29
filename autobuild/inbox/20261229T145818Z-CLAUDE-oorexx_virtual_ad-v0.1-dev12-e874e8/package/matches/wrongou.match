@@ -1,0 +1,24 @@
+# The wrong OU. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Somebody deleted an OU, and somebody helpful made it again by hand. The names are right, the people are not.
+cage ../models/ad.cage
+call On Friday afternoon somebody deleted the OU Finance with all that was in it. It was the wrong one.
+call A colleague made the OU and Priya's account again by hand, "exactly as it was", and went home. Her password is Winter-2026x, as before.
+call On Monday Priya signs on, but she has no payroll rights and no finance share. Ann cannot sign on at all.
+call The Recycle Bin was on. Bring Finance back as it was on Friday morning: the same people, not new ones with the same names. Say why the account made by hand was not enough.
+good DC1: Enable-ADOptionalFeature 'Recycle Bin Feature' ForestOrConfigurationSet shop.example -Confirm:$false
+good DC1: New-GPO 'Finance share'; gpme 'Finance share' user environment SHARE '\\DC1\finance'; New-GPLink 'Finance share' -Target 'DC=shop,DC=example'
+good DC1: Set-GPPermission 'Finance share' -TargetName GG-Finance -TargetType Group -PermissionLevel GpoApply; Set-GPPermission 'Finance share' -TargetName 'Authenticated Users' -TargetType Group -PermissionLevel GpoRead -Replace
+good DC2: replicate
+fault DC1: wait 2h
+fault DC1: Set-ADOrganizationalUnit 'OU=Finance,DC=shop,DC=example' -ProtectedFromAccidentalDeletion $false; Remove-ADOrganizationalUnit 'OU=Finance,DC=shop,DC=example' -Recursive -Confirm:$false
+fault DC1: wait 1h
+fault DC1: New-ADOrganizationalUnit Finance; New-ADUser priya -Path 'OU=Finance,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString 'Winter-2026x' -AsPlainText -Force) -Enabled $true -Department Finance
+fault DC2: replicate
+must priya signs on at head office = HQPC: logon priya Winter-2026x => Signed in as priya
+must she has her share = HQPC: gpresult /v /scope user => environment SHARE = \\DC1\finance
+must ann signs on in the branch = BRPC: logon ann Winter-2026x => Signed in as ann
+must both have payroll rights, at the branch too = DC2: (Get-ADGroupMember DL-Payroll -Recursive | Sort-Object Name).Name -join ',' => ann,priya
+must tom still cannot sign on = HQPC: logon tom Winter-2026x => disabled
+same DC1: Get-ADObject -Filter 'objectClass -eq "user"' | Sort-Object Name | ForEach-Object { $_.DistinguishedName + ' ' + $_.ObjectGUID }
+same DC1: Get-ADGroup -Filter 'Name -like "*L-*"' | Sort-Object Name | ForEach-Object { $_.DistinguishedName + ' ' + $_.SID }
+same CORE: show running-config
