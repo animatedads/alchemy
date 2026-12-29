@@ -891,6 +891,7 @@ OP_80: OP_82: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_9D: OP_9E: OP_
   if t=2 then signal REFUSE
   signal PGM
 OP_83: nia=ia+d[7]                                         /* DIAGNOSE is for whoever built the machine: here the way to the coupling facility, S370Sysplex.cls */
+  if coupling==.nil then if ea=3073 & \(amwp//2) then do; if \self~s((r[d[3]]//16777216+15)//16777216,"04"x) then signal PGM; cc=3; signal DONE; end      /* who asks whether there is a sysplex gets an answer: there is none */
   if coupling==.nil then do; ic=ic-1; reason="DIAGNOSE" d[11]~c2x "at" d2x(ia,6); return "REFUSED"; end
   if amwp//2 then do; pcode=2; signal PGM; end
   t=coupling~couple(self,ea,r[d[3]]//16777216); if t<0 then do; pcode=-t; signal PGM; end

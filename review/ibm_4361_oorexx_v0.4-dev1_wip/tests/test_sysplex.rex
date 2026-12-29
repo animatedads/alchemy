@@ -59,9 +59,9 @@ adders: procedure expose blocks image
 
 /* one order from outside, as if the machine had given it; the block stays at X'F00' */
 order: procedure
-  use arg m,code,structure,name="",mode=0,data="",room=0,number=0
+  use arg m,code,structure,name="",mode=0,data="",room=0,number=0,owner=0
   c=m~cpu; if name\=="" then c~load(3840+64,name); if data\=="" then do; c~load(8192,data); room=data~length; end
-  c~load(3840,structure~left(8)||d2c(3904,4)||d2c(name~length,2)||d2c(mode,1)||"00"x||d2c(8192,4)||d2c(room,4)||d2c(number,4)||copies("00"x,20)); return c~coupling~couple(c,x2d(code),3840)
+  c~load(3840,structure~left(8)||d2c(3904,4)||d2c(name~length,2)||d2c(mode,1)||"00"x||d2c(8192,4)||d2c(room,4)||d2c(number,4)||copies("00"x,8)||d2c(owner,4)||copies("00"x,8)); return c~coupling~couple(c,x2d(code),3840)
 answer: return arg(1)~cpu~peek(3840+28,4)~c2d
 reason: return arg(1)~cpu~peek(3840+15,1)~c2d
 
@@ -123,6 +123,13 @@ orders: procedure expose blocks bad
   call check order(a,"C10","L","R")=0,"who has it has it"; call order a,"C11","L","R"; call check order(a,"C10","L","R")=1,"nobody overtakes the one who waits"
   call order b,"C11","L","R"; call check plex~member(3)~news=1,"it is given to him, with a signal"; call check order(c,"C10","L","R",192)=0,"and it is his"
   call check order(c,"C10","L","R2")=0 & order(c,"C10","L","R3")=3 & reason(c)=3,"no more locks than were asked for"; call check order(b,"C11","L","R")=1,"nobody gives back what he has not"
+  call order a,"C02","T",,1
+  call check order(a,"C10","T","DSN1",128,,,,11)=0 & order(a,"C10","T","DSN1",128,,,,12)=0 & order(b,"C10","T","DSN1",,,,,21)=1 & answer(b)=1,"two tasks of one system are not in each other's way, another system is"
+  call order a,"C11","T","DSN1",,,,,11; call check order(b,"C10","T","DSN1",,,,,21)=1,"one of the two gives it back: still held"; call order a,"C11","T","DSN1",,,,,12; call check order(b,"C10","T","DSN1",,,,,21)=0,"both have: free"
+  call check order(a,"C10","T","DSN1",,,,,11)=0 & order(a,"C10","T","DSN1",160,,,,11)=1,"shared; to have it alone one must wait for the other system"; call order b,"C11","T","DSN1",,,,,21
+  call check order(a,"C10","T","DSN1",128,,,,11)=0 & reason(a)=5 & order(b,"C10","T","DSN1",,,,,22)=0,"asked again it says so, and changes nothing"; call order b,"C11","T","DSN1",,,,,22; call check order(a,"C10","T","DSN1",160,,,,11)=0 & order(b,"C10","T","DSN1",,,,,21)=1,"changed: alone now"
+  call order a,"C10","T","ABC",,,,,7; call order a,"C10","T","ABC",,,,,9; call order b,"C10","T","ABC",,,,,8; text=""; n=""; w=0; do while order(a,"C13","T",n,,,100,,w)=0; c0=a~cpu; n=c0~peek(8192,c0~peek(3872,4)~c2d); w=c0~peek(3876,4)~c2d; text=text n"/"w"/"answer(a); end
+  call check text==" ABC/7/0 ABC/9/0 DSN1/11/1","all my locks, one after the other:" text
   call order a,"C02","Q",,2,,,3; call order a,"C20","Q","K1",,"ONE",,1; call order a,"C20","Q","K2",,"TWO",,1; call order a,"C20","Q",,128,"FIRST",,1
   call check order(a,"C20","Q",,,"X",,1)=3 & reason(a)=3,"a full list"; call check order(b,"C20","Q","K1",64,"UNO",,1)=0 & answer(b)=3,"an entry replaced under its name"
   call check order(b,"C22","Q","K1",,,100,1)=0 & b~cpu~peek(8192,3)=="UNO","read by name"; call check order(b,"C21","Q",,,,2,1)=2 & b~cpu~peek(3872,4)~c2d=5,"too little room: nothing is taken, and the length is told"
@@ -133,7 +140,8 @@ orders: procedure expose blocks bad
   y=a~cpu~coupling~couple(a~cpu,3089,3844); call check y=-6,"a block that does not stand on a doubleword"
   t1=a~cpu~peek(3880,8); call order a,"C01",""; t1=a~cpu~peek(3880,8); call order b,"C01",""; t2=b~cpu~peek(3880,8); call order a,"C01",""; t3=a~cpu~peek(3880,8); call check t1<<t2 & t2<<t3,"every order has a later time than the one before it, on whichever machine"
   m=machine(plex,.array~of("DIAGNOSE 1,0,X'C01'","LPSW X'7F8'")); m~cpu~loadPsw("0001000000001000"x); plex~run(100); call check m~cpu~peek(42,2)~c2d=2,"not for a program in the problem state"
-  s=.S370Machine~new; s~cpu~load(4096,"8310000C"x); s~cpu~loadPsw("0000000000001000"x); call check s~cpu~run(5)="REFUSED","a machine without a sysplex refuses it as before"
+  s=.S370Machine~new; s~cpu~load(4096,"83100C01"x); s~cpu~setGpr(1,1024); s~cpu~loadPsw("0000000000001000"x); call check s~cpu~run(1)="LIMIT" & s~cpu~peek(1039,1)=="04"x & s~cpu~pswString~subchar(5)~c2d%16//4=3,"a machine without a sysplex says so when it is asked"
+  s=.S370Machine~new; s~cpu~load(4096,"8310000C"x); s~cpu~loadPsw("0000000000001000"x); call check s~cpu~run(5)="REFUSED","and refuses the rest as before"
   return
 
 /* 6 - frozen and thawed in the middle of everything */

@@ -89,7 +89,8 @@
 /* DIAGNOSE R1,R3,order: R1 points to 48 bytes
       0 structure, 8 characters       8 address of a name     12 its length (2)   14 mode (1)   15 reason (1, comes back)
      16 address of data              20 length of the data, or the room for them   24 number: a list, a bit, a member, a maximum
-     28 answer                       32 length of the data there are               40 the time of this order, as STORE CLOCK gives it
+     28 answer                       32 length of the data there are               36 owner of a lock
+     40 the time of this order, as STORE CLOCK gives it
    The answer is a condition code; an order that cannot reach its storage has done nothing. */
 ::method couple
   expose structures counts
@@ -97,11 +98,11 @@
   m=cpu~member; order=order-3072; if at//8\=0 | order<0 then return -6
   b=cpu~f(at,48); if b==.nil then return -cpu~pcode
   if \cpu~canStore(at,48) then return -cpu~pcode
-  o=.directory~new; o["structure"]=b~left(8); na=b~substr(9,4)~c2d; nl=b~substr(13,2)~c2d; o["mode"]=b~subchar(15)~c2d; o["at"]=b~substr(17,4)~c2d; o["room"]=b~substr(21,4)~c2d; o["number"]=b~substr(25,4)~c2d
+  o=.directory~new; o["structure"]=b~left(8); na=b~substr(9,4)~c2d; nl=b~substr(13,2)~c2d; o["mode"]=b~subchar(15)~c2d; o["at"]=b~substr(17,4)~c2d; o["room"]=b~substr(21,4)~c2d; o["number"]=b~substr(25,4)~c2d; o["owner"]=b~substr(37,4)~c2d
   if nl>256 | o["room"]>65536 then return -6
   o["name"]=""; if nl>0 then do; o["name"]=cpu~f(na,nl); if o["name"]==.nil then return -cpu~pcode; end
   o["data"]=""; o["answer"]=0; o["length"]=0; o["reason"]=0; o["out"]=.nil
-  kind=order%16; takes=wordpos(order,"32 49")>0; gives=wordpos(order,"33 34 48")>0
+  kind=order%16; takes=wordpos(order,"32 49")>0; gives=wordpos(order,"19 33 34 48")>0
   if o["room"]>0 then do
     if takes then do; o["data"]=cpu~f(o["at"],o["room"]); if o["data"]==.nil then return -cpu~pcode; end
     if gives then if \cpu~canStore(o["at"],o["room"]) then return -cpu~pcode
@@ -116,7 +117,7 @@
   if cc<0 then return cc
   if o["out"]\==.nil then if o["out"]\=="" then if \cpu~s(o["at"],o["out"]) then return -cpu~pcode
   if \cpu~s(at+15,d2c(o["reason"],1)) then return -cpu~pcode
-  if \cpu~s(at+24,d2c(o["number"],4)||d2c(o["answer"],4)||d2c(o["length"],4)||"00000000"x||d2c(cpu~tod,8)) then return -cpu~pcode
+  if \cpu~s(at+24,d2c(o["number"],4)||d2c(o["answer"],4)||d2c(o["length"],4)||d2c(o["owner"],4)||d2c(cpu~tod,8)) then return -cpu~pcode
   return cc
 ::method common private
   expose structures
@@ -161,64 +162,76 @@
 ::method init; expose kind maximum; use arg kind,maximum
 ::method full; use arg o; o["reason"]=3; return 3
 
-/* Locks belong to a member as a whole; who inside it has one is its own business. LOCK again after the signal: then it is there. */
+/* A lock belongs to a member and an owner within it, any word that the member likes: 0 for the member as a whole, or one for each task. Two owners of
+   one member are never in each other's way here: that is the business of the system they are in. LOCK again after the signal: then it is there. */
 ::class S370LockStructure subclass S370Structure
-::method init; expose table; table=.directory~new; forward class (super)
+::method init; expose table sorted; table=.directory~new; sorted=.nil; forward class (super)
 ::method items; expose table; return table~items
-::method state                                             /* for each name: alone, holders, left behind, and who waits, with what */
-  expose table; d=.directory~new
-  do n over table~allIndexes; k=table[n]; h=""; do m over k["holders"]; h=h m~number; end; w=""; do x over k["waiting"]; w=w x[1]~number"."||x[2]; end; d["L"n~c2x]=.array~of(k["alone"],h,k["left"]~makestring("L"," "),w); end; return d
+::method state                                             /* for each name: holders and those who wait as MEMBER.OWNER.ALONE, and who left it behind */
+  expose table; d=.directory~new; do n over table~allIndexes; k=table[n]; d["L"n~c2x]=.array~of(self~text(k["holders"]),k["left"]~makestring("L"," "),self~text(k["waiting"])); end; return d
+::method text private; use arg a; o=""; do x over a; o=o x[1]~number"."||x[2]"."||x[3]; end; return o
+::method people private; use arg s,plex; w=.S370Bytes; a=.array~new; do x over s~makearray(" "); if x=="" then iterate; parse var x m "." i "." e; a~append(.array~of(plex~member(w~whole(m)),w~whole(i),e=1)); end; return a
 ::method restore
-  expose table; use arg d,plex; w=.S370Bytes
-  do n over d~allIndexes; if n~left(1)\=="L" then iterate; parse value d[n][1] with alone; k=.directory~new; k["alone"]=(alone=1); k["holders"]=.array~new; k["left"]=.array~new; k["waiting"]=.array~new
-    do x over d[n][2]~makearray(" "); if x\=="" then k["holders"]~append(plex~member(w~whole(x))); end; do x over d[n][3]~makearray(" "); if x\=="" then k["left"]~append(w~whole(x)); end
-    do x over d[n][4]~makearray(" "); if x=="" then iterate; parse var x i "." a; k["waiting"]~append(.array~of(plex~member(w~whole(i)),a=1)); end; table[n~substr(2)~x2c]=k; end
-::method lock; expose table; use arg name; return table[name]                    /* a directory: holders, exclusive, waiting, left */
+  expose table; use arg d,plex
+  do n over d~allIndexes; if n~left(1)\=="L" then iterate; k=.directory~new; k["holders"]=self~people(d[n][1],plex); k["waiting"]=self~people(d[n][3],plex); k["left"]=.array~new
+    do x over d[n][2]~makearray(" "); if x\=="" then k["left"]~append(.S370Bytes~whole(x)); end; table[n~substr(2)~x2c]=k; end
+::method lock; expose table; use arg name; return table[name]                    /* a directory: holders, waiting, left */
+::method find private; use arg a,m,owner; do i=1 to a~items; if a[i][1]==m then if a[i][2]=owner then return i; end; return 0
+::method hinders private                                   /* a member that stands in the way: any other one, or any other one that has it alone */
+  use arg k,m,alone; do h over k["holders"]; if h[1]\==m then if alone | h[3] then return .true; end; return .false
+::method has private; use arg k,m; do h over k["holders"]; if h[1]==m then return .true; end; return .false
 ::method do
-  expose table
+  expose table sorted
   use arg m,order,o,plex
+  owner=o["owner"]
   if order=18 then do                                                             /* RECOVER: what member N has left behind; one name, or all */
     names=table~allIndexes~sort; if o["name"]\=="" then names=.array~of(o["name"])
     do n over names; k=table[n]; if k==.nil then iterate; if k["left"]~hasItem(o["number"]) then do; k["left"]~removeItem(o["number"]); o["answer"]=o["answer"]+1; self~grant(n,plex); end; end
     return o["answer"]=0
   end
+  if order=19 then do                                                             /* NEXT: my first lock behind this name and owner, in their order; without a name my first of all */
+    if sorted==.nil then do; sorted=.array~new; do n over table~allIndexes; do h over table[n]["holders"]; sorted~append(n~c2x"."||h[2]~d2x(8) h[1]~number h[3]); end; end; sorted=sorted~sort; end
+    at=o["name"]~c2x"."||owner~d2x(8); lo=1; hi=sorted~items+1; do while lo<hi; mid=(lo+hi)%2; if sorted[mid]~word(1)>>at then hi=mid; else lo=mid+1; end
+    if o["name"]=="" then lo=1
+    do i=lo to sorted~items; parse value sorted[i] with n "." w who e; if who\=m~number then iterate
+      n=n~x2c; o["length"]=n~length; if n~length>o["room"] then return 2; o["out"]=n; o["owner"]=w~x2d; o["answer"]=e; return 0; end
+    return 1
+  end
   if o["name"]=="" then return -6
   k=table[o["name"]]
   if order=17 then do                                                             /* UNLOCK; it also takes back a request that waits */
-    if k==.nil then return 1; had=k["holders"]~hasItem(m); if had then k["holders"]~removeItem(m)
-    do w over k["waiting"]~copy; if w[1]==m then do; k["waiting"]~removeItem(w); had=1; end; end
+    if k==.nil then return 1; had=.false; sorted=.nil
+    do l over .array~of("holders","waiting"); i=self~find(k[l],m,owner); if i>0 then do; k[l]~delete(i); had=.true; end; end
     self~grant(o["name"],plex); return \had
   end
-  if order\=16 then return -6                                                     /* LOCK: mode 128 alone, 64 signal me when it is mine */
-  alone=o["mode"]>127; wait=(o["mode"]%64)//2
+  if order\=16 then return -6                                                     /* LOCK: mode 128 alone, 64 signal me when it is mine, 32 change what I have */
+  alone=o["mode"]>127; wait=(o["mode"]%64)//2; change=(o["mode"]%32)//2 | owner=0
   if k==.nil then do
     if table~items>=self~maximum then return self~full(o)
-    k=.directory~new; k["holders"]=.array~new; k["waiting"]=.array~new; k["left"]=.array~new; k["alone"]=0; table[o["name"]]=k
+    k=.directory~new; k["holders"]=.array~new; k["waiting"]=.array~new; k["left"]=.array~new; table[o["name"]]=k
   end
-  mine=k["holders"]~hasItem(m); others=k["holders"]~items-mine
-  if mine & (\alone | k["alone"]) then return 0
+  i=self~find(k["holders"],m,owner); if i>0 then if \change | \alone | k["holders"][i][3] then do; o["reason"]=5; if change & owner\=0 & \alone then do; k["holders"][i][3]=.false; sorted=.nil; self~grant(o["name"],plex); end; return 0; end
   if k["left"]~items>0 then do; o["answer"]=self~mask(k["left"]); return 2; end
-  if others=0 & (mine | k["waiting"]~items=0) then do; if \mine then k["holders"]~append(m); k["alone"]=alone; return 0; end
-  if \alone & \k["alone"] & k["waiting"]~items=0 then do; k["holders"]~append(m); return 0; end
-  do h over k["holders"]; o["answer"]=o["answer"]+2**(h~number-1); end
-  if wait then do; m~knows=.true; there=0; do w over k["waiting"]; if w[1]==m then do; there=1; if alone then w[2]=1; end; end; if \there then k["waiting"]~append(.array~of(m,alone)); end
+  if \self~hinders(k,m,alone) then if k["waiting"]~items=0 | self~has(k,m) then do; sorted=.nil; if i>0 then k["holders"][i][3]=alone; else k["holders"]~append(.array~of(m,owner,alone)); return 0; end
+  seen=.set~new; do h over k["holders"]; if h[1]\==m then seen~put(h[1]~number); end; do n over seen; o["answer"]=o["answer"]+2**(n-1); end
+  if wait then do; m~knows=.true; j=self~find(k["waiting"],m,owner); if j=0 then k["waiting"]~append(.array~of(m,owner,alone)); else if alone then k["waiting"][j][3]=.true; end
   return 1
 ::method mask private; use arg a; n=0; do x over a; n=n+2**(x-1); end; return n
 ::method grant private                                     /* those who wait, in their order */
-  expose table
+  expose table sorted
   use arg name,plex
   k=table[name]
   do while k["left"]~items=0 & k["waiting"]~items>0
-    w=k["waiting"][1]; mine=k["holders"]~hasItem(w[1]); if k["holders"]~items-mine>0 then if w[2] | k["alone"] then leave
-    k["waiting"]~delete(1); if \mine then k["holders"]~append(w[1]); k["alone"]=w[2]; plex~tell(w[1],plex~HELD_FREE)
+    w=k["waiting"][1]; if self~hinders(k,w[1],w[3]) then leave; sorted=.nil
+    k["waiting"]~delete(1); i=self~find(k["holders"],w[1],w[2]); if i>0 then k["holders"][i][3]=w[3]; else k["holders"]~append(w); plex~tell(w[1],plex~HELD_FREE)
   end
   if k["holders"]~items+k["waiting"]~items+k["left"]~items=0 then table~remove(name)
 ::method letGo
-  expose table
+  expose table sorted
   use arg m,plex
+  sorted=.nil
   do n over table~allIndexes~sort
-    k=table[n]; do w over k["waiting"]~copy; if w[1]==m then k["waiting"]~removeItem(w); end
-    if k["holders"]~hasItem(m) then do; k["holders"]~removeItem(m); if \k["left"]~hasItem(m~number) then k["left"]~append(m~number); end
+    k=table[n]; do l over .array~of("holders","waiting"); a=.array~new; do x over k[l]; if x[1]\==m then a~append(x); else if l="holders" then if \k["left"]~hasItem(m~number) then k["left"]~append(m~number); end; k[l]=a; end
     self~grant(n,plex)
   end
 

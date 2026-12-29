@@ -21,7 +21,7 @@ The first program of MVS that uses it is `guest/aosxcf.asm`: membership, and tak
     plex~run(10000000)                    /* one second, in tenths of a microsecond */
 
 A disk is shared when several drives are given **the same volume object**. At most 32 members, numbered from 1.
-A machine without a sysplex refuses `DIAGNOSE`, as it always did.
+A machine without a sysplex answers IDENTIFY with condition code 3 and reason 4, so one and the same MVS can find out where it is. All other orders it refuses, as it always did.
 
 ## The order
 
@@ -33,12 +33,13 @@ A machine without a sysplex refuses `DIAGNOSE`, as it always did.
 | 8 | 4 | address of a name (lock, entry, block) |
 | 12 | 2 | its length, 0 to 256 |
 | 14 | 1 | mode |
-| 15 | 1 | *comes back:* reason: 1 this member is cut off, 2 no such structure or of another kind, 3 full |
+| 15 | 1 | *comes back:* reason: 1 this member is cut off, 2 no such structure or of another kind, 3 full, 4 there is no sysplex (only IDENTIFY, on a machine without one), 5 this owner had the lock already |
 | 16 | 4 | address of the data |
 | 20 | 4 | length of the data, or the room for them, up to 65536 |
 | 24 | 4 | number: a list, a bit, a member, a maximum |
 | 28 | 4 | *comes back:* answer |
 | 32 | 4 | *comes back:* length of the data there are |
+| 36 | 4 | owner of a lock within the member: any word, 0 for the member as a whole |
 | 40 | 8 | *comes back:* time of this order, as STORE CLOCK gives it; no two orders have the same |
 
 Members in an answer are bits: member 1 is the last bit of the word, member 2 the one before it.
@@ -51,9 +52,10 @@ Condition code 3: not done, see the reason. What cannot reach its storage gives 
 | 03 | VECTOR: address (a **real** one) and number of my validity bits | done | | |
 | 04 | SIGNAL member number | done | it is cut off | |
 | 05 | FENCE member number | done | it was already | |
-| 10 | LOCK: mode 128 alone, else shared; +64 signal me when it is mine | mine | others have it: answer | left behind by a member that was cut off: answer |
+| 10 | LOCK: mode 128 alone, else shared; +64 signal me when it is mine; +32 change what this owner has | mine | others have it: answer | left behind by a member that was cut off: answer |
 | 11 | UNLOCK, or take back a waiting request | done | had none | |
 | 12 | RECOVER: give back what member number left behind; one name, or all without a name | done, answer = how many | nothing there | |
+| 13 | NEXT: my first lock behind this name and owner; the name comes to the data, the owner to 36, answer 1 = alone | done | no more | too little room |
 | 20 | PUT an entry on list number: at the end; mode 128 in front; mode 64 in place of the entry of that name | done, answer = entries now | | |
 | 21 | TAKE the entry of that name, or the first | done | none | too little room, nothing taken |
 | 22 | READ it and leave it there | done | none | too little room |
@@ -68,7 +70,7 @@ News, added up: 1 a lock is mine now, 2 a watched list has something, 4 a member
 ## How it is meant to be used
 
 * **Lock.** LOCK with mode 192. Condition code 1: wait for X'0020', then LOCK again; it is yours already. Whoever comes later does not overtake.
-  A lock belongs to the whole member; its own tasks are its own business. Two members that share a lock and both ask for it alone wait for ever.
+  With owner 0 a lock belongs to the whole member. With other owners several tasks have it side by side; the facility keeps only the members apart. Two members that share a lock and both ask for it alone wait for ever.
 * **Messages.** WATCH, then TAKE until condition code 1, then wait for the signal. A message between the last TAKE and the wait is not lost.
 * **Buffers.** READ AND REGISTER first, the disk after it: a change in between puts the bit out. TEST UNDER MASK on the bit before each use.
   The writer writes the disk first, then gives WRITE AND INVALIDATE.
@@ -85,6 +87,35 @@ Two TK5 systems run on one JES2 spool (`S1 SID=`, `S2 SID=` and `&SYNCTOL=15` in
 * A system that finds itself cut off stops in wait state 0A2. In the test MVS was faster and stopped by itself in 02E, because it could no longer read its page data sets.
 * `P AOSXCF` is an orderly goodbye: nobody is cut off.
 
+## Locks of MVS for all systems, and the switch
+
+MVS keeps ENQ within one system. AOSXCF can make chosen names hold for all, and it can be switched while MVS runs:
+
+| Command | What it does |
+|---|---|
+| `S AOSXCF` | membership only, ENQ as ever |
+| `S AOSXCF,LOCKS=GLOBAL` | and global locks from the start |
+| `F AOSXCF,GLOBAL` | switch on. What is held already is taken as well; when two systems have the same thing it refuses and names it |
+| `F AOSXCF,LOCAL` | switch off; not while other systems are present |
+| `F AOSXCF,LOCAL,FORCE` | switch off all the same |
+| `F AOSXCF,STATUS` | how it is, and counts |
+| `P AOSXCF` | switch off and leave |
+
+Off means off: the entries of SVC 56 and 48 are then byte for byte those of MVS. On a machine without a sysplex the same AOSXCF says so (AOSX008I) and ends,
+so one MVS serves both ways.
+
+Which names count is said in SYS1.PARMLIB(AOSGRS00), first fit wins: `GLOBAL SYSDSN PLEX.*`, `LOCAL SYSDSN *`. Without a line, scope SYSTEMS is global and all else local.
+RESERVE is left alone: it is real hardware here.
+
+How it works. ENQ goes to the facility first, with the task as the owner, and then to the ENQ of MVS in the state it expects. When another system is in the way, the task gives
+back what this ENQ has just taken, waits, and begins again, so lists taken crosswise do not lock each other out. DEQ gives the lock back and then goes to MVS (whose code leaves by
+an exit of its own, not by register 14: nothing can be done behind it). Whatever a task leaves without DEQ is found by a sweep that compares the facility with the queues of MVS,
+twice in a row, about 4 seconds in all. When a system is cut off its locks are free at once.
+
+Limits. A task that waits looks again every tenth of a second, not in the order of asking, so a stream of sharers could keep one that wants it alone waiting.
+RET=CHNG that MVS itself refuses leaves the lock stricter than needed until DEQ. A job that waits for a data set waits inside ENQ, so a CANCEL may take effect only afterwards (not tested).
+At most 32 tasks of a system wait in good order, and 16 rules.
+
 `.S370State~savePlex(plex,path)` and `loadPlex` freeze and thaw everything at one moment.
 
 ## Tested
@@ -94,5 +125,5 @@ without a lock updates get lost, with a lock in the facility or with RESERVE non
 
 ## Not there yet
 
-The configuration file for it, locks of MVS (ENQ) across systems, a second facility as a spare,
+The configuration file for it, shared data on ordinary disks (catalog, VTOC, VSAM), a second facility as a spare,
 running each machine on a processor core of its own.
