@@ -1,0 +1,38 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.mac",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "An Apple machine: the Mac world on a card, and the BSD network tools",
+ "summary": "Tom Dyer asked on 29 December 2026 for an Apple machine beside the virtual PCs. From v0.1-dev4 room~mac(card, 'macOS 15 with zsh.') makes one, and a cage model line 'mac NAME address vlan N port N' does the same. The world is the Mac that the shell files already had (ShellMac.cls, code: Claude (Opus 5.5)): zsh 5.9 as the login shell, /bin/bash 3.2, the BSD forms of stat, sed and wc, launchd with launchctl in place of systemd, Homebrew, and /Users for the home directories. New is its network door, class MacNet, a subclass of LinuxNet: on a Mac the network tools have other words, other output and other exit statuses than on Linux, and two of the Linux ones, ip and ss, are not there at all. The card is a VirtualLinux of oorexx_cisco_switch, because the switch has no Apple host class; nothing of its Linux shell is shown. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "ping: 'PING h (ip): 56 data bytes', '64 bytes from ip: icmp_seq=0 ttl=64 time=0.512 ms', statistics with 'packets received' and 'round-trip min/avg/max/stddev'. Status 0 a reply came, 2 none came, 68 the name is unknown ('ping: cannot resolve h: Unknown host'). The time is always 0.512 ms: a machine has no clock.",
+  "ifconfig shows lo0 and en0, with ether aa:bb:.., inet, netmask in hex (0xffffff00), broadcast, and status active or inactive from the link of the card. ifconfig eth0: 'interface eth0 does not exist', status 1.",
+  "netstat -rn, route -n get default, networksetup -getdnsservers Ethernet and -listallnetworkservices are answered from the card's gateway and DNS server.",
+  "nc -z host port tests a port with a real handshake: 'Connection to h port 22 [tcp/ssh] succeeded!' status 0; 'nc: connectx to h port 23 (tcp) failed: Connection refused' or 'Operation timed out', status 1.",
+  "ip and ss: 'zsh: command not found', status 127, as on a Mac. scutil, traceroute, other forms of the tools above and a conversation through nc: 'not modelled here', status 126.",
+  "ssh works from and to a Mac. The prompt of a session is zsh's: 'admin@mac1 ~ % ', with the last part of the directory.",
+  "host, nslookup, dig, hostname and curl are the same code as on Linux.",
+  "LIMIT, to state to a user: the texts of the Mac's tools are from the manual pages and from general knowledge. No Mac was compared. bin/bash_oracle.rex of oorexx_slam_decision checks the shell language against real zsh 5.9 and bash 3.2.57, not these tools.",
+  "In a Mac world without a card, scutil, networksetup, dscacheutil and traceroute now answer 'not modelled' (126) and no longer 'command not found'; the decision engine's Mac tests and questions (test_mac 35, mac_dev 12) still come out right."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev20.zip",
+   "sha256": "140d7f1b506b9d4baf10a9a331b32ee8e75b07b633afe46da8b61e10bfc6babf"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev20/docs/changes_from_slam_decision_v0.24.diff",
+   "sha256": "f0d7d591e04fa934af16d481762d0d14d145f93c488df8fafd7028ff46b2b97a"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.ssh",
+  "steel-cage-machines.cage",
+  "steel-cage-machines.notmodelled"
+ ],
+ "version": "0.18"
+}
