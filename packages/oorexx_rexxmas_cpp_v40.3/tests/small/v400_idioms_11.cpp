@@ -1,0 +1,2 @@
+ struct Res { std::string name; Res(std::string n) : name(std::move(n)) { std::cout << "+" << name << ' '; } ~Res() { std::cout << "-" << name << ' '; } };
+int main(){ std::unique_ptr<Res> a = std::make_unique<Res>("A"); { auto b = std::make_unique<Res>("B"); a = std::move(b); std::cout << "| "; } std::cout << a->name << ' '; std::shared_ptr<Res> s = std::move(a); auto t = s; std::cout << s.use_count() << (a == nullptr) << ' '; return 0; }

@@ -1,0 +1,44 @@
+auto f = std::async(std::launch::deferred, []{ std::cout << "a"; return 1; }); std::cout << "b"; std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ std::cout << "a"; return 1; }); std::cout << "b\n"; ||| #include <future>
+std::future<int> f = std::async(std::launch::deferred, [](int a, int b){ return a + b; }, 2, 3); f.wait(); std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ return std::string("hi"); }); std::string s = f.get(); std::cout << s << s.size() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ return 2.5; }); auto g = std::async(std::launch::deferred, []{ std::cout << "v"; }); g.get(); std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::async, []{ return 7; }); std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async([]{ return 7; }); std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []() -> int { throw std::runtime_error("x"); }); try { f.get(); } catch (const std::exception& e) { std::cout << e.what() << '\n'; } ||| #include <future>
+std::future<int> f; std::cout << f.valid() << '\n'; auto g = std::async(std::launch::deferred, []{ return 1; }); std::cout << g.valid(); g.get(); std::cout << g.valid() << '\n'; ||| #include <future>
+int n = 0; auto f = std::async(std::launch::deferred, [&n]{ return ++n; }); n = 10; std::cout << f.get() << n << '\n'; ||| #include <future>
+std::promise<int> p; std::future<int> f = p.get_future(); p.set_value(7); std::cout << f.valid() << f.get() << f.valid() << '\n'; ||| #include <future>
+std::promise<std::string> p; auto f = p.get_future(); p.set_value("hi"); std::string s = f.get(); std::promise<void> q; auto g = q.get_future(); q.set_value(); g.get(); std::cout << s << '\n'; ||| #include <future>
+std::promise<int> p; auto f = p.get_future(); try { throw std::runtime_error("boom"); } catch (...) { p.set_exception(std::current_exception()); } try { f.get(); } catch (const std::runtime_error& e) { std::cout << e.what() << '\n'; } ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ return 1; }); auto g = std::move(f); std::cout << f.valid() << g.valid() << g.get() << '\n'; ||| #include <future>
+std::vector<std::future<int>> v; for (int i = 0; i < 3; ++i) v.push_back(std::async(std::launch::deferred, [i]{ return i * i; })); int s = 0; for (auto& f : v) s += f.get(); std::cout << s << '\n'; ||| #include <future>
+int x = 1; auto f = std::async(std::launch::deferred, [](int v){ return v; }, x); x = 5; auto g = std::async(std::launch::deferred, [](int& v){ return ++v; }, std::ref(x)); std::cout << f.get() << g.get() << x << '\n'; ||| #include <future>
+std::cout << work(4).get() << '\n'; ||| std::future<int> work(int n) { return std::async(std::launch::deferred, [n]{ return n * 2; }); }
+struct T { int n; int twice() const { return 2 * n; } }; T t{4}; auto f = std::async(std::launch::deferred, &T::twice, &t); auto g = std::async(std::launch::deferred, sq, 5); std::cout << f.get() << g.get() << '\n'; ||| int sq(int x) { return x * x; }
+auto f = std::async(std::launch::async, []{ throw std::logic_error("late"); return 1; }); std::cout << "b"; try { f.get(); } catch (const std::logic_error& e) { std::cout << e.what() << '\n'; } ||| #include <future>
+struct W { W() { std::cout << "c"; } W(const W&) { std::cout << "C"; } W(W&&) noexcept { std::cout << "M"; } ~W() { std::cout << "d"; } }; { auto f = std::async(std::launch::deferred, []{ return 5; }); std::cout << "x"; } std::cout << "y\n"; ||| #include <future>
+int total = 0; std::vector<std::future<void>> v; for (int i = 1; i <= 3; ++i) v.push_back(std::async(std::launch::deferred, [&total, i]{ total += i; })); std::cout << total; for (auto& f : v) f.wait(); std::cout << total << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, [](std::string s, int n){ std::string r; while (n--) r += s; return r; }, "ab", 3); std::cout << f.get().size() << '\n'; ||| #include <future>
+std::promise<int> p; std::future<int> f = p.get_future(); std::thread t([&p]{ p.set_value(3); }); t.join(); std::cout << f.get() << '\n'; ||| #include <future>
+std::promise<int> p; std::promise<int> q = std::move(p); auto f = q.get_future(); q.set_value(2); std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, fib, 15); auto g = std::async(std::launch::deferred, fib, 10); std::cout << f.get() + g.get() << '\n'; ||| int fib(int n) { return n < 2 ? n : fib(n-1) + fib(n-2); }
+std::future<int> f = std::async(std::launch::deferred, []{ return 1; }); std::future<int> g; g = std::move(f); std::cout << f.valid() << g.valid() << g.get() << '\n'; ||| #include <future>
+struct Job { int n; int operator()() const { return n * 3; } }; Job j{4}; auto f = std::async(std::launch::deferred, j); j.n = 100; std::cout << f.get() << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ return std::vector<int>{1,2,3}; }); auto v = f.get(); std::cout << v.size() << v[2] << '\n'; ||| #include <future>
+auto f = std::async(std::launch::async | std::launch::deferred, []{ return 1; }); std::cout << f.get() << '\n'; ||| #include <future>
+int n = 0; { auto f = std::async(std::launch::async, [&n]{ n = 5; }); } std::cout << n << '\n'; ||| #include <future>
+try { auto f = std::async(std::launch::deferred, [](int d) { if (d == 0) throw std::invalid_argument("zero"); return 10 / d; }, 0); std::cout << "made "; std::cout << f.get(); } catch (const std::invalid_argument& e) { std::cout << e.what() << '\n'; } ||| #include <future>
+std::future<int> f = std::async(std::launch::deferred, []{ return 1; }); std::future<int> g = std::async(std::launch::deferred, []{ return 2; }); g = std::move(f); std::promise<int> p, q; auto h = q.get_future(); p = std::move(q); p.set_value(9); std::cout << g.get() << h.get() << '\n'; ||| #include <future>
+std::future<int> f; f = std::async(std::launch::deferred, []{ return 4; }); std::cout << f.valid() << f.get() << '\n'; ||| #include <future>
+std::packaged_task<int(int)> t([](int x){ return x + 1; }); auto f = t.get_future(); std::cout << t.valid(); t(4); std::cout << f.get() << '\n'; ||| #include <future>
+std::packaged_task<int(int,int)> t(add); std::future<int> f = t.get_future(); std::thread th(std::move(t), 2, 3); th.join(); std::cout << f.get() << '\n'; ||| int add(int a, int b) { return a + b; }
+std::packaged_task<void()> t([]{ std::cout << "run "; }); auto f = t.get_future(); std::cout << "before "; t(); f.get(); std::cout << "after\n"; ||| #include <future>
+std::packaged_task<int()> t([]() -> int { throw std::runtime_error("bad"); }); auto f = t.get_future(); t(); try { f.get(); } catch (const std::exception& e) { std::cout << e.what() << '\n'; } ||| #include <future>
+std::packaged_task<int()> t([]{ return 3; }); std::packaged_task<int()> u = std::move(t); auto f = u.get_future(); u(); std::cout << t.valid() << u.valid() << f.get() << '\n'; ||| #include <future>
+std::future<int> f = std::async(std::launch::deferred, []{ std::cout << "once "; return 1; }); std::shared_future<int> s = f.share(); std::shared_future<int> s2 = s; std::cout << f.valid() << s.valid() << s.get() << s2.get() << s.get() << '\n'; ||| #include <future>
+std::promise<std::string> p; std::shared_future<std::string> s(p.get_future()); p.set_value("v"); auto c = s; std::cout << s.get() << c.get().size() << '\n'; ||| #include <future>
+std::promise<int> p; std::shared_future<int> s = p.get_future(); std::vector<std::shared_future<int>> v{s, s}; p.set_value(5); int t = 0; for (auto& x : v) t += x.get(); std::cout << t << '\n'; ||| #include <future>
+auto f = std::async(std::launch::deferred, []{ return 1; }); std::cout << (f.wait_for(std::chrono::seconds(0)) == std::future_status::deferred) << (f.wait_for(std::chrono::milliseconds(1)) == std::future_status::ready); f.wait(); std::cout << (f.wait_for(std::chrono::seconds(0)) == std::future_status::ready) << '\n'; ||| #include <future>
+std::promise<int> p; auto f = p.get_future(); p.set_value(1); auto st = f.wait_for(std::chrono::seconds(1)); if (st == std::future_status::ready) std::cout << "ready"; switch (st) { case std::future_status::timeout: std::cout << "t"; break; default: std::cout << "d"; } std::cout << '\n'; ||| #include <future>
+std::shared_future<int> s = std::async(std::launch::deferred, []{ return 2; }); std::cout << s.get() + s.get() << '\n'; ||| #include <future>
