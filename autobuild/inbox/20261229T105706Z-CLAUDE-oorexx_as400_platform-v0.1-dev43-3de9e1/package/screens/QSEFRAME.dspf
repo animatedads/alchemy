@@ -1,0 +1,73 @@
+     A* The editor for source members.
+     A* Code: Claude (Opus 5.6).  Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R EDIT
+     A                                      CF03(03 'Exit')
+     A                                      CF07(07 'Backward')
+     A                                      CF08(08 'Forward')
+     A                                      CF10(10 'Save and exit')
+     A                                      CF11(11 'Other columns')
+     A                                      CF12(12 'Cancel')
+     A                                      CF14(14 'Compile')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A            KIND          10A  O  1  2
+     A                                  2  2'Command ===>'
+     A            CMD           60A  B  2 15DSPATR(UL)
+     A                                      CHECK(LC)
+     A            SCALE         72A  O  3  9
+     A            HEAD          72A  O  4  9DSPATR(HI)
+     A            N01            2A  B  5  2DSPATR(UL)
+     A            S01            3A  O  5  5
+     A            T01           72A  B  5  9CHECK(LC)
+     A            N02            2A  B  6  2DSPATR(UL)
+     A            S02            3A  O  6  5
+     A            T02           72A  B  6  9CHECK(LC)
+     A            N03            2A  B  7  2DSPATR(UL)
+     A            S03            3A  O  7  5
+     A            T03           72A  B  7  9CHECK(LC)
+     A            N04            2A  B  8  2DSPATR(UL)
+     A            S04            3A  O  8  5
+     A            T04           72A  B  8  9CHECK(LC)
+     A            N05            2A  B  9  2DSPATR(UL)
+     A            S05            3A  O  9  5
+     A            T05           72A  B  9  9CHECK(LC)
+     A            N06            2A  B 10  2DSPATR(UL)
+     A            S06            3A  O 10  5
+     A            T06           72A  B 10  9CHECK(LC)
+     A            N07            2A  B 11  2DSPATR(UL)
+     A            S07            3A  O 11  5
+     A            T07           72A  B 11  9CHECK(LC)
+     A            N08            2A  B 12  2DSPATR(UL)
+     A            S08            3A  O 12  5
+     A            T08           72A  B 12  9CHECK(LC)
+     A            N09            2A  B 13  2DSPATR(UL)
+     A            S09            3A  O 13  5
+     A            T09           72A  B 13  9CHECK(LC)
+     A            N10            2A  B 14  2DSPATR(UL)
+     A            S10            3A  O 14  5
+     A            T10           72A  B 14  9CHECK(LC)
+     A            N11            2A  B 15  2DSPATR(UL)
+     A            S11            3A  O 15  5
+     A            T11           72A  B 15  9CHECK(LC)
+     A            N12            2A  B 16  2DSPATR(UL)
+     A            S12            3A  O 16  5
+     A            T12           72A  B 16  9CHECK(LC)
+     A            N13            2A  B 17  2DSPATR(UL)
+     A            S13            3A  O 17  5
+     A            T13           72A  B 17  9CHECK(LC)
+     A            N14            2A  B 18  2DSPATR(UL)
+     A            S14            3A  O 18  5
+     A            T14           72A  B 18  9CHECK(LC)
+     A            N15            2A  B 19  2DSPATR(UL)
+     A            S15            3A  O 19  5
+     A            T15           72A  B 19  9CHECK(LC)
+     A            N16            2A  B 20  2DSPATR(UL)
+     A            S16            3A  O 20  5
+     A            T16           72A  B 20  9CHECK(LC)
+     A            PLACE         78A  O 21  2
+     A                                 22  2'F3=Exit  F7=Back  F8=Forward  F10=-
+     A                                      Save  F11=Columns  F12=Cancel  F14=-
+     A                                      Compile'
+     A            MSG1          78A  O 23  2DSPATR(HI)
+     A            MSG           78A  O 24  2DSPATR(HI)
