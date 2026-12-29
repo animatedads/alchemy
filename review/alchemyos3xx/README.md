@@ -30,10 +30,15 @@ sh aos.sh build TK5/mvs-tk5/dasd WORK        load MVS, apply the overlays, keep 
 sh aos.sh start TK5/mvs-tk5/dasd WORK        a fresh start with the changes; every overlay is checked
 sh aos.sh verify TK5/mvs-tk5/dasd WORK       the same checks again, from the saved state, without a new start
 sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; go on from the saved state
+sh aos.sh pl1 TK5/mvs-tk5/dasd WORK OUT A.pl1 B.pl1     PL/I sources through the PL/I (F) compiler of MVS
 ```
 
 `sh aos.sh list TK5/mvs-tk5/dasd WORK` shows the overlays. `build` takes names as well: `... WORK 10-logon 30-rexx`. If it stops, mend the cause and say `build` again; it goes on with the overlay that is missing.
 A new terminal is empty until its first key: press CLEAR.
+
+`pl1` needs `start` first. For each source it compiles, links and runs, and writes `OUT/A.out` (what the program printed), `OUT/A.msg` (the messages of the compiler)
+and `OUT/A.prt` (everything). The log has the codes, for example `A: PL1L=0004 LKED=0000 GO=0000`; `GO=2000` is a program that ended by the ERROR condition. The compiler reads
+columns 2 to 72, so a longer line is refused. Every run begins from `WORK/aos.state`: what a job writes to disk is not kept. It needs `ibm_4361_oorexx` v0.4-dev19: before v0.4-dev18 no PL/I program compiled.
 
 `WORK/jobcard.txt` must have your JOB statement, in one or two lines, with a user of your system:
 
@@ -80,13 +85,14 @@ A folder `NN-name` in `overlays` with `Overlay.cls`, a class `Overlay` that is a
 
 ## Tested
 
-On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 on two processors of an ordinary cloud computer, from the official volumes of TK5 Update 6 (every checksum right), with an empty `WORK`:
+On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 (`build`, `start`), v0.4-dev17 (`start`) and v0.4-dev19 (`verify`, `pl1`) on two processors of an ordinary cloud computer, from the official volumes of TK5 Update 6 (every checksum right), with an empty `WORK`:
 
 | What | Result |
 |---|---|
 | `build`, all four overlays | 4 minutes; 24 tracks of TK5RES, 6 of TSO001 and 612 of TSO002 changed |
 | `start` | a fresh IPL, then every overlay is checked: 10-logon, 20-services, 30-rexx and 40-kicks work |
 | the check of 40-kicks | what a person does at a terminal: logon, KICKS, its first screen, KSSF, READY |
+| `pl1`, v0.4-dev19 | four small programs: conditions with ONCODE and ONSOURCE, FIXED DECIMAL division, FIXEDOVERFLOW, a program with syntax errors; 7 to 11 seconds each |
 | `sh run_tests.sh` | the parts that need no MVS |
 
 The times need the block engine of the emulator, which `aos.sh` builds once if there is g++ and the headers of ooRexx are found (`OOREXX_HOME`). Without it the result is the same, and `start` takes 10 to 15 minutes instead of one or two.

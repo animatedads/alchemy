@@ -46,7 +46,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev17"
+::constant module_version "0.4-dev19"
 ::constant module_lastChanged "2026-12-28"
 ::constant behaviour "0.4-dev15"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
@@ -745,19 +745,26 @@ OP_E5: nia=ia+d[7];                                                     /* TPROT
   if amwp//2 then do; pcode=2; signal PGM; end
   ea=(r[d[5]]+d[6])//16777216; k=(r[d[9]]+d[10])%16//16; x=self~real(ea); if x<0 then do; cc=3; signal DONE; end
   z=keys~subchar(self~absolute(x)%2048+1)~c2d; if k=0 | z%16=k then cc=0; else cc=1+(z%8)//2; signal DONE
+/* TR and TRT look at those bytes of the table that they need, and at no others: a table at the end of storage may be shorter than 256.
+   The PL/I (F) compiler has one like that. The whole table is only the quick way; where it is not to be had, it goes byte after byte. */
 OP_DC: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
-  v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
-  k=(eb-ea+16777216)//16777216; if k<n | k>16777216-256 then do   /* the table lies in what is being translated: byte after byte */
-    do i=1 to n; b=self~f(eb+v~subchar(i)~c2d,1); if b==.nil then signal PGM; if \self~s(ea+i-1,b) then signal PGM; end
-    signal DONE
+  v=self~f(ea,n); if v==.nil then signal PGM
+  k=(eb-ea+16777216)//16777216; if k<n | k>16777216-256 then w=.nil; else w=self~f(eb,256)
+  if w\==.nil then do; v=v~translate(w); signal STORE; end
+  nullify=0; w=""                                           /* what the quick way met does not count. The table may lie in what is being translated. Nothing is stored before every byte is there */
+  do i=1 to n
+    x=eb+v~subchar(i)~c2d; k=(x-ea+16777216)//16777216
+    if k<i-1 then b=w~subchar(k+1); else do; b=self~f(x,1); if b==.nil then signal PGM; end; w=w||b
   end
-  v=v~translate(w); signal STORE
+  v=w; signal STORE
 OP_DD: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
-  v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
-  k=v~translate(w)~verify("00"x); if k=0 then do; cc=0; signal DONE; end
-  t=v~translate(w)~subchar(k)~c2d; r[2]=r[2]%16777216*16777216+(ea+k-1)//16777216; r[3]=r[3]%256*256+t; cc=1+(k=n); signal DONE
+  v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256)
+  if w\==.nil then do; v=v~translate(w); k=v~verify("00"x); end
+  else do; nullify=0; k=0; w=""; do i=1 to n until b\=="00"x; b=self~f(eb+v~subchar(i)~c2d,1); if b==.nil then signal PGM; w=w||b; if b\=="00"x then k=i; end; v=w; end
+  if k=0 then do; cc=0; signal DONE; end
+  t=v~subchar(k)~c2d; r[2]=r[2]%16777216*16777216+(ea+k-1)//16777216; r[3]=r[3]%256*256+t; cc=1+(k=n); signal DONE
 OP_0E: nia=ia+d[7]
   a=d[3]; b=d[4]; if a//2=0 | b//2=0 then do; pcode=6; signal PGM; end
   x=r[a]//16777216; y=r[b]//16777216; n=r[a+1]//16777216; k=r[b+1]//16777216; t=d2c(r[b+1]%16777216,1)

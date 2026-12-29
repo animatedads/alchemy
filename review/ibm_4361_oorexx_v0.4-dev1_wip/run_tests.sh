@@ -22,6 +22,7 @@ if command -v g++ >/dev/null && sh native/build.sh "$W/native"; then echo "9 the
   S370_BLOCKS=1 rexx tests/witness/runcases.rex tests/vectors/cases.in "$W/blocks" && cmp "$W/ours" "$W/blocks" && echo "PASS the same storage, bit for bit" || bad=1
   for s in 21 22 23 24; do rexx tests/witness/makecases.rex "$W/in" 40 $s >/dev/null && rexx tests/witness/runcases.rex "$W/in" "$W/a" >/dev/null && S370_BLOCKS=1 rexx tests/witness/runcases.rex "$W/in" "$W/b" >/dev/null && cmp "$W/a" "$W/b" || { echo "FAIL seed $s"; bad=1; }; done
   rexx tests/test_block_edges.rex 1500 7 || bad=1
+  rexx tests/test_table_end.rex || bad=1
   F="20 21 22 23 24 25 26 27 29 2A 2B 2C 2D 2E 2F 30 31 32 33 34 35 36 37 39 3A 3B 3C 3D 3E 3F 67 69 6A 6B 6C 6D 6E 6F 79 7A 7B 7C 7D 7E 7F"
   for s in 61 62; do rexx tests/witness/makecases.rex "$W/in" 60 $s $F >/dev/null && rexx tests/witness/runcases.rex "$W/in" "$W/a" >/dev/null && S370_BLOCKS=1 rexx tests/witness/runcases.rex "$W/in" "$W/b" >/dev/null && cmp "$W/a" "$W/b" && echo "PASS 2700 floating point cases, the same bit for bit, seed $s" || { echo "FAIL floating point seed $s"; bad=1; }; done
   [ -n "$TK5" ] && [ -n "$TK5_STATE" ] || echo "NOT TESTED: MVS in blocks against stepping, TK5 or TK5_STATE is not set"
