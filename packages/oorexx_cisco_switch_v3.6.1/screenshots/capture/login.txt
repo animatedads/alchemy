@@ -1,0 +1,33 @@
+Welcome to SWA lab
+Authorized users only
+Username: tom
+Password: ********
+Welcome, tom (privilege 15)
+SWA> show privilege
+Current privilege level is 15 user tom
+SWA> show link Gi0/1
+GigabitEthernet0/1 is connected, line protocol is connected
+  Mode trunk vlan 1 trunk-allowed 10 portfast 0
+  Connector: bridge medium fibre
+  Peer: SWB GigabitEthernet0/22 linkState connected
+  Negotiated speed 1000 Mb/s, duplex full, MTU 1500 bytes (medium 9000), latency 0 ticks, maxLength 10000m
+  Connector faults: none frames 0 dropped 0 errors 0 last-flap-tick -1
+  Counters in 0 out 0 dropped 0 errors 0 collisions 0 last-flap-tick -1 tick 0
+  Port faults: none
+  STP role designated forwarding vlan 1 cost 2000 DTP GigabitEthernet0/1 local trunk peer trunk negotiated trunk nonegotiate 0
+SWA> show cdp neighbors detail
+Device ID: SWB
+  IP address: 10.0.0.2
+  Platform: Cisco IOS emulator v0.5,  Capabilities: Switch IGMP
+  Interface: GigabitEthernet0/1 ,  Port ID (outgoing port): GigabitEthernet0/22
+  Holdtime : 180 sec, medium fibre speed 1000 duplex full
+SWA> test link Gi0/1
+test link GigabitEthernet0/1 -> SWB GigabitEthernet0/22 medium fibre replies 5/5 round-trip 2 ticks loss 0
+SWA> ping 10.0.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2 , timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip ticks 2
+SWA> show internal | include stateDigest
+=== INTERNAL SWA tick 0 digest 3901C89E stateDigest F94A70E0 ===
+digest 3901C89E stateDigest F94A70E0 tick 0
