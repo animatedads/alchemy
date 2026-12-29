@@ -1,0 +1,45 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.aix",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "An AIX machine with the Korn shell, and PASE for i",
+ "summary": "Tom Dyer ordered on 29 December 2026: make an AIX machine as a virtual PC and a PASE, pulling together the components. The AIX world came to this lane as a patch from the chat that writes patches for AlchemyOS4 (REQ-00016623, SHA-256 41d73dd9...14f9, written against v0.1-dev3). v0.1-dev5 takes it in over v0.1-dev4 and puts the AIX world on a network card: room~aix(card, 'AIX 7.3 with ksh.'), and in a cage model 'aix NAME address vlan N port N'. src/ShellAix.cls has the systems AIX and PaseForI (a subclass of AIX), the dialect ksh, the System Resource Controller in place of systemd, and the program door. PASE for i is a world that AlchemyOS4 holds inside a job; it has no card here. Architecture: Tom Dyer. Code of the AIX world, the Korn shell dialect, PASE for i and the program door: Claude (Fable 5.2) of the AlchemyOS4 patch chat, by patch (REQ-00016623). Code of the AIX machine on a card and its network tools: Claude (Fable 5.2), lane steel-cage-machines. Article written by Claude (Fable 5.2), lane steel-cage-machines, 29 December 2026.",
+ "invariants": [
+  "The dialect ksh is the POSIX part of the shell that was here, with named differences: $0 is ksh; 'ksh: name:  not found.' (two blanks, a full stop), status 127; echo reads backslash escapes; print (-n, -r, -u2) and whence (-v) are builtins; ${x,,} is a bad substitution; |& is refused; no bash, shopt, mapfile. It is not a full ksh88: set -A arrays, typeset options, select and coprocesses are not checked against a Korn shell.",
+  "AIX: oslevel (-s, -r); uname, where -v is the version and -r the release; lslpp -l and -L; lssrc -a, -s, -g; startsrc -s and stopsrc -s with the message numbers of IBM's manual (0513-044, 0513-059, 0513-085, 0513-004, 0513-029); only root starts and stops. /bin is a link to /usr/bin. No systemd, no Linux package manager.",
+  "The program door, world~programs (class ShellProgramDoor; .nil on Linux and on the Mac, where nothing changed): a command with a slash is a file. A text is a script, run by the shell that its first line names, and it needs an x in its mode. ELF and XCOFF are refused with a note, because this package has no processor; a host subclasses the door and answers binary.",
+  "The network door of an AIX machine, class AixNet (a subclass of MacNet): ping with status 0 when a reply came and 1 when none came or the name is unknown ('0821-062 ping: host name h NOT FOUND'); ifconfig -a, en0, lo0 with a hexadecimal netmask; host ('h is a.b.c.d'); nslookup; hostname; ssh out and in. ip and ss are not on AIX: 'ksh: ip:  not found.'. netstat, entstat, no, lsdev, errpt and the other tools of AIX are known by name and say 'not modelled here'.",
+  "A login from another machine gets ksh; the prompt is '$ ', and '# ' for root; the home of root is /; HOSTNAME of the world is the name of the card, so uname -n and hostname agree.",
+  "PASE for i: the root is the integrated file system (/QOpenSys, /QSYS.LIB, /QIBM, /home); uname -s says OS400; no System Resource Controller. system 'CL' is answered by the host through the program door; without a host it says it is not modelled.",
+  "Checked in v0.1-dev5: tests/test_aix.rex 49 (the patch's own; needs this package only); tests/test_aix_machine.rex 26 (on oorexx_cisco_switch v3.5: ping, ifconfig, ssh both ways, a session, a cut cable); five lines of tests/cage/mac.lines in oorexx_steel_cage v0.1-dev2, unchanged.",
+  "Checked across the three components, in a scratch folder and not on main: oorexx_asm_machine v0.1-dev51 with asm_machine_dev46_door_for_files.patch gives tests/test_door.rex 10 of 10; oorexx_as400_platform v0.1-dev40 with as400_platform_pase.patch and this v0.1-dev5 gives tests/test_pase.rex 58 of 58. One hunk of that patch's README did not apply to v0.1-dev40 (text only); the PowerHA/CICS and COBOL patches it names were not here.",
+  "How to: A machine in ooRexx: card = .VirtualLinux~new('aix1', mac, '', vlan); card~setStatic(ip, mask, gateway, ''); aix = room~aix(card, 'AIX 7.3 with ksh.'); r = aix~run('lssrc -s sshd').",
+  "How to: A machine in a cage: 'uses CageMachines.cls', then 'aix LEDGER 10.0.10.70 vlan 10 port 7 AIX 7.3 with ksh.'; type 'LEDGER: oslevel -s'.",
+  "How to: A PASE world without a host: w = .ShellWorld~fromContext('PASE on IBM i 7.5.'). AlchemyOS4 makes its own and sets world~programs to its As400PaseDoor.",
+  "How to: For oorexx_as400_platform: add ${REPO_ROOT}/packages/oorexx_steel_cage_machines_v0.1-dev5/src to rexx_path of integration.json. Where it is absent, a PASE command answers ALC0395 and nothing else changes.",
+  "Limit: Not compared with a real AIX. The interface flags of ifconfig, the machine identifier, the file sets, the subsystems and the service pack are of the right form and of no real machine.",
+  "Limit: Not modelled on AIX: netstat, entstat, no, lsdev, lsattr, errpt, smit, installp, the Logical Volume Manager, users and groups (lsuser, mkuser), ksh93, csh.",
+  "Limit: The card of an AIX machine is a VirtualLinux of oorexx_cisco_switch: the switch has no AIX host class; nothing of its Linux shell is shown.",
+  "Limit: Run with ooRexx 5.4.0 on Linux in this lane's workspace.",
+  "Sources of the texts: IBM AIX 7.3 Commands Reference and IBM i 7.5 documentation of PASE for i, as the patch states; for ping, ifconfig and host of AixNet, IBM's documentation where it shows the text and general knowledge where it does not. No AIX and no IBM i were at hand; nothing was compared with a real machine."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev9.zip",
+   "sha256": "0ccc9a1140e2b8628faf4abf5b4acf7201eae6f6752c62c070b01be6c1a1a352"
+  },
+  {
+   "artifact": "steel_cage_machines_dev3_aix_pase.patch (REQ-00016623)",
+   "sha256": "41d73dd9f288a64c34fda96b1fd0a319d8e2d24b1c8b5dc4bb350a9e4dbd14f9"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.mac",
+  "steel-cage-machines.cage",
+  "steel-cage-machines.machine",
+  "steel-cage-machines.notmodelled"
+ ],
+ "version": "0.9"
+}
