@@ -1,0 +1,28 @@
+{"tool": "step", "verb": "open"}
+{"tool": "try", "verb": "open"}
+{"tool": "begin", "title": "Put a book on the shelf", "goal": "Everybody can find the book after this."}
+{"tool": "step", "verb": "open"}
+{"tool": "expect", "words": "The shelf is empty."}
+{"tool": "step", "verb": "type", "label": "Title", "value": "Three Men in a Boat"}
+{"tool": "step", "verb": "type", "label": "Writer", "value": "Jerome K. Jerome"}
+{"tool": "step", "verb": "click", "label": "Save the book"}
+{"tool": "step", "verb": "click", "label": "Put on the shelf"}
+{"tool": "expect", "words": "Your book was saved successfully"}
+{"tool": "expect", "words": "The book is on the shelf."}
+{"tool": "end"}
+{"tool": "begin", "title": "Lend a book", "goal": "The book goes out with a reader.", "needs": "Put a book on the shelf"}
+{"tool": "step", "verb": "type", "label": "Title", "value": "The Wrong Box"}
+{"tool": "step", "verb": "click", "label": "Put on the shelf"}
+{"tool": "expect", "words": "2 on the shelf"}
+{"tool": "step", "verb": "click", "label": "Lend"}
+{"tool": "step", "verb": "click", "label": "Lend", "near": "The Wrong Box"}
+{"tool": "expect", "words": "Lent: The Wrong Box"}
+{"tool": "end"}
+{"tool": "begin", "title": "Take a book away", "goal": "The book leaves the shelf for good.", "needs": "Put a book on the shelf"}
+{"tool": "step", "verb": "click", "label": "Take away"}
+{"tool": "expect", "words": "Take this book off the shelf?"}
+{"tool": "step", "verb": "answer", "value": "yes"}
+{"tool": "expect", "words": "The shelf is empty."}
+{"tool": "end"}
+{"tool": "gaps"}
+{"tool": "check"}
