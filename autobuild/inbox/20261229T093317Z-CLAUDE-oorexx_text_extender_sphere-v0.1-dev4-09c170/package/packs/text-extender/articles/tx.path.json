@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "tx.path",
+ "sphere": "text-extender",
+ "version": "0.1-dev4",
+ "title": "The index path: SQL reads only the rows that can fit",
+ "section": "architecture",
+ "summary": "With nosqlserver v0.94-dev13 on SQLite (not an older one: up to dev12 a table with a two-column key, INTEGER first, lost rows), WHERE CONTAINS(note, x) = 1 reads the rows the index names, not the table. 3,000 rows of which 10 fit: 0.045 s in place of about 1 s. TextRows maps texts to rowids at a generation that the database file counts (the change journal is Muse work); changed rows are read at every search until updateIndex. The provider method is sqlRowids; NoSQLServer evaluates the whole WHERE on each row it reads.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "Too many rows may be named, never too few",
+  "Not under OR or NOT, and not while a transaction is committed: the generation seen there may never come to be",
+  "More than one row in eight, no INTEGER PRIMARY KEY, or a table without a journal: all rows are read"
+ ],
+ "procedure": [
+  "nothing has to be switched on",
+  "accessPath of the result is SQLITE_NATIVE_PROVIDER_ROWIDS when it was used",
+  "column~pathReport counts READS, ANSWERS and SCANS",
+  "a table NoSQLServer never wrote to: engine~ensureChangeTracking(table) once"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev4/src/TextExtender.cls",
+   "sha256": "a7df6566e58bceab5d5a186e673973f1fc7ece74df2504d21935e89c7992544e",
+   "claim": "sqlRowids, TextRows"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev4/tests/check_path.rex",
+   "sha256": "73b81dceadb88ba0deb7ac10ba84509503723217f8d2af17674236ab5b7be807",
+   "claim": "path against scan, random changes"
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev13/SQL_FUNCTION_REGISTRY_v0.94-dev1.md",
+   "sha256": "039abc23b194d87d21d5e4d825481ed8e795b1d81cb95c900c06ca6f6ac42d93",
+   "claim": "the contract of sqlRowids"
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev13/tests/v094_provider_rowids.rex",
+   "sha256": "48e05c9bd4fd0d371ff5d44d1684e81570c2b7cca57a31bd3bb12bac954c6973",
+   "claim": "its test"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261229T093113Z-cfb06fbd56a9-ae4f43c7: 64 word checks; 18 checks of the index on disk and a reload by another process; random changes with every search asked by the index and by a scan; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}
