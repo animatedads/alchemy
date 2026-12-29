@@ -1,0 +1,156 @@
+PASS no NoSQLServer source is embedded in msqlshim
+PASS NoSQLServer is resolved only by package/class reference
+MSQLSHIM DEPENDENCY BOUNDARY SMOKE PASS
+PASS 100000-byte Adler-32 checksum
+PASS native zlib round-trip
+MYSQL DEFLATE PRECISION SMOKE PASS
+PASS server AlchemyObject
+PASS backend gate AlchemyObject
+PASS connection AlchemyObject
+PASS server object identity
+PASS connection object identity
+PASS server surface contract
+PASS gate surface contract
+PASS connection surface contract
+PASS server STANDARD adoption
+PASS backend gate STANDARD adoption
+PASS connection STANDARD adoption
+PASS server preferred INIT construction: INIT
+PASS gate preferred INIT construction: INIT
+PASS connection preferred INIT construction: INIT
+PASS server adoption checkpoint round-trip
+PASS component version: 0.22-dev2
+PASS Alchemy base version: 0.8
+PASS backend release: 0.94-dev13
+PASS compression declared
+PASS deprecate EOF declared
+PASS optional metadata declared
+PASS query attributes declared
+PASS connect attributes declared
+PASS handshake database selection declared
+PASS prepared statements declared
+PASS prepared cursor declared
+PASS TLS honestly absent
+PASS authentication honestly absent
+PASS zstd honestly absent
+PASS service telemetry increments
+PASS sealed public introspection verifies
+PASS public package version evidence: 0.22-dev2
+PASS public detached relationship evidence
+PASS relationship carries target identity: MYSQLWIRECONNECTION--140062117065073-20261229T14:52:22.513417
+PASS final marker: MYSQL WIRE ALCHEMY BASE SMOKE PASS
+MYSQL WIRE ALCHEMY BASE SMOKE PASS
+PASS referenced NoSQLServer package release is v0.94-dev13
+PASS referenced NoSQLServer package SQL level is v0.94-dev13
+PASS GeoPackage engine class available from referenced package
+PASS JSON engine class available from referenced package
+PASS native SQLite relation provider available from referenced package
+PASS native SQLite binary reader available from referenced package
+PASS spatial POINT/POLYGON capability available from referenced package
+PASS optional Unicode capability available from referenced package
+PASS NoSQLServer Alchemy v0.8 adoption capability available
+MSQLSHIM V0.22-dev2 BACKEND PACKAGE REFERENCE SMOKE PASS
+Ringer: msqlshim MySQL wire listener on 127.0.0.1:3451
+PASS handshake
+PASS unauthenticated protocol session
+PASS COM_QUERY text resultset: 5.7.44-NoSQLServer-ooRexx
+PASS COM_PING
+PASS SELECT @@version
+PASS SELECT @@sql_mode
+PASS SET NAMES utf8mb4
+PASS SHOW VARIABLES LIKE character_set_%
+PASS SHOW STATUS LIKE Ssl_cipher
+PASS SHOW DATABASES
+PASS SHOW TABLES
+PASS DESCRIBE customer
+PASS SHOW COLUMNS FROM customer
+PASS COM_QUERY mutation
+PASS NoSQLServer SQL over MySQL wire: 901 Wire User
+PASS SELECT * result metadata and row framing
+MYSQL WIRE SMOKE PASS
+Ringer: msqlshim MySQL wire listener on 127.0.0.1:3452
+PASS first client authenticated and left idle
+PASS second client authenticated while first client idle
+PASS second client COM_PING
+MYSQL WIRE MULTICLIENT SMOKE PASS
+PASS handshake advertises CLIENT_DEPRECATE_EOF and CLIENT_OPTIONAL_RESULTSET_METADATA
+PASS optional-metadata result header carries RESULTSET_METADATA_FULL + column_count=1
+PASS CLIENT_DEPRECATE_EOF omits metadata EOF and terminates rows with OK-style 0xFE packet
+PASS COM_STMT_PREPARE metadata separators honor CLIENT_DEPRECATE_EOF
+MYSQL WIRE MODERN METADATA SMOKE PASS
+PASS COM_FIELD_LIST customer returned 3 column definitions
+PASS COM_STATISTICS
+PASS COM_SET_OPTION enable/disable multi-statements state
+PASS COM_RESET_CONNECTION
+PASS COM_DEBUG
+MYSQL WIRE UTILITY SMOKE PASS
+PASS compressed handshake negotiation
+PASS compressed COM_PING client->server and compressed-layer OK server->client
+PASS compressed COM_QUERY response sequence reset
+MYSQL WIRE COMPRESSION SMOKE PASS
+PASS handshake advertises CLIENT_QUERY_ATTRIBUTES
+PASS COM_QUERY positional parameter + named query attribute
+PASS COM_QUERY zero-attribute framing
+PASS COM_STMT_EXECUTE prepared parameter + extra named query attribute
+MYSQL WIRE QUERY ATTRIBUTES SMOKE PASS
+PASS CLIENT_CONNECT_ATTRS handshake accepted named attributes
+PASS CLIENT_CONNECT_WITH_DB selects handshake database
+PASS malformed connection-attribute block rejected
+MYSQL WIRE CONNECT ATTRIBUTES SMOKE PASS
+PASS SHOW PROCESSLIST exposes both active sessions without SQL text
+PASS COM_PROCESS_INFO uses same active-session snapshot
+PASS disconnected session removed from process list
+MYSQL WIRE PROCESSLIST SMOKE PASS
+PASS @@msqlshim_version = 0.22-dev2
+PASS @@nosqlserver_release = 0.94-dev13
+PASS @@nosqlserver_sql_level = 0.94-dev13
+PASS @@alchemy_object_version = 0.8
+MYSQL WIRE IDENTITY SMOKE PASS
+PASS COM_STMT_PREPARE SELECT metadata columns=3 params=1
+PASS COM_STMT_EXECUTE binary SELECT row: 901 Wire User
+PASS COM_STMT_EXECUTE CURSOR_TYPE_READ_ONLY opened server cursor
+PASS COM_STMT_FETCH batches 2+3 rows and SERVER_STATUS_LAST_ROW_SENT
+PASS exhausted prepared cursor closes
+PASS COM_STMT_RESET
+PASS COM_STMT_PREPARE INSERT params=3
+PASS COM_STMT_EXECUTE prepared INSERT affected_rows=1
+PASS COM_STMT_EXECUTE FLOAT and DOUBLE parameters
+PASS FLOAT/DOUBLE round-trip through DECIMAL column
+PASS NaN FLOAT parameter rejected explicitly
+PASS DATE, DATETIME and TIME parameters
+PASS temporal parameter canonical text round-trip
+PASS COM_STMT_CLOSE no-response semantics and subsequent COM_PING
+MYSQL WIRE PREPARED STATEMENT SMOKE PASS
+PASS compressed client started large unread result stream
+PASS uncompressed second client queried while compressed stream blocked (0.020s)
+MYSQL WIRE MIXED CONCURRENCY SMOKE PASS
+PASS writer active at 25 committed inserts
+PASS queued COUNT completed in 0.033s while writer advanced 25->26
+PASS reader observed 76 committed rows
+MYSQL WIRE BACKEND FAIRNESS SMOKE PASS
+REPLAY same 1026 other 0 refused 0
+two who write
+    ok    32 single changes and 16 transactions, none lost 
+    ok    40 ids from five at once, no double 
+waiting
+    ok    the second waits its second and gets 1205 
+    ok    reading does not wait, and sees the old value 
+a line that breaks
+    ok    the open work is gone and the lock is free 
+    ok    no copy is left behind 
+ids and a restart
+    ok    a deleted last id is not given again 
+    ok    nor one that was rolled back 
+names
+    ok    no name leads out of its folder 
+killed between the two renames of a commit
+    ok    the database is there again 
+kill -9 in the middle
+    ok    15 kills, 36 transactions: each whole or not at all 
+    ok    nothing that was confirmed is lost 
+      after the kill the last one was there without an answer 0 times
+    ok    no copy is left behind 
+    ok    no fault in the log 
+HARD 14 ok 0 bad
+MSQLSHIM AGAINST MYSQL PASS
+MSQLSHIM V0.22-DEV2 PACKAGE SUITE PASS
