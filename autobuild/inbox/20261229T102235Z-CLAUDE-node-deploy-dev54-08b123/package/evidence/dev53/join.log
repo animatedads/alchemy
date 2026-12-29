@@ -1,0 +1,16 @@
+PASS deploy.sh ed209m --only=xtpd,umi --umi-starter --apply (rc 0)
+PASS a second run on ed209m has nothing to do
+PASS deploy.sh ed209a --only=xtpd,umi --umi-starter --apply (rc 0)
+PASS a second run on ed209a has nothing to do
+PASS the drop-in gives the TAP its address
+PASS xtpd of ed209m runs with the files the deployer wrote
+PASS xtpd of ed209a runs with the files the deployer wrote
+PASS the starter of ed209m is ready
+PASS the starter of ed209a is ready
+PASS zone UKEU run 1, 20 messages, 0.94s
+PASS zone UKEU run 2, 20 messages, 0.92s
+PASS zone TEST run 1, 20 messages, 0.88s
+PASS zone TEST run 2, 20 messages, 0.97s
+PASS all four ran on ed209a
+PASS no TCP and no UDP port on either node
+RESULT PASS
