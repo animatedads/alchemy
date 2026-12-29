@@ -1,0 +1,1121 @@
+/* CageMachine.cls -- a virtual Linux or Windows machine for Steel Cage.
+ * Architecture: Tom Dyer (a virtual machine that a person or an LLM can use
+ *   safely: the in-box behaviour as real as it can be, the interactions with
+ *   the rest of the virtual infrastructure correct).
+ * Coding: Claude (Fable 5.2), 2026-12-28.
+ *
+ * One machine is two parts that already existed:
+ *   - a world: ShellWorld (Linux, with bash) or WinPC (Windows, with
+ *     PowerShell). File system, environment, services, the shell language.
+ *   - a network card: a VirtualHost of oorexx_cisco_switch (code: Muse),
+ *     plugged into the virtual switch.
+ * This file joins them. A network tool typed in the shell is answered by the
+ * card and so by the switch, router and cloud. Nothing real is touched.
+ *
+ * A machine is of one of four kinds: linux (bash), mac (zsh, BSD tools,
+ * launchd, Homebrew), aix (the Korn shell, the System Resource Controller)
+ * or windows (PowerShell).
+ *
+ * MachineRoom      the machines of one network, found by name and by address
+ * CageMachine      one machine
+ * CageSession      a session at a prompt; goes into host~setShellSessionClass
+ * LinuxNet         the network door of a ShellWorld (world~net)
+ * MacNet           the same door for a Mac: the BSD forms of the tools
+ * AixNet           the same door for AIX
+ * WinNet           the network tools of a WinPC, as a PsShell module
+ *
+ * What is not modelled is said, with status 126 (Linux) or "is not
+ * modelled" (PowerShell). See README.md for the list.
+ */
+::requires "ShellExec.cls"
+::requires "PsShell.cls"
+::requires "VirtualHosts.cls"
+::requires "CageSql.cls"
+
+/* ------------------------------------------------------------------ room */
+::class MachineRoom public
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+
+::method init
+  expose machines services
+  machines = .array~new; services = .array~new
+
+/* a server on a card whose work is done on another activity (CageMySql.cls): it answers pump */
+::method addService
+  expose services
+  use strict arg service
+  services~append(service)
+
+::method removeService
+  expose services
+  use strict arg service
+  services~removeItem(service)
+
+/* carry onto the switch what the servers have written */
+::method pump
+  expose services
+  do s over services~copy; s~pump; end
+
+::method machines
+  expose machines
+  return machines
+
+/* a Linux machine on a card. context: the words ShellWorld~fromContext reads, e.g. "Debian 12 with bash." */
+::method linux
+  expose machines
+  use strict arg host, context = "Ubuntu 24.04 with bash."
+  m = .CageMachine~new(self, host, "linux", context)
+  machines~append(m)
+  return m
+
+/* an Apple machine on a card. context: e.g. "macOS 15 with zsh." or "a MacBook with macOS Sequoia." */
+::method mac
+  expose machines
+  use strict arg host, context = "macOS 15 with zsh."
+  m = .CageMachine~new(self, host, "mac", context)
+  machines~append(m)
+  return m
+
+/* an AIX machine on a card. context: e.g. "AIX 7.3 with ksh." */
+::method aix
+  expose machines
+  use strict arg host, context = "AIX 7.3 with ksh."
+  m = .CageMachine~new(self, host, "aix", context)
+  machines~append(m)
+  return m
+
+/* a Windows machine on a card. context: e.g. "Windows 11 with PowerShell 7.4." */
+::method windows
+  expose machines
+  use strict arg host, context = "Windows Server 2022 with Windows PowerShell 5.1."
+  m = .CageMachine~new(self, host, "windows", context)
+  machines~append(m)
+  return m
+
+::method byIp
+  expose machines
+  use strict arg ip
+  do m over machines
+    if m~host~ipAddress == ip then return m
+  end
+  return .nil
+
+::method byHost
+  expose machines
+  use strict arg host
+  do m over machines
+    if m~host == host then return m
+  end
+  return .nil
+
+/* ------------------------------------------------------------------ machine */
+::class CageMachine public
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+::attribute room
+::attribute host        /* the network card: a VirtualHost */
+::attribute kind        /* linux, mac, aix or windows */
+::attribute world       /* ShellWorld or WinPC */
+::attribute login       /* set by ssh without a command: Array of (machine, user); the session takes it */
+::attribute loginName   /* set by Enter-PSSession: the name as it was typed, which PowerShell shows in the prompt */
+
+/* every card that has a machine: CageSession finds its machine through it */
+::method table class
+  expose table
+  if \var("TABLE") then table = .identityTable~new
+  return table
+
+::method of class
+  use strict arg host
+  return self~table~at(host)
+
+::method init
+  expose room host kind world users ps
+  use strict arg room, host, kind, context
+  self~login = .nil; self~loginName = ""
+  users = .set~new
+  if kind \== "windows" then do
+    world = .ShellWorld~fromContext(context)
+    if kind == "mac" then do
+      if world~distro \== "macos" then raise syntax 93.900 array("CageMachine: the words of a mac must name macOS:" context)
+      world~net = .MacNet~new(self)
+    end
+    else if kind == "aix" then do
+      if world~distro \== "aix" then raise syntax 93.900 array("CageMachine: the words of an aix machine must name AIX:" context)
+      world~net = .AixNet~new(self)
+      world~env["HOSTNAME"] = host~name~lower
+    end
+    else do
+      world~net = .LinuxNet~new(self)
+      world~file("/etc/hostname", host~name~lower || "0a"x)
+    end
+    users~put("root"); users~put(world~user)
+    self~addUser(host~defaultUser)
+    self~becomeUser(host~defaultUser)
+  end
+  else do
+    world = .WinPC~fromContext(context)
+    world~net = .WinNet~new(self)
+    world~env["COMPUTERNAME"] = host~name~upper
+    users~put(host~defaultUser~lower)
+    ps = .PsShell~new(world)
+    ps~keep = .true
+    ps~addModule(world~net)
+  end
+  .CageMachine~table[host] = self
+  host~setShellSessionClass(.CageSession, "CageSession")
+
+::method name
+  expose host
+  return host~name
+
+/* linux and mac: a Unix, with a ShellWorld */
+::method unix
+  expose kind
+  return kind \== "windows"
+
+/* where the home directories are */
+::method homeOf
+  expose kind
+  use strict arg user
+  if kind == "mac" then do
+    if user == "root" then return "/var/root"
+    return "/Users/" || user
+  end
+  if kind == "windows" then return self~world~home
+  if user == "root" then do
+    if kind == "aix" then return "/"          /* the home of root on AIX is the root directory */
+    return "/root"
+  end
+  return "/home/" || user
+
+::method string
+  expose host kind
+  return "CageMachine" host~name kind host~ipAddress
+
+/* Is a TCP port open, seen from this machine: OPEN, REFUSED or TIMEOUT.
+   A card of oorexx_cisco_switch v3.5 makes a real handshake first, so a
+   server that speaks bytes (a domain controller, a database) answers. A card
+   before v3.5, or a target that knows only the word tcp-syn, is asked with
+   the word. */
+::method tcpProbe
+  expose host
+  use strict arg ip, port
+  refused = .false
+  if host~hasMethod("connect") then do
+    conn = host~connect("", ip, port, , .ProbeHandler~new)
+    if \conn~isA(.String) then do
+      do 25 while conn~state == "SYN-SENT"; ignore = host~advanceTick; end
+      if conn~state == "ESTABLISHED" then do
+        ignore = host~tcpClose(conn)
+        do 4; ignore = host~advanceTick; end
+        return "OPEN"
+      end
+      if conn~closeReason == "reset by peer" then refused = .true
+    end
+  end
+  r = host~tcpConnect(ip, port)
+  if r~pos("TCP CONNECTED") > 0 then return "OPEN"
+  if refused | r~pos("refused") > 0 then return "REFUSED"
+  return "TIMEOUT"
+
+/* the PowerShell of a Windows machine: add a module to it (oorexx_virtual_ad does) */
+::method powershell
+  expose ps
+  return ps
+
+/* a program that is put on this machine and that goes through its card (CageIbmi.cls puts isql there):
+   tool answers run(door, exec, argv, io) and returns the exit status */
+::method addTool
+  expose tools
+  use strict arg name, tool
+  if \var("TOOLS") then tools = .directory~new
+  tools[name] = tool
+
+::method tool
+  expose tools
+  use strict arg name
+  if \var("TOOLS") then return .nil
+  return tools~at(name)
+
+::method toolNames
+  expose tools
+  if \var("TOOLS") then return ""
+  return tools~allIndexes~sort~makeString("L", " ")
+
+::method users
+  expose users
+  return users
+
+::method addUser
+  expose users world kind
+  use strict arg user
+  if kind \== "windows" then do
+    users~put(user)
+    if user \== "root", \world~exists(self~homeOf(user)) then world~mkdir(self~homeOf(user))
+  end
+  else users~put(user~lower)
+
+::method hasUser
+  expose users kind
+  use strict arg user
+  if kind == "windows" then return users~hasIndex(user~lower)
+  return users~hasIndex(user)
+
+/* the Linux world is one user's at a time: who types now */
+::method becomeUser
+  expose world kind
+  use strict arg user
+  if kind == "windows" then return
+  if world~user == user then return
+  world~user = user
+  home = self~homeOf(user)
+  if \world~exists(home) then world~mkdir(home)
+  world~env["USER"] = user; world~env["HOME"] = home
+  world~cwd = home
+
+/* A world has one current directory. A login from outside starts in the
+   user's home; enter gives back what to hand to leave when it ends. */
+::method enter
+  expose world kind
+  use strict arg user
+  if kind == "windows" then do
+    /* a remote PowerShell session starts in the Documents folder of the user */
+    before = .array~of(user, world~cwd)
+    world~cwd = world~home
+    if world~isDir(world~home || "\Documents") then world~cwd = world~home || "\Documents"
+    return before
+  end
+  before = .array~of(world~user, world~cwd)
+  self~becomeUser(user)
+  world~cwd = self~homeOf(user)
+  return before
+
+::method leave
+  expose world kind
+  use strict arg before
+  if kind == "windows" then do; world~cwd = before[2]; return; end
+  self~becomeUser(before[1])
+  world~cwd = before[2]
+
+/* run one line as a user; returns the shell's result: out, err, status */
+::method run
+  expose world kind ps
+  use strict arg line, user = ""
+  /* What the shells do not model they raise, so that the decision engine
+     hangs on. At a prompt that is an answer like any other: said, status 126
+     (Linux) or 1 (PowerShell), and the session goes on. */
+  signal on syntax name refused
+  if kind \== "windows" then do
+    if user \== "" then self~becomeUser(user)
+    return .ShellExec~new(world)~run(line)
+  end
+  return ps~run(line)
+refused:
+  co = condition("O"); msg = ""
+  if co~additional~items > 0 then msg = co~additional[1]~string
+  if msg~pos("is not modelled") = 0 then do
+    say "CageMachine~run: unexpected condition rc" co~rc "sigl" co~position "condition" condition("C") "description" condition("D") "message" co~message
+    raise propagate
+  end
+  if kind \== "windows" then do
+    r = .ShellResult~new
+    r~out = ""; r~err = msg || "; nothing was done" || "0a"x; r~status = 126; r~effects = world~effects; r~world = world
+    return r
+  end
+  r = .PsResult~new
+  r~out = ""; r~err = msg || "0a"x; r~status = 1; r~effects = world~effects
+  return r
+
+::method session
+  expose host kind
+  use strict arg user = ""
+  if kind == "linux" then return host~newSession(user, "bash", .BashSession)
+  if kind == "mac" then return host~newSession(user, "zsh", .BashSession)
+  if kind == "aix" then return host~newSession(user, "ksh", .BashSession)
+  return host~newSession(user, "powershell", .PowerShellSession)
+
+/* the owner of a connection that is opened only to see whether the port answers */
+::class ProbeHandler public
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+::method onConnect; return "ok"
+::method onData; return "ok"
+::method onPeerClose; return "ok"
+::method onClose; return "ok"
+
+/* ------------------------------------------------------------------ session */
+/* What a person or an LLM types into. One line in, the text of the answer
+   out. After "ssh host" the lines go to the other machine until "exit". */
+::class CageSession public subclass VirtualShellSession
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+::attribute status      /* the exit status of the last line */
+
+::method init
+  expose stack
+  use arg host, user, shellName
+  self~init:super(host, user, shellName)
+  m = .CageMachine~of(host)
+  who = user
+  if who = "" | who = .nil then who = host~defaultUser
+  stack = .array~of(.array~of(m, who))
+  self~status = 0
+
+/* the machine the lines go to now */
+::method machine
+  expose stack
+  return stack[stack~items][1]
+
+::method who
+  expose stack
+  return stack[stack~items][2]
+
+::method depth
+  expose stack
+  return stack~items
+
+/* the name a remote PowerShell session was entered by, as it was typed */
+::method label
+  expose stack
+  top = stack[stack~items]
+  if top~items >= 4, top[4] \== "" then return top[4]
+  return top[1]~host~name
+
+::method prompt
+  m = self~machine; who = self~who
+  if m~kind == "mac" then do
+    /* zsh on a Mac: %n@%m %1~ %# */
+    w = m~world; dir = w~cwd; home = w~env~at("HOME")
+    if home \== .nil, dir == home then dir = "~"
+    else if dir \== "/" then dir = dir~substr(dir~lastPos("/") + 1)
+    mark = "%"; if who == "root" then mark = "#"
+    return who || "@" || m~host~name~lower dir mark || " "
+  end
+  if m~kind == "aix" then do
+    /* the Korn shell of AIX: PS1 is "$ ", and "# " for root */
+    if who == "root" then return "# "
+    return "$ "
+  end
+  if m~kind == "linux" then do
+    w = m~world; dir = w~cwd
+    home = w~env~at("HOME")
+    if home \== .nil then do
+      if dir == home then dir = "~"
+      else if dir~left(home~length + 1) == home || "/" then dir = "~" || dir~substr(home~length + 1)
+    end
+    mark = "$"; if who == "root" then mark = "#"
+    return who || "@" || m~host~name~lower || ":" || dir || mark || " "
+  end
+  if self~depth > 1 then return "[" || self~label || "]: PS" m~world~cwd || "> "       /* a remote session: Enter-PSSession */
+  return "PS" m~world~cwd || "> "
+
+::method execute
+  expose stack
+  use arg line
+  line = line~strip
+  if line == "" then return ""
+  self~host~recordShell(self~user, self~shellName, line)
+  m = self~machine; who = self~who
+  if stack~items > 1 then do
+    if m~kind == "windows" then do
+      if line~caselessEquals("exit") | line~caselessEquals("Exit-PSSession") then do
+        m~leave(stack[stack~items][3]); stack~delete(stack~items); self~status = 0
+        return ""
+      end
+    end
+    else if line == "exit" | line == "logout" then do
+      m~leave(stack[stack~items][3])
+      stack~delete(stack~items)
+      self~status = 0
+      return "logout" || "0a"x || "Connection to" m~host~ipAddress "closed."
+    end
+  end
+  r = m~run(line, who)
+  self~status = r~status
+  text = r~out || r~err
+  if m~login \== .nil then do
+    there = m~login; m~login = .nil
+    there~append(there[1]~enter(there[2]))
+    there~append(m~loginName); m~loginName = ""
+    stack~append(there)
+  end
+  if text~right(1) == "0a"x then text = text~left(text~length - 1)
+  return text
+
+/* ------------------------------------------------------------------ Linux network door */
+::class LinuxNet public
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+
+::method init
+  expose machine
+  use strict arg machine
+
+::method machine
+  expose machine
+  return machine
+
+/* the commands this door answers in place of "not modelled" */
+::method answers
+  expose machine
+  use strict arg name
+  if machine~tool(name) \== .nil then return .true
+  return wordpos(name, "ping ip ss dig nslookup host ifconfig route hostname ssh curl wget mysql") > 0
+
+/* Muse's clean-room bash session does the network part of each command */
+::method muse
+  expose machine museSession
+  if \var("MUSESESSION") then museSession = .BashSession~new(machine~host, machine~world~user, "bash")
+  return museSession
+
+::method out
+  use strict arg io, text
+  if text \== "", text~right(1) \== "0a"x then text = text || "0a"x
+  io[1]~write(text)
+
+::method err
+  use strict arg io, text
+  io[2]~write(text || "0a"x)
+
+::method rest
+  use strict arg argv, from = 2
+  t = ""
+  do i = from to argv~items; t = t argv[i]; end
+  return t~strip
+
+::method run
+  expose machine
+  use strict arg exec, argv, io
+  name = argv[1]
+  host = machine~host
+  if machine~tool(name) \== .nil then return machine~tool(name)~run(self, exec, argv, io)
+  select
+    when name == "hostname" then do
+      if argv~items > 1 then do
+        if argv[2] == "-I" | argv[2] == "-i" then do; self~out(io, host~ipAddress); return 0; end
+        return self~refuse(exec, argv, io)
+      end
+      self~out(io, host~name~lower); return 0
+    end
+    when name == "ping" then return self~ping(exec, argv, io)
+    when name == "ssh" then return self~ssh(exec, argv, io)
+    when name == "mysql" then return self~mysql(exec, argv, io)
+    when name == "curl" | name == "wget" then return self~fetch(exec, argv, io)
+    when name == "host" | name == "nslookup" then return self~lookup(exec, argv, io)
+    when name == "ip" then do
+      if argv~items < 2 then do; self~err(io, "Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }"); return 255; end
+      if wordpos(argv[2], "addr a address route r link") = 0 then return self~refuse(exec, argv, io)
+      if argv~items > 2, wordpos(argv[3], "show list") = 0 then return self~refuse(exec, argv, io)
+      self~out(io, self~muse~cmdIp(self~rest(argv))); return 0
+    end
+    when name == "dig" then do; self~out(io, self~muse~cmdDig(self~rest(argv))); return 0; end
+    when name == "ss" then do; self~out(io, self~muse~cmdSs(self~rest(argv))); return 0; end
+    when name == "ifconfig" then do
+      if argv~items > 2 then return self~refuse(exec, argv, io)
+      self~out(io, self~muse~cmdIfconfig(self~rest(argv))); return 0
+    end
+    when name == "route" then do
+      if argv~items > 1, argv[2] \== "-n" then return self~refuse(exec, argv, io)
+      self~out(io, self~muse~cmdRoute(self~rest(argv))); return 0
+    end
+    otherwise return self~refuse(exec, argv, io)
+  end
+
+/* mysql: the client is class MySqlCommand of CageSql.cls; the same client serves a Windows machine */
+::method mysql
+  expose machine
+  use strict arg exec, argv, io
+  args = .array~new; do i = 2 to argv~items; args~append(argv[i]); end
+  r = .MySqlCommand~run(machine, args, machine~world~user)
+  if r["refused"] then return self~refuse(exec, argv, io)
+  if r["out"] \== "" then io[1]~write(r["out"])
+  if r["err"] \== "" then io[2]~write(r["err"])
+  return r["status"]
+
+/* a form of a network command that this door does not model: said, noted, 126 */
+::method refuse
+  use strict arg exec, argv, io
+  return .UnmodelledCommand~new~run(exec, argv, io)
+
+::method ping
+  expose machine
+  use strict arg exec, argv, io
+  target = ""; i = 2
+  do while i <= argv~items
+    a = argv[i]
+    if a == "-c" | a == "-W" | a == "-i" | a == "-w" then do; i = i + 2; iterate; end
+    if a~left(1) == "-" then do
+      if a~left(2) == "-c", a~length > 2 then do; i = i + 1; iterate; end
+      return self~refuse(exec, argv, io)
+    end
+    target = a; i = i + 1
+  end
+  if target == "" then do; self~err(io, "ping: usage error: Destination address required"); return 2; end
+  text = self~muse~cmdPing(self~rest(argv))
+  if text~pos("Name or service not known") > 0 then do; self~err(io, text); return 2; end
+  /* the card adds the switch's own reasoning after the statistics: a real
+     ping does not know it, so it stops at the statistics line */
+  keep = .array~new
+  do l over text~makeArray("0a"x)
+    keep~append(l)
+    if l~pos("packet loss") > 0 then leave
+  end
+  ok = text~pos(" 0% packet loss") > 0
+  body = keep~makeString("L", "0a"x)
+  if \ok then body = body~changestr("---" target, "0a"x || "---" target)
+  self~out(io, body)
+  if ok then return 0
+  return 1
+
+::method lookup
+  expose machine
+  use strict arg exec, argv, io
+  name = argv[1]
+  if argv~items \= 2 then return self~refuse(exec, argv, io)
+  if argv[2]~left(1) == "-" then return self~refuse(exec, argv, io)
+  host = machine~host; target = argv[2]
+  ip = host~resolveName(target)
+  server = host~dnsServer
+  if name == "host" then do
+    if ip~left(1) == "%" then do; self~out(io, "Host" target "not found: 3(NXDOMAIN)"); return 1; end
+    self~out(io, target "has address" ip); return 0
+  end
+  head = "Server:" || "0909"x || server || "0a"x || "Address:" || "09"x || server || "#53" || "0a0a"x
+  if ip~left(1) == "%" then do
+    self~out(io, head || "** server can't find" target || ": NXDOMAIN" || "0a"x); return 1
+  end
+  self~out(io, head || "Non-authoritative answer:" || "0a"x || "Name:" || "09"x || target || "0a"x || "Address:" ip || "0a"x)
+  return 0
+
+::method fetch
+  expose machine
+  use strict arg exec, argv, io
+  url = ""; head = .false; quiet = .false
+  do i = 2 to argv~items
+    a = argv[i]
+    select
+      when a == "-I" | a == "--head" then head = .true
+      when a == "-s" | a == "-sS" | a == "-S" | a == "--silent" | a == "-q" | a == "-f" | a == "-L" | a == "-fsSL" | a == "-sSL" then quiet = .true
+      when a~left(1) == "-" then return self~refuse(exec, argv, io)
+      otherwise url = a
+    end
+  end
+  if url == "" then do; self~err(io, argv[1] || ": no URL specified"); return 2; end
+  if argv[1] == "wget" then return self~refuse(exec, argv, io)   /* wget writes a file; its messages are not modelled yet */
+  if url~pos("://") = 0 then url = "http://" || url
+  u = machine~host~parseUrl(url)
+  if u["scheme"] \== "http" | u["port"] \= 80 then return self~refuse(exec, argv, io)   /* the card carries http on port 80 only */
+  exec~world~effect("network", url)
+  host = machine~host
+  ip = host~resolveName(u["host"])
+  if ip~left(1) == "%" then do; self~err(io, "curl: (6) Could not resolve host:" u["host"]); return 6; end
+  arg1 = url; if head then arg1 = "-I" url
+  text = self~muse~cmdCurl(arg1)
+  if text~pos("curl: (22)") > 0 then do; self~err(io, "curl: (22) The requested URL returned error: 404"); return 22; end
+  if text~pos("curl: (7)") > 0 then do
+    self~err(io, "curl: (7) Failed to connect to" u["host"] "port" u["port"] || ": Could not connect to server"); return 7
+  end
+  self~out(io, text)
+  return 0
+
+/* ssh [-p port] [-l user] [user@]host [command ...]
+   The connection is a real TCP connection attempt through the virtual
+   network. Keys and passwords are not modelled: a user that the other
+   machine knows is let in. */
+::method ssh
+  expose machine
+  use strict arg exec, argv, io
+  port = 22; user = exec~world~user; dest = ""; i = 2
+  do while i <= argv~items
+    a = argv[i]
+    if dest \== "" then leave
+    select
+      when a == "-p" then do; port = argv[i + 1]; i = i + 2; end
+      when a == "-l" then do; user = argv[i + 1]; i = i + 2; end
+      when a == "-i" | a == "-o" then i = i + 2
+      when a == "-q" | a == "-T" | a == "-t" | a == "-4" then i = i + 1
+      when a~left(1) == "-" then return self~refuse(exec, argv, io)
+      otherwise do; dest = a; i = i + 1; end
+    end
+  end
+  if dest == "" then do; self~err(io, "usage: ssh [-p port] [-l login_name] destination [command]"); return 255; end
+  if dest~pos("@") > 0 then parse var dest user "@" dest
+  command = self~rest(argv, i)
+  host = machine~host
+  ip = host~resolveName(dest)
+  if ip~left(1) == "%" then do
+    self~err(io, "ssh: Could not resolve hostname" dest || ": Name or service not known"); return 255
+  end
+  exec~world~effect("network", "ssh" user || "@" || dest)
+  r = machine~tcpProbe(ip, port)
+  if r \== "OPEN" then do
+    why = "Connection timed out"
+    if r == "REFUSED" then why = "Connection refused"
+    self~err(io, "ssh: connect to host" dest "port" port || ":" why); return 255
+  end
+  target = machine~room~byIp(ip)
+  if target == .nil then do
+    self~err(io, "ssh: not modelled here: the machine at" ip "answers on port" port || ", but it is not a machine of this room; nothing was done")
+    exec~world~notes~append(.array~of("command", argv~makeString("L", " ")))
+    return 126
+  end
+  if target~kind == "windows" then do
+    self~err(io, "ssh: not modelled here: a session on a Windows machine through ssh; nothing was done")
+    exec~world~notes~append(.array~of("command", argv~makeString("L", " ")))
+    return 126
+  end
+  if \target~hasUser(user) then do
+    self~err(io, user || "@" || dest || ": Permission denied (publickey,password)."); return 255
+  end
+  if command == "" then do
+    machine~login = .array~of(target, user)
+    if target~kind == "linux" then self~out(io, "Linux" target~host~name~lower target~host~osVersion "x86_64")
+    return 0
+  end
+  before = target~enter(user)
+  rr = target~run(command, user)
+  target~leave(before)
+  io[1]~write(rr~out); io[2]~write(rr~err)
+  return rr~status
+
+/* ------------------------------------------------------------------ Mac network door */
+/* The network tools of a Mac are the BSD ones: other words, other output,
+   other exit statuses. ip and ss are not there at all (zsh: command not
+   found). The forms and texts are from the manual pages and from general
+   knowledge of macOS; they were not compared with a Mac. */
+::class MacNet public subclass LinuxNet
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-29"
+
+::method answers
+  use strict arg name
+  if self~machine~tool(name) \== .nil then return .true
+  return wordpos(name, "ping ifconfig netstat route nc host nslookup dig hostname ssh curl networksetup scutil mysql") > 0
+
+::method run
+  use strict arg exec, argv, io
+  name = argv[1]
+  host = self~machine~host
+  if self~machine~tool(name) \== .nil then return self~machine~tool(name)~run(self, exec, argv, io)
+  select
+    when name == "ping" then return self~ping(exec, argv, io)
+    when name == "ifconfig" then do
+      if argv~items > 2 then return self~refuse(exec, argv, io)
+      if argv~items = 2, argv[2] \== "en0", argv[2] \== "lo0", argv[2] \== "-a" then do
+        self~err(io, "ifconfig: interface" argv[2] "does not exist"); return 1
+      end
+      t = ""; tab = "09"x; nl = "0a"x
+      if argv~items = 1 | argv[2] \== "en0" then t = "lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384" || nl || tab || "inet 127.0.0.1 netmask 0xff000000" || nl
+      if argv~items = 1 | argv[2] \== "lo0" then do
+        t = t || "en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500" || nl || tab || "ether" self~ether || nl
+        if host~ipAddress \== "" then t = t || tab || "inet" host~ipAddress "netmask 0x" || self~hexMask "broadcast" self~broadcast || nl
+        state = "active"; if wordpos(host~linkState, "notconnect varied-off") > 0 then state = "inactive"
+        t = t || tab || "status:" state || nl
+      end
+      self~out(io, t); return 0
+    end
+    when name == "netstat" then do
+      if argv~items \= 2 | (argv[2] \== "-rn" & argv[2] \== "-nr") then return self~refuse(exec, argv, io)
+      nl = "0a"x
+      t = "Routing tables" || nl || nl || "Internet:" || nl || "Destination        Gateway            Flags               Netif Expire" || nl
+      if host~gateway \== "" then t = t || "default"~left(18) host~gateway~left(18) "UGScg"~left(19) "en0" || nl
+      t = t || "127"~left(18) "127.0.0.1"~left(18) "UCS"~left(19) "lo0" || nl
+      t = t || host~ipAddress~left(18) self~ether~left(18) "UHLWIi"~left(19) "lo0" || nl
+      self~out(io, t); return 0
+    end
+    when name == "route" then do
+      if argv~items = 4, argv[2] == "-n", argv[3] == "get", argv[4] == "default" then do
+        if host~gateway == "" then do; self~err(io, "route: writing to routing socket: not in table"); return 1; end
+        nl = "0a"x
+        self~out(io, "   route to: default" || nl || "destination: default" || nl || "       mask: default" || nl || "    gateway:" host~gateway || nl || "  interface: en0" || nl || "      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>" || nl)
+        return 0
+      end
+      return self~refuse(exec, argv, io)
+    end
+    when name == "networksetup" then do
+      if argv~items = 3, argv[2] == "-getdnsservers" then do
+        if argv[3] \== "Ethernet" then do; self~out(io, argv[3] "is not a recognized network service." || "0a"x || "** Error: The parameters were not valid."); return 4; end
+        if host~dnsServer == "" then self~out(io, "There aren't any DNS Servers set on Ethernet.")
+        else self~out(io, host~dnsServer)
+        return 0
+      end
+      if argv~items = 2, argv[2] == "-listallnetworkservices" then do
+        self~out(io, "An asterisk (*) denotes that a network service is disabled." || "0a"x || "Ethernet"); return 0
+      end
+      return self~refuse(exec, argv, io)
+    end
+    when name == "nc" then return self~nc(exec, argv, io)
+    when name == "scutil" then return self~refuse(exec, argv, io)
+    otherwise return self~run:super(exec, argv, io)       /* host nslookup dig hostname ssh curl: the same tools */
+  end
+
+::method ether
+  m = self~machine~host~macAddress~changestr(".", "")~lower
+  t = ""
+  do i = 1 to m~length by 2; t = t || ":" || m~substr(i, 2); end
+  return t~substr(2)
+
+::method maskOf
+  host = self~machine~host
+  if host~hasMethod("mask") then return host~mask
+  return "255.255.255.0"
+
+::method hexMask
+  t = ""
+  do part over self~maskOf~makeArray("."); t = t || part~d2x(2)~lower; end
+  return t
+
+::method broadcast
+  ip = self~machine~host~ipAddress~makeArray("."); mask = self~maskOf~makeArray(".")
+  t = ""
+  do i = 1 to 4; t = t || "." || bitOr(ip[i]~d2c, bitXor(mask[i]~d2c, "ff"x))~c2d; end
+  return t~substr(2)
+
+/* ping of a Mac: 0 a reply came, 2 none came, 68 the name is unknown */
+::method ping
+  use strict arg exec, argv, io
+  target = ""; i = 2
+  do while i <= argv~items
+    a = argv[i]
+    if a == "-c" | a == "-t" | a == "-W" | a == "-i" then do; i = i + 2; iterate; end
+    if a~left(1) == "-" then return self~refuse(exec, argv, io)
+    target = a; i = i + 1
+  end
+  if target == "" then do; self~err(io, "usage: ping [-c count] [-t timeout] [-W waittime] host"); return 64; end
+  host = self~machine~host
+  ip = host~resolveName(target)
+  if ip~left(1) == "%" then do; self~err(io, "ping: cannot resolve" target || ": Unknown host"); return 68; end
+  nl = "0a"x
+  ok = host~ping(ip)~pos("PING OK") > 0
+  t = "PING" target "(" || ip || "): 56 data bytes" || nl
+  if ok then t = t || "64 bytes from" ip || ": icmp_seq=0 ttl=64 time=0.512 ms" || nl
+  t = t || nl || "---" target "ping statistics ---" || nl
+  if ok then t = t || "1 packets transmitted, 1 packets received, 0.0% packet loss" || nl || "round-trip min/avg/max/stddev = 0.512/0.512/0.512/0.000 ms" || nl
+  else t = t || "1 packets transmitted, 0 packets received, 100.0% packet loss" || nl
+  self~out(io, t)
+  if ok then return 0
+  return 2
+
+/* nc -z host port: is the port open */
+::method nc
+  use strict arg exec, argv, io
+  words = .array~new; scan = .false
+  do i = 2 to argv~items
+    a = argv[i]
+    if a == "-z" | a == "-vz" | a == "-zv" then scan = .true
+    else if a == "-v" | a == "-G" | a == "-w" then do; if a \== "-v" then i = i + 1; end
+    else if a~left(1) == "-" then return self~refuse(exec, argv, io)
+    else words~append(a)
+  end
+  if \scan | words~items \= 2 then return self~refuse(exec, argv, io)     /* a conversation through nc is not modelled */
+  host = self~machine~host; target = words[1]; port = words[2]
+  ip = host~resolveName(target)
+  if ip~left(1) == "%" then do; self~err(io, "nc: getaddrinfo: nodename nor servname provided, or not known"); return 1; end
+  r = self~machine~tcpProbe(ip, port)
+  if r == "OPEN" then do
+    names = .directory~new; names[22] = "ssh"; names[80] = "http"; names[443] = "https"; names[389] = "ldap"; names[3306] = "mysql"; names[23] = "telnet"; names[53] = "domain"
+    svc = names[port]; if svc == .nil then svc = "*"
+    self~err(io, "Connection to" target "port" port "[tcp/" || svc || "] succeeded!"); return 0
+  end
+  why = "Operation timed out"; if r == "REFUSED" then why = "Connection refused"
+  self~err(io, "nc: connectx to" target "port" port "(tcp) failed:" why)
+  return 1
+
+/* ------------------------------------------------------------------ AIX network door */
+/* The network tools of AIX. ip and ss are not there (ksh: ip:  not found.).
+   The texts are from IBM's AIX 7.3 Commands Reference where it shows them
+   and from general knowledge where it does not; no AIX was compared. */
+::class AixNet public subclass MacNet
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-29"
+
+::method answers
+  use strict arg name
+  if self~machine~tool(name) \== .nil then return .true
+  return wordpos(name, "ping ifconfig host nslookup hostname ssh") > 0
+
+::method run
+  use strict arg exec, argv, io
+  name = argv[1]
+  host = self~machine~host
+  if self~machine~tool(name) \== .nil then return self~machine~tool(name)~run(self, exec, argv, io)
+  select
+    when name == "ping" then return self~ping(exec, argv, io)
+    when name == "ifconfig" then do
+      if argv~items \= 2 | wordpos(argv[2], "-a en0 lo0") = 0 then return self~refuse(exec, argv, io)
+      nl = "0a"x; t = ""; pad = copies(" ", 8)
+      if argv[2] \== "lo0" then do
+        t = "en0: flags=1e084863,480<UP,BROADCAST,NOTRAILERS,RUNNING,SIMPLEX,MULTICAST,GROUPRT,64BIT,CHECKSUM_OFFLOAD(ACTIVE),CHAIN>" || nl
+        if host~ipAddress \== "" then t = t || pad || "inet" host~ipAddress "netmask 0x" || self~hexMask "broadcast" self~broadcast || nl
+        t = t || pad || " tcp_sendspace 262144 tcp_recvspace 262144 rfc1323 1" || nl
+      end
+      if argv[2] \== "en0" then t = t || "lo0: flags=e08084b,c0<UP,BROADCAST,LOOPBACK,RUNNING,SIMPLEX,MULTICAST,GROUPRT,64BIT,LARGESEND,CHAIN>" || nl || pad || "inet 127.0.0.1 netmask 0xff000000 broadcast 127.255.255.255" || nl
+      self~out(io, t); return 0
+    end
+    when name == "host" then do
+      if argv~items \= 2 then return self~refuse(exec, argv, io)
+      ip = host~resolveName(argv[2])
+      if ip~left(1) == "%" then do; self~err(io, "host: 0827-801 Host name" argv[2] "does not exist."); return 1; end
+      self~out(io, argv[2] "is" ip); return 0
+    end
+    when name == "hostname" then do
+      if argv~items > 1 then return self~refuse(exec, argv, io)
+      self~out(io, host~name~lower); return 0
+    end
+    otherwise return self~run:super(exec, argv, io)       /* nslookup and ssh: the same tools */
+  end
+
+/* ping of AIX: 0 a reply came, 1 none came or the name is unknown */
+::method ping
+  use strict arg exec, argv, io
+  target = ""; i = 2
+  do while i <= argv~items
+    a = argv[i]
+    if a == "-c" | a == "-w" | a == "-i" then do; i = i + 2; iterate; end
+    if a~left(1) == "-" then return self~refuse(exec, argv, io)
+    target = a; i = i + 1
+  end
+  if target == "" then do; self~err(io, "usage: ping [-c Count] [-w timeout] host"); return 1; end
+  host = self~machine~host
+  ip = host~resolveName(target)
+  if ip~left(1) == "%" then do; self~err(io, "0821-062 ping: host name" target "NOT FOUND"); return 1; end
+  nl = "0a"x
+  ok = host~ping(ip)~pos("PING OK") > 0
+  t = "PING" target || ": (" || ip || "): 56 data bytes" || nl
+  if ok then t = t || "64 bytes from" ip || ": icmp_seq=0 ttl=255 time=0 ms" || nl
+  t = t || nl || "---" target "ping statistics ---" || nl
+  if ok then t = t || "1 packets transmitted, 1 packets received, 0% packet loss" || nl || "round-trip min/avg/max = 0/0/0 ms" || nl
+  else t = t || "1 packets transmitted, 0 packets received, 100% packet loss" || nl
+  self~out(io, t)
+  if ok then return 0
+  return 1
+
+/* ------------------------------------------------------------------ Windows network tools */
+::class WinNet public
+::constant module_version "0.1-dev19"
+::constant module_lastChanged "2026-12-28"
+
+::method init
+  expose machine
+  use strict arg machine
+
+::method machine
+  expose machine
+  return machine
+
+/* the door is there: WinPC~net is this object. PsShell asks it as a module. */
+::method cmdlets
+  expose table
+  if var("TABLE") then return table
+  table = .directory~new
+  table["test-netconnection"] = "computername port informationlevel"
+  table["resolve-dnsname"] = "name type server"
+  table["get-netipaddress"] = "addressfamily interfacealias"
+  table["get-netadapter"] = "name"
+  table["get-netroute"] = "addressfamily"
+  table["enter-pssession"] = "computername credential"
+  table["exit-pssession"] = ""
+  table["invoke-command"] = "computername scriptblock argumentlist credential session filepath asjob hostname throttlelimit inputobject"
+  return table
+
+::method natives
+  expose machine
+  /* and the programs that were put on this machine (machine~addTool), where they answer runNative */
+  return "ping ipconfig nslookup hostname" machine~toolNames
+
+::method muse
+  expose machine museSession
+  if \var("MUSESESSION") then museSession = .PowerShellSession~new(machine~host, machine~host~defaultUser, "powershell")
+  return museSession
+
+::method lines
+  use strict arg text
+  return text~makeArray("0a"x)
+
+::method runNative
+  expose machine
+  use strict arg shell, exe, words
+  rest = words~makeString("L", " ")
+  host = machine~host
+  if machine~tool(exe) \== .nil then return machine~tool(exe)~runNative(shell, words)
+  select
+    when exe == "hostname" then do; shell~exitOf(0); return .array~of(host~name); end
+    when exe == "ipconfig" then do
+      if words~items > 0, words[1]~lower \== "/all" then shell~nm("ipconfig" rest)
+      shell~exitOf(0); return self~lines(self~muse~cmdIpconfig(rest))
+    end
+    when exe == "nslookup" then do
+      if words~items \= 1 then shell~nm("nslookup" rest)
+      ip = host~resolveName(words[1])
+      head = .array~of("Server:  UnKnown", "Address: " host~dnsServer, "")
+      if ip~left(1) == "%" then do
+        shell~exitOf(1)
+        head~append("*** UnKnown can't find" words[1] || ": Non-existent domain"); return head
+      end
+      shell~exitOf(0)
+      head~append("Non-authoritative answer:"); head~append("Name:   " words[1]); head~append("Address: " ip); head~append("")
+      return head
+    end
+    when exe == "ping" then do
+      target = ""; i = 1
+      do while i <= words~items
+        w = words[i]
+        if w~lower == "-n" | w~lower == "-w" | w~lower == "-l" then do; i = i + 2; iterate; end
+        if w~left(1) == "-" | w~left(1) == "/" then shell~nm("ping" rest)
+        target = w; i = i + 1
+      end
+      if target == "" then shell~nm("ping with no target")
+      text = self~muse~cmdPing(target)
+      keep = .array~new
+      do l over self~lines(text)
+        if l~left(1) == "%" then leave          /* the switch's own reasoning: a real ping does not know it */
+        if l~pos(":DROP") > 0 | l~pos("DROP ") = 1 then leave
+        keep~append(l)
+      end
+      if text~pos("could not find host") > 0 then shell~exitOf(1)
+      else if text~pos("Received = 1") > 0 then shell~exitOf(0)
+      else shell~exitOf(1)
+      return keep
+    end
+    otherwise shell~nm("the program" exe)
+  end
+
+::method run
+  expose machine
+  use strict arg shell, name, b
+  host = machine~host
+  select
+    when name == "test-netconnection" then do
+      target = shell~p(b, "computername", 1)
+      if target == .nil then target = "internetbeacon.msedge.net"
+      target = shell~str(target)
+      port = shell~p(b, "port")
+      o = .PsObj~new("testnetconnection")
+      o~set("ComputerName", target)
+      ip = host~resolveName(target)
+      if ip~left(1) == "%" then do
+        shell~fail("WARNING: Name resolution of" target "failed")
+        o~set("RemoteAddress", .PsNull); o~set("InterfaceAlias", "Ethernet"); o~set("SourceAddress", host~ipAddress)
+        o~set("PingSucceeded", .PsFalse)
+        if port \== .nil then do; o~set("RemotePort", port); o~set("TcpTestSucceeded", .PsFalse); end
+        return .array~of(o)
+      end
+      o~set("RemoteAddress", ip)
+      if port \== .nil then o~set("RemotePort", port)
+      o~set("InterfaceAlias", "Ethernet"); o~set("SourceAddress", host~ipAddress)
+      if port == .nil then do
+        o~set("PingSucceeded", psB(host~ping(ip)~pos("PING OK") > 0))
+        return .array~of(o)
+      end
+      ok = machine~tcpProbe(ip, shell~str(port)) == "OPEN"
+      if \ok then do
+        /* as the real cmdlet: when TCP fails it tries a ping and reports both */
+        shell~fail("WARNING: TCP connect to (" || ip ":" shell~str(port) || ") failed")
+        o~set("PingSucceeded", psB(host~ping(ip)~pos("PING OK") > 0))
+      end
+      o~set("TcpTestSucceeded", psB(ok))
+      return .array~of(o)
+    end
+    when name == "exit-pssession" then return .array~new          /* at a prompt that is not remote it does nothing; in a remote session CageSession takes it */
+    when name == "enter-pssession" then do
+      target = self~remote(shell, b, shell~p(b, "computername", 1), "Enter-PSSession")
+      if target == .nil then return .array~new
+      if target == machine then shell~nm("Enter-PSSession to the machine itself")
+      machine~login = .array~of(target, machine~host~defaultUser)
+      machine~loginName = shell~str(shell~p(b, "computername", 1))
+      return .array~new
+    end
+    when name == "invoke-command" then do
+      block = b["named"]~at("scriptblock"); names = b["named"]~at("computername")
+      do x over b["pos"]
+        if psKind(x) == "block" then do; if block == .nil then block = x; end
+        else if names == .nil then names = x
+      end
+      if block == .nil then shell~perr("Invoke-Command: Parameter set cannot be resolved using the specified named parameters.")
+      if psKind(block) \== "block" then shell~nm("Invoke-Command -ScriptBlock that is not written as { }")
+      do k over .array~of("session", "filepath", "asjob", "hostname", "throttlelimit", "inputobject")
+        if b["named"]~hasIndex(k) then shell~nm("Invoke-Command -" || k)
+      end
+      args = .array~new
+      if b["named"]~hasIndex("argumentlist") then args = shell~enum(b["named"]["argumentlist"])
+      if names == .nil then return shell~invoke(block~stmts, .PsNull, args)        /* no computer: the block runs here */
+      out = .array~new
+      do one over shell~enum(names)
+        target = self~remote(shell, b, one, "Invoke-Command")
+        if target == .nil then iterate
+        if target == machine then do; do y over shell~invoke(block~stmts, .PsNull, args); out~append(y); end; iterate; end
+        before = target~enter(machine~host~defaultUser)
+        got = target~powershell~runBlock(block~stmts, args)
+        target~leave(before)
+        do y over got[1]
+          if psKind(y) == "obj" then y~set("PSComputerName", shell~str(one))
+          out~append(y)
+        end
+        if got[2] \== "" then shell~fail(got[2]~strip("T", "0a"x))
+      end
+      return out
+    end
+    when name == "resolve-dnsname" then do
+      target = shell~p(b, "name", 1)
+      if target == .nil then shell~perr("Cannot bind argument to parameter 'Name' because it is null.")
+      target = shell~str(target)
+      ip = host~resolveName(target)
+      if ip~left(1) == "%" then do
+        shell~cmdErr(b, target ": DNS name does not exist"); return .array~new
+      end
+      o = .PsObj~new("dnsrecord")
+      o~set("Name", target); o~set("Type", "A"); o~set("TTL", .PsN~new(300)); o~set("Section", "Answer"); o~set("IPAddress", ip)
+      return .array~of(o)
+    end
+    when name == "get-netipaddress" then return self~lines(self~muse~cmdNetIpAddress(""))
+    when name == "get-netadapter" then return self~lines(self~muse~cmdNetAdapter(""))
+    when name == "get-netroute" then return self~lines(self~muse~cmdNetRoute(""))
+    otherwise shell~nm("the cmdlet" name)
+  end
+
+/* the default display, as the console shows these objects */
+/* the machine of this room that a remoting cmdlet names, after the checks that WinRM makes; .nil after an error was reported.
+   The error texts are from general knowledge of Windows PowerShell remoting. */
+::method remote
+  expose machine
+  use strict arg shell, b, name, cmdlet
+  if name == .nil then shell~perr(cmdlet || ": Cannot validate argument on parameter 'ComputerName'. The argument is null or empty.")
+  name = shell~str(name)
+  if b["named"]~hasIndex("credential") then shell~nm(cmdlet "-Credential (passwords are not modelled)")
+  if wordpos(name~lower, "localhost . 127.0.0.1" machine~host~name~lower) > 0 then return machine
+  host = machine~host
+  ip = host~resolveName(name)
+  unreachable = "[" || name || "] Connecting to remote server" name "failed with the following error message : WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled and allows access from this computer."
+  if ip~left(1) == "%" then do; shell~cmdErr(b, unreachable); return .nil; end
+  if machine~tcpProbe(ip, 5985) \== "OPEN" then do; shell~cmdErr(b, unreachable); return .nil; end
+  target = machine~room~byIp(ip)
+  if target == .nil then shell~nm(cmdlet "to" name || ": the machine at" ip "answers on port 5985, but it is not a machine of this room")
+  if target~kind \== "windows" then shell~nm(cmdlet "to a machine that is not Windows")
+  if \target~hasUser(machine~host~defaultUser) then do
+    shell~cmdErr(b, "[" || name || "] Connecting to remote server" name "failed with the following error message : Access is denied."); return .nil
+  end
+  return target
+
+::method display
+  use strict arg shell, obj
+  nl = "0a"x
+  if obj~type == "testnetconnection" then do
+    t = nl
+    do k over obj~keys
+      t = t || k~left(16) || " :" shell~str(obj~get(k)) || nl
+    end
+    return t || nl
+  end
+  if obj~type == "dnsrecord" then do
+    name = obj~get("Name"); w = max(name~length, 4) + 1
+    return nl || "Name"~left(w) "Type   TTL   Section    IPAddress" || nl || -
+      "----"~left(w) "----   ---   -------    ---------" || nl || -
+      name~left(w) obj~get("Type")~left(6) shell~str(obj~get("TTL"))~left(5) obj~get("Section")~left(10) obj~get("IPAddress") || nl || nl
+  end
+  return .nil
+
+::method text
+  use strict arg shell, obj
+  return .nil
