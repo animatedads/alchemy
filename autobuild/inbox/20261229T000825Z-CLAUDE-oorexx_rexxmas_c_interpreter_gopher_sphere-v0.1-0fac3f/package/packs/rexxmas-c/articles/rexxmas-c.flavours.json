@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.flavours",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-c",
+ "title": "Flavours: ISO, ILE, AIX and GNU, and how an extension is asked for",
+ "version": "0.1",
+ "summary": "A flavour is a subclass of CDialect. It says the standard, the ABI, the byte order, the type of plain char, the predefined macros, and since v0.36 which extensions it takes. The default takes none. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36 and this article: Claude (Fable 5.2), 29 December 2026. The decision that GCC-only answers live in a named flavour and never in the default is Tom Dyer's, 28 December 2026.",
+ "invariants": [
+  ".CDialect~new(standard): c90, c95, c99, c11, c17 (default), c23. Name iso, ABI linux-lp64, little-endian. A form of a later standard is refused with DIALECT.",
+  ".CDialectIle~new(options): the macros of IBM ILE C on the Linux LP64 execution ABI. Options LANGLVL, DFTCHAR, TGTVRM, IBMC, SYSIFCOPT, TERASPACE. It is not an IBM i target.",
+  ".CDialectAix~new(options): IBM Open XL C for AIX, big-endian, 64-bit or with MODE 32 a long of 32 bits; CHAR signed or unsigned. Integer work only: floating members of aggregates are refused with ABI_UNSUPPORTED.",
+  ".CDialectGnu~new(standard, without): GNU C on x86-64 Linux, name gnu, ABI linux-lp64. The parser and the engine ask dialect~extension(name); CDialect answers 0 to every name. The names of v0.36: attribute, forward-enum, statement-expression, void-conditional, builtin-expect. The second argument leaves names out: .CDialectGnu~new(\"c17\", \"attribute\").",
+  "attribute: __attribute__((..)) and __extension__ are taken out of the token list. packed, aligned, mode, vector_size, cleanup, constructor, destructor, alias, weak, section, transparent_union and their kin are refused by name, because leaving them out would change the answer.",
+  "forward-enum: enum E; and enum E *p; before the definition; the type is taken as unsigned int and a later definition with a negative enumerator is refused. statement-expression: ({ .. }) has the value of its last expression statement; a jump out of it is refused with GNU_STATEMENT_EXPRESSION. void-conditional: c ? f() : g() with one void side. builtin-expect: __builtin_expect(e, hint) is e as long.",
+  "Predefined in the GNU flavour: __GNUC__ 13, __GNUC_MINOR__ 3, __x86_64__, __linux__, __LP64__, _LP64.",
+  "To add a flavour: subclass CDialect or CDialectGnu, give name, abi and extensionNames, and put a new extension behind a new name. An answer for what the standard leaves undefined is never taken without a name of its own and evidence from the real compiler. None is in v0.36."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CDialectGnu.cls", "sha256": "3fc4f1b19a2b2029ebc087715a49e75f88018f126097ad182c1c6655497d4ec2"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CDialectIle.cls", "sha256": "d3593fa7064701d26827f1540c2f36b77a31ec1fc13f1800c7c1834535b410dc"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CDialectAix.cls", "sha256": "87941cbc61e57c2f4a246db68740b75b60ea62bcab107a50454d8f0ea1c202bb"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CInterpreter.cls", "sha256": "03c6c831fc12820de186a085b8f937e11d75e705e58693dd0c71f34683d74e90"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/gnu_flavour_test.rex", "sha256": "ac3b75358edba9bc3ae46ddc6b30dc6fe6601deba1d46a13a2bf4108eb93b8b4"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/dialect_test.rex", "sha256": "47a9dddc0726c89266c1abbda88e36774437e67a7e8764fcdce3ef060f2c7328"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/aix_dialect_test.rex", "sha256": "509f82212a1fa01bc7400fb10b8cd2e5f134927a81459e1223cad151ddeeb8c7"}
+ ],
+ "related": ["rexxmas-c.start", "rexxmas-c.rules", "rexxmas-c.results"]
+}
