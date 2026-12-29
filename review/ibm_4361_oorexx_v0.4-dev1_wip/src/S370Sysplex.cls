@@ -25,8 +25,23 @@
   m=.S370Member~new(members~items+1,machine); members~append(m); machine~cpu~coupling=self; machine~cpu~member=m
   if members~items>1 then machine~cpu~setTodBase(members[1]~machine~cpu~todBase); self~align(m); return m~number
 ::method align private; expose time seen; use arg m; n=max(time,seen)-m~machine~cpu~now; if n>0 then m~machine~cpu~skip(n)
+/* What a file needs of the sysplex itself, for S370State~pack; the machines are frozen each on its own, at the same moment. Names go in hexadecimal */
+::method state
+  expose members structures time seen turn
+  d=.directory~new; d["time"]=time; d["seen"]=seen; d["turn"]=turn; p=.array~new
+  do m over members; p~append(m~fenced m~news m~knows m~present m~vector m~vectorBits m~stopped); end; d["members"]=p; x=.directory~new
+  do n over structures~allIndexes; s=structures[n]; y=s~state; y["kind"]=s~kind; y["maximum"]=s~maximum; x[n~c2x]=y; end; d["structures"]=x; return d
+::method restore
+  expose members structures time seen turn
+  use arg d
+  w=.S370Bytes; if d["members"]~items\=members~items then raise syntax 40.900 array("the frozen sysplex had" d["members"]~items "members, this one has" members~items)
+  time=w~whole(d["time"]); seen=w~whole(d["seen"]); turn=w~whole(d["turn"]); structures=.directory~new
+  do i=1 to members~items; m=members[i]; parse value d["members"][i] with a n k p v b stop; m~fenced=(a=1); m~news=w~whole(n); m~knows=(k=1); m~present=(p=1); m~vector=w~whole(v); m~vectorBits=w~whole(b); m~stopped=stop; if m~fenced then m~machine~channels~fence; else m~machine~channels~unfence; end
+  do n over d["structures"]~allIndexes; y=d["structures"][n]; s=self~make(w~whole(y["kind"]),w~whole(y["maximum"])); s~restore(y,self); structures[n~x2c]=s; end
+::method make private; use arg kind,maximum; if kind=1 then return .S370LockStructure~new(1,maximum); if kind=2 then return .S370ListStructure~new(2,maximum); return .S370CacheStructure~new(3,maximum)
 ::method since; expose time seen; use arg now; time=max(time,now); seen=max(seen,now)            /* the members were thawed: this is the time now */
 ::method member; expose members; use arg n; if \n~datatype("W") then return .nil; if n<1 | n>members~items then return .nil; return members[n]
+::method presence; expose members; n=0; do m over members; if m~present then n=n+2**(m~number-1); end; return n       /* those who take part */
 ::method alive; expose members; n=0; do m over members; if \m~fenced then n=n+2**(m~number-1); end; return n       /* member 1 is the last bit */
 ::method meet                                              /* somebody comes to a thing that all share; the time of this meeting is his alone */
   expose seen
@@ -61,13 +76,13 @@
   use arg n
   m=self~member(n); if m==.nil then return 3
   if m~fenced then return 1
-  m~fenced=.true; m~machine~channels~fence; self~letGo(m)
+  m~fenced=.true; m~machine~channels~fence; self~letGo(m)                 /* who was cut off is no longer present either */
   do o over members; if o\==m then self~tell(o,self~MEMBER_GONE); end; return 0
-::method letGo private; expose structures; use arg m; do n over structures~allIndexes~sort; structures[n]~letGo(m,self); end; m~vector=-1; m~vectorBits=0; m~news=0; m~knows=.false
+::method letGo private; expose structures; use arg m; do n over structures~allIndexes~sort; structures[n]~letGo(m,self); end; m~vector=-1; m~vectorBits=0; m~news=0; m~knows=.false; m~present=.false
 ::method rejoin                                            /* it has been loaded again: a new system with nothing in its hands */
   use arg m
   self~letGo(m); m~fenced=.false; m~stopped=""; m~machine~channels~unfence; self~align(m)
-::method tell; use arg m,what; if m~fenced then return; m~news=self~with(m~news,what); if m~knows then m~machine~cpu~external(32)       /* a system that has never given an order would not know what it means */
+::method tell; use arg m,what; if m~fenced then return; m~news=self~with(m~news,what); if m~knows then m~machine~cpu~external(32)       /* only to a system that has asked for something that ends in a signal: another one would not know what it means */
 ::method with class; use arg a,b; return bitor(d2c(a,4),d2c(b,4))~c2d
 ::method with; forward to (self~class)
 
@@ -79,7 +94,7 @@
 ::method couple
   expose structures counts
   use arg cpu,order,at
-  m=cpu~member; m~knows=.true; order=order-3072; if at//8\=0 | order<0 then return -6
+  m=cpu~member; order=order-3072; if at//8\=0 | order<0 then return -6
   b=cpu~f(at,48); if b==.nil then return -cpu~pcode
   if \cpu~canStore(at,48) then return -cpu~pcode
   o=.directory~new; o["structure"]=b~left(8); na=b~substr(9,4)~c2d; nl=b~substr(13,2)~c2d; o["mode"]=b~subchar(15)~c2d; o["at"]=b~substr(17,4)~c2d; o["room"]=b~substr(21,4)~c2d; o["number"]=b~substr(25,4)~c2d
@@ -107,13 +122,14 @@
   expose structures
   use arg m,order,o
   select case order
-    when 1 then do; o["number"]=m~number; o["answer"]=self~alive; o["length"]=m~news; m~news=0; return 0; end                 /* IDENTIFY: who am I, who is alive, what has happened */
+    when 1 then do                                                                                                            /* 128 I take signals, 64 I take part from now on, 32 I leave */
+      if o["mode"]>127 then m~knows=.true; if (o["mode"]%64)//2 then m~present=.true; if (o["mode"]%32)//2 then do; m~present=.false; m~knows=.false; end
+      o["number"]=m~number; o["answer"]=self~presence; o["length"]=m~news; m~news=0; return 0; end                 /* IDENTIFY: who am I, who is alive, what has happened */
     when 2 then do                                                                                                            /* ALLOCATE a structure: mode 1 locks, 2 lists, 3 cache */
       s=structures[o["structure"]]; if s\==.nil then do; o["answer"]=s~items; if s~kind=o["mode"] then return 1; return 2; end
       if o["mode"]<1 | o["mode"]>3 then return -6
       if o["number"]=0 then o["number"]=1024
-      if o["mode"]=1 then s=.S370LockStructure~new(1,o["number"]); if o["mode"]=2 then s=.S370ListStructure~new(2,o["number"]); if o["mode"]=3 then s=.S370CacheStructure~new(3,o["number"])
-      structures[o["structure"]]=s; return 0
+      structures[o["structure"]]=self~make(o["mode"],o["number"]); return 0
     end
     when 3 then do                                                                                                            /* VECTOR: a real address, and the number of bits there */
       if o["at"]+o["number"]%8>=16777216 then return -5
@@ -130,10 +146,11 @@
 ::attribute fenced
 ::attribute stopped                                        /* why its processor does not go on, or nothing */
 ::attribute news
-::attribute knows                                          /* it has given an order since it was loaded */
+::attribute knows                                          /* it takes signals: it has said so, or it waits for a lock, or watches a list */
+::attribute present                                        /* it has introduced itself since it was loaded */
 ::attribute vector
 ::attribute vectorBits
-::method init; expose number machine; use arg number,machine; self~fenced=.false; self~stopped=""; self~news=0; self~knows=.false; self~vector=-1; self~vectorBits=0
+::method init; expose number machine; use arg number,machine; self~fenced=.false; self~stopped=""; self~news=0; self~knows=.false; self~present=.false; self~vector=-1; self~vectorBits=0
 ::method mark                                              /* one bit in this member's own storage, without asking its processor */
   use arg i,on
   a=self~vector+i%8; c=self~machine~cpu; v=c~peek(a,1); p=d2c(2**(7-i//8),1); if on then v=bitor(v,p); else v=bitand(v,bitxor(p,"FF"x)); c~load(a,v)
@@ -148,6 +165,14 @@
 ::class S370LockStructure subclass S370Structure
 ::method init; expose table; table=.directory~new; forward class (super)
 ::method items; expose table; return table~items
+::method state                                             /* for each name: alone, holders, left behind, and who waits, with what */
+  expose table; d=.directory~new
+  do n over table~allIndexes; k=table[n]; h=""; do m over k["holders"]; h=h m~number; end; w=""; do x over k["waiting"]; w=w x[1]~number"."||x[2]; end; d["L"n~c2x]=.array~of(k["alone"],h,k["left"]~makestring("L"," "),w); end; return d
+::method restore
+  expose table; use arg d,plex; w=.S370Bytes
+  do n over d~allIndexes; if n~left(1)\=="L" then iterate; parse value d[n][1] with alone; k=.directory~new; k["alone"]=(alone=1); k["holders"]=.array~new; k["left"]=.array~new; k["waiting"]=.array~new
+    do x over d[n][2]~makearray(" "); if x\=="" then k["holders"]~append(plex~member(w~whole(x))); end; do x over d[n][3]~makearray(" "); if x\=="" then k["left"]~append(w~whole(x)); end
+    do x over d[n][4]~makearray(" "); if x=="" then iterate; parse var x i "." a; k["waiting"]~append(.array~of(plex~member(w~whole(i)),a=1)); end; table[n~substr(2)~x2c]=k; end
 ::method lock; expose table; use arg name; return table[name]                    /* a directory: holders, exclusive, waiting, left */
 ::method do
   expose table
@@ -176,7 +201,7 @@
   if others=0 & (mine | k["waiting"]~items=0) then do; if \mine then k["holders"]~append(m); k["alone"]=alone; return 0; end
   if \alone & \k["alone"] & k["waiting"]~items=0 then do; k["holders"]~append(m); return 0; end
   do h over k["holders"]; o["answer"]=o["answer"]+2**(h~number-1); end
-  if wait then do; there=0; do w over k["waiting"]; if w[1]==m then do; there=1; if alone then w[2]=1; end; end; if \there then k["waiting"]~append(.array~of(m,alone)); end
+  if wait then do; m~knows=.true; there=0; do w over k["waiting"]; if w[1]==m then do; there=1; if alone then w[2]=1; end; end; if \there then k["waiting"]~append(.array~of(m,alone)); end
   return 1
 ::method mask private; use arg a; n=0; do x over a; n=n+2**(x-1); end; return n
 ::method grant private                                     /* those who wait, in their order */
@@ -201,6 +226,13 @@
 ::class S370ListStructure subclass S370Structure
 ::method init; expose lists watch items; lists=.directory~new; watch=.directory~new; items=0; forward class (super)
 ::method items; expose items; return items
+::method state                                             /* for each list: name, data, name, data; and who watches */
+  expose lists watch; d=.directory~new; do n over lists~allIndexes; a=.array~new; do e over lists[n]; a~append(e[1]); a~append(e[2]); end; d["L"n]=a; end
+  do n over watch~allIndexes; a=.array~new; do m over watch[n]; a~append(m~number); end; d["W"n]=a; end; return d
+::method restore
+  expose lists watch items; use arg d,plex
+  do n over d~allIndexes; a=d[n]; i=n~substr(2); if n~left(1)=="L" then do; l=.array~new; do j=1 to a~items by 2; l~append(.array~of(a[j],a[j+1])); items=items+1; end; lists[i]=l; end
+    if n~left(1)=="W" then do; l=.array~new; do x over a; l~append(plex~member(.S370Bytes~whole(x))); end; watch[i]=l; end; end
 ::method list; expose lists; use arg n; l=lists[n]; if l==.nil then return .array~new; return l
 ::method do
   expose lists watch items
@@ -209,7 +241,7 @@
   i=0; if o["name"]\=="" then do j=1 to l~items; if l[j][1]==o["name"] then do; i=j; leave; end; end
   if order=36 then do                                                             /* WATCH: signal me whenever this list gets its first entry; mode 128 no longer */
     w=watch[n]; if w==.nil then do; w=.array~new; watch[n]=w; end
-    if w~hasItem(m) then w~removeItem(m); if o["mode"]<128 then w~append(m); o["answer"]=l~items; return l~items=0
+    if w~hasItem(m) then w~removeItem(m); if o["mode"]<128 then do; w~append(m); m~knows=.true; end; o["answer"]=l~items; return l~items=0
   end
   if order=32 then do                                                             /* PUT: at the end, or with mode 128 in front */
     e=.array~of(o["name"],o["data"])
@@ -230,6 +262,12 @@
 ::class S370CacheStructure subclass S370Structure
 ::method init; expose blocks interest names; blocks=.table~new; interest=.directory~new; names=.directory~new; forward class (super)
 ::method items; expose blocks; return blocks~items
+::method state                                             /* the data, oldest first, and which bit of whom stands for what */
+  expose blocks names order; d=.directory~new; a=.array~new; if \var("order") then order=.queue~new; done=.directory~new
+  do n over order; if blocks~hasIndex(n) & done[n]==.nil then do; done[n]=1; a~append(n); a~append(blocks[n]); end; end; d["blocks"]=a; b2=.array~new; do k over names~allIndexes~sort; b2~append(k); b2~append(names[k]); end; d["names"]=b2; return d
+::method restore
+  expose blocks names interest order; use arg d; a=d["blocks"]; order=.queue~new; do j=1 to a~items by 2; blocks[a[j]]=a[j+1]; order~queue(a[j]); end
+  a=d["names"]; do j=1 to a~items by 2; names[a[j]]=a[j+1]; parse value a[j] with m "." bit; i=interest[a[j+1]]; if i==.nil then do; i=.directory~new; interest[a[j+1]]=i; end; i[.S370Bytes~whole(m)]=.S370Bytes~whole(bit); end
 ::method interested; expose interest; use arg name; i=interest[name]; if i==.nil then return .array~new; return i~allIndexes~sort
 ::method do
   expose blocks interest names
@@ -261,3 +299,4 @@
   expose names interest
   use arg m,plex
   do k over names~allIndexes; if k~left(k~pos("."))==m~number"." then do; i=interest[names[k]]; if i\==.nil then do; i~remove(m~number); if i~items=0 then interest~remove(names[k]); end; names~remove(k); end; end
+::requires "S370Bytes.cls"

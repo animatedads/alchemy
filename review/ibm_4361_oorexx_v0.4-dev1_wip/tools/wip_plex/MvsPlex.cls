@@ -27,6 +27,7 @@
   r=m~channels~device("0390")~volume
   self~exchange(r,758,"    SID=TK5R,","    SID="names[i]",")
   self~exchange(r,756,"PARM='WARM,NOREQ'",word("PARM='COLD,NOREQ' PARM='WARM,NOREQ'",1+(i>1)))
+  self~exchange(r,1950,"********       *&SPOOL    &BUFSIZE  &MAXJOBS  &NUMJOES","&SYNCTOL=15                        SECONDS UNTIL A SYSTEM IS SILENT")
   self~exchange(r,1950,"********       * NOTE: CHANGING ANY OF THE FOLLOWING WILL","S1  SID="names[1]"                     THE SYSTEMS ON THIS SPOOL")
   if names~items>1 then self~exchange(r,1950,"********       * REQUIRE A COLD START OR FORMAT","S2  SID="names[2])
 ::method exchange                                          /* a text on a track for another one of the same length */
@@ -47,10 +48,8 @@
   expose machines
   use arg i,cards
   d=.array~new; do l over cards; d~append(.S370Text~toEbcdic(l~left(80))); end; machines[i]~channels~device("000C")~deck(d)
-::method save; expose machines work names; use arg name; do i=1 to machines~items; .S370State~save(machines[i],work"/"name"."names[i]); end; self~note("saved as" name)
-::method restore
-  expose machines work names plex
-  use arg name; do i=1 to machines~items; .S370State~load(machines[i],work"/"name"."names[i],"changed"); plex~member(i)~stopped=""; end; plex~since(machines[1]~cpu~now); self~note("went on from" name)
+::method save; expose plex work; use arg name; .S370State~savePlex(plex,work"/"name); self~note("saved as" name)
+::method restore; expose plex work; use arg name; .S370State~loadPlex(plex,work"/"name,"changed"); self~note("went on from" name)
 ::class PlexConsole
 ::attribute lines get
 ::method init; expose lines plex i path; use arg plex,i,path; lines=.array~new; call SysFileDelete path

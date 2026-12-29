@@ -15,6 +15,7 @@ call messages 200
 call buffers
 call fencing
 call orders
+call frozen
 call SysFileDelete image
 say word("PASS FAIL",1+(bad>0)) "sysplex hardware," word("stepped blocks",1+blocks); exit bad>0
 
@@ -126,13 +127,30 @@ orders: procedure expose blocks bad
   call check order(a,"C20","Q",,,"X",,1)=3 & reason(a)=3,"a full list"; call check order(b,"C20","Q","K1",64,"UNO",,1)=0 & answer(b)=3,"an entry replaced under its name"
   call check order(b,"C22","Q","K1",,,100,1)=0 & b~cpu~peek(8192,3)=="UNO","read by name"; call check order(b,"C21","Q",,,,2,1)=2 & b~cpu~peek(3872,4)~c2d=5,"too little room: nothing is taken, and the length is told"
   call check order(b,"C21","Q",,,,100,1)=0 & b~cpu~peek(8192,5)=="FIRST","the one put in front comes first"; call check order(b,"C23","Q","K1",,,,1)=0 & order(b,"C23","Q","K1",,,,1)=1,"deleted by name, once"
-  call check order(a,"C04","",,,,,2)=0 & order(b,"C01","")=0 & answer(b)=7 & b~cpu~peek(3872,4)~c2d=4 & order(b,"C01","")=0 & b~cpu~peek(3872,4)~c2d=0,"a signal; who is there, and the news once"
+  do x over .array~of(a,b,c); call order x,"C01","",,64; end; call check order(a,"C04","",,,,,2)=0 & order(b,"C01","")=0 & answer(b)=7 & b~cpu~peek(3872,4)~c2d=4 & order(b,"C01","")=0 & b~cpu~peek(3872,4)~c2d=0,"a signal; who is there, and the news once"
+  call order c,"C01","",,32; call order b,"C01",""; call check answer(b)=3,"one has left, two are present"
   call check order(a,"C05","",,,,,1)=-6,"nobody cuts himself off"; call check order(a,"C77","L")=3 & reason(a)=2 & order(a,"C0F","")=-6,"an order that is none"
   y=a~cpu~coupling~couple(a~cpu,3089,3844); call check y=-6,"a block that does not stand on a doubleword"
   t1=a~cpu~peek(3880,8); call order a,"C01",""; t1=a~cpu~peek(3880,8); call order b,"C01",""; t2=b~cpu~peek(3880,8); call order a,"C01",""; t3=a~cpu~peek(3880,8); call check t1<<t2 & t2<<t3,"every order has a later time than the one before it, on whichever machine"
   m=machine(plex,.array~of("DIAGNOSE 1,0,X'C01'","LPSW X'7F8'")); m~cpu~loadPsw("0001000000001000"x); plex~run(100); call check m~cpu~peek(42,2)~c2d=2,"not for a program in the problem state"
   s=.S370Machine~new; s~cpu~load(4096,"8310000C"x); s~cpu~loadPsw("0000000000001000"x); call check s~cpu~run(5)="REFUSED","a machine without a sysplex refuses it as before"
   return
+
+/* 6 - frozen and thawed in the middle of everything */
+frozen: procedure expose blocks bad image
+  do round=1 to 2
+    v=.S370Volume~new(image); plex=.S370Sysplex~new; p=.array~of("LPSW X'7F0'"); m=.array~new; do i=1 to 3; m~append(machine(plex,p,v)); end
+    if round=1 then do
+      call order m[1],"C02","L",,1; call order m[1],"C10","L","0A20FF"x,128; call order m[2],"C10","L","0A20FF"x,192; call order m[3],"C10","L","MINE"; call order m[1],"C02","Q",,2; call order m[1],"C20","Q","K",,"0A0D"x"DATA",,7; call order m[2],"C24","Q",,,,,8
+      call order m[1],"C02","C",,3; c=m[2]~cpu; c~load(3840,"C       "||copies("00"x,8)||d2c(1792,4)||d2c(0,4)||d2c(64,4)||copies("00"x,20)); c~coupling~couple(c,x2d("C03"),3840); call order m[2],"C30","C","BLK",,,4096,9; call order m[1],"C31","C","OTHER",,"XYZ"
+      m[2]~channels~start(400,m[2]~cpu,m[2]~cpu~now); m[2]~channels~device("0190")~execute(180,"",24); call order m[3],"C01","",,64; call order m[1],"C05","",,,,,3; t=plex~time; .S370State~savePlex(plex,image".ice"); iterate; end
+    .S370State~loadPlex(plex,image".ice"); call check plex~alive=3 & plex~presence=0 & plex~member(3)~fenced,"thawed: who was cut off still is"
+    call check order(m[1],"C10","L","MINE",192)=2 & answer(m[1])=4,"what he left behind is still kept"; call check m[1]~channels~device("0190")~barred & \m[2]~channels~device("0190")~barred,"the disk is still reserved by member 2"
+    call order m[1],"C11","L","0A20FF"x; call check order(m[2],"C10","L","0A20FF"x,192)=0,"a lock passes to the one who waited for it before the frost"
+    call check order(m[2],"C22","Q",,,,50,7)=0 & m[2]~cpu~peek(8192,6)=="0A0D"x"DATA","an entry of a list"; plex~member(2)~news=0; call order m[1],"C20","Q",,,"X",,8; call check plex~member(2)~news=2,"and who watches"
+    call check order(m[2],"C30","C","OTHER",,,50,10)=0 & m[2]~cpu~peek(8192,3)=="XYZ","a block in the cache"; call order m[1],"C31","C","BLK"; call check answer(m[1])=1 & bitand(m[2]~cpu~peek(1793,1),"40"x)=="00"x,"and whose copy is old"
+  end
+  do i over .array~of("",".1",".2",".3"); call SysFileDelete image".ice"i; end; return
 
 image: procedure
   use arg to; h="CKD_C370"||"02000000"x||"00F00000"x||"90"x; h=h~left(1024,"00"x)~overlay("01000000"x,517)~overlay("0A000000"x,553)~overlay("01"x,557)
@@ -143,4 +161,5 @@ image: procedure
 ::requires "S370Machine.cls"
 ::requires "S370Dasd.cls"
 ::requires "S370Sysplex.cls"
+::requires "S370State.cls"
 ::requires "S370Bare.cls"

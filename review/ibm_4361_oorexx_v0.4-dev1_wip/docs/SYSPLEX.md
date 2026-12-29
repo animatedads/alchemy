@@ -4,14 +4,14 @@ Architecture: Tom Dyer. Code and text: Claude (Opus 5.6), 29 December 2026.
 
 MVS 3.8j has no sysplex because the machines of its time had no hardware for one. This is that hardware: `src/S370Sysplex.cls`.
 The ideas and their names are IBM's of 1994. The orders are a smaller set and our own; they are **not** those of IBM's coupling facility.
-No program of MVS uses it yet.
+The first program of MVS that uses it is `guest/aosxcf.asm`: membership, and takeover when a system dies.
 
 | Part | Here |
 |---|---|
 | Sysplex timer | One clock. The machines run in turns of 0.2 ms (`quantum`). Whoever comes to the facility or to a shared disk is first brought up to the latest time seen there, so nobody finds something that was written later than his own now. |
 | Coupling facility | Structures with a name: locks, lists, cache |
 | Coupling links | `DIAGNOSE` (X'83'); the processor waits for the answer |
-| Signals | External interruption X'0020', let in by bit 26 of control register 0; only to a system that has given an order since it was loaded |
+| Signals | External interruption X'0020', let in by bit 26 of control register 0; only to a system that has asked for it: IDENTIFY with mode 128, LOCK with 64, WATCH |
 | Validity bits | One bit for each buffer, in the machine's own storage. The facility puts it out without interrupting anybody. |
 | Shared disk | RESERVE and RELEASE keep other machines out: SIO gives condition code 1 with *busy*, and *device end* follows when the disk is free |
 | Fencing | A member's channels stop. Its processor may run on; nothing it does reaches a disk or the facility. |
@@ -46,7 +46,7 @@ Condition code 3: not done, see the reason. What cannot reach its storage gives 
 
 | nn | Order | Condition code 0 | 1 | 2 |
 |---|---|---|---|---|
-| 01 | IDENTIFY: number = who am I, answer = who is alive, length = news since the last time | done | | |
+| 01 | IDENTIFY: number = who am I, answer = who is present, length = news since the last time. Mode 64 I take part from now on, 32 I leave, 128 I take signals | done | | |
 | 02 | ALLOCATE: mode 1 locks, 2 lists, 3 cache; number = most entries (0: 1024) | new | was there | is of another kind |
 | 03 | VECTOR: address (a **real** one) and number of my validity bits | done | | |
 | 04 | SIGNAL member number | done | it is cut off | |
@@ -76,6 +76,17 @@ News, added up: 1 a lock is mine now, 2 a watched list has something, 4 a member
   Nobody is cut off by the hardware itself: to find that somebody is dead is the work of programs.
 * A machine that is loaded again comes back as a new member with its old number. Locks it had count as left behind.
 
+## Two MVS systems
+
+Two TK5 systems run on one JES2 spool (`S1 SID=`, `S2 SID=` and `&SYNCTOL=15` in JES2PARM, another SID in SMFPRM00, a cold start). AOSXCF runs on each:
+
+* It puts the time into list 0 of the structure SYSPLEX every second, under the number of the member.
+* A member that is silent for 6 units of 1.05 seconds is cut off (FENCE). Only the one who did it goes on: when JES2 believes the silence, it gives `$E SYS,name`, and jobs with `RESTART=Y` run again here.
+* A system that finds itself cut off stops in wait state 0A2. In the test MVS was faster and stopped by itself in 02E, because it could no longer read its page data sets.
+* `P AOSXCF` is an orderly goodbye: nobody is cut off.
+
+`.S370State~savePlex(plex,path)` and `loadPlex` freeze and thaw everything at one moment.
+
 ## Tested
 
 `tests/test_sysplex.rex`, stepped and in blocks, with S/370 programs on machines without an operating system. Two and four machines add to one record on one disk:
@@ -83,5 +94,5 @@ without a lock updates get lost, with a lock in the facility or with RESERVE non
 
 ## Not there yet
 
-MVS on two machines, the configuration file for it, freezing a whole sysplex (`S370Machine~state` knows nothing of the facility), a second facility as a spare,
+The configuration file for it, locks of MVS (ENQ) across systems, a second facility as a spare,
 running each machine on a processor core of its own.

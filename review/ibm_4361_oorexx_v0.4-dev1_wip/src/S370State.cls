@@ -44,6 +44,16 @@
   do n over machine~channels~numbers; if seen[n]==.nil & changed=="" then raise syntax 40.900 array("this machine has a device the state has not" n); machine~channels~device(n)~settled; end
   do n over gone~allIndexes~sort; machine~channels~work~remove(n); say "pulled out since the machine was saved:" n; end; do n over machine~channels~numbers; if seen[n]==.nil then say "plugged in since the machine was saved:" n; end
   cpu~restore(image); return machine
+/* a sysplex: the machines, each to PATH.N, and what they share to PATH. A disk that several have is in each of them, the same everywhere */
+::method savePlex class
+  use arg plex,path
+  body=self~pack(plex~state); do m over plex~members; self~save(m~machine,path"."m~number); end
+  call SysFileDelete path; f=.stream~new(path); f~open("write replace"); f~charout("IBM4361_SYSPLEX/1" body~length crc32(body)||"0a"x); f~charout(body); f~close
+::method loadPlex class                                    /* PLEX: the same machines have joined it, in the same order */
+  use arg plex,path,changed=""
+  f=.stream~new(path); f~open("read binary"); all=f~charin(1,f~chars); f~close; e=all~pos("0a"x); parse value all~left(e-1) with schema size sum .; body=all~substr(e+1)
+  if schema\=="IBM4361_SYSPLEX/1" then raise syntax 40.900 array("not a frozen sysplex:" path); if body~length\=size | crc32(body)\==sum then raise syntax 40.900 array("the frozen sysplex is damaged:" path)
+  do m over plex~members; self~load(m~machine,path"."m~number,changed); end; plex~restore(self~unpack(body)); return plex
 /* a directory of strings, numbers, arrays and queues of strings, and directories of such */
 ::method pack class
   use arg d
