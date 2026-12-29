@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-c",
+ "title": "What it does not do yet",
+ "version": "0.1",
+ "summary": "The open work after v0.36, by suite case where there is one. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36 and this article: Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Speed: 00040 and 00041 end in LIMIT_STEPS. With a larger step budget they end in LIMIT_AUDIT after about 40 seconds: every write is journalled. A faster mode without the journal would be a design decision, not a mend.",
+  "long double: its format (x87, 80 bits) is not modelled; FLOAT refusal. Case 00204.",
+  "An empty struct (GNU) and a const pointer to a struct that is not complete: cases 00216 and 00209.",
+  "GNU: attribute packed and aligned (00210), a function pointer carried in a void* (00210), an integer made a pointer (00214), a jump out of a statement expression (00213), the type of a statement expression that declares names, typeof, case ranges, labels as values, nested functions.",
+  "No answer of the machine for undefined behaviour in any flavour. If one is wanted, it gets a name of its own in the GNU flavour and evidence from gcc on x86-64.",
+  "witness.rex gives the program no arguments; a worker recipe does.",
+  "On the AIX flavours: enumerations are int (not qualified against the compiler), floating members of aggregates are refused.",
+  "Two chats write this package. Before a new version, read the lane rexxmas-c-cpp and base on the newest published version; say on the lane which version number you take."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/README.md", "sha256": "dbf58dd1c61750b7b91dd89b5b945e2616530d01a3b7bd001a778b1eac45318b"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CInterpreter.cls", "sha256": "03c6c831fc12820de186a085b8f937e11d75e705e58693dd0c71f34683d74e90"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/src/CDialectGnu.cls", "sha256": "3fc4f1b19a2b2029ebc087715a49e75f88018f126097ad182c1c6655497d4ec2"},
+  {"artifact": "packages/oorexx_rexxmas_c_interpreter_v0.36/witness.rex", "sha256": "d60d18eeb1d866f5a14e8972c50bfa3e594a038bcf425dc1fe0b8809e76bef66"}
+ ],
+ "related": ["rexxmas-c.rules", "rexxmas-c.flavours", "rexxmas-c.results"]
+}

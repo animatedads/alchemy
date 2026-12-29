@@ -1,0 +1,17 @@
+{
+ "id": "rexxmas-c.continuity",
+ "kind": "corpus",
+ "sphere": "rexxmas-c",
+ "records": [
+  {"topic": "origin", "value": "24 December 2026: Tom Dyer asked ChatGPT (Luna) for a C interpreter in ooRexx, a partner to the C++ interpreter of Muse. Source only: no compiler at any time."},
+  {"topic": "v0.1 to v0.35", "value": "By Luna / ChatGPT. The engine, the journal and replay, the debugger, worker recipes, the Bench API, the ILE and AIX flavours, byte order, unions over physical bytes, floating point, variadic functions, the shared library connector. The README of the package has one section for each version."},
+  {"topic": "the corpus is shared", "value": "shared/ and manifest.tsv are run by the C++ interpreter too. A change there is a change for both."},
+  {"topic": "hand over", "value": "28 December 2026: Luna was short of usage for the week. Tom Dyer asked Claude (Fable 5.2), who has the C++ interpreter on the same lane, to continue the C line. C stays the design and the code of Luna; it is continued, not rewritten."},
+  {"topic": "the suite sorted", "value": "Before any change the 20 open cases of c-testsuite were run under gcc with sanitizers: 8 are undefined programs and are refused rightly, 2 can be argued, 10 are gaps. The number to aim for in the ISO flavour is about 210, not 220."},
+  {"topic": "named flavours", "value": "28 December 2026, Tom Dyer: answers that only GCC defines go in a named flavour, never in the default. CDialectGnu and dialect~extension(name) are that decision."},
+  {"topic": "v0.36", "value": "By Claude (Fable 5.2). Two wrong answers about enumerations mended (unsigned int on the Linux ABI where no enumerator is negative). A function that runs off its end is refused only where the value is used. The GNU flavour with five extensions. c-testsuite: ISO 201, GNU 202, 0 wrong."},
+  {"topic": "a refusal can hide a wrong answer", "value": "Case 00218 was refused for the missing return. When that was mended the case ran and printed the wrong text, because the enum bit-field behind it was signed. A case that leaves the refused list must be compared with its expected output before it is counted."},
+  {"topic": "the same question on the sister engine", "value": "The enum mend in C led to the same probe on the C++ interpreter and found three wrong answers there (C++ v39.5). A mend in one interpreter is a probe for the others."},
+  {"topic": "next", "value": "long double; the empty struct; a const pointer to an incomplete struct; packed. Then the question of speed, which is a design question for the architect."}
+ ]
+}
