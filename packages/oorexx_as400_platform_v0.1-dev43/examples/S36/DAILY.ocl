@@ -1,0 +1,13 @@
+* DAILY file - lists a file of customers.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+// IFF DATAF1-?1'CUSTMAST'? * 'There is no file ?1?'
+// IFF DATAF1-?1? CANCEL
+// IF ?F'A,?1?'?=0 * 'The file ?1? is empty'
+// ELSE GOTO LIST
+// RETURN
+// TAG LIST
+// LOAD LISTCUST
+// FILE NAME-CUST,LABEL-?1?,
+//      DISP-SHRRM
+// RUN
+// LOCAL OFFSET-1,DATA-'?1? LISTED ?DATE?'
+// * '?L'1,30'?'

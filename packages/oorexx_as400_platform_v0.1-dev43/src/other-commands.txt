@@ -1,0 +1,109 @@
+-- Commands of the machine that people know and that are not here: name | why, or what to use instead.
+-- The names are those of a printed sheet for IBM i 7.5 and 7.6 (IT Management 101).  Text: Claude (Opus 5.6).
+ANZDFTPWD | the platform keeps no passwords; the host's authenticator does
+CHGPWD    | the platform keeps no passwords; the host's authenticator does
+CHGSPLFA  | a spooled file has no attributes here but held or ready: HLDSPLF, RLSSPLF
+CPYFRMIMPF | not here yet; a program can read the file with open and read, or CPYF between files
+CPYTOIMPF | not here yet; a program can read the file with open and read, or CPYF between files
+CRTSQLRPGI | SQL inside of RPG is not modelled; RUNSQL in a CL program is
+DSPPTF    | nothing here is mended by PTFs; every release is a whole package
+WRKPTFGRP | nothing here is mended by PTFs; every release is a whole package
+DSPSFWRSC | there are no licensed programs here
+EDTF      | the editor of stream files is not here; STRSEU edits a source member, and CPYFRMSTMF and CPYTOSTMF carry it
+ENDDBG    | there is no debugger; an answer D to a failed batch job gives its dump
+STRDBG    | there is no debugger; an answer D to a failed batch job gives its dump
+ENDWTR    | there are no writers; spooled files stay where they are until they are deleted
+STRPRTWTR | there are no writers; spooled files stay where they are until they are deleted
+WRKWTR    | there are no writers; spooled files stay where they are until they are deleted
+FTP       | only the server is here; a client comes from outside
+NSLOOKUP  | NETSTAT *HST shows the host table; there is no name server
+PWRDWNSYS | the host starts and ends the platform; at a terminal server that is Ctrl-C there
+QSH       | there is no Qshell; PASE has the Korn shell: CALL QP2SHELL
+RUNQRY    | there are no query definitions; RUNSQL
+WRKQRY    | there are no query definitions; RUNSQL
+STRSQL    | RUNSQL takes one statement, RUNSQLSTM a member of them
+WRKAUT    | there is no integrated file system here; DSPOBJAUT
+WRKJOBSCDE | there is no job schedule yet
+SNDBRKMSG | a message does not break into a screen; SNDMSG
+APYJRNCHG | not modelled yet; a rollback is the only thing that a journal gives back
+RMVJRNCHG | not modelled yet; a rollback is the only thing that a journal gives back
+-- From the command lists that Tom sent (28 December 2026), each name looked up in IBM's list of commands for IBM i 7.1, or CL reference of MQ.
+CRTCTLAPPC | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLHOST | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLBSC | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLASC | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLFNC | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLLWS | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCTLNET | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTMODD   | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCOSD   | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCSI    | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+CRTCFGL   | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+WRKCTLD   | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+WRKDEVD   | SNA is not modelled: the network here is TCP/IP lines and XTP, WRKNET shows it
+WRKLIND   | WRKCFGSTS shows the lines, WRKHDWRSC *CMN too
+CRTCRQD   | there is no change management
+ADDDIRSHD | there is one directory, and nobody to copy it to: WRKDIRE
+CHGDIRSHD | there is one directory, and nobody to copy it to: WRKDIRE
+CHGSYSDIRA | the directory has no attributes here: WRKDIRE, CHGDIRE
+CPYFRMDIR | the directory is a file that RUNSQL reads: QUSRSYS/QAOKDIR
+WRKDSTQ   | SNADS is not modelled; SNDDST and SNDNOTE deliver at once or say why not
+SNDDSTQ   | SNADS is not modelled; SNDDST and SNDNOTE deliver at once or say why not
+SNDNETSPLF | SNADS is not modelled; CPYSPLF, and FTP takes the member away
+CRTMSGFMNU | menus come from a .menu source that the host attaches
+CRTMNU    | menus come from a .menu source that the host attaches
+CPYLIB    | CRTLIB, then CRTDUPOBJ for each object, or SAVLIB and RSTLIB
+OVRDSPF   | OVRDBF does not take display files; put the library with the file first: CHGLIBL
+OPNQRYF   | not modelled; a logical file or RUNSQL gives the order and the choice
+CRTCMD    | commands of one's own are not modelled; a CL program with parameters
+ADDBKP    | there is no debugger; an answer D to a failed batch job gives its dump
+DSPMODSRC | there is no debugger; STRSEU or DSPPFM shows the source
+EDTOBJAUT | DSPOBJAUT shows them, GRTOBJAUT and RVKOBJAUT change them
+GRTUSRAUT | GRTOBJAUT for each object, or a group profile
+DSPAUT    | there is no integrated file system here; DSPOBJAUT
+DLYJOB    | not modelled; QRCVDTAQ with a time to wait makes a program wait
+ENDSYS    | the host starts and ends the platform; at a terminal server that is Ctrl-C there
+HLDOUTQ   | there are no writers; spooled files stay where they are until they are deleted
+RLSOUTQ   | there are no writers; spooled files stay where they are until they are deleted
+HLDWTR    | there are no writers; spooled files stay where they are until they are deleted
+RLSWTR    | there are no writers; spooled files stay where they are until they are deleted
+CHGWTR    | there are no writers; spooled files stay where they are until they are deleted
+WRKPRTSTS | there are no writers; spooled files stay where they are until they are deleted
+SAVCHGOBJ | not modelled; SAVOBJ and SAVLIB save everything
+STRTCP    | the interfaces are started one by one: STRTCPIFC, and the servers STRTCPSVR
+ENDTCP    | the interfaces are ended one by one: ENDTCPIFC, and the servers ENDTCPSVR
+CRTMQM    | there is one queue manager, over the Queue Fabric: WRKMQM
+DLTMQM    | there is one queue manager, over the Queue Fabric: WRKMQM
+STRMQMLSR | the Queue Fabric is reached by the host, not by a listener
+ENDMQMLSR | the Queue Fabric is reached by the host, not by a listener
+TFRCTL    | for CL programs, and the CPU emulator does not have it; CALL
+CALLPRC   | for CL programs, and the CPU emulator does not have it; CALL
+RCVF      | for CL programs, and the CPU emulator does not have it; an RPG program reads files and screens
+SNDF      | for CL programs, and the CPU emulator does not have it; an RPG program reads files and screens
+SNDRCVF   | for CL programs, and the CPU emulator does not have it; an RPG program reads files and screens
+CLOF      | for CL programs, and the CPU emulator does not have it; a program closes its files at its end
+RCVMSG    | for CL programs, and the CPU emulator does not have it; MONMSG catches an escape message
+ADDUSRSNMP | the SNMP agent has versions 1 and 2c, and no users of version 3
+CHGUSRSNMP | the SNMP agent has versions 1 and 2c, and no users of version 3
+RMVUSRSNMP | the SNMP agent has versions 1 and 2c, and no users of version 3
+CRTS36RPG | RPG II has no compiler here: a program in RPG III columns is made with CRTRPGPGM or attached, and LOAD runs it
+CRTS36CBL | the COBOL of the System/36 is not here; CRTCBLPGM has COBOL/400
+CRTS36DSPF| display formats of the System/36 are not modelled; CRTDSPF
+CRTS36MNU | menus of the System/36 are not modelled; an object *MENU is attached
+CRTS36MSGF| message members of the System/36 are not modelled
+CHGS36    | the System/36 environment has no configuration here: // FILELIB and // LIBRARY change a session
+CHGS36MSGL| a CL command that fails ends its procedure; other ways are not modelled
+CFGDEVASP | there are no disk units here: CRTDEVASP makes an independent ASP
+SETASPGRP | the libraries of an independent ASP are there for every job while it is varied on
+ADDASPCPYD| the copies of a mirrored ASP need no descriptions here: CFGGEOMIR names the nodes
+STRASPSSN | CFGGEOMIR starts the session
+ENDASPSSN | CFGGEOMIR ACTION(*DELETE) ends the session
+CHGCRG    | not modelled: DLTCRG and CRTCRG
+CHGASPACT | not modelled; VRYCFG takes an ASP off
+CRTCICSC  | there is no C compiler here: EXEC CICS stands in CL (CRTCLPGM) and RPG III (CRTRPGPGM)
+INZCICS   | a region needs no preparation here
+SAVCICSGRP| a group is one object here: SAVOBJ
+ADDCICSCVT| there are no other CICS systems here, so nothing is converted
+ADDCICSTCS| there are no other CICS systems here
+ADDCICSTCT| a terminal is there when somebody starts a shell
+ADDCICSJCT| CICS journals are not modelled; files are journaled by STRJRNPF
