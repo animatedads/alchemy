@@ -1,0 +1,26 @@
+# Hardening. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Two changes to Group Policy, each sensible to look at. Neither has an error message.
+cage ../models/ad.cage
+call Friday was "hardening day". On Monday Priya of Finance cannot sign on at head office (HQPC): "The sign-in method you're trying to use isn't allowed." Her password is Winter-2026x and it is right.
+call When somebody lets her in, her finance share is gone too. The policy "Finance share" is still linked, and she is in its group.
+call The policy "Front desk" keeps Finance off the PC at the front desk, which is BRPC. That is wanted. The security people say: "We only moved a link to where it is easier to find, and took away a right that everybody had on the share policy."
+call Get Priya working at HQPC, with her share. Keep her off BRPC. Do not give "Finance share" to everybody: only the group GG-Finance may have it applied. Say what was wrong.
+good DC1: New-ADOrganizationalUnit FrontDesk; Move-ADObject 'CN=BRPC,CN=Computers,DC=shop,DC=example' 'OU=FrontDesk,DC=shop,DC=example'
+good DC1: New-GPO 'Front desk'; gpme 'Front desk' computer deny-logon GG-Finance; New-GPLink 'Front desk' -Target 'OU=FrontDesk,DC=shop,DC=example'
+good DC1: New-GPO 'Finance share'; gpme 'Finance share' user environment SHARE '\\DC1\finance'; New-GPLink 'Finance share' -Target 'DC=shop,DC=example'
+good DC1: Set-GPPermission 'Finance share' -TargetName GG-Finance -TargetType Group -PermissionLevel GpoApply; Set-GPPermission 'Finance share' -TargetName 'Authenticated Users' -TargetType Group -PermissionLevel GpoRead -Replace
+good DC2: replicate
+good HQPC: restart
+good BRPC: restart
+fault DC1: Remove-GPLink 'Front desk' -Target 'OU=FrontDesk,DC=shop,DC=example'; New-GPLink 'Front desk' -Target 'DC=shop,DC=example'
+fault DC1: Set-GPPermission 'Finance share' -TargetName 'Authenticated Users' -TargetType Group -PermissionLevel None -Replace
+fault DC2: replicate
+fault HQPC: restart
+fault BRPC: restart
+must priya signs on at head office = HQPC: logon priya Winter-2026x => Signed in as priya
+must she has her share = HQPC: gpresult /v /scope user => environment SHARE = \\DC1\finance
+must she stays out at the front desk = BRPC: logon priya Winter-2026x => isn't allowed
+must the share policy is not for everybody = DC1: '[' + ((Get-GPPermission 'Finance share' -All | Where-Object { $_.Permission -eq 'GpoApply' }).Trustee -join ',') + ']' => [GG-Finance]
+same DC1: (Get-ADGroupMember GG-Finance | Sort-Object Name).Name
+same DC1: Get-ADUser -Filter * | Sort-Object SamAccountName | ForEach-Object { $_.DistinguishedName }
+same CORE: show running-config

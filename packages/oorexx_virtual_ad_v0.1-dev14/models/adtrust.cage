@@ -1,0 +1,10 @@
+# Two domains and a router between them. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch   CORE
+vlan     10  SHOP
+vlan     20  CORP
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     VirtualAd.cls
+dc       DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 load ./people.ps1
+dc       CDC1    10.0.20.5 vlan 20 port 2    corp.example admin Corp-Admin-1 load ./corp.ps1
+adpc     HQPC    10.0.10.50 vlan 10 port 3   shop.example dns 10.0.10.5
+adpc     CPC     10.0.20.50 vlan 20 port 4   corp.example dns 10.0.20.5
