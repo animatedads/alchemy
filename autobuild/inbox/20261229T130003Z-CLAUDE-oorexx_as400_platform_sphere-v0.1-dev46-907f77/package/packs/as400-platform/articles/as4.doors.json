@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "as4.doors",
+ "sphere": "as400-platform",
+ "version": "0.1-dev46",
+ "title": "Who comes in: a directory for the passwords, and service accounts",
+ "section": "architecture",
+ "summary": "The platform keeps no passwords. AS400_LDAP_URL lets a directory check them; a user profile has to be here too. PASSWORD(*NONE) makes a profile for jobs and for owning.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "No password is kept, logged or repeated",
+  "Without TLS only a directory on the same host",
+  "ALC0085 means that nobody could be asked, not that a password was wrong",
+  "PASSWORD(*NONE) is CPF1118 at a display and no entry by FTP; SBMJOB USER still works, with *USE to the profile",
+  "While a password is checked the server does nothing else, 10 seconds at most"
+ ],
+ "procedure": [
+  "For tests: rexx as400.rex FOLDER serve 2323 2121 directory, then FOLDER/directory/people has the names and passwords of this instance",
+  "AS400_LDAP_URL=ldaps://HOST AS400_LDAP_USER='uid=&USER,ou=people,..' rexx as400.rex FOLDER serve",
+  "CRTUSRPRF USRPRF(SVC) PASSWORD(*NONE) INLMNU(*SIGNOFF) LMTCPB(*YES)",
+  "GRTOBJAUT QSYS/SVC *USRPRF ANN *USE; then ANN: SBMJOB CMD(..) USER(SVC)",
+  "PRTUSRPRF, and read the lines with LOOK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev46/src/As400Directory.cls",
+   "sha256": "9465c9a53cd6f2567d5bed9e3f134a0893c1561579eefa7ac942fc383a842d04",
+   "claim": "the directory"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev46/src/As400Commands.cls",
+   "sha256": "160a68a62c39360631fee6894d38d97adcd448253ce7e987c2f0ee80426ee123",
+   "claim": "profiles, SBMJOB"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev46/tests/test_doors.rex",
+   "sha256": "a874ff05963de1faf8077402878dd05768c115fde50acf3494589cebcc013c46",
+   "claim": "126 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev46/src/As400Instance.cls",
+   "sha256": "20424b789a59548566ace5881c27ce4c62914b0932febb726525de6045904ab9",
+   "claim": "130 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
