@@ -1,0 +1,393 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "cases",
+ "version": "0.1-dev3",
+ "title": "Relationship cases",
+ "summary": "Complaints, referrals and other cases, moved by a company's own way of working: which step is open now, what is missing, who may take it, who may see it, what was promised and what is overdue. Fixed rules, no language model. A case holds references and no text about a person.",
+ "surface": "CmCasesSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "cases.read": "READONLY",
+  "cases.write": "USER"
+ },
+ "settings": {},
+ "data": {
+  "stores": [
+   {
+    "name": "cases",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "events": [],
+ "meters": [
+  "cases.decisions"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-cases",
+ "seals": {
+  "posted": "draft",
+  "prefix": "CA"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmCasesSurface.cls",
+  "files": [
+   {
+    "path": "CmCasesSurface.cls",
+    "sha256": "9153d7edbdc184fd71bbdff2a3a6a39588afcf2536c02d6f9502e49fe16dc7cd"
+   },
+   {
+    "path": "CasesDoor.cls",
+    "sha256": "e2e288e381fb44c418d30106171c305ba8f9b82164f6354970fe67df43307590"
+   },
+   {
+    "path": "CasesDesk.cls",
+    "sha256": "483c2145b4dddf99e666397778c0b8a480eb2d830c1b93812bcfd19addcd2767"
+   },
+   {
+    "path": "CasesTime.cls",
+    "sha256": "5ce50e6bae8667b7a9060746c2dc3ab8c8937f2a87fa120000e98d1d980a6533"
+   },
+   {
+    "path": "CasesPolicy.cls",
+    "sha256": "d3a604c93cc55ceaebcfc0a7a8c1474e603ca2339a012d67cdaf7a88e40c0a25"
+   },
+   {
+    "path": "CasesWords.cls",
+    "sha256": "a07b328b092355cbe38d889ab51ce1be8b518c1d179adad67131804567bc5723"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorAsk",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "ask",
+   "path": "/api/cases/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "cases.read"
+  },
+  {
+   "auth": "PROGRAM",
+   "effect": "WRITE",
+   "handler": "doorWork",
+   "maxBytes": 65536,
+   "method": [
+    "POST"
+   ],
+   "name": "work",
+   "path": "/api/casework/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "cases.write"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.next",
+   "method": "toolNext",
+   "title": "What can happen next with a case",
+   "description": "Which steps this role can take now, what is missing for the others, and which roles may do the rest. It changes nothing and is not charged. Ask it before cases.step. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case and role."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.get",
+   "method": "toolGet",
+   "title": "One case, as a role sees it",
+   "description": "The state, what is attached, and the history with who, when and by which rule. What the role may not see is counted and not shown. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case and role."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.find",
+   "method": "toolFind",
+   "title": "Cases of a subject, a state or an owner",
+   "description": "The case that has waited longest comes first. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. role, and system with ref (the subject), state, kind, owner, priority, notEnded, limit up to 50."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.due",
+   "method": "toolDue",
+   "title": "What is overdue, and what comes next",
+   "description": "Deadlines and open promises over all cases, by time. next, when there is more, goes into from of the next call. The plugin sends no reminders: ask this once a day, or more often. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text: {\"role\":\"COMPLAINTS\",\"ownerRole\":\"COMPLAINTS\",\"until\":\"2027-01-08\",\"limit\":20}. Also: owner, overdue true, from."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.policies",
+   "method": "toolPolicies",
+   "title": "The ways of working that are stored",
+   "description": "Each version that was ever published stays. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. Nothing for a list, or policy and version for the text of one."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.open",
+   "method": "toolOpen",
+   "title": "Open a case",
+   "description": "The policy decides the state, the priority and who sees it. The case keeps this version of the policy. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case (a new number of your own), policy, kind, by (who), role, and owner, ownerRole, key."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.attach",
+   "method": "toolAttach",
+   "title": "Attach a reference to a case",
+   "description": "References only: never send what somebody wrote, a name or an address. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case, by, role, id, what (SUBJECT, CONVERSATION, ASSESSMENT, DECISION or a code of your own), sort, system and ref (where it is), and relation, secrecy, standing, key."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.step",
+   "method": "toolStep",
+   "title": "Take a step",
+   "description": "MOVED, or why not: MISSING, OTHER_ROLE, NO_RULE. Only a step that a rule decided is charged. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case, by, role, do, and ifState (refuse when the case is not in this state any more), key (send the same key when you repeat a call)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.promise",
+   "method": "toolPromise",
+   "title": "Record a promise, such as a callback",
+   "description": "What was promised, until when, and whose it is. The policy says who may promise what, and how far ahead. Codes only: no name, no telephone number, no text. Only a refusal by a rule is charged. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text: {\"case\":\"C-17\",\"by\":\"S-1\",\"role\":\"SERVICE\",\"id\":\"p1\",\"what\":\"CALLBACK\",\"due\":\"2027-01-05\",\"key\":\"a6\"}. due is a day or a moment in UTC. Also: owner, ownerRole, secrecy."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.settle",
+   "method": "toolSettle",
+   "title": "Keep, move or cancel a promise",
+   "description": "KEPT, KEPT_LATE, MOVED or CANCELLED, or why not. Only a refusal by a rule is charged. The role is what you say: your own system must know who its people are. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text: {\"case\":\"C-17\",\"by\":\"S-1\",\"role\":\"SERVICE\",\"id\":\"p1\",\"do\":\"KEEP\",\"key\":\"a7\"}. do is KEEP, MOVE (with due) or CANCEL."
+     }
+    }
+   }
+  },
+  {
+   "effect": "DESTRUCTIVE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.erase",
+   "method": "toolErase",
+   "title": "Erase a case for good",
+   "description": "Everything in the case is gone and cannot be brought back. Its number is not given again. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. case, by, role."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "cases.write",
+   "asOf": false,
+   "name": "cases.policy_put",
+   "method": "toolPolicyPut",
+   "title": "Publish a way of working",
+   "description": "It is checked first: a state without a way to an end, a step that needs what nobody may attach, a role that acts and does not see. NOT_PUBLISHED names each problem. Cases that are open keep their version; who sees what follows the newest one. cases.words gives the words and two examples of a policy.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "description": "JSON text. by, policy (an object with name, opens, attach, steps, views, ends) and try (true: check only)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "cases.read",
+   "asOf": false,
+   "name": "cases.words",
+   "method": "toolWords",
+   "title": "The words of a policy, and two examples",
+   "description": "What a policy may say, what each status means, and two policies that can be sent as they are. Call it first.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
