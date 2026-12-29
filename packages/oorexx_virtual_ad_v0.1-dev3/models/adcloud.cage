@@ -1,0 +1,25 @@
+# The second controller stands in a cloud, at the end of a VPN. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch   CORE
+vlan     10  HQ
+vlan     30  CLOUDLINE
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.30.1 vlan 30 port 22
+uses     VirtualAd.cls
+dc       DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 site HQ load ./people.ps1
+cloud    IBMC    ibm 10.0.30.2 vlan 30 port 6  10.3.0.0/16
+in       IBMC    create-vpc shop 10.3.0.0/16
+in       IBMC    create-subnet back shop 10.3.1.0/24 az-a private
+in       IBMC    create-sg ad shop
+in       IBMC    sg-rule ad in allow tcp 10.0.10.0/24 88-88
+in       IBMC    sg-rule ad in allow tcp 10.0.10.0/24 135-135
+in       IBMC    sg-rule ad in allow tcp 10.0.10.0/24 389-389
+in       IBMC    sg-rule ad in allow tcp 10.0.10.0/24 9389-9389
+in       IBMC    sg-rule ad in allow tcp 10.0.10.0/24 49667-49667
+in       IBMC    sg-rule ad in allow udp 10.0.10.0/24 53-53
+in       IBMC    create-vpn-gateway onprem shop
+in       IBMC    create-vpn-connection onprem 10.0.10.0/24
+in       IBMC    add-route shop-main-rt 10.0.10.0/24 vpn:onprem
+in       IBMC    create-instance DC2 back 10.3.1.5 ad az-a vsi
+dc       DC2     10.3.1.5 cloud IBMC         shop.example site CLOUD
+adpc     HQPC    10.0.10.50 vlan 10 port 3   shop.example site HQ dns 10.0.10.5,10.3.1.5
+adpc     FARPC   10.0.10.51 vlan 10 port 4   shop.example site CLOUD dns 10.3.1.5,10.0.10.5
+linux    WEB     10.0.10.40 vlan 10 port 5
