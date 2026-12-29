@@ -1,0 +1,979 @@
+****A  START  JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.18 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.18 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.18 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.18 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+
+                                                J E S 2   J O B   L O G
+
+
+10.21.16 JOB    1  IEF677I WARNING MESSAGE(S) FOR JOB FLLOAD68 ISSUED
+10.21.16 JOB    1  $HASP373 FLLOAD68 STARTED - INIT  1 - CLASS A - SYS TK5R
+10.21.16 JOB    1  IEF403I FLLOAD68 - STARTED - TIME=10.21.16
+10.21.16 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.21.16 JOB    1  FLLOAD68   DELSTEP             IDCAMS    RC= 0008
+10.21.17 JOB    1  FLLOAD68   COB                 IKFCBL00  RC= 0004
+10.21.17 JOB    1  FLLOAD68   LKED                IEWL      RC= 0000
+10.21.18 JOB    1  FLLOAD68   GO                  FLLOAD68  RC= 0000
+10.21.18 JOB    1  FLLOAD68   VERIFY              IDCAMS    RC= 0000
+10.21.18 JOB    1  IEF404I FLLOAD68 - ENDED - TIME=10.21.18
+10.21.18 JOB    1  $HASP395 FLLOAD68 ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+       952 CARDS READ
+
+
+       847 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.04 MINUTES EXECUTION TIME
+
+    1     //FLLOAD68 JOB (ACCT),'FLYLO68',CLASS=A,MSGCLASS=A,USER=HERC01,         JOB    1
+          // PASSWORD=,MSGLEVEL=(1,1)
+    2     //DELSTEP EXEC PGM=IDCAMS
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSIN DD *
+    5     //COB EXEC PGM=IKFCBL00,
+          // PARM='LOAD,NODECK,SUPMAP,SIZE=2048K,BUF=1024K,XREF'
+    6     //SYSPRINT DD SYSOUT=*
+    7     //SYSPUNCH DD DUMMY
+    8     //SYSLIB DD DSN=SYS1.COBLIB,DISP=SHR
+    9     //SYSUT1 DD UNIT=SYSDA,SPACE=(460,(700,100))
+   10     //SYSUT2 DD UNIT=SYSDA,SPACE=(460,(700,100))
+   11     //SYSUT3 DD UNIT=SYSDA,SPACE=(460,(700,100))
+   12     //SYSUT4 DD UNIT=SYSDA,SPACE=(460,(700,100))
+   13     //SYSLIN DD DSN=&&LOADSET,DISP=(NEW,PASS),UNIT=SYSDA,
+          // SPACE=(80,(500,100))
+   14     //SYSIN DD *
+   15     //LKED EXEC PGM=IEWL,PARM='LIST,XREF,LET',COND=(5,LT,COB)
+   16     //SYSLIN DD DSN=&&LOADSET,DISP=(OLD,DELETE)
+   17     // DD DDNAME=SYSIN
+   18     //SYSLMOD DD DSN=&&GODATA(FLLOAD68),DISP=(NEW,PASS),UNIT=SYSDA,
+          // SPACE=(1024,(50,20,1))
+   19     //SYSLIB DD DSN=SYS1.COBLIB,DISP=SHR
+   20     //SYSUT1 DD UNIT=SYSDA,SPACE=(1024,(50,20))
+   21     //SYSPRINT DD SYSOUT=*
+   22     //SYSIN DD *
+   23     //GO EXEC PGM=FLLOAD68,COND=((5,LT,COB),(5,LT,LKED))
+   24     //STEPLIB DD DSN=&&GODATA,DISP=SHR
+   25     //CSVIN DD *
+   26     //PAXOUT DD DSN=HERC01.FLYLO.PAXOUT,DISP=(NEW,CATLG,DELETE),
+          // UNIT=SYSDA,SPACE=(TRK,(5,1)),
+          // DCB=(RECFM=FB,LRECL=240,BLKSIZE=2400)
+   27     //REPORT DD SYSOUT=*
+   28     //SYSOUT DD SYSOUT=*
+   29     //SYSUDUMP DD SYSOUT=*
+   30     //VERIFY EXEC PGM=IDCAMS,COND=((5,LT,COB),(5,LT,LKED))
+   31     //SYSPRINT DD SYSOUT=*
+   32     //SYSIN DD *
+          //
+
+ STMT NO. MESSAGE
+-
+   24     IEF648I INVALID DISP FIELD- PASS SUBSTITUTED
+IEF236I ALLOC. FOR FLLOAD68 DELSTEP
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF237I 190  ALLOCATED TO SYS00001
+IEF142I FLLOAD68 DELSTEP - STEP WAS EXECUTED - COND CODE 0008
+IEF285I   JES2.JOB00001.SO0106                         SYSOUT
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF285I   SYS1.UCAT.TSO                                KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF373I STEP /DELSTEP / START 26361.1021
+IEF374I STEP /DELSTEP / STOP  26361.1021 CPU    0MIN 00.11SEC SRB    0MIN 00.01SEC VIRT   200K SYS   228K
+************************************************************************************************************************************
+*     1. Jobstep of job: FLLOAD68    Stepname: DELSTEP     Program name: IDCAMS     Executed on 27.12.26 from 10.21.16 to 10.21.16 *
+*         elapsed time  00:00:00,17                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,12               Virtual Storage used:    200K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,12   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     DMY.......0 DMY.......0 190.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,20                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR FLLOAD68 COB
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I DMY  ALLOCATED TO SYSPUNCH
+IEF237I 390  ALLOCATED TO SYSLIB
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I 293  ALLOCATED TO SYSUT2
+IEF237I 291  ALLOCATED TO SYSUT3
+IEF237I 290  ALLOCATED TO SYSUT4
+IEF237I 291  ALLOCATED TO SYSLIN
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I FLLOAD68 COB - STEP WAS EXECUTED - COND CODE 0004
+IEF285I   JES2.JOB00001.SO0107                         SYSOUT
+IEF285I   SYS1.COBLIB                                  KEPT          *--------0
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.R0000001     DELETED       *--------9
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.R0000002     DELETED       *--------6
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.R0000003     DELETED       *-------14
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.R0000004     DELETED       *--------7
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.LOADSET      PASSED        *------189
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF373I STEP /COB     / START 26361.1021
+IEF374I STEP /COB     / STOP  26361.1021 CPU    0MIN 00.75SEC SRB    0MIN 00.09SEC VIRT   820K SYS   220K
+************************************************************************************************************************************
+*     2. Jobstep of job: FLLOAD68    Stepname: COB         Program name: IKFCBL00   Executed on 27.12.26 from 10.21.16 to 10.21.17 *
+*         elapsed time  00:00:01,37                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,84               Virtual Storage used:    820K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,84   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:    360                                                                           *
+*     DMY.......0 DMY.......0 390.......0 292.......9 293.......6 291......14 290.......7 291.....189 DMY.......0                  *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          1,40                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR FLLOAD68 LKED
+IEF237I 291  ALLOCATED TO SYSLIN
+IEF237I JES2 ALLOCATED TO
+IEF237I 293  ALLOCATED TO SYSLMOD
+IEF237I 390  ALLOCATED TO SYSLIB
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF142I FLLOAD68 LKED - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.LOADSET      DELETED       *------190
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SI0103                         SYSIN
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.GODATA       PASSED        *-------10
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS1.COBLIB                                  KEPT          *-------23
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.R0000005     DELETED       *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SO0108                         SYSOUT
+IEF373I STEP /LKED    / START 26361.1021
+IEF374I STEP /LKED    / STOP  26361.1021 CPU    0MIN 00.13SEC SRB    0MIN 00.03SEC VIRT   264K SYS   208K
+************************************************************************************************************************************
+*     3. Jobstep of job: FLLOAD68    Stepname: LKED        Program name: IEWL       Executed on 27.12.26 from 10.21.17 to 10.21.17 *
+*         elapsed time  00:00:00,30                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,16               Virtual Storage used:    264K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,16   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      2                                                                           *
+*     291.....190 DMY.......0 293......10 390......23 292.......0 DMY.......0                                                      *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,26                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR FLLOAD68 GO
+IEF237I 293  ALLOCATED TO STEPLIB
+IEF237I JES2 ALLOCATED TO CSVIN
+IEF237I 191  ALLOCATED TO PAXOUT
+IEF237I 190  ALLOCATED TO SYS00001
+IEF237I JES2 ALLOCATED TO REPORT
+IEF237I JES2 ALLOCATED TO SYSOUT
+IEF237I JES2 ALLOCATED TO SYSUDUMP
+IEF142I FLLOAD68 GO - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.GODATA       PASSED        *--------0
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   JES2.JOB00001.SI0104                         SYSIN
+IEF285I   HERC01.FLYLO.PAXOUT                          CATALOGED     *-------18
+IEF285I   VOL SER NOS= TSO002.
+IEF285I   SYS1.UCAT.TSO                                KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF285I   JES2.JOB00001.SO0109                         SYSOUT
+IEF285I   JES2.JOB00001.SO0110                         SYSOUT
+IEF285I   JES2.JOB00001.SO0111                         SYSOUT
+IEF373I STEP /GO      / START 26361.1021
+IEF374I STEP /GO      / STOP  26361.1021 CPU    0MIN 00.55SEC SRB    0MIN 00.00SEC VIRT    28K SYS   216K
+************************************************************************************************************************************
+*     4. Jobstep of job: FLLOAD68    Stepname: GO          Program name: FLLOAD68   Executed on 27.12.26 from 10.21.17 to 10.21.18 *
+*         elapsed time  00:00:00,70                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,55               Virtual Storage used:     28K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,55   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:    543                                                                           *
+*     293.......0 DMY.......0 191......18 190.......0 DMY.......0 DMY.......0 DMY.......0                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,91                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR FLLOAD68 VERIFY
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF237I 190  ALLOCATED TO SYS00002
+IEF237I 191  ALLOCATED TO SYS00003
+IEF285I   HERC01.FLYLO.PAXOUT                          KEPT          *--------5
+IEF285I   VOL SER NOS= TSO002.
+IEF142I FLLOAD68 VERIFY - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00001.SO0112                         SYSOUT
+IEF285I   JES2.JOB00001.SI0105                         SYSIN
+IEF285I   SYS1.UCAT.TSO                                KEPT          *--------0
+IEF285I   VOL SER NOS= TSO001.
+IEF373I STEP /VERIFY  / START 26361.1021
+IEF374I STEP /VERIFY  / STOP  26361.1021 CPU    0MIN 00.16SEC SRB    0MIN 00.01SEC VIRT   248K SYS   244K
+************************************************************************************************************************************
+*     5. Jobstep of job: FLLOAD68    Stepname: VERIFY      Program name: IDCAMS     Executed on 27.12.26 from 10.21.18 to 10.21.18 *
+*         elapsed time  00:00:00,22                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,17               Virtual Storage used:    248K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,17   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      2                                                                           *
+*     DMY.......0 DMY.......0 190.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,28                                             *
+************************************************************************************************************************************
+IEF237I 293  ALLOCATED TO SYS00004
+IEF285I   SYS26361.T102118.RA000.FLLOAD68.R0000004     KEPT          *--------0
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26361.T102116.RA000.FLLOAD68.GODATA       DELETED
+IEF285I   VOL SER NOS= WORK04.
+IEF375I  JOB /FLLOAD68/ START 26361.1021
+IEF376I  JOB /FLLOAD68/ STOP  26361.1021 CPU    0MIN 01.70SEC SRB    0MIN 00.14SEC
+
+IDCAMS  SYSTEM SERVICES                                           TIME: 10:21:16        12/27/26     PAGE   1
+
+
+  DELETE HERC01.FLYLO.PAXOUT PURGE
+
+IDC3012I ENTRY HERC01.FLYLO.PAXOUT NOT FOUND
+IDC3009I ** VSAM CATALOG RETURN CODE IS 8 - REASON CODE IS IGG0CLAG-6
+IDC0551I **ENTRY HERC01.FLYLO.PAXOUT NOT DELETED
+
+IDC0001I FUNCTION COMPLETED, HIGHEST CONDITION CODE WAS 8
+
+
+
+IDC0002I IDCAMS PROCESSING COMPLETE. MAXIMUM CONDITION CODE WAS 8
+
+  CB545 V2 LVL78 01MAY72                 IBM OS AMERICAN NATIONAL STANDARD COBOL                       DATE DEC 27,2026
+
+
+   1
+
+
+00001         ******************************************************************
+00002         * FLLOAD68 - FlyLo passenger loader, ANS COBOL 1968 style.
+00003         * Architecture: Tom Dyer. For IBM OS ANS COBOL (IKFCBL00)
+00004         * on MVS 3.8 TK5. Written in the 1968 subset only:
+00005         * sentences end with periods, loops are
+00006         * PERFORM paragraph UNTIL, characters are reached by
+00007         * OCCURS tables and subscripts.
+00008         *
+00009         * Input  CSVIN  : 80-char cards, 3 cards per CSV record.
+00010         *          Column 1 is the chunk number 1, 2 or 3,
+00011         *          columns 2-80 carry 79 characters of the CSV
+00012         *          line (passengers-fl404.csv, pound sign
+00013         *          transliterated GBP, n-acute to n, as in the
+00014         *          OS4 PF load). 237 characters assembled.
+00015         * Output PAXOUT : sequential FB 240, 3-digit sequence,
+00016         *          blank, then the CSV text verbatim.
+00017         * Output REPORT : sequential FB 80 report lines.
+00018         * Every data record is counted written or rejected
+00019         * with a reason. Header counted separately. A seat
+00020         * may be held once per flight: a duplicate seat in
+00021         * the input is rejected, never written over.
+00022         ******************************************************************
+00023          IDENTIFICATION DIVISION.
+00024          PROGRAM-ID. FLLOAD68.
+00025          ENVIRONMENT DIVISION.
+00026          CONFIGURATION SECTION.
+00027          SOURCE-COMPUTER. IBM-370.
+00028          OBJECT-COMPUTER. IBM-370.
+00029          INPUT-OUTPUT SECTION.
+00030          FILE-CONTROL.
+00031              SELECT CSV-IN ASSIGN TO UT-S-CSVIN.
+00032              SELECT PAX-OUT ASSIGN TO UT-S-PAXOUT.
+00033              SELECT RPT-OUT ASSIGN TO UT-S-REPORT.
+00034          DATA DIVISION.
+00035          FILE SECTION.
+00036          FD  CSV-IN
+00037              RECORD CONTAINS 80 CHARACTERS
+00038              BLOCK CONTAINS 1 RECORDS
+00039              LABEL RECORDS ARE OMITTED
+00040              DATA RECORD IS CARD-REC.
+00041          01  CARD-REC.
+00042              05  CARD-CHUNK          PIC X.
+00043              05  CARD-TEXT           OCCURS 79 PIC X.
+00044          FD  PAX-OUT
+00045              RECORD CONTAINS 240 CHARACTERS
+00046              BLOCK CONTAINS 10 RECORDS
+00047              LABEL RECORDS ARE OMITTED
+00048              DATA RECORD IS PAX-REC.
+00049          01  PAX-REC.
+00050              05  PAX-SEQ             PIC 999.
+00051              05  PAX-BLANK           PIC X.
+00052              05  PAX-TEXT            OCCURS 236 PIC X.
+00053          FD  RPT-OUT
+00054              RECORD CONTAINS 80 CHARACTERS
+
+   2
+
+
+00055              BLOCK CONTAINS 10 RECORDS
+00056              LABEL RECORDS ARE OMITTED
+00057              DATA RECORD IS RPT-REC.
+00058          01  RPT-REC                 PIC X(80).
+00059          WORKING-STORAGE SECTION.
+00060          01  WS-FLAGS.
+00061              05  WS-EOF              PIC X VALUE 'N'.
+00062              05  WS-VALID            PIC X VALUE 'Y'.
+00063              05  WS-WHY              PIC X(30) VALUE SPACES.
+00064              05  WS-EXPECT           PIC X VALUE '1'.
+00065              05  WS-EXPECT-N         PIC 9 VALUE 1.
+00066              05  WS-NAME-FOUND       PIC X VALUE 'N'.
+00067          01  WS-COUNTS.
+00068              05  WS-READ             PIC 9(4) VALUE ZERO.
+00069              05  WS-HEADER           PIC 9(4) VALUE ZERO.
+00070              05  WS-DATA             PIC 9(4) VALUE ZERO.
+00071              05  WS-WRITTEN          PIC 9(4) VALUE ZERO.
+00072              05  WS-REJECTED         PIC 9(4) VALUE ZERO.
+00073              05  WS-CARD-ERR         PIC 9(4) VALUE ZERO.
+00074              05  WS-SEQ              PIC 9(4) VALUE ZERO.
+00075          01  WS-WORK.
+00076              05  WS-I                PIC 9(4) COMP VALUE ZERO.
+00077              05  WS-J                PIC 9(4) COMP VALUE ZERO.
+00078              05  WS-BASE             PIC 9(4) COMP VALUE ZERO.
+00079              05  WS-FROM             PIC 9(4) COMP VALUE ZERO.
+00080              05  WS-TO               PIC 9(4) COMP VALUE ZERO.
+00081              05  WS-COMMAS           PIC 9(4) COMP VALUE ZERO.
+00082              05  WS-CPOS-TBL.
+00083                  10  WS-CPOS         OCCURS 10 PIC 9(4) COMP.
+00084              05  WS-AGE              PIC 9(4) VALUE ZERO.
+00085              05  WS-AGE-DIGITS       PIC 9(4) VALUE ZERO.
+00086              05  WS-DIGIT-X          PIC X VALUE '0'.
+00087              05  WS-DIGIT REDEFINES WS-DIGIT-X PIC 9.
+00088              05  WS-SEAT-ROW         PIC 9(4) VALUE ZERO.
+00089              05  WS-SEAT-LET         PIC X VALUE SPACE.
+00090              05  WS-SEEN-COUNT       PIC 9(4) COMP VALUE ZERO.
+00091              05  WS-DUP              PIC X VALUE 'N'.
+00092          01  WS-BUF.
+00093              05  WS-BUF-CH           OCCURS 237 PIC X.
+00094          01  WS-FLT.
+00095              05  WS-FLT-CH           OCCURS 6 PIC X.
+00096          01  WS-ROUTE.
+00097              05  WS-ROUTE-CH         OCCURS 7 PIC X.
+00098          01  WS-PNR.
+00099              05  WS-PNR-CH           OCCURS 6 PIC X.
+00100          01  WS-SEEN-TBL.
+00101              05  WS-SEEN             OCCURS 200.
+00102                  10  WS-SEEN-ROW     PIC 99.
+00103                  10  WS-SEEN-LET     PIC X.
+00104          01  WS-EDITED.
+00105              05  WS-E1               PIC ZZ9.
+00106              05  WS-E2               PIC ZZ9.
+00107              05  WS-E3               PIC ZZ9.
+00108              05  WS-E4               PIC ZZ9.
+00109          01  WS-RPT-LINE.
+00110              05  WS-RPT-TEXT         PIC X(32) VALUE SPACES.
+00111              05  WS-RPT-N1           PIC ZZ9.
+
+   3
+
+
+00112              05  WS-RPT-MID          PIC X(2) VALUE SPACES.
+00113              05  WS-RPT-TAIL         PIC X(30) VALUE SPACES.
+00114          PROCEDURE DIVISION.
+00115          MAIN-PARA.
+00116              OPEN INPUT CSV-IN OUTPUT PAX-OUT RPT-OUT.
+00117              MOVE 'FLLOAD68 FLYLO PASSENGER LOADER FL-404'
+00118                  TO RPT-REC.
+00119              WRITE RPT-REC.
+00120              PERFORM READ-RECORD.
+00121              PERFORM PROCESS-RECORD UNTIL WS-EOF = 'Y'.
+00122              PERFORM WRITE-SUMMARY.
+00123              CLOSE CSV-IN PAX-OUT RPT-OUT.
+00124              MOVE WS-DATA TO WS-E1.
+00125              MOVE WS-WRITTEN TO WS-E2.
+00126              MOVE WS-REJECTED TO WS-E3.
+00127              MOVE WS-HEADER TO WS-E4.
+00128              DISPLAY 'FLLOAD68 DATA' WS-E1 ' WRITTEN' WS-E2
+00129                  ' REJECTED' WS-E3 ' HEADER' WS-E4.
+00130              STOP RUN.
+00131          READ-RECORD.
+00132              MOVE SPACES TO WS-BUF.
+00133              MOVE '1' TO WS-EXPECT.
+00134              MOVE 1 TO WS-EXPECT-N.
+00135              PERFORM READ-CARD.
+00136              IF WS-EOF NOT = 'Y'
+00137                  MOVE '2' TO WS-EXPECT
+00138                  MOVE 2 TO WS-EXPECT-N
+00139                  PERFORM READ-CARD.
+00140              IF WS-EOF NOT = 'Y'
+00141                  MOVE '3' TO WS-EXPECT
+00142                  MOVE 3 TO WS-EXPECT-N
+00143                  PERFORM READ-CARD.
+00144          READ-CARD.
+00145              READ CSV-IN AT END MOVE 'Y' TO WS-EOF.
+00146              IF WS-EOF NOT = 'Y' PERFORM COPY-CARD.
+00147          COPY-CARD.
+00148              IF CARD-CHUNK NOT = WS-EXPECT
+00149                  ADD 1 TO WS-CARD-ERR.
+00150              COMPUTE WS-BASE = (WS-EXPECT-N - 1) * 79.
+00151              MOVE 1 TO WS-I.
+00152              PERFORM COPY-CARD-ONE UNTIL WS-I > 79.
+00153          COPY-CARD-ONE.
+00154              COMPUTE WS-J = WS-BASE + WS-I.
+00155              MOVE CARD-TEXT (WS-I) TO WS-BUF-CH (WS-J).
+00156              ADD 1 TO WS-I.
+00157          PROCESS-RECORD.
+00158              ADD 1 TO WS-READ.
+00159              PERFORM PARSE-FIELDS.
+00160              IF WS-FLT = 'flight'
+00161                  PERFORM HEADER-ROW
+00162              ELSE
+00163                  PERFORM DATA-ROW.
+00164              PERFORM READ-RECORD.
+00165          HEADER-ROW.
+00166              ADD 1 TO WS-HEADER.
+00167          DATA-ROW.
+00168              ADD 1 TO WS-DATA.
+
+   4
+
+
+00169              MOVE 'Y' TO WS-VALID.
+00170              MOVE SPACES TO WS-WHY.
+00171              PERFORM VALIDATE-ROW.
+00172              IF WS-VALID = 'Y'
+00173                  PERFORM WRITE-ROW
+00174              ELSE
+00175                  PERFORM REJECT-ROW.
+00176          PARSE-FIELDS.
+00177              MOVE ZERO TO WS-COMMAS.
+00178              MOVE SPACES TO WS-FLT WS-ROUTE WS-PNR.
+00179              MOVE 1 TO WS-I.
+00180              PERFORM INIT-CPOS UNTIL WS-I > 10.
+00181              MOVE 1 TO WS-I.
+00182              PERFORM SCAN-ONE UNTIL WS-I > 237.
+00183              IF WS-COMMAS > 0 PERFORM EXTRACT-FLT.
+00184              IF WS-COMMAS > 1 PERFORM EXTRACT-ROUTE.
+00185              IF WS-COMMAS > 3 PERFORM EXTRACT-PNR.
+00186          INIT-CPOS.
+00187              MOVE ZERO TO WS-CPOS (WS-I).
+00188              ADD 1 TO WS-I.
+00189          SCAN-ONE.
+00190              IF WS-BUF-CH (WS-I) = ','
+00191                  ADD 1 TO WS-COMMAS
+00192                  IF WS-COMMAS < 11
+00193                      MOVE WS-I TO WS-CPOS (WS-COMMAS).
+00194              ADD 1 TO WS-I.
+00195          EXTRACT-FLT.
+00196              MOVE 1 TO WS-FROM.
+00197              COMPUTE WS-TO = WS-CPOS (1) - 1.
+00198              MOVE 1 TO WS-I.
+00199              MOVE 1 TO WS-J.
+00200              PERFORM COPY-FLT-ONE UNTIL WS-I > WS-TO.
+00201          COPY-FLT-ONE.
+00202              COMPUTE WS-BASE = WS-FROM + WS-I - 1.
+00203              IF WS-J < 7
+00204                  MOVE WS-BUF-CH (WS-BASE) TO WS-FLT-CH (WS-J).
+00205              ADD 1 TO WS-I.
+00206              ADD 1 TO WS-J.
+00207          EXTRACT-ROUTE.
+00208              COMPUTE WS-FROM = WS-CPOS (1) + 1.
+00209              COMPUTE WS-TO = WS-CPOS (2) - WS-CPOS (1) - 1.
+00210              MOVE 1 TO WS-I.
+00211              MOVE 1 TO WS-J.
+00212              PERFORM COPY-ROUTE-ONE UNTIL WS-I > WS-TO.
+00213          COPY-ROUTE-ONE.
+00214              COMPUTE WS-BASE = WS-FROM + WS-I - 1.
+00215              IF WS-J < 8
+00216                  MOVE WS-BUF-CH (WS-BASE) TO WS-ROUTE-CH (WS-J).
+00217              ADD 1 TO WS-I.
+00218              ADD 1 TO WS-J.
+00219          EXTRACT-PNR.
+00220              COMPUTE WS-FROM = WS-CPOS (3) + 1.
+00221              COMPUTE WS-TO = WS-CPOS (4) - WS-CPOS (3) - 1.
+00222              MOVE 1 TO WS-I.
+00223              MOVE 1 TO WS-J.
+00224              PERFORM COPY-PNR-ONE UNTIL WS-I > WS-TO.
+00225          COPY-PNR-ONE.
+
+   5
+
+
+00226              COMPUTE WS-BASE = WS-FROM + WS-I - 1.
+00227              IF WS-J < 7
+00228                  MOVE WS-BUF-CH (WS-BASE) TO WS-PNR-CH (WS-J).
+00229              ADD 1 TO WS-I.
+00230              ADD 1 TO WS-J.
+00231          VALIDATE-ROW.
+00232              IF WS-COMMAS NOT = 10
+00233                  MOVE 'N' TO WS-VALID
+00234                  MOVE 'NOT 11 CSV FIELDS' TO WS-WHY.
+00235              IF WS-VALID = 'Y' AND WS-FLT NOT = 'FL-404'
+00236                  MOVE 'N' TO WS-VALID
+00237                  MOVE 'FLIGHT NOT FL-404' TO WS-WHY.
+00238              IF WS-VALID = 'Y' AND WS-ROUTE NOT = 'LTN-AGP'
+00239                  MOVE 'N' TO WS-VALID
+00240                  MOVE 'ROUTE NOT LTN-AGP' TO WS-WHY.
+00241              IF WS-VALID = 'Y' AND WS-PNR = SPACES
+00242                  MOVE 'N' TO WS-VALID
+00243                  MOVE 'PNR BLANK' TO WS-WHY.
+00244              IF WS-VALID = 'Y' PERFORM CHECK-NAME.
+00245              IF WS-VALID = 'Y' PERFORM CHECK-AGE.
+00246              IF WS-VALID = 'Y' PERFORM CHECK-SEAT.
+00247          CHECK-NAME.
+00248              MOVE 'N' TO WS-NAME-FOUND.
+00249              COMPUTE WS-I = WS-CPOS (6) + 1.
+00250              COMPUTE WS-TO = WS-CPOS (7) - 1.
+00251              PERFORM NAME-ONE UNTIL WS-I > WS-TO.
+00252              IF WS-NAME-FOUND = 'N'
+00253                  MOVE 'N' TO WS-VALID
+00254                  MOVE 'PASSENGER NAME BLANK' TO WS-WHY.
+00255          NAME-ONE.
+00256              IF WS-BUF-CH (WS-I) NOT = SPACE
+00257                  MOVE 'Y' TO WS-NAME-FOUND.
+00258              ADD 1 TO WS-I.
+00259          CHECK-AGE.
+00260              MOVE ZERO TO WS-AGE WS-AGE-DIGITS.
+00261              COMPUTE WS-I = WS-CPOS (7) + 1.
+00262              COMPUTE WS-TO = WS-CPOS (8) - 1.
+00263              PERFORM AGE-ONE UNTIL WS-I > WS-TO.
+00264              IF WS-AGE-DIGITS = 0 OR WS-AGE > 150
+00265                  MOVE 'N' TO WS-VALID
+00266                  MOVE 'AGE NOT NUMERIC OR RANGE' TO WS-WHY.
+00267          AGE-ONE.
+00268              IF WS-BUF-CH (WS-I) IS NUMERIC
+00269                  ADD 1 TO WS-AGE-DIGITS
+00270                  MOVE WS-BUF-CH (WS-I) TO WS-DIGIT-X
+00271                  COMPUTE WS-AGE = WS-AGE * 10 + WS-DIGIT
+00272              ELSE
+00273                  IF WS-BUF-CH (WS-I) NOT = SPACE
+00274                      MOVE 'N' TO WS-VALID
+00275                      MOVE 'AGE NOT NUMERIC' TO WS-WHY.
+00276              ADD 1 TO WS-I.
+00277          CHECK-SEAT.
+00278              MOVE ZERO TO WS-SEAT-ROW.
+00279              MOVE SPACE TO WS-SEAT-LET.
+00280              COMPUTE WS-I = WS-CPOS (2) + 1.
+00281              COMPUTE WS-TO = WS-CPOS (3) - 1.
+00282              PERFORM SEAT-ONE UNTIL WS-I > WS-TO.
+
+   6
+
+
+00283              IF WS-SEAT-ROW < 1 OR WS-SEAT-ROW > 30
+00284                  MOVE 'N' TO WS-VALID
+00285                  MOVE 'SEAT ROW NOT 1 TO 30' TO WS-WHY.
+00286              IF WS-SEAT-LET < 'A' OR WS-SEAT-LET > 'F'
+00287                  MOVE 'N' TO WS-VALID
+00288                  MOVE 'SEAT LETTER NOT A TO F' TO WS-WHY.
+00289              IF WS-VALID = 'Y' PERFORM CHECK-DUP.
+00290          SEAT-ONE.
+00291              IF WS-BUF-CH (WS-I) IS NUMERIC
+00292                  MOVE WS-BUF-CH (WS-I) TO WS-DIGIT-X
+00293                  COMPUTE WS-SEAT-ROW = WS-SEAT-ROW * 10
+00294                      + WS-DIGIT
+00295              ELSE
+00296                  IF WS-BUF-CH (WS-I) NOT = SPACE
+00297                      MOVE WS-BUF-CH (WS-I) TO WS-SEAT-LET.
+00298              ADD 1 TO WS-I.
+00299          CHECK-DUP.
+00300              MOVE 'N' TO WS-DUP.
+00301              MOVE 1 TO WS-I.
+00302              PERFORM DUP-ONE UNTIL WS-I > WS-SEEN-COUNT.
+00303              IF WS-DUP = 'Y'
+00304                  MOVE 'N' TO WS-VALID
+00305                  MOVE 'SEAT DUPLICATE ON FLIGHT' TO WS-WHY.
+00306              IF WS-VALID = 'Y' AND WS-SEEN-COUNT < 200
+00307                  ADD 1 TO WS-SEEN-COUNT
+00308                  MOVE WS-SEAT-ROW TO WS-SEEN-ROW (WS-SEEN-COUNT)
+00309                  MOVE WS-SEAT-LET TO WS-SEEN-LET (WS-SEEN-COUNT).
+00310          DUP-ONE.
+00311              IF WS-SEEN-ROW (WS-I) = WS-SEAT-ROW
+00312                  AND WS-SEEN-LET (WS-I) = WS-SEAT-LET
+00313                  MOVE 'Y' TO WS-DUP.
+00314              ADD 1 TO WS-I.
+00315          WRITE-ROW.
+00316              ADD 1 TO WS-WRITTEN.
+00317              ADD 1 TO WS-SEQ.
+00318              MOVE WS-SEQ TO PAX-SEQ.
+00319              MOVE SPACE TO PAX-BLANK.
+00320              MOVE 1 TO WS-I.
+00321              PERFORM COPY-OUT-ONE UNTIL WS-I > 236.
+00322              WRITE PAX-REC.
+00323          COPY-OUT-ONE.
+00324              MOVE WS-BUF-CH (WS-I) TO PAX-TEXT (WS-I).
+00325              ADD 1 TO WS-I.
+00326          REJECT-ROW.
+00327              ADD 1 TO WS-REJECTED.
+00328              MOVE SPACES TO WS-RPT-LINE.
+00329              MOVE 'FLLOAD68 REJECT DATA ROW' TO WS-RPT-TEXT.
+00330              MOVE WS-DATA TO WS-RPT-N1.
+00331              MOVE WS-WHY TO WS-RPT-TAIL.
+00332              MOVE WS-RPT-LINE TO RPT-REC.
+00333              WRITE RPT-REC.
+00334              DISPLAY 'FLLOAD68 REJECT ' WS-WHY.
+00335          WRITE-SUMMARY.
+00336              MOVE SPACES TO WS-RPT-LINE.
+00337              MOVE 'FLLOAD68 HEADER ROWS' TO WS-RPT-TEXT.
+00338              MOVE WS-HEADER TO WS-RPT-N1.
+00339              MOVE WS-RPT-LINE TO RPT-REC.
+
+   7
+
+
+00340              WRITE RPT-REC.
+00341              MOVE SPACES TO WS-RPT-LINE.
+00342              MOVE 'FLLOAD68 DATA ROWS READ' TO WS-RPT-TEXT.
+00343              MOVE WS-DATA TO WS-RPT-N1.
+00344              MOVE WS-RPT-LINE TO RPT-REC.
+00345              WRITE RPT-REC.
+00346              MOVE SPACES TO WS-RPT-LINE.
+00347              MOVE 'FLLOAD68 PASSENGERS WRITTEN' TO WS-RPT-TEXT.
+00348              MOVE WS-WRITTEN TO WS-RPT-N1.
+00349              MOVE WS-RPT-LINE TO RPT-REC.
+00350              WRITE RPT-REC.
+00351              MOVE SPACES TO WS-RPT-LINE.
+00352              MOVE 'FLLOAD68 ROWS REJECTED' TO WS-RPT-TEXT.
+00353              MOVE WS-REJECTED TO WS-RPT-N1.
+00354              MOVE WS-RPT-LINE TO RPT-REC.
+00355              WRITE RPT-REC.
+00356              MOVE SPACES TO WS-RPT-LINE.
+00357              MOVE 'FLLOAD68 CARD CHUNK ERRORS' TO WS-RPT-TEXT.
+00358              MOVE WS-CARD-ERR TO WS-RPT-N1.
+00359              MOVE WS-RPT-LINE TO RPT-REC.
+00360              WRITE RPT-REC.
+
+   8
+
+
+
+*STATISTICS*     SOURCE RECORDS =   360     DATA DIVISION STATEMENTS =    65     PROCEDURE DIVISION STATEMENTS =   221
+*OPTIONS IN EFFECT*     SIZE = 2097152  BUF = 1048576  LINECNT = 57  SPACE1, FLAGW,   SEQ,   SOURCE
+*OPTIONS IN EFFECT*     NODMAP, NOPMAP, NOCLIST,   SUPMAP,   XREF,   LOAD, NODECK, APOST, NOTRUNC, NOLIB, NOVERB
+*OPTIONS IN EFFECT*       ZWB
+
+   9
+
+
+                                              CROSS-REFERENCE DICTIONARY
+
+
+ DATA NAMES                       DEFN       REFERENCE
+
+ CSV-IN                           00031      00116  00116  00123  00123  00145
+ CARD-REC                         00041
+ CARD-CHUNK                       00042      00148
+ CARD-TEXT                        00043      00155  00155
+ PAX-OUT                          00032      00116  00116  00123  00123  00322
+ PAX-REC                          00049      00322
+ PAX-SEQ                          00050      00318  00318
+ PAX-BLANK                        00051      00319
+ PAX-TEXT                         00052      00324  00324
+ RPT-OUT                          00033      00116  00116  00119  00123  00123  00333  00340  00345  00350  00355  00360
+ RPT-REC                          00058      00117  00117  00117  00117  00119  00332  00332  00332  00332  00333  00339
+                                             00339  00339  00339  00340  00344  00344  00344  00344  00345  00349  00349
+                                             00349  00349  00350  00354  00354  00354  00354  00355  00359  00359  00359
+                                             00359  00360
+ WS-FLAGS                         00060
+ WS-EOF                           00061      00121  00136  00140  00145  00146
+ WS-VALID                         00062      00169  00172  00233  00235  00236  00238  00239  00241  00242  00244  00245
+                                             00246  00253  00265  00274  00284  00287  00289  00304  00306
+ WS-WHY                           00063      00170  00170  00170  00234  00234  00234  00234  00237  00237  00237  00237
+                                             00240  00240  00240  00240  00243  00243  00243  00243  00254  00254  00254
+                                             00254  00266  00266  00266  00266  00275  00275  00275  00275  00285  00285
+                                             00285  00285  00288  00288  00288  00288  00305  00305  00305  00305  00331
+                                             00334
+ WS-EXPECT                        00064      00133  00137  00141  00148
+ WS-EXPECT-N                      00065      00134  00138  00142  00150
+ WS-NAME-FOUND                    00066      00248  00252  00257
+ WS-COUNTS                        00067
+ WS-READ                          00068      00158  00158  00158
+ WS-HEADER                        00069      00127  00166  00166  00166  00338
+ WS-DATA                          00070      00124  00168  00168  00168  00330  00343
+ WS-WRITTEN                       00071      00125  00316  00316  00316  00348
+ WS-REJECTED                      00072      00126  00327  00327  00327  00353
+ WS-CARD-ERR                      00073      00149  00149  00149  00358
+ WS-SEQ                           00074      00317  00317  00317  00318
+ WS-WORK                          00075
+ WS-I                             00076      00151  00152  00154  00155  00156  00156  00179  00180  00181  00182  00187
+                                             00188  00188  00190  00193  00194  00194  00198  00200  00202  00205  00205
+                                             00210  00212  00214  00217  00217  00222  00224  00226  00229  00229  00249
+                                             00251  00256  00258  00258  00261  00263  00268  00273  00276  00276  00280
+                                             00282  00291  00296  00298  00298  00301  00302  00311  00311  00314  00314
+                                             00320  00321  00324  00324  00325  00325
+ WS-J                             00077      00154  00155  00199  00203  00204  00206  00206  00211  00215  00216  00218
+                                             00218  00223  00227  00228  00230  00230
+ WS-BASE                          00078      00150  00154  00202  00204  00214  00216  00226  00228
+ WS-FROM                          00079      00196  00202  00208  00214  00220  00226
+ WS-TO                            00080      00197  00200  00209  00212  00221  00224  00250  00251  00262  00263  00281
+                                             00282
+ WS-COMMAS                        00081      00177  00183  00184  00185  00191  00191  00192  00193  00232
+ WS-CPOS-TBL                      00082
+ WS-CPOS                          00083      00187  00187  00193  00193  00197  00208  00209  00209  00220  00221  00221
+                                             00249  00250  00261  00262  00280  00281
+ WS-AGE                           00084      00260  00264  00271  00271  00271
+
+  10
+
+
+ WS-AGE-DIGITS                    00085      00260  00264  00269  00269  00269
+ WS-DIGIT-X                       00086      00270  00292
+ WS-DIGIT                         00087      00271  00293
+ WS-SEAT-ROW                      00088      00278  00283  00283  00293  00293  00293  00308  00311
+ WS-SEAT-LET                      00089      00279  00286  00286  00297  00309  00311
+ WS-SEEN-COUNT                    00090      00302  00306  00307  00307  00308  00309
+ WS-DUP                           00091      00300  00303  00313
+ WS-BUF                           00092      00132  00132  00132
+ WS-BUF-CH                        00093      00155  00155  00190  00190  00204  00204  00216  00216  00228  00228  00256
+                                             00256  00268  00268  00270  00273  00273  00291  00291  00292  00296  00296
+                                             00297  00324  00324
+ WS-FLT                           00094      00160  00178  00178  00178  00235
+ WS-FLT-CH                        00095      00204  00204
+ WS-ROUTE                         00096      00178  00178  00178  00238
+ WS-ROUTE-CH                      00097      00216  00216
+ WS-PNR                           00098      00178  00178  00178  00241  00241  00241
+ WS-PNR-CH                        00099      00228  00228
+ WS-SEEN-TBL                      00100
+ WS-SEEN                          00101
+ WS-SEEN-ROW                      00102      00308  00308  00308  00311  00311
+ WS-SEEN-LET                      00103      00309  00309  00311  00311
+ WS-EDITED                        00104
+ WS-E1                            00105      00124  00128
+ WS-E2                            00106      00125  00128
+ WS-E3                            00107      00126  00128
+ WS-E4                            00108      00127  00128
+ WS-RPT-LINE                      00109      00328  00328  00328  00332  00336  00336  00336  00339  00341  00341  00341
+                                             00344  00346  00346  00346  00349  00351  00351  00351  00354  00356  00356
+                                             00356  00359
+ WS-RPT-TEXT                      00110      00329  00329  00329  00329  00337  00337  00337  00337  00342  00342  00342
+                                             00342  00347  00347  00347  00347  00352  00352  00352  00352  00357  00357
+                                             00357  00357
+ WS-RPT-N1                        00111      00330  00338  00343  00348  00353  00358
+ WS-RPT-MID                       00112
+ WS-RPT-TAIL                      00113      00331
+
+
+ PROCEDURE NAMES                  DEFN       REFERENCE
+
+ MAIN-PARA                        00115
+ READ-RECORD                      00131      00120  00164
+ READ-CARD                        00144      00135  00139  00143
+ COPY-CARD                        00147      00146
+ COPY-CARD-ONE                    00153      00152
+ PROCESS-RECORD                   00157      00121
+ HEADER-ROW                       00165      00161
+ DATA-ROW                         00167      00163
+ PARSE-FIELDS                     00176      00159
+ INIT-CPOS                        00186      00180
+ SCAN-ONE                         00189      00182
+ EXTRACT-FLT                      00195      00183
+ COPY-FLT-ONE                     00201      00200
+ EXTRACT-ROUTE                    00207      00184
+ COPY-ROUTE-ONE                   00213      00212
+ EXTRACT-PNR                      00219      00185
+ COPY-PNR-ONE                     00225      00224
+ VALIDATE-ROW                     00231      00171
+
+  11
+
+
+ CHECK-NAME                       00247      00244
+ NAME-ONE                         00255      00251
+ CHECK-AGE                        00259      00245
+ AGE-ONE                          00267      00263
+ CHECK-SEAT                       00277      00246
+ SEAT-ONE                         00290      00282
+ CHECK-DUP                        00299      00289
+ DUP-ONE                          00310      00302
+ WRITE-ROW                        00315      00173
+ COPY-OUT-ONE                     00323      00321
+ REJECT-ROW                       00326      00175
+ WRITE-SUMMARY                    00335      00122
+
+  12
+
+
+ CARD   ERROR MESSAGE
+
+ 124    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 125    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 126    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 127    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 143    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 146    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 175    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 185    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 246    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 254    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 266    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 289    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 309    IKF4072I-W     EXIT FROM PERFORMED PROCEDURE ASSUMED BEFORE PROCEDURE-NAME .
+ 330    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 338    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 343    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 348    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 353    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+ 358    IKF5011I-W     AN INTERMEDIATE RESULT OR A SENDING FIELD MIGHT HAVE ITS HIGH ORDER DIGIT POSITION
+                       TRUNCATED.
+
+
+ F64-LEVEL LINKAGE EDITOR OPTIONS SPECIFIED LIST,XREF,LET
+          DEFAULT OPTION(S) USED -  SIZE=(231424,55296)
+IEW0000     ENTRY FLLOAD68
+IEW0000     NAME FLLOAD68(R)
+
+
+
+                                                CROSS REFERENCE TABLE
+
+
+  CONTROL SECTION                       ENTRY
+
+    NAME    ORIGIN  LENGTH                NAME   LOCATION     NAME   LOCATION     NAME   LOCATION     NAME   LOCATION
+  FLLOAD68      00    2662
+  ILBODSP0*   2668     700
+  ILBOSTP0*   2D68      35
+                                        ILBOSTP1    2D7E
+  ILBOWTB0*   2DA0     100
+
+
+
+
+  LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION             LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION
+      9E0            ILBOSTP0        ILBOSTP0                     9E4            ILBODSP0        ILBODSP0
+      9E8            ILBOSTP1        ILBOSTP0                     9EC            ILBOWTB0        ILBOWTB0
+
+ ENTRY ADDRESS       00
+
+ TOTAL LENGTH      2EA0
+****FLLOAD68  DOES NOT EXIST BUT HAS BEEN ADDED TO DATA SET
+AUTHORIZATION CODE IS         0.
+
+
+FLLOAD68 FLYLO PASSENGER LOADER FL-404
+FLLOAD68 HEADER ROWS              1
+FLLOAD68 DATA ROWS READ         180
+FLLOAD68 PASSENGERS WRITTEN     180
+FLLOAD68 ROWS REJECTED            0
+FLLOAD68 CARD CHUNK ERRORS        0
+
+
+FLLOAD68 DATA180 WRITTEN180 REJECTED  0 HEADER  1
+
+IDCAMS  SYSTEM SERVICES                                           TIME: 10:21:18        12/27/26     PAGE   1
+
+
+  LISTCAT ENTRIES(HERC01.FLYLO.PAXOUT) ALL
+
+NONVSAM ------- HERC01.FLYLO.PAXOUT
+     IN-CAT --- SYS1.UCAT.TSO
+     HISTORY
+       OWNER-IDENT-------(NULL)     CREATION----------26.361
+       RELEASE----------------2     EXPIRATION--------00.000
+     VOLUMES
+       VOLSER------------TSO002     DEVTYPE------X'3010200F'     FSEQN------------------0
+     ASSOCIATIONS--------(NULL)
+
+IDCAMS  SYSTEM SERVICES                                           TIME: 10:21:18        12/27/26     PAGE   2
+
+         THE NUMBER OF ENTRIES PROCESSED WAS:
+                   AIX -------------------0
+                   ALIAS -----------------0
+                   CLUSTER ---------------0
+                   DATA ------------------0
+                   GDG -------------------0
+                   INDEX -----------------0
+                   NONVSAM ---------------1
+                   PAGESPACE -------------0
+                   PATH ------------------0
+                   SPACE -----------------0
+                   USERCATALOG -----------0
+                   TOTAL -----------------1
+
+         THE NUMBER OF PROTECTED ENTRIES SUPPRESSED WAS 0
+
+IDC0001I FUNCTION COMPLETED, HIGHEST CONDITION CODE WAS 0
+
+
+  PRINT IDS(HERC01.FLYLO.PAXOUT) CHARACTER COUNT(5)
+
+IDCAMS  SYSTEM SERVICES                                           TIME: 10:21:18        12/27/26     PAGE   3
+
+
+LISTING OF DATA SET -HERC01.FLYLO.PAXOUT
+
+RECORD SEQUENCE NUMBER - 1
+001 FL-404,LTN-AGP,1A,FL89X2,T.. H.........,F..... .. 4,G... H........,42,N...,N...,P... GBP12 .... ... P....... B......
+.
+
+RECORD SEQUENCE NUMBER - 2
+002 FL-404,LTN-AGP,1B,FL89X2,T.. H.........,F..... .. 4,S..... H........,39,C...... (...... ......-....),N...,P... GBP12
+ .... ... P....... B.......
+
+RECORD SEQUENCE NUMBER - 3
+003 FL-404,LTN-AGP,1C,FL89X2,T.. H.........,F..... .. 4,C.... H........,14,N...,N...,P... GBP12 .... ... P....... B.....
+..
+
+RECORD SEQUENCE NUMBER - 4
+004 FL-404,LTN-AGP,1D,FL89X2,T.. H.........,F..... .. 4,A.... H........,9,S..... ...... .......,C...... E..P..; ........
+ ......-.... ..... ............,P... GBP12 .... ... P....... B.......
+
+RECORD SEQUENCE NUMBER - 5
+005 FL-404,LTN-AGP,1E,FL31K9,T.. P.....,M....-... ...... .. 6,R..... P....,68,V.........,T... 2 ........ (....... ......
+. + ...... ...); ..... ..... ....,C....... ..... 12 .... .. ...... ........ .. .. .....
+
+IDC0005I NUMBER OF RECORDS PROCESSED WAS 5
+
+IDC0001I FUNCTION COMPLETED, HIGHEST CONDITION CODE WAS 0
+
+IDCAMS  SYSTEM SERVICES                                           TIME: 10:21:18        12/27/26     PAGE   4
+
+
+
+IDC0002I IDCAMS PROCESSING COMPLETE. MAXIMUM CONDITION CODE WAS 0
+
+                 FFFFFFFFFFFF  LL            LL            OOOOOOOOOOOO   AAAAAAAAAA   DDDDDDDDD      6666666666    8888888888
+                FFFFFFFFFFFF  LL            LL            OOOOOOOOOOOO  AAAAAAAAAAAA  DDDDDDDDDD    666666666666  888888888888
+               FF            LL            LL            OO        OO  AA        AA  DD       DD   66        66  88        88
+              FF            LL            LL            OO        OO  AA        AA  DD        DD  66            88        88
+             FF            LL            LL            OO        OO  AA        AA  DD        DD  66             88      88
+            FFFFFFFF      LL            LL            OO        OO  AAAAAAAAAAAA  DD        DD  66666666666     88888888
+           FFFFFFFF      LL            LL            OO        OO  AAAAAAAAAAAA  DD        DD  666666666666    88888888
+          FF            LL            LL            OO        OO  AA        AA  DD        DD  66        66   88      88
+         FF            LL            LL            OO        OO  AA        AA  DD        DD  66        66  88        88
+        FF            LL            LL            OO        OO  AA        AA  DD       DD   66        66  88        88
+       FF            LLLLLLLLLLLL  LLLLLLLLLLLL  OOOOOOOOOOOO  AA        AA  DDDDDDDDDD    666666666666  888888888888
+      FF            LLLLLLLLLLLL  LLLLLLLLLLLL  OOOOOOOOOOOO  AA        AA  DDDDDDDDD      6666666666    8888888888
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.19 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.19 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.19 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  FLLOAD68  FLYLO68               ROOM ....  10.21.19 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****

@@ -1,0 +1,51 @@
+     FFLYLOP    O    E             PRINTER
+      /FREE
+// FLRPT - batch report: flights, bookings, cargo from the PFs,
+// printed through FLYLOP.  Run with SBMJOB or CALL.  Tom Dyer.
+DCL-F FLIGHTS USAGE(*INPUT) KEYED;
+DCL-F BOOKINGS USAGE(*INPUT) KEYED;
+DCL-F CARGO USAGE(*INPUT) KEYED;
+DCL-S NFLT PACKED(5:0);
+DCL-S NBOOK PACKED(5:0);
+DCL-S NCARGO PACKED(5:0);
+DCL-S REVENUE PACKED(11:0);
+WRITE RPTHEAD;
+RTEXT = 'FLIGHTS';
+WRITE RPTLINE;
+READ FLIGHTS;
+DOW NOT %EOF(FLIGHTS);
+  NFLT = NFLT + 1;
+  RTEXT = FLTNO + ' ' + FROMC + '-' + TOC + ' seats '
+          + %CHAR(SEATS) + ' ' + STATUS + ' ' + OPERCO;
+  WRITE RPTLINE;
+  READ FLIGHTS;
+ENDDO;
+RTEXT = 'BOOKINGS';
+WRITE RPTLINE;
+READ BOOKINGS;
+DOW NOT %EOF(BOOKINGS);
+  NBOOK = NBOOK + 1;
+  IF BSTATUS <> 'CANCELLED';
+    REVENUE = REVENUE + FARE;
+  ENDIF;
+  RTEXT = PNR + ' ' + FLTNO + ' ' + FLTNO2 + ' ' + PAXNAME
+          + ' ' + %CHAR(FARE) + ' ' + CUR + ' ' + BSTATUS;
+  WRITE RPTLINE;
+  READ BOOKINGS;
+ENDDO;
+RTEXT = 'CARGO';
+WRITE RPTLINE;
+READ CARGO;
+DOW NOT %EOF(CARGO);
+  NCARGO = NCARGO + 1;
+  RTEXT = AWB + ' ' + CCOMPANY + ' ' + CFROM + '-' + CTO
+          + ' chargeable ' + %CHAR(CHGG) + 'g ' + CSTATUS;
+  WRITE RPTLINE;
+  READ CARGO;
+ENDDO;
+RTOT = 'Flights ' + %CHAR(NFLT) + ' bookings ' + %CHAR(NBOOK)
+       + ' cargo ' + %CHAR(NCARGO) + ' revenue(minor) '
+       + %CHAR(REVENUE) + ' AUD';
+WRITE RPTTOT;
+DSPLY RTOT;
+*INLR = *ON;

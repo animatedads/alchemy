@@ -1,0 +1,48 @@
+     A* FlyLo display file - 5250 DDS, 24x80. Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R FLTMNT
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 24'FlyLo Flight Maintenance'
+     A                                      DSPATR(HI)
+     A                                  3  5'Action . . . . . :'
+     A            FMACT          1A  B  3 24
+     A                                  3 28'A=Add R=Remove D=Display'
+     A                                  4  5'Flight . . . . . :'
+     A            FMFLT          8A  B  4 24
+     A                                  5  5'From / To . . . . :'
+     A            FMFROM         3A  B  5 24
+     A            FMTO           3A  B  5 30
+     A                                  6  5'Dep / Arr HHMM . :'
+     A            FMDEP          4S 0B  6 24
+     A            FMARR          4S 0B  6 30
+     A                                  7  5'Fare minor . . . :'
+     A            FMFARE         9S 0B  7 24
+     A                                  8  5'Capacity/Over/F :'
+     A            FMCAP          3S 0B  8 24
+     A            FMOVER         2S 0B  8 30
+     A            FMFSEAT        2S 0B  8 36
+     A                                  9  5'Operator . . . . :'
+     A            FMOPER         8A  B  9 24
+     A            FMLINE        76A  O 11  2
+     A            FMMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
+     A          R PAXMNT
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 24'FlyLo Passenger Maintenance'
+     A                                      DSPATR(HI)
+     A                                  3  5'Action . . . . . :'
+     A            PXACT          1A  B  3 24
+     A                                  3 28'A=Add R=Remove D=Display'
+     A                                  4  5'PNR (R/D) . . . . :'
+     A            PXPNR          8A  B  4 24
+     A                                  5  5'Flight (add) . . :'
+     A            PXFLT          8A  B  5 24
+     A                                  6  5'Passenger name . :'
+     A            PXNAME        30A  B  6 24
+     A                                  7  5'Cabin F/Y . . . . :'
+     A            PXCLASS        1A  B  7 24
+     A            PXLINE        76A  O  9  2
+     A            PXMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'

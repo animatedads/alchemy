@@ -1,0 +1,59 @@
+     A* FlyLo passenger detail - pretty 5250 DDS 24x80. Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R PAXDET
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 22'FlyLo Passenger Detail'DSPATR(HI)
+     A                                  2 22'FL-404  LTN-AGP  manifest'
+     A                                  4  5'Seat . . . . . . :'
+     A            PDSEAT         4A  B  4 24
+     A                                  4 32'e.g. 1D  Enter=Display'
+     A                                  6  5'Passenger . . . :'
+     A            PDNAME        30A  O  6 24
+     A                                  7  5'PNR / Group . . :'
+     A            PDPNR          8A  O  7 24
+     A            PDGRP         20A  O  7 34
+     A                                  8  5'Group type . . . :'
+     A            PDGRPT        24A  O  8 24
+     A                                  9  5'Age / Status . . :'
+     A            PDAGE          3S 0O  9 24
+     A            PDSTAT        10A  O  9 30
+     A                                 10  5'Dietary . . . . :'
+     A            PDDIET        34A  O 10 24
+     A                                 11  5'Medical . . . . :'
+     A            PDMED         50A  O 11 24
+     A            PDMED2        50A  O 12 24
+     A                                 14  5'Notes . . . . . :'
+     A            PDNOTE        50A  O 14 24
+     A            PDNOTE2       46A  O 15 24
+     A                                 17  5'Priority/Protect:'
+     A            PDPRIO         1A  O 17 24
+     A            PDPROT         1A  O 17 27
+     A                                 17 32'Volunteer:'
+     A            PDVOL          1A  O 17 44
+     A                                 18  5'Compensation . . :'
+     A            PDCTXT        30A  O 18 24
+     A            PDMSG         70A  O 22  5
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Display'
+     A          R VOLSCR
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 22'FlyLo Volunteer'DSPATR(HI)
+     A                                  3  5'Seat . . . . . . :'
+     A            VOSEAT         4A  B  3 24
+     A                                  3 32'e.g. 7A on FL-404'
+     A                                  4  5'Volunteer Y/N . . :'
+     A            VOVOL          1A  B  4 24
+     A                                  6  5'Passenger . . . :'
+     A            VONAME        30A  O  6 24
+     A                                  7  5'PNR / Group . . :'
+     A            VOPNR          8A  O  7 24
+     A            VOGRP         20A  O  7 34
+     A                                  9  5'Volunteers bump individually first'
+     A                                 10  5'a volunteer group may be split'
+     A                                 11  5'only as many as seats are needed'
+     A                                 12  5'volunteer gets a GBP 350.00 UK261'
+     A                                 13  5'voucher. Volunteering waives'
+     A                                 14  5'medical/child/priority protection.'
+     A            VOMSG         70A  O 22  5
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Record'
