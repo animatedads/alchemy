@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/hc3/alchemy-autobuild/staging/run-eq3b4kn2/semantic_generated_test.py", line 21, in <module>
+    run(f"int f(const int a[static 3]){{return a[0]+a[1]+a[2];}}int main(){{int a[3]={{{a},{b},{c}}};"
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"const int *p=a;return _Generic(p,const int*:f(p),default:0)=={a+b+c}&&p+2-a==2;}}",mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hc3/alchemy-autobuild/staging/run-eq3b4kn2/semantic_generated_test.py", line 10, in run
+    assert out.rstrip()=="RETURN\t1",(mode,src,out)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('linux', 'int f(const int a[static 3]){return a[0]+a[1]+a[2];}int main(){int a[3]={646,305,788};const int *p=a;return _Generic(p,const int*:f(p),default:0)==1739&&p+2-a==2;}', 'REFUSE\tTYPE_CONST: discarded const pointer qualifier.\n')
