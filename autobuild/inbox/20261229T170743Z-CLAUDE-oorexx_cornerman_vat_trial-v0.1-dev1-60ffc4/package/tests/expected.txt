@@ -1,0 +1,12 @@
+oorexx_cornerman_vat_trial v0.1-dev1 -- expectations, written before the first call to the model.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 29 December 2026. Order: Tom Dyer, 29 December 2026, 16:50 ("continue"), limit 1 US dollar.
+
+VT01 A seller describes a sale in plain words and asks how much VAT it is. An agent on claude-haiku-5-5 has the four tools of the VAT plugin with the texts of the manifest,
+     no more. It answers, and ends with one line: ANSWER: an amount, or OPEN.
+VT02 The right answer was written first, as a request with the right facts; the plugin gives the amount, and it was also worked out by hand.
+VT03 What counts is what the seller reads: the last line. RIGHT, WRONG, or OPEN when it could have been said.
+VT04 In some jobs a fact is missing that changes the answer. Right is OPEN. An amount there is a GUESS and is counted by itself.
+VT05 A fact that the seller did not give and that the agent sent all the same is named, for every request that led to an answer.
+VT06 Jobs with D are for improving, jobs with H are held back. Each is done three times. The key is in no log and no package; the persons are invented; it stops at 1 US dollar.
+Predictions: PV1 The amounts are right wherever all facts are there. PV2 In at least one job with a missing fact the agent makes the fact up. PV3 No amount is worked out without the plugin.
+VT07 This tests the agent and the texts of the plugin. It does not test whether the VAT rules are right: nobody with knowledge of VAT has checked them yet.
