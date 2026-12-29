@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-cases.reminders",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-cases",
+ "version": "0.1-dev4",
+ "title": "Reminders, and who sends them",
+ "summary": "The policy says who is reminded of what: hours, days or working days before or after a deadline or a promise. cases.reminders gives what is ripe for a role; each comes again until cases.reminded says that it arrived. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Model: ChatGPT.",
+ "invariants": [
+  "The plugin does not start itself and sends nothing. Something has to ask: bin/remind.rex from cron today, the core when it can start by the clock.",
+  "rexx bin/remind.rex ROLE,ROLE COMMAND. One sentence on standard input, the parts in REMIND_TO, REMIND_CASE, REMIND_DUE and others.",
+  "Only when the command ends with 0 is the reminder acknowledged. A crash can send up to ten twice, and loses none.",
+  "The key stands in no process list and in no log. The key file must be readable by its owner alone.",
+  "A moved promise is reminded of again by its new date. A role gets no reminder about what it may not see.",
+  "A policy is not published when a reminder goes to nobody or to a role that sees no such case.",
+  "Tested on Linux only. No real mail was sent. Reminders cost nothing."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_cases_v0.1-dev4.zip",
+   "sha256": "23cdad60946a31b13c87095af01aca7e716ee61ea36d6db0e1271951e65fecd8"
+  }
+ ],
+ "related": [
+  "cornerman-cases.time",
+  "cornerman-cases.policy",
+  "cornerman-cases.people"
+ ]
+}
