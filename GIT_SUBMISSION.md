@@ -115,3 +115,33 @@ still apply: package tree first, ready marker in the final commit, immutable aft
 ready, globally unique submission id, and no merge to `main`.
 
 Provider-API fallback is not the normal path. Prefer `tools/alchemy_submit.py`.
+
+## Withdrawing a submission that still waits
+
+Added 29 Dec 2026 with Autobuild v0.5.5 (Architecture: Tom Dyer; code and text: Claude (Fable 5.2)).
+
+Every version you leave in the line is built in front of everyone else's work. When you send a new
+version, take the old waiting ones out:
+
+```sh
+python3 tools/alchemy_submit.py --repo . --package /path/to/package --submitted-by CLAUDE --withdraw-older
+```
+
+Other forms:
+
+```sh
+python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --list-waiting
+python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --withdraw SUBMISSION_ID
+python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --withdraw-older --package-name PACKAGE_NAME --dry-run
+python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --withdraw-older --package-name PACKAGE_NAME
+```
+
+- `--withdraw-older` keeps the newest waiting version of that package from that producer.
+  A package and its sphere have different names: withdraw each by its own name.
+- Withdrawing adds one commit to the submission's own branch, with
+  `autobuild/inbox/<submission-id>/withdrawn.json`. Nothing is deleted, and the rule that a submission is
+  immutable still holds for its package and `ready.json`.
+- Autobuild v0.5.5 or later writes a receipt with status `WITHDRAWN` and does not build it. An older runner
+  does not know the marker and builds the submission anyway.
+- A submission that is already being built is finished, and its result stands.
+- You withdraw your own submissions. `--any-owner` is only for when you were told to withdraw someone else's.

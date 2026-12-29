@@ -9,11 +9,28 @@ Creates an immutable submission branch containing:
 The package body and ready marker are separate commits, but both are transferred in
 one push. The caller's current checkout is never switched: a temporary worktree is
 used from the current remote-tracking base branch.
+
+Withdrawing (added with Autobuild v0.5.5; Architecture: Tom Dyer, code: Claude
+(Fable 5.2), 2026-12-29). A submission that still waits can be taken out of the
+line by the producer that sent it:
+
+  --list-waiting                    what this producer has waiting
+  --withdraw ID [ID ...]            take these out
+  --withdraw-older                  with --package or --package-name: take out every
+                                    waiting version of that package but the newest.
+                                    Together with a submission: send it, then take out
+                                    the ones it replaces.
+
+Withdrawing adds one commit to the submission's own branch, with
+autobuild/inbox/<id>/withdrawn.json. Nothing is deleted. Autobuild v0.5.5 or later
+then writes a receipt with status WITHDRAWN and does not build it. A submission
+that is already being built is finished, and its result stands.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,6 +41,9 @@ from pathlib import Path
 from secrets import token_hex
 
 READY_SCHEMA = "alchemy.autobuild.git-submission/0.1"
+WITHDRAWN_SCHEMA = "alchemy.autobuild.git-withdrawal/0.1"
+SUBMIT_PREFIX = "autobuild-submit/"
+TOOL_REFS = "refs/alchemy-submit-tool/"
 SUPPORTED_INTEGRATION_SCHEMAS = {
     "alchemy.autobuild.integration/0.1",
     "alchemy.autobuild.integration/0.2",
@@ -268,16 +288,189 @@ def submit(
             pass
 
 
+def _producer(submitted_by: str) -> str:
+    return slug(submitted_by, fallback="AI", limit=24).upper()
+
+
+def _show(repo: Path, spec: str):
+    try:
+        return run(["git", "-C", str(repo), "show", spec])
+    except SubmitError:
+        return None
+
+
+def waiting(
+    *,
+    repo: Path,
+    remote: str = "origin",
+    base: str = "main",
+    submitted_by: str | None = None,
+    package_name: str | None = None,
+    only_ids=None,
+    receipts: str = "autobuild/receipts",
+    inbox: str = "autobuild/inbox",
+) -> list[dict]:
+    """Submissions on the remote that have no receipt, oldest first.
+
+    With submitted_by, only that producer's. Each entry says whether it is already
+    withdrawn. Branches are read through temporary refs that are removed again.
+    """
+    repo = repo.resolve()
+    ensure_repo(repo)
+    remote_ref = f"refs/remotes/{remote}/{base}"
+    shallow = run(["git", "-C", str(repo), "rev-parse", "--is-shallow-repository"]) == "true"
+    depth = ["--depth", "1"] if shallow else []      # never make a complete clone shallow
+    run(["git", "-C", str(repo), "fetch", *depth, remote, f"+refs/heads/{base}:{remote_ref}"])
+    done = set()
+    for name in run(["git", "-C", str(repo), "ls-tree", "--name-only", remote_ref, receipts + "/"]).splitlines():
+        if name.endswith(".json"):
+            done.add(name.rsplit("/", 1)[-1][:-5])
+    heads = {}
+    for line in run(["git", "-C", str(repo), "ls-remote", "--heads", remote, f"refs/heads/{SUBMIT_PREFIX}*"]).splitlines():
+        commit, ref = line.split("\t", 1)
+        heads[ref.removeprefix("refs/heads/" + SUBMIT_PREFIX)] = commit
+    wanted = sorted(sid for sid in heads if sid not in done)
+    if only_ids is not None:
+        wanted = [sid for sid in wanted if sid in set(only_ids)]
+    elif submitted_by:
+        wanted = [sid for sid in wanted if f"-{_producer(submitted_by)}-" in sid]
+    out = []
+    try:
+        for i in range(0, len(wanted), 50):
+            part = wanted[i:i + 50]
+            run(["git", "-C", str(repo), "fetch", *depth, remote,
+                 *[f"+refs/heads/{SUBMIT_PREFIX}{sid}:{TOOL_REFS}{sid}" for sid in part]])
+        for sid in wanted:
+            tip = run(["git", "-C", str(repo), "rev-parse", TOOL_REFS + sid])
+            try:
+                ready = json.loads(_show(repo, f"{tip}:{inbox}/{sid}/ready.json") or "")
+                manifest = json.loads(_show(repo, f"{tip}:{inbox}/{sid}/{ready.get('package_path', 'package')}/integration.json") or "")
+                pkg = manifest["package"]
+            except Exception:
+                continue                               # not a submission this tool can read
+            entry = {
+                "submission_id": sid,
+                "submitted_by": ready.get("submitted_by"),
+                "package": {"name": pkg.get("name"), "version": pkg.get("version")},
+                "commit": tip,
+                "withdrawn": _show(repo, f"{tip}:{inbox}/{sid}/withdrawn.json") is not None,
+            }
+            if submitted_by and only_ids is None and entry["submitted_by"] != submitted_by:
+                continue
+            if package_name and entry["package"]["name"] != package_name:
+                continue
+            out.append(entry)
+    finally:
+        for sid in wanted:
+            try:
+                run(["git", "-C", str(repo), "update-ref", "-d", TOOL_REFS + sid])
+            except SubmitError:
+                pass
+    built = [sid for sid in (only_ids or []) if sid in done]
+    if built:
+        raise SubmitError("already built, nothing to withdraw: " + ", ".join(built))
+    missing = [sid for sid in (only_ids or []) if sid not in {e["submission_id"] for e in out}]
+    if missing:
+        raise SubmitError("no such waiting submission: " + ", ".join(missing))
+    return out
+
+
+def _withdraw_one(repo: Path, remote: str, entry: dict, submitted_by: str, reason: str, inbox: str) -> str:
+    """Add withdrawn.json to the submission's branch as one new commit. No checkout is touched."""
+    sid, tip = entry["submission_id"], entry["commit"]
+    doc = {
+        "schema": WITHDRAWN_SCHEMA,
+        "submission_id": sid,
+        "withdrawn_by": submitted_by,
+        "withdrawn_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "reason": reason,
+    }
+    with tempfile.TemporaryDirectory(prefix="alchemy-withdraw-") as td:
+        note = Path(td) / "withdrawn.json"
+        note.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(td) / "index"))
+
+        def g(*args):
+            cp = subprocess.run(["git", "-C", str(repo), *args], env=env, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if cp.returncode != 0:
+                raise SubmitError(f"command failed ({cp.returncode}): git {' '.join(args)}\n{cp.stderr.strip()}")
+            return cp.stdout.strip()
+
+        blob = g("hash-object", "-w", str(note))
+        g("read-tree", tip)
+        g("update-index", "--add", "--cacheinfo", f"100644,{blob},{inbox}/{sid}/withdrawn.json")
+        tree = g("write-tree")
+        commit = g("-c", "user.name=" + submitted_by, "-c", "user.email=" + slug(submitted_by).lower() + "@alchemy-submit",
+                   "commit-tree", tree, "-p", tip, "-m", f"autobuild submission: withdrawn {sid}")
+        g("push", remote, f"{commit}:refs/heads/{SUBMIT_PREFIX}{sid}")
+    return commit
+
+
+def withdraw(
+    *,
+    repo: Path,
+    submitted_by: str,
+    remote: str = "origin",
+    base: str = "main",
+    ids=None,
+    older_of: str | None = None,
+    keep: str | None = None,
+    reason: str = "",
+    any_owner: bool = False,
+    dry_run: bool = False,
+    inbox: str = "autobuild/inbox",
+) -> dict:
+    """Withdraw the named submissions, or (older_of) every waiting version of a package but the newest.
+
+    keep names a submission that stays whatever its age (the one just sent).
+    """
+    repo = repo.resolve()
+    if ids:
+        entries = waiting(repo=repo, remote=remote, base=base, only_ids=list(ids), inbox=inbox)
+        foreign = [e["submission_id"] for e in entries if e["submitted_by"] != submitted_by]
+        if foreign and not any_owner:
+            raise SubmitError("not submitted by " + submitted_by + " (use --any-owner if you were told to): " + ", ".join(foreign))
+    elif older_of:
+        entries = waiting(repo=repo, remote=remote, base=base, submitted_by=submitted_by, package_name=older_of, inbox=inbox)
+        live = [e for e in entries if not e["withdrawn"]]
+        stays = keep or (live[-1]["submission_id"] if live else None)
+        entries = [e for e in live if e["submission_id"] != stays]
+    else:
+        raise SubmitError("say which: --withdraw ID, or --withdraw-older with --package or --package-name")
+    done, already = [], []
+    for e in entries:
+        if e["withdrawn"]:
+            already.append(e["submission_id"])
+            continue
+        if not dry_run:
+            _withdraw_one(repo, remote, e, submitted_by, reason, inbox)
+        done.append({"submission_id": e["submission_id"], "package": e["package"]})
+    return {
+        "status": "DRY_RUN" if dry_run else "WITHDRAWN",
+        "withdrawn": done,
+        "already_withdrawn": already,
+        "submitted_by": submitted_by,
+    }
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(
-        description="Submit one Alchemy Autobuild package through a durable Git branch"
+        description="Submit one Alchemy Autobuild package through a durable Git branch, "
+        "or withdraw submissions that still wait"
     )
     p.add_argument(
         "--package",
-        required=True,
         type=Path,
         help="package directory containing root integration.json",
     )
+    p.add_argument("--list-waiting", action="store_true", help="list this producer's waiting submissions")
+    p.add_argument("--withdraw", nargs="+", metavar="ID", help="withdraw these waiting submissions")
+    p.add_argument("--withdraw-older", action="store_true",
+                   help="withdraw every waiting version of the package but the newest")
+    p.add_argument("--package-name", help="package name for --withdraw-older or --list-waiting")
+    p.add_argument("--reason", default="", help="why, for the receipt")
+    p.add_argument("--any-owner", action="store_true", help="withdraw a submission another producer sent")
     p.add_argument(
         "--submitted-by",
         required=True,
@@ -298,6 +491,10 @@ def main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--json", action="store_true", help="emit machine-readable result")
     ns = p.parse_args(argv)
+    if ns.list_waiting or ns.withdraw or (ns.withdraw_older and not ns.package):
+        return _queue_command(ns)
+    if not ns.package:
+        p.error("--package is required to submit")
     try:
         result = submit(
             repo=ns.repo,
@@ -315,6 +512,15 @@ def main(argv=None) -> int:
         else:
             print(f"ERROR: {e}", file=sys.stderr)
         return 2
+    if ns.withdraw_older and result["status"] == "SUBMITTED":
+        # The new one is on the remote. Now take out the versions it replaces.
+        try:
+            w = withdraw(repo=ns.repo, submitted_by=ns.submitted_by, remote=ns.remote, base=ns.base,
+                         older_of=result["package"]["name"], keep=result["submission_id"],
+                         reason=ns.reason or ("replaced by " + result["submission_id"]))
+            result["withdrawn"] = [x["submission_id"] for x in w["withdrawn"]]
+        except SubmitError as e:
+            result["withdraw_error"] = str(e)
     if ns.json:
         print(json.dumps(result, sort_keys=True))
     else:
@@ -322,6 +528,46 @@ def main(argv=None) -> int:
             f"{result['status']} submission_id={result['submission_id']} "
             f"branch={result['branch']} pushes={result.get('pushes', 0)}"
         )
+        for sid in result.get("withdrawn", []):
+            print(f"WITHDRAWN submission_id={sid}")
+        if result.get("withdraw_error"):
+            print(f"ERROR withdrawing older versions: {result['withdraw_error']}", file=sys.stderr)
+    return 3 if result.get("withdraw_error") else 0
+
+
+def _queue_command(ns) -> int:
+    try:
+        if ns.list_waiting:
+            result = {"status": "WAITING", "waiting": waiting(
+                repo=ns.repo, remote=ns.remote, base=ns.base,
+                submitted_by=ns.submitted_by, package_name=ns.package_name)}
+        elif ns.withdraw:
+            result = withdraw(repo=ns.repo, submitted_by=ns.submitted_by, remote=ns.remote, base=ns.base,
+                              ids=ns.withdraw, reason=ns.reason, any_owner=ns.any_owner, dry_run=ns.dry_run)
+        else:
+            if not ns.package_name:
+                raise SubmitError("--withdraw-older needs --package-name NAME (or --package DIR to submit first)")
+            result = withdraw(repo=ns.repo, submitted_by=ns.submitted_by, remote=ns.remote, base=ns.base,
+                              older_of=ns.package_name, reason=ns.reason, dry_run=ns.dry_run)
+    except SubmitError as e:
+        if ns.json:
+            print(json.dumps({"status": "ERROR", "error": str(e)}, sort_keys=True))
+        else:
+            print(f"ERROR: {e}", file=sys.stderr)
+        return 2
+    if ns.json:
+        print(json.dumps(result, sort_keys=True))
+    elif result["status"] == "WAITING":
+        for e in result["waiting"]:
+            print(f"{'withdrawn' if e['withdrawn'] else 'waiting  '} {e['submission_id']} "
+                  f"{e['package']['name']} {e['package']['version']}")
+        print(f"{len([e for e in result['waiting'] if not e['withdrawn']])} waiting")
+    else:
+        for x in result["withdrawn"]:
+            print(f"{result['status']} submission_id={x['submission_id']}")
+        for sid in result["already_withdrawn"]:
+            print(f"ALREADY_WITHDRAWN submission_id={sid}")
+        print(f"{len(result['withdrawn'])} withdrawn")
     return 0
 
 
