@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "sd.customer",
+ "sphere": "screen-designer",
+ "version": "0.1-dev15",
+ "title": "One customer screen on the AS/400 and on MVS",
+ "section": "screens",
+ "summary": "CUSTMNT.dspf goes onto the designer form in the AS/400 view and comes out of the MVS view as CUSTSET.bms. CUSTMNT.asm works it under TSO with a VSAM file: show, next, keep, add, delete. Run on MVS 3.8j TK5 on ibm_4361_oorexx v0.4-dev10; IDCAMS printed the file afterwards.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A colour or an intensity in the DDS does not go over the form",
+  "No record is held while a person thinks: before a change it is read again and compared",
+  "SHAREOPTIONS(2 3): one person at a time has the file open"
+ ],
+ "procedure": [
+  "rexx tools/dds2bms.rex PLUGINS CUSTSET.bms",
+  "rexx tools/mvsprogram.rex examples/CUSTMNT.asm examples/CUSTSET.bms CUSTMNT.jcl LIBRARY USER=...,PASSWORD=...",
+  "Read CUSTFILE.jcl and CUSTMNT.jcl into MVS",
+  "Under TSO: ALLOC F(CUSTFILE) DA of the cluster SHR, then CALL"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev15/tools/dds2bms.rex",
+   "sha256": "0c2e6bc1f66866427d319fc72948f09d425735d41d660d52ec8fc29eb45e57da",
+   "claim": "the way over the form"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev15/examples/CUSTSET.bms",
+   "sha256": "55fa6f26ab49d2c1d56862febb702507476dfa91ac2b69e6e1a71c59819ae825",
+   "claim": "the screen"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev15/examples/CUSTMNT.asm",
+   "sha256": "ea56f5c5799655eb92bbb08a647d78c0f2594620bb437725b96a9bafae484a25",
+   "claim": "the program"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev15/examples/CUSTFILE.jcl",
+   "sha256": "a1e81217eb7d2436f963f420abed00c38e8f98dc5acb483596034b49a4ded18a",
+   "claim": "the VSAM file"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
