@@ -1,0 +1,12 @@
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       RTO_FENCED
+EXPECT ok       stands down
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   SECURITY refused
+EXPECT-NOT ok   JOB ERROR (default)
+PASS grid scenario readings: J1 20 and J2 3 stories, each the id read_story gives
+PASS grid scenario (process mode, a kill and a freeze, Storage Fabric reads, residency; readings equal read_story)
