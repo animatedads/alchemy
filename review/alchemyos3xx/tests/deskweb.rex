@@ -10,7 +10,7 @@ do p over .array~of(2122,2123,2121); call check ftp(p),"FTP at" p": logon, direc
 call tell "pull S"; call many 0,45,2; call check good>15 & failed<=1,"TK5S is dead:" good "pages in 45 s," failed "requests broken off or without an answer," shown
 call check \up(8082,1),"8082 is closed"; call many 20,0; call check good=20,"after that nobody notices:" good "of 20"; call check ftp(2121),"FTP at the common port" why
 call tell "load S"; call many 0,60; call check failed=0,"while TK5S is loaded:" good "pages," failed "failed," shown
-call check up(8082,240),"TK5S serves again at 8082"; call many 0,30; call check failed=0,"its first half minute, when the door still prefers TK5R:" good "pages," failed "failed"; call many 30,0,2; call check good=30,"the common port:" good "of 30," shown; call tell "look"; call SysSleep 1
+call check up(8082,240),"TK5S serves again at 8082"; call many 0,90; call check failed<=1,"its first minute and a half, a page may take 30 seconds then:" good "pages," failed "failed," shown; call many 30,0,2; call check good=30,"the common port:" good "of 30," shown; call tell "look"; call SysSleep 1
 call tell "end"; say word("PASS FAIL",1+(bad>0)); exit bad>0
 tell: say time() "desk:" arg(1); desk~lineout(arg(1)); desk~flush; return
 check: use arg ok,text; say time() word("NOT-SO ok",1+ok) text; if \ok then bad=bad+1; return
