@@ -1,0 +1,18 @@
+--- packet 10.0.0.10 -> 203.0.113.80 tcp/80  (glass-box trace)
+Packet tcp 203.0.113.2 -> 203.0.113.80 verdict FORWARD GigabitEthernet0/1
+  ACL_IN pre-NAT: permit 10.0.0.10 -> 203.0.113.80
+  NAT outside->inside pre-routing: not-outside-ingress
+  ROUTING: 203.0.113.80 via 203.0.113.80 egress GigabitEthernet0/1
+  NAT inside->outside post-routing: 10.0.0.10 -> 203.0.113.2:1024 (tuple recorded before rewrite)
+  ACL_OUT post-NAT: permit 203.0.113.2 -> 203.0.113.80
+--- show ip nat translations
+Pro Inside global       Inside local        Outside local
+tcp 203.0.113.2:1024 10.0.0.10:12345 203.0.113.80:80
+--- show ip nat statistics
+NAT inside GigabitEthernet0/0 outside GigabitEthernet0/1 overload 1 active translations 1
+--- missing overload: second host
+Packet tcp 10.0.0.11 -> 203.0.113.80 verdict DROP nat-no-overload-address-in-use
+  ACL_IN pre-NAT: permit 10.0.0.11 -> 203.0.113.80
+  NAT outside->inside pre-routing: not-outside-ingress
+  ROUTING: 203.0.113.80 via 203.0.113.80 egress GigabitEthernet0/1
+  NAT inside->outside post-routing: no-overload: address 203.0.113.2 already grabbed by 10.0.0.10

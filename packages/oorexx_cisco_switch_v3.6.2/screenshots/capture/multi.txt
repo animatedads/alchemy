@@ -1,0 +1,19 @@
+alice: 
+bob:   
+alice: Enter configuration commands, one per line.  End with CNTL/Z.
+alice: 
+bob:   Enter configuration commands, one per line.  End with CNTL/Z.
+bob:   
+hostname now: BOB (last writer wins, no lock, no warning)
+Login: no login (default)
+No local users configured
+Line       User       Host(s)              Idle    Location
+* vty0       alice       idle enable
+  vty1       bob         idle config
+bob:   Building configuration... [OK]
+startup-config now contains alice half-finished work:
+BOB> enable
+BOB# show startup-config | include half
+ description half-finished
+bob:   Line vty0 cleared; admin alice booted
+alice disconnected: 1

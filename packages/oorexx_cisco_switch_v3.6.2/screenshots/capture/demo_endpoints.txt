@@ -1,0 +1,47 @@
+Connected OS4LINE (0200.0A0A.0001 10.0.10.10) <-fibre-> SWLAB:GigabitEthernet0/1 speed 10000 mtu 9000 latency 0
+Connected MVS3172 (0200.0B0B.0002 10.0.10.20) <-fibre-> SWLAB:GigabitEthernet0/2 speed 10000 mtu 9000 latency 0
+ANNOUNCE OS4LINE SWLAB:FLOOD GigabitEthernet0/2  vlan 10 broadcast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 1 arp gratuitous-arp
+ANNOUNCE MVS3172 SWLAB:FLOOD GigabitEthernet0/1  vlan 10 broadcast via-connector:os4-drop(fibre) -> OS4LINE:QUEUED OS4LINE depth 1 arp gratuitous-arp
+--- ping OS4 -> MVS
+PING OK OS4LINE -> 10.0.10.20 echo-reply received; SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 2 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:os4-drop(fibre) -> OS4LINE:QUEUED OS4LINE depth 2 icmp echo-reply
+PING OK OS4LINE -> 10.0.10.20 echo-reply received; SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 3 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:os4-drop(fibre) -> OS4LINE:QUEUED OS4LINE depth 3 icmp echo-reply
+--- switch sees the neighbours
+SWLAB# show cdp neighbors detail
+Device ID: OS4LINE
+  IP address: 10.0.10.10
+  Platform: AlchemyOS4,  Capabilities: Host
+  Interface: GigabitEthernet0/1 ,  Port ID (outgoing port): OS4LINE endpoint 0200.0A0A.0001
+  Holdtime : 180 sec, medium fibre speed 1000 duplex full
+Device ID: MVS3172
+  IP address: 10.0.10.20
+  Platform: S/370 3172 station,  Capabilities: Host
+  Interface: GigabitEthernet0/2 ,  Port ID (outgoing port): MVS3172 endpoint 0200.0B0B.0002
+  Holdtime : 180 sec, medium fibre speed 1000 duplex full
+SWLAB# show mac address-table
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+10       0200.0A0A.0001     DYNAMIC      GigabitEthernet0/1
+10       0200.0B0B.0002     DYNAMIC      GigabitEthernet0/2
+--- VRYCFG *OFF OS4LINE
+VRYCFG *OFF OS4LINE varied off; port SWLAB GigabitEthernet0/1 linkState notconnect
+port 1 linkState notconnect
+SWLAB# show cdp neighbors
+Device ID        Local Intrfce  Holdtme  Capability  Platform  Port ID
+% No CDP neighbor on GigabitEthernet0/1 : link notconnect faults none
+MVS3172          Gi0/2        180        H       endpoint MVS3172
+SWLAB# show mac address-table
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+10       0200.0B0B.0002     DYNAMIC      GigabitEthernet0/2
+PING FAIL MVS3172 -> 10.0.10.10 no echo-reply; SWLAB:FLOOD GigabitEthernet0/1  vlan 10 unknown-unicast via-connector:os4-drop(fibre) -> DROP endpoint-varied-off OS4LINE
+% VRYCFG *OFF OS4LINE is varied off; frame refused
+--- VRYCFG *ON OS4LINE
+VRYCFG *ON OS4LINE varied on; announce SWLAB:FLOOD GigabitEthernet0/2  vlan 10 broadcast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 4 arp gratuitous-arp
+port 1 linkState connected
+PING OK OS4LINE -> 10.0.10.20 echo-reply received; SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 5 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:os4-drop(fibre) -> OS4LINE:QUEUED OS4LINE depth 4 icmp echo-reply
+PING OK OS4LINE -> 10.0.10.20 echo-reply received; SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:mvs-drop(fibre) -> MVS3172:QUEUED MVS3172 depth 6 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:os4-drop(fibre) -> OS4LINE:QUEUED OS4LINE depth 5 icmp echo-reply
+SWLAB# show mac address-table
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+10       0200.0A0A.0001     DYNAMIC      GigabitEthernet0/1
+10       0200.0B0B.0002     DYNAMIC      GigabitEthernet0/2

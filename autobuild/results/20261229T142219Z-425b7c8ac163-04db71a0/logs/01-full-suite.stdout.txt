@@ -1,0 +1,1667 @@
+PASS user prompt
+PASS hostname prompt
+PASS abbreviated show vlan brief
+PASS unknown typo domain-lookup freeze
+PASS ambiguous refused
+PASS secret hashed in config
+PASS secret plaintext absent
+PASS unknown unicast floods
+PASS vlan isolation
+PASS trunk carries vlan10
+PASS learned unicast
+PASS trunk prunes vlan20
+PASS cross vlan isolated flood
+PASS cross vlan never reaches vlan10 port
+PASS shutdown drop
+PASS acl deny telnet
+PASS acl permit https floods after shutdown clear
+PASS relearned unicast after shutdown
+PASS acl hit counter
+PASS save reload identical digest
+PASS reload hostname
+PASS erase startup
+PASS enable gated
+PASS bad secret refused
+PASS enable with secret
+TESTS 25 FAILS 0
+ALL PASS
+PASS freeze thaw byte identical
+PASS freeze thaw digest
+PASS replay no snapshot jumped 0
+PASS journal replay identical digest
+PASS state jump skipped known prefix
+PASS state jump stepped remainder
+PASS state jump identical digest
+PASS frame crossed vnet segment
+PASS peer switch delivered to access port
+TESTS 9 FAILS 0
+ALL PASS
+PASS baseline flood
+PASS baseline forward
+PASS unknown fault refused
+PASS unknown connection refused
+PASS link-down injected
+PASS link-down ingress drop
+PASS link-down egress drop
+PASS show faults lists link-down
+PASS show connections lists port
+PASS link-down cleared heals
+PASS loss-every 3 drops exactly 3 of 9
+PASS seeded loss replay identical
+PASS seeded loss mixed
+PASS link-flap period 4 down 1 schedule
+PASS flap journal replay identical digest
+PASS corrupt-every first passes
+PASS corruption FCS drop at receiver
+PASS mtu oversize drop
+PASS mtu undersize passes
+PASS storm-control caps broadcast at 2 per window
+PASS wrong-vlan retag drops or misdelivers
+PASS wrong-vlan named in decision
+PASS mac-spoof relearns spoofed mac
+PASS stp blocking drop
+PASS duplex mismatch collision under load
+PASS latency delays frame
+PASS latency not delivered early
+PASS latency delivered on tick
+PASS latency delivered decision
+PASS freeze thaw with active fault byte identical
+PASS freeze thaw fault digest
+PASS trunk healthy delivers
+PASS trunk fault partitions
+PASS trunk heals and relearns
+TESTS 34 FAILS 0
+ALL PASS
+PASS tom api connect fibre
+PASS fibre properties named
+PASS link state A end
+PASS link state B end
+PASS copper mtu
+PASS serial latency
+PASS dac speed
+PASS double connect refused
+PASS connector reuse refused
+PASS cli scripted prompt+output
+PASS frame traverses connector
+PASS peer forwards vlan preserved
+PASS cli fault inject bridge
+PASS link down A end
+PASS link down B end
+PASS connector fault partitions
+PASS connector heals
+PASS fibre carries 2000 byte frame
+PASS copper reconnect latency named
+PASS copper mtu drops 2000 byte frame
+PASS copper latency delays
+PASS copper latency delivered on tick
+PASS shutdown connect refused
+PASS freeze includes connector
+PASS freeze thaw connector byte identical
+PASS thawed connector reconnects
+PASS reconnected connector delivers
+TESTS 27 FAILS 0
+ALL PASS
+PASS logout after config
+PASS login local configured
+PASS banner motd shown
+PASS banner login shown
+PASS username prompt
+PASS password masked in scripted echo
+PASS login success priv15
+PASS show privilege 15
+PASS password absent from output
+PASS login success priv1
+PASS priv1 configure refused
+PASS priv1 enable wrong secret refused
+PASS priv1 enable secret then config
+PASS lockout after 3
+PASS lockout no welcome
+PASS bypass named
+PASS show users hashed
+PASS show users no plaintext
+PASS show link medium
+PASS show link peer both ends
+PASS show link negotiated
+PASS show link counters
+PASS show link last flap
+PASS cdp neighbor present
+PASS cdp detail device
+PASS cdp detail capabilities
+PASS test link probe
+PASS test link replies
+PASS ping success
+PASS traceroute hop
+PASS cdp absent under fault named
+PASS ping partition fails
+PASS test link partition fails
+PASS ping heals
+PASS internal section --- CONFIG ---
+PASS internal section --- LOGIN ---
+PASS internal section --- VLANS ---
+PASS internal section --- INTERFACES ---
+PASS internal section --- MAC TABLE ---
+PASS internal section --- ACL COUNTERS ---
+PASS internal section --- CONNECTIONS AND FAULTS ---
+PASS internal section --- CONNECTORS ---
+PASS internal section --- SPANNING TREE ---
+PASS internal section --- BUFFERS AND QUEUES ---
+PASS internal section --- JOURNAL ---
+PASS internal section journal-length
+PASS internal section stateDigest C80FA480
+PASS internal no plaintext secret
+PASS internal no guest plaintext
+PASS json hostname
+PASS json digest matches
+PASS json login local
+PASS json connector medium
+PASS json closes
+PASS json no plaintext secret
+PASS freeze thaw login byte identical
+PASS thaw login local preserved
+PASS thaw user preserved
+TESTS 58 FAILS 0
+ALL PASS
+PASS endpoint kind
+PASS unplugged linkState
+PASS send unplugged refused named
+PASS endpoint connects to switch port
+PASS endpoint linkState connected
+PASS switch port connected
+PASS endpoint double connect refused
+PASS announce floods to peer endpoint
+PASS peer announce queued
+PASS switch learned OS4 MAC
+PASS OS4 MAC on port 1
+PASS endpoint ping ok
+PASS receive queue FIFO arp first
+PASS cdp sees OS4 endpoint
+PASS cdp platform from endpoint
+PASS show link endpoint peer
+PASS switch ping no SVI fails
+PASS switch ping no SVI named
+PASS switch ping endpoint ip
+PASS switch ping source SVI named
+PASS traceroute endpoint hop
+PASS internal endpoints section
+PASS internal json endpoint
+PASS nic filter named
+PASS filtered frame not queued
+PASS vlan isolation endpoint hears nothing
+PASS endpoint injects connector fault
+PASS fault drops endpoint link
+PASS fault drops switch port
+PASS ping fails under connector fault
+PASS cdp absent under fault
+PASS fault clears, ping heals
+PASS vary off named
+PASS endpoint varied-off state
+PASS vary off drops real port
+PASS vary off ages learned MAC
+PASS cdp neighbour disappears vary off
+PASS varied off send refused named
+PASS peer ping fails vary off
+PASS frame to varied off dropped named
+PASS switch ping varied off fails
+PASS double vary off refused named
+PASS vary on named
+PASS vary on restores port
+PASS vary on MAC relearned
+PASS ping heals vary on
+PASS cdp neighbour returns vary on
+PASS copper endpoint latency named
+PASS copper announce delivered on tick
+PASS endpoint freeze thaw byte identical
+PASS thaw varied state preserved
+PASS thaw queue preserved
+PASS switch freeze names endpoint peer
+PASS switch freeze thaw endpoint byte identical
+PASS thawed stub reconnects to endpoint
+PASS reconnected to thawed switch, old peer path gone named fail
+TESTS 56 FAILS 0
+ALL PASS
+PASS stp root is lowest priority
+PASS root switch has no root port
+PASS bpdu journal shown
+PASS bpdu journal entries
+PASS B root port toward A
+PASS B designated on B-C segment
+PASS C root port toward A
+PASS C alternate blocking on B-C
+PASS C blocking state named
+PASS broadcast delivered once to B endpoint
+PASS broadcast delivered once to C endpoint, no loop
+PASS C endpoint announce
+PASS ping across triangle
+PASS C reconverges root port via B
+PASS C root role on B-C after fault
+PASS topology change counted
+PASS tcn in bpdu journal
+PASS ping heals via B after fault
+PASS C reconverges back to direct root port
+PASS C blocking again after heal
+PASS endpoint vary off
+PASS varyOff topology change counted
+PASS ping fails varied off
+PASS endpoint vary on
+PASS ping heals varied on
+PASS freeze thaw control state byte identical
+PASS freeze thaw control digest
+PASS lacp active/passive bundles
+PASS lacp neighbor shown
+PASS flow hash deterministic same member
+PASS flow hash uses both members
+PASS frame crosses etherchannel
+PASS mac learned over channel
+PASS known unicast forwards via logical
+PASS etherchannel decision named
+PASS peer delivers to access port
+PASS member fault leaves one bundled
+PASS frame failover to surviving member
+PASS member heal rebundles
+PASS lacp passive/passive suspended
+PASS suspension reason named
+PASS suspended member drops named
+PASS active restores bundle
+PASS internal json etherchannels
+PASS internal json stp
+PASS port-security first mac passes
+PASS port-security second mac passes sticky
+PASS restrict violation drops third mac
+PASS restrict violation counted
+PASS restrict keeps secure mac forwarding
+PASS sticky mac in running-config
+PASS show port-security sticky macs
+PASS shutdown-mode first mac passes
+PASS shutdown violation err-disables
+PASS err-disabled link state
+PASS err-disabled drops secure mac too
+PASS manual errdisable clear
+PASS recovered port forwards
+PASS second violation err-disables again
+PASS timed errdisable recovery
+PASS bpdu guard err-disables portfast port
+PASS freeze thaw port-security byte identical
+PASS internal json port-security
+PASS dtp desirable negotiates trunk
+PASS vtp client mode shown
+PASS vtp client learned vlan 10
+PASS vtp client learned vlan 20
+PASS vtp revision synchronised
+PASS vtp client vlan create refused
+PASS vtp transparent keeps local vlan
+PASS transparent vlan not propagated
+PASS vtp transparent revision stays 0
+PASS dtp auto/auto stays access
+PASS revision trap raises server revision
+PASS revision trap named
+PASS revision trap wipes vlan database
+PASS internal json vtp
+PASS mst refused by name
+PASS vtp v3 refused by name
+PASS bad priority refused
+PASS bad channel mode refused
+TESTS 81 FAILS 0
+ALL PASS
+PASS pcap reads hand-built file
+PASS pcap little endian magic
+PASS pcap micro resolution
+PASS pcap frame count
+PASS udp src mac exact
+PASS udp dst mac exact
+PASS udp proto
+PASS udp src ip
+PASS udp dst port 53
+PASS udp payload hex not executed
+PASS vlan tag parsed
+PASS tcp proto
+PASS tcp dst port 80
+PASS tcp flags PSH
+PASS tcp flags ACK
+PASS arp proto
+PASS arp request op
+PASS arp target ip
+PASS icmp proto
+PASS icmp echo request type
+PASS capture round-trip identical bytes
+PASS big nano pcap reads
+PASS big endian magic
+PASS nano resolution
+PASS big nano vlan preserved
+PASS filter udp port
+PASS filter tcp rejects udp
+PASS filter vlan host
+PASS filter or
+PASS filter not
+PASS bad filter refused named
+PASS replay vlan frame ok
+PASS replay filter count
+PASS replay decision flood
+PASS replay decision journalled
+PASS replay digest deterministic
+PASS replay arp icmp count
+PASS recorded replay advances ticks
+PASS cli show pcap
+PASS cli replay pcap
+PASS cli replay digest shown
+PASS endpoint replay count
+PASS endpoint replay queued
+PASS truncated record refused
+PASS truncated offset named
+PASS pcapng refused named
+PASS other linktype refused named
+PASS bad magic refused named
+PASS corrupt replay refused whole
+PASS corrupt replay no partial frames
+PASS capture start
+PASS capture stop writes pcap
+PASS capture pcap reads back
+PASS capture egress frames recorded
+PASS capture trunk egress vlan tagged
+PASS capture file round-trip identical bytes
+PASS cli capture start
+PASS cli capture stop
+TESTS 58 FAILS 0
+ALL PASS
+PASS network topology counts
+PASS network topology links
+PASS dhcp lease via relay
+PASS host ip from dhcp
+PASS host gateway from dhcp
+PASS arp resolves OS4 endpoint
+PASS ping OS4 endpoint
+PASS network capture start
+PASS dns lookup via NAT
+PASS unknown dns name refused named
+PASS http get through NAT
+PASS ping public host through NAT
+PASS closed public port refused named
+PASS ntp reply
+PASS network capture stop
+PASS network capture pcap reads
+PASS network capture frames
+PASS nat mapping recorded
+PASS router static default route
+PASS internet link fault partitions
+PASS internet link heals
+PASS test server http
+PASS test server http 404
+PASS test server echo port open
+PASS test server echo reply
+PASS server counters counted
+PASS router acl denies http
+PASS router acl deny counted
+PASS firewall default deny
+PASS firewall permit rule wins
+PASS unknown public ip refused named
+PASS host freeze thaw identical
+PASS host thaw ip preserved
+PASS internet freeze thaw identical
+PASS router freeze thaw identical
+PASS server freeze thaw identical
+PASS network freeze topology
+TESTS 37 FAILS 0
+ALL PASS
+PASS trunk allowed set
+PASS trunk allowed plain replaces (trap)
+PASS trunk allowed add keeps
+PASS trunk allowed remove
+PASS trunk allowed except
+PASS trunk allowed none
+PASS trunk allowed bad vlan named
+PASS no trunk allowed resets all
+PASS do show in config-if
+PASS do stays in config-if
+PASS do write memory in config
+PASS show startup-config saved
+PASS pipe include
+PASS pipe exclude
+PASS pipe section includes body
+PASS pipe section excludes next
+PASS pipe begin to end
+PASS pipe begin skips head
+PASS pipe unknown named
+PASS interface range count
+PASS range prompt
+PASS range bulk vlan last
+PASS range bulk description
+PASS range bulk stops at 20
+PASS do pipe in range mode
+PASS range bulk shutdown
+PASS range bulk no shutdown
+PASS ctrl-z token ends config
+PASS range outside config refused
+PASS range reversed refused named
+PASS range too big refused named
+PASS no description
+PASS no access vlan resets 1
+PASS no ip address
+PASS show ip route default
+PASS show ip route connected
+PASS show ip route candidate default
+PASS show ip int br wording
+PASS show ip int br svi
+PASS no default-gateway
+PASS no hostname resets
+PASS logging buffered shutdown
+PASS logging buffered up
+PASS logging tick timestamps
+PASS tab completes unambiguous
+PASS tab completes argument word
+PASS tab ambiguous named
+PASS tab completes ip interface
+PASS ? at argument lists
+PASS ? interface argument
+PASS ? gateway argument
+PASS ? trunk allowed options
+PASS ? trunk trap named
+PASS do in exec refused named
+PASS startup unchanged unsaved
+PASS running diverged
+TESTS 56 FAILS 0
+ALL PASS
+PASS footgun trunk plain replaces
+PASS vlan database modal named
+PASS vlan database prompt
+PASS vlan db pending until exit
+PASS vlan db abort discards
+PASS vlan db abort no apply
+PASS vlan db exit applies
+PASS vlan db vlan live
+PASS vlan db not in running-config
+PASS show vlan database
+PASS wr abbreviation writes
+PASS startup saved by wr
+PASS write erase
+PASS write erase startup gone
+PASS reload after write erase factory
+PASS reload unsaved/factory hostname
+PASS vlan.dat survives write erase + reload
+PASS no switchport wipes L2 named
+PASS routed port mode
+PASS routed vlan wiped
+PASS routed port drops L2 frame
+PASS running-config routed
+PASS switchport restores L2
+PASS debug all named
+PASS debug all CLI lag output
+PASS debug all ticks advance
+PASS show debugging
+PASS undebug all
+PASS undebug stops lag
+PASS reload in parachute named
+PASS reload cancel
+PASS cancelled parachute does not fire
+PASS parachute not early
+PASS parachute fires on tick
+PASS reload unsaved config lost
+PASS domain-lookup typo translating
+PASS domain-lookup freeze named
+PASS domain-lookup ticks
+PASS no domain-lookup invalid immediate
+PASS no domain-lookup no freeze
+PASS logging synchronous log inline
+PASS logging synchronous prompt reprint
+PASS gateway route before ip routing
+PASS ip routing ignores gateway named
+PASS ip routing default route gone
+PASS mac dot format default
+PASS mac hyphen train setting
+PASS mac hyphen format
+PASS show ip int br wording
+PASS access-class implicit deny lockout
+PASS access-class lockout named
+PASS console unaffected by vty access-class
+PASS transport ssh warning no keys
+PASS ssh before RSA lockout
+PASS console unaffected by vty transport lockout
+PASS crypto before domain refused
+PASS generate RSA keys
+PASS ssh after RSA allowed
+PASS enable password plaintext without service
+PASS type7 hides plaintext
+PASS type7 in running-config
+PASS type7 reversible weak
+PASS type7 weak named
+PASS secret hashed type5
+PASS secret plaintext absent
+PASS enable gated password/secret
+PASS secret overrides password
+PASS enable secret works
+TESTS 68 FAILS 0
+ALL PASS
+PASS portfast bpdu guard err-disable
+PASS err-disabled limbo state
+PASS err-disabled drops data
+PASS shutdown/no shutdown recovery
+PASS recovered from limbo
+PASS port-security err-disable for timer
+PASS recovery timer not early
+PASS errdisable recovery timer
+PASS timer recovered
+PASS cdp native mismatch warning
+PASS cdp cross-vlan named
+PASS native mismatch cross-vlan delivery
+PASS cross-vlan landed vlan 20
+PASS auto falls back half vs hardcoded full
+PASS hardcoded full stays full
+PASS status shows half fallback
+PASS late collisions under load
+PASS late collision logged
+PASS copy startup running merges named
+PASS merge applies startup hostname
+PASS merge keeps unsaved vlan 20
+PASS configure replace named
+PASS replace vlan.dat vlan survives (trap)
+PASS replace startup vlan present
+PASS wrong args show named
+PASS wrong args hostname named
+PASS wrong args switchport named
+PASS wrong args ip named
+PASS bad ip named
+PASS bad duplex named
+PASS numbered acl listed
+PASS numbered acl delete whole
+PASS numbered acl gone
+PASS named acl sequence delete
+PASS named acl other lines remain
+PASS named acl missing sequence named
+PASS dtp desirable accidental trunk
+PASS dtp auto dragged into trunk
+PASS password works alone
+PASS secret overrides password
+PASS secret works override
+PASS banner delimiter truncation named
+PASS banner text truncated
+PASS banner rest executed
+PASS banner unclosed named
+PASS clock set named
+PASS show clock set
+PASS log timestamp uses clock
+PASS clock lost on reboot
+PASS vty no console logs by default
+PASS terminal monitor on
+PASS terminal monitor copies logs to vty
+PASS terminal monitor off
+TESTS 53 FAILS 0
+ALL PASS
+PASS bgp active failing named
+PASS bgp established when reciprocal
+PASS bgp established ebgp
+PASS show bgp summary neighbor
+PASS show bgp summary state
+PASS bgp table learned route
+PASS bgp as-path prepend
+PASS show advertised
+PASS show received soft-reconfig
+PASS received-routes trap no soft-reconfig
+PASS received trap again
+PASS network exact advertised
+PASS network no exact match silent
+PASS transit leak route reached R1
+PASS transit leak as-path witnessed
+PASS transit leak reverse
+PASS clear soft-out named
+PASS prefix-list outbound stops transit
+PASS prefix-list permits own
+PASS clear soft-in reapplies
+PASS route-map set local-pref
+PASS route-map implicit deny blocks transit
+PASS received-routes pre-policy shows denied route
+PASS ibgp established
+PASS ibgp route received
+PASS ibgp next-hop unchanged
+PASS ibgp unreachable trap
+PASS next-hop-self rewrites
+PASS next-hop-self reachable
+PASS clear hard named
+PASS hard clear re-established
+PASS hard clear routes relearned
+PASS remote-as mismatch active
+PASS af activate trap state
+PASS af trap no routes
+PASS af activate routes flow
+PASS best path weight wins
+PASS best path localpref wins
+PASS best path shorter aspath wins
+PASS best path lower med wins
+PASS best path lower router-id wins
+PASS best path ebgp over ibgp
+PASS router bgp freeze thaw identical
+PASS bgp asn thawed
+TESTS 44 FAILS 0
+ALL PASS
+PASS passive default no adjacency
+PASS passive trap named
+PASS ospf adjacency full
+PASS ospf route neighbor LAN
+PASS route codes C L S O B
+PASS route code O entry
+PASS route code L entry
+PASS ospf mtu mismatch exstart
+PASS exstart reason named
+PASS exstart no routes
+PASS mtu fixed full again
+PASS redistribute classful only
+PASS redistribute subnets exact
+PASS router-id pending named
+PASS router-id unchanged before clear
+PASS clear ospf process router-id
+PASS router-id after clear
+PASS etherchannel flags legend
+PASS etherchannel suspended flag
+PASS poe budget
+PASS poe granted
+PASS poe denied budget
+PASS poe never denied
+PASS show env all
+PASS cpu sorted named
+PASS cpu descending order
+PASS cpu debug peg sorted top
+PASS tdr normal copper
+PASS tdr distance to break
+PASS tdr fibre refused named
+PASS dir flash vlan.dat
+PASS dir flash config
+PASS show boot register
+PASS write erase again
+PASS write erase leaves vlan.dat
+PASS delete vlan.dat named
+PASS delete vlan.dat live remains
+PASS vlan gone after delete+reload
+PASS config-register warning
+PASS 2142 blank boot
+PASS 2142 hostname blank
+PASS show boot 2142
+PASS 2102 startup restored
+PASS archive diff removed
+PASS archive diff added
+PASS terminal length set
+PASS pagination more marker
+PASS terminal length 0
+PASS no pagination length 0
+PASS switch route codes
+PASS switch local route
+TESTS 51 FAILS 0
+ALL PASS
+ok root primary relative trap
+ok stp modes summary
+ok mst refused named
+ok guard root BKN* root-inconsistent
+ok root-inconsistent drops data
+ok blockedports lists alternate
+ok arp table learned
+ok arp clear
+ok sticky into running-config
+ok snooping untrusted uplink starves
+ok trusted uplink dhcp ack passes
+ok binding learned
+ok DAI static server disappears
+ok DAI binding restores server
+ok span show
+ok span destination stops normal
+ok span stop writes pcap
+ok mirrored capture pcap
+ok cef table
+ok cef vs route divergence
+ok cef refresh
+ok default interface wipe
+ok service timestamps verbose
+ok hsrp active
+ok hsrp standby
+ok hsrp failover on fault/shutdown
+ok stp role forwarding healthy
+ok link-down fault notconnect
+ok stp role disabled on link-down fault
+ok no designated forwarding on dead link
+ok show spanning-tree disabled on fault
+ok stp role restored on heal
+ok peer shutdown notconnect + stp disabled
+ok local shutdown stp disabled
+ok stp role restored after no shutdown
+ok varyOff stp disabled
+ok show spanning-tree disabled on varyOff
+ok varyOn stp forwarding restored
+ALL PASS stp-security
+ok vrf forwarding wipes IP polite
+ok vrf route empty after wipe
+ok vrf route after re-enter
+ok ping vrf
+ok ping vrf isolation
+ok igmp group
+ok igmp querier aging silent death
+ok mroute RPF drop
+ok storm-control action shutdown
+ok storm err-disabled
+ok mls qos global off trust ignored
+ok policy-map counters
+ok mls qos global trust change
+ok vty split trap 5-15 untouched
+ok exec-timeout disconnects
+ok suspend session
+ok suspended blocks
+ok resume session
+ok disconnect session
+ok inventory SFP mismatch
+ALL PASS vrf-qos
+ok acl in pre-nat
+ok nat after routing tuple before rewrite
+ok acl out post-nat
+ok pat table inside local preserved
+ok trace in show internal
+ok nat inside/outside forgotten
+ok missing overload second host fails
+ok nat statistics
+ok clear translations kills sessions
+ok translations cleared
+ok stateless return blocked
+ok established return permitted
+ok zbfw established named
+ok zbfw self-zone lockout
+ok numbered acl deny
+ok numbered delete empty permits all
+ALL PASS nat-acl
+ok last writer wins no lock
+ok show users asterisk own
+ok who lists admins
+ok copy persists other admin half work
+ok clear line boots admin
+ok alice disconnected
+ok exclusive lock blocks hung session
+ok clear line recovery
+ok lock recovered
+ok vty exhaustion refused
+ok reload in collision
+ok show reload
+ok journal who typed
+ALL PASS multi-admin
+ok core without CME refused named
+ok dhcp no option150 registering
+ok create cnf-files forgotten
+ok voice vlan mini-trunk registered
+ok qos trust dscp ef robot counters
+ok dual-line hold
+ok transfer
+ok no cdp data vlan registering
+ok power inline never denied
+ok ip source svi down unregistered
+ok max-ephones reject
+ok auto assign CEO trap
+ok tftp firmware brick bootloop
+ok reload kills calls
+ok subclass assignDn overload
+ok port-security max1 phone+PC err-disable
+ALL PASS cme
+ok core without AAA refused
+ok provider via connector to switch port
+ok radius accept priv-lvl av-pair
+ok access-reject no fallback
+ok test aaa
+ok 802.1x vlan assignment
+ok accidental disconnect during dot1x named
+ok show aaa servers DEAD
+ok dead server lockout no local fallback
+ok fallback only unreachable deadtime hang
+ok reconnect heals ALIVE
+ok source-interface NAS mismatch silent drop
+ok duplicate detection named arp flap
+ok duplicate wrong secret reject race
+ok seeded race sometimes real provider
+ok tacacs contrast named
+ok tacacs per-command subset
+ALL PASS aaa
+ok 2960 L2 gate
+ok 3560 L3 ip routing
+ok aireos gate ios show
+ok aireos config wlan
+ok aireos show wlan
+ok 9800 missing tag broadcasts nothing
+ok capwap option43 hex join
+ok capwap dns discovery
+ok capwap udp blocked
+ok cert clock skew dtls
+ok flexconnect access mismatch
+ok wlan ap group invisible
+ok auto-rf interference
+ok auto-rf width penalty
+ALL PASS wifi
+ok gui module not loaded
+ok gui disabled 503
+ok auth aaa mismatch cannot login
+ok java plugin 404 cli enabled
+ok self-signed cert cpu spike
+ok cert ticks advanced
+ok gui change journalled
+ok gui change applied
+ok journal gui session
+ok express setup wipe
+ok ccp sdm acl refuse hand-edited
+ok asdm preview commands
+ALL PASS webgui
+ok audit flags default telnet 0-4
+ok audit flags default telnet 5-15
+ok audit fails fresh switch
+ok default telnet lands vty0
+ok telnet session protocol named
+ok default telnet unauthenticated named
+ok show users names telnet session
+ok audit flags lingering telnet
+ok crypto before domain refused named
+ok no keys without domain
+ok ssh version before keys refused
+ok ssh version not set before keys
+ok show ip ssh disabled no keys
+ok show ip ssh enabled v2
+ok show ip ssh modulus
+ok show run section line shows 0-4
+ok show run section line looks done
+ok show run section line hides 5-15 hole
+ok first telnet cleared by admin
+ok telnet refused on hardened vty0
+ok telnet refusal named Connection refused
+ok telnet to vty5 succeeds through hole
+ok vty5 telnet unauthenticated named
+ok audit flags 5-15 hole
+ok show hardening audit flags hole
+ok ssh lands lowest free vty
+ok ssh login local privilege 15
+ok ssh wrong password refused named
+ok active telnet survives transport ssh on 0-4
+ok active telnet survives transport ssh on its own range
+ok lingering telnet still executes
+ok new telnet refused after 5-15 hardened
+ok audit still flags lingering telnet
+ok clear line boots lingering telnet
+ok lingering telnet disconnected by clear line
+ok show users names ssh session
+ok audit passes fully hardened
+ok startup untouched before save
+ok write memory after ssh proven
+ok startup has transport ssh after save
+ok startup has 5-15 section after save
+ok startup has ssh version 2
+ok startup secret hashed not plaintext
+ok telnet refused after reload saved
+ok ssh works after reload saved
+ok audit passes after reload
+ok lockout telnet refused
+ok lockout ssh refused no keys
+ok console recovery still works in lockout
+ok lockout ssh refused no user
+ok console recovery restores ssh
+ok existing telnet not dropped by transport change
+ok admin clears own telnet before proving ssh
+ok rushed telnet back refused
+ok rushed ssh not proven refused
+ok reload in 5 parachute named
+ok show reload scheduled
+ok reload cancel SHUTDOWN ABORTED
+ok cancelled parachute does not fire
+ok parachute reload restores saved hostname
+ok parachute reload rescues telnet access
+ALL PASS hardening (61 checks)
+ok distinct hardware MACs
+Connected SW1:GigabitEthernet0/24 <-fibre-> Switch:GigabitEthernet0/24 speed 10000 mtu 9000 latency 0
+ok copied config same hostname
+ok copied config same SVI IP
+ok duplicate management IP
+ok copied static arp in config
+ok duplicate address logged named
+ok show logging duplicate address
+ok duplicate peer detected
+ok seeded sessions flap between both boxes
+ok arp flap logged
+ok seeded flap sequence deterministic
+ok static arp pins session to B
+ok static arp pins session to B
+ok static arp pins session to B
+ok static arp pins session to B
+ok clear ip arp retains static
+ok still pinned after clear ip arp
+ok no arp removes static pin
+ok console cable connects B
+ok console isolates uplink
+ok uplink isolated duplicate gone from A
+ok isolated sessions land only A
+ok console no arp on B
+ok B unique management IP
+ok console reconnects uplink
+ok reconnect A correct box
+ok reconnect B correct box
+ok B distinct hostname after fix
+ok manager arp has A MAC
+ok manager arp has distinct B MAC
+ok console disconnect frees port
+ok vty locked out ssh
+ok vty locked out telnet
+ok console works despite vty lockout
+ok console show version config-register
+ok second console refused named
+ok console disconnect
+ok console free after disconnect
+ok exec after disconnect refused named
+ok baud mismatch named on connect
+ok baud mismatch command not executed
+ok baud garbage deterministic
+ok baud hunt prompt resolves 9600
+ok baud hunt resolved named
+ok console readable after hunt
+ok live speed change garbles terminal
+ok hunt cycles 9600 first
+ok hunt resolves 115200
+ok terminal followed live speed
+ok show version config-register baud bits
+ok config-register baud 38400 at reload
+ok hunt resolves config-register baud
+ok 8N1 flow mismatch named
+ok hunt cannot fix format mismatch
+ok format restored readable
+ok console exec-timeout configured
+ok console exec-timeout disconnects
+ALL PASS duplicate-console (57 checks)
+ok show version register normal
+ok show version pending will-be
+ok wr OK before 2142 reload
+ok startup saved despite 2142
+ok 2142 blank reload named
+ok 2142 blank despite wr OK
+ok show version register after reload
+ok 2100 rommon at reload no wr
+ok rommon state
+ok rommon prompt
+ok rommon refuses IOS commands
+ok rommon boot refused field 0
+ok rommon confreg
+ok rommon boot after confreg
+ok startup restored after rommon fix
+ok rommon cleared
+ok show boot first image
+ok 2101 boots first image despite bad boot system
+ok 2101 no bootloop
+ok bit13 fallback boots despite bad image
+ok bit13 fallback logged named
+ok bad image bootloop named
+ok bootloop state bit8 break disable
+ok break cannot interrupt bootloop
+ok console dead in bootloop
+ok break enabled bad image to rommon
+ok break enabled no bootloop
+ok rommon confreg first image
+ok rommon boot first image
+ok first image boot startup applied
+ok config-register baud bits named
+ok baud bits apply at reload
+ok baud bits garbage on terminal
+ok baud hunt after register change
+ok invalid register refused named
+ok baud preset 0x2102
+ok decode 0x2102
+ok baud preset 0x2122
+ok decode 0x2122
+ok baud preset 0x2902
+ok decode 0x2902
+ok baud preset 0x2922
+ok decode 0x2922
+ok baud preset 0x3102
+ok decode 0x3102
+ok baud preset 0x3122
+ok decode 0x3122
+ok baud preset 0x3902
+ok decode 0x3902
+ok baud preset 0x3922
+ok decode 0x3922
+ok decode ignore bit6
+ok decode break bit8
+ok decode fallback bit13
+ok decode boot field bits0-3
+ALL PASS config-register (55 checks)
+Config import: applied 105 refused 0
+PASS sample import zero refused
+PASS hostname
+PASS vlan10 users
+PASS vlan20 voice
+PASS trunk allowed
+PASS trunk native 99
+PASS voice vlan port
+PASS port-security max3 restrict
+PASS nat inside/outside
+PASS nat overload
+PASS EDGE-IN telnet deny
+PASS EDGE-IN blocks telnet
+PASS EDGE-IN implicit deny https unsolicited
+PASS aaa radius host
+PASS radius source-interface
+PASS radius key not plaintext in run
+PASS vty split both ranges
+PASS audit pass both ssh
+PASS banner ^C round-trip
+PASS http secure only
+PASS no plain http server line
+PASS sample hash kept as sample
+Config import: applied 176 refused 0
+PASS round-trip import zero refused
+PASS round-trip keeps hostname EDGE-SW1
+PASS round-trip keeps name VOICE
+PASS round-trip keeps voice vlan 20
+PASS round-trip keeps maximum 3
+PASS round-trip keeps violation restrict
+PASS round-trip keeps ip nat outside
+PASS round-trip keeps overload
+PASS round-trip keeps EDGE-IN
+PASS round-trip keeps source-interface Vlan99
+PASS round-trip keeps line vty 5 15
+PASS round-trip keeps banner motd ^C
+PASS round-trip keeps ip http secure-server
+PASS round-trip keeps transport input ssh
+PASS round-trip audit pass
+Config import: applied 2 refused 2
+REFUSED spanning-tree mst configuration => % Invalid arguments for spanning-tree command: spanning-tree mst configuration (wrong args; ? for syntax)
+REFUSED frobnicate the widget => % Invalid input detected at '^' marker.
+PASS known line applied despite unknowns
+PASS two unknown refused (dhcp pool now known v2.6)
+PASS mst refused named
+PASS frobnicate refused named
+PASS module absent refused named
+PASS phone voice traffic: DELAYED bridge latency 1 ticks
+host frame: DELAYED bridge latency 1 ticks
+Packet tcp 203.0.113.2 -> 203.0.113.80 verdict FORWARD GigabitEthernet0/1
+  ACL_IN pre-NAT: permit 10.0.10.50 -> 203.0.113.80
+  NAT outside->inside pre-routing: not-outside-ingress
+  ROUTING: 203.0.113.80 via 203.0.113.80 egress GigabitEthernet0/1
+  NAT inside->outside post-routing: 10.0.10.50 -> 203.0.113.2:1024 (tuple recorded before rewrite)
+  ACL_OUT post-NAT: permit 203.0.113.2 -> 203.0.113.80
+PASS host NAT overload to internet
+PASS nat translation table
+SAMPLE CONFIG TESTS ALL PASS (45 checks)
+tftp server TFTP1 10.0.99.50 registered; no authentication
+TFTPSW# enable
+TFTPSW# copy running-config tftp: 10.0.99.50 backup.cfg
+TFTP put backup.cfg 2168 bytes 5 blocks of 512 via TFTP1 ; no authentication
+PASS copy run tftp no auth named
+PASS backup on server
+PASS config >1 block
+TFTPSW# enable
+TFTPSW# copy tftp: 10.0.99.50 nosuch.cfg running-config
+% TFTP error: file not found nosuch.cfg on TFTP1 (wrong filename?); no authentication
+PASS wrong filename named
+TFTPSW# enable
+TFTPSW# copy tftp: 10.0.99.50 partial.cfg running-config
+TFTP get partial.cfg 28 bytes 1 blocks of 512 via TFTP1 ; no authentication
+copy tftp running-config MERGES (existing config not in file retained; not replace)
+Config import: applied 3 refused 0
+PASS merge trap named
+PASS merged hostname applied
+PASS existing vlan10 retained merge
+MERGED# enable
+MERGED# copy flash: c2960-lanbase.bin tftp: 10.0.99.50 c2960-lanbase.bin
+TFTP put c2960-lanbase.bin 21 bytes 1 blocks of 512 via TFTP1 ; no authentication (firmware copy)
+PASS firmware to tftp
+MERGED# enable
+MERGED# copy tftp: 10.0.99.50 new-image.bin flash: new-image.bin
+TFTP get new-image.bin 19 bytes 1 blocks of 512 via TFTP1 ; no authentication (firmware to flash:new-image.bin)
+PASS firmware to flash
+PASS 5000 bytes 10 blocks of 512: 10
+PASS blocksize 1024 5 blocks
+% TFTP server TFTP1 accidentally disconnected (cable pull)
+MERGED# enable
+MERGED# copy running-config tftp: 10.0.99.50 x.cfg
+% TFTP timeout after 20 ticks (3 retries) server TFTP1 unreachable; no authentication
+PASS disconnect timeout retry ticks
+TFTP server TFTP1 reconnected
+% Duplicate TFTP server 10.0.99.50 0200.7777.0001 ARP flap; transfers race seeded
+duplicate race:  hostname WRONG-BOX  ; hostname TFTPSW
+!
+vl; hostname WRONG-BOX  ; hostname TFTPSW
+!
+vl;
+PASS duplicate tftp seeded race both files
+PASS option150 stored
+PASS phone config via option150 tftp no auth
+Reload complete
+PASS netboot ok hostname
+Reload complete
+PASS netboot fail bit13 fallback first image
+Bootloop: bad image flash:tftp:10.0.99.51/netboot.bin fails, break disabled (bit 8 set in 0x0102 ); console break cannot interrupt
+PASS netboot fail bit13 clear bit8 bootloop
+TFTP TESTS ALL PASS (18 checks)
+PASS normalize compress
+PASS valid/invalid/v4 refused
+PASS EUI-64 U/L flip + fffe
+PASS link-local fe80 EUI-64
+PASS solicited-node multicast
+PASS prefix match
+PASS module-not-loaded named
+PASS show ipv6 module-not-loaded
+IPv6 module loaded The IPV6SERVICE class
+Switch> enable
+Switch# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)# interface Vlan10
+Switch(config-if)# ip address 10.10.10.1 255.255.255.0
+Switch(config-if)# ipv6 address 2001:db8:10::1/64
+Vlan10 2001:db8:10::1/64 link-local fe80::211:22ff:fe33:2 % warning: ipv6 unicast-routing off, no RA/forwarding
+Switch(config-if)# end
+PASS address accepted, routing off warned
+PASS host link-local EUI-64: fe80::55ff:fe55:1
+no-ra ipv6 unicast-routing off (host gets no SLAAC/gateway)
+PASS no RA/SLAAC without unicast-routing
+PASS ping own v6
+PASS forwarding drop routing off
+SLAAC 2001:db8:10::55ff:fe55:1 /64 gateway fe80::211:22ff:fe33:2 preferred (DAD NS to ff02::1:ff55:0001 unanswered)
+PASS SLAAC EUI-64 address: 2001:db8:10::55ff:fe55:1
+PASS gateway is RA link-local source
+PASS DAD solicited-node
+Switch# enable
+Switch# show ipv6 interface brief
+IPv6 unicast-routing: 1
+Vlan10 up/up FE80:: link-local fe80::211:22ff:fe33:2
+    2001:db8:10::1/64
+    IPv4 10.10.10.1 (dual-stack)
+Switch# show ipv6 route
+IPv6 Routing Table (unicast-routing 1)
+C  2001:db8:10::/64 directly connected Vlan10
+L 2001:db8:10::1/128 directly connected Vlan10
+PASS dual-stack v4+v6 same SVI
+PASS connected route
+PASS local /128 route
+NS -> ff02::1:ff55:0001 (solicited-node multicast, not broadcast/ARP); NA 2001:db8:10::55ff:fe55:1 is-at 0200.5555.0001 REACHABLE
+PASS ND NS/NA no ARP
+PASS neighbor cache
+PASS clear neighbors
+PASS link-local ping zone trap
+PASS link-local next-hop trap
+Switch# enable
+Switch# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)# ipv6 route 2001:db8:99::/64 fe80::2 Vlan10
+S 2001:db8:99::/64 via fe80::2 Vlan10
+Switch(config)# end
+Switch# ping ipv6 2001:db8:99::5
+Sending 5, 100-byte ICMPv6 Echos to 2001:db8:99::5
+!!!!!
+Success rate is 100 percent (5/5) via fe80::2 Vlan10
+PASS static via link-local+iface ping
+PASS RA suppress
+RA received: M flag set, SLAAC address NOT formed; DHCPv6 stateful required, gateway fe80::211:22ff:fe33:2
+PASS managed: no SLAAC address
+DHCPv6 bound 2001:db8:10::101 dns 2001:db8:99::53 pool LAN6
+PASS DHCPv6 stateful addr+dns
+PASS show dhcpv6 pool
+DROP DENY aclv6 EDGE6 seq 10 hits 1
+PASS ACLv6 deny first match
+PASS ACLv6 permit
+PASS show aclv6 counters implicit deny
+PASS aclv6 permit any any
+DROP ra-guard rogue RA 2001:db8:bad::/64 from fe80::bad on GigabitEthernet0/5 (host port; legitimate router port needs trust)
+PASS rogue RA dropped host port
+PASS unguarded RA accepted named
+PASS RA guard trust router port
+DROP nd-inspection spoofed NA 2001:db8:10::101 claimed 0200.dead.beef binding 0200.5555.0003 (first-hop security)
+PASS spoofed NA dropped binding mismatch
+PASS static host no binding disappears
+PASS first-hop counters
+Switch> enable
+Switch# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)# ipv6 router ospf 1
+% OSPFv3 process 1 configured but ipv6 unicast-routing off: no adjacency, no routes
+Switch(config)# interface Vlan10
+Switch(config-if)# ipv6 address 2001:db8:10::2/64
+Vlan10 2001:db8:10::2/64 link-local fe80::211:22ff:fe33:3 % warning: ipv6 unicast-routing off, no RA/forwarding
+Switch(config-if)# ipv6 ospf 1 area 0
+% OSPFv3 on Vlan10 area 0 but ipv6 unicast-routing off: adjacency never forms
+Switch(config-if)# end
+Switch# show ipv6 ospf neighbor
+% OSPFv3 down: ipv6 unicast-routing off
+PASS OSPFv3 dead without unicast-routing
+PASS OSPFv3 adjacency over link-local
+Switch# enable
+Switch# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)# router bgp 65001
+router bgp 65001
+Switch(config)# no bgp default ipv4-unicast
+% no bgp default ipv4-unicast: neighbors now need explicit activate in each address-family or session never comes up
+Switch(config)# bgp neighbor 2001:db8:99::2 remote-as 65002
+neighbor 2001:db8:99::2 remote-as 65002
+Switch(config)# end
+Switch# show bgp ipv6 unicast summary
+BGP IPv6 unicast summary AS 65001
+2001:db8:99::2 remote-as 65002 Idle (not activated in address-family ipv6)
+PASS BGP v6 neighbor idle without activate
+PASS BGP v6 established after activate
+FORWARD nptv6 fd00:10::50 -> 2001:db8:10::50 dst 2001:db8:99::1 (prefix rewrite, checksum-neutral; NAT66 stateful not used)
+PASS NPTv6 prefix rewrite
+PASS NAT66 named not stateful
+PASS running-config ipv6 lines
+Switch# enable
+Switch# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)# interface GigabitEthernet0/7
+Switch(config-if)# ipv6 enable
+GigabitEthernet0/7 link-local fe80::211:22ff:fe33:2 (EUI-64)
+Switch(config-if)# ipv6 address autoconfig
+GigabitEthernet0/7 SLAAC autoconfig (needs RA; unicast-routing on the router, not here)
+Switch(config-if)# ipv6 address 2001:db8:::1/64
+% Invalid IPv6 address 2001:db8:::1/64
+Switch(config-if)# ipv6 address 2001:db8:7::1 link-local
+% Link-local address must be fe80::/10: 2001:db8:7::1
+Switch(config-if)# end
+PASS ipv6 enable link-local
+PASS autoconfig
+PASS invalid address refused
+PASS non-link-local link-local refused
+IPV6 TESTS ALL PASS (50 checks)
+PASS linux static addressing
+PASS virtual hosts topology
+PASS windows link connected via switch
+PASS linux link connected via switch
+PASS windows vlan 10
+PASS linux vlan 20
+PASS powershell prompt shape
+PASS powershell no address before dhcp named
+PASS windows dhcp lease through switch
+PASS Get-NetIPAddress shows lease
+PASS ipconfig dhcp enabled
+PASS ipconfig dns from dhcp
+PASS route print default via gateway
+PASS Get-NetAdapter up
+PASS bash prompt shape
+PASS ip addr static
+PASS ip route default
+PASS resolv.conf dns
+PASS systemctl ssh active
+PASS systemctl nginx inactive
+PASS systemctl unknown unit named
+PASS ss listening ssh
+PASS ss nginx not listening while inactive
+PASS powershell Test-NetConnection linux across vlan
+PASS bash ping windows across vlan
+PASS powershell tcp to linux ssh port shape
+PASS pcap capture start
+PASS Resolve-DnsName answer
+PASS Resolve-DnsName nxdomain shape
+PASS Invoke-WebRequest 200 through NAT
+PASS Invoke-WebRequest content token
+PASS dig answer
+PASS dig nxdomain
+PASS curl through NAT from vlan20
+PASS curl -I headers
+PASS pcap capture stop
+PASS virtual host pcap reads
+PASS pcap frames captured
+PASS Get-Service DNS running
+PASS Get-Service spooler stopped
+PASS Get-Service unknown named
+PASS powershell unknown cmdlet shape
+PASS bash unknown command shape
+PASS powershell whoami
+PASS bash whoami
+PASS windows shell journal who typed what
+PASS linux shell journal who typed what
+PASS linux link down on connector fault
+PASS ip addr shows DOWN under fault
+PASS bash ping fails under link fault
+PASS powershell sees linux partition
+PASS linux link heals
+PASS bash ping heals after fault clear
+PASS windows cable disconnect
+PASS windows notconnect after disconnect
+PASS Get-NetAdapter disconnected
+PASS windows replugged
+PASS windows reconnected
+PASS traffic restored after replug
+PASS estate shell session class installed
+PASS overloaded session execute wins
+PASS overloaded session still journals who typed what
+PASS windows freeze thaw identical
+PASS windows thaw dhcp lease preserved
+PASS windows thaw services preserved
+PASS linux freeze thaw identical
+PASS linux thaw static preserved
+PASS linux thaw services preserved
+PASS router multi-inside NAT freeze thaw identical
+VIRTUAL HOST TESTS ALL PASS (69 checks)
+PASS global commands in submodes accepted
+PASS vlan in config-vlan prompt
+PASS vlan in config-if prompt
+PASS acl in config-line prompt
+PASS hostname and interface in config-acl
+PASS vlan 20 named after submode jump
+PASS interface configured before vlan jump
+PASS interface after acl configured
+PASS show exit end unambiguous in submode
+PASS global hostname in range once
+PASS range desc port 3 after global
+PASS range desc port 4 after global
+PASS range vlan port 4
+PASS pasted config without exit no invalid
+PASS pasted hostname after acl block
+PASS pasted vlan 10 name
+PASS pasted vlan 20 name
+PASS pasted global after SVI block
+PASS pasted vty ssh
+PASS pasted config journal replay identical
+PASS interface refused in vlan database modal
+PASS claude case ping fails
+PASS claude case no source named
+PASS claude case wrong vlan named
+PASS claude case port vlan named
+PASS claude case mac table empty consistent
+PASS traceroute no SVI named
+PASS correct vlan no SVI still fails
+PASS failed ping learns no MAC
+PASS wrong-vlan SVI ping fails
+PASS wrong-vlan SVI named
+PASS wrong-vlan SVI no routed path named
+PASS wrong-subnet SVI named
+PASS correct SVI ping succeeds
+PASS ping source named
+PASS successful ping learns MAC
+PASS learned MAC on attachment port
+PASS learned MAC in destination vlan
+PASS show mac table agrees with ping
+PASS successful ping learns ARP
+PASS port wrong vlan ping fails
+PASS port wrong vlan named
+PASS port wrong vlan learns no MAC
+PASS routed inter-vlan ping succeeds
+PASS routed egress named
+PASS default-gateway ping succeeds
+PASS gateway path named
+PASS gateway ping learns destination MAC toward trunk
+PASS ip routing gateway ignored fails
+PASS gateway ignored named
+PASS trunk pruned peer ping fails
+PASS trunk pruned named
+PASS trunk allowed peer ping succeeds
+PASS peer ping learns peer MAC
+TESTS 54 FAILS 0
+ALL PASS
+PASS extended acl address lines accepted
+PASS EDGE acl exists
+PASS all seven rules stored
+PASS seq10 src host parsed
+PASS seq10 dst any parsed
+PASS telnet deny action
+PASS telnet deny src any
+PASS telnet deny dst host parsed
+PASS telnet deny port 23
+PASS ssh permit src host
+PASS ssh permit dst host
+PASS ssh permit port 22
+PASS subnet src with wildcard
+PASS https port after host dst
+PASS subnet dst with wildcard
+PASS dns port
+PASS src eq port parsed
+PASS dst after src port
+PASS established flag
+PASS numbered extended acl address accepted
+PASS numbered rules stored
+PASS numbered dst host parsed
+PASS acl applied in
+PASS telnet to host dropped by acl
+PASS ssh from permitted host passes acl
+PASS no ip access-group EDGE in accepted
+PASS aclIn cleared by named no
+PASS aclOut cleared by named no
+PASS unnamed no still works
+PASS wrong-name no refused named
+PASS wrong-name no leaves acl applied
+PASS no ip access-list extended EDGE accepted
+PASS EDGE deleted whole
+PASS standard acl deleted by named no
+PASS missing acl delete refused named
+PASS kind-mismatch delete refused, acl kept
+PASS journal replay digest identical
+TESTS 37 FAILS 0
+ALL PASS
+TCP tests: 32 / 32 passed
+ALL PASS
+PASS ring baseline ping 10/10
+PASS cable-break injected on ring link
+PASS cable-break A end notconnect
+PASS cable-break C end notconnect
+PASS show interfaces status cable-break notconnect
+PASS show link cable-break notconnect
+PASS stp disabled on cable-break
+PASS no designated forwarding on broken cable
+PASS show spanning-tree disabled on cable-break
+PASS ring cable-break heals via alternate path ping 10/10
+PASS ring cable-break reverse ping 10/10
+PASS cable-break clear A end connected
+PASS cable-break clear C end connected
+PASS ring restored ping 10/10
+PASS cli cable-break on port connection
+PASS cli cable-break local notconnect
+PASS cli cable-break peer notconnect
+PASS ring cli cable-break heals ping 10/10
+PASS cli cable-break clear restores
+PASS ring cli restored ping 10/10
+PASS same MAC learned in two VLANs
+PASS MAC vlan10 entry port
+PASS MAC vlan20 entry port
+PASS vlan10 lookup forwards vlan10 port
+PASS vlan20 lookup forwards vlan20 port
+PASS show mac lists same MAC once per VLAN
+PASS show mac vlan10 line
+PASS show mac vlan20 line
+PASS static same MAC two VLANs
+PASS dynamic learning does not move static vlan10 entry
+PASS static vlan10 forwards
+PASS static vlan20 forwards
+PASS running-config both static per-VLAN lines
+PASS forgetMac scoped return
+PASS forgetMac vlan10 removed
+PASS forgetMac vlan10 leaves vlan20
+PASS forgetMac all-VLAN return
+PASS forgetMac removes every VLAN
+PASS forgetMac static return
+PASS forgetMac retains static entries
+PASS wrong native vlan ping fails
+PASS wrong native learned in vlan20 on B
+PASS native corrected ping recovers 10/10
+PASS native corrected learned in vlan10 on B
+PASS stale vlan20 entry coexists, harmless
+PASS native corrected reverse ping 10/10
+PASS twin baseline host on Gi0/1
+PASS duplicate MAC takes entry
+PASS frames taken to twin port
+PASS shutdown twin port clears taken entry
+PASS taken-back floods after shutdown clear
+PASS taken-back flood reaches real host port
+PASS taken-back relearned on real port
+PASS twin takes entry again
+PASS clear interface twin port
+PASS clear removes taken entry
+PASS taken-back floods after clear
+PASS taken-back relearned after clear
+PASS shutdown setup learned
+PASS shutdown clears dynamic on port
+PASS shutdown retains static on port
+PASS shutdown leaves other ports
+PASS no shutdown relearns
+PASS trunk shutdown clears vlan10
+PASS trunk shutdown clears vlan20
+PASS unplug setup learned
+PASS unplug disconnect named
+PASS unplug clears dynamic on port
+PASS unplug retains static on port
+PASS unplugged port linkState notconnect (no cable, v3.4)
+PASS replug relearns
+PASS storm setup learned
+PASS storm-control err-disables
+PASS storm port err-disabled state
+PASS storm port linkState err-disabled
+PASS storm err-disable clears dynamic
+PASS storm err-disable retains static
+PASS storm leaves other ports
+PASS status shows storm err-disabled
+PASS storm recovery relearns
+PASS clear setup 4 dynamic + 2 static
+PASS clear dynamic refused in user mode
+PASS user-mode clear removed nothing
+PASS clear interface form count
+PASS clear interface removes its dynamic
+PASS clear interface leaves other port
+PASS clear interface retains static
+PASS clear vlan form count
+PASS clear vlan removes vlan20 dynamic
+PASS clear vlan removes both vlan20
+PASS clear vlan leaves vlan10
+PASS clear vlan retains static
+PASS clear interface invalid refused
+PASS clear vlan unconfigured refused
+PASS clear vlan non-numeric refused
+PASS refused clears removed nothing
+PASS clear all dynamic count
+PASS clear all leaves only static entries
+PASS clear all retains static vlan10
+PASS clear all retains static vlan20
+PASS clear empty dynamic count zero
+PASS clear abbreviated form
+PASS freeze setup same MAC two VLANs
+PASS freeze thaw per-VLAN byte identical
+PASS freeze thaw per-VLAN digest
+PASS thawed vlan10 entry
+PASS thawed vlan20 entry
+PASS thawed static two VLANs
+PASS journal replay per-VLAN + clear identical digest
+PASS replayed same MAC two VLANs
+PASS replayed clear interface applied
+PASS vary setup dynamic two VLANs + static
+PASS vary off forgets vlan10
+PASS vary off forgets vlan20
+PASS vary off retains static vlan30
+PASS vary on relearns vlan10
+PASS vary on does not relearn vlan20
+TESTS 117 FAILS 0
+ALL PASS mac-stp-fault
+SNMP/UDP tests: 55 / 55 passed
+ALL PASS
+ARP/linkstate tests: 20 / 20 passed
+ALL PASS
+VIRTUAL HOST TCP tests: 33 / 33 passed
+ALL PASS
+ok hsrp virtual mac
+ok hsrp effective priority
+ok hsrp timers shown
+ok vrrp virtual mac
+ok running redundancy
+ok running stack priority
+ok running preempt delay
+ok running track
+ok vrrp not rewritten standby
+ok show redundancy
+ok show switch
+ok bad timers refused
+ok track decrement applied
+ok wired switches ping
+ok svi equal pri A standby (lower ip)
+ok svi equal pri B active (higher ip)
+ok A heard B hello over trunk
+ok B heard A hello over trunk
+ok cable cut A waits hold timer
+ok cable cut A active (partition)
+ok cable cut B active (split brain)
+ok healed A steps down
+ok healed B stays active
+ok gi equal pri exactly one active
+ok hello vlan pruned both active
+ok unplugged group both active (no hellos)
+ok plugged in exactly one active (epoch holder)
+ok group hsrp vmac
+F-A joined hsrp group 1 priority 110
+F-B joined hsrp group 1 priority 100
+ok duplicate member refused
+ok hsrp A active
+ok hsrp B standby
+ok gratuitous arp on becoming active
+ok active writes state
+ok failover on active interface down
+ok state survives failover
+ok old active write fenced
+ok stale write did not overwrite
+ok vrrp initial master
+ok vrrp track effective
+ok no preempt incumbent stays
+ok preempt delay not elapsed
+ok preempt after delay
+ok hold timer before partition takeover
+ok split brain both active reproduced
+ok split brain named in show
+ok witness side writes
+ok stale primary fenced in partition
+ok new primary data intact
+ok heal stale write before tick fenced
+ok preempt retakes Active on heal
+ok partition active steps down on heal
+ok heal did not copy stale over new
+ok stepped-down primary fenced after retake
+ok retaken active writes with new epoch
+ST-A stack member 1 priority 15
+ST-B stack member 2 priority 10
+ST-C stack member 3 priority 5
+ok stack master priority
+ok stack member
+ok stack failover master down
+ok returning old master does not reclaim
+ok old stack master fenced
+ok duplicate stack number named
+ok master keeps duplicate number
+ok newcomer renumbered on merge
+ok stack show
+ok stack split brain both master
+ok lease claim refused while holder lease unexpired
+ok stack stale master fenced
+ok stack epoch wins heal
+ok stack stale copy prevented
+ok third supervisor refused
+ok supervisor active priority
+ok sso switchover unsynced refused
+ok standby syncs
+ok sso switchover
+ok sso stateful named
+ok old supervisor fenced
+ok sso version mismatch refused
+ok standby promotes heartbeat lost
+ok old active isolated split brain
+ok isolated supervisor fenced
+ok heal fences stale supervisor
+ok new supervisor keeps active
+ok supervisor stale copy prevented
+ok supervisor failure promotion
+ok redundancy show rpr
+ok lease partition both active for hosts
+ok lease not stolen from renewing holder
+ok renewing holder still writes in partition
+ok partition challenger writes fenced
+ok lease heal one active higher priority
+ok shut active cannot write before tick
+ok power-off stack master cannot write
+ok stack failover after power off
+ok new stack master writes (holder down, lease forced)
+ok master keeps its number
+ok newcomer renumbered not master
+ok heartbeat cut from active end promotes standby
+ok healed heartbeat cut does not count
+ok second heartbeat cut promotes after hold
+ok traffic setup CORE1 active CORE2 standby
+ok PC pings SVI own address
+ok PC pings virtual gateway
+ok PC pings standby SVI own address
+ok ARP VIP answered with virtual MAC
+ok standby silent on VIP ARP
+ok PC pings SRV through gateway
+ok SRV pings PC through gateway
+ok routed to silent host named arp-no-reply
+ok stp unchanged topology cached not recomputed
+ok CORE2 active after CORE1 cut
+ok PC pings SRV after failover, no PC change
+ok CORE1 active again by preempt
+ok PC pings SRV after heal
+ok typed hold 8 still standby after 2 ticks
+ok typed hold 8 active after hold
+ok no ip routing drop named
+ok no connected route drop named
+ALL PASS ha 116 checks

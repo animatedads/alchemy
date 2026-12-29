@@ -1,0 +1,41 @@
+--- healthy
+SWA# ping 10.0.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2 , timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip ticks 2
+SWA# show cdp neighbors
+Device ID        Local Intrfce  Holdtme  Capability  Platform  Port ID
+SWB              Gi0/1        180        S I     emulator Gi0/22
+--- fault inject bridge link-down  (partition)
+SWA# show faults
+bridge link-down() dropped 0
+SWA# show link Gi0/1
+GigabitEthernet0/1 is notconnect, line protocol is notconnect
+  Mode trunk vlan 1 trunk-allowed 10 portfast 0
+  Connector: bridge medium fibre
+  Peer: SWB GigabitEthernet0/22 linkState notconnect
+  Negotiated speed 1000 Mb/s, duplex full, MTU 1500 bytes (medium 9000), latency 0 ticks, maxLength 10000m
+  Connector faults: link-down() frames 5 dropped 0 errors 0 last-flap-tick -1
+  Counters in 0 out 0 dropped 0 errors 0 collisions 0 last-flap-tick -1 tick 0
+  Port faults: none
+  STP role disabled disabled vlan 1 cost 2000 DTP GigabitEthernet0/1 local trunk peer trunk negotiated trunk nonegotiate 0
+SWA# show cdp neighbors
+% No CDP neighbors
+% No CDP neighbor on GigabitEthernet0/1 : link notconnect faults link-down()
+SWA# ping 10.0.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2 , timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5) % Destination unreachable 10.0.0.2
+SWA# test link Gi0/1
+test link GigabitEthernet0/1 -> SWB GigabitEthernet0/22 FAIL link notconnect faults link-down()
+--- fault clear  (heal)
+SWA# ping 10.0.0.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2 , timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip ticks 2
+SWA# show cdp neighbors
+Device ID        Local Intrfce  Holdtme  Capability  Platform  Port ID
+SWB              Gi0/1        180        S I     emulator Gi0/22
