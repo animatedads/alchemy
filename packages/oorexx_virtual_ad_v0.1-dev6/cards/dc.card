@@ -1,0 +1,15 @@
+kind     dc
+title    Domain controller (virtual Active Directory)
+group    Windows
+icon     server
+console  powershell
+base     DC
+uses     VirtualAd.cls
+first    shop.example admin Lab-Admin-1
+words    shop.example = Another controller of the same domain
+words    shop.example site BRANCH = Another controller, in a site of its own
+pair     two controllers of one domain; no address of their own
+note     The first one makes the domain. Every other one, and every PC of the domain, stands below it in the model.
+try      Get-ADUser -Filter * | Sort-Object Name | Format-Table Name, Enabled
+try      status
+try      whatif Remove-ADGroupMember 'Domain Admins' Administrator -Confirm:$false
