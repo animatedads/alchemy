@@ -1,0 +1,45 @@
+[deploy] INFO  mi-build build cornerman-native (work /home/claude/mibw, suite noble)
+[deploy] INFO  == mi-build: fetch cornerman-native
+[deploy] INFO     fresh job folder
+[deploy] INFO     resolver for apt in the base root
+[deploy] INFO     apt-get update (signed indexes)
+[deploy] INFO     empty the download cache
+[deploy] INFO     download build-essential libsqlite3-dev patch
+[deploy] INFO     move the packages to the job
+[deploy] INFO     copy the source cornerman-native-src.tar.gz
+[deploy] INFO    job cornerman-native: 58 packages, cornerman-native-src.tar.gz
+[deploy] INFO  == mi-build: build cornerman-native on a temporary builder MI
+[deploy] INFO     MI base library list
+[deploy] INFO     pack the job archive
+[deploy] INFO     concatenate 2 archive(s)
+[deploy] INFO     result disk (sparse, 2 GB)
+[deploy] INFO     builder MI: tcg, -m 4096 -smp 2, no network, timeout 3600s; console cornerman-native/console.log
+[deploy] INFO     builder MI ended after 230s (qemu rc=0)
+[deploy] INFO     read the result disk
+[deploy] INFO     | == install 3 packages (dpkg, offline)
+[deploy] INFO     | == unpack the source
+[deploy] INFO     | == mkdir -p $OUT/usr/local/lib
+[deploy] INFO     | == REXX_INCDIR=$PWD/oorexx/include REXX_LIBDIR=$PWD/oorexx/lib sh rexxsql/tools/build_rexxsql.sh $OUT/usr/local/lib
+[deploy] INFO     | built /work/out/usr/local/lib/librexxsql.so
+[deploy] INFO     | == rm -f $OUT/usr/local/lib/build.log
+[deploy] INFO     | == g++ -O2 -fPIC -Wall -Wextra -Werror -shared -I$PWD/oorexx/include -o $OUT/usr/local/lib/librxposixgap.so posix/native/rxposixgap.cpp
+[deploy] INFO     | == for l in librxsock librxregexp librxunixsys; do cp oorexx/lib/$l.so.4 $OUT/usr/local/lib/ && ln -s $l.so.4 $OUT/usr/local/lib/$l.so; done
+[deploy] INFO     | == collect: usr/local/lib/librexxsql.so usr/local/lib/librxposixgap.so usr/local/lib/librxsock.so* usr/local/lib/librxregexp.so* usr/local/lib/librxunixsys.so*
+[deploy] INFO     | == done
+[deploy] INFO     fresh layer root
+[deploy] INFO     layer: usr/local/lib/librexxsql.so
+[deploy] INFO     layer: usr/local/lib/librxposixgap.so
+[deploy] INFO     layer: usr/local/lib/librxsock.so
+[deploy] INFO     layer: usr/local/lib/librxsock.so.4
+[deploy] INFO     layer: usr/local/lib/librxregexp.so
+[deploy] INFO     layer: usr/local/lib/librxregexp.so.4
+[deploy] INFO     layer: usr/local/lib/librxunixsys.so
+[deploy] INFO     layer: usr/local/lib/librxunixsys.so.4
+[deploy] INFO     layer: usr/local/lib/libcrypt.so.1
+[deploy] INFO     layer: usr/local/lib/libsqlite3.so.0
+[deploy] INFO    check: 7 ELF file(s), every NEEDED found
+[deploy] INFO     pack the layer
+[deploy] INFO     layer manifest
+[deploy] INFO     sha256
+[deploy] INFO    layer cornerman-native.cpio: 10 files, deps: libcrypt.so.1 from /lib/x86_64-linux-gnu/libcrypt.so.1; libsqlite3.so.0 from /lib/x86_64-linux-gnu/libsqlite3.so.0
+LAYER cornerman-native.cpio
