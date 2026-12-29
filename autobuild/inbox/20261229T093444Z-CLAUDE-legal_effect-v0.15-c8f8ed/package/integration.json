@@ -1,0 +1,46 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "legal_effect",
+    "version": "0.15",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib",
+      "CRYPTO_SRC": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+      "ALCHEMY_OBJECTS_ROOT": "${REPO_ROOT}/packages/alchemy_objects_v0.8"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT",
+      "REXXSQL_LIB",
+      "RULES_PLUGIN"
+    ]
+  },
+  "tests": [
+    {
+      "name": "suite",
+      "argv": [
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/legal_effect_v0.15"
+    }
+  }
+}
