@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "as4.ifs",
+ "sphere": "as400-platform",
+ "version": "0.1-dev47",
+ "title": "Stream files: open, read, write, lseek, close",
+ "section": "architecture",
+ "summary": "Directories and files with names, under FOLDER/IFS of the host. ILE RPG reads and writes them by EXTPROC; CL has CRTDIR RMVDIR WRKLNK RMVLNK CPYFRMSTMF CPYTOSTMF; as400.rex stmf brings a file of the host in.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A path never leaves FOLDER/IFS: it is taken apart, and . and .. are worked out in As400Ifs~partsOf",
+  "Without O_TEXTDATA the bytes come as they stand, ASCII; with it in EBCDIC 037, and a line ends with 25 hexadecimal",
+  "What goes wrong is -1, and the job log says why; errno is not here",
+  "Everybody may read; the owner or *ALLOBJ may change. Owners stand in FOLDER/IFS.owners, relative, so the folder can be moved",
+  "CRTPGM lets the five names through without a module that brings them"
+ ],
+ "procedure": [
+  "rexx as400.rex FOLDER stmf passengers.csv /home/flylo/passengers.csv",
+  "DCL-PR openIFS INT(10) EXTPROC with the prototypes of the README",
+  "A new procedure of the C library: a method do_NAME of As400Descriptors, its name in knows and its count of parameters in call, and a check in tests/test_ifs.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev47/src/As400Ifs.cls",
+   "sha256": "b9417dc2161aef7508742e49e804b338a5eb86d934872393cd7ae45e91b0b838",
+   "claim": "files, descriptors, commands, characters"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev47/tests/test_ifs.rex",
+   "sha256": "8d4a7f68bea6abde552d0c21eeefaf2c3dd7858361e3aa8f3b0426d869936131",
+   "claim": "74 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
