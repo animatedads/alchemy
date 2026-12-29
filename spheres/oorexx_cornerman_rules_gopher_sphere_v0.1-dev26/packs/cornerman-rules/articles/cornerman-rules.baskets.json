@@ -1,0 +1,33 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.baskets",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev26",
+ "title": "Baskets: rows with columns, and adding them up",
+ "summary": "A parameter of type ROWS has columns, such as product, price and quantity. A rule counts rows or adds up products of columns: sum(basket.price * basket.quantity) > 100, count(basket where product = \"wine\" and price > 50) > 0. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Sums are exact decimals. A row needs every column that has no default (\"default\":1 at a column); a column that is not known is named in ignored.",
+  "A hole or a conflict is reported with a basket that shows it. Where none was found and none could be ruled out, a note MAYBE_GAP or MAYBE_CONFLICT says so and nothing is called PROVED.",
+  "A sum can have a fixed factor: sum(basket.price * basket.quantity * 1.2).",
+  "dev20 and dev21 could say PROVED although a gap was there, when two sums over different columns met exactly at a limit in a proportion such as 2/13. Decisions were right. Release such rules again with dev22.",
+  "800 random rule sets in dev22 against a separate judge that adds up itself: 0 differences, and nothing left out in silence against every small basket. In 1 set a real gap or conflict was only a maybe.",
+  "Up to 1,000 rows, fewer with many numbers or in a chain; describe gives maxItems.",
+  "Not there yet: lowest, highest and average of a column, a sum minus another sum.",
+  "Needs core v0.1-dev43 or newer."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev26.zip",
+   "sha256": "095ae14787853a624a730456a33c7c45ae926f8ada3bd31b76c2900b96a50da0"
+  }
+ ],
+ "related": [
+  "cornerman-rules.lists",
+  "cornerman-rules.rules",
+  "cornerman-rules.oldcode",
+  "cornerman-rules.holes",
+  "cornerman-rules.gateway"
+ ]
+}

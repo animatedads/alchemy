@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.page",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev26",
+ "title": "The page for people",
+ "summary": "Signed in to Cornerman, a person opens /plugin/rules/ and sees every decision, its holes, its rules and its releases, and can try it. No LLM is needed. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Holes: one case at a time, with choices; a choice becomes a rule. Try it: a field for each parameter; a try that is decided counts as one decision. Release: dev, live, prod and back; live and prod ask twice, gaps need a tick.",
+  "It cannot write or change a rule by hand, make an endpoint, or set up a chain or a gateway. An agent does these over MCP.",
+  "It uses the tools that an agent uses, with the rights of the account. A read-only account can look and try.",
+  "It runs in the frame of the core (v0.1-dev43 or newer), keeps nothing in the browser and loads nothing from elsewhere.",
+  "47 checks in the real core with real Chrome. Not looked at: Firefox, Safari, a real phone, a screen reader. Autobuild may have no browser; its log then says that the page was not looked at."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev26.zip",
+   "sha256": "095ae14787853a624a730456a33c7c45ae926f8ada3bd31b76c2900b96a50da0"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.holes",
+  "cornerman-rules.stages"
+ ]
+}
