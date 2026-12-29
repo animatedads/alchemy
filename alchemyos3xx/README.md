@@ -31,6 +31,7 @@ sh aos.sh start TK5/mvs-tk5/dasd WORK        a fresh start with the changes; eve
 sh aos.sh verify TK5/mvs-tk5/dasd WORK       the same checks again, from the saved state, without a new start
 sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; go on from the saved state
 sh aos.sh plex TK5/mvs-tk5/dasd WORK                    two systems as a sysplex
+sh aos.sh desk TK5/mvs-tk5/dasd WORK                    the two systems for people: terminals and consoles
 sh aos.sh run TK5/mvs-tk5/dasd WORK OUT A.jcl B.jcl     card decks, any JCL
 sh aos.sh pl1 TK5/mvs-tk5/dasd WORK OUT A.pl1 B.pl1     PL/I sources through the PL/I (F) compiler of MVS
 ```
@@ -90,8 +91,26 @@ A system that dies is cut off after about 6 seconds, and the other one takes its
 
 The last line is not a fault of the sysplex: a file and a printer are not one act. A real seller keeps a journal and looks there when it is started again. After a system died, its VSAM files are still marked as open: `VERIFY` first.
 
-What was tested, and what is not covered, is in docs/SYSPLEX.md of the emulator. **It is an experiment: do not trust it with anything you cannot lose.** Terminals from outside (`serve`) are for a single system
-so far; the two systems of a sysplex are worked from ooRexx, see `src/AosPlex.cls`.
+What was tested, and what is not covered, is in docs/SYSPLEX.md of the emulator. **It is an experiment: do not trust it with anything you cannot lose.**
+
+**The desk.** After `plex`, `sh aos.sh desk TK5/mvs-tk5/dasd WORK` keeps both systems running by the clock on the wall. 3270 terminals: TK5R at 127.0.0.1:3270, TK5S at 127.0.0.1:3271, CLEAR first. In the window itself:
+
+| Type | |
+|---|---|
+| `R d a,l` or `S $DA` | a command or an answer for the console of TK5R or TK5S |
+| `pull S` | TK5S loses its power. `pull S checkpoint`: at the worst moment for JES2 |
+| `load S` | it is switched on again, once TK5R has said `AOSX011I ... TAKES OVER`; a member again after about a minute |
+| `look` | how far each one is, and who has reserved a common disk |
+| `loud`, `quiet`, `end` | every line of both consoles, or what matters; `end` keeps both in `WORK/plex/desk.plex`, Ctrl-C keeps nothing |
+
+A user can be logged on at one system only: `IKJ56425I LOGON REJECTED, USERID HERC01 IN USE`. That is the rule `GLOBAL SYSIKJUA *`. When his system dies he can log on at the other one.
+
+**The web and FTP servers have one door in front of both systems** (with overlay 20-services): 8080 and 2121 at 127.0.0.1. Whoever comes there is given to the system with the fewest connections, of those that live and whose server listens;
+one that has only just begun to listen comes last. When a system dies, what it was sending breaks off, and everybody after that goes to the other one. Each one also has ports of its own: TK5R 8081 and 2122, TK5S 8082 and 2123.
+A page takes HTTPD nine million instructions, about a second. More than two at a time at one system starve one another, because MVS gives the processor to the first task that wants it; that is so with a single system, too.
+**Open:** in the first minute and a half after a system has come back a page from it can take 10 to 30 seconds: HTTPD waits there with an idle processor, and the cause is not found. After that 166 pages in a row took one second each.
+`TEST=deskweb sh tests/desk3270.sh` asks for pages without a pause while TK5S dies and comes back.
+`tests/desk3270.sh` is a person with two terminals: he works at TK5R while TK5S loses its power, is loaded and comes back. TK5R answers a TSO command in 0.3 to 0.5 seconds all the time, 2.9 at worst.
 
 ### 40-kicks
 
@@ -131,6 +150,9 @@ On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 (`build`, `start`), v0.4-d
 | `pl1`, v0.4-dev19 | four small programs: conditions with ONCODE and ONSOURCE, FIXED DECIMAL division, FIXEDOVERFLOW, a program with syntax errors; 7 to 11 seconds each |
 | all five overlays from nothing, v0.4-dev21, 29 December 2026 | `build` 160 seconds, `start` one minute, then every overlay is checked: all work |
 | `plex`, v0.4-dev21 | two systems in 3 minutes: both in the sysplex, locks for all systems, PLEXISH on both logon screens |
+| `TEST=deskweb desk3270.sh`, v0.4-dev23 | TK5S dies and comes back while pages are asked for without a pause: at most one breaks off at the moment of the cut. With both systems 15 or 16 connections each |
+| `desk3270.sh`, v0.4-dev23 | two terminals, one system dies and comes back while a person works at the other: 6 minutes, all as it should be |
+| a fresh IPL, v0.4-dev23 | 30 seconds until MVS is complete; the emulator does not stare at a channel any more |
 | `run`, v0.4-dev21 | a deck of four jobs: one good with cards that look like a job in DD DATA, one without its data set, one with a JCL error, one with a program that is not there; each answer as it should be |
 | `sh run_tests.sh` | the parts that need no MVS |
 

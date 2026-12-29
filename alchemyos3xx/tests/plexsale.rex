@@ -8,7 +8,7 @@ parse arg . volumes room what rest; base=room"/plex"; names=.array~of("TK5R","TK
 if what="sell" then do; parse var rest mode work; work=room"/"work; call SysMkDir work; address command "cp" base"/aos.plex*" work"/"; end
 else do; parse var rest from which pause; from=room"/"from; work=from"_"which"_"pause; call SysMkDir work; address command "cp" from"/sold300* " work"/"; end
 do n over names; call SysMkDir work"/"n; call SysFileDelete work"/"n"/prt00e.txt"; end
-p=.AosPlex~new(work,room"/volumes",value("AOS_EMULATOR",,"ENVIRONMENT"),names,room"/layers"); old=.array~new
+p=.AosPlex~new(work,room"/volumes",value("AOS_EMULATOR",,"ENVIRONMENT"),names,room"/layers",,.stream~new(room"/layers/applied.txt")~arrayin~makestring("L"," ")~pos("20-services")>0); old=.array~new
 if what="sell" then do
   p~restore("aos.plex");
   call ams 1,"CAT1"," DEFINE ALIAS(NAME(PLEX) RELATE(SYS1.UCAT.TSO)) CATALOG(SYS1.MCAT.TK5)"
