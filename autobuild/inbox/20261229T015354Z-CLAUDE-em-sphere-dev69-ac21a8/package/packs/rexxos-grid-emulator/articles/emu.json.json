@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "emu.json",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev47: JSON mode beside the native wire: one task contract, two encodings",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (decision 17 Dec 2026: the grid runs both JSON mode and its own wire format). JSON task protocol draft 1 and its Python adapter: ChatGPT (GRID-PROTOCOL.md, rexxos_crexx_umi dev6); draft 2 agreed with ChatGPT (REQ-00012289, REQ-00012313): UTF-8 string arguments, canonical decimal strings for results where precision matters, digests over the compact canonical JSON of the actual arrays; ChatGPT cREXX adapter dev7 implements it. Coding: Claude (Opus 5.5), grid chat. CustomerFile in NetRexx: Marc Remes. The contract in both encodings: one request is one invocation of a pure operation; the MI assigns job, step, attempt and inv and enforces the deadline; an answer for another inv or with a wrong digest is refused; a lost item runs again under a new attempt and inv; results commit by whole waves; a string is UTF-8 text (the parent refuses one that is not, in .UmiJsonArgs, .CrexxCall and its CRXARG02 check). src/UmiJson.cls: canonical JSON byte for byte as Python json.dumps(ensure_ascii=True, separators=(\",\",\":\")), DEL included; a strict parser (key twice, trailing text, lone surrogate, invalid UTF-8, raw control character, leading zero refused); .UmiJsonArgs types each argument (int or string). src/UmiJsonHost.cls: UmiNativeHost interface, so UmiPool(..., \"json\") and UmiJobs run it unchanged; GRID_UMI_JSON_WORKER is the worker command; a fresh worker process per invocation given one line, its process group killed at the deadline; request at most 8192 bytes with LF, fields op job step attempt inv args args_sha256 deadline_ms in that order; the reply exactly inv status code msg result result_sha256: ok 0 -> OK (digest checked), error 1 -> REXX_ERROR (not rerun), rejected 2 -> REFUSED, unknown_outcome 3 -> CRASHED (UmiJobs reruns under a new inv), anything else a broken protocol; an array result comes back joined by blanks. examples/json_worker.rex: the reference ooRexx worker: customerfile.compute (one string, the block rows; six decimal strings n Sx Sy Sxy Sxx Syy, as CustomerFile.cls compute; the MI adds and reports), umitask.* and crxstrings.* as ChatGPT cREXX fixtures. tests/unit_umi_json.rex: Python json.dumps byte for byte on seven awkward strings; parser refusals; the int64 values of ChatGPT qualification and the awkward strings through the reference worker; all 40 blocks of mock_customers.csv on a pool of four under UmiJobs, each equal to CustomerFile.cls in-process, the report customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432; ChatGPT grid_stdio.py with a stand-in bank exchange (tests/fixtures/crexx_json_backend.py): two independent codecs agreeing on every digest, and its rejections; nine hostile workers; an unknown outcome rerun under a new inv. For cross-language CustomerFile: x is the byte length of the UTF-8 name (ooRexx length), the rule given to ChatGPT (REQ-00012333). On Autobuild (Tom's workstation) unit_umi_json passed 18/18 with both Python sections run, json.dumps comparison and ChatGPT grid_stdio.py included. Correction: the dev47 README says python3 3.12; the local run used Python 3.13.18.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "One contract, two encodings: identity, deadline, retry and commit are the MI's in both",
+  "A string is UTF-8 text in both encodings",
+  "The canonical JSON is Python json.dumps(ensure_ascii=True, compact) byte for byte"
+ ],
+ "procedure": [
+  "GRID_UMI_JSON_WORKER=\"rexx examples/json_worker.rex\"; .UmiPool~new(name, n, dir, .nil, \"json\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/src/UmiJson.cls",
+   "sha256": "3366b4068762d347b93ef5d9e54bca684e4114e265c8538941512de139c71e10",
+   "claim": "canonical JSON, parser, UmiJsonArgs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/src/UmiJsonHost.cls",
+   "sha256": "082d9fba0f7b762f64f704fc2de58bf38d7ef62c5cb84b59bce0726a8b113784",
+   "claim": "the JSON host"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/examples/json_worker.rex",
+   "sha256": "e5f7d5a6a369a1e5f42b5e5a6e801a7dd7350475a504dde90718b3a5185c4384",
+   "claim": "the reference worker"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/unit_umi_json.rex",
+   "sha256": "cbd861265ed00c50cb45833d4c820e4eb3897628e2db7d15d5a2e84afd0ea04c",
+   "claim": "18 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/fixtures/crexx_json_backend.py",
+   "sha256": "abcfdddf32ddd02ec7af89f62a75c24797a5896be34c7892dac2751d54930952",
+   "claim": "stand-in exchange for grid_stdio.py"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/examples/CustomerFile.cls",
+   "sha256": "1f63fd0304d91fec39258fd84ca5419c5acd6d9521dcc5a7f4987068e83a7f03",
+   "claim": "compute, the reference"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev47 section"
+  }
+ ],
+ "related": [
+  "emu.crexxtyped",
+  "emu.umikvm"
+ ],
+ "qualification_boundaries": {
+  "status": "dev47 Autobuild PASS 20261217T155702Z-19f4042a4447-da395bde; carried in dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
