@@ -1,0 +1,17 @@
+PASS NW01 p not in ("A", "B") is not (p in ("A", "B"))
+PASS NW01 p is not "A" is p != "A"
+PASS NW01 not p not in ("A", "B") is p in ("A", "B")
+PASS NW01 p not in ["A"] and n > 1 is p != "A" and n > 1
+PASS NW01 n > 1 or p not in ("A") is not (n <= 1 and p = "A")
+PASS NW01 sum(b.q where c not in ("X", "Y")) > 2 is sum(b.q where not c in ("X", "Y")) > 2
+PASS NW01 sum(b.q where c is not "X") > 2 is sum(b.q where c != "X") > 2
+PASS NW02 still refused: p not "A"
+PASS NW02 still refused: p not in "A"
+PASS NW02 still refused: p not not in ("A")
+PASS NW02 still refused: not in ("A")
+PASS NW02 a text that says not
+PASS NW03 the same call, the same mark
+PASS NW03 another call, another mark
+PASS NW03 also when nothing was decided
+PASS NW04 the description names it
+NOT 0 FAIL
