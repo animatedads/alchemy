@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "ad.diag",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev14",
+ "title": "When something is wrong: repadmin, dcdiag, nltest, klist",
+ "section": "use",
+ "summary": "The tools that an administrator types first. Each answer is fetched from the controllers over the virtual network when it is asked for.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "A cut in one direction is seen from one side only: ask both controllers",
+  "repadmin /syncall without /e stays in its own site and says no errors",
+  "showobjmeta says which controller made a change, when, and its version. When two halves meet again the higher version wins, not the later deed",
+  "A new group is in the next ticket; klist purge fetches one at once",
+  "Replication status is for Domain Admins; others get 8453",
+  "The shapes follow Microsoft's examples, not a run of our own. dcdiag lists at its end the tests that are left out"
+ ],
+ "procedure": [
+  "DC1: repadmin /replsummary, and DC2: repadmin /showrepl",
+  "DC1: dcdiag /e /q",
+  "DC1: repadmin /showobjmeta DC1 \"CN=priya,OU=Finance,DC=shop,DC=example\"",
+  "DC1: repadmin /syncall /eP",
+  "HQPC: nltest /sc_verify:shop.example",
+  "Get-ADReplicationFailure, Get-ADReplicationPartnerMetadata, Get-ADReplicationAttributeMetadata, Get-ADForest",
+  "sh bin/cage.sh matches/friday.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdDiag.cls",
+   "sha256": "d5dcac557168b366167ebc38bdf1bd6bcdfd2d175b6e91f2bc900f7bdc0b7b72",
+   "claim": "the tools"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/src/AdController.cls",
+   "sha256": "cd2aa0b8607a845b08c9810ccea574ee2263ddbcc2a0eeb46cd1f54a7fc0c991",
+   "claim": "state and metadata"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/tests/test_diag.rex",
+   "sha256": "81460b61d511959c7604eab7b5ecc967e56aa07bf623c651b9d1b1ab41ae7b44",
+   "claim": "68 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev14/matches/friday.match",
+   "sha256": "b2c1425a13f4fd7b14a9cf5005f339b893b1dec1a9a90f0452def4338b8bad41",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-29, run 20261229T194446Z-303faaa609f9-c568c756: 888 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
