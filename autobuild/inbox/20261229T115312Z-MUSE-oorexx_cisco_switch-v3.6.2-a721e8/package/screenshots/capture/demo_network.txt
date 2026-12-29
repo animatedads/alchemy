@@ -1,0 +1,45 @@
+Network LAB devices 5 links 4
+device SWLAB
+device HOST1
+device OS4LINE
+device R1
+device INTERNET
+link link1 copper HOST1:eth0 (0200.1111.0001 ) <-> SWLAB:GigabitEthernet0/1 faults none
+link link2 fibre OS4LINE (0200.0A0A.0001 10.0.10.10) <-> SWLAB:GigabitEthernet0/2 faults none
+link link3 fibre R1:GigabitEthernet0/0 (0200.2222.0001 10.0.10.1) <-> SWLAB:GigabitEthernet0/3 faults none
+link link4 fibre R1:GigabitEthernet0/1 (0200.2222.0002 203.0.113.2) <-> INTERNET:wan0 (0200.0E0E.0001 203.0.113.1) faults none
+DHCP HOST1 leased 10.0.10.100 gateway 10.0.10.1 dns 203.0.113.53 server 203.0.113.1
+arp OS4: 0200.0A0A.0001
+PING OK HOST1 -> 10.0.10.10 echo-reply received; DELAYED link1 latency 1 ticks tick+1 SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:link2(fibre) -> OS4LINE:QUEUED OS4LINE depth 6 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:link1(copper) -> DELAYED link1 latency 1 ticks tick+2 eth0:QUEUED HOST1 depth 4 icmp echo-reply
+Network capture started to /tmp/cisco-demo-network.pcap switches 1
+dns: 203.0.113.80
+HTTP 200 www.example.test /index hello-from-internet
+% DNS NXDOMAIN nope.example.test
+Wrote 13 frames to /tmp/cisco-demo-network.pcap little micro network-capture
+Pcap /tmp/cisco-demo-network.pcap little micro version 2.4 linktype 1 frames 13
+#1 ts 0.000000 0200.1111.0001 -> FFFF.FFFF.FFFF arp 10.0.10.100:0 -> 10.0.10.1:0 op 1 len 63 payload 21 bytes
+#2 ts 0.000000 0200.1111.0001 -> FFFF.FFFF.FFFF arp 10.0.10.100:0 -> 10.0.10.1:0 op 1 len 63 payload 21 bytes
+#3 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 arp 10.0.10.1:0 -> 10.0.10.100:0 op 1 len 76 payload 34 bytes
+#4 ts 0.000000 0200.1111.0001 -> 0200.2222.0001 udp 10.0.10.100:0 -> 203.0.113.53:53 len 68 payload 26 bytes
+#5 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 udp 203.0.113.53:0 -> 10.0.10.100:53 len 82 payload 40 bytes
+#6 ts 0.000000 0200.1111.0001 -> 0200.2222.0001 udp 10.0.10.100:0 -> 203.0.113.53:53 len 68 payload 26 bytes
+#7 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 udp 203.0.113.53:0 -> 10.0.10.100:53 len 82 payload 40 bytes
+#8 ts 0.000000 0200.1111.0001 -> 0200.2222.0001 tcp 10.0.10.100:0 -> 203.0.113.80:80 flags PSH ACK len 61 payload 7 bytes
+#9 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 tcp 203.0.113.80:0 -> 10.0.10.100:80 flags PSH ACK len 65 payload 11 bytes
+#10 ts 0.000000 0200.1111.0001 -> 0200.2222.0001 tcp 10.0.10.100:0 -> 203.0.113.80:80 flags PSH ACK len 69 payload 15 bytes
+#11 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 tcp 203.0.113.80:0 -> 10.0.10.100:80 flags PSH ACK len 82 payload 28 bytes
+#12 ts 0.000000 0200.1111.0001 -> 0200.2222.0001 udp 10.0.10.100:0 -> 203.0.113.53:53 len 69 payload 27 bytes
+#13 ts 0.000000 0200.2222.0001 -> 0200.1111.0001 udp 203.0.113.53:0 -> 10.0.10.100:53 len 72 payload 30 bytes
+Router R1 NAT inside GigabitEthernet0/0 outside GigabitEthernet0/1
+GigabitEthernet0/0 10.0.10.1 0200.2222.0001 link connected
+GigabitEthernet0/1 203.0.113.2 0200.2222.0002 link connected
+Codes: C - connected, L - local, S - static, O - OSPF, B - BGP
+C 10.0.10.0 is directly connected, GigabitEthernet0/0
+L 10.0.10.1/32 is directly connected, GigabitEthernet0/0
+C 203.0.113.0 is directly connected, GigabitEthernet0/1
+L 203.0.113.2/32 is directly connected, GigabitEthernet0/1
+S 0.0.0.0/0 via 203.0.113.1 GigabitEthernet0/1
+vary OS4 off: VRYCFG *OFF OS4LINE varied off; port SWLAB GigabitEthernet0/2 linkState notconnect
+PING FAIL HOST1 -> 10.0.10.10 no echo-reply; DELAYED link1 latency 1 ticks tick+1 SWLAB:FLOOD GigabitEthernet0/2 GigabitEthernet0/3  vlan 10 unknown-unicast via-connector:link2(fibre) -> DROP endpoint-varied-off OS4LINE via-connector:link3(fibre) -> GigabitEthernet0/0:SWLAB:FLOOD GigabitEthernet0/1 GigabitEthernet0/2  vlan 10 broadcast via-connector:link1(copper) -> DELAYED link1 latency 1 ticks via-connector:link2(fibre) -> DROP endpoint-varied-off OS4LINE tick+1 eth0:QUEUED HOST1 depth 11 icmp echo-request
+vary OS4 on: VRYCFG *ON OS4LINE varied on; announce SWLAB:FLOOD GigabitEthernet0/1 GigabitEthernet0/3  vlan 10 broadcast via-connector:link1(copper) -> DELAYED link1 latency 1 ticks via-connector:link3(fibre) -> GigabitEthernet0/0:SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:link2(fibre) -> OS4LINE:QUEUED OS4LINE depth 8 arp gratuitous-arp tick+1 eth0:QUEUED HOST1 depth 12 arp gratuitous-arp
+PING OK HOST1 -> 10.0.10.10 echo-reply received; DELAYED link1 latency 1 ticks tick+1 SWLAB:FORWARD GigabitEthernet0/2 vlan 10 known-unicast via-connector:link2(fibre) -> OS4LINE:QUEUED OS4LINE depth 9 icmp echo-request reply SWLAB:FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:link1(copper) -> DELAYED link1 latency 1 ticks tick+2 eth0:QUEUED HOST1 depth 13 icmp echo-reply

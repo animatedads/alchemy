@@ -1,0 +1,15 @@
+Connected Switch:GigabitEthernet0/1 <-fibre-> Switch:GigabitEthernet0/22 speed 10000 mtu 9000 latency 0
+FLOOD GigabitEthernet0/22(tagged 10)  vlan 10 unknown-unicast via-connector:bridge(fibre) -> SWA:FLOOD GigabitEthernet0/2  vlan 10 unknown-unicast
+FORWARD GigabitEthernet0/1 vlan 10 known-unicast via-connector:bridge(fibre) -> SWB:FORWARD GigabitEthernet0/3 vlan 10 known-unicast
+--- A mac table
+SWA# show mac address-table
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+10       AAAA.AAAA.AAAA     DYNAMIC      GigabitEthernet0/2
+10       BBBB.BBBB.BBBB     DYNAMIC      GigabitEthernet0/1
+--- B mac table
+SWB# show mac address-table
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+10       AAAA.AAAA.AAAA     DYNAMIC      GigabitEthernet0/22
+10       BBBB.BBBB.BBBB     DYNAMIC      GigabitEthernet0/3
