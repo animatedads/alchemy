@@ -1,0 +1,62 @@
+{
+ "id": "ob.memory",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.21",
+ "title": "Memory is the cost: what garbage collection takes of a page's time",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2), lane cornerman-browser, 29 Dec 2026",
+ "summary": "Measured on 29 Dec 2026 with gdb on the running interpreter, page gov.uk, heap room 192 MB. Of the time of a page about 40% is ooRexx's garbage collection and about 16% the making of objects; the rest is the program. ooRexx collects when no free block fits a request and enlarges the heap only if less than 30% of it is free after a collection, so the cost of collecting goes with how much is made, and each collection marks all that is alive (300 MB, about 60 ms). What things cost in ooRexx 5.3: a directory or a table about 1 KB, also when empty; an array of five 0.4 KB; an object with instance variables 2.3 KB and 9 microseconds; each call of a Rexx method about half a KB of activation and variables. The JavaScript that a page runs is small against that: gov.uk makes 2 million Rexx method calls in all, 96,000 of them for tokens, 75,000 to evaluate an expression. The lesson for all ooRexx code of this size: count the objects, not the statements. browser~laps gives the milliseconds of each stage of a page: page read, engine made, fetched, styles read, scripts, events and timers, styles applied, laid out; scripts read is the part of the others that reads script text.",
+ "invariants": [
+  "dev24: a function's own properties (length, name, prototype) are made when somebody looks at them: 227 microseconds a function before, 10 now, and an engine takes 25 MB, not 37. No record of a statement's value is made inside a function. A call asks its function once for what it needs (plan).",
+  "20,000 closures 9.1 s before, 2.0 s now; map and filter with callbacks over 20,000 items 17.0 s and 4.4 s; gov.uk 10.6 s and 8.4 s; python.org 3.8 and 2.7; react.dev 17.7 and 15.5, cut off as before. What the eight kept pages show is the same byte for byte.",
+  "REXXMAS_HEAP_ROOM_MB is the lever of memory against time. 192 is the default. With 768 gov.uk as the second page of a process takes 3.8 s and not 7.2, and the process 2.6 GB and not 1 GB.",
+  "On gov.uk the reading of scripts is 2.3 s of 8.4. The first engine of a process takes 0.6 to 0.9 s, each later one 0.25 s and its start-up script 0.06 s.",
+  "A profiler for this code, used for these figures and not in the package: a copy of the source with a counter at the start of each method gives the calls of each; gdb on the process, stopped 70 times, gives the share of the interpreter's own functions."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev24/oorexx_web_browser_v0.1-dev18/src/Browser.cls",
+   "sha256": "71ae9146952091e8f93fcfc8b0ac7fcffd9c4b844bc7e372a639c4c145ac4b3d"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev24/oorexx_js_engine_v0.9-dev15/src/JSObject.cls",
+   "sha256": "9e5257646e8f048d8855d15e3be18aa25070eebbeb97e725f7b59a150c4f611f"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev24/oorexx_js_engine_v0.9-dev15/src/JSInterpreter.cls",
+   "sha256": "5e3cd651b3ae30820ef5cd2282fb6273f73ecd095956fccc53ea1278af092417"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev24/oorexx_js_engine_v0.9-dev15/src/Rexxmas.cls",
+   "sha256": "04fa18a2eb06c567623a1f6cab03fe26ba4f06fc8ec6cefb46a1179a361aaf88"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev24/oorexx_js_engine_v0.9-dev15/tests/test_classes.rex",
+   "sha256": "9fb8693e7ca90db46c89568fd51c5bf83a2aba6da9dc8e9205f3cf57114c951c"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
