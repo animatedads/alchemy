@@ -1,0 +1,25 @@
+# zombie.scn -- the lease (rexxos_grid_emulator v0.1-dev31).  Architecture: Tom Dyer.  Written by Claude (Opus 5.5).
+# PayRun in a µMI.  The live MI is stopped (FREEZE, 8 s) after batch 2's intent was committed and before it was sent
+# (call 12, phase tosend): a process stopped by the kernel, or cut off, that will go on.  After 5 s unseen its backup
+# is promoted, asks the bank (CHECK), finds batch 2 absent and sends it.  At 8 s the old live wakes where it stopped,
+# about to send batch 2: its lease is out and the table names the new live, so it is FENCED and stands down.
+# The bank has each batch once.  With GRID_NEGATIVE_CONTROL=no-lease it gets batch 2 twice (run_tests requires that).
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+OUTSIDE bank CHECK
+JOB J1 uk-london PayRun.cls PayRun - ANY 1 100 umi
+AT J1.P1 12:tosend FREEZE @live 8
+TIMEOUT 200
+EXPECT TRAP J1.P1 call 12 phase tosend
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT RESOLVED J1.P1 call 12 by CHECK at bank: key J1.P1#12 is not there, the effect did not happen; sent now
+EXPECT LEASE REFUSED J1.P1 call 12 to MI1 at epoch 1
+EXPECT PASS J1 ANY bulldozer: 100 files
+EXPECT AUDIT OUTSIDE: ONCE effects received: 20; received twice: 0
+EXPECT-NOT FAIL

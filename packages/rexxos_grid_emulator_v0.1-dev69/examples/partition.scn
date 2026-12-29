@@ -1,0 +1,46 @@
+# partition.scn -- a network partition with the live in the minority and its backup in the majority (rexxos_grid_emulator v0.1-dev15).
+# Architecture: Tom Dyer (quorum decides a dead MU; routes are replicated, so a partition splits them).
+# Written by Claude (Opus 5.5).  Five UK sites, one MI each, storage at each; the client in Glasgow.
+# At call 100 London and Edinburgh are cut off from the rest for 15 s.  The live MI1 (London) and MI3 see 2 of 5 MUs:
+# they hold.  The backup MI2 (Manchester) sees 3 of 5 and takes over at epoch 2.  At the heal MI1 learns of epoch 2
+# and stands down.  GRID_NEGATIVE_CONTROL=no-quorum: MI1 takes MI3 as its backup and keeps committing at epoch 1
+# while MI2 commits at epoch 2: SPLIT BRAIN, and the run must fail.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-CAR uk-cardiff
+MU MU-BRS uk-bristol
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-CAR
+MI MI5 MU-BRS
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-CAR
+STORAGE MU-BRS
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-CAR
+LINK MU-LON MU-BRS
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-CAR
+LINK MU-MAN MU-BRS
+LINK MU-EDI MU-CAR
+LINK MU-EDI MU-BRS
+LINK MU-CAR MU-BRS
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-CAR
+LINK MU-GLA MU-BRS
+JOB J1 uk-london FileMaker.cls FileMaker - UK-RESIDENT 1 400 client=MU-GLA
+AT J1.P1 100 PARTITION MU-LON,MU-EDI MU-MAN,MU-CAR,MU-BRS,MU-GLA 15
+TIMEOUT 300
+EXPECT PARTITION MU-LON MU-EDI | MU-MAN MU-CAR MU-BRS MU-GLA
+EXPECT MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT MI1       UK  STALE: J1.P1
+EXPECT AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT-NOT FAIL
