@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.start",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "start",
+ "title": "Start here: what the machines are, and the state after v0.1-dev3",
+ "summary": "Tom Dyer gave this lane the virtual Linux and Windows machines of Steel Cage on 28 December 2026. His aim: the more realistic the behaviour inside the box and the more correct the interactions with the rest of the virtual infrastructure, the safer the work space that Steel Cage can offer for testing. His target has three steps: use the virtual cloud to start a virtual server; log on to it and use it from a virtual PC behind the virtual router; from there connect to a NoSQLServer that pretends to be MySQL or DB2, connected to AlchemyOS4. Package oorexx_steel_cage_machines v0.1-dev1 does the first part: a machine is a SLAM world (ShellWorld or WinPC) joined to a network card (a VirtualHost of Muse's oorexx_cisco_switch), and the network tools of both shells go through the virtual network. ssh between two Linux machines works through the switch and the router. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Lane on Rasen Falcon: steel-cage-machines. Package: oorexx_steel_cage_machines, v0.1-dev3. Read README.md of the package first.",
+  "On main: v0.1-dev1 (run 20261228T214853Z-25c1f4b73f7c-89e13ed6) and v0.1-dev2 (run 20261228T232637Z-21e45d361677-cf5605b5), both Autobuild PASS.",
+  "v0.1-dev3: a Windows machine joins the virtual Active Directory and runs the AD cmdlets (article steel-cage-machines.domain); ports are tested with a real TCP handshake.",
+  "Steps 1 and 2 of Tom's target run in a real Steel Cage (article steel-cage-machines.cage). Step 3, mysql and db2 clients to NoSQLServer and AlchemyOS4, is not done.",
+  "The package adds. It does not change oorexx_cisco_switch, oorexx_cloud_emulator, oorexx_steel_cage or oorexx_virtual_ad.",
+  "Tests: test_machines.rex 88 checks, test_ps_format.rex 36 scripts, test_domain_join.rex 23 checks, test_cage.sh 17 lines in a cage."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev3.zip",
+   "sha256": "2d8efad43a7d7f0577b31ce6f20a939695437f8b91bf6d1a8f74fde16e672bf3"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.cage",
+  "steel-cage-machines.format",
+  "steel-cage-machines.domain"
+ ],
+ "version": "0.3"
+}
