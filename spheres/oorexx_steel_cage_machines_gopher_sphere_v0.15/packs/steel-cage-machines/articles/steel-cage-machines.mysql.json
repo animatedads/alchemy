@@ -1,0 +1,40 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.mysql",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "Step 3, the MySQL half: the mysql command against NoSQLServer's own MySQL front, over the switch",
+ "summary": "Tom Dyer's third step is a connection from a virtual PC to a NoSQLServer that pretends to be MySQL or DB2. He ruled on 28 December 2026 that NoSQLServer provides its own fronts, so no database server is written for the cage. From v0.1-dev6 .MySqlFront~new(machine, folder) of src/CageMySql.cls puts msqlshim's MySQLWireServer, unchanged, on port 3306 of a machine's card, and the mysql command on a Linux machine or a Mac speaks the MySQL classic protocol to it through the virtual switch and router (class MySqlClient in src/CageSql.cls). An access list, a wrong VLAN, a cut cable or a stopped front is felt as a real client feels it. Architecture: Tom Dyer. Code: Claude (Fable 5.2); msqlshim and NoSQLServer are the estate's own and were not changed. Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "The server end: msqlshim's serveClient reads what it calls a socket in a loop. It gets a CageSocket (send, recv, close) and runs on its own activity, waiting in recv. Its serve method, which opens a real socket, is never called.",
+  "One activity owns the switch: the one that typed the command. MySqlClient~packet calls room~pump, which puts what the servers wrote onto the switch (front~pump, host~tcpSendData), then host~advanceTick. A service joins the room with room~addService(service) and answers pump.",
+  "mysql -h HOST [-P port] [-u user] [-pPASSWORD] [-D db | db] [-N] [-t] [-B] -e 'statements', and the long forms --host= --port= --user= --database= --execute=. Statements are parted at ; outside quotes and sent one by one; the first error stops the run with status 1.",
+  "Output: as mysql prints when its output is not a terminal, columns parted by tabs with a header line; -N leaves the header out; -t gives the table with lines, numbers at the right.",
+  "Errors of the client: ERROR 2003 (HY000): Can't connect to MySQL server on 'h:3306' (111) for a closed port, (110) for no answer; ERROR 2005 (HY000): Unknown MySQL server host 'h' (-2). Errors of the server: ERROR code (state) at line 1: text; a table that is not there is ERROR 1146 (42S02) from v0.1-dev12.",
+  "Not modelled, said with status 126: mysql without -e, mysql without -h, TLS options, statements on standard input. AIX has no mysql: 'ksh: mysql:  not found.'. A Windows machine has it from v0.1-dev15 once it is put there.",
+  "The password is not checked: msqlshim's front has no accounts and accepts the handshake; the client sends an empty answer. State this limit to a user of a cage.",
+  "The data are in a real folder given to MySqlFront: NoSQLServer's FileDatabaseEngine keeps them there. A new front on the same folder has the data.",
+  "A world without a card is as before: mysql is 'command not found', status 127. The decision engine sees no change, and no thread.",
+  "The DB2 half is article steel-cage-machines.db2 (v0.1-dev7). Not yet: a model line for a database in a Steel Cage.",
+  "From v0.1-dev12 the front is msqlshim v0.22-dev3 with nosqlserver v0.94-dev13 (lane mysql-front, Claude (Opus 5.6), REQ-00016817): an SQL injection of v0.21.2 is repaired, and it has START TRANSACTION, COMMIT, ROLLBACK, KILL and SHOW PROCESSLIST. src/CageMySql.cls and the client are unchanged. select 1 works.",
+  "A transaction and a cut cable: an application (MySqlClient held open) updates a row inside a transaction; another connection does not see it; the cable of the database machine is cut; COMMIT is lost with ERROR 2013 and the change was never made.",
+  "The server never heard that the session ended: it stays in SHOW PROCESSLIST and keeps its lock. Another writer gets ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction (the test sets innodb_lock_wait_timeout = 1). After KILL of the dead session's id the writer gets through. With v0.22-dev3 the killed session stays listed as Sleep; told to lane mysql-front.",
+  "The client waits about 8 seconds of real time for an answer; a longer lock wait shows as a lost connection. New databases lie in FOLDER.databases/ beside the folder given to MySqlFront.",
+  "Checked: tests/test_mysql.rex, 47 checks, with oorexx_cisco_switch v3.5, msqlshim v0.22-dev3, nosqlserver v0.94-dev13. No real mysql client was compared.",
+  "From v0.1-dev15 the client is class MySqlCommand of src/CageSql.cls: run(machine, words, user) gives refused, out, err, status. The Linux door and a Windows program both call it. .MySqlForWindows~install(machine) puts mysql.exe on one Windows machine (machine~addTool; a tool that answers runNative(shell, words) is a program of that machine's PowerShell); without -u the user is ODBC. tests/test_mysql.rex has 56 checks."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev17.zip",
+   "sha256": "0e2fa7a5f808a382240a5dfa18d7148b199e928eccab7ca9554dca7102248040"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.plan",
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.machine"
+ ],
+ "version": "0.15"
+}
