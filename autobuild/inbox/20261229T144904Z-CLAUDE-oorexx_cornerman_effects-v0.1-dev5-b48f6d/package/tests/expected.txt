@@ -1,0 +1,36 @@
+oorexx_cornerman_effects v0.1-dev1 -- expectations, written before the code. The estate's effect models as an API of Cornerman.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 28 December 2026. Order: Tom Dyer, 28 December 2026, 23:38. The models are by ChatGPT and are not changed.
+
+EF01 Four questions, each over MCP and over POST /api/effects/NAME: customer (what a conversation did to the relationship), reputation (what a planned
+     action risks, where and why), legal (what the caller's own rules and contracts say to an action), intervention (did a measure help, and did it harm).
+EF02 The status and the findings are those of the model. A direct call of the model with the same input gives the same. Where this package changes a
+     status, the answer says so and gives the status of the model too.
+EF03 A word that a model does not know is refused, with its place and the words that are allowed. The models pass over such a word in silence.
+EF04 Nothing found is not the same as nothing looked at: NOT_ASSESSED when nothing was given that could be judged, NO_RULE when no rule is about the action.
+     What was left out is named in notSaid, what met nothing in the context in matchedNothing.
+EF05 legal: a fact that nobody gave leads to REVIEW_REQUIRED, never to a yes. For each missing yes-or-no fact the answer says what each side would give.
+EF06 legal: the order of the rules never changes the answer.
+EF07 legal says that the rules are those of the caller, and that it is no legal advice. The package holds no law.
+EF08 customer never says that one thing caused another: a candidate, with other explanations. intervention: an association, never a cause.
+EF09 No text of a customer: codes, numbers and dates only, apart from titles and clauses of the caller's own rules. An address with @ is refused. Nothing is kept.
+EF10 Same question, same answer, byte for byte, but for a time that the caller left out.
+EF11 A broken body is refused with 400 and wrong content with 422 and its places. No input stops the program.
+EF12 In the real core: loads, no refusal by the plugin guard, a read-only account may ask, no key no answer, one meter. Under half a second a question.
+EF13 effects.words gives every allowed word with its meaning, and one example for each question that can be sent as it is.
+
+v0.1-dev4 -- security: what may be done now. Written before the code, 29 December 2026. Order: Tom Dyer, 29 December 2026, 13:29. Model: Security Effect v0.15, by
+ChatGPT, corrected by Claude.
+EF14 security says for each action what the caller's own rules say to it, with what the caller found out: ALLOW, CAUTION, REVIEW_REQUIRED, HOLD, REJECT. Every action has
+     an answer of its own: one suspicion does not close everything. The strictest one is named, and is no judgement of an account.
+EF15 It does not ask who somebody is and has no field for it. It gives no score, and keeps nothing: no list of suspicions about people comes about here.
+EF16 A finding is a concern, something that speaks for the customer, or not known. What speaks for him never holds anything back, unless a rule asks for just that.
+EF17 What is not known never becomes a silent yes: a finding that is UNKNOWN, a detail of the action that is not given, a confidence that is not given. When the rule would
+     be stricter than the rest, the answer is REVIEW_REQUIRED (CAUTION when the rule only says CAUTION), and open names the rule, what is missing, and what it would give.
+EF18 NO_RULE when no rule is about the action. An ALLOW needs a rule that was looked at. A rule with ALLOW never lifts a stricter one.
+EF19 A finding out of its time is not used and is named. So is a finding that no rule asks for, and a finding that rules ask for and that nobody gave.
+EF20 The status is that of the model for the rules that are settled. The order of actions, findings and rules changes nothing.
+EF21 No charge for no decision: a question counts only when every action in it was decided.
+EF22 Of 60 rules, 20 actions and 100 findings the answer takes less than 1 second in the core.
+
+v0.1-dev5 -- from the worked example, 29 December 2026.
+EF23 Each answer has a mark of 26 characters, a code that a case can hold as a reference. The same question gives the same mark, another question another one. Nothing is kept.
