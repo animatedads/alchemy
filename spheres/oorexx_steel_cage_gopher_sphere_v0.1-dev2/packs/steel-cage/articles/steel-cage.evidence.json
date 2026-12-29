@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.evidence",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "steel-cage",
+ "version": "0.1-dev2",
+ "title": "What was tested, and what is not there",
+ "summary": "tests/run_tests.sh: 12 checks of the cage, 20 of the cloud, 17 of machines from other packages, 14 of TCP, UDP and ready through switch, router, line and cloud, five solvers of the 3am match, the seal, the door and the console. Run as root and as an ordinary user. Deliberate faults in the cloud's join are caught. Outside the package, on 28 December: the machines of oorexx_steel_cage_machines v0.1-dev1 in the cage, a server started in the cloud, and ssh to it from a PC behind the router. NOT THERE: S/370, more than one switch, networks other than /24. The 5250 travels in numbered frames of the cage's own and not in the switch's TCP. The versions of all packages used are in bin/needs.txt. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 28 December 2026.",
+ "invariants": [
+  "The cloud and the switch are models. That something works here is no proof that it works at Cisco, AWS, Azure or IBM."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev2/tests/run_tests.sh",
+   "sha256": "ce73e6315bfc0f01666b7b85ad81eac72b46176b01db50aab1ea52e057da489c"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev2/bin/needs.txt",
+   "sha256": "cb023b3da767233c37167685a780f5dcf39153c6287932a6161bf2855c6214c9"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev2/tests/cloud.rex",
+   "sha256": "9a05ce34f7ca2e7c96017986a3eff4ec0b08fc6c7bf36f3d900b0eb1eebf0b65"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm"
+ ]
+}
