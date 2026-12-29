@@ -1,0 +1,29 @@
+oorexx_cornerman_rules v0.1-dev16 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev15 stay in force (expected_dev1.txt to expected_dev15.txt).
+
+LISTS. A parameter with "list": true was accepted and a list in the call was then refused. From here on a list works.
+
+LI01 A rule can say: tags has "red"; not (tags has "red"); tags has any ("red", "blue"); tags has all ("red", "blue"). The forms when and applies
+     take it as a name: {"when": {"tags has red": true}}. Items are text, numbers, dates or yes and no, as the parameter says.
+LI02 rules.call takes a list of 0 to 1,000 items and checks each: type, limits, allowed values. What is wrong is named with its place. One value
+     that is not in a list is refused, and so is an item sent under its inner name (tags has red).
+LI03 Without the list the caller is asked for the list, by its own name and once, only when it matters.
+LI04 Checks stay a proof: a gap or a conflict that depends on items is found, and PROVED means what it meant. Random rule sets with lists against
+     a separate judge that reads the lists itself: 0 differences.
+LI05 The walk through the holes says it in words (tags does not have "red"), and a choice becomes a rule that settles the hole.
+LI06 rules.examples gives lists, some with an item that no rule names and in another order, and the programs run on them. The limit of dev14
+     (a required list cannot be done) is gone.
+LI07 Kept cases, receipts decided again, the notice, rules.describe, rules.snippet and rules.impact take and give the list as the customer
+     knows it. No answer shows an inner name as a parameter. Impact is right when the old or the new rules alone name an item.
+LI08 The gateway takes a list from a JSON body, or from a name that comes more than once in the query. A chain can pass a list on.
+LI09 A rule that uses a list in another way (tags = "red"), or names an item that is not allowed, is refused when the endpoint is made, with the
+     way to write it.
+LI10 Endpoints without a list decide as in dev15: 0 differences to the last character on random sets.
+
+CORE dev38.
+
+CO01 The plugin runs in oorexx_cornerman v0.1-dev38, and asks for that core.
+CO02 Text that strangers wrote, or that came from an API, can stand in some answers. A test sends a mark through every tool: each tool whose
+     answer gives it back has "content": "UNTRUSTED" in the manifest, or stands on a list with a reason. No other tool has it.
+CO03 It stays under the limit of DP28.

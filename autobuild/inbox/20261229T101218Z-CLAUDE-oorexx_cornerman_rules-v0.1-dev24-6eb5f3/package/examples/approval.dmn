@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Written for this package: Claude (Opus 5.6), 2026-12-23. -->
+<definitions name="Holiday request" xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/">
+ <inputData id="i1" name="Days"><variable name="Days" typeRef="number"/></inputData>
+ <inputData id="i2" name="Grade"><variable name="Grade" typeRef="string"/></inputData>
+ <decision id="d1" name="Notice"><variable name="Notice" typeRef="string"/>
+  <informationRequirement><requiredInput href="#i1"/></informationRequirement>
+  <decisionTable hitPolicy="UNIQUE"><input><inputExpression typeRef="number"><text>Days</text></inputExpression></input><output/>
+   <rule><inputEntry><text>&lt;= 5</text></inputEntry><outputEntry><text>"short"</text></outputEntry></rule>
+   <rule><inputEntry><text>&gt; 5</text></inputEntry><outputEntry><text>"long"</text></outputEntry></rule>
+  </decisionTable></decision>
+ <decision id="d2" name="Approval"><variable name="Approval" typeRef="string"/>
+  <informationRequirement><requiredDecision href="#d1"/></informationRequirement>
+  <informationRequirement><requiredInput href="#i2"/></informationRequirement>
+  <decisionTable hitPolicy="FIRST"><input><inputExpression typeRef="string"><text>Notice</text></inputExpression></input><input><inputExpression typeRef="string"><text>Grade</text></inputExpression><inputValues><text>"staff", "manager"</text></inputValues></input><output/>
+   <rule><inputEntry><text>"short"</text></inputEntry><inputEntry><text>-</text></inputEntry><outputEntry><text>"approve"</text></outputEntry></rule>
+   <rule><inputEntry><text>"long"</text></inputEntry><inputEntry><text>"manager"</text></inputEntry><outputEntry><text>"approve"</text></outputEntry></rule>
+   <rule><inputEntry><text>-</text></inputEntry><inputEntry><text>-</text></inputEntry><outputEntry><text>"ask"</text></outputEntry></rule>
+  </decisionTable></decision>
+</definitions>
