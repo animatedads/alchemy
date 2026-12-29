@@ -1,0 +1,10 @@
+Expected of oorexx_ringer_cage v0.1-dev1, before tests/step3.rex was written (the machine itself had been tried by hand). Architecture: Tom Dyer. Claude (Opus 5.6), 29 December 2026
+S1 From PC, behind the router: ssh to WEB, and from there mysql reads the stock of DB.
+S2 A sale (stock down, a row in sales, COMMIT) is seen from PC2. The same without COMMIT leaves nothing.
+S3 A sale of more than there is (UNSIGNED) is refused with 1264 and the whole sale can be rolled back.
+S4 The cable of DB is cut in the middle of a sale: the buyer hears 2013. After mending the stock is the old one.
+S5 The server cannot know that the buyer is gone: his lock stays, and the next writer hears 1205. (So it is with a real MySQL.)
+S6 DB loses its power and has it again: the lock is gone, what was confirmed is there, the open sale is not.
+S7 The router forbids port 3306: 2003 for mysql, and ping still answers. Allowed again, all works.
+S8 A name with \' and SQL in it stays a name.
+S9 A rematch of all steps after the build gives the state of the build, and the same steps give the same state again.
