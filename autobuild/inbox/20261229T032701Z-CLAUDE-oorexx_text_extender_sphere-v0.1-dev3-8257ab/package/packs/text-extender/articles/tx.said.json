@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "tx.said",
+ "sphere": "text-extender",
+ "version": "0.1-dev3",
+ "title": "SAID: search by what is said",
+ "section": "architecture",
+ "summary": "Boston Crab reads the texts and the search sentence. A text fits when it tells the same act or a kind of it, with the same roles, both said to be so or both not. The dog chased the cat finds the passive, not the cat that chased the dog, the denial, the question or the report of what somebody said. It answers only from sentences Boston Crab reads, 302 of 700 of everyday web text, so words must stand beside it for what may not be missed.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "A sentence that is not read is no answer, never a guess",
+  "What is asked, supposed or reported is not told"
+ ],
+ "procedure": [
+  "Boston Crab on REXX_PATH with its vocabulary compiled, or TEXT_EXTENDER_BOSTON naming that folder",
+  ".TextSaid~reading~coverage(index) says how many sentences were read"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev3/src/TextSaid.cls",
+   "sha256": "8e36837b6baf546541545118f8e3d26509f7c2044ece2cf1255233d0f7c3ffdf",
+   "claim": "facts and how they fit"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261229T015845Z-ba4aceeadbaa-c133dc10: 64 word checks; 18 checks of the index on disk and a reload by another process; random changes with every search asked by the index and by a scan; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}

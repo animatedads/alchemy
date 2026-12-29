@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "tx.index",
+ "sphere": "text-extender",
+ "version": "0.1-dev3",
+ "title": "The index and the dictionary",
+ "section": "architecture",
+ "summary": "TextIndex keeps each word as written (P), in plain letters (N) and as its base forms (L), with its position; sentences and paragraphs are known by the position they begin at. A text is its own key. TextLanguage is a folder of five text files made from Open English WordNet by tools/build_dictionary.rex, so another language is data. About 100 KB of text a second is indexed on a small virtual machine. It is worked on in memory and can be kept on disk: article tx.disk.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "An index can lack a text but cannot hold a wrong one: a text it does not have is read when asked for",
+  "A word with two base forms has both"
+ ],
+ "procedure": [
+  "rexx tools/build_dictionary.rex FOLDER_OF_OEWN_WORDS dict/en"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev3/src/TextIndex.cls",
+   "sha256": "15ceef7fa07374e986bf6aad22c95d56c792bbc9c14fd3fe3d488caefe268f1f",
+   "claim": "dictionary, scanner, index, rank"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev3/tools/build_dictionary.rex",
+   "sha256": "4f90708ab8aa5e758942a34e1643e0888feaea0de9214fcdcd4e535f1cc99b64",
+   "claim": "the dictionary"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261229T015845Z-ba4aceeadbaa-c133dc10: 64 word checks; 18 checks of the index on disk and a reload by another process; random changes with every search asked by the index and by a scan; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}
