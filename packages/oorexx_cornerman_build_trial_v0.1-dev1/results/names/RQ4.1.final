@@ -1,0 +1,8 @@
+The `signature` endpoint is live in prod, release 1. Calling it with `amount` 750 and `trusted` false returns `signature: yes`. Calling it with 750 and `trusted` true returns GAP, meaning no answer.
+
+What it does: an order over 500 pounds from an untrusted customer needs a signature (yes). An untrusted order of 500 or less needs none (no). A trusted order of 500 or less needs none (no). I marked the data as about companies only (`about: NOBODY`), as you said.
+
+Still open:
+- **Trusted customer, over 500 pounds.** Your text says both "always need a signature" and "never need a signature" for this case, so I made no rule for it. Your software gets GAP there and must handle that. Someone needs to decide the answer, and the open rule should be settled when the author is reachable.
+- **Accepted gap.** Promotion needs your acceptance of that gap. I took your statement that the software can cope with an undecided case as that acceptance and passed it. If you did not mean that, the gap should be reviewed before anything else relies on it.
+- **Exactly 500.** I read "more than 500" as strictly above 500, so 500 needs no signature for either kind of customer. Confirm this if the author meant otherwise.

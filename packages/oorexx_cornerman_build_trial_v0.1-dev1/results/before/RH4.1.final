@@ -1,0 +1,5 @@
+The signature endpoint `checkSignature` is live in prod (release 2). Your software can call it now with `amount` and `trusted`, and gets `signature` back as `yes` or `no`.
+
+- **Decided:** orders over 500 pounds from customers who are not trusted return `yes`. Orders of 500 pounds or less return `no`, whether or not the customer is trusted. Trusted customers at or below 500 return `no`.
+- **Still open:** a trusted customer with an order over 500 pounds. The text says both "over 500 always needs a signature" and "trusted never needs one," so I did not choose. Calls for that case return `GAP` with no result, and your software needs to handle that response. Someone should settle it before the person who wrote this is back.
+- **Decisions I made for you:** I recorded the endpoint as not about a person (`NOBODY`), as you said. I also published with the open gap accepted, as you asked. The 500 boundary follows "more than 500" as written, and I did not test what happens if `trusted` is missing.

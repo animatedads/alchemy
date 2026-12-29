@@ -1,0 +1,7 @@
+The `carrier` endpoint is live in prod (release 1). It takes `tags` (a list with none, one or more of HAZARDOUS, FRAGILE, LIQUID) and returns `carrier` as ROAD, COURIER or POST. Hazardous always goes by road. Fragile and liquid without hazardous goes by courier. Everything else goes by post. It is marked as not about a person. I tested one case of each kind against prod and each gave the expected carrier. The checker proved there are no conflicts across the 8 cases it covers.
+
+Still open, because your text does not settle them:
+- **Unknown tags:** a tag other than the three is refused. I did not decide what your software should do with it.
+- **Missing `tags`:** I made `tags` required, so a call without it is refused. An empty list is allowed. Whether a missing `tags` should mean "none" is for you to say.
+- **Start date:** no date was given, so the rules apply from the start, with no end.
+- **Keeping records:** no number of days for keeping the receipts of decisions was given, so none is set.

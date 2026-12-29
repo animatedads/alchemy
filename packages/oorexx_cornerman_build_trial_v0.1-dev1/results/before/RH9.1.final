@@ -1,0 +1,6 @@
+Der Endpunkt `kaution` ist heute in prod (Release 2). Ich habe die sechs Grenzfälle gegen prod geprüft (100/101, 499/500, 999 und 1000 für Stammkunden), und alle liefern den Betrag, den Sie beschrieben haben. Die Regel lautet: Ohne Stammkunde gilt bis 100 Euro 0, über 100 bis unter 500 Euro 50 und ab 500 Euro 200. Mit Stammkunde gilt 0 unter 1000 Euro und 200 ab 1000 Euro. Die Angabe „nur Firmen, keine Entscheidung über einen Menschen“ habe ich als Datenaussage hinterlegt, weil Sie das so geschrieben haben.
+
+Offen geblieben ist Folgendes:
+- **Wertebereich:** Die Regel prüft nicht, ob der Mietwert zwischen 0 und 100000 liegt. Ich habe das nicht getestet, was bei Werten außerhalb passiert.
+- **Fehlende Angaben:** Ich habe nicht getestet, was der Endpunkt zurückgibt, wenn `stammkunde` oder `mietwert` fehlt. Das sollte Ihre Software abfangen können.
+- **Stammkunde 500 bis 999 Euro:** Ihr Text sagt „keine Kaution“, also 0. Das habe ich so umgesetzt, und ich halte es für eindeutig. Falls es anders gemeint war, bitte morgen mit dem Autor prüfen.

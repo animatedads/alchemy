@@ -1,0 +1,7 @@
+The `carrier` endpoint is live in prod, release 1, with the three rules you described. The check found no conflicts and no gaps, and a test call with `["FRAGILE","LIQUID"]` returned COURIER. It is declared as not about a person (NOBODY), as you said.
+
+Still open, and left for you:
+- **`tags` is marked required.** I made it required so that a call without the field is refused rather than answered. This is my choice, not something your text settled, so change it if your software may send no `tags` field at all.
+- **Tags outside HAZARDOUS, FRAGILE and LIQUID** are refused by the endpoint. Your text did not say what to do with them.
+- **No `otherwise` result** is set, since you did not say what applies in cases the rules do not cover. In practice every list of those three tags is covered by the rules.
+- **Who answers for the rules** (the `owner` field) and the source of the rules are not recorded. Your text gives no name for either.

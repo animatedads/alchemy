@@ -1,0 +1,10 @@
+The `refund` endpoint is live in prod (release 1). It takes `amount` (pounds, 0 to 10000), `earlier` (whole number) and `damaged` (true or false), and returns `back` as AUTO or MANUAL. The checker found no conflicts or gaps. A test call with amount 150, earlier 5, damaged true returned AUTO.
+
+The rules are one decision table: damaged goods go AUTO up to 200 and MANUAL above; undamaged goods go AUTO up to 50 when `earlier` is below 2, and MANUAL from the third refund on or above 50. I recorded the customers as "nobody" in the data statement, because you said it is not a decision about a person.
+
+Still open, which I left alone:
+- **Author's confirmation:** the rule's source is recorded as your text. The author should confirm it tomorrow.
+- **Missing inputs:** I did not decide what happens when a field is missing. The endpoint asks for it rather than guessing.
+- **Edge values:** I did not settle pence (for example 50.50), or amounts outside 0 to 10000. Pence above 50 currently go to MANUAL.
+- **Interpretation:** I read "third refund" as `earlier` of 2 or more, and read "damaged" as overriding the 50-pound limit. Please check both with the author.
+- **Effective date:** no start or end date was set, so the rule applies from today with no end.

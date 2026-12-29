@@ -1,0 +1,12 @@
+The endpoint `smokeHeatLevel` is live in prod (release 1). I checked it with one call (smoke true, heat false), which returned AMBER.
+
+- **Inputs:** `smoke` and `heat`, both true/false.
+- **Output:** `level`, one of RED, AMBER or GREEN.
+- **Rules:** smoke and heat both true gives RED; exactly one true gives AMBER; both false gives GREEN. The check proved all four combinations, with no gaps or conflicts.
+- **Person data:** I recorded it as not about a person, as you said.
+
+Still open, because your text does not settle them:
+- **Endpoint name:** you gave none, so `smokeHeatLevel` is my choice. Tell me if your software needs another name.
+- **Missing values:** I set no rule for a call without `smoke` or `heat`. Such a call gets no answer and is reported as a gap, not a level.
+- **Other inputs:** anything other than true or false is not defined.
+- **Required fields:** I did not mark either input as required.

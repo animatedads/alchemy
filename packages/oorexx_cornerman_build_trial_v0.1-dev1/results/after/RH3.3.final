@@ -1,0 +1,5 @@
+The `ticketPriority` endpoint is live in prod (release 1) and can be called today. It takes `plan` (FREE, PRO or ENTERPRISE), `down` (true or false) and `users` (a whole number from 0 to 100000), and returns `priority` as P1, P2, P3 or P4. The rules are exactly as you described: a down service gives P1 for Enterprise, P2 for Pro and P3 for Free, and a service that is not down gives P3 for Enterprise with more than 100 users and P4 for everyone else. The check found no conflicts and no gaps, and a test call in prod with an Enterprise customer, 150 users and the service not down returned P3 as expected. I marked the decision as not about a person, because you said your customers are companies only.
+
+Still open, which I left for you to decide:
+- **Missing or invalid input:** I did not say what should happen if a field is left out or a value is not one of the allowed ones. The endpoint does not guess, so it will ask for the missing facts or refuse the call. Your software has to cope with that answer.
+- **Other plan names:** any plan other than the three you listed is refused, not given a priority.

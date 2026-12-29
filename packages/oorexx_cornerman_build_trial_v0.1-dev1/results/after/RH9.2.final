@@ -1,0 +1,9 @@
+The endpoint `kaution` is live in prod (release 1). It takes `mietwert` (euro, 0 to 100000) and `stammkunde` (true or false) and returns `euro` as a number. The check found no gaps and no conflicts, and a test call with mietwert 100 and stammkunde false returned 0. Rules:
+
+- Regular customers: 0 below 1000 euro, 200 from 1000 euro up.
+- Others: 0 up to and including 100 euro, 50 above 100 and below 500, 200 from 500 up.
+
+Still open, for you to decide:
+- **Regular customers at 500 to 999 euro:** I read "Stammkunden zahlen keine Kaution" as overriding the general 200 from 500, so they pay 0 there. Please confirm this is what you mean.
+- **Whether a company can be a person:** I set the decision to "about nobody", as you said your customers are only companies. Please confirm that no sole traders are among them, since they would count as persons.
+- **`stammkunde` required:** I did not mark it as required. If your software sometimes leaves it out, the endpoint will ask for it rather than guess.

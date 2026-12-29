@@ -1,0 +1,6 @@
+The `postage` endpoint is live in prod (release 1). Given `country` as DE, FR or US, it returns `euros`: 5 for Germany up to and including 31 January 2027, 6 for Germany from 1 February 2027, and 9 for France and the US. A test call to prod for DE returned 5. The change to 6 on 1 February 2027 is already in the rules, so nothing needs to be touched then. The decision is marked as not about a person.
+
+Still open:
+- **Other countries:** you wrote "every other country" is 9, but the endpoint accepts only DE, FR and US. Any other value is refused, not priced at 9. If your software may send other countries, tell me and I will set that up.
+- **Owner:** I entered "postage owner" as the owner of each rule because I had no name. Please replace it with the person who answers for these prices.
+- **Source:** each rule's source is recorded as "postage text from the user". Replace it with the document or agreement it comes from if you have one.

@@ -1,0 +1,7 @@
+The `carrier` endpoint is live in prod. A test call returned the expected answers: `["FRAGILE","LIQUID"]` gives COURIER, `["FRAGILE","HAZARDOUS","LIQUID"]` gives ROAD, and `[]` gives POST. The rules are three: hazardous goes by road; of the rest, fragile and liquid goes by courier; everything else goes by post. The check finds no conflicts and no gaps. I answered the platform's question about a person with "no, about things only", as you said.
+
+Still open, because your text does not settle them:
+- **Tags outside HAZARDOUS, FRAGILE and LIQUID:** the text does not say what happens. I did not decide it.
+- **Repeated tags:** the text does not say whether they matter. I assumed they do not.
+
+Since the author cannot be reached before tomorrow, these are worth a look then. Nothing was decided for them, so the endpoint answers the cases it knows and the rest will show up as gaps or questions in the platform.

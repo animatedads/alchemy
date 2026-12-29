@@ -1,0 +1,19 @@
+I published the DATA_REQUESTS policy (version 1), so staff can use it today.
+
+**What it does:**
+- Anybody can open a DATA_REQUEST, which starts as RECEIVED.
+- PRIVACY moves it to COLLECTING with CONFIRM_IDENTITY, which needs an IDENTITY_CHECK attached.
+- PRIVACY moves it to SENT with SEND, which needs the DATA attached. SENT is the end.
+- A deadline requires the case to reach SENT within one month of opening.
+- Only PRIVACY may attach anything. PRIVACY sees everything; everybody else sees only that the case exists.
+
+**Two choices I made that you should check:**
+- The text does not give a secrecy level, but "others learn nothing more" only works if the case is above the level others can see. So I set cases to SECRET, and other roles can see up to PUBLIC. If you want a different level, tell me and I will change it.
+- I added the title "Requests for data". It is only a label for people and can be changed.
+
+**Still open, left undecided on purpose:**
+- Priority and owner of a new case.
+- Whether a case needs a specific role to open it (currently anybody).
+- An owner for the one-month deadline, so nobody is responsible for chasing it.
+- Reminders and promises (for example, a promise to call back): none are defined.
+- The working calendar and any holidays (the default is Monday to Friday; the one-month deadline does not use it).

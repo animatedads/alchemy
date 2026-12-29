@@ -1,0 +1,7 @@
+The endpoint `approver` is live in prod (release 1). It takes `amount` (pounds, 0 to 1,000,000) and `department` (IT, SALES or HR) and returns `approver` as TEAM_LEAD, MANAGER or BOARD. The check found no gaps and no conflicts, and three test calls in prod returned the expected answers: IT at 4,000 gives TEAM_LEAD, IT at 5,000 and HR at 20,000 give MANAGER and BOARD.
+
+Still open, because your text does not settle them:
+- **Owner and source:** no owner or source is recorded on the rules, so nobody is named as answering for them.
+- **Start date:** no start date was given, so the rules apply from today with no end date.
+- **Amounts with pence:** the text does not say how these are treated. The endpoint accepts them, and 999.50 falls under the team lead limit.
+- **Amounts above 1,000,000:** the endpoint refuses these, as your 0 to 1,000,000 range implies.

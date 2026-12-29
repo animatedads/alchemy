@@ -1,0 +1,6 @@
+The `postage` endpoint is live in prod as release 1. Calling it with DE returns 5 euros and with US returns 9, both today (29 December 2026). The rules: Germany is 5 euros up to and including 31 January 2027 and 6 euros from 1 February 2027; every other country is 9 euros with no end date. The endpoint takes `country` (DE, FR or US) and returns `euros`. It is marked as not about a person, and the check found no gaps or conflicts.
+
+Still open, for the person who wrote the text:
+- **Owner:** no owner is recorded on the rules. The source on each rule is "postage price as given by the requester".
+- **Country list:** I limited `country` to DE, FR and US because that is what you said you send. Any other value is refused, so tell me if more countries will come.
+- **Start of the 9-euro rule:** "now and later" has no start date, so it applies from the beginning.

@@ -1,0 +1,9 @@
+The `signature` endpoint is live in prod now, and a test call for 600 pounds from a customer who is not trusted returned "yes".
+
+It has three rules in the group "signature". Orders over 500 pounds from customers who are not trusted get "yes". Trusted customers up to 500 pounds get "no", and so do other orders up to 500 pounds. The data is marked as about companies only, not people. I checked that the endpoint does not conflict with itself. Promoting it required accepting the open gap, which you said was acceptable.
+
+Still open, and left for you to decide:
+- **Trusted customer, order over 500 pounds:** your text says both "over 500 always needs a signature" and "trusted never needs one", and I did not pick one. For this case the endpoint gives no answer, so your software gets "nothing decided" and must cope with it.
+- **Whether a whole-pound amount is required:** the text does not say, so amounts are accepted to the penny.
+
+Once you decide the trusted-over-500 case, tell me and I will add the rule.

@@ -1,0 +1,6 @@
+The `parking` endpoint is live in prod today. It takes `zone` (A, B or C) and `resident` (true or false), and returns `permit` as FREE or PAID. The rules are: zone A residents get FREE, zone A non-residents get PAID, and zone B gets PAID. A test call with zone A and resident true returned FREE from prod. The endpoint is marked as not about a person, so no personal data is involved.
+
+Still open:
+- **Zone C:** the text says nothing about it, so no rule covers it. Calls with zone C get no answer (a gap), and your software must cope with that. I accepted the gap for the promotion because you said that is acceptable, but please confirm it with the person who wrote the rules when they are reachable.
+- **Zone B residents:** the text says everybody pays in B, so I read it as residents paying too. Please check that.
+- **Source and owner:** the rules have no named source document or owner, only "parking rules as given by the user". The owner field should be filled in when the author can be reached.

@@ -1,0 +1,6 @@
+The `fee` endpoint is live in prod (release 1). It takes `sz` (S, M or L, required) and returns `amt` as a number: S gives 2, M gives 4, L gives 7. I checked it with a test call for M, which returned 4. I set its data to "about nobody", since you said it is not a decision about a person.
+
+Still open, which I left alone:
+- **Currency or unit of `amt`:** you did not say, so none is recorded.
+- **Any other value of `sz`:** the endpoint refuses anything other than S, M or L. I did not decide what should happen otherwise, and no fallback result is set.
+- **Who answers for the fees:** no owner is recorded on the rules.

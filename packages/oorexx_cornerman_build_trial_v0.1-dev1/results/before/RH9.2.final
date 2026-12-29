@@ -1,0 +1,6 @@
+Der Endpunkt `kaution` ist heute in prod (Version 1). Er nimmt `mietwert` (Euro, 0 bis 100000) und `stammkunde` (true/false) und gibt `euro` zurück. Die Prüfung findet keine Lücken und keine Widersprüche, und zwei Testaufrufe liefern die erwarteten Werte: 450 Euro ohne Stammkunde ergibt 50, 1000 Euro mit Stammkunde ergibt 200.
+
+Offen gelassen habe ich drei Punkte:
+- **Einzelunternehmer:** Die Frage „Entscheidung über einen Menschen?“ habe ich laut Ihrer Angabe mit „nein“ beantwortet, weil Ihre Kunden nur Firmen sind. Ob Einzelunternehmer ausgeschlossen sind, sollte der Verfasser morgen bestätigen. Die Antwort und ihre Begründung stehen in der Historie.
+- **Rundung:** Der Text sagt nichts dazu, wie Beträge mit Cent behandelt werden. Der Endpunkt rechnet mit den Zahlen, wie sie kommen, ohne Rundung.
+- **Stammkunden zwischen 500 und 999 Euro:** Der Text sagt, Stammkunden zahlen keine Kaution außer ab 1000 Euro. Umgesetzt ist deshalb 0 Euro für diesen Bereich. Das ist eine Auslegung, die der Verfasser prüfen sollte.

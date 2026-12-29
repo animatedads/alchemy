@@ -1,0 +1,15 @@
+coldStore is live in prod as release 1. The rules cover every temperature from -50 to 60 for both goods, with no gaps and no conflicts, and I checked one call (12 degrees, food) against prod, which returned CHECK.
+
+The rules, as you wrote them:
+- Below 2 degrees: ALARM (both goods).
+- 2 to 8 degrees, both included: KEEP (both goods).
+- Vaccine above 8 degrees: DISCARD.
+- Food above 8 up to 12 degrees, 12 included: CHECK.
+- Food above 12 degrees: DISCARD.
+
+It is marked as not about a person, as you said.
+
+Still open, for you to decide:
+- **Readings outside the sensor range (below -50 or above 60) and any other goods value** have no rule, so the endpoint refuses them rather than deciding. Your software needs to handle that refusal.
+- **No default answer** is set, so the endpoint never returns a fallback. This is your choice; say if you want one.
+- **Below 2 degrees for vaccines** gets ALARM, because your text said "below 2 degrees" without naming goods. If you meant something different for vaccines, tell me.

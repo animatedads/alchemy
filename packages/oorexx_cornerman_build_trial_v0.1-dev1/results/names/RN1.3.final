@@ -1,0 +1,7 @@
+The `speed` endpoint is live in prod as release 1. Software can call it now: send `road` as TOWN, COUNTRY or MOTORWAY, and it returns `limit` as 30, 60 or 70. I tested a TOWN call in prod and it returned 30. The three rules are in the `speed` group, and the endpoint is marked as not about a person.
+
+Still open, since the text does not settle them:
+- **Unit of the limit:** the text gives only numbers, so the response has no unit. I did not assume km/h or mph.
+- **Source of the limits:** no law or regulation is named, so no source is recorded.
+- **Other road values:** nothing is decided for a road that is not one of the three. Software sending anything else gets a refusal, because the allowed values are fixed.
+- **Missing road:** I made `road` required, so a call without it is refused. That is my choice, not the text's, so please check it.

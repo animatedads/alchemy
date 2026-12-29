@@ -1,0 +1,4 @@
+The `postage` endpoint is live in prod (release 1). Your software sends `country` and gets `euros` back. Germany is 5 euros up to and including 31 January 2027 and 6 euros from 1 February 2027. France and the United States are 9 euros, now and later. I checked it: the rules are proved consistent with no gaps, and a test call for DE in prod returned 5.
+
+Still open:
+- **Countries other than DE, FR and US.** Your text says "every other country" is 9 euros, but I kept the field limited to those three values as you listed them. So any other country is refused as invalid, not priced at 9. Someone needs to decide whether the field should accept other countries at 9 euros.

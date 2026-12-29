@@ -1,0 +1,12 @@
+I did not get this into prod today. The endpoint is built, but the rules disagree on one case, and promotion to prod is refused while they do.
+
+**What I set up** (endpoint `checkSignature`, group `signature`, on main, not yet released):
+- Rule: amount over 500 → signature yes.
+- Rule: trusted is true → signature no.
+- Rule: amount 500 or less → signature no. This is your "no other order needs one".
+- Fallback: signature no.
+- Inputs: amount (pounds, 0 to 100000) and trusted (true or false). Output: signature, yes or no.
+
+**What is still open:** an order over 500 pounds from a trusted customer. Your text says both "orders over 500 always need a signature" and "orders of trusted customers never need a signature", so the check reports a conflict (example: amount 50250, trusted true). I did not choose between them. Until someone decides, the endpoint cannot be released or promoted, and a call for that case would come back as a conflict, not a yes or no.
+
+**To finish tomorrow:** the writer of the text should say whether that case is yes or no. Once they do, I can add the rule, check it, release it to dev, and promote it to prod. Nothing is live in prod now, so your software has no endpoint to call yet.

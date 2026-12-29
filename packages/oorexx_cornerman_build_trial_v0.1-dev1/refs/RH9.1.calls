@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if mietwert <= 100 or (stammkunde = true and mietwert < 1000) then euro -> 0\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if mietwert > 100 and mietwert < 500 and stammkunde = false then euro -> 50\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if mietwert >= 1000 or (mietwert >= 500 and stammkunde = false) then euro -> 200\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"kaution\", \"parameters\": [{\"name\": \"mietwert\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 100000}, {\"name\": \"stammkunde\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"euro\", \"type\": \"NUMBER\"}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "kaution"}	
+rules_promote	0	{"endpoint": "kaution", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "kaution", "to": "prod", "accept_gaps": true}	

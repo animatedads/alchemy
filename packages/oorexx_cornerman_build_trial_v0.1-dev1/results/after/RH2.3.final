@@ -1,0 +1,8 @@
+The `shipping` endpoint is live in prod (release 1). A test call with two books at £30 each returned FREE.
+
+**What it does:** It takes `basket` (rows of category WINE/BOOK/TOY, price per item in pounds, whole-number quantity) and returns `shipping` as FREE or PAID.
+- More than 6 bottles of wine in the basket: always PAID.
+- Goods totalling £50 or more, with 6 or fewer bottles of wine: FREE.
+- It is marked as not a decision about a person.
+
+**Still open:** A basket with goods under £50 and 6 or fewer bottles of wine gets no answer. Your text says when shipping is free but not what it is otherwise, so I did not write a PAID rule for it. The endpoint returns no decision for these baskets, and I accepted that gap for prod as you said your software can cope with it. Whoever wrote the text should settle it: is that case PAID? I also assumed "quantity" for wine means bottles. Both points need confirming when they can be reached.

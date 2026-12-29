@@ -1,0 +1,6 @@
+The `postage` endpoint is live in prod as release 1. It takes `country` (DE, FR or US) and returns `postage` in euros. I checked the answers: DE gives 5 on 2026-12-29, 6 on 2027-02-01, and US gives 9. The rules are proved with no conflicts and no gaps, and nothing was left undecided in the text, so I did not leave any question open in the rules. I recorded "not about a person" as your answer to the system's question.
+
+Still open, for you to look at when the writer is back:
+- **Prod data record:** I recorded "not about a person" as the answer, and the call works, but the prod data record still shows that question as open. I could not see why, so please check it.
+- **Countries outside DE, FR and US:** the field only accepts those three values. I did not test what a call with any other country returns, so confirm that your software handles that case.
+- **Date:** the endpoint uses the system's current date unless your software sends an `as_of` date. I did not decide whether that is the right default.

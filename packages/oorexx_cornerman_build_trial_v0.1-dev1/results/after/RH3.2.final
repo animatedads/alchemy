@@ -1,0 +1,6 @@
+`ticketPriority` is live in prod (release 1). It is checked and proved across all 18 cases, with no conflicts and no gaps. I tried three calls in prod and got the expected answers: Enterprise and down gives P1, Enterprise with 101 users and up gives P3, and Pro and up gives P4. The rules are the six from your text, and the endpoint is marked as about nobody, since you said the customers are companies only.
+
+Still open, because your text does not settle it:
+- **Required inputs:** I did not mark `plan`, `down` or `users` as required. A call that leaves one out is not guessed; it should come back as an open question, but I did not test that.
+- **Values outside the lists:** a plan other than FREE, PRO or ENTERPRISE, or a users value outside 0 to 100000, is refused by the parameter rules. I did not decide what your software should do with such a refusal.
+- **Priority for missing data:** I did not decide what priority a ticket gets when `down` or `users` is unknown.

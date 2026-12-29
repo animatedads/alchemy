@@ -1,0 +1,16 @@
+The `refund` endpoint is live in prod, as of today. It is set up as release 1, and it went through dev and live on the way, since prod only accepts a release that is already in live. The check found no conflicts and no gaps, and the rules are proved over 30 cases. The rules as written:
+
+- Damaged, 200 or less: AUTO, however many earlier refunds.
+- Damaged, over 200: MANUAL.
+- Not damaged, 50 or less, fewer than 2 earlier refunds: AUTO.
+- Not damaged, 50 or less, 2 or more earlier refunds: MANUAL.
+- Not damaged, over 50: MANUAL.
+
+I marked the data as being about nobody, since your customers are companies only.
+
+Still open, and not decided by me:
+- **Missing values.** Your text does not say what happens if `damaged` or `earlier` is left out, or if `amount` is outside 0 to 10000. I did not test these, and I did not set a rule for them. Your software will need to handle whatever the endpoint returns in those cases.
+- **Whether a rule has a start date.** I set no start date, so the rules take effect from today.
+- **Whether "damaged" counts as a true/false answer on its own.** I read "damaged" as always being given as true or false. If you can send it empty, that is still open.
+
+Please check a few real calls in prod, and when the author is back, confirm these open points with them.

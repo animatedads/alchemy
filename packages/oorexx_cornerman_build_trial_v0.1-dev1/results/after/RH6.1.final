@@ -1,0 +1,8 @@
+The postage endpoint is live in prod as release 1, and the German rate change is built in, so the software needs no date handling.
+
+- **What it does:** `postage` takes `country` (DE, FR or US) and returns `postage` in euros. Germany is 5 euros through 31 January 2027 and 6 euros from 1 February 2027. FR and US are 9 euros. The check proved the rules with no gaps or conflicts. A test call for DE returned 5 in prod, and the engine reports the change on 2027-02-01. I marked it as not about a person.
+
+**Still open, for the author to settle:**
+- **Other countries:** the country field accepts only DE, FR and US, so any other value is refused. Your text says every other country is 9 euros, and I did not decide whether to accept other countries at that rate. Tell me if you want that.
+- **Owner:** I did not record who answers for these rules, since the author cannot be reached before tomorrow.
+- **Source:** the rules cite "text from the user" as their source. Replace it with the real source when it is known.

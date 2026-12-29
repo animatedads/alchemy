@@ -1,0 +1,12 @@
+The `postage` endpoint is live in prod as release 1. Your software can call it now.
+
+- **Input and output:** send `country` as text (DE, FR, US). It returns `postage` as a number in euros.
+- **Germany:** 5 euros up to and including 31 January 2027, and 6 euros from 1 February 2027. I checked both sides of the change date in prod.
+- **Every other country:** 9 euros, now and later. A US call returned 9.
+- **Data:** I recorded "not about a person", on your word. The tool asked this before promotion.
+- **Checks:** the rules are compatible, with no gaps and no conflicts. Nothing had to be accepted as a gap.
+
+Still open, left for you to decide:
+- **Country values:** I did not restrict `country` to DE, FR and US, because your text says "every other country" is 9 euros. So any country text gets 9 except DE. If you want other values rejected, say so and I will add that.
+- **Access settings:** I did not set who may call the endpoint or from which sites. It is in prod without that setting, so please check it before your software relies on it.
+- **Missing country:** I did not say what should happen when `country` is left out. The endpoint may answer with a gap or a question; I did not decide which.

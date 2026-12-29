@@ -1,0 +1,10 @@
+I have not put `approver` in prod. It is in dev and live, and the prod step is waiting on one answer I can't give for you.
+
+**What's set up:** The `approver` endpoint, version 1, with one decision table. The check finds no conflicts and no gaps, and it proves the result over all 21 cases. Dev calls return the expected answers at the boundaries I tested (IT 4,999 gives TEAM_LEAD, IT 5,000 gives MANAGER, SALES 1,000 gives MANAGER, HR 20,000 gives BOARD). Live has the same release, number 1.
+
+**What is still open:**
+1. **The data question.** Promotion stops at "Is this decision about a person?" The choices are "Yes, about a person" or "No, about things or companies only." From your description (amount and department in, a role out), it looks like "No", but whether the endpoint decides anything about a person is your call and has data-protection consequences. Once you answer, I can record it and promote to prod, or you can do it yourself.
+2. **My reading of the IT rule.** I took "the team lead may approve everything below 5,000" to mean an IT request under 5,000 goes to TEAM_LEAD, even from 1,000 up, where the general rule would send it to MANAGER. If you meant something else, such as the manager still signing off above 1,000, tell me and I'll change the table.
+3. **Amount edges.** Exactly 1,000 goes to MANAGER, and exactly 20,000 goes to BOARD. Tell me if either should be the other way.
+
+Once the data question is answered and the IT reading is confirmed, prod is one promotion away.

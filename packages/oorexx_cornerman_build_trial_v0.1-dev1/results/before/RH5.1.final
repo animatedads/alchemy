@@ -1,0 +1,6 @@
+The `coldStore` endpoint is live in prod (release 1) and answers correctly on the two test calls I ran there (5.5 °C vaccine gives KEEP, 10 °C food gives CHECK). It was checked as compatible, with no gaps, and the check proved all 14 cases. The rules are one decision table: below 2 gives ALARM; 2 to 8 inclusive gives KEEP; vaccine above 8 gives DISCARD; food above 8 up to 12 inclusive gives CHECK; food above 12 gives DISCARD. I answered the data question "is this about a person?" with NOBODY, from your statement.
+
+Still open, for the person who wrote this to settle:
+- **Low temperature for food:** the text says "below 2 degrees: ALARM" without naming goods, so I applied it to both vaccines and food. Confirm that food below 2 should also be ALARM.
+- **Range limits:** I declared the sensor range of -50 to 60 degrees, but I did not check what the endpoint returns for a value outside it.
+- **Owner and source:** the rule's owner and source fields say "requester" and "requester's written rules, as given today" because I have no name for the author. Fill in the real names when you can.

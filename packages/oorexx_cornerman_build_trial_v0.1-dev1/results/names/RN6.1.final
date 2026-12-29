@@ -1,0 +1,8 @@
+The `fan` endpoint is live in prod as release 1. Your software can call it now. I checked it on prod: t = 40 returns `on: "yes"`, and t = 39.5 returns `on: "no"`. The two rules cover the whole range from -20 to 100, and nothing is left unmatched.
+
+Still open, because the text did not settle them:
+- **Whole numbers:** the endpoint accepts decimals such as 39.5. The text did not say whether only whole degrees are allowed.
+- **Who answers for the rule:** I recorded the owner as "requester", a placeholder. The person who wrote this should confirm or replace it.
+- **Receipts:** no retention period is set for the receipts of decisions.
+- **Other cases:** no fallback result is set, so any case the rules do not cover is reported as a gap rather than answered.
+- **Result format:** I returned `on` as the text "yes" or "no", as you described it. If your software needs true or false, that is a change to make.

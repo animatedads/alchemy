@@ -1,0 +1,8 @@
+The `returnAllowed` endpoint is live in prod (release 2) and returns `allowed: yes` or `no`. Food is never returnable. Opened electronics are not returnable. Unopened electronics are returnable up to 14 days, and clothes up to 30 days, opened or not, with both limits included. I checked it: the rules agree with each other and cover every case, and sample calls in prod gave the expected answers.
+
+Still open, and left for you to decide:
+- **Electronics with `opened` missing:** the endpoint answers CLARIFY and asks for `opened`. I did not choose a default.
+- **Missing `category` or `days`:** the same applies. I added no fallback answer, so a missing or unknown value gets no decision.
+- **Days outside 0–1000:** I declared that range, but I have not confirmed how the endpoint treats a value outside it.
+
+I answered the endpoint's "is this about a person?" question with "no, goods only", as you told me. Release 1 went to prod before that answer was recorded, so it was briefly live with that question unanswered. Release 2 replaced it the same day.

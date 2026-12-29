@@ -1,0 +1,7 @@
+The endpoint `orderSignature` is live in prod (release 1), and a test call for 600 pounds from an untrusted customer returns `signature: yes`.
+
+**What I set up:** Orders of 500 pounds or less get `no`, and untrusted orders over 500 pounds get `yes`. Trusted orders of 500 pounds or less get `no`. Amount is 0 to 100000 pounds and trusted is true or false. I published with the gap accepted and promoted through dev and live to prod, accepting the gap at each step.
+
+**What is still open:**
+- **Trusted and over 500 pounds:** your text says both "always needs a signature" and "never needs a signature" for this case, and it does not say which wins. I left it undecided. A call for it (for example 50250 pounds, trusted) gets no decision, not a yes or no. Your software needs to handle that response, and whoever wrote the text needs to settle it.
+- **"Is this decision about a person?":** the system still asks this. You said customers are companies only, but I could not record that answer through the tools available to me, so it remains an open question in the endpoint's data record.

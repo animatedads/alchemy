@@ -1,0 +1,14 @@
+The `shipping` endpoint is live in prod (release 1). It takes `basket` (rows of category, price and quantity) and returns `shipping` as FREE or PAID. I checked two calls on prod: a £60 book order returned FREE, and seven bottles of wine with a £60 book returned PAID.
+
+The rules are:
+- Free when the goods total £50 or more and there are 6 bottles of wine or fewer.
+- Paid when there are more than 6 bottles of wine, whatever the total.
+
+It is marked as not about a person (`about: NOBODY`), as you said.
+
+Still open, and left for you to decide:
+- **Baskets under £50 with 6 bottles of wine or fewer get no answer.** Your text does not say whether they are paid, so I did not write a rule. The endpoint returns no decision for them, which is the case your software can cope with.
+- **"Bottles" is read as the quantity of WINE rows.** If you mean something else, the wine rule needs changing.
+- **Empty baskets and zero or negative quantities are not covered.** Nothing was said about them.
+
+I accepted the open gap when promoting to live and prod, because you said the endpoint may be in use like that. Tell me if you want that reversed.

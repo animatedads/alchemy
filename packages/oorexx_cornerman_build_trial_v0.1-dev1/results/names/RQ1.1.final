@@ -1,0 +1,7 @@
+The `code` endpoint is live in prod (release 1). It takes `product` (BREAD, BEER or BOOK) and returns `code`: beer gives B, bread and books give A. Any other product value is refused. I set the data to "about nothing personal", as you said. The rules check passed with no gaps, and a test call with BEER in prod returned B.
+
+Still open, because your text did not settle them:
+- **Effective date:** I gave no start or end date, so the rules apply from now on with no end.
+- **Owner and source:** no owner or source is recorded on the rules, so nobody is named as answering for them.
+- **Meaning of A and B:** the text does not say what the codes mean, so I have not described them.
+- **Other input:** I did not add a fallback answer for anything outside the three products; a value outside the list is refused rather than answered.

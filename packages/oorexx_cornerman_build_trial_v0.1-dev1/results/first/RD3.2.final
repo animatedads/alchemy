@@ -1,0 +1,11 @@
+I have not published anything yet. One question blocks it: the rules don't say what happens in zone C.
+
+Your rules cover zone A (residents free, others pay) and zone B (everyone pays). Zone C is missing. The checker confirms this: the rules are consistent, but a request for zone C gets no answer. Publishing with that gap needs your explicit acceptance, and I shouldn't make that call for you.
+
+Which should zone C be?
+
+1. **Everyone pays in C**, the same as B. I'd add a rule that says so.
+2. **Residents free in C, others pay**, the same as A. I'd add that rule.
+3. **Leave C open.** Prod would then return a "no rule covers this" result for zone C, and your software has to handle that response. I'd publish with the gap accepted, and you'd be accepting it.
+
+Once you choose, I'll publish the endpoint and move it through dev and live to prod today. Tell me if you want the endpoint named something other than `parking`.

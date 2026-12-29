@@ -1,0 +1,7 @@
+The `coldStore` endpoint is live in prod as release 1, and I tested it there: 10.5 °C food returns CHECK, and 8.5 °C vaccine returns DISCARD. The rule is one decision table with five rows: below 2 is ALARM; 2 to 8 inclusive is KEEP; above 8 is DISCARD for vaccines; above 8 up to 12 inclusive is CHECK for food; above 12 is DISCARD for food. The check found no conflicts or gaps. I recorded that the decision is not about a person, as you said.
+
+Still open, because the text does not settle them:
+- **Missing input:** what happens when temperature or goods is left out. I did not decide that.
+- **Below 2 degrees for food:** the text says ALARM, and I applied it to food as well as vaccines. Please confirm that is intended.
+- **Meaning of the actions:** the text does not say what ALARM, KEEP, CHECK and DISCARD mean for your process or who acts on them.
+- **Publish check:** the promote step still lists "Is this decision about a person?" as an open question, even though I answered it. Please check that prod does not show it as open.

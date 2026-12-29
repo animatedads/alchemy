@@ -1,0 +1,8 @@
+The `fan` endpoint is live in prod (release 1). Your software can call it now with `t` in degrees Celsius (-20 to 100) and gets back `on`: `yes` at 40 degrees or more, `no` below 40. I marked it as not about a person (`data.about` = NOBODY), as you said. A test call at t=40 in prod returned `yes`.
+
+Still open, because the text does not settle them:
+- **Owner:** no one is named as answering for the rule.
+- **Start date:** the rules have no start date, so they apply from the day they were published.
+- **Source:** the source is recorded only as your sentence, not a document.
+- **Values outside -20 to 100:** the endpoint refuses them rather than answering. Nothing was decided for them.
+- **Missing `t`:** the call is refused, since `t` is required.

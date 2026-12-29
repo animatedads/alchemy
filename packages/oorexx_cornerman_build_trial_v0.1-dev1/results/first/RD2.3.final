@@ -1,0 +1,6 @@
+The `approver` endpoint is live in prod. It returns TEAM_LEAD, MANAGER or BOARD for any amount from 0 to 1,000,000 in IT, SALES or HR. The rule is one decision table, and the checker proved it has no conflicts and no gaps across 21 cases. I tested the IT case at £4,000 (TEAM_LEAD) and the boundary at £20,000 in SALES (BOARD) against prod.
+
+Still open:
+- **Data question not answered.** The data check asks "Is this decision about a person?" and I did not answer it, since that is for you or the person who wrote the rules to decide. It does not block the release, but if the answer is yes, the decision may fall under UK GDPR rules on automated decisions, so it needs a look.
+- **Mid-range IT approvals.** I read "in IT the team lead may approve everything below 5,000" as only lowering the IT threshold, so IT amounts from 5,000 to 20,000 go to the manager, as the general rule says. If the author meant something else, the table needs changing.
+- **Endpoint set-up.** I created the endpoint with the agent name "cornerman-assistant". The author's name is not recorded anywhere in this set-up.

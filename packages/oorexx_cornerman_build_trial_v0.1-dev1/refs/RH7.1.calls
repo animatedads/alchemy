@@ -1,0 +1,6 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if (damaged = true and amount <= 200) or (damaged = false and amount <= 50 and earlier < 2) then way -> AUTO\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if (damaged = true and amount > 200) or (damaged = false and (amount > 50 or earlier >= 2)) then way -> MANUAL\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"refund\", \"parameters\": [{\"name\": \"amount\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 10000}, {\"name\": \"earlier\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 1000, \"whole\": true}, {\"name\": \"damaged\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"way\", \"type\": \"STRING\", \"values\": [\"AUTO\", \"MANUAL\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "refund"}	
+rules_promote	0	{"endpoint": "refund", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "refund", "to": "prod", "accept_gaps": true}	

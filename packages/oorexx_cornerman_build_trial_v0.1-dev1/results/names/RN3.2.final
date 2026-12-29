@@ -1,0 +1,12 @@
+The queue endpoint is live in prod as release 1, and a test call returned the expected result (Welsh, non-VIP gives WELSH).
+
+**What's set up:** `queue` takes `lang` (EN, CY or PL) and `vip` (true or false) and returns `q` (MAIN, WELSH or FAST). Three rules, which never overlap:
+- VIP callers go to FAST, whatever their language.
+- Non-VIP callers who speak Welsh (CY) go to WELSH.
+- All other non-VIP callers go to MAIN.
+
+It is marked as not about a person, since you said the callers are companies only.
+
+**Still open, which I did not decide:**
+- **Missing or unexpected values:** if `lang` or `vip` is left out, or holds a value other than those listed, the endpoint refuses the call instead of picking a queue. Your software needs to handle that refusal. There is no default queue.
+- **Anything else the text did not cover:** there is no fallback rule, so nothing is decided for cases beyond these three.

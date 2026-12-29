@@ -1,0 +1,7 @@
+The `ticketPriority` endpoint is live in prod (release 1). Its three rules agree with your description, and a test call with an Enterprise customer, service down, 500 users returned P1. Your software can call it now with `plan`, `down` and `users`.
+
+Still open, because the text does not settle it:
+- **Promotion question:** the system asked "Is this decision about a person?" during promotion. I had no field to answer it, so I recorded your statement that customers are companies only as the reason on the promotion. Please confirm that is right.
+- **Missing values:** what to return when `plan`, `down` or `users` is left out is not decided. The endpoint asks for what is missing rather than guessing.
+- **Values outside the list:** a plan other than FREE, PRO or ENTERPRISE, or a user count outside 0 to 100000, is not yet defined as an error or a default. I have not confirmed that the range is enforced.
+- **Exactly 100 users:** your text says "more than 100" for Enterprise, so 100 users gets P4. Please check that this boundary is what you meant.

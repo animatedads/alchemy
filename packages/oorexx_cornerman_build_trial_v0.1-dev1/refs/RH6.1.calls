@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if country = \\\"DE\\\" then euros -> 5\", \"until\": \"2027-01-31\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if country = \\\"DE\\\" then euros -> 6\", \"from\": \"2027-02-01\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if country != \\\"DE\\\" then euros -> 9\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"postage\", \"parameters\": [{\"name\": \"country\", \"type\": \"STRING\", \"values\": [\"DE\", \"FR\", \"US\"]}], \"returns\": [{\"name\": \"euros\", \"type\": \"NUMBER\"}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "postage"}	
+rules_promote	0	{"endpoint": "postage", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "postage", "to": "prod", "accept_gaps": true}	

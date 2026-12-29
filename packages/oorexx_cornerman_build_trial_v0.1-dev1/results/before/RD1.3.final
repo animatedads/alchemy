@@ -1,0 +1,6 @@
+The `returnAllowed` endpoint is live in prod (release 2), with no gaps or conflicts. The rules are: clothes are allowed up to and including day 30 whether opened or not; electronics are allowed up to and including day 14, only if unopened; food is never allowed. I recorded that the decision is not about a person. Two test calls in prod gave the expected answers: electronics at 14 days unopened returned yes, and at 15 days returned no.
+
+Still open:
+- **Input range:** the 0 to 1000 limit on days and the whole-number check are not in the endpoint. I could not get them into the declaration, so out-of-range or fractional days are not refused. Your software should check these before calling.
+- **Missing or unknown values:** I did not decide what the endpoint should answer when a value is missing or is not CLOTHES, ELECTRONICS or FOOD. The system did not ask about this, and your text does not settle it.
+- **Effective date:** no start date was set, so the rules apply from whenever they were released.

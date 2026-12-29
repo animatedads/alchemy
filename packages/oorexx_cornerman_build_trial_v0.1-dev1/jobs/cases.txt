@@ -1,0 +1,39 @@
+# Ways of working in plain words, for the cases plugin. Invented. Architecture: Tom Dyer. Text, stories and the policies that prove them: Claude (Opus 5.6), 2026-12-29.
+# A story starts with a new case on Tuesday 29 December 2026, 10:00 UTC. One line is one call:
+# O kind role > state | A role what sort > ok or no | S role do > state or no | P role what within unit > day or no | L role > the days of the deadlines | V role > sees, shell or nothing
+== CD1 | repair of a machine | REPAIRS
+Call it REPAIRS. A case has the kind REPAIR. Anybody may open one; it is then in the state REPORTED.
+Only a technician (role TECH) may do START, which brings it from REPORTED to WORKING. Before that a photo must be attached (what: PHOTO). With FINISH the technician brings it from WORKING to FIXED, and for that a TEST must be attached. FIXED is the end. Anybody may attach anything. Everybody who works on cases may see everything.
+-- O REPAIR CLERK > REPORTED; S TECH START > no; A CLERK PHOTO FRONT > ok; S CLERK START > no; S TECH START > WORKING; S TECH FINISH > no; A TECH TEST LOAD > ok; S TECH FINISH > FIXED; V CLERK > sees
+-- O REPAIR TECH > REPORTED; A TECH TEST LOAD > ok; S TECH FINISH > no; S TECH START > no
+== CD2 | an invoice that a customer disputes, with deadlines | DISPUTES
+Call it DISPUTES. The kind is DISPUTE. SERVICE opens it, and it is then NEW. FINANCE does ACCEPT or REJECT, both from NEW, and the case is then ACCEPTED or REJECTED; both are ends. For REJECT a DECISION must be attached. Only FINANCE may attach a DECISION; everything else may be attached by SERVICE and FINANCE.
+The case must be ended within 10 calendar days. For promises: we work Monday to Friday; 1 January 2027 is a holiday. A callback (CALLBACK) may be promised by SERVICE, at most 3 working days ahead, and SERVICE keeps it. SERVICE and FINANCE see everything, nobody else learns that a case exists.
+-- O DISPUTE SERVICE > NEW; L FINANCE > 2027-01-08; A SERVICE DECISION NOTE > no; A SERVICE LETTER IN > ok; S FINANCE REJECT > no; A FINANCE DECISION NOTE > ok; S SERVICE REJECT > no; S FINANCE REJECT > REJECTED
+-- O DISPUTE SERVICE > NEW; P SERVICE CALLBACK 3 WORKDAYS > 2027-01-04; P SERVICE CALLBACK 4 WORKDAYS > no; S FINANCE ACCEPT > ACCEPTED; V GUEST > nothing
+== CH1 | warranty | WARRANTY
+Call it WARRANTY. The kind is CLAIM. SHOP or ONLINE may open a claim; it is then OPEN. EXPERT does INSPECT, from OPEN to INSPECTED, and needs a RECEIPT for it. From INSPECTED the EXPERT does either REPLACE, to REPLACED, or REFUSE, to REFUSED. For REFUSE a REPORT must be attached. REPLACED and REFUSED are ends. A REPORT may be attached by EXPERT only. Everything else may be attached by anybody. All staff see everything.
+-- O CLAIM SHOP > OPEN; S EXPERT INSPECT > no; A SHOP RECEIPT SCAN > ok; S SHOP INSPECT > no; S EXPERT INSPECT > INSPECTED; S EXPERT REFUSE > no; A SHOP REPORT TEXT > no; A EXPERT REPORT TEXT > ok; S EXPERT REFUSE > REFUSED; V ONLINE > sees
+-- O CLAIM ONLINE > OPEN; A ONLINE RECEIPT SCAN > ok; S EXPERT REPLACE > no; S EXPERT INSPECT > INSPECTED; S EXPERT REPLACE > REPLACED
+-- O CLAIM EXPERT > no
+== CH2 | somebody asks for the data that a company holds about him | DATA_REQUESTS
+Call it DATA_REQUESTS. The kind is DATA_REQUEST. Anybody may open one, it is then RECEIVED. PRIVACY does CONFIRM_IDENTITY, from RECEIVED to COLLECTING, and needs an IDENTITY_CHECK for it. PRIVACY does SEND, from COLLECTING to SENT, and needs the DATA. SENT is the end. It must be ended within one month of its opening. PRIVACY may attach anything, nobody else may attach anything.
+PRIVACY sees everything. Everybody else only learns that there is such a case, and nothing more.
+-- O DATA_REQUEST SERVICE > any; L PRIVACY > 2027-01-29; A SERVICE DATA FILE > no; A SERVICE IDENTITY_CHECK PASS > no; A PRIVACY IDENTITY_CHECK PASS > ok; S SERVICE CONFIRM_IDENTITY > no; S PRIVACY CONFIRM_IDENTITY > COLLECTING; S PRIVACY SEND > no; A PRIVACY DATA FILE > ok; S PRIVACY SEND > SENT; V SERVICE > shell; V PRIVACY > sees
+== CH3 | a hint about wrongdoing, secret | HINTS
+Call it HINTS. The kind is HINT. Anybody may open one; it is then NEW and secret (SECRET). Only OMBUDS sees it, everybody else must not even learn that it exists. OMBUDS does EXAMINE, from NEW to EXAMINING. From there OMBUDS does either PASS_ON, to PASSED_ON, for which a DECISION is needed, or DROP, to DROPPED. PASSED_ON and DROPPED are ends. Only OMBUDS attaches things. The first look, that is EXAMINE, must come within 7 days.
+-- O HINT CLERK > any; V CLERK > nothing; V OMBUDS > sees; L OMBUDS > 2027-01-05; A CLERK LETTER IN > no; S CLERK EXAMINE > no; S OMBUDS EXAMINE > EXAMINING; S OMBUDS PASS_ON > no; A OMBUDS DECISION NOTE > ok; S OMBUDS PASS_ON > PASSED_ON
+-- O HINT OMBUDS > NEW; S OMBUDS DROP > no; S OMBUDS EXAMINE > EXAMINING; S OMBUDS DROP > DROPPED
+== CH4 | a building permit that goes back and forth | PERMITS
+Call it PERMITS. The kind is PERMIT. Anybody opens it, then it is SUBMITTED. OFFICE does CHECK, from SUBMITTED to CHECKING. While it is CHECKING the OFFICE can do ASK_BACK, which makes it WAITING, and when it is WAITING the APPLICANT does ANSWER, which brings it back to CHECKING. For ANSWER a PLAN must be attached. From CHECKING the HEAD, and nobody else, does GRANT, to GRANTED, or DENY, to DENIED; both are ends. DENY needs a REASON. Everybody may attach things and see everything. Somebody can also give up: the APPLICANT can do WITHDRAW from SUBMITTED, CHECKING and WAITING, and the case is then WITHDRAWN, which is an end too.
+-- O PERMIT APPLICANT > SUBMITTED; S HEAD GRANT > no; S OFFICE CHECK > CHECKING; S OFFICE GRANT > no; S OFFICE ASK_BACK > WAITING; S APPLICANT ANSWER > no; A APPLICANT PLAN ROOF > ok; S APPLICANT ANSWER > CHECKING; S HEAD DENY > no; A HEAD REASON HEIGHT > ok; S HEAD DENY > DENIED
+-- O PERMIT APPLICANT > SUBMITTED; S OFFICE WITHDRAW > no; S OFFICE CHECK > CHECKING; S OFFICE ASK_BACK > WAITING; S APPLICANT WITHDRAW > WITHDRAWN
+-- O PERMIT OFFICE > SUBMITTED; S OFFICE CHECK > CHECKING; S HEAD GRANT > GRANTED
+== CH5 | two kinds in one way of working | ROOMS
+Call it ROOMS. There are two kinds: CLEANING and DAMAGE. Anybody opens them, and both are then OPEN. A CLEANING is brought from OPEN to DONE by CLEANER with FINISH, and nothing is needed for it. A DAMAGE is brought from OPEN to DONE by JANITOR with FINISH, and needs a PHOTO. DONE is the end. A cleaning must be done within 4 hours, a damage within 5 working days. We work Monday to Saturday, and 1 January 2027 is a holiday. Everybody may attach things and see everything.
+-- O CLEANING GUEST > OPEN; L CLEANER > 2026-12-29; S JANITOR FINISH > no; S CLEANER FINISH > DONE
+-- O DAMAGE GUEST > OPEN; L JANITOR > 2027-01-05; S JANITOR FINISH > no; A GUEST PHOTO WALL > ok; S CLEANER FINISH > no; S JANITOR FINISH > DONE
+== CH6 | in Spanish | OBJETOS
+Se llama OBJETOS. El tipo es PERDIDO. Cualquiera puede abrirlo y queda en el estado ABIERTO. Solo ALMACEN hace ENCONTRAR, de ABIERTO a ENCONTRADO, y necesita una FOTO. Solo ALMACEN hace ENTREGAR, de ENCONTRADO a ENTREGADO, y necesita una FIRMA. Desde ABIERTO, ALMACEN puede hacer CERRAR, y queda CERRADO. ENTREGADO y CERRADO son finales. Cualquiera puede adjuntar cosas y verlo todo. MOSTRADOR puede prometer una llamada (CALLBACK) con un plazo de 2 dias laborables como maximo, y MOSTRADOR tambien la cumple; trabajamos de lunes a viernes.
+-- O PERDIDO MOSTRADOR > ABIERTO; P MOSTRADOR CALLBACK 2 WORKDAYS > 2026-12-31; P MOSTRADOR CALLBACK 3 WORKDAYS > no; S ALMACEN ENCONTRAR > no; A MOSTRADOR FOTO CAJA > ok; S MOSTRADOR ENCONTRAR > no; S ALMACEN ENCONTRAR > ENCONTRADO; S ALMACEN ENTREGAR > no; A ALMACEN FIRMA PAPEL > ok; S ALMACEN ENTREGAR > ENTREGADO
+-- O PERDIDO MOSTRADOR > ABIERTO; S ALMACEN CERRAR > CERRADO

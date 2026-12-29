@@ -1,0 +1,5 @@
+The `postage` endpoint is live in prod, released as version 1. It takes `country` (DE, FR or US) and returns `euros` as a number. Germany is 5 euros up to and including 31 January 2027 and 6 euros from 1 February 2027, decided by the date of the call. Every other country is 9 euros. I checked prod with a Germany call (5) and a US call (9). I marked it as not being a decision about a person, as you said.
+
+Still open, which I did not decide:
+- **Countries outside DE, FR and US:** the endpoint refuses them, since the list you gave is the only allowed input. If your software might send another country, that needs an answer.
+- **Whole euros:** I did not say whether amounts must be whole numbers or may have cents. The rates you gave are all whole.

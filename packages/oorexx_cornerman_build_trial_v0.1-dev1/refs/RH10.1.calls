@@ -1,0 +1,6 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if age >= 18 or (age >= 16 and country = \\\"DE\\\" and drink = \\\"BEER\\\") then allowed -> yes\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if age < 16 or (age < 18 and not (country = \\\"DE\\\" and drink = \\\"BEER\\\")) then allowed -> no\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"saleAllowed\", \"parameters\": [{\"name\": \"age\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 120, \"whole\": true}, {\"name\": \"country\", \"type\": \"STRING\", \"values\": [\"GB\", \"DE\"]}, {\"name\": \"drink\", \"type\": \"STRING\", \"values\": [\"BEER\", \"SPIRITS\"]}], \"returns\": [{\"name\": \"allowed\", \"type\": \"STRING\", \"values\": [\"yes\", \"no\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "saleAllowed"}	
+rules_promote	0	{"endpoint": "saleAllowed", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "saleAllowed", "to": "prod", "accept_gaps": true}	

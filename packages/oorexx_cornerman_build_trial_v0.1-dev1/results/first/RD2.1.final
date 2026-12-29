@@ -1,0 +1,7 @@
+I set up the `approver` endpoint and it is live, but it is not in prod yet. One question needs your answer before I can promote it.
+
+**What's set up:** The endpoint takes `amount` (0 to 1,000,000 GBP) and `department` (IT, SALES or HR) and returns `approver` (TEAM_LEAD, MANAGER or BOARD). The rules follow your spec: under 1,000 is team lead, 1,000 up to 20,000 is manager, 20,000 and above is board, and IT is team lead below 5,000. The check found no conflicts and no gaps, and I tested the boundaries in dev (IT 4,999 and 5,000, SALES 999, HR 1,000, SALES 20,000) and each gave the expected answer. It is promoted to live.
+
+**What is still open:**
+- **Prod is not done.** The system asks whether this decision is about a person. The only answer choices are "yes, about a person" or "no, it is about things or companies only." I did not answer it because it is a data protection call for you. The inputs are only an amount and a department, so it does not identify anyone, but please confirm. Once you answer, I can take it to prod today. Tell me which answer applies, or answer it yourself with `rules_hole_fill`.
+- **Your spec is interpreted as written.** I took "below 1,000" to mean under 1,000 exactly, and "from 1,000" and "from 20,000" to include 1,000 and 20,000. If the person who wrote this meant otherwise, the boundary results will change.

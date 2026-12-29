@@ -1,0 +1,15 @@
+The `refund` endpoint is live in prod (release 2). It goes dev, then live, then prod, and a test call returned the expected result (120 pounds, not damaged, gives MANUAL). The rules are five non-overlapping rules on `amount`, `earlier` and `damaged`, returning `back` as AUTO or MANUAL:
+
+- Damaged, 200 pounds or less: AUTO, whatever `earlier` is.
+- Damaged, over 200 pounds: MANUAL.
+- Not damaged, 50 pounds or less, `earlier` under 2: AUTO.
+- Not damaged, 50 pounds or less, `earlier` 2 or more: MANUAL.
+- Not damaged, over 50 pounds: MANUAL.
+
+I read "from the third refund on" as `earlier` of 2 or more, since `earlier` counts the refunds before this one. I also filled the "is this about a person?" question as no, because you said your customers are companies only.
+
+Still open, left as the text leaves them:
+- The 0 to 10000 limit on `amount` is not enforced. Values outside it are still decided, and a negative amount of 50 or less that is not damaged gets AUTO.
+- `earlier` is not checked to be a whole number, and negative values are not refused.
+- I could not find a way to say that a field is required, so what happens when a field is missing has not been set. I did not test that case.
+- Nobody has checked the rules against your written policy, since the author cannot be reached until tomorrow.

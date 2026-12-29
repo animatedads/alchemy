@@ -1,0 +1,6 @@
+The `level` endpoint is live in prod (release 1). It returns RED when smoke and heat are both true, AMBER when only one is true, and GREEN when neither is. I set the data to "about nobody", as you said it is not a decision about a person. The proof found all four combinations covered with no conflicts or gaps. A test call in prod with smoke true and heat false returned AMBER.
+
+What is still open:
+- **Missing values:** you did not say what should happen when smoke or heat is left out or is not true or false. I made no rule for that, so a call like that gets no decision and comes back as undecided. Your software needs to handle that response.
+- **Required flag:** I did not mark smoke or heat as required, since you did not say so. This is the same open point as above.
+- **Who answers for the rule:** no owner is recorded on the rules, because the author was not reachable. Someone should confirm the four rules are what they meant.

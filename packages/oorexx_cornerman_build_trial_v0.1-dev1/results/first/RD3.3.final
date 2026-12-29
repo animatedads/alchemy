@@ -1,0 +1,8 @@
+The `parking` endpoint is built and in **live**, but **not in prod yet**. It is blocked on one question that you need to answer.
+
+**What's set up:** The endpoint takes `zone` (A, B or C) and `resident` (true or false) and returns `permit` (FREE or PAID). Zone A residents get FREE. Everyone else gets PAID, including zone C, since you said "everybody else pays". The rule is a decision table, and the check proved all six combinations with no gaps or conflicts. It is at release 1 in dev and live.
+
+**What is still open:**
+1. **Prod is blocked.** Promoting to live asked "Is this decision about a person?" I have not answered that for you. Parking permits depend on whether someone is a resident, so it probably is, but the answer decides what the data rules require. Once you answer, I can check the data rules and promote to prod.
+2. **Zone C is my reading.** Your note doesn't say what zone C is, so I read "everybody else pays" as covering it. If zone C should be different, the rule needs changing before prod.
+3. **No invalid-input default.** I left out an "otherwise" fallback, so a zone other than A, B or C gets no answer rather than a silent PAID. Your software must send only A, B or C.

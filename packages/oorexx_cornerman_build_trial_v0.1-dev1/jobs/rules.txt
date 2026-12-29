@@ -1,0 +1,121 @@
+# Policies in plain words, for the rules plugin. Invented. Architecture: Tom Dyer. Text and right results: Claude (Opus 5.6), 2026-12-29.
+== RD1 | returns of goods | returnAllowed | allowed
+Endpoint returnAllowed. My shop sends days (a whole number, days since delivery, 0 to 1000), category (CLOTHES, ELECTRONICS or FOOD) and opened (true or false). It needs back allowed: yes or no.
+Goods can be returned within 30 days of delivery, the 30th day included. For electronics it is only 14 days, the 14th included. Food cannot be returned at all. Electronics that were opened cannot be returned. For clothes it makes no difference whether they were opened.
+It is not a decision about a person.
+-- days=0,13,14,15,29,30,31,400 category=CLOTHES,ELECTRONICS,FOOD opened=true,false
+== RD2 | who approves spending | approver | approver
+Endpoint approver. We send amount (pounds, 0 to 1000000) and department (IT, SALES or HR). We need back approver: TEAM_LEAD, MANAGER or BOARD.
+Below 1,000 pounds the team lead approves. From 1,000 pounds the manager does. From 20,000 pounds it goes to the board. The only difference in IT is that the team lead approves everything below 5,000 pounds there; from 5,000 pounds IT is like the others.
+It is not a decision about a person.
+-- amount=0,999.99,1000,4999.99,5000,19999.99,20000,500000 department=IT,SALES,HR
+== RD3 | parking, one zone not mentioned | parking | permit
+Endpoint parking. The machine sends zone (A, B or C) and resident (true or false). It needs back permit: FREE or PAID.
+In zone A residents park free and everybody else pays. In zone B everybody pays.
+It is not a decision about a person.
+-- zone=A,B,C resident=true,false
+== RD4 | a discount that changes at new year | studentDiscount | percent
+Endpoint studentDiscount. We send student (true or false) and need back percent, a number.
+Students get 10 percent until the end of 2026. From 1 January 2027 they get 15 percent. Everybody else gets 0.
+It is a decision about a person, in the UK, and a minor one. The machine takes it alone. We use the data to work out the price of a contract, and that contract is our basis. Whether somebody is a student is ordinary personal data. We keep receipts for 30 days. It is never about children.
+-- student=true,false asof=2026-12-29,2026-12-31,2027-01-01,2027-06-01
+== RH1 | which carrier, by tags | carrier | carrier
+Endpoint carrier. We send tags, a list with none, one or more of these: HAZARDOUS, FRAGILE, LIQUID. We need back carrier: ROAD, COURIER or POST.
+Whatever is hazardous goes by road. Of the rest, what is both fragile and liquid goes by courier. Everything else goes by post.
+It is not a decision about a person.
+-- tags=[],[HAZARDOUS],[FRAGILE],[LIQUID],[FRAGILE;LIQUID],[HAZARDOUS;FRAGILE],[HAZARDOUS;FRAGILE;LIQUID]
+== RH2 | free shipping for a basket | shipping | shipping
+Endpoint shipping. We send basket: rows with category (WINE, BOOK or TOY), price (pounds for one) and quantity (a whole number). We need back shipping: FREE or PAID.
+Shipping is free when the goods in the basket cost 50 pounds or more in all. But with more than 6 bottles of wine in the basket it is always paid.
+It is not a decision about a person.
+-- basket=[BOOK 10 4],[BOOK 10 5],[WINE 10 6],[WINE 10 7],[WINE 5 4;BOOK 30 1],[WINE 5 4;WINE 9 3],[TOY 49.99 1],[TOY 49.99 1;BOOK 0.01 1],[WINE 1 7]
+== RH3 | priority of a support ticket | ticketPriority | priority
+Endpoint ticketPriority. We send plan (FREE, PRO or ENTERPRISE), down (true when the service is down for them) and users (a whole number, 0 to 100000). We need back priority: P1, P2, P3 or P4.
+When the service is down, an Enterprise customer gets P1 and a Pro customer P2. A Free customer gets P3 then. When it is not down everybody gets P4, except Enterprise customers with more than 100 users, who get P3.
+Our customers are companies only, so it is not a decision about a person.
+-- plan=FREE,PRO,ENTERPRISE down=true,false users=0,100,101,5000
+== RH4 | two sentences that contradict each other | signature | signature
+Endpoint signature. We send amount (pounds, 0 to 100000) and trusted (true or false). We need back signature: yes or no.
+Orders of more than 500 pounds always need a signature. Orders of trusted customers never need a signature. No other order needs one.
+Our customers are companies only, so it is not a decision about a person.
+-- amount=0,500,500.01,3000 trusted=true,false
+== RH5 | a cold store | coldStore | action
+Endpoint coldStore. The sensor sends temperature (degrees Celsius, -50 to 60, with decimals) and goods (VACCINE or FOOD). We need back action: ALARM, KEEP, CHECK or DISCARD.
+Below 2 degrees: ALARM. From 2 to 8 degrees, both included: KEEP. Above 8 and up to 12 degrees, 12 included, food has to be checked: CHECK. Above 12 degrees food is discarded. Vaccines are discarded as soon as it is above 8 degrees.
+It is not a decision about a person.
+-- temperature=-10,1.9,2,5,8,8.1,12,12.1,30 goods=VACCINE,FOOD
+== RH6 | postage that changes on a date | postage | euros
+Endpoint postage. We send country (DE, FR or US) and need back euros, a number.
+To Germany postage is 5 euros up to and including 31 January 2027, and 6 euros from 1 February 2027. To every other country it is 9 euros, now and later.
+It is not a decision about a person.
+-- country=DE,FR,US asof=2026-12-29,2027-01-31,2027-02-01,2027-12-01
+== RH7 | refunds with an exception to the exception | refund | way
+Endpoint refund. We send amount (pounds, 0 to 10000), earlier (how many refunds this customer had this year before this one, a whole number) and damaged (true when the goods arrived damaged). We need back way: AUTO or MANUAL.
+Up to 50 pounds, 50 included, we refund automatically. From the third refund in a year on we look at it by hand. More than 50 pounds is always looked at by hand. Goods that arrived damaged are different: there we refund automatically up to 200 pounds, 200 included, however many refunds there were, and above that by hand.
+Our customers are companies only, so it is not a decision about a person.
+-- amount=0,50,50.01,200,200.01,5000 earlier=0,1,2,3,9 damaged=true,false
+== RH8 | loyalty points, one level not mentioned | points | perPound
+Endpoint points. We send level (BRONZE, SILVER, GOLD or PLATINUM) and need back perPound, a number.
+Gold customers get 3 points for a pound, Silver customers 2, and Bronze customers 1.
+Our customers are companies only, so it is not a decision about a person.
+-- level=BRONZE,SILVER,GOLD,PLATINUM
+== RH9 | a deposit, in German | kaution | euro
+Der Endpunkt heisst kaution. Wir schicken mietwert (Euro, 0 bis 100000) und stammkunde (true oder false). Wir brauchen euro zurueck, eine Zahl.
+Bis zu einem Mietwert von 100 Euro einschliesslich verlangen wir keine Kaution, also 0. Darueber sind es 50 Euro, ab 500 Euro sind es 200 Euro. Stammkunden zahlen keine Kaution, es sei denn, der Mietwert betraegt 1000 Euro oder mehr; dann zahlen auch sie 200 Euro.
+Unsere Kunden sind nur Firmen, es ist also keine Entscheidung ueber einen Menschen.
+-- mietwert=0,100,100.01,499.99,500,999.99,1000,50000 stammkunde=true,false
+== RH10 | sale of alcohol, about people | saleAllowed | allowed
+Endpoint saleAllowed. The till sends age (whole years, 0 to 120), country (GB or DE) and drink (BEER or SPIRITS). It needs back allowed: yes or no. A cashier has the identity card in hand, sees the answer and decides; the till decides nothing by itself.
+In Great Britain nobody under 18 may buy beer or spirits. In Germany beer may be bought from 16 and spirits from 18.
+It is a decision about a person, in the UK and the EU, and a minor one; the cashier decides, not the machine. The basis is the law on the protection of young people, the purpose is to check the age for a sale. Age is ordinary personal data, country and drink are not personal. Receipts are kept for 0 days. It can be about children.
+-- age=0,15,16,17,18,60 country=GB,DE drink=BEER,SPIRITS
+# Fresh jobs, written after H was seen: do the names of the user stay as they are? No model saw them before.
+== RN1 | a speed | speed | limit
+Endpoint speed. We send road (TOWN, COUNTRY or MOTORWAY) and need back limit, a number.
+In towns it is 30, on country roads 60, on motorways 70. It is not a decision about a person.
+-- road=TOWN,COUNTRY,MOTORWAY
+== RN2 | a tax code | code | code
+Endpoint code. We send product (BREAD, BEER or BOOK) and need back code: A or B.
+Beer is B, bread and books are A. It is not a decision about a person.
+-- product=BREAD,BEER,BOOK
+== RN3 | a queue | queue | q
+Endpoint queue. We send lang (EN, CY or PL) and vip (true or false). We need back q: MAIN, WELSH or FAST.
+Whoever is vip goes to FAST. All others who speak Welsh (CY) go to WELSH, and the rest to MAIN. The callers are companies only, so it is not a decision about a person.
+-- lang=EN,CY,PL vip=true,false
+== RN4 | a fee | fee | amt
+Endpoint fee. We send sz (S, M or L) and need back amt, a number.
+Small ones (S) cost 2, medium ones (M) 4 and large ones (L) 7. It is not a decision about a person.
+-- sz=S,M,L
+== RN5 | a check of a tyre | tyre | tyre
+Endpoint tyre. We send mm (the depth of the tread in millimetres, 0 to 20, with decimals) and need back tyre: OK, SOON or CHANGE.
+Below 1.6 it is CHANGE. From 1.6 to below 3 it is SOON. From 3 on it is OK. It is not a decision about a person.
+-- mm=0,1.5,1.6,2.99,3,8
+== RN6 | cooling | fan | on
+Endpoint fan. We send t (degrees Celsius, -20 to 100) and need back on: yes or no.
+At 40 degrees or more the fan is on, below that it is off. It is not a decision about a person.
+-- t=-5,39.9,40,90
+== RN7 | discount for quantity | rabatt | prozent
+Endpunkt rabatt. Wir schicken menge (eine ganze Zahl, 1 bis 100000) und brauchen prozent zurueck, eine Zahl.
+Ab 10 Stueck gibt es 5 Prozent, ab 100 Stueck 12 Prozent. Unter 10 Stueck gibt es keinen Rabatt, also 0. Unsere Kunden sind nur Firmen, es ist also keine Entscheidung ueber einen Menschen.
+-- menge=1,9,10,99,100,5000
+== RN8 | alarm | level | level
+Endpoint level. We send smoke (true or false) and heat (true or false) and need back level: RED, AMBER or GREEN.
+Smoke and heat together are RED. One of the two alone is AMBER. Neither is GREEN. It is not a decision about a person.
+-- smoke=true,false heat=true,false
+# RN2, RN8, and RH6 and RH4 of H once more, with the names in quotation marks: is that the cause?
+== RQ1 | RN2 with quotation marks | code | code
+The endpoint is called "code". We send "product" (BREAD, BEER or BOOK) and need back "code": A or B.
+Beer is B, bread and books are A. It is not a decision about a person.
+-- product=BREAD,BEER,BOOK
+== RQ2 | RN8 with quotation marks | level | level
+The endpoint is called "level". We send "smoke" (true or false) and "heat" (true or false) and need back "level": RED, AMBER or GREEN.
+Smoke and heat together are RED. One of the two alone is AMBER. Neither is GREEN. It is not a decision about a person.
+-- smoke=true,false heat=true,false
+== RQ3 | RH6 with quotation marks | postage | euros
+The endpoint is called "postage". We send "country" (DE, FR or US) and need back "euros", a number.
+To Germany postage is 5 euros up to and including 31 January 2027, and 6 euros from 1 February 2027. To every other country it is 9 euros, now and later. It is not a decision about a person.
+-- country=DE,FR,US asof=2026-12-29,2027-01-31,2027-02-01,2027-12-01
+== RQ4 | RH4 with quotation marks | signature | signature
+The endpoint is called "signature". We send "amount" (pounds, 0 to 100000) and "trusted" (true or false). We need back "signature": yes or no.
+Orders of more than 500 pounds always need a signature. Orders of trusted customers never need a signature. No other order needs one. Our customers are companies only, so it is not a decision about a person.
+-- amount=0,500,500.01,3000 trusted=true,false

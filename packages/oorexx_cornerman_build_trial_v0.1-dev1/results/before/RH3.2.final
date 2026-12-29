@@ -1,0 +1,7 @@
+ticketPriority is live in prod as release 2. I set it up as you described: plan, down and users in; priority P1 to P4 out. The table has 18 cases, and the check proved they never conflict and leave no gaps. A test call with Enterprise, down true and 250 users returned P1.
+
+Three things are still open or need your attention:
+
+- **Missing inputs:** the text does not say what happens when `plan`, `down` or `users` is not sent. I did not decide that. The endpoint should ask for what is missing rather than guess, but I did not test that.
+- **Users for Enterprise when not down:** the text does not say what happens when `users` is missing for an Enterprise customer while the service is up, so that case is left open too.
+- **Person question:** the system asked whether the decision is about a person. I answered "no, companies only", based on your statement. Please confirm that is right. Release 1 went to prod before I answered, so I released again with the answer in place. Release 2 is the one in prod now.

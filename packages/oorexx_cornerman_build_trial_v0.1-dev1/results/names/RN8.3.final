@@ -1,0 +1,7 @@
+The endpoint `smokeHeatLevel` is live in prod (release 1). It takes `smoke` and `heat` as true/false and returns `level` as RED, AMBER or GREEN. Smoke and heat together give RED, one alone gives AMBER, and neither gives GREEN. The four cases are proved with no conflicts or gaps, and a test call in prod returned AMBER for smoke true, heat false. I marked the data as not about a person, as you described it. I chose the name `smokeHeatLevel` because you didn't give one, so tell your software to use that name.
+
+Still open, and I did not decide these:
+- **Missing values:** if a call leaves out smoke or heat, nothing is decided. The endpoint does not guess a default.
+- **Required inputs:** I did not mark smoke or heat as required, because the text didn't say.
+- **Other cases:** there is no fallback answer, so any case the rules don't cover stays open.
+- **Who answers for the rules:** no owner is named on the rules, and no contact for objections is set.

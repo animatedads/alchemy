@@ -1,0 +1,5 @@
+The endpoint `productCode` is live in prod as release 1. It takes `product` (BREAD, BEER or BOOK, required) and returns `code`: B for beer, A for bread and books. Two rules in the group `productCode` say this. The data is marked as not about a person. The checker found no gaps and no conflicts, so nothing had to be accepted. A test call with BEER in prod returned `{"code":"B"}`.
+
+Still open:
+- **Unknown products:** I set no fallback. Any other value is refused as invalid, because the allowed values are fixed to the three products. If your software should get something else for an unknown product, that needs your answer.
+- **Owner:** the rules name the owner as "owner, through rules set-up agent", since the writer could not be reached. Whoever answers for this code should be named.

@@ -1,0 +1,9 @@
+The `refund` endpoint is live in prod, and a test call returned AUTO as expected (40 pounds, no earlier refunds, not damaged).
+
+It has five rules in one group. Not damaged: up to 50 pounds with fewer than two earlier refunds is AUTO; over 50 pounds is MANUAL; two or more earlier refunds is MANUAL. Damaged: up to 200 pounds is AUTO whatever the earlier count; over 200 pounds is MANUAL. The check found no conflicts and no gaps, and it is marked as about nobody, since your customers are companies. Your software sends `amount`, `earlier` and `damaged`, and gets back `way`.
+
+Two things I chose that the text did not state, which you may want to confirm when the writer is back:
+- All three parameters are required, so a call missing one is refused.
+- `earlier` cannot be negative, since it is a count.
+
+Nothing else is open: the rules cover every case the text describes.

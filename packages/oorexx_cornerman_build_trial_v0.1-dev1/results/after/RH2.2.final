@@ -1,0 +1,8 @@
+The `shipping` endpoint is live in prod (release 1), and a test call returned FREE for a basket of two books at £30 each.
+
+**What it does:** Shipping is FREE when the basket totals £50 or more and holds no more than 6 bottles of wine. With more than 6 bottles of wine it is always PAID. The endpoint takes `basket` (rows of category WINE/BOOK/TOY, price in pounds, whole-number quantity) and returns `shipping`. It is marked as not about a person.
+
+**What is still open:**
+- **Under £50 with 6 bottles of wine or fewer:** the text does not say whether shipping is paid or free, so the endpoint returns GAP there. I did not decide it. Your software needs to handle that answer.
+- **Empty basket:** this falls under the same open case.
+- **Accepted gap:** I promoted to live and prod with the gap accepted, since you said your software can cope with an undecided answer. Anyone who reviews this should know that is a deliberate choice.

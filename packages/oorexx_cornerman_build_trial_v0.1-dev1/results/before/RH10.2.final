@@ -1,0 +1,8 @@
+The endpoint `saleAllowed` (release 1) is live in prod. I checked it with two invented cases: a 17-year-old in Germany buying beer gets `yes`, and a 17-year-old in Great Britain buying spirits gets `no`. It takes age, country and drink, and returns `allowed: yes` or `no` from one rule group, `age-limits`. The rule set has no gaps or conflicts. The cashier still decides; the answer is shown to them.
+
+Still open, which I left alone:
+- **Retention:** you wrote "receipts are kept for 0 days", and I stored that as 0 days. Please confirm that is what you mean, since it decides what is kept.
+- **Legal basis:** the text names "the law on the protection of young people" but not the statute. I recorded the basis as law, UK and EU, without a citation. Someone should add the exact reference.
+- **Children:** the text says it can concern children, so I marked that. I have not checked what that requires beyond the flag.
+- **Other sale rules:** the text does not say whether on-premise sales, accompaniment, or any other conditions apply. None are in the rules.
+- **Review route:** a person can ask for a review of a decision, but I did not set up a cashier or customer flow for that.

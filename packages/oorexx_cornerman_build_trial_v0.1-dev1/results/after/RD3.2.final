@@ -1,0 +1,7 @@
+The `parking` endpoint is live in prod (release 1). Your software can call it with `zone` (A, B or C) and `resident` (true or false), and it returns `permit`: FREE or PAID. A test call in prod (zone A, resident true) returned FREE.
+
+The three rules are: zone A residents get FREE; zone A non-residents get PAID; zone B gets PAID for everybody. The endpoint is marked as not being about a person.
+
+Still open:
+- **Zone C** is not covered by your text, so the endpoint gives no answer there. I did not decide it. I accepted that gap for prod because you said your software copes when nothing is decided. Someone still needs to write the zone C rule.
+- The rules and the gap are recorded in the history, so the person who wrote the text can fill zone C when they are back.

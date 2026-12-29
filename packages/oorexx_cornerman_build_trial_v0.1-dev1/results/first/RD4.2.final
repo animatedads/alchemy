@@ -1,0 +1,9 @@
+I set up `studentDiscount` but did not get it to prod. It is live, and one question is still open.
+
+**What's set up:** Three rules in the group `studentDiscount`, and the endpoint takes `student` (true or false) and returns `percent`. Students get 10 until 31 December 2026 and 15 from 1 January 2027. Everyone else gets 0. The rules check as compatible with no gaps, and the release is in dev and live.
+
+**What's still open:**
+- **Prod is not done.** The system asks "Is this decision about a person?" before it will promote, and the data statement for this endpoint is empty. I did not answer that for you, because it is a data-protection classification. Once someone who can answer it does, I can promote to prod. Or you can answer it yourself.
+- **I moved it to live on my own initiative.** Your request was for prod, and I took the dev-to-live step as part of that path. Live is a stage your software may not use yet, so check whether that matters.
+- **The date rules depend on today's date.** The system reports today as 29 December 2026, so the 10% rule applies for only two more days. The 15% rule takes over automatically on 1 January.
+- **The earlier publish did not create the endpoint.** The first publish did not register the endpoint, so I rebuilt it as separate rules and an endpoint definition. Check that the library shows one clean `studentDiscount` entry.

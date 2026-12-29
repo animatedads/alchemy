@@ -1,0 +1,13 @@
+The `refund` endpoint is live in prod as of today. Software can call it with `amount`, `earlier` and `damaged`, and it returns `way`: AUTO or MANUAL. The check found no gaps and no conflicts, and every case is covered. I made one test call in prod (60 pounds, no earlier refunds, not damaged), which returned MANUAL as expected.
+
+The rules are:
+- Damaged and up to 200 pounds: AUTO, however many earlier refunds.
+- Damaged and over 200 pounds: MANUAL.
+- Not damaged, up to 50 pounds, fewer than 2 earlier refunds: AUTO.
+- Not damaged, and over 50 pounds or 2 or more earlier refunds: MANUAL.
+
+The endpoint is marked as not about a person, since your customers are companies only.
+
+I read "the third refund in a year on" as `earlier` of 2 or more, and I read the damaged rule as overriding the refund count, as your text says. If either reading is wrong, the person who wrote this should check it tomorrow.
+
+Nothing is left open in the text. The one thing I could not confirm is whether the `earlier` count covers only this calendar year, because the software sends that number and the endpoint cannot check it.

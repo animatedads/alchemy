@@ -1,0 +1,5 @@
+The `points` endpoint is live in prod. It takes `level` (BRONZE, SILVER, GOLD or PLATINUM) and returns `perPound`. GOLD gives 3, SILVER gives 2 and BRONZE gives 1. I checked it in prod: GOLD returns `perPound: 3`, and PLATINUM returns status `GAP` with no value. The data is marked as not about a person, because you said your customers are companies only.
+
+Still open:
+- **PLATINUM** has no rule, because your text doesn't say how many points it earns. Until someone decides, calls with PLATINUM return `GAP` and no `perPound`, so your software must handle that status.
+- **Gaps accepted:** prod normally refuses a release with an open gap. I accepted it on the basis of your statement that it may be used as it is. Please confirm that this is what you meant.

@@ -1,0 +1,8 @@
+The endpoint `kaution` is live in prod (release 1). I checked it with one call: a non-regular customer with a rental value of 800 gets `euro: 200`.
+
+It takes `mietwert` (0 to 100000, in euro) and `stammkunde` (true or false) and returns `euro`. It has five rules: regular customers pay 0 below 1000 and 200 from 1000; other customers pay 0 up to 100 inclusive, 50 above 100 and below 500, and 200 from 500. The check found no conflicts and no gaps. I set the data to "about nobody" because you said your customers are only companies.
+
+Still open, because your text does not say:
+- **Cents:** the amount is not restricted to whole euros, so `mietwert` such as 100.50 is accepted.
+- **Missing `stammkunde`:** I set no default, so a call without it gets a question back rather than a deposit.
+- **Anything else:** no fallback answer is set, so a case outside these rules gets no answer.

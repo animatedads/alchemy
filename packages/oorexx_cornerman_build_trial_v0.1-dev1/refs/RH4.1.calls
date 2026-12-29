@@ -1,0 +1,6 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if amount > 500 and trusted = false then signature -> yes\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if amount <= 500 then signature -> no\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"signature\", \"parameters\": [{\"name\": \"amount\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 100000}, {\"name\": \"trusted\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"signature\", \"type\": \"STRING\", \"values\": [\"yes\", \"no\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "signature"}	
+rules_promote	0	{"endpoint": "signature", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "signature", "to": "prod", "accept_gaps": true}	

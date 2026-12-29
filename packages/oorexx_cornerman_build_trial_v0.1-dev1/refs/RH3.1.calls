@@ -1,0 +1,8 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if down = true and plan = \\\"ENTERPRISE\\\" then priority -> P1\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if down = true and plan = \\\"PRO\\\" then priority -> P2\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if (down = true and plan = \\\"FREE\\\") or (down = false and plan = \\\"ENTERPRISE\\\" and users > 100) then priority -> P3\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r3\", \"rule\": \"if down = false and not (plan = \\\"ENTERPRISE\\\" and users > 100) then priority -> P4\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"ticketPriority\", \"parameters\": [{\"name\": \"plan\", \"type\": \"STRING\", \"values\": [\"FREE\", \"PRO\", \"ENTERPRISE\"]}, {\"name\": \"down\", \"type\": \"BOOLEAN\"}, {\"name\": \"users\", \"type\": \"NUMBER\", \"min\": 0, \"max\": 100000, \"whole\": true}], \"returns\": [{\"name\": \"priority\", \"type\": \"STRING\", \"values\": [\"P1\", \"P2\", \"P3\", \"P4\"]}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "ticketPriority"}	
+rules_promote	0	{"endpoint": "ticketPriority", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "ticketPriority", "to": "prod", "accept_gaps": true}	

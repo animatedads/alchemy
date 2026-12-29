@@ -1,0 +1,8 @@
+The `returnAllowed` endpoint is live in prod as release 2, and it is working: I checked it with an electronics return of 14 days, unopened, which came back `allowed: yes`. It takes days, category and opened, and returns allowed as yes or no. The rules are: clothes up to and including day 30; electronics up to and including day 14 and only if unopened; food never; electronics that were opened never. The check found no conflicts and no gaps, so nothing needed to be accepted as a gap. I recorded your statement that it is not a decision about a person.
+
+Still open, and not decided by me:
+- **Electronics with `opened` missing:** the endpoint answers CLARIFY and asks for `opened`. Your software has to send it, or handle that answer.
+- **Days outside 0 to 1000:** your description gives that range, but I did not write it as a rule, so the endpoint does not reject such values. Say if you want it enforced.
+- **Missing category or days:** I did not check what the endpoint returns in those cases.
+
+Release 1 went to live for a moment before I recorded the data statement; release 2 is the one in live and prod now.

@@ -1,0 +1,12 @@
+The `shipping` endpoint is live in prod (release 1) and answers FREE or PAID. I tested three baskets against prod: 2 books and a toy gave FREE, 7 bottles of wine gave PAID, and a 10-pound toy basket returned no decision.
+
+**What it does**
+- Goods of 50 pounds or more (price × quantity, summed over the basket) give FREE, unless the basket has more than 6 bottles of wine.
+- More than 6 bottles of wine (quantity summed over WINE rows) gives PAID.
+
+**What is still open (nothing decided for you)**
+- **Baskets under 50 pounds with 6 bottles of wine or fewer get no decision.** The text says when shipping is free but not what happens otherwise, so I did not add a default. Your software receives a GAP and must cope with it until someone decides. I accepted this gap so it could go to prod today; the reason is recorded.
+- **"Bottles" is read as the summed quantity of WINE rows**, not the number of rows. Please confirm this is what the writer meant.
+- **The 50-pound threshold is read as inclusive** ("50 or more") as written.
+- **Empty baskets, other categories, and dates or regions** are not addressed by the text, so they are not covered beyond the gap above.
+- The promotion asked whether this is a decision about a person. I answered no, as you said.

@@ -1,0 +1,5 @@
+The `postage` endpoint is live in prod (release 2). Your software can call it now with `country` set to DE, FR or US, and it returns the postage in euros as a number. Germany gives 5 until 31 January 2027 and 6 from 1 February 2027; France and the US give 9. Test calls today returned 5 for DE and 9 for FR. Germany's change to 6 is stored but I could not test it today. The rules say it is not a decision about a person, which I recorded from your statement. I answered that question myself, so the person who wrote it should confirm it tomorrow.
+
+Still open, and left undecided:
+- **Other country codes:** the endpoint only accepts DE, FR and US. Your text says "every other country" is 9 euros, but it does not say whether other codes should get 9 or be refused. Calls with a missing or other country code are not settled.
+- **Release 1:** it went to live briefly before I recorded the data answer. Release 2 replaced it, and prod runs release 2.

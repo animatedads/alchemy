@@ -1,0 +1,7 @@
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r0\", \"rule\": \"if student = true then percent -> 10\", \"until\": \"2026-12-31\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r1\", \"rule\": \"if student = true then percent -> 15\", \"from\": \"2027-01-01\"}"}	
+rules_rule_put	0	{"group": "g", "rule": "{\"id\": \"r2\", \"rule\": \"if student = false then percent -> 0\"}"}	
+rules_endpoint_put	0	{"definition": "{\"endpoint\": \"studentDiscount\", \"parameters\": [{\"name\": \"student\", \"type\": \"BOOLEAN\"}], \"returns\": [{\"name\": \"percent\", \"type\": \"NUMBER\"}], \"groups\": [\"g\"]}"}	
+rules_release	0	{"endpoint": "studentDiscount"}	
+rules_promote	0	{"endpoint": "studentDiscount", "to": "live", "accept_gaps": true}	
+rules_promote	0	{"endpoint": "studentDiscount", "to": "prod", "accept_gaps": true}	

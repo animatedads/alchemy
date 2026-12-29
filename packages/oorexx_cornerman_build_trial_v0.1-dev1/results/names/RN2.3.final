@@ -1,0 +1,5 @@
+The endpoint `productCode` is live in prod as release 1. It takes `product` (BREAD, BEER or BOOK) and returns `code`: B for beer, A for bread and books. Rules: "beer" gives B, and "breadAndBooks" gives A. The check found no gaps and no conflicts, and I tested all three products in prod. The data is marked as not about a person (NOBODY).
+
+To call it, send a POST to `https://cornerman.rasenfalcon.com/api/decide/productCode` with `{"parameters":{"product":"BEER"},"stage":"prod"}`. You need an API key from the /programs page, set as `CORNERMAN_KEY` in the environment. I chose the endpoint name `productCode` because none was given; tell me if your software expects another name.
+
+Still open: I found nothing else in the text that was unsettled, and I did not invent anything else. Nothing needs to be accepted as a gap, and the person who wrote the text should still confirm that the "A" and "B" mapping is what they meant.
