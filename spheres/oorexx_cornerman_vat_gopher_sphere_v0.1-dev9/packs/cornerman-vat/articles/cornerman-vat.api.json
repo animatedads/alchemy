@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.api",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev9",
+ "title": "The addresses and tools",
+ "summary": "POST /api/vat/sale, /api/vat/digital and /api/vat/invoice, and GET /api/vat/rules, with a program key. Over MCP: vat.sale, vat.digital, vat.invoice, vat.rules, each with JSON text in request. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "200 is an answer, also NEEDS, GAP and NOT_CHECKED: read status before charging anything. Only an answer with status DONE counts at the meter: no charge for no decision (Tom Dyer, 29 December 2026). 422 is a fault in the request, with the reason.",
+  "At most 200 lines and 65,536 bytes. A read-only account may ask. Nothing of a request is stored.",
+  "Each answer has the version and the digest of the rules.",
+  "Slowest plugin call in the core: 0.36 seconds; with curl and TLS 0.49."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev9.zip",
+   "sha256": "b41a5b387e421718b6221b4490deec42ffdf355964199788963efbdf1fb0807a"
+  }
+ ],
+ "related": [
+  "cornerman-vat.start",
+  "cornerman-vat.sale",
+  "cornerman-vat.card",
+  "cornerman-vat.rounding"
+ ]
+}
