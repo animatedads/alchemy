@@ -1,0 +1,70 @@
+{
+ "kind": "article",
+ "id": "nd.umijoin",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev54",
+ "section": "model",
+ "title": "A node joins xtpd for its \u00b5MIs (dev52), and serves newyork1 (dev53)",
+ "summary": "On a node without /etc/xtpd/xtpd.conf the umi step makes the first join, when the owner has put /etc/xtpd/service.keys there with a key that one of the node's ways needs (umi.run.NODE or umi.run.SERVICE). It writes xtpd.conf, services.txt and peers.txt, listens for XTP on the address the node really has (from ip route get), takes the peers it needs from etc/grid.conf, and starts xtpd and the starter. Without a key nothing is joined and the step names the key. ed209b has a node file: xtpd and the starter only. ed209a has starter lines. Both serve ed209m (newyork1), zones UKEU and TEST: Tom, 27 Dec, for the Bench's code. dev52 named ed209f (london1). INSTALL_UMI.md in the bundle is the install order; umi_key.sh makes the key on the owner's computer.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; xtpd dev1 to dev3 and xtpd_edit.rex Claude (Opus 5.5); guest and Queue Fabric ChatGPT; QEMU and BIOS Muse",
+ "invariants": [
+  "The deployer makes, copies and shows no key; it looks for the name of a key only",
+  "The umi step runs only with --umi-starter",
+  "A joined node keeps its own service.keys: a new key is a line added by the owner, never a file put over it",
+  "The grid watcher is started only where xtpd knows the watched peer and has the key newshell.ro",
+  "Every node needs Tom's own yes; the install order approves nothing",
+  "Up to dev53 a plan of xtpd,umi together stops on an empty node; from dev54 it says that the rest is planned once xtpd is there"
+ ],
+ "procedure": [
+  "Read INSTALL_UMI.md in the bundle",
+  "Tom, on his PC: keys/keys.sh ed209m ed209b (rexxos_node_orders dev7) makes the key umi.run.ed209m and places it",
+  "Order I1 (REQ-00016437): i1/install.sh ed209b BUNDLE",
+  "bash tests/qualify/umi-starter/join.sh BUNDLE (root, namespaces; never on a node)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev53/README.md",
+   "sha256": "7e8c4ed517893e18f41867856e6fc64c2a8da784fe4a0612bc98ac4bf463e886",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev53/evidence/dev53/join.log",
+   "sha256": "19006acbf4aa1fb91540905529719c464209ba8c747fc040a54178843bc97953",
+   "claim": "the deployer's own files, run on two nodes"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev53/tests/check.sh",
+   "sha256": "5ac17afa5f9a7aa5c2c0636f3ea3e3769ef19773246f8ad31923396d43284575",
+   "claim": "the dev53 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev7/i1/install.sh",
+   "sha256": "cb0710f323ce9e901eb8e23546319904fb96fd7ec777f7589a1003c78ff080db",
+   "claim": "the install order"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev7/keys/keys.sh",
+   "sha256": "2390db0c51eddc47fd3813b511ca75d10de8ff21a5c5690f0086b8e95dedbdea",
+   "claim": "the key script"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev7/keys/place.sh",
+   "sha256": "c3a3190e3a5f1ba6d17bcd7ffc9e8efaa6fd0b84f8c82d064bddc4c92282f1ff",
+   "claim": "what it does on a node"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev53/rexxos-node-deploy-0.1-dev53.tar.gz",
+   "sha256": "02af15141fd232dfb5f012fd0421dce7756038957a9f89f09e61e8e535c108f7",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umiwire",
+  "nd.umixtp",
+  "nd.umistarter"
+ ],
+ "qualification_boundaries": {
+  "status": "dev53 20261228T222242Z-c157c75e1c75-0c2ac413; node_orders dev7 20261228T225352Z-15521a61ccc8-3a936b7a",
+  "field": "on no node; order I1 is with CODEX-PC and waits for Tom's key; KVM, a real systemd, SELinux and the nodes' host firewalls not tested"
+ }
+}
