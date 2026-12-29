@@ -1,0 +1,243 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "effects",
+ "version": "0.1-dev6",
+ "title": "Effects on customers, reputation and duties",
+ "summary": "Five questions about an effect: what a conversation did to a customer relationship; what a planned action risks for the reputation, by region; what your own rules and contracts say to an action; whether a measure helped and what it harmed; what may be done now, action by action, with what was found out. By fixed rules, without a language model. No score of a person, no proof of a cause, no legal advice.",
+ "surface": "CmEffectsSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "effects.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "effects.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-effects",
+ "seals": {
+  "posted": "draft",
+  "prefix": "EF"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmEffectsSurface.cls",
+  "files": [
+   {
+    "path": "CmEffectsSurface.cls",
+    "sha256": "1070a07a6538d68552abca9a89253a2cf6740ca1b20735e86a98d4413ce43fe7"
+   },
+   {
+    "path": "EffectsDoor.cls",
+    "sha256": "d77d502048251617c5644b3b5efeb1c7679e7836243ff7221457ecf5f31595bc"
+   },
+   {
+    "path": "EffectsForm.cls",
+    "sha256": "155313bdcd237797baa399a177874d7b6fc3abb8858a871a27d1faa65c963014"
+   },
+   {
+    "path": "EffectsWords.cls",
+    "sha256": "ed9e6ec9903b5a19c25fa04d1ae4b368e2dce965315c266230f45f09571c4c3e"
+   },
+   {
+    "path": "EffectsCustomer.cls",
+    "sha256": "df4ee06bb7b36aa4cb8405d09b2f56dfc3acbc9b4c78ac2b5df8cc4d8731c80d"
+   },
+   {
+    "path": "EffectsReputation.cls",
+    "sha256": "701eeea9954490818136f8bd9a3396394b60c1d95f849f899a255f6aa8d5a883"
+   },
+   {
+    "path": "EffectsLegal.cls",
+    "sha256": "e72748b089af29da8f8d17d2d952f7e7966c7bb620217e311b97fdd3c0c3c32e"
+   },
+   {
+    "path": "EffectsIntervention.cls",
+    "sha256": "1ba0406eaf0d0da17308cb6039a99d7036ee58c698e8ede2a5625abbe3fb64bc"
+   },
+   {
+    "path": "EffectsSecurity.cls",
+    "sha256": "8b3b514c81221cae78714a8d3d0dd2618cc5135d2b0c3915b0948f8a74a8bf2b"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorEffects",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "effects",
+   "path": "/api/effects/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "effects.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.customer",
+   "method": "toolCustomer",
+   "title": "What a conversation did to the relationship",
+   "description": "It finds a hard tone before a customer leaves, selling right after a warning, use of sensitive information to sell, and recovery. It judges the service, not the customer, and never says that one thing caused another. effects.words with question customer gives every field, every allowed word and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. For a company looking at its own service: events in order, each with id and kind. For each reply of the company (AGENT_REPLY) you assess tone (sass, abruptness, dismissiveness, closure, 0 to 100) and say what it did and whether it tried to sell. For the customer you may give the mood as you assess it. Codes only: never send what the customer wrote, a name or an address."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.reputation",
+   "method": "toolReputation",
+   "title": "What a planned action risks, where and why",
+   "description": "A status for each region with its reasons. Knowledge that is too old or does not cover a region gives HOLD_REFRESH_REQUIRED and never CLEAR. matchedNothing names what met nothing: look there for a word that you spelt in another way. effects.words with question reputation gives every field, every allowed word and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. action (actor, regions, and target, audiences, themes, behaviours, connected), communication (failures that are open, acts of the reply), and context: refreshed, covers, events, norms, competitors. You supply what is known about the world, with the moment when it was last looked at."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.legal",
+   "method": "toolLegal",
+   "title": "What your own rules and contracts say to an action",
+   "description": "It applies the rules that you send and holds no law itself. A fact that nobody gave leads to REVIEW_REQUIRED, and missingFacts says what each side of it would give. NO_RULE is not a permission. No legal advice. effects.words with question legal gives every field, every allowed word and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. action, facts (true, false, a number, a code, or null when not known), changes (facts that the action changes), sources, rules (about, effect, when, unless, from, until, place) and prevails."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.intervention",
+   "method": "toolIntervention",
+   "title": "Did a measure help, and did it harm",
+   "description": "PROMISING, ADVERSE or MIXED_EFFECTS, or that there is too little to say. It never says that the measure was the cause. effects.words with question intervention gives every field, every allowed word and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. measure, group, from, to, with and without (how many could have had the measure, and had it or not), main (the outcome that it is meant to change) and mustNotWorsen (outcomes that must not get worse), each with want, with and without. Totals only, nothing about one person."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.security",
+   "method": "toolSecurity",
+   "title": "What may be done now, with what you found out",
+   "description": "For each action what your own rules say to it: ALLOW, CAUTION, REVIEW_REQUIRED, HOLD or REJECT, with the reason and what to require. Send what you found out, for it, against it, or not known. What is not known never becomes a silent ALLOW; open says what is missing. Do not say who the person is: there is no field for it, no score, and nothing is kept. NO_RULE is not a permission. effects.words with question security gives every field, every allowed word and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. actions (id, does, details), findings (what, state CONCERN SUPPORT or UNKNOWN, confidence 0 to 100, from, until), rules (about, then, findings, unless, details, require, reason, from, until), and at, a moment in UTC when it is not now."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "effects.read",
+   "asOf": true,
+   "name": "effects.words",
+   "method": "toolWords",
+   "title": "The allowed words, and examples",
+   "description": "Every field that a question takes, every allowed word, each with its meaning, and an example that can be sent as it is. Call it before the first question, with question set to the one that you will ask.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+     "question": {
+      "type": "string",
+      "enum": [
+       "customer",
+       "reputation",
+       "legal",
+       "intervention",
+       "security"
+      ],
+      "description": "Only what belongs to this question. Left out: everything."
+     }
+    }
+   }
+  }
+ ]
+}
