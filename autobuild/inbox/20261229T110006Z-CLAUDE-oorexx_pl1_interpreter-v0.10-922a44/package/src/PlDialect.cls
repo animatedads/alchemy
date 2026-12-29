@@ -1,0 +1,323 @@
+/* PlDialect.cls - flavours of PL/I as modules that are plugged in.            */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+/*                                                                            */
+/* A flavour is an object of a class made from PlDialect. It says what its    */
+/* compiler and machine do where the language leaves it open: the greatest    */
+/* precisions, the bytes of FIXED BINARY, the order of characters, and which  */
+/* statements it has at all.                                                  */
+/*   e = .PlEngine~new; e~dialect = .PlDialectEnterpriseZos~new               */
+/* The flavour where nothing is given is Enterprise PL/I rules on a           */
+/* workstation: ASCII, least byte first.                                      */
+::options digits 80 novalue error
+
+::class PlDialect public
+::method module_version
+  return "0.10"
+::method module_lastChanged
+  return "2026-12-29"
+::attribute name unguarded
+::attribute maxFixedDec unguarded     -- LIMITS(FIXEDDEC(15)); 31 may be set
+::attribute maxFixedBin unguarded     -- LIMITS(FIXEDBIN(31))
+::attribute byteOrder unguarded       -- LITTLE or BIG, for FIXED BINARY in records
+::attribute floatMax unguarded
+::attribute ebcdicRecords unguarded   -- CHARACTER and PICTURE in records are EBCDIC bytes
+::attribute subsetG unguarded         -- the stricter rules of the General-Purpose Subset
+::attribute implicitDeclare unguarded -- a name that is not declared becomes a variable
+::attribute assignOverflowRaises unguarded -- a value too large for its target raises fixedoverflow
+::attribute shortRecordRaises unguarded    -- a record shorter than its variable raises record
+
+::method init
+  expose name maxFixedDec maxFixedBin byteOrder floatMax ebcdicRecords subsetG implicitDeclare assignOverflowRaises shortRecordRaises
+  ebcdicRecords = .false
+  subsetG = .false
+  implicitDeclare = .true
+  assignOverflowRaises = .false
+  shortRecordRaises = .false
+  name = "workstation"
+  maxFixedDec = 15
+  maxFixedBin = 31
+  byteOrder = "LITTLE"
+  floatMax = 1.797E+308
+
+/* bits of storage of FIXED BINARY(p) */
+::method fixedBinBits
+  use arg p
+  if p <= 7 then return 8
+  if p <= 15 then return 16
+  if p <= 31 then return 32
+  return 64
+
+/* a string as it is to be compared: the order of the character set */
+::method collate
+  use arg s
+  return s
+
+/* the ONCODE of a condition that the system found (not one that was signalled) */
+::method detectedCode
+  use arg condition, code
+  return code
+
+/* "" when the flavour has the built-in function or subroutine, else why not */
+::method checkBuiltin
+  use arg name, argCount
+  return ""
+
+/* characters as they lie in a record, and back */
+/* the binary precision of what the integer built-in functions answer */
+/* (LENGTH, INDEX, VERIFY, HBOUND, LINENO, ONCODE and their like)       */
+::method intBits
+  return 31
+::method oncodeBits
+  return self~intBits
+/* blanks in front of a floating-point value of precision 1 in its character form */
+::method floatPad
+  use arg pd
+  return ""
+/* ROUND(x, n) of a fixed value: .true keeps the scale of x with one digit more, .false gives scale n */
+::method roundKeepsScale
+  return .false
+::method toStorage
+  use arg s
+  return s
+::method fromStorage
+  use arg s
+  return s
+::method toRecord
+  use arg s
+  return s
+::method fromRecord
+  use arg s
+  return s
+
+/* "" when the flavour has the statement, else why it has not */
+::method checkStatement
+  use arg s
+  return ""
+
+/* ---------------------------------------- Enterprise PL/I for z/OS: EBCDIC */
+::class PlDialectEnterpriseZos public subclass PlDialect
+::method module_version
+  return "0.10"
+::method module_lastChanged
+  return "2026-12-29"
+
+::method init
+  expose table back
+  self~init:super
+  self~name = "enterprise-zos"
+  self~byteOrder = "BIG"
+  self~floatMax = 7.2E+75
+  /* code page 037: the EBCDIC code of each ISO 8859-1 character */
+  table = ("00010203372D2E2F1605250B0C0D0E0F101112133C3D322618193F271C1D1E1F" ||,
+           "405A7F7B5B6C507D4D5D5C4E6B604B61F0F1F2F3F4F5F6F7F8F97A5E4C7E6E6F" ||,
+           "7CC1C2C3C4C5C6C7C8C9D1D2D3D4D5D6D7D8D9E2E3E4E5E6E7E8E9BAE0BBB06D" ||,
+           "79818283848586878889919293949596979899A2A3A4A5A6A7A8A9C04FD0A107" ||,
+           "202122232415061728292A2B2C090A1B30311A333435360838393A3B04143EFF" ||,
+           "41AA4AB19FB26AB5BDB49A8A5FCAAFBC908FEAFABEA0B6B39DDA9B8BB7B8B9AB" ||,
+           "6465626663679E687471727378757677AC69EDEEEBEFECBF80FDFEFBFCADAE59" ||,
+           "4445424643479C4854515253585556578C49CDCECBCFCCE170DDDEDBDC8D8EDF")~x2c
+
+  /* the ISO 8859-1 character of each EBCDIC code: the table turned round */
+  inv = .mutableBuffer~new(xrange())
+  do i = 0 to 255
+    inv~overlay(i~d2c, table~subchar(i + 1)~c2d + 1)
+  end
+  back = inv~string
+
+/* with ebcdicRecords the characters of a record are code page 037 */
+::method toRecord
+  expose table
+  use arg s
+  if self~ebcdicRecords then return s~translate(table)
+  return s
+::method fromRecord
+  expose back
+  use arg s
+  if self~ebcdicRecords then return s~translate(back)
+  return s
+
+/* storage on this machine is always EBCDIC */
+::method toStorage
+  expose table
+  use arg s
+  return s~translate(table)
+  return s
+::method fromStorage
+  expose back
+  use arg s
+  return s~translate(back)
+  return s
+
+/* in EBCDIC lower case comes before upper case, and letters before digits */
+/* in EBCDIC lower case comes before upper case, and letters before digits */
+::method collate
+  expose table
+  use arg s
+  return s~translate(table)
+
+/* --------------------------- PL/I (F), the compiler of OS/360 and MVS 3.8j */
+::class PlDialectF public subclass PlDialectEnterpriseZos
+::method module_version
+  return "0.10"
+::method module_lastChanged
+  return "2026-12-29"
+/* Witnessed on PL/I (F), REQ-00016489 and REQ-00016563 (confirmed on a second machine, REQ-00016583): */
+/* ONCODE, LENGTH and INDEX are FIXED BINARY(15), nine wide in PUT LIST                                */
+::method intBits
+  return 15
+/* a float of precision 1 has no point and keeps the place of one: 1E0 prints one place further right */
+::method floatPad
+  use arg pd
+  if pd = 1 then return " "
+  return ""
+/* ROUND(2.345, 2) printed 2.350 in eight places: the scale of the argument, one digit more */
+::method roundKeepsScale
+  return .true
+
+::method init
+  self~init:super
+  self~name = "f"
+
+::method fixedBinBits
+  use arg p
+  if p <= 15 then return 16
+  return 32
+
+::method checkStatement
+  use arg s
+  k = s~kind
+  /* witnessed: IEM0124I, INVALID ATTRIBUTE, for DCL OVERDRAWN CONDITION (REQ-00016563) */
+  if k == "DCL" then do d over s~decls
+    if d~cond == 1 then return "PL/I (F) has no CONDITION attribute: leave the declaration of" d~name "out. ON CONDITION(name) and SIGNAL CONDITION(name) need none"
+  end
+  if k == "SELECT" then return "PL/I (F) has no SELECT group; it came with the later compilers. Write IF ... THEN ... ELSE IF"
+  if k == "LEAVE" | k == "ITERATE" then return "PL/I (F) has no" k "statement; write GO TO a label"
+  if k == "LOOP" then do
+    if s~untilE \== .nil then return "PL/I (F) has no UNTIL option of DO"
+    if s~forever == 1 then return "PL/I (F) has no DO FOREVER; write DO WHILE('1'B)"
+    if s~specs \== .nil then do sp over s~specs
+      if sp~untilE \== .nil then return "PL/I (F) has no UNTIL option of DO"
+      if sp~repeatE \== .nil then return "PL/I (F) has no REPEAT option of DO"
+    end
+  end
+  if k == "PROC" then do pn over s~names
+    if pn~length > 31 then return "PL/I (F) allows names of 31 characters;" pn "is longer"
+  end
+  return ""
+
+/* ------------------------------------------- AS/400 PL/I (5728-PL1), 1988 */
+/* Written from "AS/400 Languages: PL/I User's Guide and Reference",         */
+/* SC09-1156-00, June 1988. The page of the manual stands beside each rule.  */
+/* AS/400 PL/I is the General-Purpose Subset (ANSI X3.74-1981) with          */
+/* restrictions and extensions (Appendix B).                                  */
+::class PlDialectAs400 public subclass PlDialectEnterpriseZos
+::method module_version
+  return "0.10"
+::method module_lastChanged
+  return "2026-12-29"
+
+/* INDEX, LENGTH, VERIFY, HBOUND, LBOUND, DIMENSION, LINENO, SIGN, ONCODE and PLIRETV */
+/* answer FIXED BINARY(15): manual p. 15-9 to 15-25                                    */
+::method intBits
+  return 15
+::method init
+  self~init:super
+  self~name = "as400"
+  self~byteOrder = "BIG"
+  self~floatMax = 1.797E+308        -- p. 12-14: long format, about 10**308
+  self~ebcdicRecords = .true        -- records of the system are EBCDIC
+  self~subsetG = .true
+  self~implicitDeclare = .false     -- p. 4-13: explicit or contextual declaration only
+  self~assignOverflowRaises = .true -- p. D-4, p. 12-12: lost high-order digits raise fixedoverflow
+  self~shortRecordRaises = .true    -- p. D-13: record condition, code 22
+
+/* p. 12-13: 15 or fewer digits a halfword, up to 31 a fullword */
+::method fixedBinBits
+  use arg p
+  if p <= 15 then return 16
+  return 32
+
+/* p. D-7, D-15: the codes when the system finds the condition */
+::method detectedCode
+  use arg condition, code
+  if condition == "ENDFILE" then return 71
+  if condition == "ENDPAGE" then return 91
+  if condition == "UNDEFINEDFILE" & code = 82 then return 84
+  return code
+
+/* Appendix B, p. B-6 to B-8 */
+::method checkBuiltin
+  use arg name, argCount
+  has = "ABS ACOS ADDR ASIN ATAN ATAND ATANH BINARY BIN BIT CHARACTER CHAR COPY COS COSD COSH DATE DECIMAL DEC DIMENSION DIM DIVIDE EXP",
+        "FIXED FLOAT HBOUND INDEX LBOUND LENGTH LINENO LOG LOG2 LOG10 MAX MIN MOD NULL ONCODE ONFILE ONKEY PLIRETV ROUND SIGN SIN SIND SINH",
+        "SQRT SUBSTR TAN TAND TANH TIME TRANSLATE TRUNC UNSPEC VERIFY PLIRETC PLIDUMP"
+  if has~wordPos(name) = 0 then return "AS/400 PL/I has no built-in function or subroutine" name "(manual SC09-1156, Appendix B)"
+  if (name == "MAX" | name == "MIN") & argCount \= 2 then return name "takes exactly two arguments in AS/400 PL/I (manual p. 15-13)"
+  return ""
+
+::method checkStatement
+  use arg s
+  k = s~kind
+  if s~prefix \== .nil then return "AS/400 PL/I has no condition prefixes"
+  select
+    when k == "REVERT" then return "AS/400 PL/I has no REVERT statement (manual p. B-3)"
+    when k == "DISPLAY" then return "AS/400 PL/I has no DISPLAY statement"
+    when k == "ON" | k == "SIGNAL" then do
+      list = s~conds
+      if k == "SIGNAL" then list = .array~of(s~cond)
+      do c over list
+        if "ENDFILE ENDPAGE ERROR KEY TRANSMIT UNDEFINEDFILE"~wordPos(c~name) = 0 then,
+          return c~name "cannot be written in an ON or SIGNAL statement in AS/400 PL/I: only ENDFILE, ENDPAGE, ERROR, KEY, TRANSMIT and UNDEFINEDFILE can (manual p. D-1). The fault raises ERROR; write ON ERROR and ask ONCODE"
+      end
+    end
+    when k == "PUT" | k == "GET" then do
+      if s~mode == "LIST" | s~mode == "DATA" then return "only edit-directed stream transmission is allowed in AS/400 PL/I:" k s~mode "is not there (manual p. 11-22). Write" k "EDIT"
+      if s~stringE \== .nil then return k "STRING is not in AS/400 PL/I (manual p. B-2, B-3)"
+      do sp over s~specs
+        if sp~fmt \== .nil then do
+          why = self~checkFormats(sp~fmt)
+          if why \== "" then return why
+        end
+      end
+    end
+    when k == "DCL" then do d over s~decls
+      why = self~checkDecl(d)
+      if why \== "" then return why
+    end
+    otherwise nop
+  end
+  return ""
+
+::method checkFormats
+  use arg list
+  do it over list
+    if it~f == "GROUP" then do
+      why = self~checkFormats(it~list)
+      if why \== "" then return why
+    end
+    else if it~f == "P" then return "the P format item is not in AS/400 PL/I (manual p. B-2, B-3); print a picture variable with the A format item (p. 12-21)"
+  end
+  return ""
+
+/* p. 5-2, 12-15, B-9, B-10 */
+::method checkDecl
+  use arg d
+  name = d~name
+  if d~stg == "CTL" then return name": CONTROLLED storage is not in AS/400 PL/I"
+  if d~defRef \== .nil then return name": DEFINED is not in AS/400 PL/I (manual p. B-9)"
+  if d~str == "BIT" & d~varying == 1 then return name": VARYING cannot be given for bit strings in AS/400 PL/I (manual p. 12-15)"
+  if d~file == 1 & d~variable == 1 then return name": file variables are not in AS/400 PL/I (manual p. B-10)"
+  if d~dims \== .nil then do b over d~dims
+    if b~lo \== .nil then do
+      one = .false
+      if b~lo~kind == "NUM" then one = (b~lo~val = 1)
+      if \one then return name": the only lower bound in AS/400 PL/I is 1 (manual p. 5-2)"
+    end
+    if b~hi \== .nil then if b~hi~kind \== "NUM" & b~hi~kind \== "REF" then return name": a bound is a constant or a single variable in AS/400 PL/I, not an expression (manual p. B-9)"
+  end
+  if d~lenE \== .nil then if d~lenE~kind \== "NUM" & d~lenE~kind \== "REF" then return name": a length is a constant or a single variable in AS/400 PL/I, not an expression (manual p. 12-15)"
+  if d~kids \== .nil then do k over d~kids
+    why = self~checkDecl(k)
+    if why \== "" then return why
+  end
+  return ""
