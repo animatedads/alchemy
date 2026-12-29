@@ -1,0 +1,896 @@
+# oorexx_as400_platform 0.1-dev46
+
+The AS/400 platform as ooRexx objects: clean room, from public documentation and the estate's own packages. It runs our
+programs. It does not run IBM's operating system, and it does not read IBM's save files or run compiled programs.
+
+1. Architecture: Tom Dyer.
+2. Code: Claude (Opus 5.6). Under it, unchanged: NoSQLServer and its Db2 personality (ChatGPT), oorexx_asm_machine
+   (Claude Opus 5.6 and Fable 5.2), the Queue Fabric (ChatGPT), the screen designer's 5250 workstation (Claude Opus 5.6), the Terminal Machine (ChatGPT),
+   the Foreign Runtime (ChatGPT); and libcrypto (the OpenSSL Project) for every cipher.
+3. This text: Claude (Opus 5.6). The design papers and screen layouts Tom supplied while it was built came from Gemini; the order of the
+   authority check was taken from IBM's own description where the two differ (adopted authority is looked at last).
+
+## Use
+
+    rexx as400.rex /tmp/sys attach examples/SHOP
+    rexx as400.rex /tmp/sys run "CHGCURLIB SHOP" "CALL STOCKRUN" "DSPSPLF 1" "DSPPFM STOCK"
+    rexx as400.rex /tmp/sys
+    rexx as400.rex /tmp/sys screen
+    rexx as400.rex /tmp/sys serve          then, from any 5250 terminal:  tn5250 127.0.0.1:2323
+                                           and from any FTP client:     ftp 127.0.0.1 2121
+
+REXX_PATH needs the folders that integration.json names; the 5250 also needs ESTATE_PACKAGES, the folder of the packages.
+The command as400.rex trusts whoever starts it: it is QSECOFR unless --user says otherwise.
+
+## The screens
+
+Four DDS sources in screens/ show everything: the sign on, one frame for every menu, one for every list to work with, one
+for lines. Their layouts came from Tom, drawn by Gemini. The texts of menus and options are our own, and every option has a
+command behind it.
+
+- A menu is an object *MENU: options with commands (src/menus.txt). GO opens one; a file .menu can be attached.
+- A list to work with (src/As400WorkList.cls) is rows and options, and an option is a command. WRKLIB, WRKOBJ, WRKACTJOB,
+  WRKUSRJOB, WRKJOBQ, WRKSPLF, WRKOUTQ and DSPMSG give one. In batch and in the shell the same command prints its rows.
+- System Request works over any screen, also over a program that waits: end that program, look at the job or at messages, sign off (menu QSYS/SYSREQ). At a
+  terminal it is its System Request key; in `screen` type SYSREQ, or SYSREQ 2. A second job (1) and disconnect (80) are not modelled, nor is it there over a picture.
+- F4 shows the parameters of a command to fill in, F5 makes a list again, F9 brings back the last command, F12 goes back one step.
+
+## The model
+
+| On the machine | Here |
+|---|---|
+| an object: library, name, type | a class for each type; a library finds by type and name |
+| *LIB | As400Library; it is a schema with its own database root |
+| *FILE PF, LF, DSPF, PF-SRC | As400PhysicalFile (a table of the Db2 personality), As400LogicalFile, As400DisplayFile, As400SourceFile |
+| *PGM | As400Program: its source; the CPU emulator makes it Machine Interface at the call |
+| *DTAARA *DTAQ *MSGQ *MSGF | As400DataArea, As400DataQueue, As400MessageQueue, As400MessageFile |
+| *USRPRF *AUTL | As400UserProfile, As400AuthorizationList |
+| *MENU | As400Menu |
+| *JOBD *JOBQ *SBSD *OUTQ | As400JobDescription, As400JobQueue, As400Subsystem, As400OutputQueue |
+| *CMD | As400Command; the parameters are data in src/commands.txt |
+| a job | As400Job: library list, QTEMP, *LDA, overrides, log, adopted authority |
+| *JRN *JRNRCV | As400Journal, As400JournalReceiver: a file of lines in the library's folder, only added to |
+| an escape message | As400Message, raised as syntax 93.900. CPF and MCH as on the machine, ALC is our own |
+
+### The types of the machine
+
+src/object-types.txt has the 102 external object types with their MI type and subtype and default library: `DSPOBJTYP` shows them, `DSPOBJTYP *HERE` the
+23 that live here. Codes: IBM, CL Concepts V5R3, the table of external object types; *NWSCFG and *SQLXSR from the same table for IBM i 7.4. Gemini's
+list, which Tom supplied, agrees with it in every code. The 7.5 page could not be loaded, so a type that is new in 7.5 would be missing.
+A type that is known and not here (*PNLGRP) is refused by its name and code; one that nobody knows (*FOO) as no type. A mapping into rexxos_micro_mi can read the file.
+
+A printed sheet of everyday commands for IBM i 7.5 and 7.6 (IT Management 101) names 105: 80 are here. The other 25 are in src/other-commands.txt with
+the reason, or with what to use, and that is what they answer.
+
+## What goes to the CPU emulator
+
+`attach` takes .pf .lf .dspf .clp .clle .rpg .rpgle .mi, alone or as a folder that becomes a library. One file may hold several
+objects behind `/* CRTPF: NAME */`, `/* CRTLF: NAME */`, `/* CRTBNDRPG: NAME */` and the like. What does not compile is not created; the message
+has the member and line, and the listing is spooled. At a CALL, As400Emulator.cls finds the programs and files that the
+source mentions by the library list, puts the rows into the emulator's record state, runs, and takes the difference back
+into the database, all files of one library together.
+
+## LR off
+
+A program that returns with LR off stays active in the job, as on the machine (Tom Dyer's decision). Its next call goes on with what it had:
+
+- its fields, arrays, data structures and indicators; its open files, each at its place; its subfiles; its open spooled file (status OPN).
+- There is one storage for a program in a job. It does not matter who calls: a command line, a CL program, or two different RPG programs.
+- LR on begins anew. So does a program that ended with an error, one that was compiled again, and all of them after RCLRSC or the end of the job.
+- An open file keeps its locks between two calls, and a record that was read for update stays locked. Its own job cannot delete it either (CPF3202).
+- An open file stays the one it is when the library list changes. A record that another job changes keeps its number, so reading goes on at the right place.
+- DSPJOB shows the active programs and their open files.
+
+Every CALL from the platform is a new emulator machine. What a program has is taken out by the names and places of its variables and laid into the
+next one (As400Run~leaveActive, awaken). The emulator (dev43, Claude Fable 5.2) says how each call ended. Not carried over: pointers in the static
+storage of a Machine Interface program. RCLRSC in a program is refused.
+
+## Office
+
+`STROFC` opens the office: calendar, mail, messages, notes, documents and folders, letters, directory. Design notes and screens: Gemini, given by Tom. The
+order of the menu follows a contemporary book on OfficeVision/400 as far as its table of contents shows it. The texts are our own.
+
+| | |
+|---|---|
+| directory | WRKDIRE ADDDIRE CHGDIRE RMVDIRE. Everybody signed on here is NAME SYSTEM without being entered |
+| mail | WRKMAI SNDNOTE DSPMAI PRTMAI DLTMAI, SNDDST, SNDSMTPEMM |
+| calendar | WRKCAL ADDCALITM RMVCALITM. WITH() enters a meeting for others too; when one of them has no time, nobody gets it |
+| documents | CRTFLR WRKFLR WRKDOC CRTDOC EDTDOC DSPDOC PRTDOC DLTDLO; objects *FLR and *DOC in library QDOC |
+| letters | MRGDOC: a document with &FIELD, and the records of a file or a document with commas |
+
+WRKMAI, DSPMAI, PRTMAI, DLTMAI, SNDNOTE, WRKCAL, ADDCALITM, RMVCALITM, EDTDOC, DSPDOC, PRTDOC and the parameters of MRGDOC are names of ours or of the notes, not checked
+against IBM's.
+
+**Mail has two worlds** (Tom's rule for the estate's mail). What somebody signed on here writes is SIGNED. What comes from outside is what the host's gateway says, SIGNED or
+UNSIGNED, once, when it hands it over (system~office~receive). Unsigned mail stands in a list of its own, sends no message, and says at the top that nobody
+here vouches for the sender.
+
+**Mail programs** read it over IMAP: `STRTCPSVR *IMAP`, then TLS at 127.0.0.1:1993 (the fourth PORT of `serve`; in the lab and in the cloud port 993 of the line).
+The protocol is oorexx_imap v0.1-dev23, TLS is oorexx_smtp_secure_stack v0.1-dev9.2; src/As400Imap.cls has the mailboxes and a driver that never waits. Without these two packages in REXX_PATH there is no such server.
+
+- INBOX is the signed mail, INBOX-UNSIGNED the mail from outside that nobody vouches for; Sent and Drafts are there, too. A mail has a header X-AlchemyOS4-Trust with SIGNED or UNSIGNED.
+- What is read there is Opened in WRKMAI, and the other way round; a sender who asked for it hears of it. What is deleted there is deleted. A program that waits (IDLE) hears of new mail at once.
+- No command puts a mail into a mailbox, and there are no folders of one's own: APPEND, COPY, MOVE and CREATE are refused. A mail program must be told not to keep copies of sent mail here.
+- Only \Seen is kept. \Deleted, \Flagged and \Answered live as long as the connection. Drafts can be read, not changed.
+- Sign on is by profile name or by the internet address in the directory, and only inside of TLS. The certificate is made at the first start, in FOLDER/tls; give the mail program cert.pem as a trusted certificate, or give the server
+  your own with AS400_TLS_CERT and AS400_TLS_KEY.
+- A user without an internet address is written as `<tom@alchemy4>`. The time zone of a mail is that of today. Mail cannot be sent this way: that is SMTP, and see the next lines.
+- STRTCPSVR *IMAP is ours; IBM's list of commands has nothing with IMAP. Used by hand on 28 December 2026 with Python's imaplib and with mbsync.
+
+**Nothing leaves by itself.** SNDSMTPEMM and entries with an internet address go to system~office~carrier, an object that the host gives. None is connected yet, so mail for
+outside is refused. The notes proposed a raw SMTP connection; that is not here, because the estate's mail server
+(oorexx_smtp_secure_stack) lets only mail out that its writer has signed. Everybody is looked up, and the carrier is asked, before anybody gets anything.
+
+Not there: SNADS between systems, attachments, distribution lists, QRYDST and RCVDST, blind copies, week and month views, text formatting, spelling.
+
+## Cryptographic Support/400
+
+The sixteen commands of IBM's manual SC41-3342-00 (1994, given by Tom): master key SETMSTK CHGMSTK VFYMSTK; cross-domain keys ADDCRSDMNK CHGCRSDMNK RMVCRSDMNK GENCRSDMNK;
+data and keys CPHDTA ENCCPHK ENCFRMMSTK ENCTOMSTK GENCPHK GENMAC; PINs GENPIN VFYPIN TRNPIN. The parameters and CRP identifiers are the manual's.
+
+**It is DES with one key of 56 bits, as in 1994. It protects nothing today.** For real secrets the estate has its own packages.
+
+- **There is no cipher in this package.** Every cipher and every random byte comes from libcrypto through the estate's Foreign Runtime (`native/openssl_des.bridge.json`,
+  `src/As400Des.cls`). It asks for triple DES with the same key three times, which is DES, because plain DES is in OpenSSL's "legacy" module and many machines are without it.
+  The runtime is loaded at the first cryptographic command. Without it that command ends with ALC0064, nothing else is touched, and there is no substitute in Rexx.
+  0.1-dev11 had a DES of its own in ooRexx: do not use that version. Short last pieces follow the manual's rule.
+- The master key lies in the file CRPMSTK of the system's folder, in the clear: that is so on the machine too, below the Machine Interface. Two people can each type a part.
+  What is typed on these screens stands in no log and no history. The key table QUSRSYS/QACRKTBL is encrypted under the variants of the master key.
+- The commands come with *PUBLIC *EXCLUDE. SETMSTK and CHGMSTK want every subsystem ended and no other job active.
+- **The variants** of the master key are not described in the manual. They follow from its list of weak keys (page 3-5): each is a weak key of DES with every byte
+  changed by 88, 22 or 44. That list has misprints: 1F1F1F1F1E1E1E1E is 1F1F1F1F0E0E0E0E, 9797979797979797 is 9797979786868686, and 4A4A4A4B5B5B5B5B is A4A4A4A4B5B5B5B5.
+- Not in the manual, and so ours: how the verification code is made, and the message ALC0061 for a key that is there already.
+- FORMAT(*HEX) is ours: keys and data as hexadecimal characters. In a CL program both ways work: since dev41 the emulator hands a command over with its bytes
+  (As400Commander~commandBytes). With an older one, bytes that would be lost are refused (ALC0060).
+- **Use 0.1-dev19 or later for that.** From 0.1-dev15 to 0.1-dev18 a key or data as bytes went wrong when a byte looked like a quote, a bracket, a blank or a small letter; random keys hit that often,
+  and it could encipher with another key than the one given, without a message. The emulator puts a variable's value into the command as it is. Now the platform looks into the CL source where the
+  variables stand, cuts the values out there and puts them in quotes. All 256 values of a byte in a key were tried. If a command can be read in two ways it is refused (ALC0077).
+  The same fault made small letters large in a variable of up to 10 characters, and broke texts with an apostrophe, in every command that the emulator hands to the platform.
+- Not there: the programs QCRCIPHR and so on for CALL, SUBR30 and SUBR31.
+
+## Screens to fill in
+
+F4 behind a command, or ? before it, shows its parameters to type in, with their defaults; a refusal leaves them there to correct. SNDNOTE and EDTDOC are such screens too (src/As400Form.cls). A ; can be
+typed at a terminal now, and blanks before a line are kept in notes and documents. What a 5250 cannot show is shown as a dot: before, one control character in a message
+ended the reader's screen.
+
+## Locks
+
+src/As400Locks.cls. The five states *SHRRD *SHRUPD *SHRNUP *EXCLRD *EXCL go together as IBM's CL documentation says. A job is never in its
+own way.
+
+- ALCOBJ takes all of its objects or none, DLCOBJ gives back one lock at a time, the end of a job gives back all. WRKOBJLCK shows them.
+- A program holds itself and its display files *SHRRD, a file for input *SHRRD, for update or output *SHRUPD, as long as it runs or waits.
+  Commands need for their moment what they do: to delete, move, rename, restore or change the level check *EXCL; to clear or replace
+  *EXCLRD; to change *SHRUPD; to save *SHRNUP; to read *SHRRD. What is in use is CPF3202 (files) or CPF1002, with the job that has it.
+- A record is locked while the program that read it for update waits at its screen; its UPDATE or its next READ lets it go. The CPU
+  emulator says which one it is. DSPRCDLCK shows them. SQL that would change a locked record changes nothing (CPF5027).
+- A second program that wants the same record for update ends with CPF5027 when it comes to its screen, before its person types. On the
+  machine it ends at the READ, after a wait. What it wrote before that stays.
+- What a program wrote is in the database when it stops at a screen or a data queue, and when it goes on it has what others changed.
+  Programs take turns only at such a stop, so nobody sees half of anything. Up to dev33 the records went to the database at the end of
+  the whole program: two desks could sell the last seat twice. FlyLo's screens, by Muse, showed it.
+- ENDJOB ends a program that waits at its screen, and with it its locks.
+- Nothing waits for a lock: WAIT is accepted and has no effect, because with one thread nobody could let go in the meantime.
+
+## What never ends
+
+One call of a program gets 5,000,000 instructions, which can take minutes. A host that lends the machine to somebody who may write an endless loop, a model for instance, sets less:
+
+    AS400_SECONDS=5 AS400_STEPS=100000 rexx as400.rex FOLDER run "CALL X"
+
+In ooRexx: `system~callSeconds = 5`, `system~callSteps = 100000`. The call ends with ALC0003, the job and the system go on. No command and no system value changes the limits. They count
+what programs of the emulator do; one SQL statement is not interrupted.
+
+## Commitment control
+
+    CRTJRNRCV SHOP/RCV0001
+    CRTJRN SHOP/JRN SHOP/RCV0001
+    STRJRNPF STOCK JRN
+    STRCMTCTL *CHG
+    CALL ORDERS                 what it changes in STOCK, and its MQ messages with SYNCPOINT(*YES) ..
+    COMMIT                      .. are final together, or with ROLLBACK are gone together
+    ENDCMTCTL
+
+- Every change of a record of a journaled file is an entry, by whomever: program, SQL, CPYF, CLRPFM, FTP. DSPJRN shows them; the letters are IBM's
+  (PT, UB, UP, DL; BR, UR, DR of a rollback; SC, CM, RB).
+- Changes are in the database at once and everybody sees them. Until COMMIT or ROLLBACK the records are locked (CPF5027) and the file cannot be
+  cleared, moved or deleted (CPF3202).
+- A program gives COMMIT and ROLLBACK as commands, CL directly, RPG by QCMDEXC. What it changed since its CALL goes to the database first, and it gets the
+  records as they are afterwards. The same now holds for RUNSQL, RUNSQLSTM, CPYF, CLRPFM and DSPPFM in a program.
+- ENDCMTCTL and the end of a job roll back what is open. When the system was not shut down, its next start does: tested with kill -9.
+- The database and the journal cannot come apart: a file INFLIGHT holds what the next start needs to finish a change or to undo it. Not covered: a
+  power failure that loses what the operating system had not yet written to the disk.
+- MQ is committed first. If it refuses, all is rolled back. A power failure between the two commits, a moment, leaves the messages sent and the records rolled back.
+- A file that is not journaled is changed at once and for good, also under commitment control; the job log says so. On the machine a program that opens it
+  under commitment control is refused.
+- Only LCKLVL(*CHG) and CMTSCOPE(*JOB). Not there: APYJRNCHG, RMVJRNCHG, notify objects, savepoints, entries for the creation or deletion of a file.
+- *JRN and *JRNRCV are not saved in a save file, and a restored file is not journaled.
+
+## Save files
+
+    SAVLIB LIB(SHOP) SAVF(QGPL/A)          after CRTSAVF QGPL/A
+    RSTLIB SAVLIB(SHOP) SAVF(QGPL/A) RSTLIB(COPY)
+    rexx as400.rex /tmp/sys export QGPL/A /tmp/shop          there: rexx as400.rex /tmp/other attach /tmp/shop.as4sav SAVES
+
+src/As400Save.cls. The form is our own text, not IBM's, and IBM's .savf is refused. Also SAVOBJ, RSTOBJ, DSPSAVF, CLRSAVF, and options 9
+and 10 of WRKLIB, 9 of WRKOBJ, with SAVF(LIB/NAME) typed on the command line. A sum finds damage; it does not prove who
+made the file, so a restore gives no power away:
+
+- The owner is the saved one if that profile is here, else QDFTOWN. An object that is here keeps its owner and authorities.
+- Private authorities do not travel, and the profiles are not saved: grant again after a move to another system.
+- A program that ran with its owner's authority does so again only if who restores has *ALLOBJ and *SECADM. If its owner is
+  not here, *PUBLIC is excluded from it.
+- A file that is here is refilled only if it has the same format. If the database refuses a record, the old records come back.
+- Physical files come before logical ones; a logical file goes over the restored physical file when both were in one library.
+- Of a message queue only the description is saved, of a job queue no jobs. Each object is restored by itself; what fails is
+  named, and CPF3773 follows.
+
+## Network
+
+WRKNET shows lines, interfaces and the 5250 server; F11 the routes, F15 the host table, NETSTAT *CNN the terminals.
+
+| On the machine | Here |
+|---|---|
+| *LIND *CTLD *DEVD | As400LineDescription, As400ControllerDescription, As400DeviceDescription, in QSYS; VRYCFG |
+| interfaces, routes, host names | records of QUSRSYS/QATOCIFC, QATOCRTE, QATOCHOST: SQL reads them, the commands change them |
+| the telnet server | As400TelnetServer (src/As400Telnet.cls): RFC 1205 records over a socket of the host |
+
+- ACTIVE is found out, not written down. An interface is active when the host let us bind to its address, a server when it listens.
+- To make and change needs *IOSYSCFG, to start and end *IOSYSCFG or *JOBCTL. ENDTCPIFC, and VRYCFG of a line, controller or device,
+  close the sockets above it and end the jobs of its terminals.
+- The server listens at the loopback only and needs an authenticator; `serve` makes one password for each run. Telnet is not secret: from
+  another machine come through ssh or XTP. A host that wants more sets network~reach to *ANY.
+- An address of XTP is a service, not a machine. So an interface on an XTP line has a name (tn5250.alchemy4), and 10.36.0.1 is refused.
+  The carrier is an object of the host with open(service) and close(service): network~carrier("XTP", object). None comes with this
+  package, and without one the line says FAILED. The daemon oorexx_xtpd is the one it is meant for: its exec hook can join a session to
+  the loopback port. That joining is not written and not tested.
+- Of what a terminal sends nothing is trusted: a record that is wrong, too long or for a field that is not shown costs that terminal only.
+
+## A 3270
+
+`serve` takes a 3270 at the same port: a 3277, 3278 or 3279, with or without -E. No program and no display file knows of it. src/As400Display3270.cls reads our 5250 data stream
+cell by cell and says it again in 3270 orders, and the screens change where IBM says that they do (IBM i 7.2, "DDS for Display files", page 245, given by Tom):
+
+- Column separators become underscores. The 5250 colours turquoise, yellow, pink and blue contain that bit, so they are underscored too.
+- BL blinks on a 3278 and is red on a 3279. A field has one of reverse, underscore and blink; reverse comes first.
+- 24 by 80 on every model. A Model 4 shows its 43 rows, and messages stand in the last. While a message stands there Enter is Reset, and nothing typed is lost.
+- (On a 5250 a signed number comes with blanks before it and its minus in the zone of the last digit; until 0.1-dev13 the server refused that.)
+- Lower case comes as the terminal sends it. A number may stand anywhere in its field, with its sign before or behind: there is no Field Exit.
+
+The keys are IBM's default table ("3270 keyboard mapping for Telnet servers"). **PF3 is Clear; F3 is PA1, then PF3.**
+
+| 5250 | 3270 |
+|---|---|
+| Help, display of the keys, Clear, Print | PF1, PF2, PF3, PF4 |
+| Roll Down (page up), Roll Up (page down) | PF7, PF8 |
+| Error Reset, System Request | PF10 or Enter, PF11 |
+| F1 to F12 | PA1, then PF1 to PF12 |
+| F13 to F24 | PF13 to PF24; or PA2, then PF1 to PF12 |
+
+DSPKBDMAP shows them. `CHGKBDMAP PF3(*F3) PF12(*F12)` changes them until the sign off; the names of the functions there are ours. The Print key spools the screen, without what is hidden.
+Not there: TN3270E, Test Request, Display Embedded Attributes, Record Backspace, Attention, pictures. `examples/DISPLAY` is a program that shows every attribute.
+Tried with x3270 and s3270 4.1, which are neither ours nor the estate's; tests/test_3270.rex uses the Terminal Machine's client. Never with a real 3270.
+
+## FTP
+
+src/As400Ftp.cls. A connection is a job of the user who signed on, with his library list and his authority. It sees /QSYS.LIB and no
+file of the host.
+
+- Names: LIB/FILE.MBR, or after SITE NAMEFMT 1 /QSYS.LIB/LIB.LIB/FILE.FILE/MBR.MBR. PWD CWD LIST NLST RETR STOR APPE DELE.
+- TYPE I brings the bytes of the records: EBCDIC, zoned, packed, no line ends. TYPE A brings text, and refuses a file with packed or
+  binary fields instead of sending what looks like damage. A save file goes by TYPE I.
+- What comes in replaces a file whole or not at all: it is judged to its end before a record is touched. If a connection breaks, FTP itself
+  cannot tell that from the end of a file; a save file finds it out by its sum, a data file only when the last record is cut.
+- RCMD runs a command with the user's authority; limited capabilities count. A program that wants a screen ends the connection.
+- A reply has the message of the platform: 550 CPF9802: User ANN is not authorized .. A refused sign on says 530 and not why; the
+  operator is told.
+- Passive only. PORT and EPRT are refused: they would let a client send this machine to others.
+
+## MQ
+
+src/As400Mq.cls. There is no queue manager here: STRMQM opens the estate's Queue Fabric, and the calls go through to it. The Fabric has the
+queues, messages, authorities, units of work and the journal; here are the connection of a job, its handles, the descriptor and the reason codes.
+
+    STRMQM
+    CRTMQMQ QNAME('ORDERS.IN')
+    CALL AMQSPUT4 PARM('ORDERS.IN' 'first order')
+    CALL AMQSGET4 PARM('ORDERS.IN')
+
+- From ooRexx: job~mqConnect, then open, put, get, depth, commit, back, close, disconnect. Each returns an As400MqAnswer (cc, reason, value).
+- WRKMQM WRKMQMQ WRKMQMMSG CRTMQMQ DLTMQMQ GRTMQMAUT RVKMQMAUT. Only *ALLOBJ starts, ends and creates.
+- A host gives its own Fabric with system~mq~give(manager, name); its administrator must be *SYSTEM. Remote queues and channels are then
+  the Fabric's, and this package adds nothing to them. That was not tested over a channel.
+- PUTUSER of a message is who put it, whatever the program says. MQDISC and the end of a job take back what was not committed.
+- MQGET does not wait: 2033 comes at once. To choose by correlation or message id gives 2247, because the Fabric hands out the next message.
+- A CL program uses PUTMQMSG, GETMQMSG, MQCMIT and MQBACK (names of ours); a failure is the message AMQ and the reason, such as AMQ2033, and MONMSG
+  takes it. RPG has them by QCMDEXC, without a value coming back.
+
+## Pictures
+
+src/As400Picture.cls draws the screen of a session as SVG from its cells. `rexx examples/tour.rex FOLDER` runs a session and
+writes a picture of each step, with the log.
+
+## Commands of the platform in programs
+
+A CL program can use every command here except SIGNOFF and GO; RPG by QCMDEXC. The emulator hands them over (machine~environment~commander, Claude
+Fable 5.2, lane rexxmas-asm). They run with the authority of the job and of the program's owner when it adopts.
+
+- RTVDTAARA, RTVSYSVAL, RTVJOBA, RCVDTAQ and GETMQMSG give values to variables: RTNVAR(&X).
+- A refusal is an escape message with the platform's identifier; MONMSG takes it.
+- A word that is no command is still refused when the program is made, with its line.
+- RUNSQL and RUNSQLSTM take COMMIT. *NONE and *NC make a change final at once, also under commitment control. Another level asks for a journaled file (SQL7008). Without the parameter the job decides, as before: *JOB. That is ours, IBM's default is *CHG.
+- The commands about records (COMMIT ROLLBACK ENDCMTCTL RUNSQL RUNSQLSTM CPYF CLRPFM DSPPFM) see what the program has changed, and it sees what they did.
+  Any other sees the database as the program has not yet given its changes back.
+
+## Graphics
+
+CALL 'GDDM' in RPG draws on an IBM 5292 Model 2: `rexx examples/growth.rex FILE.svg`. src/As400Graphics.cls, the changes to session and telnet that
+belong to it, tests/test_graphics.rex and examples/CHART are the patch of lane screen-designer (Claude Opus 5.6) against 0.1-dev5, taken over in
+0.1-dev7. The routines are its Gddm400, the terminal is the Terminal Machine's.
+
+- A session shows the picture; its port~svg writes it. Over telnet only a terminal that says it is an IBM-5292-2 is sent one; any other, such as
+  tn5250, is told that GDDM is not there.
+- Not known: which bytes a 5292 sends over TN5250 for its graphic keys. No real 5292 has shown it.
+- examples/GROWTH: a CL program fills a file by SQL, an RPG IV program draws it: what this platform is made of, version by version.
+
+## The system as SQL, and IBM's own driver
+
+`RUNSQL` and every program outside can ask the system itself, with the names of IBM's "IBM i Services" in QSYS2:
+
+- Views: MESSAGE_QUEUE_INFO, USER_INFO, USER_INFO_BASIC, OUTPUT_QUEUE_ENTRIES, OUTPUT_QUEUE_ENTRIES_BASIC, SUBSYSTEM_INFO, NETSTAT_INTERFACE_INFO, LIBRARY_LIST_INFO, SYSTABLES, SYSCOLUMNS, SYSSCHEMAS.
+- Table functions, in TABLE( ): ACTIVE_JOB_INFO, JOBLOG_INFO, OBJECT_STATISTICS.
+- `CALL QSYS2.QCMDEXC('command')`. A refusal comes back with its CPF number.
+
+Each has the columns that this system can fill, not all of IBM's. A service shows its caller what the command of the same matter shows him. They cannot be joined with files. Ours, and not IBM's: CPU_TIME counts the steps of the emulated processor; SEVERITY follows from the kind of message; SIGN_ON_ATTEMPTS_NOT_VALID is null; TABLE_TYPE is P for a file made with SQL, too.
+
+`As400SqlSession` (src/As400Services.cls) is this for a program: `execute(sql, values)` gives columns, rows as objects or a count; `describe` and `parameters` give types without running anything; `autoCommit`, `commit`, `rollback`. Each statement is a RUNSQL of its job. Under commitment control a file without a journal is refused (SQL7008). No column takes NULL.
+
+**The host servers.** `STRHOSTSVR` starts the port mapper (449), the sign on server (8476) and the database server (8471). IBM's JDBC driver jt400 connects to them as it is:
+
+    jdbc:as400://HOST;naming=sql;prompt=false
+
+- Seen with JTOpen v21.0.7, built from IBM's source: queries, prepared statements, batches, scrolling, commit and rollback, getTables, getColumns, getPrimaryKeys, SQLSTATE and codes, QCMDEXC. It was also run from ooRexx over Rene G. Flatscher's BSF4ooRexx: examples/jt400.rex. jt400 itself is not in this package; the tests replay what it sent (tests/jt400-messages.txt).
+- The server says V7R1M0, so that the client asks in the way that is answered here. No release is meant.
+- The password does not come over the line, only a proof (password level 2, SHA-1). So the door must know the password: the password of the run does; a directory (LDAP) does not, and the operator is told. The statements and rows are not encrypted: the TLS ports are not there.
+- On the host, port 449 needs the right to open it. Without it, tell the client the ports: AS400.setServicePort (examples/jt400.rex, AS400_OWN_PORTS).
+- In the laboratory `desk D1 10.0.10.7 4 8471 10.0.10.10 8471` leads a port of the host over the switch. A client that varies off its own line gets 08S01, and its job ends.
+- Not there: other functions of jt400 (record access, programs, IFS, remote commands on 8475), LOBs, savepoints, two result sets of one CALL.
+
+The layout of the messages was read from JTOpen, which has the IBM Public License. No code of it is here.
+
+A message is believed only as far as it goes: a number of rows, fields or bytes that is larger than the message itself is refused with SQL0084. Up to dev34 a batch
+that claimed 22 million rows filled the memory of the whole process; the random part of tests/test_host.rex met it now and then, and the author of the System/36 patch found it, too.
+
+## NOT X IN
+
+Up to dev32 `DELETE FROM T WHERE NOT N IN (SELECT K FROM PICK)` deleted every record, and the same condition in a SELECT found every record: the database takes "NOT N" for the name. The front door (as400InLists in src/As400Database.cls) now gives it `N NOT IN (SELECT ...)`, which is the same question. Lists of values were right since dev32 and refused before. NULL in a list is refused. 1,221 random conditions were compared with SQLite: apart from that NULL case, whatever was answered was right; about one in six is refused, mostly several IN with brackets.
+
+## Blanks in values
+
+Up to dev30 two blanks in a row became one in everything that was written to a file, and a tab became a blank. The Db2 personality (nosqlserver v0.94-dev1, the same in dev5) takes `~space` over the whole statement, quoted values too; dev6 has it right. As400Db2 in src/As400Database.cls takes its place at that one step and leaves alone what stands in quotes. What was stored before cannot be brought back. It also looks for FETCH FIRST and OPTIMIZE FOR in quoted values; As400Db2 gives it only what stands behind the last quote. Still refused: a WHERE with a quoted text that has the word IN in it.
+
+## DDS
+
+    rexx as400.rex check FILE.pf FILE.lf FILE.dspf
+
+The referee (src/As400Dds.cls) reads the whole source and says everything that is wrong, with line and position. It repairs
+nothing. It tells a shifted line from a wrong one, an invented keyword from one that belongs to another kind of file, and
+both from one that is right and not modelled here. The keyword names are those of IBM's DDS manuals (src/dds-keywords.txt).
+A source is judged before CRTPF, CRTLF, CRTDSPF and attach make anything.
+
+- References: REF, REFFLD, *SRC, relative lengths.
+- CCSID of a file, format or field: 37, or 1208, UTF-8, with its length in bytes. **Text in the database is UTF-8; a program gets EBCDIC of code page 037** (src/As400Characters.cls), so the pound sign, accents and umlauts go both ways, also over FTP and
+  from stream files. A character that 037 does not have, the euro for one, is X'3F' for a program. A field that the program does not touch keeps it; a change of the field itself would lose it and is refused (CPF5035). A control character is no text (CPF5035).
+  Screens, printed files and what a program shows with DSPLY still have a dot for such a letter. A job is always EBCDIC, as IBM says, so CHGJOB CCSID(1208) is refused (ALC0093). Other pages are not here.
+- Logical files: other keys, fewer fields, select and omit with COMP, RANGE, VALUES and ALL. They have no records of their
+  own; what a program writes goes into the physical file, and only the fields it has are changed.
+- Level check: a program keeps the format identifiers of its files from when it was compiled. When a file has another one at
+  the CALL, CPF4131 comes, unless LVLCHK(*NO) of the file or of OVRDBF. DSPFD and DSPPGMREF show both. Format name, length
+  and the fields count; keys, select and omit, texts and edit codes do not, as IBM says. The 13 digits themselves are ours:
+  how IBM makes them is not public.
+
+### Logical files
+
+The rules and the test examples are those of IBM i 7.2, "DDS for Physical and Logical files" (given by Tom); `tests/test_logical.rex` names the page of each.
+
+- **Join** (JFILE, J, JOIN, JFLD, JREF, JDUPSEQ, JDFTVAL): up to 256 files, a file with itself, texts of different length, fields with usage N. Only for reading.
+- **Several formats or files** (PFILE with several names, several R): merged by their keys, with *NONE, as the tables on pages 14 to 16. Only for reading, by the platform: DSPPFM shows
+  each record under the name of its format. A program cannot open such a file (ALC0063): the emulator takes a file with one format.
+- **Fields** made with RENAME, CONCAT and SST, and with another length, type or decimals. What does not fit is a mapping error, CPF5035, and no wrong value. Writing goes back by the same way,
+  one field after the other: with one physical field named twice, the last wins.
+- **Order**: DESCEND ABSVAL SIGNED UNSIGNED DIGIT ZONE, FIFO LIFO, also in physical files. A program reads by keys that go up or down (DESCEND, since emulator dev43). One that
+  wants to read by ABSVAL, UNSIGNED numbers, DIGIT, ZONE or LIFO is refused when it is made, and is told why; without K it reads the records as they came. CPYF and DSPPFM use the order.
+- **UNIQUE** also holds for records that come by SQL or through another file; double ones are taken back, CPF5009.
+- **REFACCPTH, FORMAT, DFT** (also over several lines and as X'..'), CPYF FMTOPT(*MAP *DROP), INZPFM, CHGLF.
+- Stricter than 0.1-dev11, as the manual is: select and omit need a key or DYNSLT, and they speak only of fields of the format.
+- Known and refused by name: FCFO, ALTSEQ, NOALTSEQ, TRNTBL, ALWNULL, VARLEN, CCSID, REFSHIFT's effect on screens, date, time, floating point and double-byte fields.
+
+### Printer files
+
+    rexx as400.rex FOLDER attach examples/PRINTER
+    rexx as400.rex FOLDER run "CHGCURLIB PRINTER" "CALL STOCKP"
+    rexx as400.rex FOLDER paper 1 stock.svg
+
+After IBM i 7.2 "DDS for printer files" (given by Tom). CRTPRTF, CHGPRTF, OVRPRTF, and .prtf files with attach. A program writes a record; its DDS says where it stands and how it looks.
+
+- Places: lines and positions, +n, SKIPB SKIPA SPACEB SPACEA at each level, indicators over several lines (A and O). A line above the present one, or past the end, is a new page.
+  Without spacing it prints one over the other, as the manual warns. What is wider than the page is cut (FOLD(*NO)).
+- Editing: the edit codes 1-4 A-D J-Q W Y Z, asterisk fill, floating sign, and edit words. Tested with table 6 (page 75) and figure 18 (page 77) of the manual. One line of that figure
+  ('&' with '*' and '0' together, printed as **130,579) I could not read well enough in the picture; it is not tested. The user's edit codes 5 to 9 are refused.
+- DATE TIME PAGNBR DFT MSGCON DLTEDT REF REFFLD HIGHLIGHT UNDERLINE. Font, colour, drawer and the like are accepted and do nothing. What needs an AFP printer (BARCODE, OVERLAY, LINE,
+  GDF, POSITION ...) is refused by name.
+- The spooled file goes to the file's OUTQ at the first record and stays open while its program is active with LR off. DSPSPLF shows the text; `paper` draws the pages, bold and underlined too.
+- Overflow: OFLIND(*IN01 to *IN99), or 33-34 in RPG III. It goes on when a record reaches the overflow line, and the program puts it off.
+- **How it is joined to the emulator.** The emulator has no printer files with DDS. It gets the record formats as those of a display file, and what the program writes comes back by the way
+  that a display's records take (As400CallUnit~adapted, As400Stations). The program's source object is not changed, and nothing of the emulator is.
+  So O-specifications that name such a record format are refused by the emulator; WRITE is the way.
+
+## Text Extender
+
+DB2 Text Extender, after IBM's manual SH12-6720-01. The search is the estate's `oorexx_text_extender`, used as it is; here are the library QDB2TX, its programs, and the way into SQL.
+
+    CALL QDB2TX/TXICRT
+    CALL QDB2TX/TXSTART
+    CALL PGM(QDB2TX/DB2TX) PARM('ENABLE SERVER FOR DB2TEXT')
+    CALL QDB2TX/TXSAMPLE
+    RUNSQL SQL('SELECT SUBJECT FROM DB2TX.SAMPLE WHERE CONTAINS(COMMENTHANDLE, ''"mouse"'') = 1')
+
+The last one finds the text that says "mice". For a table of your own: `PARM('ENABLE TEXT COLUMN LIB.TABLE COLUMN HANDLE NAME')`.
+
+- Commands of DB2TX: ENABLE and DISABLE SERVER FOR DB2TEXT, ENABLE and DISABLE TEXT COLUMN, UPDATE INDEX, REORGANIZE INDEX, GET STATUS, GET INDEX STATUS, GET INDEX SETTINGS,
+  GET TEXT INFO, GET TEXT CONFIGURATION, CHANGE INDEX SETTINGS, CHANGE TEXT CONFIGURATION, RESET INDEX STATUS, DELETE INDEX EVENTS. A CALL is one command; CONNECT and QUIT are refused.
+- In SQL: CONTAINS, NO_OF_MATCHES, RANK, REFINE, and HIGHLIGHT (ours), also with DB2TX. before them. The search arguments are those of `oorexx_text_extender` (README there).
+- **The handle** is a name and no column: as the first argument of a text function it stands for its text column, and the column itself works too. SELECT * does not show it.
+- A changed row is answered from what it says now. UPDATE INDEX brings new texts into the word weights that RANK uses. So UPDATEFREQ is kept and shown, and nothing runs by it.
+- Every table's index is its own: two libraries with the same names of file and column do not touch each other.
+- The indexes are in memory. After a start the first search of a column reads all its texts, about 100 KB a second (measured by the author of the package).
+- TXICRT, TXIDROP, TXSTART and TXSTOP come with *PUBLIC *EXCLUDE. The profiles QDESADM and QDESUSR are not there. To enable a column one needs *OBJMGT and *CHANGE to the table
+  (the manual says *OBJALTER, which this platform does not have); to search, *READ.
+- Refused by name: a common index (ENABLE TEXT TABLE), external files, NGRAM, FUNCTION, sections of documents, other languages than English, formats other than plain text.
+- The message numbers ALC0067 to ALC0074 are ours.
+
+## Hardware resources
+
+WRKHDWRSC (*CMN *CRP *CSA *LWS *PRC *STG, option 7 for the detail), DSPHDWRSC, WRKDSKSTS. After a screen that Tom sent.
+
+**Nothing is made up.** A resource is something that is there:
+
+- *STG: the storage pools of the estate's Storage Fabric. Without anything from the host it is the disk under the system's folder, measured by the fabric's own probe when the screen is made.
+  A host gives others: `system~hardware~storage(workspaceManager, .array~of("NODE1", "NODE2"))`; a pool that was never measured is "Not detected".
+- *CMN lines, *LWS controllers and displays of this system; *PRC the CPU emulator and the interpreter with their versions; *CRP libcrypto; *CSA none.
+- How safe a pool is and for what it may be used is shown when the host has said it, and not for the disk under the system (0.1-dev17 showed the defaults of the fabric there: do not use that version).
+- Serial and part numbers stay blank. There are no type numbers of IBM, and no world wide port name: the Storage Fabric has none. How busy something is, is not measured.
+- The path of the system's folder on the host is not shown to its users.
+- RSCNAME of DSPHDWRSC is ours: option 7 needs a command.
+
+**A program finds its files by the library list, not in its own library.** CALL SCRATCH/POSTORD posts the orders of the library that comes first on the list. ADDLIBLE does not help
+when the live library is the current one, because the current library comes before the user part; CHGCURLIB or OVRDBF does. As on the machine, and tested here since a model posted live orders.
+
+## Who comes in: service accounts and a directory
+
+**The platform keeps no passwords.** It asks the host, and the host may ask a directory over LDAP (src/As400Directory.cls, over the estate's oorexx_ldap_identity).
+
+    AS400_LDAP_URL=ldaps://ldap.example.org AS400_LDAP_USER='uid=&USER,ou=people,dc=example,dc=org' rexx as400.rex FOLDER serve
+
+- Instead of _USER: _BASE and _FILTER look for the entry, as a service account with _BINDDN and _BINDFILE, a file with its secret. _CA names the trusted certificates, _STARTTLS=1 turns a plain connection to TLS.
+- ldap:// without TLS is refused for every host but this one. The certificate and its name are always checked.
+- An entry there is not enough: a user profile of that name has to be here, enabled, and not PASSWORD(*NONE). It is looked at first, so the password of somebody who cannot come in is not sent anywhere.
+- An empty password is a no without asking, because directories say yes to an anonymous bind. Two entries of one name let nobody in.
+- A directory that is away, slow (10 seconds) or refuses the service account is ALC0085 and goes to the operator; it does not count as a wrong password.
+- Password fields take small letters and 28 characters; before 0.1-dev22 the sign on turned them into capitals. While one is checked the server does nothing else.
+
+**A service account** is a user profile like others:
+
+    CRTUSRPRF USRPRF(SVC) PASSWORD(*NONE) INLPGM(*NONE) INLMNU(*SIGNOFF) LMTCPB(*YES) USRCLS(*USER) SPCAUT(*NONE) JOBD(QGPL/SVCJOB)
+
+- PASSWORD(*NONE): nobody signs on with it (CPF1118), at a display or by FTP. PASSWORD(*HOST), ours, is the default: the host checks it. Another value, and PWDEXPITV, are refused (ALC0083), and the value stands in no log, history or F9.
+- SBMJOB USER(SVC) needs *USE to the profile. The account must be allowed to use the libraries of the list (ALC0086), or INLLIBL(*JOBD) CURLIB(*USRPRF) gives it its own. Who submitted the job hears that it is over. A disabled profile still runs batch jobs, as on the machine.
+- USRCLS gives the special authorities when SPCAUT says nothing, as IBM's table for security level 30 and above. CHGUSRPRF changes everything that CRTUSRPRF sets.
+- PRTUSRPRF lists profiles and says what is worth a look: *ALLOBJ, *SECADM or *SERVICE held at all times by anybody but QSECOFR, and profiles that *PUBLIC may use.
+- LMTCPB(*YES) also counts for FTP RCMD here. That is how IBM's FTP server has done it since about V4R2; the well known gap is the remote command server and DDM, which are not here.
+
+QUSER, QPGMR and QSYSOPR come here with PASSWORD(*HOST); IBM ships its own with *NONE. CHGUSRPRF changes it.
+
+**A directory for each instance**, for tests: nobody shares a password with another system, and none is a real one.
+
+    rexx as400.rex FOLDER serve 2323 2121 directory
+
+FOLDER/directory/people gets a name and a random password for each profile that may sign on, readable by its owner only, and in plain text: it is for tests. They stay the same from run to run. The directory
+(directory.rex, the server of oorexx_ldap_identity) runs as a process of its own at 127.0.0.1 with a certificate of its own, and ends with the server. A profile made while it runs gets its password at the next start.
+It also ends by itself, within about a second, when the server is killed.
+
+## A line in a switch
+
+An Ethernet line can be plugged into the Cisco switch emulator (oorexx_cisco_switch v3.3.1, Tom Dyer / Muse) instead of the host's network. src/As400Wire.cls is the neighbour of its ADAPTER.md.
+
+    rexx as400.rex FOLDER lab "CRTLINETH ETHLINE" "ADDTCPIFC '10.0.10.10' ETHLINE" "plug ETHLINE 1" "host PRINTER 10.0.10.20 2" "VRYCFG ETHLINE *LIN *ON" "PING '10.0.10.20'"
+
+- `switch ...` is a line for the switch, `plug LINE PORT [copper fibre]`, `unplug LINE`, `host NAME ADDRESS PORT` a station to talk to; everything else is a command of the system. FOLDER/lab keeps the cables;
+  the switch keeps what `switch write memory` saved. A host in ooRexx: system~network~plug("ETHLINE", switch~port(1)).
+- VRYCFG *OFF drops the port of the switch. The other way round, a shutdown, a fault or a pulled cable makes the line and its interfaces RCYPND, the operator gets a message, and all goes on when the link is back.
+- Frames have no VLAN tag; the port says which VLAN they are in. The address of the adapter is made of the names of system and line. An interface does not start when another station has its address.
+- PING works over such a line, by a next hop too, and to this system itself. **Into the network of the host it does not** (ALC0088): that needs a right that the platform has not. ALC0088 is ours; IBM's messages of PING are others.
+- Telnet and FTP work over it: `STRTCPSVR *TELNET` in the lab listens at the line, port 23, and `*FTP` at port 21, with data at 61001 to 65000. The TCP is Muse's (src/Tcp.cls of the switch): segments, sequence numbers, sending again.
+  In the lab the system is at no address of the host. `password` shows the password of this run.
+- `desk NAME ADDRESS PORT HOSTPORT TO TOPORT [GATEWAY]` is a station with a door: a real terminal that connects to 127.0.0.1:HOSTPORT comes to TO:TOPORT through the switch. `run` serves until Ctrl-C.
+- An access list, another VLAN, a shutdown or a cut cable stops a session as it would there. After a short cut it goes on; after about 18 seconds without an answer it is lost.
+
+## An IBM i from the cloud
+
+One can order an IBM i in the emulated IBM Cloud (oorexx_cloud_emulator v1.2.0, Tom Dyer / Muse), and a system of this platform comes up. Nothing goes to IBM: there is no account, no price, no real machine and no image of IBM.
+Put `src` of the cloud emulator into REXX_PATH; without it the lab says so and all else works.
+
+    rexx as400.rex FOLDER lab
+    switch configure terminal
+    switch interface range Gi0/1-2
+    switch switchport access vlan 1
+    switch end
+    edge 192.168.10.1 1
+    ibmcloud pi workspace create ws1 --datacenter lon06 --group g1 --plan public
+    ibmcloud pi subnet create net1 --cidr-block 10.3.1.0/24 --net-type private
+    ibmcloud is security-group-create sg1 --vpc ws1
+    ibmcloud is security-group-rule-add sg1 --protocol tcp --port 23 --remote 192.168.10.0/24
+    ibmcloud pi instance create PROD-I --image AlchemyOS4 --subnets "net1 10.3.1.10 sg1"
+    on PROD-I STRTCPSVR *TELNET
+    ibmcloud pi instance console get PROD-I
+    desk PC1 192.168.10.5 2 2323 10.3.1.10 23
+    run
+
+Then `tn5250 127.0.0.1:2323` is a terminal at the desk PC1, and what it sends goes through the switch, the edge and the security group.
+
+- The new system has its line, its address and its default route. No server is started: `on INSTANCE COMMAND` is its console, as QSECOFR. Each instance is a system of its own, in FOLDER/lab/cloud, with a password of its own for each start.
+- `ibmcloud pi`: workspace create, subnet create and list, image list and list-catalog, instance create, list, get, action (start stop immediate-shutdown soft-reboot hard-reboot) and console get, with the names and options of IBM's command line. `ibmcloud is` is the cloud emulator's.
+- The cloud judges each packet. A security group knows its connections: when a rule goes, who is in stays. A deny of the network ACL cuts everybody. What is refused gets no answer; `seen` tells the last verdicts.
+- FTP needs a rule for 61001-65000 as well as for 21; with 21 alone one can sign on, and a list never comes.
+- Different from the real service: memory and processors are noted and have no effect; an instance is there at once; a subnet is a /24 inside 10.0.0.0/8; security groups are those of `ibmcloud is`; there is no QSECOFR/QSECOFR to change at the first sign on, because the platform keeps no passwords.
+- The orders are in FOLDER/lab/orders and are given again at the next start. Servers that ran start again.
+
+## SNMP
+
+A network manager can ask the system with SNMP version 1 or 2c. The messages as bytes are oorexx_snmp_wire v0.1-dev1, which was in this package up to dev29;
+src/As400Snmp.cls is the agent.
+
+    ADDCOMSNMP COM('alchemy')
+    ADDCOMSNMP COM('boss') INTNETADR('127.0.0.1') OBJACC(*WRITE)
+    CHGSNMPA SYSCONTACT('Tom Dyer') SYSLOC('Paisley') TRPMGR(('127.0.0.1' '255.255.255.255' 'traps'))
+    STRTCPSVR *SNMP
+
+Then `snmpwalk -v2c -c alchemy 127.0.0.1:1161 .1`, or `rexx examples/network_manager.rex 127.0.0.1 1161 alchemy`, which lets the objects of oorexx_snmp look: `do line over router~interfaces`.
+
+- `serve` has the agent ready at 127.0.0.1:1161 (the third PORT) and does not start it; in the lab and in the cloud it is at the line, port 161.
+- Readable: system, interfaces, addresses, routes, TCP connections, the agent's own counters, and jobs by name (without their users). What is not known is absent, not 0: speeds, octets, processor load. sysObjectID is 0.0: there is no enterprise number.
+- A community with *WRITE may set sysContact, sysLocation, snmpEnableAuthenTraps and ifAdminStatus. The last one is VRYCFG: a manager that varies off the line he came by gets no answer. Each change is told to the operator with the word "manager".
+- Traps, of version 1, to each TRPMGR: coldStart, linkDown, linkUp, authenticationFailure (at most once a minute for each address). Nobody knows whether they arrive.
+- **A community is a password that everybody on the way can read.** It stands in no job log and no F9; the three files in QUSRSYS are for those with all authority. The host allows the loopback only, as for Telnet.
+- CFGTCPSNMP lists the communities. ALC0091 is ours.
+- Different from IBM: there is no community `public` when the system is new, so the agent answers nobody at first; 2c is answered (IBM's agent has 1 and 3); version 3 with its users is not here; a trap manager is one machine (mask 255.255.255.255).
+- An interface has its number as long as the agent runs. The table is at most a second old.
+- Checked with Net-SNMP 5.9.4 on 28 December 2026: snmpget, snmpwalk (1 and 2c), snmpbulkwalk, snmpset, snmptrapd.
+
+## Sources: members, an editor, compile and run
+
+STRPDM opens a menu, WRKMBRPDM the source files or the members of one, STRSEU the editor. The commands have the names that people and programs know; the panels are our own.
+
+- A member has a type (CLP CLLE RPG RPGLE PF LF DSPF PRTF SQL TXT), a text and the time of its last change. Option 14 makes the object into the library of the source file, 16 runs it.
+  ADDPFM CHGPFM RMVM RNMM CPYSRCF FNDSTRPDM do the same without a screen. `as400.rex source` takes the type from the end of the file's name.
+- **The editor shows what stands in which columns**: the names of the fields of an RPG or DDS line stand over the lines. `P` before a line asks for its fields one by one and puts each into its columns;
+  PH PF PD PC PO PA say which kind a new line is.
+- Before a line: I D RP C M with a number, DD CC MM in pairs, A or B for where to. All of them are done, or none, and they stay where they are until the other end or the target is there.
+- On its command line: FIND, CHANGE /x/y/ ALL, TOP, BOT, a line number, LEFT, RIGHT, UNDO, SAVE, COMPILE, CANCEL.
+- F14 or COMPILE saves, makes the object, and brings the line that is wrong to the top.
+- Leaving with changes asks once. When somebody else has changed the member meanwhile, the first SAVE is refused and says so.
+
+EDTLIBL edits the library list and shows the whole order in which libraries are looked at. WRKOUTQ without a name lists the queues, WRKMSGQ the message queues. WRKACTJOB lists only active jobs, by subsystem, with
+IBM's codes for what they wait for (DSPW DEQW MSGW HLD RUN) and the number of instructions that the CPU emulator counted; processor time is not measured and not shown. There is no *SBSD QINTER: jobs at a display are put under that name.
+
+**A command that is not here says so.** Tom's lists of 28 December 2026 have 246 names that IBM's list of commands for IBM i 7.1 or MQ has too: 184 are here, 62 answer ALC0040 with the reason or what to use. CPD0030, "there is no
+command", is for names that are in no such list, as ADDSNMPCMY (IBM: ADDCOMSNMP).
+
+## User spaces, and data queues out of programs
+
+A program calls these like any other program; for a person at the command line they are refused (ALC0080), but QSNDDTAQ and QCLRDTAQ work there too.
+
+| Program | What it does |
+|---|---|
+| QUSCRTUS QUSCHGUS QUSRTVUS QUSDLTUS | a user space (*USRSPC): create, change, retrieve, delete. Up to 16,773,120 bytes |
+| QUSLOBJ | the list of objects into a user space, OBJL0100 and OBJL0200 |
+| QSNDDTAQ QRCVDTAQ QCLRDTAQ | send to, receive from, clear a data queue; by key too, with EQ GT LT NE GE LE |
+
+- For people: DSPOBJD, WRKOBJ, DLTUSRSPC, DMPOBJ of a user space. Spaces are saved, restored and kept over a power down.
+- The error code parameter works as documented: with bytes provided 0 or without it the program gets an escape message, else the message id stands in the structure.
+- **A program that waits at a data queue really waits.** The job sleeps, others go on, and the entry wakes it: another job at its terminal, or a batch job. `system~turn` wakes those whose time is over;
+  the servers call it by themselves. WRKUSRJOB shows "waits: *DTAQ name", WRKACTJOB DEQW. ENDJOB and System Request 2 end the wait.
+- With `run` there is nobody at another terminal. A wait without an end that no other job here could end is ALC0078, and AS400_SECONDS (ALC0003) counts waiting too.
+- examples/QUEUES: ECHO is a batch job that answers, ASKS asks it.
+
+Limits, all of them said by a message and not passed over (ALC0079): one call hands over at most 4,096 bytes of data and 256 of a key, because the emulator's parameters end there; a longer space is read
+in pieces. **QUSPTRUS is not there**: a pointer into a space of this machine cannot be handed to a program. QUSLOBJ does not extend a space that is too small: CPF3CAA.
+Offsets of the header are IBM's documented ones. What the header section itself holds is our reading. Nothing was compared with a real IBM i.
+
+## The System/36 environment
+
+    rexx as400.rex /tmp/sys attach examples/S36/LISTCUST.rpg QGPL
+    rexx as400.rex /tmp/sys run "CRTSRCPF QS36PRC"
+    rexx as400.rex /tmp/sys source examples/S36/DAILY.ocl QGPL/QS36PRC
+    rexx as400.rex /tmp/sys run "STRS36" "CRTPF FILE(QS36F/CUSTMAST) RCDLEN(32)" "RUNSQL SQL('INSERT INTO QS36F/CUSTMAST VALUES (''ASMITH 00010'')')" "DAILY" "DSPSPLF 1"
+
+STRS36 starts it for the job, and then a procedure is called by its name and OCL can be typed line by line; ENDS36 ends it. STRS36PRC runs one procedure without that, also in SBMJOB.
+Nobody meets it who does not ask: the libraries #LIBRARY and QS36F are made at the first use. It is no second machine and no emulator of one (src/As400S36.cls):
+
+| System/36 | Here |
+|---|---|
+| a procedure | a member of QS36PRC in the current library, #LIBRARY or the library list |
+| `// FILE NAME-A,LABEL-B` | an override of A for one step, and a lock as DISP says; without DISP nobody else has the file |
+| `// LOAD` and `// RUN` | a CALL. The step begins anew, and no program of it stays active |
+| `// LOCAL`, `?L'1,8'?` | the first 512 characters of *LDA |
+| `// SWITCH`, `IF SWITCH1-1` | eight switches of the job. That is not the *LDA |
+| a CL command in a procedure | that command. When it fails the procedure ends |
+
+- **Files are looked for in the files library only** (QS36F, `?FLIB?`), and not on the library list, until `// FILELIB LIBL-YES` says so: that is IBM's default.
+- **What is not modelled stops the procedure**, with the member, the line and the statement in the message; ALC0360 names it. Nothing is passed over, because a FILE statement that does not count could post to
+  the wrong file. ALC0361 is a statement that is wrong, ALC0362 no such procedure or program, ALC0363 a file, ALC0364 a value that somebody would have to be asked for, ALC0365 `// CANCEL`, ALC0366 not at
+  this place, ALC0367 a program that does not go with its FILE statement, ALC0368 a loop.
+- Before a step runs, the F lines of its RPG program are looked at. A disk file without a FILE statement is refused. So is a program that writes from the beginning of a file that has records:
+  on the System/36 only DISP-OLD let it write them over, and here it would write behind them.
+- A program that waits at its screen, at a data queue, or for the operator holds the procedure behind its RUN. Ended from outside, it takes the procedure with it.
+- Modelled: `?n? ?n'v'? ?nT'v'? ?nF'v'? ?Cn? ?C'v'? ?CD? ?CLIB? ?SLIB? ?FLIB? ?SFLIB? ?DATE? ?DATEFMT? ?TIME? ?USER? ?PROC? ?L'p,n'? ?F'A,name'?`; IF IFT IFF ELSE with `=`, `/`, `>`, SWITCH, DATAF1, PROC, SOURCE,
+  LOAD, SUBR, JOBQ, EVOKED, FILELIBL; `*` EVALUATE GOTO TAG RETURN CANCEL RESET INCLUDE LOAD FILE RUN RUN400 LOCAL SWITCH LIBRARY FILELIB.
+- **Not there, and refused by name**: DISP-OLD and DISP-NEW, job and scratch files, files with several dates, PRINTER, PROMPT, WORKSTN, MEMBER, JOBQ, EVOKE, PAUSE, `?WS?`, `?MSGID?`, `?R?` without a value, MRT programs,
+  the procedures and utility programs that IBM supplied ($MAINT, $COPY, #GSORT), screens in S and D specifications, COBOL, assembler.
+- **RPG II as such has no compiler.** A program goes to the CPU emulator as RPG III; the cycle, flat files and record types are there. U1 to U8 and the *LDA as a data structure are refused by the emulator, so
+  only OCL and CL see them. Every record type needs the name of its file in the I line: the emulator refuses a blank there, which System/36 sources often have. A record is one field of characters: packed and binary fields in a flat file are refused by the database, not changed.
+- Ours, where the books leave it open: CURLIB of STRS36PRC counts for that procedure; a comment line between IF and ELSE does not part them; a value that comes in is not looked through for further `?`.
+- Rules and examples: IBM, System/36 Environment Reference SC41-4731-00 and Programming SC41-4730-00. tests/test_s36.rex names the page where the result is the book's. Nothing was compared with a real machine.
+
+## Authority
+
+Rights are sets: *OBJOPR *OBJMGT *OBJEXIST *READ *ADD *UPD *DLT *EXECUTE. The check: *ALLOBJ, owner, own entry,
+authorization list; the same for the group; *PUBLIC; the first found counts, *EXCLUDE too. Then the owners of adopting
+programs are added, without their group and without *PUBLIC. LMTCPB(*YES) counts at the command line only. There are no
+passwords here: the host says who somebody is, or gives the session an authenticator with check(user, password). QSECOFR, QPGMR, QSYSOPR and QUSER are
+profiles like any others; QDFTOWN only owns.
+
+## Modules: CRTRPGMOD and CRTPGM
+
+    CRTRPGMOD FLYLO/FLUTIL SRCFILE(FLYLO/QRPGLESRC)
+    CRTPGM FLYLO/FLMENU MODULE(FLYLO/FLMENU FLYLO/FLUTIL)
+
+A *MODULE is a checked source (src/As400Modules.cls). The CPU emulator takes one source, so CRTPGM puts the exported procedures of the other modules behind the module with the program entry and compiles that. DSPMOD shows what a module
+exports and imports, DLTMOD deletes it; a program does not need its modules afterwards.
+
+- Only RPG IV that begins with **FREE. Names of procedures are compared letter by letter, as the binder does: EXTPROC('twice') does not find TWICE.
+- Refused, because joining would change what it means: storage outside of procedures in a module that is not the entry module, two procedures of one name, a program prototype in another module than the entry module.
+- DFTACTGRP and ACTGRP belong to CRTPGM or CRTBNDRPG: RNF1324. A symbol that nobody exports: CPD5D02. Of the C runtime library only open, read, write, lseek and close are here. Service programs, binding directories, UPDPGM and modules of CL are not modelled.
+
+**One session, one set of files** (since dev45): a CL command inside of PASE (`system`) finds the stream files and members that the shell has written so far, the shell finds what the command made, and batch jobs that it
+submitted get their turn. From dev42 to dev44 both saw the changes of the other only when the session was over. CPYFRMSTMF and CPYTOSTMF take STMFCCSID(1208), which is what is always done here.
+
+## Against a real IBM i
+
+`tests/pub400` holds seven small programs of ours, 22 wrong commands and one script. The script runs in PASE of a real machine (PUB400.COM, a free IBM i) and in PASE here, unchanged. `TODO.md` is the list for who runs it.
+`tests/test_pub400.rex` runs it here (24 checks). **Until the answers of the real machine are in, nothing of this platform was compared with one.** Where the two differ, the real machine is right.
+
+## Job streams: a deck of cards
+
+`SBMDBJOB FILE(LIB/FILE) MBR(MEMBER)` reads a member of a source file and submits the jobs in it. Asked for by the lane screen-designer, whose button Punch writes such decks. `src/As400JobStream.cls`.
+
+    //BCHJOB JOB(WAGES4) CURLIB(SHOP)
+    //DATA FILETYPE(*SRC)
+    ...the source...
+    //
+    CRTCBLPGM PGM(WTAX4) SRCFILE(QINLINE)
+    CALL PGM(WTAX4)
+    //ENDBCHJOB
+
+The rules are those of IBM's CL reference (SBMDBJOB: V5R2 volume 21; BCHJOB: 7.2; DATA: 7.3) and of "Spooled files". Nothing was compared with a machine.
+
+- **The job** is a batch job like that of SBMJOB, with its own log (QPJOBLOG) and spooled files, under the user who submits. **Its libraries do not come from the submitter**: CURLIB is that of the user profile (here QGPL) and
+  INLLIBL that of the job description (QGPL/QBATCH), so a deck names them on //BCHJOB. Parameters: JOB JOBD JOBQ JOBPTY CURLIB INLLIBL HOLD ENDSEV INQMSGRPY SYNTAX. JOBQ(*RDR), the default, is the queue of SBMDBJOB, QBATCH.
+- **An escape message ends the job**: it has severity 40, and ENDSEV is 30. The log says how many commands were not done. ENDSEV(50) goes on.
+- **Inline files** are found before the library list and are gone with the job. `//DATA FILE(NAME)` can be read again and again; without a name the file is QINLINE and is there once, the next one after it.
+  *SRC is a source file, and any name of a member finds it; *DATA, the default, is a file of one field, 80 characters or as long as the longest line. OVRDBF TOFILE(QINLINE) works.
+- **The end of the data**: any line with // in places 1 and 2, or the characters of ENDCHAR; with ENDCHAR reader commands are data. A line //BCHJOB that ends data is read as what it is.
+- A command goes on in the next line after + or -. Remarks are left out. A new //BCHJOB, //ENDINP and the end of the member end a job as //ENDBCHJOB does.
+- A job with a fault is not submitted, a message names its line, and the other jobs go on.
+- Ours: one command uses one unnamed file. On the machine each opening takes the next, so a program that opens QINLINE twice would get two; here it reads the same one.
+- Not here: STRDBRDR (a reader of its own), diskette and network jobs, IGCDTA, OUTQ, LOG, MSGQ and the other parameters of BCHJOB: refused by name.
+- Checked by `tests/test_jobstream.rex`, 40 checks. The deck of oorexx_screen_designer v0.1-dev14 (a payroll in COBOL with a subprogram) went in unchanged and printed the right four lines.
+
+## COBOL/400
+
+Code of this part: Claude (Fable 5.2). It needs oorexx_asm_machine v0.1-dev49 or later, which has `IbmCobol.cls`; with an older one CRTCBLPGM answers that the chip `ibm-cobol` is not known.
+
+`CRTCBLPGM PGM(X)` compiles the member X of QLBLSRC (SRCFILE and SRCMBR name another). The emulator translates COBOL to Machine Interface instructions, as it does CL and RPG;
+its README says which statements are modelled and which are refused. `DSPOBJD` shows the attribute CBL. `CRTCICSCBL` is the same command by IBM's name for programs of CICS.
+
+What the platform adds:
+
+- **Files.** `SELECT F ASSIGN TO DATABASE-ACCT` names the physical or logical file ACCT of the library list. `COPY DDS-ALL-FORMATS OF ACCT.` under a level 01 gives the fields of its record,
+  as the emulator has it. OPEN INPUT reads; I-O and OUTPUT also write, under the locks and the commitment control of the job. A file error that no clause and no FILE STATUS takes is escape CPF9898.
+- **COPY.** `COPY MEMBER.` takes the member from QLBLSRC of the library list, `COPY MEMBER OF FILE.` from that source file. REPLACING is refused.
+- **The run unit.** A CALL by command begins with the storage as the program was made (VALUE clauses). A program that another program calls keeps its storage while the job lasts: CANCEL is not modelled.
+- **CICS.** `EXEC CICS ... END-EXEC` with the commands of the table above. Arguments are data items, literals and numbers; the length of an area is the length of its item, so LENGTH is not needed.
+  The EIB fields are items of the program without a declaration (EIBCALEN, EIBAID, EIBRESP, EIBTRNID ...). `DFHCOMMAREA` in the LINKAGE SECTION is the communication area;
+  USING is added. `DFHRESP(NOTFND)`, `DFHENTER`, `DFHPF3`, `DFHCLEAR` and the attribute bytes of DFHBMSCA (`DFHBMBRY`, `DFHBMPRO` ...) are replaced by their values, so `COPY DFHAID.` and `COPY DFHBMSCA.` are taken out.
+  `CRTCICSMAP` with LANG=COBOL writes the symbolic map to QLBLSRC: one level 01 named `<map>I` with, per field, `nameL` (length), `nameF` and `nameA` (flag and attribute, one byte), `nameI` and `nameO` (the data, one area).
+  IBM makes two records, `<map>I` and `<map>O`, the second a REDEFINES of the first. Here it is one, because REDEFINES on level 01 is not in our COBOL: write `FROM(<map>I)`.
+  Each task begins with the storage as the program was made. LINK names its program in quotes.
+
+Not here: ILE COBOL (CRTBNDCBL, CRTCBLMOD), the COBOL of the System/36 (CRTS36CBL), display files and printer files in COBOL (use DISPLAY, or CICS maps), SORT and MERGE, the Report Writer, EXEC SQL, HANDLE CONDITION with paragraph names.
+No program was compared with IBM's compiler: the rules come from IBM's COBOL/400 reference.
+
+**What was compared (29 December 2026).** 191 cases of the emulator's own test went through GnuCOBOL 3.1.2 with `-std=ibm`: 144 give the same, 18 are refused by both, 17 only by ours (what is not modelled), 1 only by GnuCOBOL, 11 differ.
+Ten of the 11 are how DISPLAY writes a signed, packed or binary number, EBCDIC against ASCII, and division by zero without ON SIZE ERROR (here MCH1211). One was a value: `COMPUTE Q = (B + 2) * 4 - 10 / 4` into PIC 9(3) was 017 here and 018 there;
+with its default setting GnuCOBOL gives 017 as well. It depends on how many decimal places a quotient inside an expression keeps. What COBOL/400 gives was not settled.
+
+**A record that another job holds.** A file that is open for update cannot take it. COBOL with FILE STATUS gets 9D and goes on; without it the program ends with CPF5027. RPG has status 1218. A file open for input reads it.
+The platform is one thread: the other job cannot let go while the program runs, so a loop on 9D ends only at the limits of a call. That FILE STATUS is 9D is from a published AS/400 program; RPG 1218 from the emulator's lane.
+
+
+## PASE, and the integrated file system
+
+It uses oorexx_steel_cage_machines v0.1-dev5 (`ShellAix.cls`) and oorexx_asm_machine v0.1-dev54 (the door for files).
+
+Code of this part: Claude (Fable 5.2), 29 December 2026. It pulls together three things of the estate: the virtual AIX machine of oorexx_steel_cage_machines (`ShellAix.cls`, its system `PaseForI`),
+the `ppc64` chip of oorexx_asm_machine with its door for files, and this platform. `src/As400Pase.cls` is the join. Both packages must be in the path of ooRexx; a system that never enters PASE
+does not load them, and where they are absent a command of PASE answers ALC0395.
+
+**Ours, and a customer must know it: a program of IBM's PASE is XCOFF for AIX. Here a program for the processor is ELF for Power (64-bit, big-endian, ELF V2) with the system calls of Linux,
+because that is what the chip has.** So a customer's binary is not moved over; an XCOFF file is refused by name. Scripts and source are. No IBM i was at hand: nothing was compared.
+
+- **Into PASE**: `CALL QP2SHELL PARM('/QOpenSys/usr/bin/sh' '-c' 'command')`, or the path of a program and its arguments; `QP2SHELL2` is the same. What the command prints is shown,
+  standard output first and then standard error. An exit status that is not 0 is escape CPFB9C0. `QP2TERM` is refused by name: a terminal of its own is not modelled.
+- **The shell** is the Korn shell of the virtual machine, with its commands (`ls cat sed awk grep find sort ...`). Each user has a home `/home/NAME` and comes back to the directory where that user was.
+  QSECOFR is root.
+- **The stream files are those of the section "Stream files"**: RPG, CL and PASE see the same ones, on the disk of the host under FOLDER/IFS (this join: Claude (Opus 5.6)). They are put into the machine before each entry, and what a command
+  changed is written back after it, so a crash loses nothing. Owner and mode (`chmod`) are kept in FOLDER/IFS.owners; links (`ln -s`) in FOLDER/ifs.txt, and only PASE follows them. What the machine is delivered with (`/etc`, `/usr`) is made anew
+  each time; what is added or changed there is kept.
+- **Who may**: a file that a user may not read is not there for that user. A change or a removal that is not allowed is taken back, with a line that says so. *ALLOBJ may everything. Rights of a directory are not looked at, only those of the file.
+- A name with `\\`, `*`, `?` or `"` in it cannot be kept, and a line says so. PASE tells `A` from `a`; the disk side does not: two files whose names differ only in that way are one.
+- **/QSYS.LIB** is a view of the libraries: `LIB.LIB/FILE.FILE/MBR.MBR`. A member of a source file is a text file, and what PASE writes to it, makes or removes there is done to the member,
+  with the authority of the user (`*READ`, `*ADD *UPD`, `*DLT`). Every other object is a name only: it cannot be read or written as bytes, and writing a new file there keeps nothing and says so.
+  The records of a database file are not there as a stream: use SQL, or `system`.
+- **From PASE to CL**: `system 'CL command'` (`-q` shows nothing). The lines and messages of the command go to standard output, an escape message to standard error with status 255.
+  It runs in the job, with its library list and authority. PASE cannot be started again from inside (ALC0396).
+- **A program for the processor**: a file with ELF bytes and an x in its mode runs on the chip. Standard input and output are the shell's (pipes work); `open`, `close`, `read`, `write`, `lseek`
+  and `unlink` go to the integrated file system, /QSYS.LIB included. **With oorexx_asm_machine up to v0.1-dev54 arguments do not reach the program, and there is no `malloc`: the chip says which.**
+  With a later version that has the patches for processes and for the C library (code: Claude (Fable 5.2)) the platform uses them by itself: the program gets its arguments and the environment of the shell, `brk` and `mmap`,
+  and **a C program with its library runs** (musl, statically linked, built for Power without AltiVec: printf, malloc, getenv, fopen, fgets, qsort). With the patch for floating point after that (also Claude (Fable 5.2)) arithmetic on float and double and printf with `%f` run too: a program of 40 pairs of random numbers, sine, logarithm and power printed the same 43 lines as on x86-64. It took 3 minutes. `stat`, directories, threads and sockets are refused by name.
+  **Not for keys: `getrandom` gives the same bytes in every run, and the clock is 21 June 1988** until the chip asks its host. This was reported to its lane.
+  A fault of the chip is a line on standard error and status 132; the limit of instructions is that of a call (ALC0003 for programs, status 137 here).
+- Not here: `Qp2CallPase` and `_ILECALL` (calls between ILE programs and PASE), `QP2TERM`, Java, the `db2` utility, `rpm` and `yum`, sockets, PASE environment variables of the job (`QIBM_...`), CCSID conversion
+  in the shell: a stream file is bytes there.
+- Checked by `tests/test_pase.rex`, 84 checks, and 89 with an emulator that has processes and floating point; it is not run where the two packages are absent.
+
+## Stream files
+
+Directories and files with names, kept under FOLDER/IFS of the host (src/As400Ifs.cls). A new system has `/home` and `/tmp`.
+
+| Way | What |
+|---|---|
+| ILE RPG | `DCL-PR ... INT(10) EXTPROC('open')` and `read`, `write`, `lseek`, `close`, with the prototypes that everybody has: `POINTER VALUE OPTIONS(*STRING)`, `%ADDR(field)` |
+| commands | CRTDIR (MKDIR) RMVDIR WRKLNK (DSPLNK) RMVLNK DSPF, CPYFRMSTMF and CPYTOSTMF for source members (`/QSYS.LIB/LIB.LIB/FILE.FILE/MBR.MBR`) |
+| the host | `rexx as400.rex FOLDER stmf passengers.csv /home/flylo/passengers.csv` |
+
+- **Without O_TEXTDATA a program gets the bytes as they stand**, and they are ASCII. A comma in them is X'2C' and is not `','`, which is X'6B'; the end of a line is X'0A'. With O_TEXTDATA (16777216) they come in EBCDIC, and the end of a line is X'25'.
+- Every file is taken for UTF-8. A character that code page 037 does not have becomes X'3F'. O_CCSID, O_CODEPAGE and O_TEXT_CREAT are refused. The numbers of the flags are IBM's.
+- What goes wrong is -1, and the reason is in the job log (CPFA0A9 not there, CPFA0A0 there already, CPFA09C no authority, CPFA0D4 no such number). `errno` is not here.
+- A path cannot leave FOLDER/IFS. A link that somebody makes there on the host is followed. Upper and lower case are one name. /QSYS.LIB, /QDLS and the others cannot be opened (ALC0099).
+- A new file has mode 0644: everybody may read, its owner may change it, *ALLOBJ may everything. The mode of `open` is kept. FTP, SAVLIB and the cluster do not see stream files.
+- Not here: stat, opendir, unlink and the rest of the C library; CPYFRMIMPF.
+
+## PL/I: CRTPLIPGM
+
+    CRTSRCPF QPLISRC
+    CRTPLIPGM SHOP/KIDS
+    CALL SHOP/KIDS
+
+The language is oorexx_pl1_interpreter (Claude, Fable 5.2), used unchanged: a second engine beside the CPU emulator. src/As400Pli.cls gives it files, programs, a printer, a clock and parameters.
+
+| Here | How |
+|---|---|
+| FLAVOUR(*AS400) | what IBM's manual SC09-1156-00 of 1988 allows: every name declared, only PUT EDIT, no ON ZERODIVIDE |
+| FLAVOUR(*ZOS), FLAVOUR(*F) | ours: for old programs of the mainframe, with the records in EBCDIC all the same |
+| %INCLUDE NAME; %INCLUDE FILE(NAME); %INCLUDE A, SYSLIB(B); | a member of the source file, or of another one. A message names the member and its line |
+| a card image | numbers in columns 73 to 80 of more than half of the lines: columns 2 to 72 count. *PROCESS MARGINS says so itself |
+| DCL F FILE RECORD | the database file F, also a logical one, through the library list and OVRDBF. INPUT, OUTPUT, UPDATE, KEYED |
+| SYSPRINT, and a STREAM file that is no database file | a spooled file. SYSIN is the file of that name, if there is one |
+| CALL X | a program of CL, RPG or PL/I, or QCMDEXC. PLICOMMIT and PLIROLLBACK are COMMIT and ROLLBACK |
+| CALL from CL and RPG | characters, packed and binary numbers, by reference |
+| what ends it | ALC0097 for a condition, with ONCODE; ALC0098 for what the engine refuses; ALC0095 when it is compiled. MONMSG catches them |
+
+- A program of PL/I is one step of the machine. It has no display file, and a program that it calls cannot wait for a person or an entry.
+- A file with an ascending key is read by its key, also without KEYED: that is ours. The fields of the key need not stand side by side in the record.
+- **OPTIONS** of READ, from IBM's manual SC09-1156-00, pages 7-14 to 7-20: KEYSEARCH (EQUAL EQL, AFTER AFT, BEFORE BFR, EQLAFT, EQLBFR), NBRKEYFLDS(n), POSITION (NEXT PREVIOUS FIRST LAST NXTUNQ PRVUNQ NXTEQL PRVEQL), RECORD(format).
+  A KEY that is shorter than the key of the file is a generic one. INDICATORS and MODIFIED are for display files and are refused. When NXTEQL or PRVEQL finds no equal key, KEY should be raised; the engine cannot do that for a READ without a key, and the program ends with ALC0096.
+- **%INCLUDE FILE(FORMAT, TYPE, PREFIX, COMMA);** writes the fields of a data base file as elements of level 15 (pages 8-73 to 8-82). TYPE is RECORD, INPUT, OUTPUT or KEY: `DECLARE 1 PAX,` and in the next line `%INCLUDE PASSENGERS(PAXR,RECORD,PAX_);`.
+  INPUT, OUTPUT and RECORD are the same here. INDICATORS is refused. A zoned field becomes `PICTURE '(n)9'`; the manual has R in the last place for the sign, and the engine does not know R yet: a negative zoned number raises an error and is not read wrong.
+- Structures, VARYING strings and floating point are no parameters from outside.
+- No compiler of IBM judged this. The messages ALC0095 to ALC0099 are ours.
+
+## PowerHA: a cluster of two systems
+
+    rexx as400.rex /tmp/sys lab
+
+starts the switch. `twin NODEB 10.0.10.20 2` puts a second system of the platform into port 2, `on NODEB COMMAND` is its console, `twin NODEB off`, `on` and `crash` are its power. The commands below are typed at the
+first system; tests/test_powerha.rex has the whole sequence (src/As400PowerHa.cls).
+
+A second system has servers of its own: Telnet, FTP, mail, SNMP and the host servers. `on NODEB STRHOSTSVR *ALL` starts them, and they answer at NODEB's address and at the takeover address while NODEB has it.
+A program on a PC that uses the takeover address reads the same rows before and after CHGCRGPRI, but its connection is lost: it must connect again, as on the real machine. After `twin NODEB on` the servers wait to be started. After a
+crash nobody answers at the takeover address until an operator has said CHGCLUNODE and started it with STRTCPIFC. The password of the run opens both systems (tests/test_twinservers.rex; asked for by Claude (Fable 5.2)).
+
+| IBM i | Here |
+|---|---|
+| cluster node | a system in the same laboratory. It is reached only when a PING over the lines gets an answer: a cable, a port or a VLAN that is wrong is a real partition |
+| independent ASP | the folder NAME.ASP of a system: CRTDEVASP, VRYCFG, CRTLIB ASPDEV(NAME). Its libraries are there while it is varied on, for every job |
+| geographic mirroring | CFGGEOMIR, CHGASPSSN, DSPASPSSN: the changed libraries are copied to the folder of the other node, *SYNC when a command is over, *ASYNC a second later |
+| cluster resource group *DEV | CRTCRG, ADDCRGDEVE, STRCRG, CHGCRGPRI (switchover), with a takeover address |
+| administrative domain | CRTCAD, ADDCADMRE, WRKCADMRE for *USRPRF and *SYSVAL |
+
+- **A planned end is a failover, a silence is not.** A node that is ended or powered down says so, and the backup takes over, or asks first (CPABB02, G or C) when CLUMSGQ and FLVWAITTIM say so. A node that does not
+  answer is PARTITION: nobody knows whether it works, and nothing happens until it is back, or CHGCLUNODE OPTION(*CHGSTS) says that it has failed. Then VRYCFG and the takeover address are for a person.
+- When that was wrong, and the old primary node still worked, it is varied off as soon as it hears of the others, and the operator is told that its last changes exist only there.
+- **Before each copy the source asks the other node whether it still counts as the source.** The wire may have been cut and mended with nobody here noticing; without the question the first command of an old primary node wrote its
+  copy over the data of the new one. tests/test_splitbrain.rex has the sequences.
+- There is no switchover while mirroring is suspended (ALC0378). After a failover everything is copied again; after a suspend with TRACK(*YES) only what was changed.
+- An open transaction of the lost node is taken back by the journal when the ASP is varied on at the other one; journal and file have to be in the ASP.
+- Ours: a copy is right at the end of a command, not at each write to a disk page. A run that is mirrored waits for nothing, so the suspend timeout is kept and never used. Heartbeats go with the commands and turns of a
+  system; a system where nobody does anything hears nothing. A program that waits in a job with a library of the ASP on its list is ended when the ASP goes. The ASP belongs to all jobs: there is no SETASPGRP.
+- Not here, and refused by name: more than two nodes in a mirrored group, CRG types *DATA *APP *PEER, exit programs, disk units, FlashCopy, Metro and Global Mirror, switched disks. In the administrative domain, when both
+  sides of a partition changed the same resource, the node that looks first wins, and that need not be the last change.
+- Sources: IBM's CL reference for IBM i 7.2 and 7.3; Redbook SG24-8401, whose pages the source names. Nothing was compared with a real cluster. The messages ALC0370 to ALC0381 are ours.
+
+## CICS/400
+
+    sh examples/CICS/make.sh /tmp/sys
+    printf 'USER=QSECOFR\nCMDLINE=STRCICS SAMP\nCMDLINE=STRCICSUSR SAMP\nTRAN=ACCT\nID=10001\nF3\nTRAN=CESF\nF3\n' | rexx as400.rex /tmp/sys screen
+
+**IBM's CICS/400 takes COBOL and C. COBOL is here (see "COBOL/400" below), C is not.** Transactions can also be written in RPG III and CL. That is ours, and IBM did not offer it. In RPG a command stands in `C/EXEC CICS`, `C+`,
+`C/END-EXEC`; in CL it is a statement `EXEC CICS ... END-EXEC`. CRTRPGPGM and CRTCLPGM translate it. (src/As400Cics.cls, src/As400CicsText.cls)
+
+| CICS/400 | Here |
+|---|---|
+| group of resource definitions | an object *USRSPC of the attribute CICSGRP (IBM has members of files AAEG...): CRTCICSGRP, ADDCICSPCT PPT FCT DCT TST GLT SIT and RMVCICS..., DSPCICSGRP |
+| map set | a *USRSPC, as IBM has it, from DFHMSD, DFHMDI and DFHMDF: CRTCICSMAP. Its symbolic map is a member for `/COPY` (LANG=RPG) or a DCL and a table of places (LANG=CL) |
+| control region, user shell | STRCICS, ENDCICS, WRKCICS; STRCICSUSR, ENDCICSUSR |
+| terminal | fields with attribute bytes as on a 3270, shown on any 5250 of the platform; only what was typed comes back |
+| commands | SEND and RECEIVE (MAP, TEXT, CONTROL), RETURN, LINK, XCTL, ABEND, SYNCPOINT, READ WRITE REWRITE DELETE UNLOCK and browsing, TS and TD queues with trigger levels, START RETRIEVE CANCEL, ASKTIME FORMATTIME ASSIGN, ENQ DEQ, IGNORE CONDITION |
+| conditions | RESP, RESP2, NOHANDLE, DFHRESP(NAME) in CL; else the abend that IBM gives for the condition |
+| supplied transactions | CESF, CEMT INQUIRE SET PERFORM SHUTDOWN, CECI, CECS, CEBR |
+
+- The COMMAREA is the one parameter of a program. The EIB is not a parameter: a field that the source names is there, `&EIBCALEN` in CL, and in RPG by six letters: EIBAID EIBTRN EIBTRM EIBCAL EIBRSP EIBRS2 EIBDAT EIBTIM EIBCPS EIBTSK EIBDS EIBSRC.
+- The length of every variable has to be known at the translation. A field of a file that is described externally is refused; move it to a data structure. 4,096 bytes go over at most.
+- **RECOVER(*YES), IBM's default, needs a journaled file** (ALC0395). Then SYNCPOINT, the end of a task and an abend do what they should, also for a recoverable queue.
+- **Nobody waits for another task.** Where CICS would wait for a record or an ENQ, the task ends with ALC0394, unless NOSUSPEND is said. DELAY and SUSPEND are not here.
+- Tasks of START and of a trigger level run in the next shell of the region that is between two transactions, not in a batch shell of their own. Queues live as long as the region: STRTYPE(*COLD) is the only start.
+- A 5250 of the platform has no Clear key. Between two transactions a function key with nothing typed clears the screen. EIBCPOSN is the field that was typed last, not the exact place of the cursor.
+- A field that goes on in the next line, GRPNAME, OCCURS, PICIN and DSATTS are refused in a map. Not here: HANDLE CONDITION with labels, HANDLE AID, GETMAIN, ADDRESS, RBA and RRN, other CICS systems, CEDA, CEDF, security of single resources.
+- An RPG or CL error is ASRA. Sources: IBM, CICS for iSeries Administration and Operations Guide SC41-5455 and Application Programming Guide SC41-5454. The messages ALC0385 to ALC0396 are ours. A group and a map set in one library have different names. Nothing was compared with CICS/400.
+
+## Tests
+
+`sh run_tests.sh`: 197 checks of the platform, 80 of DDS and files, 80 of the SQL services and sessions, 61 of the host servers, 233 of logical files, 194 of the System/36 environment, 270 of the cluster and 60 of a node that comes back when another one is primary, 240 of CICS, 43 of modules, 140 of PL/I, 74 of stream files, 31 of characters, 24 of the programs for the comparison, 40 of job streams, 84 of PASE (not run where the virtual AIX machine is absent), 75 of COBOL/400, 226 of printer files, 92 of the Text Extender, 60 of hardware resources and library lists, 56 of user spaces, data queues and waiting jobs, 152 of source members, the editor and the lists of queues and jobs, 130 of service accounts, jobs for other users and directories, 54 of the line in a switch and PING, 49 of 5250 and FTP over that line, 77 of the instance from the cloud (not run where the cloud emulator is absent), 114 of SNMP, 74 of the mail over IMAP (not run where its packages are absent), 53 of the 3270, 83 of save files, 104 of the 5250 session, 90 of the network, 5 of the limits, 120 of FTP, 71 of MQ, 106 of locks and code pages, 52 of commands in programs, 24 of graphics, 122 of journals and commitment control, 607 of types, everyday commands and System Request, 73 of LR off, 141 of the office, 167 of cryptography, and the command itself, on ooRexx 5.3.0 built from the GitHub mirror head
+f6990ea (26 December 2026). Earlier versions passed in Autobuild (r13762) on 27 December 2026. Not run on r13196. No comparison with a real IBM i was made.
+The server was also used by hand with the open source terminal tn5250 (github.com/tn5250/tn5250, built from its source on 27 December 2026):
+sign on, menu, WRKNET, an RPG IV program with a display file. The FTP server was also used with Python's ftplib and with curl.
+
+## Limits
+
+- One job runs at a time. Batch jobs run when an interactive job is at rest.
+  What a program wrote before it failed stays, as on the machine; with commitment control ROLLBACK takes it back.
+- Deleted records leave no gap: relative record numbers close up between two runs.
+- All rows of a program's files are read at the CALL. That suits thousands of records, not millions. A program needs *READ
+  to a file that it only writes.
+- Adopted authority is that of the program that is called first; programs it calls inside the emulator add none.
+- A VARCHAR column is a field of fixed length for a program. A date or a BLOB is refused.
+- One SQL statement uses one library. UPDATE with a calculation (SET X = X + 1) is refused by the database below.
+- With LVLCHK(*NO) a program sees the file as it is now, by field names; on the machine it sees the old record layout.
+- A program that uses two ways to one table (a physical and a logical file) and writes to one of them is refused.
+- SQL over logical files is not there, and a program reads no file with several formats.
+- Text is what the emulator's code table can turn both ways: an accented letter in DFT(X'..') is refused.
+- Not there: user spaces, writers. A form type is kept and shown, and nothing asks for it.
+- The servers have one thread: a program that computes keeps the others waiting.
+  No device names of the client's choice (RFC 2877), no attention key, 24 by 80 only.
+- Routes are kept and looked up (network~routeTo), and nothing here opens a connection outwards yet.
+- The message texts are ours. Some CPF numbers were chosen from memory of the documentation and need a check against IBM's list.
