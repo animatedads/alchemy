@@ -1,0 +1,28 @@
+     A* Customer maintenance: one record to edit, one to confirm a delete.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R CUSTREC
+     A                                      CA03(03 'Exit')
+     A                                      CF06(06)
+     A                                  1 30'Customer Maintenance'
+     A                                      DSPATR(HI)
+     A                                  1 72DATE
+     A                                      EDTCDE(Y)
+     A                                  4  5'Customer number:'
+     A            CUST#          6  0O  4 24EDTCDE(Z)
+     A                                  5  5'Name:'
+     A            NAME          30A  B  5 24CHECK(LC)
+     A* The balance is shown in red when indicator 40 is on.
+     A                                  6  5'Balance:'
+     A            BALANCE        9  2O  6 24EDTCDE(J)
+     A  40                                  COLOR(RED)
+     A                                  7  5'Credit limit:'
+     A            LIMIT          7  0B  7 24EDTCDE(3)
+     A                                    +2'whole pounds; it''s checked when a-
+     A                                      n order comes'
+     A            LASTKEY        6A  H
+     A            MSG           70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit'
+     A                                 24 15'F6=Add'
+     A          R CONFIRM
+     A                                 10 10'Delete this customer?'
+     A            ANSWER         1A  I 10 33VALUES('Y' 'N')
