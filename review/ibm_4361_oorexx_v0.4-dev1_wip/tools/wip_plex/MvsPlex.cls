@@ -1,0 +1,61 @@
+/* MvsPlex.cls - two or more MVS systems on one JES2 spool. TK5 stays as it is: every system has its own copy of the volumes in the machine,
+   a few cards are exchanged there, and the volume with the spool is one object for all.
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 29 December 2026. */
+::options digits 20
+::class MvsPlex public
+::attribute plex get
+::attribute machines get
+::attribute said get
+::method init
+  expose plex machines names said work volumes emulator
+  use arg work,volumes,emulator,names                      /* NAMES: the SMF identifications, four characters each */
+  plex=.S370Sysplex~new; plex~quantum=3000; machines=.array~new; said=.array~new; call SysMkDir work
+  do i=1 to names~items; self~define(i); end
+::method define private
+  expose plex machines names said work volumes emulator
+  use arg i
+  w=work"/"names[i]; call SysMkDir w; o=.array~new
+  do l over .stream~new(emulator"/tools/tk5.conf")~arrayin
+    k=l~word(1); if k="folder" then l="folder dasd="volumes "operator="w "spool="w "cards="w"/cards tapes="w"/tapes"; if k="reader" then l="reader" l~word(2)
+    if k="console" then l="console 0009 connect=operator:console.log replies="emulator"/tools/tk5.conf.replies"; if k="processor" then l=l~changestr("000611","00061"i); if k="display" then l=l~changestr("tn3270:3270","panel:"); if k="lan" then iterate
+    o~append(l)
+  end
+  p=w"/machine.conf"; f=.stream~new(p); f~open("write replace"); f~arrayout(o); f~close
+  m=.S370Configuration~read(p)~build; machines~append(m); said~append(.PlexConsole~new(self,i,w"/said.log")); m~connection("0009")~listener=said[i]
+  if i>1 then m~attach("0249",.S370Disk~new(machines[1]~channels~device("0249")~volume))
+  plex~join(m); plex~member(i)~stopped="not loaded"
+  r=m~channels~device("0390")~volume
+  self~exchange(r,758,"    SID=TK5R,","    SID="names[i]",")
+  self~exchange(r,756,"PARM='WARM,NOREQ'",word("PARM='COLD,NOREQ' PARM='WARM,NOREQ'",1+(i>1)))
+  self~exchange(r,1950,"********       * NOTE: CHANGING ANY OF THE FOLLOWING WILL","S1  SID="names[1]"                     THE SYSTEMS ON THIS SPOOL")
+  if names~items>1 then self~exchange(r,1950,"********       * REQUIRE A COLD START OR FORMAT","S2  SID="names[2])
+::method exchange                                          /* a text on a track for another one of the same length */
+  use arg volume,track,old,new
+  h=volume~heads; new=new~left(max(old~length,new~length)); old=old~left(new~length); a=.S370Text~toEbcdic(old); b=.S370Text~toEbcdic(new); n=0
+  do r over volume~update(track%h,track//h); c=r[3]~countstr(a); if c>0 then do; r[3]=r[3]~changestr(a,b); n=n+c; end; end
+  if n=0 then raise syntax 40.900 array("not on track" track":" old); return n
+::method load; expose machines names; use arg i; machines[i]~load("0390"); self~note(names[i] "is loaded")
+::method note; expose plex; use arg t; say format(plex~time/10000000,6,1) t
+::method clock; expose plex; return plex~time/10000000
+::method go; expose plex; use arg seconds; w=plex~run((seconds*10000000)%1); do m over plex~members; if m~stopped\=="" & m~stopped\=="not loaded" then raise syntax 40.900 array("member" m~number "stopped:" m~stopped m~machine~cpu~pswString~c2x); end; return w
+::method await                                             /* until system I says this; .false when it does not within so many seconds of their clock */
+  expose said
+  use arg i,text,seconds=300,from=1
+  e=self~clock+seconds; do while self~clock<e; if said[i]~has(text,from) then return .true; self~go(0.5); end; return said[i]~has(text,from)
+::method command; expose machines said names; use arg i,text,seconds=3; at=said[i]~lines~items+1; machines[i]~connection("0009")~say(text); self~note(names[i] "<" text); self~go(seconds); return said[i]~lines~section(at)
+::method job                                               /* cards for the reader of system I */
+  expose machines
+  use arg i,cards
+  d=.array~new; do l over cards; d~append(.S370Text~toEbcdic(l~left(80))); end; machines[i]~channels~device("000C")~deck(d)
+::method save; expose machines work names; use arg name; do i=1 to machines~items; .S370State~save(machines[i],work"/"name"."names[i]); end; self~note("saved as" name)
+::method restore
+  expose machines work names plex
+  use arg name; do i=1 to machines~items; .S370State~load(machines[i],work"/"name"."names[i],"changed"); plex~member(i)~stopped=""; end; plex~since(machines[1]~cpu~now); self~note("went on from" name)
+::class PlexConsole
+::attribute lines get
+::method init; expose lines plex i path; use arg plex,i,path; lines=.array~new; call SysFileDelete path
+::method line; expose lines plex path; use arg s; s=s~strip("T"); lines~append(s); f=.stream~new(path); f~open("write append"); f~lineout(format(plex~clock,6,2) s); f~close
+::method has; expose lines; use arg text,from=1; do j=from to lines~items; if lines[j]~pos(text)>0 then return .true; end; return .false
+::requires "S370State.cls"
+::requires "S370Configuration.cls"
+::requires "S370Sysplex.cls"

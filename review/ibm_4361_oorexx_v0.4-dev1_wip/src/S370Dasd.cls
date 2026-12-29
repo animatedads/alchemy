@@ -104,12 +104,13 @@
   type=volume~type; cyl=0; head=0; pos=0; state="INDEX"; mask=0; xmark=0; found=0; sector=0; t=volume~track(0,0)
 ::method delay; return 2000
 ::method state
-  expose volume type cyl head pos state mask xmark found sector
-  d=self~state:super; d["type"]=type; d["path"]=filespec("name",volume~path)
+  expose volume type cyl head pos state mask xmark found sector joint
+  d=self~state:super; if joint then do; d["reserved"]=(volume~holder==self); d["owed"]=volume~waiting~hasItem(self); end; d["type"]=type; d["path"]=filespec("name",volume~path)
   d["cyl"]=cyl; d["head"]=head; d["pos"]=pos; d["state"]=state; d["mask"]=mask; d["xmark"]=xmark; d["found"]=found; d["sector"]=sector; return d
 ::method restore
-  expose volume type cyl head pos state mask xmark found sector
+  expose volume type cyl head pos state mask xmark found sector joint
   use arg d
+  if joint then do; if d["reserved"]=1 then volume~holder=self; if d["owed"]=1 then if \volume~waiting~hasItem(self) then volume~waiting~append(self); end
   self~restore:super(d); if d["type"]\==type | d["path"]\==filespec("name",volume~path) then raise syntax 40.900 array("another volume than the one frozen" self~number d["path"] volume~path)
   w=.S370Bytes; cyl=w~whole(d["cyl"]); head=w~whole(d["head"]); pos=w~whole(d["pos"]); state=d["state"]; mask=w~whole(d["mask"]); xmark=w~whole(d["xmark"]); found=w~whole(d["found"]); sector=w~whole(d["sector"])
 ::method settled; expose volume cyl head t; t=volume~track(cyl,head)

@@ -11,7 +11,7 @@ No program of MVS uses it yet.
 | Sysplex timer | One clock. The machines run in turns of 0.2 ms (`quantum`). Whoever comes to the facility or to a shared disk is first brought up to the latest time seen there, so nobody finds something that was written later than his own now. |
 | Coupling facility | Structures with a name: locks, lists, cache |
 | Coupling links | `DIAGNOSE` (X'83'); the processor waits for the answer |
-| Signals | External interruption X'0020', let in by bit 26 of control register 0 |
+| Signals | External interruption X'0020', let in by bit 26 of control register 0; only to a system that has given an order since it was loaded |
 | Validity bits | One bit for each buffer, in the machine's own storage. The facility puts it out without interrupting anybody. |
 | Shared disk | RESERVE and RELEASE keep other machines out: SIO gives condition code 1 with *busy*, and *device end* follows when the disk is free |
 | Fencing | A member's channels stop. Its processor may run on; nothing it does reaches a disk or the facility. |

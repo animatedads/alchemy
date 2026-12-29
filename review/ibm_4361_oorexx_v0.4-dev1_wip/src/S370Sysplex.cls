@@ -25,6 +25,7 @@
   m=.S370Member~new(members~items+1,machine); members~append(m); machine~cpu~coupling=self; machine~cpu~member=m
   if members~items>1 then machine~cpu~setTodBase(members[1]~machine~cpu~todBase); self~align(m); return m~number
 ::method align private; expose time seen; use arg m; n=max(time,seen)-m~machine~cpu~now; if n>0 then m~machine~cpu~skip(n)
+::method since; expose time seen; use arg now; time=max(time,now); seen=max(seen,now)            /* the members were thawed: this is the time now */
 ::method member; expose members; use arg n; if \n~datatype("W") then return .nil; if n<1 | n>members~items then return .nil; return members[n]
 ::method alive; expose members; n=0; do m over members; if \m~fenced then n=n+2**(m~number-1); end; return n       /* member 1 is the last bit */
 ::method meet                                              /* somebody comes to a thing that all share; the time of this meeting is his alone */
@@ -62,11 +63,11 @@
   if m~fenced then return 1
   m~fenced=.true; m~machine~channels~fence; self~letGo(m)
   do o over members; if o\==m then self~tell(o,self~MEMBER_GONE); end; return 0
-::method letGo private; expose structures; use arg m; do n over structures~allIndexes~sort; structures[n]~letGo(m,self); end; m~vector=-1; m~vectorBits=0; m~news=0
+::method letGo private; expose structures; use arg m; do n over structures~allIndexes~sort; structures[n]~letGo(m,self); end; m~vector=-1; m~vectorBits=0; m~news=0; m~knows=.false
 ::method rejoin                                            /* it has been loaded again: a new system with nothing in its hands */
   use arg m
   self~letGo(m); m~fenced=.false; m~stopped=""; m~machine~channels~unfence; self~align(m)
-::method tell; use arg m,what; if m~fenced then return; m~news=self~with(m~news,what); m~machine~cpu~external(32)
+::method tell; use arg m,what; if m~fenced then return; m~news=self~with(m~news,what); if m~knows then m~machine~cpu~external(32)       /* a system that has never given an order would not know what it means */
 ::method with class; use arg a,b; return bitor(d2c(a,4),d2c(b,4))~c2d
 ::method with; forward to (self~class)
 
@@ -78,7 +79,7 @@
 ::method couple
   expose structures counts
   use arg cpu,order,at
-  m=cpu~member; order=order-3072; if at//8\=0 | order<0 then return -6
+  m=cpu~member; m~knows=.true; order=order-3072; if at//8\=0 | order<0 then return -6
   b=cpu~f(at,48); if b==.nil then return -cpu~pcode
   if \cpu~canStore(at,48) then return -cpu~pcode
   o=.directory~new; o["structure"]=b~left(8); na=b~substr(9,4)~c2d; nl=b~substr(13,2)~c2d; o["mode"]=b~subchar(15)~c2d; o["at"]=b~substr(17,4)~c2d; o["room"]=b~substr(21,4)~c2d; o["number"]=b~substr(25,4)~c2d
@@ -129,9 +130,10 @@
 ::attribute fenced
 ::attribute stopped                                        /* why its processor does not go on, or nothing */
 ::attribute news
+::attribute knows                                          /* it has given an order since it was loaded */
 ::attribute vector
 ::attribute vectorBits
-::method init; expose number machine; use arg number,machine; self~fenced=.false; self~stopped=""; self~news=0; self~vector=-1; self~vectorBits=0
+::method init; expose number machine; use arg number,machine; self~fenced=.false; self~stopped=""; self~news=0; self~knows=.false; self~vector=-1; self~vectorBits=0
 ::method mark                                              /* one bit in this member's own storage, without asking its processor */
   use arg i,on
   a=self~vector+i%8; c=self~machine~cpu; v=c~peek(a,1); p=d2c(2**(7-i//8),1); if on then v=bitor(v,p); else v=bitand(v,bitxor(p,"FF"x)); c~load(a,v)
