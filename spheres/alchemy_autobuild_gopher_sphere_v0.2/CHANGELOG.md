@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.2 (2026-12-29)
+- New articles for Autobuild v0.5.5: `autobuild.slots-and-rooms` (three builds at once, each isolated; a FAIL
+  comes only from a run alone), `autobuild.what-waits-for-what` (a submission that needs another one in the
+  queue is held), `autobuild.withdraw` (taking a waiting submission out of the line).
+- `autobuild.current-state` replaced: the service is running and writing receipts; v0.5.4 is on main, v0.5.5 is
+  submitted and not installed.
+- The other articles are v0.1's, unchanged. `autobuild.operations` still names v0.5.1 paths; the commands are
+  the same with the installed version's folder.
+
+Architecture: Tom Dyer. Coding (autobuild v0.5.5) and this sphere version: Claude (Fable 5.2).
+
+## 0.1 (2026-10-24)
+- First sphere for Alchemy Autobuild: start-here, current state, Git and ZIP submission, integration.json
+  contract, evidence and receipts, failure history, operations.
+- Every article carries machine-resolvable provenance (file SHA-256 and line range on main).
+- Records a new finding: autobuild extracts packages with Python zipfile, which drops execute bits.
+
+Architecture: Tom Dyer. Coding (autobuild v0.1-v0.5): ChatGPT; v0.5.1 and this sphere: Claude (Opus 5.5).
