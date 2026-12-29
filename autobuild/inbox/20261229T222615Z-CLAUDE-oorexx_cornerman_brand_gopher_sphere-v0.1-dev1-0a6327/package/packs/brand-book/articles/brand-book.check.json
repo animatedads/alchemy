@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "brand-book.check",
+ "kind": "article",
+ "section": "use",
+ "sphere": "brand-book",
+ "version": "0.1-dev1",
+ "title": "check: after writing",
+ "summary": "brand.check takes the text and the same place. It finds NEVER (a word the brand does not use), INSTEAD (a better word is known), the marks of a claim that may not be said here and now (DRAFT, REFUSED, WITHDRAWN, EXPIRED, NOT_HERE), UNBACKED (a figure with %, or a watched word such as guaranteed, covered by no claim that may be said), TOO_LONG and MISSING for the channel. Each finding has the words as they stand and their place in characters from 1, so a page can mark them. A word inside another word is not found. in is true when nothing was found. The same text and revision give the same answer. Limit: it knows words and marks, not meanings; a claim said in other words passes. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "check never changes the book.",
+  "It says its limit in every answer."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/src/BrandBook.cls",
+   "sha256": "ca0e3a2c0c235a0c7a1d60ecb5a2b4c842a039fa8533d4df3da4f8e8f3c057f5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/tests/book.rex",
+   "sha256": "88f9f5e73fc9cc698f645028dc28613ff9700e05da153420fcd4fd191c2e3ec9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/plugin/brand/brand.js",
+   "sha256": "d79ead3b5ed5347804388fbbf12ff4b424d5a03032213f4d1843ca064356f3e8"
+  }
+ ],
+ "related": [
+  "brand-book.start",
+  "brand-book.layers",
+  "brand-book.claims",
+  "brand-book.brief",
+  "brand-book.effect",
+  "brand-book.before",
+  "brand-book.evidence"
+ ]
+}

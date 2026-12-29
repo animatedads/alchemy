@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "brand-book.layers",
+ "kind": "article",
+ "section": "start",
+ "sphere": "brand-book",
+ "version": "0.1-dev1",
+ "title": "Four layers, each on the one before",
+ "summary": "1 the book, src/BrandBook.cls: the rules, no file and no network. 2 the API, src/BrandService.cls: 14 tools as data in the class BrandTools (name, effect, title, arguments), and call(request) to reply; a refusal has a code and a sentence. 3 Cornerman, plugin/brand: the same tools over MCP and the web door, in the plugin's own MI, with the meters brand.briefs and brand.checks. 4 the page, plugin/brand/brand.html: all that a person sees comes from the tools that an LLM calls. The manifest is made from BrandTools by tools/make_manifest.rex, and a test fails when they differ. To add a tool, add its line in BrandTools and a method do_NAME, then make the manifest again. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "What a tool takes is said in one place: BrandTools.",
+  "The core names the tenant; a caller never does."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/src/BrandService.cls",
+   "sha256": "1c7f79b0dbf80a2040419b51c3e6a936e8ce85d094d015a2ad2913a510e7b8c9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/tools/make_manifest.rex",
+   "sha256": "92b3d56e93d45f0a954cb58a929fdd4c5fa03fa7acaa4a219b9af9cd6ecbe50d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/plugin/brand/BrandSurface.cls",
+   "sha256": "7ba6f8beb21d6b6d454c8fb7ac173a83d5d52e02c6868baa23c92d18f16f79cd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev1/plugin/brand/brand.js",
+   "sha256": "d79ead3b5ed5347804388fbbf12ff4b424d5a03032213f4d1843ca064356f3e8"
+  }
+ ],
+ "related": [
+  "brand-book.start",
+  "brand-book.claims",
+  "brand-book.brief",
+  "brand-book.check",
+  "brand-book.effect",
+  "brand-book.before",
+  "brand-book.evidence"
+ ]
+}
