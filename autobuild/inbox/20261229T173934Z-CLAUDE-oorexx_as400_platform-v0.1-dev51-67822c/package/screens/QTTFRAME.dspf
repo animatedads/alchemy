@@ -1,0 +1,42 @@
+     A* The console of PASE: what the shell printed, and a command line.
+     A* Code: Claude (Opus 5.6).  Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SHELL
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Disconnect')
+     A                                      CF06(06 'Print')
+     A                                      CF07(07 'Backward')
+     A                                      CF08(08 'Forward')
+     A                                      CF09(09 'Retrieve')
+     A                                      CF11(11 'Wrap')
+     A                                      CF13(13 'Clear')
+     A                                      CF17(17 'Top')
+     A                                      CF18(18 'Bottom')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A            L01           78A  O  3  2
+     A            L02           78A  O  4  2
+     A            L03           78A  O  5  2
+     A            L04           78A  O  6  2
+     A            L05           78A  O  7  2
+     A            L06           78A  O  8  2
+     A            L07           78A  O  9  2
+     A            L08           78A  O 10  2
+     A            L09           78A  O 11  2
+     A            L10           78A  O 12  2
+     A            L11           78A  O 13  2
+     A            L12           78A  O 14  2
+     A            L13           78A  O 15  2
+     A            L14           78A  O 16  2
+     A            L15           78A  O 17  2
+     A            L16           78A  O 18  2
+     A            L17           78A  O 19  2
+     A                                 21  2'===>'
+     A            CMD1          73A  B 21  7DSPATR(UL)
+     A                                      CHECK(LC)
+     A            CMD2          78A  B 22  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                 23  2'F3=Exit F6=Print F7/F8=Roll F9=Ret-
+     A                                      rieve F11=Wrap F12=Disconnect F13=-
+     A                                      Clear'
+     A            MSG           78A  O 24  2DSPATR(HI)
