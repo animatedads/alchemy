@@ -78,6 +78,7 @@
   d=.array~new; do l over x; d~append(.S370Text~toEbcdic(l~left(80))); end; said~empty; self~note("job" name", " x~items "cards"); machine~channels~device("000C")~deck(d); n=0; t=time("F")
   do forever; self~go(1); n=n+1; if self~said("$HASP395" name~left(8)) | self~said("$HASP395" name" ") then leave; if self~said("IEF452I" name) | self~said("IEFC452I" name) then self~wrong("JCL error in job" name", see prt00e.txt"); if n>limit then self~wrong("job" name "does not end"); end
   do 600 until self~said("$HASP250" name); self~go(1); end; self~go(5); machine~connection("000E")~page; f=.stream~new(p); f~open("read binary"); f~seek("="was+1 "read"); out=f~charin(was+1,f~query("size")-was); f~close
+  if worst=="ANY" then return out                          /* the caller reads the codes himself */
   bad=.array~new; do l over out~makearray("0a"x); parse var l "IEF142I" job step . "COND CODE" code .; if code\="" then do; self~note(l~substr(l~pos("IEF142I")+8)~space); if code~datatype("W") then if code>worst then bad~append(l~strip); end; if l~pos("IEF450I")>0 | l~pos("IEF272I")>0 then bad~append(l~strip); end
   self~note("job" name "ended after" (time("F")-t)%1000000 "s"); if bad~items>0 then do; do l over bad; self~log~log(.Log~WARN,l); end; self~wrong("job" name "did not go well, see prt00e.txt"); end; return out
 ::method member                                            /* a member of a card library, as lines */

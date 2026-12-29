@@ -48,10 +48,21 @@
   p~typeHere("EXEC '"self~HLQ".KICKSSYS."self~LEVEL".CLIST(KICKS)'"); d~press("ENTER"); do 40 until p~has("Mike Noel"); if \build~see(p,.array~of("***","Mike Noel"),120) then leave; if p~has("***") then do; d~press("ENTER"); build~go(20); end; end
   build~write("kicks.txt",p~rows); if \p~has("Mike Noel") then return self~lost("the first screen of KICKS",p)
   do 9 while p~has("Mike Noel"); build~see(p,"nothing",5); d~press("CLEAR"); build~see(p,"Mike Noel",20); end; p~typeHere("KSSF"); d~press("ENTER"); if \self~ready(d) then return self~lost("READY after KSSF",p); p~typeHere("LOGOFF"); d~press("ENTER"); build~see(p,"nothing",5); return .true
-/* ENTER at every *** and at every full screen that offers END, until READY */
+/* ENTER at every *** and PF3 at every full screen, until READY stays. A key goes in once, and then we wait as at a locked keyboard: ISPF takes seconds to
+   end, and a PF3 every two seconds keeps it from ending at all. The READY between two steps of the logon procedure does not count */
 ::method ready
   use arg d; p=d~panel; build=self~build
-  do 30; if \build~see(p,.array~of("READY","***","Option ==","Command ==","===>"),90) then return .false; if p~has("READY") then return .true; if p~has("***") then d~press("ENTER"); else d~press("PF3"); build~see(p,"nothing",2); end; return .false
+  do 30
+    if \build~see(p,.array~of("READY","***","===>"),90) then return .false
+    last=self~last(p)
+    select
+      when last=="READY" then do; build~see(p,"nothing",8); if self~last(p)=="READY" then return .true; end
+      when last=="***" then do; d~press("ENTER"); build~see(p,"nothing",2); end
+      when p~has("===>") then do; d~press("PF3"); build~see(p,.array~of("READY","***"),60); end
+      otherwise build~see(p,"nothing",2)
+    end
+  end; return .false
+::method last private; use arg p; x=""; do l over p~rows; if l~strip\=="" then x=l~strip; end; return x
 ::method lost; use arg what,p; self~build~write("lost.txt",p~rows); return self~in("",what", see lost.txt")
 ::routine label; use arg text; return .S370Text~toEbcdic(text~left(80))
 ::requires "AosBuild.cls"
