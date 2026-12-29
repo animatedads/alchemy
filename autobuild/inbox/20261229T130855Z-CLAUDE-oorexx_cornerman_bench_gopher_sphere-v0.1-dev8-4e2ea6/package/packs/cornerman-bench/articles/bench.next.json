@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev8",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "No node runs the starter yet; KVM and a real MI were not tried. The page inside Cornerman, and panels for the Console and the desktop app. C and the chips fit in a heap of 32 MiB (measured with dev3); C++ and Objective-C need 64. Output of a C program at a step in the middle is not known. Files are for C only, libraries for C and C++. No native library is loaded anywhere; that needs a bench in an isolated MI. Objective-C is v0.6; v0.19 is ready and not in the estate yet. C++ is v39.3 and hidden from customers unless bench.engines names cpp: of 26 whole programs that its authors had not seen (27 December 2026), v38.5 had 17 right, 7 refused and 2 wrong without a word. A Control Language or Machine Interface field of more than 29 bytes has no value in state, and problem says why. Objective-C: the source decides between ARC and manual counting. The chips run with nothing at their pins.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-28)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev8/README.md",
+   "sha256": "4bdb8b0f8fa58ae0a43bc15ddd07a8029bc102643f263c1294d49320b0f5e910",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "331 checks, 58 with Cornerman v0.1-dev43 as a second program and 17 of the page server pass; the 58 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
