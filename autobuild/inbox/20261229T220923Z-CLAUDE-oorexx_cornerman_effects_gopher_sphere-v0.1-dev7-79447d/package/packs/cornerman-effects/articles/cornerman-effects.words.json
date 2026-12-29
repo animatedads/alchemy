@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-effects.words",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-effects",
+ "version": "0.1-dev7",
+ "title": "The words, and why others are refused",
+ "summary": "The models pass over a word that they do not know in silence, and nothing found then looks like all is well. This plugin refuses it with 422, the place and the words that count. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Models: ChatGPT.",
+ "invariants": [
+  "effects.words with question gives every field, every word, each with its meaning, and an example that can be sent as it is (fields and question since dev6).",
+  "With an agent on Haiku 5.5 the fields made the difference: 74 of 84 on the right side without them, 83 of 84 with them. Sphere cornerman-convo-trial.",
+  "Each answer has a mark, E- and 24 characters, to attach it to a case; the same question gives the same mark, and nothing is kept. It is made from the question, so treat it as pseudonymous.",
+  "notSaid names what was left out; matchedNothing and factsNotUsed name what met nothing. Look there for a name spelt in two ways.",
+  "NOT_ASSESSED and NO_RULE are not an all-clear.",
+  "Meter effects.answers: NOT_ASSESSED, NO_RULE, REVIEW_REQUIRED, INSUFFICIENT, HOLD_REFRESH_REQUIRED and refused input do not count. No charge for no decision (Tom Dyer, 29 December 2026).",
+  "Codes only: no text of a customer, no name, no address. An @ is refused.",
+  "modelStatus is the status of the model itself; changedBecause says why the status differs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_effects_v0.1-dev7.zip",
+   "sha256": "9f256d31ba988469d04b5feb28d551d74d74a881f70cd14d6d781994dbf603ac"
+  }
+ ],
+ "related": [
+  "cornerman-effects.start",
+  "cornerman-effects.limits"
+ ]
+}
