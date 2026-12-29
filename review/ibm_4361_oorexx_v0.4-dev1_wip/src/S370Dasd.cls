@@ -11,16 +11,23 @@
 ::attribute trackSize get
 ::attribute changed get
 ::attribute path get
+::attribute disks get                                      /* the drives this volume is on: more than one, and machines share it */
+::attribute holder                                         /* the drive that has reserved it */
+::attribute waiting get                                    /* drives that were told busy, and shall hear when it is free */
 ::attribute touched                                        /* tracks written since somebody looked, S370Timeline.cls */
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-28"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
   use arg path
-  file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume" path)
+  self~setUp; file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume" path)
   h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image" path)
   heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
   l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new; self~touched=.directory~new
+::method setUp private; expose disks waiting; disks=.array~new; waiting=.array~new; self~holder=.nil
+::method free                                              /* the reservation is over: those who came in vain get their device end */
+  expose waiting
+  self~holder=.nil; w=waiting; waiting=.array~new; do d over w; if d~machine\==.nil then d~signal("04"x); end
 ::method type; expose type; return "33"type
 ::method serial; do r over self~track(0,0); if r[3]~left(4)=="E5D6D3F1"x then return .S370Text~toAscii(r[3]~substr(5,6))~strip; end; return ""
 ::method forget; expose changed; changed~empty             /* back to the image */
@@ -88,12 +95,12 @@
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-28"
 ::method init
-  expose volume type cyl head pos state mask xmark found sector t
+  expose volume type cyl head pos state mask xmark found sector t joint
   use arg volume,unit
-  self~init:super
+  self~init:super; joint=volume~hasMethod("DISKS"); if joint then volume~disks~append(self)       /* a plain volume is enough; then nobody shares it */
   type=volume~type; cyl=0; head=0; pos=0; state="INDEX"; mask=0; xmark=0; found=0; sector=0; t=volume~track(0,0)
 ::method delay; return 2000
 ::method state
@@ -107,6 +114,13 @@
   w=.S370Bytes; cyl=w~whole(d["cyl"]); head=w~whole(d["head"]); pos=w~whole(d["pos"]); state=d["state"]; mask=w~whole(d["mask"]); xmark=w~whole(d["xmark"]); found=w~whole(d["found"]); sector=w~whole(d["sector"])
 ::method settled; expose volume cyl head t; t=volume~track(cyl,head)
 ::method begin; expose mask xmark found; mask=0; xmark=0; found=0
+::method shared; expose volume joint; if joint then return volume~disks~items>1; return .false
+::method barred
+  expose volume joint
+  if \joint then return .false
+  if volume~holder==.nil then return .false; if volume~holder==self then return .false
+  if \volume~waiting~hasItem(self) then volume~waiting~append(self); return .true
+::method letGo; expose volume joint; if \joint then return; if volume~waiting~hasItem(self) then volume~waiting~removeItem(self); if volume~holder==self then volume~free
 ::method place private                                     /* go to a track */
   expose volume cyl head pos state t
   use arg cyl,head
@@ -130,9 +144,9 @@
   end
 ::method failed private; return .array~of(14,"",0,.true)
 ::method execute
-  expose volume type cyl head pos state t mask xmark found sector
+  expose volume type cyl head pos state t mask xmark found sector joint
   use arg cmd,data,count
-  base=cmd; multi=0
+  base=cmd; multi=0; if joint then if volume~disks~items>1 then t=volume~track(cyl,head)              /* another machine may have written on this track since */
   select case cmd
     when 3 then return self~ok(count)                                                  /* NOP */
     when 4 then return self~senseNow
@@ -148,7 +162,8 @@
     when 34 then return .array~of(12,d2c(sector,1),1)                                  /* READ SECTOR */
     when 8 then nop
     when 23 then return self~ok(count)                                                 /* RESTORE */
-    when 148,180 then return self~senseNow                                             /* RELEASE, RESERVE */
+    when 180 then do; if joint then volume~holder=self; return self~senseNow; end                    /* RESERVE; with another holder it would not have come this far */
+    when 148 then do; self~letGo; return self~senseNow; end       /* RELEASE */
     when 228 then return .array~of(12,self~identity,self~identity~length)              /* SENSE ID */
     when 100 then do; r=self~characteristics; if r=="" then return self~check("80"x); return .array~of(12,r,64); end       /* READ DEVICE CHARACTERISTICS: 3380 and 3390, older disks refuse it */
     otherwise nop

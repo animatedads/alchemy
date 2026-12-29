@@ -18,7 +18,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-28"
 ::attribute name
 ::attribute processor get
@@ -34,6 +34,10 @@
   schemes["cards"]=.S370CardsConnection; schemes["deck"]=.S370DeckConnection; schemes["tapes"]=.S370TapesConnection; schemes["vnet"]=.S370VnetConnection; schemes["services"]=.S370ServicesConnection
 ::method device class; expose kinds; use arg kind,class; if arg()>1 then kinds[kind]=class; return kinds[kind]
 ::method scheme class; expose schemes; use arg name,class; if arg()>1 then schemes[name]=class; return schemes[name]
+::method noEngine class                                    /* who wants the speed must be told how to get it; who said step is not told anything */
+  h=.context~package~name; h=h~left(h~length-length("src/S370Configuration.cls"))
+  return "no block engine: every instruction is done in ooRexx, with the same results but about 13 times slower. To build it (g++ and the headers of ooRexx, OOREXX_HOME):" -
+    "sh" h"native/build.sh FOLDER   then put FOLDER into LD_LIBRARY_PATH. S370_BLOCKS=0 says that it is meant so."
 ::method init
   expose processor folders entries absent
   use arg name="S370"
@@ -100,7 +104,7 @@
   bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:" bad~makestring("L","; "))
   known=processor["paths"]; if known\==.nil then do; known=.S370Paths~load(self~path(known)); known~install; end        /* stored operations: before the processor is made */
   m=.S370Machine~new; m~configuration=self; if known\==.nil then m~cpu~paths=known; m~cpu~identify(x2c(processor["version"]processor["serial"]processor["model"]"0000")); if absent\="" then m~cpu~absent(absent)
-  if known==.nil & processor["engine"]\="step" & value("S370_BLOCKS",,"ENVIRONMENT")\=0 then m~cpu~useBlocks                /* blocks of instructions in one call, where native/ was built; engine=step or S370_BLOCKS=0: every one in ooRexx */
+  if known==.nil & processor["engine"]\="step" & value("S370_BLOCKS",,"ENVIRONMENT")\=0 then if \m~cpu~useBlocks then .S370Notice~warn(self~class~noEngine)                /* blocks of instructions in one call, where native/ was built; engine=step or S370_BLOCKS=0: every one in ooRexx */
   do f over .array~of("operator","spool","cards","tapes"); if self~folders[f]\==.nil then call SysMkDir self~path(self~folders[f]); end
   open=.directory~new
   do n over entries~allIndexes~sort
@@ -121,6 +125,7 @@
 ::class S370DiskMaker public                               /* a disk needs its volume open */
 ::method new class; use arg o; v=.S370Volume~new(o["configuration"]~path(o["volume"],"dasd")); if o["changes"]\==.nil then v~lay(o["configuration"]~path(o["changes"])); return .S370Disk~new(v)
 ::requires "S370Machine.cls"
+::requires "S370Notice.cls"
 ::requires "S370Dasd.cls"
 ::requires "S370Connections.cls"
 ::requires "S370Lan.cls"

@@ -12,15 +12,22 @@
 ::attribute counts get
 ::attribute work get
 ::attribute hurry                                         /* instructions until a channel program ends, instead of the device's own time */
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-27"
 ::method init
-  expose devices work ready log counts next
-  devices=.directory~new; work=.directory~new; ready=.directory~new; log=.nil; counts=.directory~new; next=999999999999999999; self~hurry=.nil
+  expose devices work ready log counts next cut
+  cut=.false; devices=.directory~new; work=.directory~new; ready=.directory~new; log=.nil; counts=.directory~new; next=999999999999999999; self~hurry=.nil
 ::method pciTime; if self~hurry\==.nil then return 200; return 3000
 ::method attach; expose devices; use arg number,device; devices[number]=device; device~number=number; return device
 ::method state; expose work ready next counts; d=.directory~new; d["work"]=work; d["ready"]=ready; d["counts"]=counts; return d
 ::method restore; expose work ready next counts; use arg d; work=d["work"]; ready=d["ready"]; counts=d["counts"]; next=0; self~reckon
+::method fence                                             /* nothing goes out and nothing comes in; what was reserved is free */
+  expose cut
+  cut=.true; self~reset
+::method unfence; expose cut; cut=.false
+::method reset                                             /* as when the whole system is reset */
+  expose devices work ready
+  work~empty; ready~empty; self~reckon; do d over devices~allItems; d~letGo; end
 ::method device; expose devices; use arg number; return devices[number]
 ::method numbers; expose devices; return devices~allIndexes~sort
 ::method busy                                              /* something will still happen without a person */
@@ -44,15 +51,17 @@
   self~drive(n,p,cpu,0); csw=p["csw"]; work~remove(n); self~reckon; return csw
 /* SIO: condition code */
 ::method start
-  expose devices work ready next
+  expose devices work ready next cut
   use arg n,cpu,now
   n=d2x(n,4)
-  dev=devices[n]; if dev==.nil then do; self~note("SIO 3"); return 3; end
+  dev=devices[n]; if dev==.nil | cut then do; self~note("SIO 3"); return 3; end
+  if dev~shared then if cpu~coupling\==.nil then do; cpu~coupling~meet(cpu); now=cpu~now; end
   if work[n]\==.nil then do; self~note("SIO 2"); return 2; end
   if ready[n]\==.nil then do                               /* an old status goes first */
     cpu~load(cpu~absolute(64),ready[n]); ready~remove(n); self~note("SIO 1"); return 1
   end
   if \dev~online then do; self~note("SIO 3"); return 3; end
+  if dev~barred then do; cpu~load(cpu~absolute(64),"0000000010000000"x); self~note("SIO 1 reserved"); return 1; end        /* busy: another machine has reserved it */
   caw=cpu~peek(cpu~absolute(72),4); at=caw~right(3)~c2d
   p=.directory~new; p["key"]=caw~subchar(1); p["at"]=at; p["pci"]=0; p["due"]=now
   dev~begin
@@ -152,7 +161,7 @@
   use arg n,cpu
   p=work[n]; if p\==.nil then if p["due"]=999999999999999999 then do; work~remove(n); self~drive(n,p,cpu,cpu~now); return; end
   self~attention(n,cpu)
-::method attention; expose ready; use arg n,cpu,status="80"x; if ready[n]==.nil then ready[n]="00000000"x||status||"000000"x; cpu~setctx
+::method attention; expose ready cut; use arg n,cpu,status="80"x; if cut then return; if ready[n]==.nil then ready[n]="00000000"x||status||"000000"x; cpu~setctx
 ::method pending                                           /* the device whose interrupt may come now, or -1 */
   expose ready
   use arg ecm,smask,cr2
@@ -167,14 +176,15 @@
   return best
 ::method take; expose ready; use arg number; n=d2x(number,4); s=ready[n]; ready~remove(n); return s
 ::method test                                              /* TIO, and CLRIO when clear=1 */
-  expose devices work ready
+  expose devices work ready cut
   use arg n,cpu,now,clear
   n=d2x(n,4)
-  if devices[n]==.nil then return 3
+  if devices[n]==.nil | cut then return 3
   self~advance(now,cpu)
   if ready[n]\==.nil then do; cpu~load(cpu~absolute(64),ready[n]); ready~remove(n); return 1; end
   if work[n]\==.nil then do; if clear=1 then do; work~remove(n); self~reckon; return 0; end; return 2; end
   if \devices[n]~online then return 3
+  if devices[n]~barred then do; cpu~load(cpu~absolute(64),"0000000010000000"x); return 1; end
   return 0
 ::method halt
   expose devices work next
@@ -209,6 +219,9 @@
 ::method delay; return 300
 ::method state; d=.directory~new; d["online"]=self~online; d["sense"]=self~sense; return d
 ::method restore; use arg d; self~online=d["online"]; self~sense=d["sense"]
+::method shared; return .false                             /* another machine can get at the same thing */
+::method barred; return .false                             /* and has it for itself at the moment */
+::method letGo                                             /* the system was reset: what it had for itself is free */
 ::method settled                                           /* after everything was restored */
 ::method ok; use arg n=0; return .array~of(12,"",n,.true)
 ::method check; use arg bytes; self~sense=bytes~left(24,"00"x); return .array~of(14,"",0,.true)

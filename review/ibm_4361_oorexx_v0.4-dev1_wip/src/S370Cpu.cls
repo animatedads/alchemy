@@ -46,7 +46,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-28"
 ::constant behaviour "0.4-dev15"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
@@ -83,6 +83,11 @@ NONE: engine=.nil; return 0
 ::method forgetJumps; expose dc; dc~empty
 ::attribute paced                                          /* waiting takes real time; otherwise the clock jumps to the next event */
 ::attribute napFor
+::attribute coupling                                       /* the sysplex this processor belongs to, or .nil; and which member it is */
+::attribute member
+::attribute horizon                                        /* a waiting processor does not sleep beyond this time; 0: as long as it likes */
+::attribute pcode get
+::attribute todBase get
 ::method skip; expose skew; use arg n; skew=skew+n; self~setctx
 ::method identity; expose cpuid; return cpuid
 ::method identify; expose cpuid; use arg cpuid
@@ -95,7 +100,7 @@ NONE: engine=.nil; return 0
   mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.mutablebuffer~new(copies("00"x,8192)); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~learnt=.false; watched=0; self~paths=.nil
   cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; odd=.directory~new
   if value("S370_BLOCKS",,"ENVIRONMENT")=1 then self~useBlocks
-  self~paced=.false; self~napFor=0; todbase=0; self~loadTable(isaPath); self~reset
+  self~paced=.false; self~napFor=0; self~coupling=.nil; self~member=.nil; self~horizon=0; todbase=0; self~loadTable(isaPath); self~reset
 
 ::method reset
   expose r c f ctxs ctxkey prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc extpend tea rv rd
@@ -364,7 +369,7 @@ NONE: engine=.nil; return 0
 /* ---- the machine runs ---- returns why it stopped: LIMIT WAIT REFUSED */
 ::method run
   expose mem r c f dc ft st ctxs keys prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc -
-         extpend tea pcode nullify cva il channels trace reason cpuid odd dv jumps jumped jumping paths learnt watched fd sd engine aside alone calls epoch todbase me held known regs
+         extpend tea pcode nullify cva il channels trace reason cpuid odd dv jumps jumped jumping paths learnt watched fd sd engine aside alone calls epoch todbase me held known regs coupling
   use arg count
   limit=ic+count; stop=ic; cva=99999999; nullify=0; il=""; was=watched; watched=trace\==.nil | (jumping & learnt) | engine\==.nil; alone=0; held=0; load=2; if watched & \was then dc~empty
   nm=self~class~numbers; cw=self~class~words; hm=self~class~halves; bc=self~class~bytes; p2=self~class~powers; if nm~items>40000 then nm~empty; if cw~items>40000 then do; cw~empty; self~class~stem~empty; end; wd.=self~class~stem
@@ -885,6 +890,11 @@ OP_80: OP_82: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_9D: OP_9E: OP_
   if t=1 then signal DONE
   if t=2 then signal REFUSE
   signal PGM
+OP_83: nia=ia+d[7]                                         /* DIAGNOSE is for whoever built the machine: here the way to the coupling facility, S370Sysplex.cls */
+  if coupling==.nil then do; ic=ic-1; reason="DIAGNOSE" d[11]~c2x "at" d2x(ia,6); return "REFUSED"; end
+  if amwp//2 then do; pcode=2; signal PGM; end
+  t=coupling~couple(self,ea,r[d[3]]//16777216); if t<0 then do; pcode=-t; signal PGM; end
+  cc=t; signal DONE
 OP_BA:
   if ea//4\=0 then do; pcode=6; signal PGM; end
   q=ft[ea%2048+1]; if q\==.nil then w=mem~substr(q+ea//2048,4); else do; w=self~f(ea,4); if w==.nil then signal PGM; end
@@ -936,7 +946,7 @@ EVENT:
 
 /* interrupts, timers and channel work; sets the next moment to look */
 ::method event
-  expose ic skew stop limit amwp smask ecm c channels extpend ctmr ctmrIc ckc itIc mem ia trace
+  expose ic skew stop limit amwp smask ecm c channels extpend ctmr ctmrIc ckc itIc mem ia trace horizon
   do forever
     now=ic+skew; if trace\==.nil then if trace~hasMethod("EVENT") then trace~event
     channels~advance(now,self)
@@ -954,6 +964,7 @@ EVENT:
       if code<0 then if (y%1024)//2 then if self~cpuTimer<0 then code=4101
       if code<0 then if extpend~hasItem(128) then if (y%128)//2 then do; code=128; extpend~removeItem(128); end
       if code<0 then if extpend~hasItem(64) then if (y%64)//2 then do; code=64; extpend~removeItem(64); end
+      if code<0 then if (y%32)//2 then if extpend~hasItem(32) then do; code=32; extpend~removeItem(32); end       /* the first of the lines from other machines */
       if code>=0 then do
         if ecm then mem~replaceAt("0000"x||d2c(code,2),self~absolute(132)+1,4)
         if trace\==.nil then trace~interrupt("EXT",code,ia,self)
@@ -979,6 +990,7 @@ EVENT:
         if (c[1]%2048)//2 then if ckc<18446744073709551615 then next=min(next,max(now+1,now+((ckc-self~tod)*10)%4096+1))
         if (c[1]%1024)//2 then next=min(next,max(now+1,now+(self~cpuTimer*10)%4096+1))
       end
+      if horizon>0 then if next>horizon then do; self~napFor=next-max(now,horizon); if horizon>now then skew=skew+horizon-now; return "SLEEP"; end      /* others share this clock */
       if next-now>600000000 then if \channels~busy then return "IDLE"        /* nothing for a minute: ask the operator */
       if self~paced then if next-now>50000 then do; self~napFor=next-now; return "NAP"; end      /* let the clock on the wall catch up */
       skew=skew+next-now; iterate

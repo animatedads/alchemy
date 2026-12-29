@@ -2,7 +2,7 @@
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. */
 ::options digits 80
 ::class S370Float public
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-27"
 /* a number is sign, characteristic and fraction as an integer of n hexadecimal digits */
 ::method open class private

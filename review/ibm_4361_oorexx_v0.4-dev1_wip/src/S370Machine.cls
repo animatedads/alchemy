@@ -6,7 +6,7 @@
 ::attribute channels get
 ::attribute connections
 ::attribute configuration
-::constant module_version "0.4-dev19"
+::constant module_version "0.4-dev20"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose cpu channels
@@ -24,7 +24,7 @@
 ::method load
   expose cpu channels
   use arg n
-  cpu~reset; csw=channels~ipl(n,cpu)
+  cpu~reset; channels~reset; if cpu~coupling\==.nil then cpu~coupling~rejoin(cpu~member); csw=channels~ipl(n,cpu)
   if csw~subchar(5)~c2d//4\=0 | csw~subchar(6)\=="00"x then raise syntax 40.900 array("loading failed at" n csw~c2x)
   if cpu~peek(1,1)~c2d//16<8 then cpu~load(2,x2c(n)); else cpu~load(186,x2c(n))
   if cpu~loadPsw(cpu~peek(0,8)) then raise syntax 40.900 array("bad PSW after loading" cpu~peek(0,8)~c2x)
