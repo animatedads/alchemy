@@ -1,0 +1,39 @@
+PASS leading NOT IN list
+PASS NOT (IN list)
+PASS NOT IN list
+PASS NOT x NOT IN list
+PASS NOT (NOT IN list)
+PASS leading NOT IN compound
+PASS leading NOT IN strings
+PASS IN no space before paren
+PASS qualified IN list
+PASS IN list with NULL
+PASS NOT IN list with NULL passes nothing
+PASS leading NOT IN list with NULL
+PASS NOT (IN list with NULL)
+PASS NOT (NOT IN list with NULL)
+PASS UNKNOWN OR TRUE
+PASS NOT (UNKNOWN OR ...)
+PASS NOT IN OR TRUE
+PASS leading NOT IN subquery
+PASS NOT x NOT IN subquery
+PASS NOT IN subquery with NULL
+PASS NOT (NOT IN subquery with NULL)
+PASS IN empty subquery
+PASS NOT IN empty subquery incl NULL row
+PASS leading NOT IN empty subquery
+PASS NOT x NOT IN empty subquery
+PASS NOT (comparison OR) with NULL row
+PASS NOT (N <> 1) excludes NULL row
+PASS COUNT leading NOT IN: 2
+PASS COUNT IN subquery: 2
+PASS COUNT leading NOT IN subquery: 2
+PASS UPDATE leading NOT IN list
+PASS UPDATE NOT IN subquery
+PASS UPDATE qualified IN list
+PASS DELETE leading NOT IN list keeps rest
+PASS DELETE NOT (IN list)
+PASS DELETE leading NOT IN subquery
+PASS DELETE NOT IN list with NULL deletes nothing
+PASS DELETE qualified IN list
+ALL PASS not-in-3vl
