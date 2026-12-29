@@ -1,0 +1,1 @@
+int main(){ std::bitset<8> b("1010"); b.set(0); b.flip(1); b.reset(3); std::cout<<b<<b.count()<<b.test(2)<<b.any()<<b.none()<<b.all()<<b.size()<<b.to_ulong()<<b.to_string()<<(b << 2)<<(b >> 1)<<(b & std::bitset<8>(6))<<(b | std::bitset<8>(64))<<(b ^ b)<<(~b)[7]<<b[0]; std::bitset<4> c(5); c[1] = 1; std::cout<<c<<(c == std::bitset<4>(7)); return 0; }

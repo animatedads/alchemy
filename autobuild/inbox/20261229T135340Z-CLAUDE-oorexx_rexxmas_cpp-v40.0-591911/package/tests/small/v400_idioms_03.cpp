@@ -1,0 +1,2 @@
+ #include <map>
+int main(){ std::string text = "the quick brown the lazy the"; std::istringstream in(text); std::map<std::string,int> freq; std::string w; while (in >> w) ++freq[w]; std::vector<std::pair<std::string,int>> v(freq.begin(), freq.end()); std::sort(v.begin(), v.end(), [](auto& a, auto& b){ return a.second != b.second ? a.second > b.second : a.first < b.first; }); for (auto& [k, n] : v) std::cout << k << n << ' '; std::cout << '\n'; return 0; }

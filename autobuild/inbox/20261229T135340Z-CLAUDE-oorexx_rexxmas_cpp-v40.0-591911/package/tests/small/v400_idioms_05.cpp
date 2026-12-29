@@ -1,0 +1,2 @@
+ #include <numeric>
+int main(){ std::vector<int> v{5,3,8,1}; std::vector<int> evens; std::copy_if(v.begin(), v.end(), std::back_inserter(evens), [](int x){ return x % 2 == 0; }); std::transform(v.begin(), v.end(), v.begin(), [](int x){ return x * x; }); std::cout << evens.size() << std::accumulate(v.begin(), v.end(), 0) << *std::min_element(v.begin(), v.end()) << std::any_of(v.begin(), v.end(), [](int x){ return x > 60; }) << '\n'; return 0; }
