@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.country",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev10",
+ "title": "Add or change a country",
+ "summary": "A rule is a line of text in data/: id, facts, answer, state of the law, first and last day, source. Then run rexx bin/tables.rex and rexx bin/manifest.rex. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Give a new line with a first day when a law changes, and a last day to the old one: a sale of last year keeps its answer.",
+  "Write what the source does not say as nothing: a GAP is better than a guess.",
+  "A new country needs its endpoint in VatSale.cls; Australia is the example."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev10.zip",
+   "sha256": "75ae015dd95287cdb53dddab1948fe354d18aa54d9d19c75a35c914fc9af4ea6"
+  }
+ ],
+ "related": [
+  "cornerman-vat.sale",
+  "cornerman-vat.rounding"
+ ]
+}
