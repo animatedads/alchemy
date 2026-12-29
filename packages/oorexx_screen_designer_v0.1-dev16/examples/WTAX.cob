@@ -1,0 +1,14 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WTAX.
+      * A FIFTH OF WHAT IS ABOVE 100.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       77  GROSS           PIC S9(7)V99 COMP-3.
+       77  TAX             PIC S9(7)V99 COMP-3.
+       PROCEDURE DIVISION USING GROSS TAX.
+       BEGIN.
+           MOVE ZERO TO TAX.
+           IF GROSS GREATER THAN 100
+               COMPUTE TAX ROUNDED = (GROSS - 100) * .2.
+           GOBACK.
