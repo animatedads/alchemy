@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "ad.cmdlets",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev2",
+ "title": "The ActiveDirectory module for a virtual PowerShell",
+ "section": "use",
+ "summary": "AdCmdlets is a module for a shell, not a shell. The shell belongs to lane steel-cage-machines.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-28)",
+ "invariants": [
+  "module~cmdlets, module~natives, module~run(shell, name, b), module~display(shell, obj), module~text(shell, obj)",
+  "A real AD cmdlet that is not modelled says so and does nothing",
+  "-WhatIf changes nothing; a removal needs -Confirm:$false",
+  "New-ADUser with a refused password leaves a disabled account behind",
+  "A property that was not asked for with -Properties is empty, without a message"
+ ],
+ "procedure": [
+  "module = .AdCmdlets~new(pc), where pc is the AdClient of the machine",
+  "machine~powershell~addModule(module), with the machine of oorexx_steel_cage_machines"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev2/src/AdCmdlets.cls",
+   "sha256": "63a8873ed47153b1258fb6c1908ce8355127dc87ade9336f69b7a7b1f1795426",
+   "claim": "the cmdlets"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev2/tests/test_cmdlets.rex",
+   "sha256": "a871b7346c3cde80ef6f44d4b674aba9f221f628ecd9fa427f2c5150b2fdbf40",
+   "claim": "each change read back from the directory"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-28, run 20261228T235520Z-7063bb85cee3-9afd3e74: 193 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
