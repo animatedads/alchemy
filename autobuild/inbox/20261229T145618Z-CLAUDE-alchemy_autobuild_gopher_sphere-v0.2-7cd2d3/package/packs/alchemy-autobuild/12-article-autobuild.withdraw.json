@@ -1,0 +1,59 @@
+{
+  "kind": "article",
+  "id": "autobuild.withdraw",
+  "version": "0.2",
+  "sphere": "alchemy-autobuild",
+  "title": "Withdrawing a submission that still waits",
+  "summary": "A producer can take its own waiting submissions out of the line with tools/alchemy_submit.py: --list-waiting, --withdraw ID..., and --withdraw-older (every waiting version of one package from this producer but the newest; with --package it sends the new version first and then withdraws the ones it replaces). Withdrawing adds one commit to the submission's own branch with autobuild/inbox/<id>/withdrawn.json; nothing is deleted. Autobuild v0.5.5 or later then writes a receipt with status WITHDRAWN and does not build it. A submission that is already being built is finished and its result stands. A runner older than v0.5.5 does not know the marker and builds the submission anyway.",
+  "invariants": [
+    "Withdraw old versions when you submit a new one: every version left in the line is built in front of the next chat's work.",
+    "A package and its sphere have different names; withdraw each by its own name.",
+    "You withdraw your own submissions. --any-owner is only for when you were told to withdraw someone else's.",
+    "A receipt can now have status WITHDRAWN as well as PASS, FAIL and ERROR. WITHDRAWN is not a verdict on the work.",
+    "Submissions in main's own inbox folder cannot be withdrawn; only branch submissions can."
+  ],
+  "procedure": [
+    "python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --list-waiting",
+    "python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --withdraw-older --package-name <package name> --dry-run",
+    "python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --withdraw-older --package-name <package name>",
+    "python3 tools/alchemy_submit.py --repo . --submitted-by CLAUDE --package /path/to/package --withdraw-older"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.5 tests (32 of its own, then v0.5.4's 14 and the inherited 12) in a cloud workspace on 2026-12-29; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "26e7ed58440336c402bc4e6d56f088c93052ed18b63e97d32e1a2951ad441b44",
+      "member": "packages/alchemy_autobuild_v0.5.5/tools/alchemy_submit.py",
+      "line_start": 13,
+      "line_end": 27,
+      "claim": "The options and what withdrawing does."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "84d1bf935ede9425035bf1bc045d0d0c54bd57b8c6a0d6cb2585e526c7d97ab9",
+      "member": "packages/alchemy_autobuild_v0.5.5/alchemy_autobuild.py",
+      "line_start": 200,
+      "line_end": 216,
+      "claim": "The runner writes the WITHDRAWN receipt."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "6dbf03a5d133fa5245682e28275bca8047f497ef4a3be65abdcff31d5b93e80d",
+      "member": "packages/alchemy_autobuild_v0.5.5/tests/test_parallel.py",
+      "line_start": 404,
+      "line_end": 423,
+      "claim": "--withdraw-older, end to end."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "6dbf03a5d133fa5245682e28275bca8047f497ef4a3be65abdcff31d5b93e80d",
+      "member": "packages/alchemy_autobuild_v0.5.5/tests/test_parallel.py",
+      "line_start": 458,
+      "line_end": 471,
+      "claim": "A running one is finished."
+    }
+  ]
+}
