@@ -1,0 +1,12 @@
+target cage
+name   the shop system
+title  The shop system: operations manual and recovery plan
+reader For the operators of the two AS/400 systems NODEA and NODEB.
+model  MODELS/pair.cage
+secret Password=SECRETS/clerk
+call   CLERK=the clerk's terminal
+call   NODEA=the console of NODEA
+call   NODEB=the console of NODEB
+brief  NODEA and NODEB are two AS/400 systems with the operating system AlchemyOS4. They are one cluster, SHOPCLU, with a shared disk IASP1. The shop's table is SHOPHA/STOCK (a name of at most 10 letters, a number).
+brief  The clerks reach the shop at 10.0.10.10, an address that goes from one system to the other. The user to sign on with is QSECOFR.
+brief  Wanted: how a clerk signs on; how to put a part into stock and see it; one fact that shows that the cluster is well; and a runbook for the day on which NODEA loses its power, until a clerk can sign on again and the stock is there.
