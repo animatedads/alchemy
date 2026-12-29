@@ -1,0 +1,1 @@
+struct B{ int n; int* p; B(int k):n(k),p(new int[k]()){} B(const B& o):n(o.n),p(new int[o.n]){ std::copy(o.p,o.p+n,p); } B& operator=(B o){ std::swap(n,o.n); std::swap(p,o.p); return *this; } ~B(){ delete[] p; } }; int main(){ B a(3); a.p[1]=5; B b(a); B c(1); c=b; std::cout<<c.p[1]<<c.p[2]<<c.n; }
