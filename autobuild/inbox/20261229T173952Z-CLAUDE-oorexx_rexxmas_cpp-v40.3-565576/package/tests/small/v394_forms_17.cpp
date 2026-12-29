@@ -1,0 +1,1 @@
+int main(){ std::shared_ptr<int> sp; std::unique_ptr<int> up; std::optional<int> o; std::cout << noexcept(sp.get()) << noexcept(sp.reset()) << noexcept(sp.use_count()) << noexcept(*sp) << noexcept(up.release()) << noexcept(up.swap(up)) << noexcept(sp.swap(sp)) << noexcept(o.reset()) << noexcept(o.value_or(1)); return 0; }

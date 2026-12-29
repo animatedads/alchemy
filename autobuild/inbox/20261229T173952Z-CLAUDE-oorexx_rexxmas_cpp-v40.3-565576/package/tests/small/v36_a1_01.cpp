@@ -1,0 +1,1 @@
+int main(){ long double a=0.1L,b=0.2L; std::cout<<std::setprecision(25)<<a+b<<' '<<a*b<<' '<<a/3<<' '<<(a+b==0.3L)<<' '<<(0.1+0.2==0.3L)<<' '<<(a==0.1); double d=a; std::cout<<' '<<d; float f=a; std::cout<<' '<<f; return 0; }
