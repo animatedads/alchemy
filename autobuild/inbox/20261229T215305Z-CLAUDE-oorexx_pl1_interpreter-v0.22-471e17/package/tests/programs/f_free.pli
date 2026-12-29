@@ -1,0 +1,9 @@
+ /*# expect: REFUSE USE_AFTER_FREE */
+ T: PROC OPTIONS(MAIN);
+   DCL X FIXED BIN(31) BASED(P);
+   DCL P POINTER;
+   ALLOCATE X;
+   X = 1;
+   FREE X;
+   PUT LIST(X);
+ END T;
