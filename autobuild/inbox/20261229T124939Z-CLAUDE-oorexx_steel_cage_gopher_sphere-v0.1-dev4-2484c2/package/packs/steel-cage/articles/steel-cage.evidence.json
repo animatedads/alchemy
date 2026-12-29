@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.evidence",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "steel-cage",
+ "version": "0.1-dev4",
+ "title": "What was tested, and what is not there",
+ "summary": "tests/run_tests.sh: 108 checks: 12 of the cage, 20 of the cloud, 17 of machines from other packages, 14 of TCP, 18 of a ring of switches and of power, 12 of a pair of AlchemyOS4 with switchover, lost power and partition, 15 of the terminals. Then five solvers of the 3am match, the seal, the door and the console. Run as root and as an ordinary user. Deliberate faults in the cloud's join are caught. Outside the package, on 28 December: the machines of oorexx_steel_cage_machines v0.1-dev1 in the cage, a server started in the cloud, and ssh to it from a PC behind the router. NOT THERE: S/370, networks other than /24, a console for the router (a line typed at it ends in a raw error), names between Linux machines (ssh takes an address). The shared gateway of two switches (HSRP) carries no traffic of a PC in switch v3.5; Muse has mended it in v3.6.2, which the cage does not use yet. The versions of all packages used are in bin/needs.txt. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 28 December 2026.",
+ "invariants": [
+  "The cloud and the switch are models. That something works here is no proof that it works at Cisco, AWS, Azure or IBM."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/tests/run_tests.sh",
+   "sha256": "21b3f6fc7b2d2ce91fd2b006e4b3ba6b533ed72b80c51f3083a41b542514c002"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/bin/needs.txt",
+   "sha256": "54a7d04781ff4f57be92b1ba52c520cd4a8574c287f01d083c23b1bb05b483b5"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev4/tests/cloud.rex",
+   "sha256": "9a05ce34f7ca2e7c96017986a3eff4ec0b08fc6c7bf36f3d900b0eb1eebf0b65"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm"
+ ]
+}
