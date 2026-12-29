@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-cases.people",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-cases",
+ "version": "0.1-dev5",
+ "title": "People, secrecy and erasing",
+ "summary": "The role is what the caller says. The caller's own system must know who its people are; the plugin cannot check it. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Model: ChatGPT.",
+ "invariants": [
+  "References only: a kind, a system, a number. No text, no name; an @ is refused. A number can still point to a person.",
+  "A role that may not see a case gets the same answer as for a case that does not exist. Exception: whoever opens a case with a taken number learns that it is taken.",
+  "The history is chained by SHA-256. This finds a changed entry, not somebody who can write to the store and computes the chain again.",
+  "cases.erase removes everything but the number and the day."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_cases_v0.1-dev5.zip",
+   "sha256": "8ed8b7d79eb94a65b048d5a8a8ce398b506118890fa11c75f785842eef2317cc"
+  }
+ ],
+ "related": [
+  "cornerman-cases.work",
+  "cornerman-cases.limits"
+ ]
+}
