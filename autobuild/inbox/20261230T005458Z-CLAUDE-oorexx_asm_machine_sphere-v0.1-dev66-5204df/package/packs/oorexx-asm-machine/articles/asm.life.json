@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "asm.life",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev66",
+ "title": "ppc64: everyday calls of a C program (uname, umask, sleep, limits, chmod, truncate, dup, pread, fsync, symlink)",
+ "section": "start",
+ "summary": "Since 0.1-dev62. Code: Claude (Fable 5.2) in the chat of the AS/400 platform, as a patch (REQ-00016943); put in and checked in this lane, nothing changed in its code. WITHOUT A HOST: getppid 64 (1); umask 60 (state UMASK, 022 at the start); nanosleep 162 and clock_nanosleep 248 (a sleep takes no time; state SLEPT counts the nanoseconds, and clock_gettime moves on by them); uname 122 (Linux, localhost, 5.10.0, #1, ppc64; a door with the method names gives the first five); getrlimit 76, ugetrlimit 190, prlimit64 325 (told, not set: 1024 open files, a stack of 8 megabytes). THROUGH THE DOOR, by a method that the host may have; a missing method stops the program and is named: chmod 15 door~rights(path, rights); fchmod 94 door~rightsOf(fd, rights); truncate 92 door~resize(path, length); ftruncate 93 door~resizeOf(fd, length); dup 41, dup2 63, dup3 316 door~duplicate(fd) and door~duplicate(fd, to); symlink 83 door~makeLink(target, path). WITH THE METHODS THE DOOR HAS ALREADY: pread64 179 and pwrite64 180 (seek, read or write, seek back); fsync 118 and fdatasync 148 (0 for a descriptor that the door knows). link 9: EPERM, the door is not asked. THREE THINGS THAT CHANGED: open and mkdir take the rights of umask away before the door is asked (0666 reaches the host as 0644); clock_gettime adds the nanoseconds slept, with the clock of the host too; dup with descriptor 0, 1 or 2 is refused by name. NOT IN IT: openat and its kin, statx, chown, utime, sockets, threads. The numbers are from the headers of musl 1.2.5 for powerpc64; no Power machine with Linux was asked.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "umask is state, and open and mkdir obey it",
+  "A sleep takes no time and moves the clock of the program",
+  "chmod, truncate, dup and symlink go to the door by methods of their own",
+  "pread and pwrite keep the place of the descriptor",
+  "The text of the test program is that of x86-64 Linux, but for the name of the machine"
+ ],
+ "procedure": [
+  "rexx tests/test_life.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev66/src/AsmPlain.cls",
+   "sha256": "0a5172b87d2967cb9e522e1f6e59cc9cc199b97c6ba3935d704340a94634ce71",
+   "claim": "LinuxCalls: doorCall, libraryCall, masked, length"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev66/src/AsmMachines.cls",
+   "sha256": "59f502b12733033cad51dbeb5e9a0c7c5f1c9210892828f584cf74f3bf04d749",
+   "claim": "the numbers of the new calls"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev66/tests/test_life.rex",
+   "sha256": "6e9f499a45e09ab9effb016fd05e74f36066faf57953f4c612c522328ad59f5d",
+   "claim": "24 checks with a program built from musl"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev66/tests/witness/pase_life.c",
+   "sha256": "7dc4e0aeca2318be75d567741dd6c04d3f7f5cefa80581f1dec9e1e3e53811a9",
+   "claim": "the source of that program"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
