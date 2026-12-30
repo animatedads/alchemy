@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "as4.characters",
+ "sphere": "as400-platform",
+ "version": "0.1-dev56",
+ "title": "Characters: UTF-8 in the database, EBCDIC 037 in programs",
+ "section": "architecture",
+ "summary": "Text of the platform is UTF-8. A program gets the bytes of code page 037 and gives them back: pound sign, accents and umlauts go both ways, in files, stream files and FTP.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "src/As400Characters.cls is the only place with the table; as400CharBytes makes the bytes of a field, as400CharText the value",
+  "A character that 037 does not have is 3F hexadecimal for a program",
+  "A field that a program did not touch keeps its value (decode gets the record as it was); changing a field that holds such a character is refused, CPF5035",
+  "A CCSID(1208) field has its length in bytes of UTF-8",
+  "Screens, printed files and DSPLY still show a dot: they go through fromEbcdic of the emulator"
+ ],
+ "procedure": [
+  "Never call toEbcdic for a value of the database: it leaves bytes above 7F as they are",
+  "A new check goes into tests/test_characters.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev56/src/As400Characters.cls",
+   "sha256": "569142b04e0060de46b9ea9d95f12e68004e72d10a90bd74e6434cf100feba20",
+   "claim": "the table and the ways"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev56/tests/test_characters.rex",
+   "sha256": "9099e4e4438cdfca0e3d2f5fc4c84f72ef51ddaebe23dc5452523540a0f5f905",
+   "claim": "31 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
