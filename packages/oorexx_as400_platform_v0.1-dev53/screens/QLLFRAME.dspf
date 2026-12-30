@@ -1,0 +1,82 @@
+     A* The library list, to type in.
+     A* Code: Claude (Opus 5.6).  Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R LIBL
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A                                  3  2'Libraries are looked at in this or-
+     A                                      der. A blank name takes one away.'
+     A                                  4  2'QSYS always comes first, then the -
+     A                                      current library:'
+     A            CURLIB        10A  B  4 54DSPATR(UL)
+     A                                  6  4'Order'
+     A                                  6 11'Library'
+     A                                  6 40'Order'
+     A                                  6 47'Library'
+     A            S01            3A  B  7  4DSPATR(UL)
+     A            L01           10A  B  7 11DSPATR(UL)
+     A            S02            3A  B  8  4DSPATR(UL)
+     A            L02           10A  B  8 11DSPATR(UL)
+     A            S03            3A  B  9  4DSPATR(UL)
+     A            L03           10A  B  9 11DSPATR(UL)
+     A            S04            3A  B 10  4DSPATR(UL)
+     A            L04           10A  B 10 11DSPATR(UL)
+     A            S05            3A  B 11  4DSPATR(UL)
+     A            L05           10A  B 11 11DSPATR(UL)
+     A            S06            3A  B 12  4DSPATR(UL)
+     A            L06           10A  B 12 11DSPATR(UL)
+     A            S07            3A  B 13  4DSPATR(UL)
+     A            L07           10A  B 13 11DSPATR(UL)
+     A            S08            3A  B 14  4DSPATR(UL)
+     A            L08           10A  B 14 11DSPATR(UL)
+     A            S09            3A  B 15  4DSPATR(UL)
+     A            L09           10A  B 15 11DSPATR(UL)
+     A            S10            3A  B 16  4DSPATR(UL)
+     A            L10           10A  B 16 11DSPATR(UL)
+     A            S11            3A  B 17  4DSPATR(UL)
+     A            L11           10A  B 17 11DSPATR(UL)
+     A            S12            3A  B 18  4DSPATR(UL)
+     A            L12           10A  B 18 11DSPATR(UL)
+     A            S13            3A  B 19  4DSPATR(UL)
+     A            L13           10A  B 19 11DSPATR(UL)
+     A            S14            3A  B 20  4DSPATR(UL)
+     A            L14           10A  B 20 11DSPATR(UL)
+     A            S15            3A  B 21  4DSPATR(UL)
+     A            L15           10A  B 21 11DSPATR(UL)
+     A            S16            3A  B  7 40DSPATR(UL)
+     A            L16           10A  B  7 47DSPATR(UL)
+     A            S17            3A  B  8 40DSPATR(UL)
+     A            L17           10A  B  8 47DSPATR(UL)
+     A            S18            3A  B  9 40DSPATR(UL)
+     A            L18           10A  B  9 47DSPATR(UL)
+     A            S19            3A  B 10 40DSPATR(UL)
+     A            L19           10A  B 10 47DSPATR(UL)
+     A            S20            3A  B 11 40DSPATR(UL)
+     A            L20           10A  B 11 47DSPATR(UL)
+     A            S21            3A  B 12 40DSPATR(UL)
+     A            L21           10A  B 12 47DSPATR(UL)
+     A            S22            3A  B 13 40DSPATR(UL)
+     A            L22           10A  B 13 47DSPATR(UL)
+     A            S23            3A  B 14 40DSPATR(UL)
+     A            L23           10A  B 14 47DSPATR(UL)
+     A            S24            3A  B 15 40DSPATR(UL)
+     A            L24           10A  B 15 47DSPATR(UL)
+     A            S25            3A  B 16 40DSPATR(UL)
+     A            L25           10A  B 16 47DSPATR(UL)
+     A            S26            3A  B 17 40DSPATR(UL)
+     A            L26           10A  B 17 47DSPATR(UL)
+     A            S27            3A  B 18 40DSPATR(UL)
+     A            L27           10A  B 18 47DSPATR(UL)
+     A            S28            3A  B 19 40DSPATR(UL)
+     A            L28           10A  B 19 47DSPATR(UL)
+     A            S29            3A  B 20 40DSPATR(UL)
+     A            L29           10A  B 20 47DSPATR(UL)
+     A            S30            3A  B 21 40DSPATR(UL)
+     A            L30           10A  B 21 47DSPATR(UL)
+     A                                 22  2'Now:'
+     A            ORDER         72A  O 22  7DSPATR(HI)
+     A                                 23  2'Enter=Change   F3=Exit   F12=Cance-
+     A                                      l'
+     A            MSG           78A  O 24  2DSPATR(HI)
