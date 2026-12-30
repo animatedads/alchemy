@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "asm.dirs",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev70",
+ "title": "ppc64: what a file is, and directories, through the door (stat, fstat, readdir, getcwd, chdir, mkdir, rename, access, readlink); arguments on the command line",
+ "section": "start",
+ "summary": "Since 0.1-dev60. Code: Claude (Fable 5.2) in the chat of the AS/400 platform, as a patch over 0.1-dev59; put in and checked in this lane, nothing changed in its code. A host answers these calls by giving its door more methods. A METHOD THAT THE DOOR DOES NOT HAVE IS REFUSED BY NAME, with the name of the method (NOT_MODELLED), so a host of before goes on as it did. A result below zero is an error number of Linux with a minus. stat 106, lstat 107, fstatat 291 from the working directory: door~status(path, follow). fstat 108, fstatat with an empty path: door~statusOf(fd); descriptors 0, 1, 2 are pipes and are not asked. THE ARRAY OF status: kind (f file, d directory, l link, p pipe), bytes, the rights as a number (420 is 0644), user, group, seconds since 1970 of the last change, a number for the file, the count of its names. getdents64 202 (readdir): door~entries(fd) -> an array with one array for each name: name, kind, a number for the file; all names each time, without . and ..; the surroundings add those two, cut the list into records that fit the buffer, and keep the place as state (DIR. and the descriptor), so it goes back when the machine steps back, and rewinddir works. A directory is opened with door~open (O_DIRECTORY is 16384 on Power). getcwd 182: door~current. chdir 12: door~change(path). access 33: door~access(path, mode). mkdir 39, rmdir 40: door~makeDirectory(path, mode), door~removeDirectory(path). rename 38: door~rename(from, to). readlink 85: door~link(path); a door without it: -22, no link. _llseek 140: door~seek, as lseek. NOT MODELLED: openat and the other calls with a directory descriptor, statx, chmod, chown, utime, symlink, link, truncate, dup. The numbers of the calls and the layout of the record (144 bytes) are from the headers of musl 1.2.5 for powerpc64; no Power machine with Linux was asked. THE COMMAND LINE (this lane): rexx asm.rex run PROGRAM --arg one --arg two --env HOME=/x starts a linked ppc64 program with arguments and environment; the name of the file is the first argument.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A door may answer status, statusOf, entries, current, change, access, makeDirectory, removeDirectory, rename, link",
+  "A method that the door lacks stops the program and names the method",
+  "readdir of a long directory takes several calls; the place is state DIR.fd; rewinddir works",
+  "The text of the test program is that of an x86-64 machine with Linux, but for the name of the directory and the order of the entries",
+  "asm.rex has --arg and --env for a started process"
+ ],
+ "procedure": [
+  "rexx tests/test_dir.rex",
+  "rexx tests/test_host_gifts.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev70/src/AsmPlain.cls",
+   "sha256": "0a5172b87d2967cb9e522e1f6e59cc9cc199b97c6ba3935d704340a94634ce71",
+   "claim": "LinuxCalls: doorCall, seekTo, asked, descriptorStatus, statusTo"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev70/src/AsmMachines.cls",
+   "sha256": "59f502b12733033cad51dbeb5e9a0c7c5f1c9210892828f584cf74f3bf04d749",
+   "claim": "the numbers of the new calls"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev70/asm.rex",
+   "sha256": "05930eb73e2cf6d6bde3227639bc0bac50bec4a6bd5fa9ba98d8a7b1325ea1e6",
+   "claim": "--arg and --env"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev70/tests/test_dir.rex",
+   "sha256": "a9678c2784099dab00a64ab9f13c66d421771781b038575ec8d4e317bb4a0387",
+   "claim": "21 checks with a program built from musl"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev70/tests/witness/pase_dir.c",
+   "sha256": "41d7e5f8a0882720831831bd8f05602f664d946e55f9d6e2c2bfdf58496e6f94",
+   "claim": "the source of that program"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
