@@ -1,0 +1,8 @@
+#!/bin/sh
+# desk [NODE] -- starts the signing desk.  oorexx_signing_desk v0.1-dev1.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+H=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+for t in rexx git ssh-keygen tar sha256sum; do command -v $t > /dev/null || { echo "The desk needs $t"; exit 2; }; done
+L=${SIGNING_DESK_LOGGING:-}; for d in "$H/lib" "$H/../oorexx_logging_v0.7/src"; do [ -n "$L" ] || { [ -f "$d/LoggingCore.cls" ] && L=$d; }; done
+[ -n "$L" ] || { echo "The desk needs oorexx_logging_v0.7 beside it"; exit 2; }
+REXX_PATH="$H/src:$L:$(dirname "$(readlink -f "$(command -v rexx)")")${REXX_PATH:+:$REXX_PATH}"; export REXX_PATH
+exec rexx "$H/bin/desk.rex" "$@"

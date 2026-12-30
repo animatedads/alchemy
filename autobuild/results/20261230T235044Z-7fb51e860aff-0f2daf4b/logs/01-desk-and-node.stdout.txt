@@ -1,0 +1,63 @@
+PASS the newest version is offered: dev10, not dev9
+PASS a plugin that this node cannot load is not offered
+PASS two forms of one version: the one apart from Cornerman comes first
+PASS a manifest that names a file outside its folder is not offered
+PASS a request for a file outside its package is not offered
+PASS a file to approve is shown, and cannot command the terminal
+PASS yes to something unread: it is shown first, and a no then is a no
+PASS a number stays with its item after a decision, and a name does as well
+PASS a no needs its reason
+PASS no, with the reason
+PASS and it is kept
+PASS taken back
+PASS nothing decided, nothing signed
+PASS what it uses is not in the book: said
+PASS go, and then no: nothing is signed
+PASS one sheet for three things
+PASS signed is signed
+PASS the sheet reads back
+PASS and is written one way only
+PASS a sheet cut short at each of 546 places is refused
+PASS refused: line 10: default is not ON or OFF
+PASS refused: it says 3 plugins and has 2
+PASS refused: line 9 has a value out of its form
+PASS refused: line 12: a field is not NAME=VALUE
+PASS refused: line 11 is not a FILE line
+PASS refused: the serial is not a number
+PASS refused: it does not end with a line end
+PASS refused: line 10: alpha is there twice
+PASS refused: line 3 is not serial
+PASS no Cornerman there: it stops
+PASS it checks, and changes nothing without --apply
+PASS the text of the sheet is changed: SIGNING RESULT n1 STOP the signature does not hold: Could not verify signature. Signature verification failed: incorrect signature; nothing was changed
+PASS signed by another key: SIGNING RESULT n1 STOP the signature does not hold: Could not verify signature.; nothing was changed
+PASS signed for another purpose: SIGNING RESULT n1 STOP the signature does not hold: Could not verify signature. Couldn't verify signature: namespace does not match; nothing was changed
+PASS for another node: SIGNING RESULT n1 STOP the sheet is for n2, this is n1; nothing was changed
+PASS too old: SIGNING RESULT n1 STOP the sheet ended at 2026-01-01T00:00:00Z; nothing was changed
+PASS for a newer Cornerman: SIGNING RESULT n1 STOP the sheet was signed for Cornerman 0.1-dev100; this node has 0.1-dev36; nothing was changed
+PASS a file of a plugin is changed: SIGNING RESULT n1 STOP alpha: a file is not the one its manifest names: A.cls; nothing was changed
+PASS a file more: SIGNING RESULT n1 STOP alpha: its folder holds files that its manifest does not name; nothing was changed
+PASS a manifest is changed: SIGNING RESULT n1 STOP alpha: the manifest is another one; nothing was changed
+PASS a file is gone: SIGNING RESULT n1 STOP alpha: a file is missing or a link: A.cls; nothing was changed
+PASS a link: SIGNING RESULT n1 STOP the bundle holds something that is no file and no folder; nothing was changed
+PASS an approved file is changed: SIGNING RESULT n1 STOP a file is not the one that was signed; nothing was changed
+PASS a name that leaves the folder: SIGNING RESULT n1 STOP a name in the bundle is not plain: ../k/other.pub; nothing was changed
+PASS Cornerman's tool refuses: files away again, the sheet not used up
+PASS it is done: SIGNING RESULT n1 PASS sheet 1 is done
+PASS the book and the files are there
+PASS not a second time
+PASS a new version with the same rights is ROUTINE
+PASS one with a new right is not
+PASS only what is new is shown
+PASS y routine takes the routine ones and no other
+PASS off
+PASS the second sheet: one plugin newer and still hidden, one off, the file not again
+PASS taken; the older files stay, for a way back
+PASS what was taken off is offered again, as new
+PASS a draft of wlu.book: that book alone is written
+PASS an older sheet does not come back
+PASS every decision is in the log
+     5 published plugins
+PASS the published plugins are signed for
+PASS and Cornerman dev44's own tool takes them all: SIGNING RESULT n1 PASS sheet 1 is done
+RESULT pass=61 fail=0
