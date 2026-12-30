@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "sd.programs",
+ "sphere": "screen-designer",
+ "version": "0.1-dev22",
+ "title": "Lists and pictures from RPG programs",
+ "section": "rpg",
+ "summary": "Since 0.1-dev10 an RPG IV program in the RPG view works a list (subfile) and draws with GDDM. ScreenWorkstation gives the engine its graphics (ProgramPicture, a Gddm400 with a 5292 of its own). The view shows a picture as a sketch in quarters of characters and lists the texts drawn in it. AlchemyOS4 (oorexx_as400_platform dev14) uses the same Gddm400.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A picture has no fields: Send takes only a key, or *PICTURE, which keeps it as an SVG document",
+  "VALUES, RANGE, COMP and CMP are enforced at the keys, not with a CA key",
+  "A 5292 answers each picture block with an Aid key: SA21-9247 names Cmd-12 for success, SC30-3533-04 table 16-1 gives it the AID 3C. Two books put together, not a trace"
+ ],
+ "procedure": [
+  "Open examples/WRKCUST.rpgle and WRKSCR.dspf in a project, press Run, send OPT.2=4; PAGEDOWN",
+  "Open examples/CHART.rpgle, press Run, send *PICTURE, then F3",
+  "rexx tests/t10_lists_pictures.rex PLUGINS"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev22/plugins/screens/ProgramPicture.cls",
+   "sha256": "b24d7d675dec5a6a4e7b3d2f9fb451197f26f0498b2d9c5ed577573e661a5d02",
+   "claim": "the pictures of a program"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev22/examples/WRKCUST.rpgle",
+   "sha256": "2c6bedabe24f6adadabceecf5f225569e70f4ad92fba67181882a25409eec3e8",
+   "claim": "the list"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev22/examples/CHART.rpgle",
+   "sha256": "d10e820e1c1b256cdab27f85bc46464141fdcbe7561e321e93fd539ab09dafee",
+   "claim": "the chart"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev22/tests/t10_lists_pictures.rex",
+   "sha256": "ad237eb7820e624f4f0311171b353a8a020ac9b62d03c3bc0232ac38fd64625c",
+   "claim": "20 checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev22/tests/t09_alchemyos4.rex",
+   "sha256": "bf5ed69892cea52e38da2ffd28c18f99c0cdedcfc007dd1525148dbadf471bec",
+   "claim": "AlchemyOS4 on this package"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
