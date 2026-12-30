@@ -1,0 +1,91 @@
+# answers.txt - programs and what they give.  Architecture: Tom Dyer.  Written by Claude (Fable 5.2).
+# One line: the int32 that is returned | the local variables (.locals init) | the instructions, " / " between them.
+# tests/test_cil.rex runs every line on the CIL chip.  tests/witness/real_dotnet.rex runs every line on the .NET runtime
+# as well, so the numbers in the first column are held against the real thing and not only against this package.
+42 |  | ldc.i4.7 / ldc.i4.6 / mul / ret
+# the quotient goes toward zero
+-3 |  | ldc.i4 -7 / ldc.i4.2 / div / ret
+# the remainder has the sign of the dividend
+-1 |  | ldc.i4 -7 / ldc.i4.2 / rem / ret
+2147483644 |  | ldc.i4 -7 / ldc.i4.2 / div.un / ret
+1 |  | ldc.i4 -7 / ldc.i4.2 / rem.un / ret
+# add wraps
+-2147483648 |  | ldc.i4 2147483647 / ldc.i4.1 / add / ret
+1 |  | ldc.i4 0x7FFFFFFF / ldc.i4 0x7FFFFFFF / mul / ret
+-2147483648 |  | ldc.i4 -2147483648 / neg / ret
+-6 |  | ldc.i4.5 / not / ret
+48 |  | ldc.i4 0xF0 / ldc.i4 0x3C / and / ret
+252 |  | ldc.i4 0xF0 / ldc.i4 0x3C / or / ret
+204 |  | ldc.i4 0xF0 / ldc.i4 0x3C / xor / ret
+-2147483648 |  | ldc.i4.1 / ldc.i4.s 31 / shl / ret
+-4 |  | ldc.i4 -16 / ldc.i4.2 / shr / ret
+1073741820 |  | ldc.i4 -16 / ldc.i4.2 / shr.un / ret
+-1 |  | ldc.i4 -1 / ldc.i4.1 / shr / ret
+44 |  | ldc.i4 300 / conv.i1 / ret
+-56 |  | ldc.i4 200 / conv.i1 / ret
+255 |  | ldc.i4 -1 / conv.u1 / ret
+4464 |  | ldc.i4 70000 / conv.i2 / ret
+65535 |  | ldc.i4 -1 / conv.u2 / ret
+# conv.u8 of int32 puts zeros in front
+1 |  | ldc.i4 -1 / conv.u8 / ldc.i8 4294967295 / ceq / ret
+# conv.i8 keeps the sign
+1 |  | ldc.i4 -1 / conv.i8 / ldc.i8 -1 / ceq / ret
+-1 |  | ldc.i8 0x1FFFFFFFF / conv.i4 / ret
+5 |  | ldc.i8 0x100000005 / conv.u4 / ret
+# native int meets int32
+7 |  | ldc.i4.3 / conv.i / ldc.i4.4 / add / conv.i4 / ret
+1 |  | ldc.i4.3 / ldc.i4.3 / ceq / ret
+0 |  | ldc.i4.3 / ldc.i4.4 / cgt / ret
+0 |  | ldc.i4 -1 / ldc.i4.1 / cgt / ret
+# without a sign -1 is the largest
+1 |  | ldc.i4 -1 / ldc.i4.1 / cgt.un / ret
+1 |  | ldc.i4 -1 / ldc.i4.1 / clt / ret
+0 |  | ldc.i4 -1 / ldc.i4.1 / clt.un / ret
+1 |  | ldnull / ldnull / ceq / ret
+# how a compiler asks: is it not null?
+1 |  | ldstr "a" / ldnull / cgt.un / ret
+# the same literal is the same object
+1 |  | ldstr "a" / ldstr "a" / ceq / ret
+0 |  | ldstr "a" / ldstr "b" / ceq / ret
+25 |  | ldc.i4.5 / dup / mul / ret
+5 |  | ldc.i4.5 / ldc.i4.6 / pop / ret
+100 |  | ldc.i4 100 / conv.ovf.i1 / ret
+255 |  | ldc.i4 255 / conv.ovf.u1 / ret
+# read without a sign it is 4294967295 and fits
+-1 |  | ldc.i4 -1 / conv.ovf.u4.un / ret
+1000000 |  | ldc.i4 1000 / ldc.i4 1000 / mul.ovf / ret
+-2 |  | ldc.i4 -1 / ldc.i4.1 / sub.ovf / ret
+4 | int32 a | ldc.i4.2 / stloc.0 / ldloc.0 / ldloc.0 / add / ret
+# a local variable of one byte keeps one byte
+44 | int8 a | ldc.i4 300 / stloc.0 / ldloc.0 / ret
+65535 | char a | ldc.i4 -1 / stloc.0 / ldloc.0 / ret
+255 | bool a | ldc.i4 -1 / stloc.0 / ldloc.0 / ret
+2 |  | ldc.i4.0 / brfalse.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.5 / brtrue yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 |  | ldnull / brtrue.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.3 / ldc.i4.3 / beq.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 |  | ldc.i4 -1 / ldc.i4.1 / blt.un.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4 -1 / ldc.i4.1 / bge.un yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.3 / ldc.i4.4 / bne.un.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+11 |  | ldc.i4.1 / switch (a, b, c) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret / b: ldc.i4.s 11 / ret / c: ldc.i4.s 12 / ret
+99 |  | ldc.i4.7 / switch (a, b) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret / b: ldc.i4.s 11 / ret
+# the value is read without a sign
+99 |  | ldc.i4 -1 / switch (a) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret
+55 | int32 i, int32 s | ldc.i4.0 / stloc.1 / again: ldloc.1 / ldloc.0 / add / stloc.1 / ldloc.0 / ldc.i4.1 / add / stloc.0 / ldloc.0 / ldc.i4.s 10 / ble.s again / ldloc.1 / ret
+42 | int32 a | ldloca.s 0 / ldc.i4.s 42 / stind.i4 / ldloc.0 / ret
+# the same byte read without a sign
+254 | int8 a | ldc.i4 -2 / stloc.0 / ldloca.s a / ldind.u1 / ret
+-56 | uint8 a | ldc.i4 200 / stloc.0 / ldloca.s a / ldind.i1 / ret
+0 | int32 a | ldloca.s 0 / volatile. / ldind.i4 / ret
+0 | int32 a | ldloca.s 0 / unaligned. 1 / volatile. / ldind.i4 / ret
+82 | int32[] a | ldc.i4.5 / newarr int32 / stloc.0 / ldloc.0 / ldc.i4.2 / ldc.i4.s 77 / stelem.i4 / ldloc.0 / ldc.i4.2 / ldelem.i4 / ldloc.0 / ldlen / conv.i4 / add / ret
+255 |  | ldc.i4.3 / newarr [mscorlib]System.Byte / dup / ldc.i4.0 / ldc.i4 511 / stelem.i1 / ldc.i4.0 / ldelem.u1 / ret
+# a new array holds zeros
+0 |  | ldc.i4.3 / newarr int32 / ldc.i4.1 / ldelem int32 / ret
+1 |  | ldc.i4.2 / newarr string / dup / ldc.i4.1 / ldstr "x" / stelem.ref / ldc.i4.1 / ldelem.ref / ldnull / cgt.un / ret
+# a pointer to an element of an array (dev2)
+55 | int32[] a | ldc.i4.3 / newarr int32 / stloc.0 / ldloc.0 / ldc.i4.1 / ldelema int32 / ldc.i4.s 55 / stind.i4 / ldloc.0 / ldc.i4.1 / ldelem.i4 / ret
+0 |  | ldc.i4.3 / newarr int32 / ldc.i4.2 / ldelema int32 / ldind.i4 / ret
+# a character of a text is a UTF-16 code unit (dev2)
+233 |  | ldstr "héllo" / ldc.i4.1 / callvirt instance char [mscorlib]System.String::get_Chars(int32) / ret
+108 |  | ldstr "héllo" / ldc.i4.2 / callvirt instance char [mscorlib]System.String::get_Chars(int32) / ret

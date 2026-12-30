@@ -1,0 +1,308 @@
+/* CilCore.cls - what the .NET flavour of oorexx_asm_machine keeps: values, the evaluation stack, frames, methods, programs.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ *
+ * The flavour stands beside oorexx_asm_machine and changes nothing in it.  It uses the contracts of AsmMachineCore.cls:
+ * a CPU is an AsmCpu, state changes only through set(), so every change is on the tape and a step can be taken back.
+ *
+ * Everything here that is kept in the state of a module is immutable: a value, a cell of the evaluation stack, a frame.
+ * A change makes a new object and sets it.  That is what lets the tape put the old one back.
+ *
+ * Source: ECMA-335, 6th edition, Partition I (12.1: the types on the evaluation stack; 12.3: the method state),
+ * Partition II (23.2.12: the types in a signature) and Partition III (1.5: the operand type tables; 1.6: implicit conversion).
+ */
+::requires "AsmMachineCore.cls"
+::requires "AsmAssembler.cls"
+::options digits 45
+
+/* ---------- a value on the evaluation stack (I.12.1) ----------
+ *   I4  int32            v is the signed number
+ *   I8  int64            v is the signed number
+ *   I   native int       v is the signed number; this machine has 8 bytes
+ *   F   floating point   not modelled yet
+ *   O   object reference v is the number of the object in the heap, 0 is null
+ *   &   managed pointer  v is a CilPlace
+ *   H   a handle of the runtime (what ldtoken gives), v is the metadata token (dev2)      */
+::class CilValue public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-30"
+::attribute kind get
+::attribute v get
+::method init
+  expose kind v
+  use arg kind,v
+::method bytes                             /* how many bytes its integer has */
+  expose kind
+  if kind=="I4" then return 4
+  return 8
+::method isInteger
+  expose kind
+  return kind=="I4" | kind=="I8" | kind=="I"
+::method string
+  expose kind v
+  select
+    when kind=="O" then if v=0 then return "null"; else return "object" v
+    when kind=="&" then return "&"v~string
+    when kind=="I4" then return "int32" v
+    when kind=="I8" then return "int64" v
+    when kind=="I" then return "native int" v
+    when kind=="H" then return "handle 0x"d2x(v,8)
+    otherwise return kind v
+  end
+::method kindName
+  expose kind
+  select
+    when kind=="I4" then return "int32"
+    when kind=="I8" then return "int64"
+    when kind=="I" then return "native int"
+    when kind=="F" then return "F"
+    when kind=="O" then return "an object reference"
+    when kind=="H" then return "a handle"
+    otherwise return "a managed pointer"
+  end
+
+/* Where a managed pointer points: a key in the state of a module, and the type that was declared for that place. */
+::class CilPlace public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute module get
+::attribute key get
+::attribute type get
+::attribute what get                       /* for a person: "local 2 of Program::Main" */
+::attribute frame get                      /* the number of the frame it lies in, or 0: it lies in the heap */
+::method init
+  expose module key type what frame
+  use arg module,key,type,what,frame=0
+::method string
+  expose what
+  return what
+
+/* One cell of the evaluation stack.  The stack is the top cell, or .nil when it is empty. */
+::class CilCell public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute value get
+::attribute below get
+::method init
+  expose value below
+  use arg value,below
+
+/* A method that is running (I.12.3).  Its arguments and local variables are in the state of the CPU under its number. */
+::class CilFrame public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute parent get
+::attribute method get
+::attribute number get                     /* 1 is the method the program began with; a number is never used twice */
+::attribute depth get                      /* how many frames there are with this one */
+::attribute returnPc get
+::attribute callerStack get                /* the evaluation stack of the caller without the arguments */
+::attribute callerDepth get
+::attribute line get                       /* source line of the call */
+::method init
+  expose parent method number returnPc callerStack callerDepth line depth
+  use arg parent,method,number,returnPc,callerStack,callerDepth,line=0,depth=1
+
+/* A method of the program. */
+::class CilMethod public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute name                           /* Type::Name, or Name for a global method */
+::attribute token
+::attribute address                        /* of its first instruction */
+::attribute codeSize
+::attribute maxStack
+::attribute returnType                     /* "void" or a type */
+::attribute argTypes                       /* array; the this pointer first, when it has one */
+::attribute argNames
+::attribute localTypes
+::attribute localNames
+::attribute initLocals
+::attribute hasThis
+::attribute signature                      /* its name with the types of its parameters: what a call names */
+::attribute line
+::attribute boundaries                     /* directory: the addresses where an instruction begins */
+::method init
+  expose name token address codeSize maxStack returnType argTypes argNames localTypes localNames initLocals hasThis signature line boundaries
+  use arg name
+  token=0; address=0; codeSize=0; maxStack=8; returnType="void"; argTypes=.array~new; argNames=.array~new
+  localTypes=.array~new; localNames=.array~new; initLocals=.false; hasThis=.false; signature=name; line=0; boundaries=.nil
+::method contains
+  expose address codeSize
+  use arg a
+  return a>=address & a<address+codeSize
+
+/* A method of another assembly, as a call names it. */
+::class CilOutsideMethod public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute name get                       /* System.Console::WriteLine */
+::attribute instance get
+::attribute returnType get
+::attribute paramTypes get
+::attribute text get                       /* as the source wrote it */
+::method init
+  expose name instance returnType paramTypes text
+  use arg name,instance,returnType,paramTypes,text
+::method signature
+  expose name paramTypes
+  return name"("paramTypes~toString("L",",")")"
+
+/* A program for the CIL chip: an AsmProgram with what the metadata of an assembly says. */
+::class CilProgram public subclass AsmProgram
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-30"
+::attribute methods                        /* token -> CilMethod */
+::attribute methodList                     /* in the order of the source */
+::attribute outsideMethods                 /* token -> CilOutsideMethod */
+::attribute strings                        /* token -> text */
+::attribute types                          /* token -> name of a type */
+::attribute fields                         /* token -> Type::name */
+::attribute fieldData                      /* token -> the bytes a field begins with (II.22.18 FieldRVA): what an array is filled from (dev2) */
+::attribute entryMethod
+::method init
+  expose methods methodList outsideMethods strings types entryMethod
+  self~init:super
+  methods=.directory~new; methodList=.array~new; outsideMethods=.directory~new; strings=.directory~new; types=.directory~new
+  self~fields=.directory~new; self~fieldData=.directory~new
+  entryMethod=.nil
+  self~chip="cil"
+::method methodAt                          /* the method an address lies in, or .nil */
+  expose methodList
+  use arg a
+  do m over methodList
+    if m~contains(a) then return m
+  end
+  return .nil
+
+/* ---------- the types of a signature (II.23.2.12), as far as dev1 goes ---------- */
+::routine cilTypeName public               /* a type as written -> its one name here, or "" when it is not known */
+  use arg t
+  t=t~space(1)
+  select
+    when t=="int8" | t=="sbyte" then return "int8"
+    when t=="unsigned int8" | t=="uint8" | t=="byte" then return "uint8"
+    when t=="int16" then return "int16"
+    when t=="unsigned int16" | t=="uint16" then return "uint16"
+    when t=="char" then return "char"
+    when t=="bool" then return "bool"
+    when t=="int32" then return "int32"
+    when t=="unsigned int32" | t=="uint32" then return "uint32"
+    when t=="int64" then return "int64"
+    when t=="unsigned int64" | t=="uint64" then return "uint64"
+    when t=="native int" then return "native int"
+    when t=="native unsigned int" | t=="native uint" then return "native uint"
+    when t=="float32" | t=="float64" then return t
+    when t=="string" | t=="object" | t=="void" then return t
+    otherwise nop
+  end
+  if t~right(1)=="&" then do                   /* a managed pointer to a place of that type */
+    e=cilTypeName(t~left(t~length-1)~strip)
+    if e=="" then return ""
+    return e"&"
+  end
+  if t~right(2)=="[]" then do
+    e=cilTypeName(t~left(t~length-2))
+    if e=="" then return ""
+    return e"[]"
+  end
+  if t~left(6)=="class " then if t~words=2 then return "class" t~word(2)
+  if t~left(10)=="valuetype " then return ""
+  return ""
+::routine cilSystemName public             /* the class of the base library that a primitive type is */
+  use arg t
+  names="int8 System.SByte uint8 System.Byte int16 System.Int16 uint16 System.UInt16 char System.Char bool System.Boolean int32 System.Int32 uint32 System.UInt32 int64 System.Int64 uint64 System.UInt64 string System.String object System.Object"
+  p=wordpos(t,names)
+  if p=0 | p//2=0 then do
+    if t=="native int" then return "System.IntPtr"
+    if t=="native uint" then return "System.UIntPtr"
+    return t
+  end
+  return names~word(p+1)
+::routine cilTypeBytes public              /* bytes of an integer type, or 0 */
+  use arg t
+  select
+    when t=="int8" | t=="uint8" | t=="bool" then return 1
+    when t=="int16" | t=="uint16" | t=="char" then return 2
+    when t=="int32" | t=="uint32" then return 4
+    when t=="int64" | t=="uint64" | t=="native int" | t=="native uint" then return 8
+    otherwise return 0
+  end
+::routine cilTypeSigned public
+  use arg t
+  return wordpos(t~translate("_"," "),"int8 int16 int32 int64 native_int")>0
+::routine cilIsReference public
+  use arg t
+  return t=="string" | t=="object" | t~right(2)=="[]" | t~left(6)=="class "
+/* A value from the stack goes into a place of a declared type (III.1.6): an integer is cut to the size of the place,
+ * and what the place then gives back is the value as the stack has it. -> the value the place holds, or .nil: it does not fit. */
+::routine cilStore public
+  use arg value,type
+  if type~right(1)=="&" then do
+    if value~kind\=="&" then return .nil
+    if value~v~type\==type~left(type~length-1) then return .nil
+    return value
+  end
+  n=cilTypeBytes(type)
+  if n>0 then do
+    if \value~isInteger then return .nil
+    if n=8 then do
+      if value~kind=="I4" then do              /* int32 widens to native int by its sign (III.1.6); to int64 it does not */
+        if type=="int64" | type=="uint64" then return .nil
+        return .CilValue~new("I",value~v)
+      end
+      if type=="int64" | type=="uint64" then do; if value~kind\=="I8" then return .nil; return value; end
+      if value~kind\=="I" then return .nil
+      return value
+    end
+    if value~kind=="I8" then return .nil       /* int64 does not shrink without conv */
+    raw=wrap(value~v,n)
+    if cilTypeSigned(type) then return .CilValue~new("I4",signed(raw,n))
+    if n=4 then return .CilValue~new("I4",signed(raw,4))      /* unsigned int32 is int32 on the stack: the same bits */
+    return .CilValue~new("I4",raw)
+  end
+  if cilIsReference(type) then do
+    if value~kind\=="O" then return .nil
+    return value
+  end
+  return .nil
+::routine cilZero public                   /* what a place of this type holds before anything is stored: .nil when dev1 has no such type */
+  use arg type
+  n=cilTypeBytes(type)
+  if n=8 then do
+    if type=="int64" | type=="uint64" then return .CilValue~new("I8",0)
+    return .CilValue~new("I",0)
+  end
+  if n>0 then return .CilValue~new("I4",0)
+  if cilIsReference(type) then return .CilValue~new("O",0)
+  return .nil
+/* UTF-8 text: the UTF-16 code unit at an index from 0, or -1 when the text is shorter (dev2). */
+::routine cilUtf16At public
+  use arg text,index
+  n=0; k=1
+  do while k<=text~length
+    c=c2d(text~subchar(k))
+    select
+      when c<128 then do; u=c; k=k+1; end
+      when c<224 then do; u=(c-192)*64+c2d(text~subchar(k+1))-128; k=k+2; end
+      when c<240 then do; u=(c-224)*4096+(c2d(text~subchar(k+1))-128)*64+c2d(text~subchar(k+2))-128; k=k+3; end
+      otherwise                                 /* outside the first 65536: two code units */
+        u=(c-240)*262144+(c2d(text~subchar(k+1))-128)*4096+(c2d(text~subchar(k+2))-128)*64+c2d(text~subchar(k+3))-128-65536
+        k=k+4
+        if n=index then return 55296+u%1024
+        n=n+1; u=56320+u//1024
+    end
+    if n=index then return u
+    n=n+1
+  end
+  return -1
+/* UTF-8 text: how many UTF-16 code units it is, which is the Length of a System.String. */
+::routine cilUtf16Length public
+  use arg text
+  n=0
+  do i=1 to text~length
+    c=c2d(text~subchar(i))
+    if c<128 | c>=192 then n=n+1
+    if c>=240 then n=n+1
+  end
+  return n

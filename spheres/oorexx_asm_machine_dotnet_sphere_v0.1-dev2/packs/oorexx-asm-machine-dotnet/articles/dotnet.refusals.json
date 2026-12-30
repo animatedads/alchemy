@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "dotnet.refusals",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev2",
+ "title": "What is refused, and with which code",
+ "section": "qualification",
+ "summary": "On paper (the assembler, with the line): UNKNOWN_INSTRUCTION, UNKNOWN_LABEL, UNKNOWN_VARIABLE, UNKNOWN_METHOD, OPERAND_RANGE, BAD_OPERAND, BRANCH_TOO_FAR, DUPLICATE_LABEL, DUPLICATE_METHOD, NO_ENTRY_POINT, BAD_SOURCE, NOT_MODELLED. While it runs: STACK_UNDERFLOW, STACK_OVERFLOW (deeper than .maxstack), BAD_RETURN, BAD_BRANCH, BAD_STACK_TYPES, BAD_VARIABLE_NUMBER, UNINITIALISED, BAD_POINTER_TYPE, DANGLING_POINTER, BAD_ARRAY_TYPE, BAD_PREFIX, BAD_TOKEN, FELL_OFF_METHOD, ILLEGAL_INSTRUCTION, TRUNCATED_INSTRUCTION, UNDEFINED_RESULT, NOT_MODELLED, UNHANDLED_EXCEPTION, and ENDLESS_LOOP of the machine. A refused instruction has changed nothing.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A shift by the width of the value or more is UNDEFINED_RESULT: III.3.58 leaves it unspecified; the .NET runtime masks the amount",
+  "An exception of the CLI ends the run as UNHANDLED_EXCEPTION until handlers are modelled",
+  "The smallest integer divided by -1 is System.OverflowException as in the runtime; III.3.31 names ArithmeticException, and it is one"
+ ],
+ "procedure": [
+  "m~run; if m~status==\"REFUSED\" then say m~fault~string m~fault~hint m~fault~line",
+  "rexx tests/test_cil.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/src/CilCpu.cls",
+   "sha256": "35c8d0ae508aa771eb757ee1a708ce9ed0f5dab853f88d9334ca112d5d9d850d",
+   "claim": "the refusals of the chip"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/src/CilAssembler.cls",
+   "sha256": "e7dc1701e03293442c6ef11ac5666136ff0140b48f4b47659952bbb368f09bd9",
+   "claim": "the refusals on paper"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/tests/exceptions.txt",
+   "sha256": "fceffb75c0a14c6ae7c545845819a64d06afede669e5ea56f643966fa786a252",
+   "claim": "16 programs that end with an exception"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/tests/test_cil.rex",
+   "sha256": "476738684fd7227834f4627d228bb5e6bd7b2d275717f1fe7b021beecd4341df",
+   "claim": "refused while it runs; refused on paper"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "172 suite checks and 33 checks on compiled assemblies pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 71 programs, 19 exceptions and 5600 random operations; 6 assemblies of ilasm and 2 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session: the tables were held against the runtime's table and against files that Microsoft's tools wrote"
+ }
+}

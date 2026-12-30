@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "dotnet.surroundings",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev2",
+ "title": "The surroundings: the part of the base class library that CilConsole has",
+ "section": "architecture",
+ "summary": "A call of a method of another assembly goes to the environment: serve(method, arguments). CilConsole has System.Console Write and WriteLine of bool, char, int32, uint32, int64, uint64, string, object, WriteLine() and ReadLine(); System.String Concat of 2 to 4 strings and get_Length; System.String get_Chars(int32); System.Int32 Parse(string); RuntimeHelpers InitializeArray; System.Object .ctor; System.Environment Exit(int32). The name of the assembly in the call is not looked at. Output is state, so a step back takes back what was written. Anything else is NOT_MODELLED with its full name.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "A text is kept as UTF-8; Length counts UTF-16 code units",
+  "ReadLine at the end of the input gives null",
+  "callvirt on null is System.NullReferenceException before the method is asked",
+  "A new method of the base library is a line in CilConsole~serve"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/guess.il --input '50\\n75\\n62\\n'",
+  "machine=.DotNetMachines~build(source,input)",
+  "say machine~environment~output"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/src/CilEnvironment.cls",
+   "sha256": "a011c17bc5f22bd5ddf4aadb2fa058f520819eeb7011675e353e3d40a5b72e36",
+   "claim": "CilConsole~serve"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/tests/test_cil.rex",
+   "sha256": "476738684fd7227834f4627d228bb5e6bd7b2d275717f1fe7b021beecd4341df",
+   "claim": "the surroundings"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "172 suite checks and 33 checks on compiled assemblies pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 71 programs, 19 exceptions and 5600 random operations; 6 assemblies of ilasm and 2 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session: the tables were held against the runtime's table and against files that Microsoft's tools wrote"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "dotnet.source",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev2",
+ "title": "The assembler: what of the notation of ilasm is read",
+ "section": "architecture",
+ "summary": "CilAssembler reads .assembly and .module (and reads over their blocks), .namespace, .class, .method with its return type, name and parameters, and in a method .entrypoint, .maxstack, .locals [init], labels and instructions. Statements may run over several lines as ildasm writes them. It gives a CilProgram: an AsmProgram with the methods, the strings, the types and the methods of other assemblies by their tokens (06 MethodDef, 0A MemberRef, 70 string, 01 TypeRef, 02 TypeDef, 04 Field). Two passes: addresses first, operands second.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "A short branch that does not reach is BRANCH_TOO_FAR; the assembler does not choose the long form itself, as ilasm does not",
+  "A floating-point number is written as its bytes: ldc.r8 (18 2D 44 54 FB 21 09 40)",
+  "Exception blocks (.try), generics and data are refused by name",
+  "A call of a method of the program must name a method that exists; a method of another assembly is written with [assembly]"
+ ],
+ "procedure": [
+  "rexx cil.rex list examples/guess.il",
+  "program=.DotNetMachines~newAssembler(cpu)~assemble(lines)",
+  "program~methodList; program~strings; program~outsideMethods"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/src/CilAssembler.cls",
+   "sha256": "e7dc1701e03293442c6ef11ac5666136ff0140b48f4b47659952bbb368f09bd9",
+   "claim": "the two passes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/examples/guess.il",
+   "sha256": "dfd3888ddcc97a4f9dcdb5fabd9991f15c9e8254f15f39a0060d661b5727d135",
+   "claim": "a program with input, a pointer parameter and joined text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev2/tests/test_cil.rex",
+   "sha256": "476738684fd7227834f4627d228bb5e6bd7b2d275717f1fe7b021beecd4341df",
+   "claim": "refused on paper; source in the layout of ildasm"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "172 suite checks and 33 checks on compiled assemblies pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 71 programs, 19 exceptions and 5600 random operations; 6 assemblies of ilasm and 2 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session: the tables were held against the runtime's table and against files that Microsoft's tools wrote"
+ }
+}
