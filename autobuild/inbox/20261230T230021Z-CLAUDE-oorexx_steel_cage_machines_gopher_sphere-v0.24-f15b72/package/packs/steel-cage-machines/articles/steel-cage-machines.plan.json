@@ -1,0 +1,37 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.plan",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "plan",
+ "title": "Plan after v0.1-dev15",
+ "summary": "The order follows Tom's target. Each step is a version with its own tests, and each is useful alone. The questions to the steel-cage lane in REQ-00016343 (how the cage puts a shell on a host, how a model file names a host and its operating system, which methods freeze and rematch need) decide how the machines load from a model file; until they are answered a machine is made in ooRexx as in tests/test_machines.rex. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Done: Linux, Apple, AIX and Windows machines on the switch and in a cage; PASE for i as a world for AlchemyOS4; steps 1 and 2 of Tom's target; the console formatter; the module door; a Windows machine in the virtual domain.",
+  "Step 3 of Tom's target. The MySQL half is done in v0.1-dev6 (article steel-cage-machines.mysql). As planned, MySQL: msqlshim's wire server (NoSQLServer's own front, Tom, 28 December 2026) on port 3306 of a card through the switch's byte TCP, unchanged, and a mysql client on a machine. DB2: AlchemyOS4's host servers (ports 449, 8476, 8471), which IBM's JDBC driver jt400 talks to; a db2 client on a machine through its own card; the test replays the recorded jt400 messages, an example runs the real driver over BSF4ooRexx (kit proven on 28 December 2026).",
+  "Asked by virtual AD (REQ-00016597): Start-Service on a service that is Disabled must be refused; the default display of Get-Service; a registry on WinPC that Get-ItemProperty reads.",
+  "Then: a wrong clock; a user and a password in the words of a model line; Enter-PSSession; the cloud command lines typed on a machine; the Mac's tools compared with a real Mac when one is at hand.",
+  "The Korn shell: Tom Dyer, 29 December 2026: Apple is zsh, not ksh; no ksh sketch existed before. The ksh dialect came with the AIX patch (article steel-cage-machines.aix) and is the POSIX part with named differences, not a full ksh88.",
+  "Tom Dyer, 29 December 2026: a Sysplex 360 is hoped for beside the machines, and AlchemyOS4 runs in HA mode with a second node. The db2 client of step 3 is to connect to the takeover address of the cluster, not to a node, so that a switchover is seen as an application sees it.",
+  "Step 3, the DB2 half, is done in v0.1-dev7 in a room made in ooRexx (article steel-cage-machines.db2): isql, not db2, because AlchemyOS4 serves the host servers and not DRDA. Open: the host server ports of the cage's own AlchemyOS4, a model line for a database, the takeover address.",
+  "Done in v0.1-dev8: the takeover address of a two-node AlchemyOS4 as seen from a PC (article steel-cage-machines.ha). Open: host servers on the second node (lane as400-platform), the host server ports of the cage's own AlchemyOS4 (lane steel-cage), a session held open across a switchover, the three Windows items for virtual AD.",
+  "Done in v0.1-dev9: the three Windows items that virtual AD asked for (article steel-cage-machines.winpolicy). Open: host servers on the second node (as400-platform), host server ports and a database line in a cage (steel-cage), a session held open across a switchover, mysql on Windows, Enter-PSSession, the wrong clock.",
+  "Done in v0.1-dev10 and v0.1-dev11: a session held across a switchover; functions, here-documents, read loops (article steel-cage-machines.script). Next: move the pin of msqlshim to v0.22 when it is on main (lane mysql-front, REQ-00016817: error 1146 for a missing table, transactions; a test with COMMIT and a broken cable); the port mapper 449 in the isql client; the cage's host server ports.",
+  "Tom Dyer, 29 December 2026, 13:07: 'don't hold back on work whilst we wait. it's wasteful. keep pushing the version'. So this lane builds on while Autobuild's queue runs, and submits each version when its own checks pass, without asking for each one.",
+  "Done in v0.1-dev12: the pin of the MySQL front moved to msqlshim v0.22-dev3; transactions and a cut cable (article steel-cage-machines.mysql). Next: the port mapper 449 in the isql client; mysql on a Windows machine; the cage's host server ports when lane steel-cage has them.",
+  "Done in v0.1-dev13: the isql client asks the port mapper 449 first. Next: mysql on a Windows machine; the cage's host server ports when lane steel-cage has them; local in a shell function.",
+  "Done in v0.1-dev14 and v0.1-dev15: local in a shell function; mysql on a Windows machine; the cage tests run in oorexx_steel_cage v0.1-dev3. Next: the cage's host server ports when lane steel-cage has them; host servers on a second node when lane as400-platform has them; Enter-PSSession; the wrong clock."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev26.zip",
+   "sha256": "149ebbb6f281ba69e846d253a979389b6f5dbe2ae16cd19124e1181ef0ac55e0"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.start",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.winmodule"
+ ],
+ "version": "0.24"
+}
