@@ -1,0 +1,48 @@
+[deploy] INFO  mi-build build /home/claude/svc/mail/libffi.recipe (work /home/claude/mibw, suite trixie)
+[deploy] INFO  == mi-build: fetch libffi
+[deploy] INFO     fresh job folder
+[deploy] INFO     resolver for apt in the base root
+[deploy] INFO     apt-get update (signed indexes)
+[deploy] INFO     empty the download cache
+[deploy] INFO     download build-essential autoconf automake libtool libltdl-dev dpkg-dev
+[deploy] INFO     move the packages to the job
+[deploy] INFO     apt source libffi (signed .dsc)
+[deploy] INFO    job libffi: 66 packages, libffi_3.4.6-1build1.debian.tar.xz libffi_3.4.6-1build1.dsc libffi_3.4.6.orig.tar.gz
+[deploy] INFO  == mi-build: build libffi on a temporary builder MI
+[deploy] INFO     MI base library list
+[deploy] INFO     pack the job archive
+[deploy] INFO     concatenate 2 archive(s)
+[deploy] INFO     result disk (sparse, 2 GB)
+[deploy] INFO     builder MI: tcg, -m 4096 -smp 2, no network, timeout 3600s; console /home/claude/mibw/jobs/libffi/console.log
+[deploy] INFO     builder MI ended after 310s (qemu rc=0)
+[deploy] INFO     read the result disk
+[deploy] INFO     | make[2]: Entering directory '/work/build/src/x86_64-pc-linux-gnu'
+[deploy] INFO     | make[3]: Entering directory '/work/build/src/x86_64-pc-linux-gnu'
+[deploy] INFO     |  /usr/bin/mkdir -p '/work/out/usr/local/lib/../lib'
+[deploy] INFO     |  /bin/bash ./libtool   --mode=install /usr/bin/install -c   libffi.la '/work/out/usr/local/lib/../lib'
+[deploy] INFO     | libtool: install: /usr/bin/install -c .libs/libffi.so.8.1.4 /work/out/usr/local/lib/../lib/libffi.so.8.1.4
+[deploy] INFO     | libtool: install: (cd /work/out/usr/local/lib/../lib && { ln -s -f libffi.so.8.1.4 libffi.so.8 || { rm -f libffi.so.8 && ln -s libffi.so.8.1.4 libffi.so.8; }; })
+[deploy] INFO     | libtool: install: (cd /work/out/usr/local/lib/../lib && { ln -s -f libffi.so.8.1.4 libffi.so || { rm -f libffi.so && ln -s libffi.so.8.1.4 libffi.so; }; })
+[deploy] INFO     | libtool: install: /usr/bin/install -c .libs/libffi.lai /work/out/usr/local/lib/../lib/libffi.la
+[deploy] INFO     | libtool: warning: remember to run 'libtool --finish /usr/local/lib/../lib'
+[deploy] INFO     |  /usr/bin/mkdir -p '/work/out/usr/local/lib/pkgconfig'
+[deploy] INFO     |  /usr/bin/install -c -m 644 libffi.pc '/work/out/usr/local/lib/pkgconfig'
+[deploy] INFO     | make[3]: Leaving directory '/work/build/src/x86_64-pc-linux-gnu'
+[deploy] INFO     | make[2]: Leaving directory '/work/build/src/x86_64-pc-linux-gnu'
+[deploy] INFO     | make[1]: Leaving directory '/work/build/src/x86_64-pc-linux-gnu'
+[deploy] INFO     | == collect: usr/local/lib/libffi.so*
+[deploy] INFO     | == done
+[deploy] INFO     fresh layer root
+[deploy] INFO     layer: usr/local/lib/libffi.so
+[deploy] INFO     layer: usr/local/lib/libffi.so.8
+[deploy] INFO     layer: usr/local/lib/libffi.so.8.1.4
+[deploy] INFO    check: 1 ELF file(s), every NEEDED found
+[deploy] INFO     pack the layer
+[deploy] INFO     layer manifest
+[deploy] INFO     sha256
+[deploy] INFO    layer /home/claude/mibw/layers/libffi.cpio: 3 files, deps: 
+LAYER /home/claude/mibw/layers/libffi.cpio
+
+real	5m16.081s
+user	5m12.949s
+sys	0m2.028s
