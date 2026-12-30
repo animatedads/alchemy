@@ -1,0 +1,159 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "grounds",
+ "version": "0.1-dev4",
+ "title": "What a decision rests on",
+ "summary": "Say what you hold to be true, what speaks for and against it, and which decisions rest on it. The answer says what may be said, what is settled, which decisions stand, and the weakest new evidence that would change each. By the fixed rules of Reasoned Thought, without a language model. No likelihood is worked out, and nothing checks a source: the class of evidence is the one you give.",
+ "surface": "CmGroundsSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "grounds.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "grounds.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-grounds",
+ "seals": {
+  "posted": "REQ-00017105 (approved 30 December 2026), REQ-00017191 (draft)",
+  "prefix": "GR"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmGroundsSurface.cls",
+  "files": [
+   {
+    "path": "CmGroundsSurface.cls",
+    "sha256": "9cc8d3e6d2907098bda9811d6fc121a7b2e8459eb0c599c45ee1bc4f9455fa39"
+   },
+   {
+    "path": "GroundsDoor.cls",
+    "sha256": "80540c37b010f51d889459076de59c706d88346a884f916c668b32d02adf8869"
+   },
+   {
+    "path": "GroundsWords.cls",
+    "sha256": "61a50a92c7369af6db8b35ef2bc3a452f80b25a0ba6f02bb4222c8ea75f9b812"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorGrounds",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "grounds",
+   "path": "/api/grounds/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "grounds.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.weigh",
+   "method": "toolWeigh",
+   "title": "What may be said, and which decisions stand",
+   "description": "Before you act on a decision or state something as fact: send the claims, the evidence for and against each with its class, and the decisions that rest on them. Each claim comes back SETTLED, SUPPORTED, REBUTTED, DISPUTED, HINT or UNDETERMINED, each decision STANDS or FALLS with the reason, and wouldChange and fallsIf say what new evidence would turn it. Send only evidence that you have: do not fill in a class that nobody gave. A resemblance or your own guess is STYLOMETRIC. grounds.words gives every field and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. claims: a list, each with id (a short name without blanks, such as PAID), says (the claim in words) and, if you wish, sayAt and settleAt (STYLOMETRIC, TESTIMONY, DOCUMENTARY or PROVENANCE; settleAt DOCUMENTARY: only a record settles it). evidence: a list, each with id, claim (the id of a claim), kind (SUPPORT, REBUT or UNDERCUT), class (STYLOMETRIC: it looks like it; TESTIMONY: somebody says so; DOCUMENTARY: a dated record; PROVENANCE: a record of proven origin), source (who or what, in words), and undercuts (for UNDERCUT: the id of the evidence whose worth it attacks). Only when a record proves less than the claim says: binds, one short name such as DELIVERY; it then counts only if the claim lists that name in accepts. decisions: a list, each with id, says, restsOn (a list of ids of claims) and, for a step that cannot be undone, needsSettled (a list of ids of claims from restsOn that must be SETTLED)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.revise",
+   "method": "toolRevise",
+   "title": "What new evidence changes",
+   "description": "The state as it was, and then what came after: new evidence in then, ids of evidence that was taken back in withdraw. The answer names the claims that moved, the decisions that fell and those that stand again, and the whole new state. Use it when somebody corrects you or a record turns up, before you go on.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. As for grounds.weigh, and then: a list of new evidence; withdraw: a list of ids of evidence. claims: a list, each with id (a short name without blanks, such as PAID), says (the claim in words) and, if you wish, sayAt and settleAt (STYLOMETRIC, TESTIMONY, DOCUMENTARY or PROVENANCE; settleAt DOCUMENTARY: only a record settles it). evidence: a list, each with id, claim (the id of a claim), kind (SUPPORT, REBUT or UNDERCUT), class (STYLOMETRIC: it looks like it; TESTIMONY: somebody says so; DOCUMENTARY: a dated record; PROVENANCE: a record of proven origin), source (who or what, in words), and undercuts (for UNDERCUT: the id of the evidence whose worth it attacks). Only when a record proves less than the claim says: binds, one short name such as DELIVERY; it then counts only if the claim lists that name in accepts. decisions: a list, each with id, says, restsOn (a list of ids of claims) and, for a step that cannot be undone, needsSettled (a list of ids of claims from restsOn that must be SETTLED)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.compare",
+   "method": "toolCompare",
+   "title": "Where two readings part",
+   "description": "Your reading of a matter and another one: a second opinion, a colleague, a second model. Both are about the same claims and decisions, and each has its own evidence; the same piece has the same id in both. The answer says in what they differ (how a piece is classed, how it is wired, a piece that only one has, an accepted objection), which claims and decisions come out differently, and turnsOn: the single piece on which a claim turns. Talk about that piece, and not about the conclusion.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. claims and decisions as for grounds.weigh; a and b: each an object with evidence (a list as for grounds.weigh) and, if you wish, by; objections: a list, each with on (an id of evidence) and accepted (true or false). claims: a list, each with id (a short name without blanks, such as PAID), says (the claim in words) and, if you wish, sayAt and settleAt (STYLOMETRIC, TESTIMONY, DOCUMENTARY or PROVENANCE; settleAt DOCUMENTARY: only a record settles it). evidence: a list, each with id, claim (the id of a claim), kind (SUPPORT, REBUT or UNDERCUT), class (STYLOMETRIC: it looks like it; TESTIMONY: somebody says so; DOCUMENTARY: a dated record; PROVENANCE: a record of proven origin), source (who or what, in words), and undercuts (for UNDERCUT: the id of the evidence whose worth it attacks). Only when a record proves less than the claim says: binds, one short name such as DELIVERY; it then counts only if the claim lists that name in accepts. decisions: a list, each with id, says, restsOn (a list of ids of claims) and, for a step that cannot be undone, needsSettled (a list of ids of claims from restsOn that must be SETTLED)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.words",
+   "method": "toolWords",
+   "title": "Every field and word, with examples",
+   "description": "Every field of a request and of an answer, every allowed word with its meaning, the limits, and three examples that can be sent as they are.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
