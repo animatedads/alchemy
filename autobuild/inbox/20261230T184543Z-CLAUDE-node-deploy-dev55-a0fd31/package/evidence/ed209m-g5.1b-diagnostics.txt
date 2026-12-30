@@ -1,0 +1,39 @@
+-- SELinux --
+Enforcing
+-- recent AVC --
+-- unit state --
+Result=exit-code
+ExecMainStatus=203
+Id=rexxos-mu-l2.service
+ActiveState=failed
+SubState=failed
+UnitFileState=disabled
+
+Result=success
+ExecMainStatus=0
+Id=rexxos-mu-queue.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+Result=success
+ExecMainStatus=0
+Id=rexxos-mi@MN1-ED209M.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+
+Result=success
+ExecMainStatus=0
+Id=rexxos-mi@MN2-ED209M.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled
+-- filtered L2 journal --
+Dec 08 12:19:16 ed209m systemd[1]: Starting rexxos-mu-l2.service - RexxOS MU local Layer 2 bridge and TAPs...
+Dec 08 12:19:17 ed209m (re_l2.sh)[78086]: rexxos-mu-l2.service: Unable to locate executable '/opt/rexxos-grid/current/bin/prepare_l2.sh': Permission denied
+Dec 08 12:19:17 ed209m (re_l2.sh)[78086]: rexxos-mu-l2.service: Failed at step EXEC spawning /opt/rexxos-grid/current/bin/prepare_l2.sh: Permission denied
+Dec 08 12:19:17 ed209m systemd[1]: rexxos-mu-l2.service: Main process exited, code=exited, status=203/EXEC
+Dec 08 12:19:17 ed209m systemd[1]: rexxos-mu-l2.service: Failed with result 'exit-code'.
+Dec 08 12:19:17 ed209m systemd[1]: Failed to start rexxos-mu-l2.service - RexxOS MU local Layer 2 bridge and TAPs.
+Finished 2026-12-08T12:19:28Z

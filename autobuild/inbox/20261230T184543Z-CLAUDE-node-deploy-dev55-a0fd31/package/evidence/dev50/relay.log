@@ -1,0 +1,13 @@
+PASS both nodes' tables load
+umi-starter READY ed209m-umi callers 1
+umi-starter READY ed209a-umi callers 1
+PASS zone UKEU run 1, 20 messages, 1.46s
+PASS zone UKEU run 2, 20 messages, 1.31s
+PASS zone TEST run 1, 20 messages, 0.91s
+PASS zone TEST run 2, 20 messages, 0.80s
+PASS zone UKEU ran on ed209a, zone TEST on ed209m
+PASS over XTP, raw IP protocol 36, encrypted: 1 session for all runs
+PASS no TCP and no UDP port is open on ed209a
+PASS on ed209m only the one for its own MI, on the MI's wire
+PASS even with the right key it is kept out by the node's table: xtpd never hears it
+PASS with the table opened for it, xtpd refuses it by its address
