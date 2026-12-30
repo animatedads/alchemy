@@ -1,0 +1,54 @@
+/* test_powerloss.rex - the current goes without PWRDWNSYS, and the system starts again from its disk; and a text that is longer than its column.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ * Found by Haiku 5.5 and Sonnet 5.6 at the screens, without the source; reported by Claude (Opus 5.6), lanes steel-cage and ringside (REQ-00017007, REQ-00017051).
+ * The measure is the real machine: it starts again and says QABNORMSW 1; Db2 for i refuses a string that is too long with SQL0404. */
+.local~checks = 0; .local~bad = 0; root = SysTempFileName("/tmp/as400-test-??????")
+say "the report itself: two starts on one folder, and nothing typed between"
+s = .As400System~new(root, "ONE"); ignore = s~cluster; s~network~atHost = .false; s~network~put("QATOCIFC", .array~of("10.9.9.9", "TEST", "ETHLINE", "255.255.255.0", "*NO", "")); drop s
+call start "the second start"; ignore = s~cluster; s~network~atHost = .false; call check "  the interface that was written is there", addresses() == "127.0.0.1 10.9.9.9", addresses()
+call same "  the system says how it ended", s~value("QABNORMSW"), "1"; call check "  and its history says so", history()~pos("CPI091D") > 0, history()
+say "a folder of an older version: the tables are there, and no objects of QUSRSYS"
+drop s; call SysFileDelete root"/QUSRSYS.LIB/objects.txt"; call start "it starts"; ignore = s~cluster; s~network~atHost = .false; call check "  and takes up the table with its records", addresses() == "127.0.0.1 10.9.9.9", addresses()
+say "what commands made is on the disk when they are done"
+.local~j = s~newJob("J", "QSECOFR"); do c over .array~of("CRTLIB SHOP", "RUNSQL SQL('CREATE TABLE SHOP/STOCK (ITEM CHAR(10), QTY DEC(7,0))')", "RUNSQL SQL('INSERT INTO SHOP/STOCK VALUES(''BOLT'', 100)')", "CRTDTAARA SHOP/D *CHAR 3 ABC", "CHGDTAARA SHOP/D 'XYZ'", "CRTUSRPRF ANN", "CRTSRCPF SHOP/QCLSRC", "CRTPF SHOP/GONE RCDLEN(20)", "DLTF SHOP/GONE", "CRTPF SHOP/FLAT RCDLEN(20)", "CHGSYSVAL QDATFMT YMD"); call ok c; end
+s~library("SHOP")~find("QCLSRC", "*FILE")~put("ONE", .array~of("PGM", "ENDPGM")); call ok "CRTCLPGM SHOP/ONE SRCFILE(SHOP/QCLSRC)"; call refuses "CHGSYSVAL QABNORMSW '0'", "CPF1030", "QABNORMSW is not for changing"
+drop s; call start "the current goes, and comes again"; .local~j = s~newJob("J", "QSECOFR")
+call shows "RUNSQL SQL('SELECT * FROM SHOP/STOCK')", "BOLT"; call shows "DSPDTAARA SHOP/D", "'XYZ'"; call check "the user", s~qsys~find("ANN", "*USRPRF") \== .nil; call check "the member and the program", s~library("SHOP")~find("QCLSRC", "*FILE")~member("ONE") \== .nil & s~library("SHOP")~find("ONE", "*PGM") \== .nil
+call check "the file that was deleted stays deleted", s~library("SHOP")~find("GONE", "*FILE") == .nil; call same "the system value", s~value("QDATFMT"), "YMD"; call ok "CALL SHOP/ONE"; call ok "RUNSQL SQL('INSERT INTO SHOP/STOCK VALUES(''NUT'', 5)')"
+say "a file without its table, as when the current goes in the middle of CRTPF"
+drop s; address system "rm -rf '"root"/SHOP.LIB/db/tables/FLAT'"; call start "it starts"; .local~j = s~newJob("J", "QSECOFR"); call shows "RUNSQL SQL('SELECT * FROM SHOP/FLAT')", "0 records"; call check "  and the operator is told which file is empty", said()~pos("SHOP/FLAT") > 0, said(); call shows "RUNSQL SQL('SELECT * FROM SHOP/STOCK')", "NUT"
+say "a table without its file, as before this version"
+drop s; address system "cp -r '"root"/SHOP.LIB/db/tables/STOCK' '"root"/SHOP.LIB/db/tables/LEFT'"; call start "it starts"; .local~j = s~newJob("J", "QSECOFR"); call check "  there is no such file", s~library("SHOP")~find("LEFT", "*FILE") == .nil
+say "a proper end"
+s~powerDown; call check "the mark is gone", \SysIsFile(root"/running"); call start "the next start"; call same "  was normal", s~value("QABNORMSW"), "0"; call check "  and its history has no abnormal end", history()~pos("CPI091D") = 0, history(); .local~j = s~newJob("J", "QSECOFR")
+say "a text that is longer than its column"
+call ok "RUNSQL SQL('CREATE TABLE SHOP/P (NAME CHAR(5), WIDE VARCHAR(8), N DEC(3,0))')"; call ok "RUNSQL SQL('CREATE TABLE SHOP/W (NAME CHAR(20))')"; call ok "RUNSQL SQL('INSERT INTO SHOP/W VALUES(''ELEVENCHARS'')')"
+call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''SIXSIX'', ''A'', 1)')", "SQL0404", "CHAR(5) with six"; call ok "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''FIVE5'', ''EIGHT888'', 1)')"; call ok "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''AB      '', ''X         '', 2)')"
+call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''OK'', ''NINE99999'', 3)')", "SQL0404", "VARCHAR(8) with nine"; call refuses "RUNSQL SQL('INSERT INTO SHOP/P (N, NAME) VALUES(4, ''SIXSIX'')')", "SQL0404", "columns in another order"; call ok "RUNSQL SQL('INSERT INTO SHOP/P (N, NAME, WIDE) VALUES(4, ''IT''''S'', ''Y'')')"
+call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''A'', ''B'', 5), (''TOOLONG'', ''B'', 6)')", "SQL0404", "the second of two rows"; call rows "SELECT N FROM SHOP/P", "1 2 4", "  and the first is not there either"
+call refuses "RUNSQL SQL('UPDATE SHOP/P SET NAME = ''LONGER'' WHERE N = 1')", "SQL0404", "UPDATE"; call ok "RUNSQL SQL('UPDATE SHOP/P SET N = 7, NAME = ''SHORT'' WHERE N = 1')"; call rows "SELECT NAME FROM SHOP/P WHERE N = 7", "SHORT"
+say "a text that is computed: the database below would keep the words, so it is refused"
+call refuses "RUNSQL SQL('UPDATE SHOP/P SET WIDE = WIDE || ''ES'' WHERE N = 4')", "SQL9010", "put together"; call refuses "RUNSQL SQL('UPDATE SHOP/P SET NAME = WIDE WHERE N = 4')", "SQL9010", "from another column"; call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(UPPER(''abc''), ''A'', 5)')", "SQL9010", "a function"; call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(USER, ''A'', 5)')", "SQL9010", "a register"
+call rows "SELECT WIDE FROM SHOP/P WHERE N = 4", "Y", "  nothing of it stays"; call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(NULL, ''A'', 5)')", "SQL0407", "no value, where one must be"; call ok "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''A'', ''A'', 5)')"; call ok "RUNSQL SQL('CREATE TABLE SHOP/K (ID DEC(3,0) NOT NULL PRIMARY KEY)')"; call ok "RUNSQL SQL('INSERT INTO SHOP/K VALUES(1)')"; call refuses "RUNSQL SQL('INSERT INTO SHOP/K VALUES(1)')", "SQL0803", "the same key twice"; call ok "RUNSQL SQL('UPDATE SHOP/P SET N = 6, WIDE = ''a,(b)=c'' WHERE N = 5')"; call rows "SELECT N FROM SHOP/P", "7 2 4 6"
+call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''A'', ''B'', ''MANY'')')", "SQL0408", "a word for a number"; call refuses "RUNSQL SQL('INSERT INTO SHOP/P VALUES(''A'')')", "SQL0117", "too few values"
+x = .As400SqlSession~new(s~newJob("ODBC", "QSECOFR")); signal on syntax name refused; r = x~execute("INSERT INTO SHOP/P VALUES(?, ?, ?)", .array~of("TOOLONG", "B", 8)); call check "a program outside is refused too", .false; signal done
+refused: call same "a program outside is refused too", as400Caught(condition("O"))~id, "SQL0404"
+done: signal off syntax; call time "R"; do i = 1 to 60; ignore = .j~do("RUNSQL SQL('INSERT INTO SHOP/W VALUES(''ROW" i"'')')"); end; t = time("E"); call check "60 rows in" t~format(, 1) "seconds", t < 30, t
+s~powerDown; address system "rm -rf '"root"'"; say; say .checks "checks," .bad "failed"; exit .bad > 0
+start: signal on syntax name notStarted; .local~s = .As400System~new(root, "ONE"); s = .s; call check arg(1), .true; return
+notStarted: c = condition("O"); call check arg(1), .false, as400Caught(c)~string; exit 1
+addresses: t = ""; do r over .s~network~interfaces; t = t r[1]; end; return t~strip
+history: t = ""; do l over .s~history; t = t || l || "0A"x; end; return t
+said: t = ""; do m over .s~operatorQueue~messages; t = t || m~string || "0A"x; end; return t
+rows: o = .j~do("RUNSQL SQL('"arg(1)"')"); w = o~text~makeArray("0A"x); x = ""; do i = 2 to w~items - 1; x = x w[i]; end; n = arg(1); if arg(3, "E") then n = arg(3); call check n, x~space == arg(2), "line" sigl":" x~space; return
+shows: o = .j~do(arg(1)); call check arg(1) "->" arg(2), o~text~pos(arg(2)) > 0, "line" sigl":" o~text; return
+ok: o = .j~do(arg(1)); call check arg(1), o~ok, "line" sigl":" o~text; return
+refuses: o = .j~do(arg(1)); id = "ran"; if \o~ok then id = o~message~id; call check arg(3), id == arg(2), "line" sigl":" o~text; return
+same: call check arg(1), arg(2) == arg(3), "line" sigl":" arg(2); return
+check: procedure
+  .local~checks = .checks + 1; if arg(2) then return
+  .local~bad = .bad + 1; say "FAILED" arg(1); if arg(3, "E") then say "       got:" arg(3)~string~left(600)
+  return
+::requires "As400System.cls"
+::requires "As400Wire.cls"
+::requires "As400Services.cls"
