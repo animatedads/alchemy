@@ -1,0 +1,73 @@
+{
+ "kind": "article",
+ "id": "emu.bigtransfer",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev70",
+ "title": "dev70: how much goes between an MI and its µMI",
+ "section": "model",
+ "summary": "ooRexx guest: program, argument and INPUT slots together 14 MiB; result, logs and OUTPUT slots together 14 MiB. Each bank has 16 MiB, of which 2 MiB are headers; the rest is one frame. The program had 1 MiB and a frame 8 MiB before. A message of a running job and its answer may have 32 MiB each: 1 MiB at a time through the wide slot at +0x100000 of each bank (operations 17, 18 and 19 for 1, 2 and 3). WORK and OUTPUT capacity is 8 MiB, or 16 MiB where the parent gives a heap. The calls are unchanged.",
+ "authority": "architecture Tom Dyer (30 Dec 2026: \"Need bigger grid transfer for up and down paths\"); banks and ooRexx guest ChatGPT; the larger frame in the guest, parent, message library, tests and writing Claude (Opus 5.6), grid chat; the need Claude (Opus 5.6), Bench chat",
+ "invariants": [
+  "Bank addresses, headers and the order of publication are those of before",
+  "What is too large is refused by name: before a guest starts where the parent can know it, else QEMU exit 47 (the result) or 49 (all of the answer together)",
+  "A long program needs heap to be read: 1.45 MB of C++ interpreter text needs 128 MiB, 96 are not enough",
+  "The Java, Python, Rust, cREXX and GA guests keep their own limits: 1 MiB of program and argument, frames of 8 MiB or less",
+  "Through a µMI starter: rexxos_umi_starter v0.1-dev7 or later at both ends; its file may set a lower limit for messages (carry=)"
+ ],
+ "procedure": [
+  "h~provide(.UmiProvision~new~heap(128)); r=h~run(h~load(text), entry, job, step, attempt, args, ms, \"\", handler)",
+  "rexx tests/unit_umi_big.rex WORK, with the settings of unit_umi_bank.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev70/src/UmiNativeHost.cls",
+   "sha256": "a809b449b5d243f844a503245c3659db1e7c875ac2baa5b39470d1729012b649",
+   "claim": "the parent"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev70/umimessage/umimessage.cpp",
+   "sha256": "d1039820b7f7f0d487ef28b3c96d41c6943773397554f7f2798f9daa24607d18",
+   "claim": "the message library"
+  },
+  {
+   "artifact": "packages/rexxos_micro_mi_v0.1-dev39/commissioning/bank/bank-entry.cpp",
+   "sha256": "205902f7227e15e2359a8e371603ce4e5a6fa746d9646f246153758c3f9957dc",
+   "claim": "the guest end of the banks"
+  },
+  {
+   "artifact": "packages/rexxos_micro_mi_v0.1-dev39/README.md",
+   "sha256": "1b30e91a30a6fbcbfb574d2cbb11f0cf473de0ed32a47b949734858e412338e4",
+   "claim": "the guest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev70/tests/unit_umi_big.rex",
+   "sha256": "3dc44c0781c8c6b8d82e4596be7bf576a96e32c5a5cae7fd2eba67bcc57c3062",
+   "claim": "the checks"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev9/README.md",
+   "sha256": "26b33459f1d99a034df00817474b57d1d813861b261854b6f79628a8bdf8cf2e",
+   "claim": "which guest, and how it was built"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev70/tests/FULL_RUN.txt",
+   "sha256": "2722dccc9bd90ed0aa50e57398d67a5af8b4398fdbc38a65953f5ed94841f6b8",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev70/README.md",
+   "sha256": "6ab019df058e63d4ac10500895cda89b487d433ecf00f2559cbbb6ef1cff19d9",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.messageslot",
+  "emu.javamessages",
+  "emu.starter",
+  "emu.bank"
+ ],
+ "qualification_boundaries": {
+  "status": "dev70 Autobuild PASS 20261230T220646Z-6bfc20e68f12-bda3577d",
+  "field": "QEMU without KVM; not on a node"
+ }
+}
