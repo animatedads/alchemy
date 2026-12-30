@@ -1,0 +1,52 @@
+# plan42_statements
+
+Architecture: Tom Dyer. Coding: Claude (Fable 5.2), plan42-harvest chat.
+
+## 0.1-dev2 (30 Dec 2026)
+
+* "A NAME is backed by a OTHER." (also "backed against"): a thing holds one
+  thing of another class, given when it is made. A rule may read
+  "the X of the OTHER". This is the rule every outside model had to leave as
+  "I cannot say:". Python, ooRexx and RPG III; Java and C leave the class out.
+* Python: one refusal class for a package, in rule_broken.py.
+* Every test of a kind now comes from running the facts. The fixed plan for
+  kinds took for granted that a new thing accepts its first action; a kind
+  with a rule of its own may refuse it, and the test then failed for no fault
+  in the code.
+* examples/backed.p42 and examples/full.p42 (the three accounts, whole).
+* The prompt has shape 20 and one new rule that cannot be said, to keep
+  testing the way out.
+
+Qualified here: tests/test_statements.rex, 62 checks; with PLAN42_AS400=1 all
+derived RPG III programs pass on AlchemyOS4
+(reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev1 (29 and 30 Dec 2026)
+
+First package. Plan42 statements -> the intermediate (facts) -> code.
+
+* Closed sentence shapes read into facts; a sentence with no shape gets a
+  question and nothing is derived.
+* Emitters: Python, ooRexx, RPG III with a DDS display file; Java and C for
+  base classes only.
+* Value limits said once: stored kind, validation, input and display.
+* Kinds of a class, kinds of an action, refused actions, named single things.
+* A table of fees for an action, paid to a named thing.
+* A date, and "Before the DATE, ...".
+* Notes to self in long form (I must remember, Correction, Idea) and in the
+  short form models use in their own thinking (Need, Wait, Could, Good).
+* Doubts the engine answers from the facts.
+* Plan, clarify, execute, on the Intention Service's states (UNKNOWN, CLARIFY,
+  CONFIRM, READY) and reply forms (numbered choices, yes or no, start over).
+* bin/thinking.rex: take the statements out of a model's thinking.
+* bin/literal_scan.rex: find the "..."x literal trap.
+* Answers of GPT Luna 5.6, Gemini and DeepSeek to docs/PROMPT_THREE_ACCOUNTS.md
+  are kept unchanged in examples/answers and pass.
+
+Qualified here: tests/test_statements.rex, 56 checks, with python3, ooRexx,
+javac and gcc. With PLAN42_AS400=1 and oorexx_as400_platform 0.1-dev42 on
+REXX_PATH the same 56 checks run every derived RPG III program on AlchemyOS4:
+reports/local_qualification_alchemyos4.txt.
+
+Not done: Java and C for kinds, fees, named things and dates; COBOL and KICKS;
+logging through oorexx_logging; a call to the Intention Service itself.

@@ -1,0 +1,50 @@
+-- The three kinds of bank account, whole: a table of fees for transfers, a
+-- date before which a withdrawal from a fixed term deposit costs a fee, and a
+-- credit card backed by a line of credit. Written out by Claude
+-- (Fable 5.2), plan42-harvest chat, 29 Dec 2026.
+
+Make me a class line of credit in the package bank.
+A line of credit has a credit limit.
+The credit limit is a number from -1000000 to 0 with 2 decimal places.
+Make me a class bank account in the package bank.
+A bank account has a balance and a limit.
+The balance is a number from -1000000 to 1000000 with 2 decimal places.
+The limit is a number from -1000000 to 0 with 2 decimal places.
+The amount is a number from 0 to 50000 with 2 decimal places.
+A new bank account starts with a balance of 0.
+I can put money into a bank account. The balance goes up by the amount. Call it deposit.
+I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+I can send money from a bank account. The balance goes down by the amount. Call it transfer.
+Transfers under 100 cost 0.30.
+Transfers of 100 and more cost 0.15 plus 1 percent of the amount.
+The fee of a transfer is paid to bankprofits.
+I must remember: the balance must not go under the limit.
+An amount must be more than zero.
+
+Bankprofits is a bank account.
+
+Use bank account to create a fixed term deposit.
+Variable no withdrawals date will be added.
+The no withdrawals date is a date.
+Variable early withdrawal fee will be added.
+The early withdrawal fee is a number from 0 to 1000 with 2 decimal places.
+A new fixed term deposit starts with a early withdrawal fee of 25.
+Before the no withdrawals date, withdrawals have the balance deducted the value of early withdrawal fee.
+Early withdrawal fee will be added to the balance of bankprofits.
+
+Use bank account to create a credit card.
+A credit card is backed by a line of credit.
+The balance must not go under the credit limit of the line of credit.
+I must remember: the balance must not go over zero.
+Variable cash limit will be added.
+Variable payment limit will be added.
+The cash limit is a number from 0 to 50000 with 2 decimal places.
+The payment limit is a number from 0 to 50000 with 2 decimal places.
+A new credit card starts with a cash limit of 500.
+A new credit card starts with a payment limit of 2000.
+A cash withdrawal is a kind of withdrawal.
+In a cash withdrawal the amount must not be more than the cash limit.
+A payment withdrawal is a kind of withdrawal.
+In a payment withdrawal the amount must not be more than the payment limit.
+A credit card does not permit withdrawals.
+A credit card does not permit transfers.
