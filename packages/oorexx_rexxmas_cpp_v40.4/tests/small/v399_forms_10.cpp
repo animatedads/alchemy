@@ -1,0 +1,1 @@
+int main(){ try { std::stod("x1"); } catch (const std::invalid_argument&) { std::cout << "a"; } try { std::stof("-"); } catch (const std::invalid_argument&) { std::cout << "b"; } try { std::stod(""); } catch (const std::invalid_argument&) { std::cout << "c"; } std::cout << std::stod(" 2.5abc") << std::stod("-1e1x") << std::stod("7.") << std::stod("+.5e+1"); return 0; }

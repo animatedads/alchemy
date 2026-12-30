@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{5, 3, 8, 1, 9, 2}; std::sort(v.begin(), v.end(), std::greater<>()); std::cout<<v[0]<<v[5]<<std::is_sorted(v.begin(), v.end())<<std::is_sorted(v.rbegin(), v.rend())<<*std::min_element(v.begin(), v.end())<<std::count_if(v.begin(), v.end(), [](int x){ return x > 4; }); return 0; }

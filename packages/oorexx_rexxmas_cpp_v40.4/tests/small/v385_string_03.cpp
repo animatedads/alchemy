@@ -1,0 +1,1 @@
+int main(){ std::string a = "apple", b = "banana"; std::cout<<(a < b)<<(a == "apple")<<(a + b).size()<<(a + '!')<<("x" + a)<<std::to_string(42)<<std::to_string(-7)<<std::stoi("123abc")<<std::stod("2.5")<<std::stoi("ff", nullptr, 16)<<std::stol("-9")<<std::stoull("18446744073709551615"); std::size_t p; std::stoi("42xyz", &p); std::cout<<p; return 0; }

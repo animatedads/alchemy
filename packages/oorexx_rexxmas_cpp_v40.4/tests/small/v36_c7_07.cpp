@@ -1,0 +1,1 @@
+int main(){ auto f=[]{ return std::tuple{1,std::string("a"),2.5}; }; auto [a,b,c]=f(); std::cout<<a<<b<<c; const auto [d,e,g]=f(); std::cout<<e; if(auto [q,w,z]=f(); q>0) std::cout<<w; for(auto [i,s]=std::pair{0,std::string("x")};i<2;++i,s+="y") std::cout<<s; return 0; }

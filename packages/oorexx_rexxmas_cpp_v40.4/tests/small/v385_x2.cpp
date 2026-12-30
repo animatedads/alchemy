@@ -1,0 +1,2 @@
+#include <bits/stdc++.h>
+int main(){ std::cout<<std::negate<int>()(3)<<std::modulus<int>()(7, 4)<<std::logical_not<bool>()(false)<<std::bit_and<>()(6, 3)<<std::bit_or<int>()(4, 1)<<std::bit_xor<>()(5, 1)<<std::bit_not<unsigned char>()(0) + 0<<std::logical_and<>()(true, false)<<std::not_fn([](int x){ return x > 2; })(1); std::vector<int> v{1, 2, 3}; std::transform(v.begin(), v.end(), v.begin(), std::negate<>()); std::cout<<v[2]<<std::accumulate(v.begin(), v.end(), 0, std::bit_xor<>()); }
