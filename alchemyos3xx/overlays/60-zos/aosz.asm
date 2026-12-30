@@ -278,7 +278,7 @@ WHO      L     R2,16
          XC    MASK,MASK
          ST    R14,WHOR14
          ESTAE WHOX,CT             another machine has no such order
-         XC    BLOCK,BLOCK
+         XC    BLOCK(48),BLOCK
          MVC   BLOCK(8),=CL8'SYSPLEX'
          LA    R1,BLOCK
          DC    X'8310',S(X'C01')   who is there
@@ -486,7 +486,9 @@ SMF      ST    R10,BACK
          L     R10,BACK
          BR    R10
 *
-XCF      ST    R10,BACK
+XCF      CLC   3(7,R8),=C',COUPLE'
+         BE    NOCOUPLE
+         ST    R10,BACK
          LA    R1,H334
          BAL   R14,HEAD
          BAL   R10,OUT
@@ -513,7 +515,7 @@ MEMB2    LR    R1,R4
          N     R1,=F'1'
          BZ    MEMB4
          ST    R3,KEY
-         XC    BLOCK,BLOCK
+         XC    BLOCK(48),BLOCK
          MVC   BLOCK(8),=CL8'SYSPLEX'
          LA    R1,KEY
          ST    R1,BLOCK+8
@@ -568,6 +570,8 @@ NOIOS    MVC   LBUF(N5L),N5
 NOLOGGER MVC   LBUF(L'N6),N6
          B     OUT
 NOASM    MVC   LBUF(N7L),N7
+         B     OUT
+NOCOUPLE MVC   LBUF(N8L),N8
          B     OUT
          LTORG
 *  the routine for common storage. R1: the request, R13: a save area
@@ -723,6 +727,9 @@ N6       DC    C'AOSZ010I THIS SYSTEM HAS NO SYSTEM LOGGER'
 N7       DC    C'AOSZ010I D ASM IS NOT ANSWERED YET: THE '
          DC    C'PAGE DATA SETS ARE SYS1.PAGE...'
 N7L      EQU   *-N7
+N8       DC    C'AOSZ010I THIS SYSPLEX HAS NO COUPLE DATA SETS: '
+         DC    C'THE COUPLING FACILITY KEEPS ITS MEMBERS'
+N8L      EQU   *-N8
 M011     DC    C'AOSZ011I NOT ANSWERED HERE: D '
 M012     DC    C'AOSZ012I THE LINK LIST IS IN '
          DC    C'SYS1.PARMLIB(LNKLST00), WHICH AOSZ CAN NOT READ'
