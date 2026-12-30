@@ -101,11 +101,12 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 | `$D SPL`, `$D JOBQ`, `$D JOBCLASS(c)` | what `$DQ`, `$DN`, `$DI` of this JES2 say: the spool in percent, the jobs that wait, the initiators and their classes | the command is written again before JES2 sees it |
 | `$D MEMBER` | `$HASP673 MEMBER(name) STATUS=ACTIVE` for each system | the coupling facility of the emulator |
 | `$D MASDEF`, `$D SPOOLDEF` | `AOSZ010I`: not in this JES2, and which displays it has | |
-| `D SMS` `D WLM` `D OMVS` `D TCPIP` `D IOS` `D LOGGER` `D ASM` | `AOSZ010I`: one line that says this system has none, and what does the work here | |
+| `D ASM` | `IEE200I`: the page data sets with how full they are, the device and the name, read from the tables of the paging supervisor | STAT is always OK |
+| `D SMS` `D WLM` `D OMVS` `D TCPIP` `D IOS` `D LOGGER` | `AOSZ010I`: one line that says this system has none, and what does the work here | |
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 45 of 89 the same, 39 work with another answer, 5 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 46 of 89 the same, 38 work with another answer, 5 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 **Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
 answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.

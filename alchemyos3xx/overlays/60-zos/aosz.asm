@@ -640,8 +640,64 @@ NOIOS    MVC   LBUF(N5L),N5
          B     OUT
 NOLOGGER MVC   LBUF(L'N6),N6
          B     OUT
-NOASM    MVC   LBUF(N7L),N7
-         B     OUT
+*  D ASM: the page data sets, from the table of the paging supervisor
+*  (measured on the running system: lines of 64 bytes behind a head
+*  of 80, the kind at 8, not in use at 9, slots at 16, free slots at
+*  20, the device at 44; the names in a list of 44 characters each)
+ASM      ST    R10,BACK
+         LA    R1,H200
+         BAL   R14,HEAD
+         BAL   R10,OUT
+         MVC   LBUF(L'PG1),PG1
+         BAL   R10,OUT
+         L     R2,16
+         L     R2,X'2C0'(,R2)      the paging supervisor
+         L     R2,8(,R2)           its table of page data sets
+         L     R3,4(,R2)           so many lines
+         L     R4,24(,R2)          the names
+         LA    R5,80(,R2)          the first line
+         LTR   R3,R3
+         BNP   ASM90
+ASM10    CLI   8(R5),0             no kind: an empty line
+         BE    ASM80
+         TM    9(R5),X'80'         not in use
+         BO    ASM80
+         L     R6,16(,R5)          slots
+         LTR   R6,R6
+         BNP   ASM80
+         MVC   LBUF+1(6),=C'LOCAL '
+         TM    8(R5),X'80'
+         BZ    *+10
+         MVC   LBUF+1(6),=C'PLPA  '
+         TM    8(R5),X'40'
+         BZ    *+10
+         MVC   LBUF+1(6),=C'COMMON'
+         TM    8(R5),X'20'
+         BZ    *+10
+         MVC   LBUF+1(6),=C'DUPLEX'
+         LR    R1,R6
+         S     R1,20(,R5)          less the free ones
+         M     R0,=F'100'
+         DR    R0,R6
+         CVD   R1,DW
+         MVC   LBUF+9(4),=X'40202120'
+         ED    LBUF+9(4),DW+6
+         MVI   LBUF+13,C'%'
+         MVC   LBUF+17(2),=C'OK'
+         L     R1,44(,R5)          the device
+         LTR   R1,R1
+         BZ    ASM20
+         MVI   LBUF+21,C'0'
+         MVC   LBUF+22(3),13(R1)
+ASM20    MVC   LBUF+27(44),0(R4)
+         BAL   R10,OUT
+ASM80    LA    R5,64(,R5)
+         LA    R4,44(,R4)
+         BCT   R3,ASM10
+ASM90    MVC   LBUF(L'PG2),PG2
+         BAL   R10,OUT
+         L     R10,BACK
+         BR    R10
 NOCOUPLE MVC   LBUF(N8L),N8
          B     OUT
          LTORG
@@ -822,10 +878,11 @@ ATAB     DC    AL1(6),AL3(0),CL8'IPLINFO',A(IPLINFO)
          DC    AL1(4),AL3(0),CL8'TCPIP',A(NOTCPIP)
          DC    AL1(2),AL3(0),CL8'IOS',A(NOIOS)
          DC    AL1(5),AL3(0),CL8'LOGGER',A(NOLOGGER)
-         DC    AL1(2),AL3(0),CL8'ASM',A(NOASM)
+         DC    AL1(2),AL3(0),CL8'ASM',A(ASM)
          DC    AL1(3),AL3(0),CL8'JES2',A(JES)
          DC    X'FF'
 MDAYS    DC    AL1(31,28,31,30,31,30,31,31,30,31,30,31)
+H200     DC    CL8'IEE200I',CL24'DISPLAY ASM'
 H254     DC    CL8'IEE254I',CL24'IPLINFO DISPLAY'
 H251     DC    CL8'IEE251I',CL24'PARMLIB DISPLAY'
 H450     DC    CL8'CSV450I',CL24'PROG,APF DISPLAY'
@@ -872,9 +929,8 @@ N5       DC    C'AOSZ010I THIS SYSTEM HAS NO DYNAMIC I/O: D '
          DC    C'U SHOWS THE DEVICES'
 N5L      EQU   *-N5
 N6       DC    C'AOSZ010I THIS SYSTEM HAS NO SYSTEM LOGGER'
-N7       DC    C'AOSZ010I D ASM IS NOT ANSWERED YET: THE '
-         DC    C'PAGE DATA SETS ARE SYS1.PAGE...'
-N7L      EQU   *-N7
+PG1      DC    C' TYPE     FULL STAT   DEV  DATASET NAME'
+PG2      DC    C' PAGEDEL COMMAND IS NOT ACTIVE'
 N8       DC    C'AOSZ010I THIS SYSPLEX HAS NO COUPLE DATA SETS: '
          DC    C'THE COUPLING FACILITY KEEPS ITS MEMBERS'
 N8L      EQU   *-N8
