@@ -1,0 +1,23 @@
+ /*# flavour: zos */
+ FX: PROCEDURE OPTIONS(MAIN);
+   /* extended floating point of System/370: 16 bytes, two long numbers. */
+   /* The second half has the next 14 hexadecimal digits and a           */
+   /* characteristic 14 less than the first.                             */
+   DCL ONE   FLOAT DECIMAL(33) INIT(1);
+   DCL TENTH FLOAT DECIMAL(33) INIT(0.1);
+   DCL NEG   FLOAT DECIMAL(20) INIT(-118.625);
+   DCL ZERO  FLOAT BINARY(100) INIT(0);
+   DCL 1 S, 2 C CHAR(1) INIT('X'), 2 X FLOAT DECIMAL(33) INIT(1);
+   DCL IMAGE CHAR(16) DEFINED TENTH;
+   DCL BACK FLOAT DECIMAL(33);
+   DCL BYTES CHAR(16) DEFINED BACK;
+   PUT SKIP LIST(STORAGE(ONE), STORAGE(S));
+   PUT SKIP LIST(UNSPEC(ONE));
+   PUT SKIP LIST(UNSPEC(TENTH));
+   PUT SKIP LIST(UNSPEC(NEG));
+   PUT SKIP LIST(UNSPEC(ZERO));
+   BYTES = IMAGE;
+   PUT SKIP LIST(BACK = TENTH);
+   BACK = BACK * 3;
+   PUT SKIP LIST(BACK);
+ END FX;
