@@ -1,0 +1,26 @@
+PASS init-grid.c compiles with -Wall -Wextra -Werror
+PASS service file read: address mac=02:52:53:00:00:03 ip=10.209.3.2 netmask=255.255.255.252 gateway=10.209.3.1
+PASS two shares, rw and ro
+PASS address line
+PASS each program keeps the dir named before it; arguments are words, no shell
+PASS setenv takes the rest of the line
+PASS refused: an unknown word
+PASS refused: a share that is neither rw nor ro
+PASS refused: an address that is not IPv4
+PASS refused: a service with no program
+PASS refused: an empty file
+PASS no service file: no service (the MI is a plain grid MI)
+PASS a plain MI: no share, no service NIC, 128M (as G7)
+PASS service MI on a QEMU with virtio-9p: config/service/NODE.env read; 512M; state rw and secrets readonly=on over 9p
+PASS service NIC attached after the XTP NIC
+PASS the XTP NIC is first (eth0)
+PASS service MI on a QEMU without virtio-9p: a virtiofsd per share, vhost-user-fs devices, shared guest memory
+PASS virtiofsd: secrets --readonly, state not
+PASS no virtio-9p and no virtiofsd: refused (exit 71), QEMU not started
+PASS a bad service MAC: refused (exit 72)
+PASS a share whose folder is absent: refused (exit 71)
+PASS image builder: a service layer adds files, replaces none, carries no init, boot, platform file or secret
+PASS prepare_l2.sh: a service TAP is svcNNNN with 10.209.N.1/30 and is not put on the XTP bridge
+PASS PLATFORM: platform_version 1.2, kit 0.1-dev17-g8
+PASS kernel: FUSE_FS and VIRTIO_FS required
+RESULT PASS
