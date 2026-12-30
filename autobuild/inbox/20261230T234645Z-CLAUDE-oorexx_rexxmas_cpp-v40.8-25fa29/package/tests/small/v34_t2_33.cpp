@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{3,1,2}; std::ranges::sort(v,std::greater<int>()); std::ranges::for_each(v,[](int x){std::cout<<x;}); std::cout<<std::ranges::max(v)<<std::ranges::min(v)<<std::ranges::max(3,4); return 0; }

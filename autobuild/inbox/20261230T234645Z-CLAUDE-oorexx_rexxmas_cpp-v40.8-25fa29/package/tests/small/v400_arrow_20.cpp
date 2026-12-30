@@ -1,0 +1,2 @@
+ #include <vector>
+int main(){ std::vector<std::string> w{"pear","fig","apple"}; auto longest = std::max_element(w.begin(), w.end(), [](const std::string& a, const std::string& b){ return a.size() < b.size(); }); std::cout << *longest << longest->size() << longest->front() << '\n'; for (auto it = w.begin(); it != w.end(); ) { if (it->size() == 3) it = w.erase(it); else ++it; } std::cout << w.size() << '\n'; return 0; }

@@ -1,0 +1,2 @@
+ struct P { int n; int val() const { return n; } bool operator<(const P& o) const { return n < o.n; } };
+int main(){ std::set<P> s{{2},{1}}; auto it = s.find(P{2}); std::cout << it->val() << s.begin()->val() << s.lower_bound(P{2})->val() << '\n'; std::multiset<P> ms{{1},{1}}; std::cout << ms.begin()->val() << ms.count(P{1}) << '\n'; std::unordered_set<int> u{5}; std::cout << *u.begin() << '\n'; return 0; }
