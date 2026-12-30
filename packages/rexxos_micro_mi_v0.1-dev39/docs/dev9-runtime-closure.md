@@ -1,0 +1,14 @@
+# Dev9 — native C ABI and dependency closure
+Architecture Tom Dyer; implementation ChatGPT.
+
+Independent evidence REQ-00011269: dev8 QEMU and four genuine upstream hosted syntax/object compilation units passed. The objects showed actual C++ ABI dependencies (`__cxa_throw`, `_Unwind_Resume`, RTTI, guards, destructors), standard-library facilities and C runtime functions. The full interpreter is not linked.
+
+Dev9 provides malloc/calloc/realloc/free on the existing shared arena, strlen/strcmp/strncmp/memchr/strchr. Host qualification renames these nine symbols to avoid interposition on host libc or ASan. Guest uses the real C ABI names. No independent C heap, no OS fallback. Allocation failure is NULL, realloc preserves input on failure and releases on size zero, calloc checks multiplication overflow. free of a foreign or already released pointer traps, consistent with the development memory ownership policy (C itself gives undefined behavior in those cases). No errno, stdio, calendar time, or locale claim.
+
+`make clean all check`: local ASan/UBSan 1000 C ABI suites and all previous tests. Guest adds UMI C ABI PASS ALLOC STRING; QEMU not installed locally.
+
+`sh tests/exception_link_inventory.sh` is a diagnostic, not a boot test. It compiles a genuine throw/catch and dynamic_cast probe, retains exception metadata in a temporary linker script, tries the installed toolchain's static libsupc++/libgcc_eh/libgcc and reports actual link errors. On GCC 14.2 it fails with host-specific loader, pthread and C runtime requirements. We do not invent success or provide no-op compatibility functions. Native exception runtime needs a freestanding C++ runtime build, per-activity exception state, real unwind metadata registration and CPU state/ABI support. Do not use the existing integer-only context switch with arbitrary floating-point/C++ runtime libraries without validating state handling. The guest intentionally does not link this probe.
+
+Expanded read-only upstream compilation gate: `python3 tests/compile_upstream_bridge.py SOURCE CONFIG/compile_commands.json --objects NEW_DIR --all-shared`. Selects the genuine rexx target's shared interpreter/common C++ units plus candidate replacements. This retains hosted CMake compiler flags and therefore only measures source compatibility and dependency inventory. It aggregates external definitions and unresolved symbols by mangled name across the units actually compiled, and writes selected units, per-unit statuses, strong/weak unresolved lists and demangled reports. A failure must remain visible; no native closure or executable is implied. Full shared mode and QEMU require host qualification. Script syntax checked locally; actual upstream sources unavailable in local runtime.
+
+No Git/autobuild receipt; still no functioning MI. Do not ship host libraries or speculative stubs as estate native providers.

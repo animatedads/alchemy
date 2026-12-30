@@ -1,0 +1,35 @@
+sh tests/source_inventory.sh "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795" > build/native-personality-source.txt
+sha256sum -c personality/classes.sha256
+personality/classes/json.cls: OK
+personality/classes/logicalwrapper.cls: OK
+personality/classes/rxregexp.cls: OK
+personality/tests/test_json.rex: OK
+cmp personality/classes/rxregexp.cls "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/rxregexp.cls"
+cmp personality/classes/json.cls "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/json/json.cls"
+cmp personality/classes/logicalwrapper.cls "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/logicalwrapper/logicalwrapper.cls"
+In file included from /mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/automaton.hpp:48,
+                 from /mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/automaton.cpp:48:
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp: In member function 'bool doubleQueue::isEmpty()':
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp:53:47: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+   53 |       if (head+1 == tail-1 && (memory[tail-1] == SCAN)) return true;
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/automaton.cpp: In member function 'int automaton::match(const char*, int)':
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/automaton.cpp:848:15: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+  848 |     if (state == SCAN) {
+In file included from /mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.cpp:41:
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp: In member function 'bool doubleQueue::isEmpty()':
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp:53:47: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+   53 |       if (head+1 == tail-1 && (memory[tail-1] == SCAN)) return true;
+In file included from /mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/rxregexp.cpp:43:
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp: In member function 'bool doubleQueue::isEmpty()':
+/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp/dblqueue.hpp:53:47: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+   53 |       if (head+1 == tail-1 && (memory[tail-1] == SCAN)) return true;
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -c port/PortableTextNative.cpp -o build/portable-text.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -c port/RegexPackageNative.cpp -o build/regexp-catalog.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -c port/SysLibraryNative.cpp -o build/regexp-library.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -Wno-sign-compare -c tests/native_regex_test.cpp -o build/regexp-test.o
+ld -m elf_x86_64 --gc-sections --eh-frame-hdr -T tests/eh_host.ld -o build/regexp-test.elf build/eh-host-start.o build/heap.o build/eh-cxx-heap.o build/memory-port.o build/c_runtime.o build/runtime.o build/activity.o build/switch.o build/cxx_guard.o build/eh-runtime.o build/stl-runtime.o build/portable-text.o build/regexp-automaton.o build/regexp-dblqueue.o build/regexp-rxregexp.o build/regexp-catalog.o build/regexp-library.o build/regexp-test.o --start-group /usr/lib/gcc/x86_64-linux-gnu/14/libstdc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a --end-group
+test -z "$(nm -u build/regexp-test.elf)"
+test -z "$(readelf -lW build/regexp-test.elf | grep -E ' (INTERP|TLS) ' || true)"
+timeout 30s build/regexp-test.elf
+echo 'PASS 1000 genuine upstream regex automaton suites; native static package descriptor; no linked libc'
+PASS 1000 genuine upstream regex automaton suites; native static package descriptor; no linked libc

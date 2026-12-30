@@ -1,0 +1,33 @@
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -c port/NativeStdio.cpp -o build/native-stdio-host.o
+objcopy --redefine-sym snprintf=umi_snprintf --redefine-sym vfprintf=umi_vfprintf --redefine-sym vprintf=umi_vprintf --redefine-sym fprintf=umi_fprintf --redefine-sym printf=umi_printf --redefine-sym fwrite=umi_fwrite --redefine-sym fflush=umi_fflush --redefine-sym stdout=umi_stdout --redefine-sym stderr=umi_stderr --redefine-sym __isoc23_sscanf=umi___isoc23_sscanf build/native-stdio-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport tests/native_stdio_test.cpp port/LogSlots.cpp build/native-stdio-host.o -o build/native-stdio-test
+./build/native-stdio-test
+4000 host differential binary64 samples PASS; digest=d864dc586892aa94
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Iport -c port/NativeStdio.cpp -o build/native-stdio.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Iport -DUMI_NATIVE_PROBE -DUMI_FORMAT_HASH=0xFORMATHASHull -c tests/native_stdio_test.cpp -o build/native-stdio-probe.o
+tests/native_stdio_test.cpp: In function 'int {anonymous}::run()':
+tests/native_stdio_test.cpp:63:12: error: writing through null pointer (argument 4) [-Werror=format=]
+   63 |     CHECK(P(b,sizeof b,"%n",(int*)nullptr)==-1);
+      |            ^
+tests/native_stdio_test.cpp:48:27: note: in definition of macro 'CHECK'
+   48 | #define CHECK(x) do {if(!(x)) return __LINE__%250+1;}while(0)
+      |                           ^
+tests/native_stdio_test.cpp:82:112: error: argument 1 null where non-null expected [-Werror=nonnull]
+   82 |     const char data[]={0,'X','\n'};CHECK(W(data,1,sizeof data,OUT)==3);CHECK(W(data,SIZE_MAX,2,OUT)==0);CHECK(F(nullptr,"bad")==-1);CHECK(FL(OUT)==0&&FL(nullptr)==0);
+      |                                                                                                                ^
+tests/native_stdio_test.cpp:48:27: note: in definition of macro 'CHECK'
+   48 | #define CHECK(x) do {if(!(x)) return __LINE__%250+1;}while(0)
+      |                           ^
+In file included from tests/native_stdio_test.cpp:3:
+/usr/include/stdio.h:357:12: note: in a call to function 'int fprintf(FILE*, const char*, ...)' declared 'nonnull'
+  357 | extern int fprintf (FILE *__restrict __stream,
+      |            ^~~~~~~
+<command-line>: error: unable to find numeric literal operator 'operator""ORMATHASHull'
+tests/native_stdio_test.cpp:48:27: note: in definition of macro 'CHECK'
+   48 | #define CHECK(x) do {if(!(x)) return __LINE__%250+1;}while(0)
+      |                           ^
+tests/native_stdio_test.cpp:85:17: note: in expansion of macro 'UMI_FORMAT_HASH'
+   85 |     CHECK(hash==UMI_FORMAT_HASH);
+      |                 ^~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors
+make: *** [Makefile:431: native-stdio-check] Error 1

@@ -1,0 +1,17 @@
+sh tests/source_inventory.sh "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795" > build/native-queue-source.txt
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/lib -Isrc port/LocalQueueNative.cpp port/MemoryPort.cpp src/heap.cpp src/activity.cpp src/switch.S tests/native_queue_test.cpp -pthread -o build/native-queue-test
+./build/native-queue-test
+PASS 100 queue lifecycle/capacity suites, 102400 entries, 1000 cooperative wait/wake suites
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/lib -Isrc -c port/LocalQueueNative.cpp -o build/native-queue.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/lib -Isrc -DUMI_NATIVE_PROBE -c tests/native_queue_test.cpp -o build/native-queue-probe.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/MemoryPort.cpp -o build/native-queue-memory.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -c src/heap.cpp -o build/native-queue-heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -c src/activity.cpp -o build/native-queue-activity.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -c src/runtime.cpp -o build/native-queue-runtime.o
+g++ -m64 -c src/switch.S -o build/native-queue-switch.o
+g++ -m64 -c tests/eh_host.S -o build/native-queue-start.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-queue.elf build/native-queue-start.o build/native-queue.o build/native-queue-probe.o build/native-queue-memory.o build/native-queue-heap.o build/native-queue-activity.o build/native-queue-runtime.o build/native-queue-switch.o
+test -z "$(nm -u build/native-queue.elf)"
+./build/native-queue.elf
+echo 'PASS 100 standalone no-libc queue lifecycle/capacity suites, 102400 entries, 1000 cooperative wait/wake suites'
+PASS 100 standalone no-libc queue lifecycle/capacity suites, 102400 entries, 1000 cooperative wait/wake suites

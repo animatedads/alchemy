@@ -1,0 +1,183 @@
+heap bound
+before constructors
+after constructors
+before RexxStart
+================================================================
+json.cls test suite
+================================================================
+
+--- 1. Decoding: basic types ---
+  PASS: decode string
+  PASS: decode empty string
+  PASS: decode integer
+  PASS: decode negative integer
+  PASS: decode float
+  PASS: decode negative float
+  PASS: decode scientific
+  PASS: decode scientific upper E
+  PASS: decode scientific positive exp
+  PASS: decode scientific negative
+  PASS: decode zero
+  PASS: decode zero point
+  PASS: decode true
+  PASS: decode false
+  PASS: decode null
+
+--- 2. Decoding: strings with escape sequences ---
+  PASS: decode plain string
+  PASS: decode \\t
+  PASS: decode \\n
+  PASS: decode \\r
+  PASS: decode \\b
+  PASS: decode \\f
+  PASS: decode escaped quote
+  PASS: decode escaped backslash
+  PASS: decode escaped slash
+
+--- 3. Decoding: \\uXXXX escape sequences ---
+  PASS: decode \\u0041 -> A
+  PASS: decode \\u005A -> Z
+  PASS: decode \\u0061 -> a
+  PASS: decode \\u007A -> z
+  PASS: decode \\u0020 -> space
+  PASS: decode \\u0009 -> tab
+  PASS: decode \\u000A -> LF
+  PASS: decode \\u4E16 kept as-is
+  PASS: decode \\u754C kept as-is
+  PASS: decode mixed unicode
+
+--- 4. Decoding: arrays ---
+  PASS: decode empty array > items
+  PASS: decode empty array > isA
+  PASS: decode single-item array > items
+  PASS: decode single-item array > value
+  PASS: decode int array > items
+  PASS: decode int array > [1]
+  PASS: decode int array > [2]
+  PASS: decode int array > [3]
+  PASS: decode string array > items
+  PASS: decode string array > [1]
+  PASS: decode mixed array > items
+  PASS: decode mixed array > number
+  PASS: decode mixed array > string
+  PASS: decode mixed array > true
+  PASS: decode mixed array > false
+  PASS: decode mixed array > null
+  PASS: decode mixed array > float
+  PASS: decode nested array > items
+  PASS: decode nested array > [1][1]
+  PASS: decode nested array > [2][2]
+  PASS: decode deeply nested array
+
+--- 5. Decoding: objects ---
+  PASS: decode empty object > items
+  PASS: decode empty object > isA
+  PASS: decode object > name
+  PASS: decode object > age
+  PASS: decode nested object
+  PASS: decode mixed > array value
+  PASS: decode mixed > nested object value
+
+--- 6. Decoding: duplicate keys (last wins) ---
+  PASS: decode duplicate keys > last wins
+  PASS: decode duplicate keys > single entry
+
+--- 7. Decoding: whitespace handling ---
+  PASS: decode whitespace > a
+  PASS: decode whitespace > b
+  PASS: decode tabs/newlines as whitespace
+  PASS: decode whitespace in array
+
+--- 8. Decoding: top-level values (RFC 8259) ---
+  PASS: decode top-level string
+  PASS: decode top-level number
+  PASS: decode top-level true
+  PASS: decode top-level false
+  PASS: decode top-level null
+
+--- 9. Decoding: decoded types ---
+  PASS: decoded string > isA JsonString
+  PASS: decoded string > isA String (parent)
+  PASS: decoded true > isA JsonBoolean
+  PASS: decoded false > isA JsonBoolean
+  PASS: decoded number > isA String
+  PASS: decoded object > isA Directory
+  PASS: decoded array > isA Array
+
+--- 10. Encoding: basic types ---
+  PASS: encode string
+  PASS: encode empty string
+  PASS: encode integer
+  PASS: encode negative integer
+  PASS: encode float
+  PASS: encode zero
+  PASS: encode nil
+  PASS: encode JsonBoolean true
+  PASS: encode JsonBoolean false
+
+--- 11. Encoding: strings with special characters ---
+  PASS: encode tab
+  PASS: encode newline
+  PASS: encode carriage return
+  PASS: encode backspace
+  PASS: encode formfeed
+  PASS: encode double quote
+  PASS: encode backslash
+  PASS: encode slash
+  PASS: encode control char 01
+  PASS: encode control char 1F
+
+--- 12. Encoding: \uXXXX pass-through ---
+  PASS: encode \\uXXXX pass-through
+  PASS: encode mixed \\uXXXX pass-through
+
+--- 13. Encoding: JsonString (force quoting) ---
+  PASS: encode JsonString numeric as quoted
+  PASS: encode JsonString non-numeric
+  PASS: encode JsonString empty
+  PASS: encode JsonString float as quoted
+
+--- 14. Encoding: arrays ---
+  PASS: encode empty array
+  PASS: encode single-item array
+  PASS: encode int array
+  PASS: encode string array
+  PASS: encode mixed array
+  PASS: encode nested arrays
+
+--- 15. Encoding: objects ---
+  PASS: encode empty object
+  PASS: encode single-key object
+  PASS: encode object sorted keys
+  PASS: encode numeric key quoted
+
+--- 16. Encoding: legible output ---
+  PASS: encode legible object
+  PASS: encode legible array
+  PASS: encode legible empty object
+  PASS: encode legible empty array
+
+--- 17. Encoding: nested legible output ---
+  PASS: encode legible nested object
+
+--- 18. Encoding: special objects (makeJSON, makeArray, makeString) ---
+  PASS: encode via makeJSON true
+  PASS: encode via makeJSON false
+
+--- 19. Class methods ---
+  PASS: class toJSON number
+  PASS: class toJSON string
+  PASS: class fromJSON number
+  PASS: class fromJSON string
+
+--- 20. File I/O ---
+   718 *-* raise syntax 88.941 array("JSON", msg "(line" lineNum", column" col")", lineNum, col, contextLine)
+   669 *-* self~raiseError('Invalid JSON value')
+   470 *-*     return self~parseJSONother()
+   442 *-* rexxObject = self~parseJSONvalue()
+   171 *-* return json~fromJson(jsonText)    -- use it to create ooRexx representation
+   384 *-* readBack = .json~fromJsonFile("/tmp/test_json_io.json")
+Error 88 running json.cls line 718:  Invalid argument.
+Error 88.941:  Invalid JSON data: Invalid JSON value (line 1, column 1).
+after RexxStart
+RexxStart=-88 program_rc=-88 result=

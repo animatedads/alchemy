@@ -1,0 +1,13 @@
+sh tests/source_inventory.sh "/tmp/umi-upstream" > build/native-file-source.txt
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -I/tmp/umi-upstream/common/platform/unix -I/tmp/umi-upstream/api/platform/unix port/SysFileNative.cpp tests/native_file_test.cpp tests/native_file_image.S -o build/native-file-test
+./build/native-file-test
+PASS 10000 native SysFile resource suites and exact 2370312-byte upstream image read
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/tmp/umi-upstream/common/platform/unix -I/tmp/umi-upstream/api/platform/unix -c port/SysFileNative.cpp -o build/native-file.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/tmp/umi-upstream/common/platform/unix -I/tmp/umi-upstream/api/platform/unix -DUMI_NATIVE_PROBE -c tests/native_file_test.cpp -o build/native-file-probe.o
+g++ -m64 -c tests/eh_host.S -o build/native-file-start.o
+g++ -m64 -c tests/native_file_image.S -o build/native-file-image.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-file.elf build/native-file-start.o build/native-file.o build/native-file-probe.o build/native-file-image.o
+test -z "$(nm -u build/native-file.elf)"
+./build/native-file.elf
+echo 'PASS 10000 standalone no-libc native SysFile resource suites and exact upstream image read'
+PASS 10000 standalone no-libc native SysFile resource suites and exact upstream image read
