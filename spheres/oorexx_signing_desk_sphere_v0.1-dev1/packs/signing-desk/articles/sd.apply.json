@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "sd.apply",
+ "sphere": "signing-desk",
+ "version": "0.1-dev1",
+ "section": "use",
+ "title": "On the node",
+ "summary": "apply BUNDLE NODE checks and changes nothing; with --apply it does what the sheet says. Plugins go to folders id-version; the books are written by Cornerman's own cornerman.rex book sign with the node's zone.key. A refusal takes everything back. The last line starts with SIGNING RESULT. An agent may run it: it can only do what Tom signed.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; Cornerman's book tool Claude (Opus 5.5) and Claude (Fable 5.2)",
+ "invariants": [
+  "Tom puts /etc/rasenfalcon-signing/allowed_signers on a node himself, once",
+  "It restarts nothing: Cornerman reads its books when it starts",
+  "It does not open zone.key",
+  "A plugin with a machine of its own needs that machine on the node too"
+ ],
+ "procedure": [
+  "./apply newyork1-0001.tar newyork1",
+  "./apply newyork1-0001.tar newyork1 --apply"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/bin/apply.rex",
+   "sha256": "a36bb3c0e49fcd151fe941b35ca815ef1a19b4cb830e2cb2b99876565d66c2aa",
+   "claim": "the program"
+  },
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/tests/test_desk.rex",
+   "sha256": "0cf2414db6d8c56d27827106301bca72f7ee7332bbf21aa8cf1cc80aa49cbf43",
+   "claim": "twelve hostile bundles, refusal, replay"
+  },
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/nodes/newyork1.node",
+   "sha256": "bbcf87bfa1636b8ff76d97c8c8676d9524f46d1fd87e72ee6b2237ee809f73d2",
+   "claim": "where Cornerman is on newyork1"
+  }
+ ],
+ "related": [
+  "sd.sheet",
+  "sd.ask"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 Autobuild PASS 20261230T235044Z-7fb51e860aff-0f2daf4b",
+  "field": "not on Tom's PC, not on a node"
+ }
+}

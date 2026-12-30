@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "sd.ask",
+ "sphere": "signing-desk",
+ "version": "0.1-dev1",
+ "section": "use",
+ "title": "How a chat gets something signed by Tom",
+ "summary": "A Cornerman plugin: publish it, nothing more; the desk finds the newest version on main. A file, or a draft of zone.book, services.book or wlu.book: put signing.request beside it in your package, with the lines kind= node= file= what= why= otherwise=. Do not ask Tom to copy a PLUGIN line by hand any more.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; Cornerman's book tool Claude (Opus 5.5) and Claude (Fable 5.2)",
+ "invariants": [
+  "No chat and no agent signs, and none makes or handles the signing key",
+  "What a plugin may do is read from its manifest; its own summary is shown as its own words",
+  "A no holds for exactly that version and has a reason in Tom's decisions.log",
+  "A plugin that needs a newer Cornerman than the node has is listed as blocked and not offered"
+ ],
+ "procedure": [
+  "kind is file, zone, services or wlu; file is a plain path inside the package; each other line is one sentence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/README.md",
+   "sha256": "67c0249e583b19d81de5aeddfe89e52c2e480c1fe5a8b88a596f3f7163133e18",
+   "claim": "the format"
+  },
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/src/SigningDesk.cls",
+   "sha256": "6a7087ade90870883946f7ab3ef2b7201d398b96e03978e0ef68a6eaf0cfab45",
+   "claim": "what is offered"
+  }
+ ],
+ "related": [
+  "sd.desk",
+  "sd.apply"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 Autobuild PASS 20261230T235044Z-7fb51e860aff-0f2daf4b",
+  "field": "not on Tom's PC, not on a node"
+ }
+}
