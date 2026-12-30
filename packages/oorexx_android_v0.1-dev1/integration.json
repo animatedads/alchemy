@@ -1,0 +1,26 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_android",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "apk-audit",
+      "argv": ["rexx", "tools/audit_apk.rex", "oorexx-android-0.1-dev1.apk"],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_android_v0.1-dev1"
+    }
+  }
+}
