@@ -1,0 +1,11 @@
+# three switches in a ring: any one cable may go
+switch   CORE1
+switch   CORE2
+switch   ACCESS
+vlan     10  OFFICE
+cable    CORE1:24 CORE2:24
+cable    ACCESS:23 CORE1:23
+cable    ACCESS:24 CORE2:23
+linux    A   10.0.10.1  vlan 10 port ACCESS:1
+linux    B   10.0.10.2  vlan 10 port CORE1:1
+linux    C   10.0.10.3  vlan 10 port CORE2:1
