@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "ad.bin",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev18",
+ "title": "Deletion, the Recycle Bin, and bringing back",
+ "section": "use",
+ "summary": "What comes back after a deletion depends on whether the Recycle Bin was on before it. Both ways are here, on one controller and between several.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "Bin off, as in a new domain: Restore-ADObject brings back name, SID and account name only; the account is disabled, without password, groups and attributes",
+  "Bin on: everything comes back, also a PC's trust and rights through nested groups. The parent must be restored before the child",
+  "Switching it on cannot be undone, and what was deleted before is lost",
+  "After 180 days an object cannot be restored",
+  "A name made again by hand is another account: another SID",
+  "Not modelled: restoring a policy (its SYSVOL part is gone), emptying the bin by hand, other lifetimes"
+ ],
+ "procedure": [
+  "DC1: whatif Remove-ADUser priya -Confirm:$false : the line BIN says what would come back",
+  "DC1: Enable-ADOptionalFeature 'Recycle Bin Feature' ForestOrConfigurationSet shop.example -Confirm:$false",
+  "DC1: Get-ADObject -Filter 'isDeleted -eq $true' -IncludeDeletedObjects -Properties LastKnownParent",
+  "DC1: Get-ADObject -Filter 'samaccountname -eq \"priya\"' -IncludeDeletedObjects | Restore-ADObject",
+  "sh bin/cage.sh matches/wrongou.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev18/src/AdDomain.cls",
+   "sha256": "e75bc26ef29124e38137e931a2a81f4fc3dd0504e7de7556f848695155276ed6",
+   "claim": "delete, restore, and learn"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev18/tests/test_bin.rex",
+   "sha256": "1e9d2c50da1bf53d0afeeefa75ca71a5594a21a3747932a2e9d83b272d44b1e3",
+   "claim": "63 checks, two controllers"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev18/tests/test_undo.rex",
+   "sha256": "daac9404ebc88115e40e0ef0c571f506cc697c7ccaca76d15f0e2ef7797de66a",
+   "claim": "36 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev18/matches/wrongou.match",
+   "sha256": "df475029f0036b19160f8b3f8715fa756108a592c685a8d57e49390553351c27",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-30, run 20261230T223850Z-2b3b67727308-635f4c45: 1184 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
