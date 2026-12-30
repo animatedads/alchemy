@@ -1,0 +1,22 @@
+PASS refused: a group address
+PASS refused: a short address
+PASS refused: a bad interface
+PASS refused: a bad service
+PASS refused: no key file
+PASS refused: the two forms mixed
+PASS refused: a field is missing
+PASS two xtpd and two starters run, carrier udp
+PASS first run, a program of 300 KB goes along: 0.77s
+PASS run 2: 0.22s
+PASS run 3: 0.23s
+PASS run 4: 0.22s
+PASS 20 messages: 1.72s
+PASS a message answered with 300 KB: 0.71s
+PASS an answer of 3 MB: 3.45s
+PASS stopped at the other node, 0.2s
+PASS xtpd of the other node was killed and started again: 10.89s
+PASS the other starter was started again: 0.73s
+PASS encrypted under the service key: 3 sessions for all runs
+PASS no hook program stays
+PASS the other node's starter has no TCP port
+PASS both starters end in order
