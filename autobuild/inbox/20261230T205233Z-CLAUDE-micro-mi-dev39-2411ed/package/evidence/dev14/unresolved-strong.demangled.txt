@@ -1,0 +1,257 @@
+RexxAddMacro
+RexxAddQueue
+RexxClearMacroSpace
+RexxClearQueue
+RexxCreateQueue
+RexxCreateSessionQueue
+RexxDeleteQueue
+RexxDeleteSessionQueue
+RexxDeregisterFunction
+RexxDropMacro
+RexxFreeMemory
+RexxLoadMacroSpace
+RexxOpenQueue
+RexxPullFromQueue
+RexxQueryFunction
+RexxQueryMacro
+RexxQueryQueue
+RexxQueueExists
+RexxRegisterFunctionDll
+RexxReorderMacro
+RexxResolveExit
+RexxResolveMacroFunction
+RexxResolveRoutine
+RexxResolveSubcom
+RexxSaveMacroSpace
+SysCloseEventSem
+SysCloseMutexSem
+SysCls
+SysCreateEventSem
+SysCreateMutexSem
+SysCreatePipe
+SysFork
+SysGetErrorText
+SysGetFileDateTime
+SysGetKey
+SysGetMessage
+SysGetMessageX
+SysMkDir
+SysOpenEventSem
+SysOpenMutexSem
+SysPostEventSem
+SysQueryProcess
+SysReleaseMutexSem
+SysRequestMutexSem
+SysResetEventSem
+SysSetFileDateTime
+SysSetPriority
+SysVersion
+SysWait
+SysWaitEventSem
+_Unwind_Resume
+SysLibrary::getProcedure(char const*)
+SysLibrary::getPackageLoader(void*)
+SysLibrary::load(char const*)
+SysLibrary::unload()
+SysLibrary::SysLibrary()
+SysProcess::getLibraryLocation()
+SysProcess::getExecutableFullPath()
+SysProcess::beep(int, int)
+TreeFinder::fixupFilePath()
+TreeFinder::adjustFileSpec()
+TreeFinder::adjustDirectory()
+TreeFinder::findDirectoryEnd()
+TreeFinder::checkNonPathDrive()
+TreeFinder::validateFileSpecName()
+TreeFinder::checkFile(SysFileIterator::FileAttributes&)
+SysActivity::getStackBase()
+SysActivity::getStackSize()
+SysActivity::queryThreadID()
+SysActivity::validateThread()
+SysActivity::useCurrentThread()
+SysActivity::close()
+SysActivity::start(unsigned long, void* (*)(void*), void*)
+SysSemaphore::post()
+SysSemaphore::wait(unsigned int)
+SysSemaphore::wait()
+SysSemaphore::close()
+SysSemaphore::reset()
+SysSemaphore::create()
+SysFileSystem::EOL_Marker
+SysFileSystem::deleteFile(char const*)
+SysFileSystem::fileExists(char const*)
+SysFileSystem::getLineEnd()
+SysFileSystem::getPathEnd(char const*)
+SysFileSystem::searchName(char const*, char const*, char const*, FileNameBuffer&)
+SysFileSystem::searchPath(char const*, char const*, FileNameBuffer&)
+SysFileSystem::extractFile(RexxString*)
+SysFileSystem::isDirectory(char const*)
+SysFileSystem::getPathStart(char const*)
+SysFileSystem::getSeparator()
+SysFileSystem::hasExtension(char const*)
+SysFileSystem::PathDelimiter
+SysFileSystem::getFileLength(char const*)
+SysFileSystem::makeDirectory(char const*)
+SysFileSystem::deleteDirectory(char const*)
+SysFileSystem::isCaseSensitive(char const*)
+SysFileSystem::isCaseSensitive()
+SysFileSystem::setFileReadOnly(char const*)
+SysFileSystem::setFileWritable(char const*)
+SysFileSystem::extractDirectory(RexxString*)
+SysFileSystem::extractExtension(RexxString*)
+SysFileSystem::getPathSeparator()
+SysFileSystem::getTemporaryPath(FileNameBuffer&)
+SysFileSystem::getLastAccessDate(char const*)
+SysFileSystem::qualifyStreamName(char const*, FileNameBuffer&)
+SysFileSystem::setLastAccessDate(char const*, long)
+SysFileSystem::getCurrentDirectory(FileNameBuffer&)
+SysFileSystem::getLastModifiedDate(char const*)
+SysFileSystem::setCurrentDirectory(char const*)
+SysFileSystem::setLastModifiedDate(char const*, long)
+SysFileSystem::exists(char const*)
+SysFileSystem::isFile(char const*)
+SysFileSystem::isLink(char const*)
+SysFileSystem::canRead(char const*)
+SysFileSystem::canWrite(char const*)
+SysFileSystem::copyFile(char const*, char const*)
+SysFileSystem::getRoots(FileNameBuffer&)
+SysFileSystem::isHidden(char const*)
+SysFileSystem::moveFile(char const*, char const*)
+SysSearchPath::SysSearchPath(char const*, char const*)
+SysFileIterator::next(FileNameBuffer&, SysFileIterator::FileAttributes&)
+SysFileIterator::close()
+SysFileIterator::hasNext()
+SysFileIterator::SysFileIterator(char const*, char const*, FileNameBuffer&, bool)
+SysFileIterator::~SysFileIterator()
+SystemInterpreter::liveGeneral(MarkReason)
+SystemInterpreter::valueFunction(RexxString*, RexxObject*, RexxString*, ProtectedObject&)
+SystemInterpreter::getCurrentTime(RexxDateTime*)
+SystemInterpreter::popEnvironment(RexxActivation*)
+SystemInterpreter::getPlatformName()
+SystemInterpreter::pushEnvironment(RexxActivation*)
+SystemInterpreter::startInterpreter()
+SystemInterpreter::restoreEnvironment(void*)
+SystemInterpreter::validateAddressName(RexxString*)
+SystemInterpreter::terminateInterpreter()
+SystemInterpreter::getDefaultAddressName()
+SystemInterpreter::getEnvironmentVariable(char const*, FileNameBuffer&)
+SystemInterpreter::invokeExternalFunction(RexxActivation*, Activity*, RexxString*, RexxObject**, unsigned long, RexxString*, ProtectedObject&)
+SystemInterpreter::setEnvironmentVariable(char const*, char const*)
+SystemInterpreter::live(unsigned long)
+SystemInterpreter::getUserid()
+SysInterpreterInstance::initialize(InterpreterInstance*, RexxOption*)
+SysInterpreterInstance::setupProgram(RexxActivation*)
+SysInterpreterInstance::registerCommandHandlers(InterpreterInstance*)
+SysInterpreterInstance::terminate()
+umi::release_memory(void*)
+umi::allocate_result(unsigned long)
+umi::get_saved_image(umi::SavedImageView&)
+umi::allocate_segment(unsigned long)
+umi::copy_saved_image(umi::SavedImageView const&, void*, unsigned long)
+SysFile::countLines(long&)
+SysFile::countLines(long, long, long&, long&)
+SysFile::getPosition(long&)
+SysFile::getTimeStamp(char const*, char const*&)
+SysFile::getTimeStamp(char const*&)
+SysFile::setBuffering(bool, unsigned long)
+SysFile::seekForwardLines(long, long&, long&)
+SysFile::gets(char*, unsigned long, unsigned long&)
+SysFile::open(char const*, int, int, int)
+SysFile::open(int)
+SysFile::read(char*, unsigned long, unsigned long&)
+SysFile::seek(long, int, long&)
+SysFile::close()
+SysFile::flush()
+SysFile::reset()
+SysFile::write(char const*, unsigned long, unsigned long&)
+SysFile::getSize(char const*, long&)
+SysFile::getSize(long&)
+SysFile::hasData()
+SysFile::putLine(char const*, unsigned long, unsigned long&)
+SysFile::setStdIn()
+SysFile::setStdErr()
+SysFile::setStdOut()
+SysFile::SysFile()
+SysMutex::requestImmediate()
+SysMutex::close()
+SysMutex::create(bool)
+SysMutex::release()
+SysMutex::request(unsigned int)
+SysMutex::request()
+SysThread::getMillisecondTicks()
+SysThread::longSleep(unsigned long)
+std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const
+std::__exception_ptr::exception_ptr::_M_release()
+std::__exception_ptr::exception_ptr::_M_addref()
+std::__throw_bad_alloc()
+std::current_exception()
+std::rethrow_exception(std::__exception_ptr::exception_ptr)
+std::__throw_length_error(char const*)
+std::__throw_bad_array_new_length()
+typeinfo for int
+vtable for __cxxabiv1::__enum_type_info
+vtable for __cxxabiv1::__class_type_info
+vtable for __cxxabiv1::__pointer_type_info
+vtable for __cxxabiv1::__si_class_type_info
+operator delete[](void*)
+operator delete(void*)
+operator new[](unsigned long)
+operator new(unsigned long)
+__cxa_allocate_exception
+__cxa_atexit
+__cxa_begin_catch
+__cxa_end_catch
+__cxa_guard_abort
+__cxa_guard_acquire
+__cxa_guard_release
+__cxa_rethrow
+__cxa_throw
+__dso_handle
+__gxx_personality_v0
+__isoc23_sscanf
+__isoc23_strtol
+abs
+alarm_startTimer
+alarm_stopTimer
+atoi
+clock
+exit
+fflush
+floor
+fprintf
+free
+fwrite
+getpid
+localeconv
+malloc
+memchr
+memcmp
+memcpy
+memmove
+memset
+printf
+rand
+realloc
+snprintf
+srand
+stderr
+stdout
+strchr
+strcmp
+strcpy
+strdup
+strerror
+strlen
+strncat
+strncpy
+strrchr
+strstr
+strtod
+strtok
+ticker_createTimer
+ticker_stopTimer
+ticker_waitTimer
+time
+utf8proc_iterate
+vfprintf
+vprintf

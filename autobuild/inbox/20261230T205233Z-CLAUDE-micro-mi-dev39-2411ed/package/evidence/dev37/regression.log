@@ -1,0 +1,93 @@
+g++ -m64 -c src/boot.S -o build/boot.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/kernel.cpp -o build/kernel.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/heap.cpp -o build/heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/cxx_heap.cpp -o build/cxx_heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/MemoryPort.cpp -o build/memory-port.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/c_runtime.cpp -o build/c_runtime.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/c_runtime_selftest.cpp -o build/c_runtime_selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/runtime.cpp -o build/runtime.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/image.cpp -o build/image.o
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/pack.cpp src/image.cpp -o build/pack
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/activity.cpp -o build/activity.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Isrc -c src/fp_selftest.cpp -o build/fp_selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/cxx_guard.cpp -o build/cxx_guard.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/guard_selftest.cpp -o build/guard_selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/clock.cpp -o build/clock.o
+g++ -m64 -c src/switch.S -o build/switch.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/Platform.cpp -o build/platform.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/selftest.cpp -o build/platform-selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/SysActivityNative.cpp -o build/sysactivity.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/activity_selftest.cpp -o build/activity-selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -c port/SavedImage.cpp -o build/saved-image.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -c port/saved_image_selftest.cpp -o build/saved-image-selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Imailbox -c mailbox/envelope.cpp -o build/mail-envelope.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Imailbox -c mailbox/guest.cpp -o build/mail-guest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Imailbox -c mailbox/guest_selftest.cpp -o build/mail-selftest.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Imailbox tests/guest_mailbox_test.cpp mailbox/guest.cpp mailbox/envelope.cpp mailbox/guest_selftest.cpp -o build/mailbox-test
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport tests/saved_image_test.cpp port/SavedImage.cpp port/saved_image_selftest.cpp -o build/saved-image-test
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Isrc -Iport -c tests/eh_host.cpp -o build/eh-host-main.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -DUMI_THROWING_NEW -ffunction-sections -fdata-sections -Isrc -Iport -c src/cxx_heap.cpp -o build/eh-cxx-heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Isrc -Iport -c src/eh_runtime.cpp -o build/eh-runtime.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Isrc -Iport -c src/eh_selftest.cpp -o build/eh-selftest.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -c src/stl_runtime.cpp -o build/stl-runtime.o
+g++ -m64 -O2 -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -ffunction-sections -fdata-sections -Isrc -Ivendor/utf8proc -c src/stl_selftest.cpp -o build/stl-selftest.o
+cc -std=c99 -m64 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -msse2 -mno-avx -ffunction-sections -fdata-sections -c vendor/utf8proc/utf8proc.c -o build/utf8proc.o
+./build/mailbox-test
+PASS 1000 guest LOAD/RUN fixture suites, malformed/refused/stale, output bounds, Rexx error encoding, 1 MiB bulk round trip
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -DUMI_EXPERIMENTAL_EH -Isrc -Iport -c src/kernel.cpp -o build/eh-kernel.o
+./build/saved-image-test
+./build/pack image/boot.rex build/boot.umi
+g++ -m64 -c src/image.S -o build/image_blob.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/heap_test.cpp src/heap.cpp -o build/heap-test
+PASS 10000 saved-image framing and exact copy suites; no object restoration claimed
+ld -m elf_x86_64 -T src/link.ld -o build/umi64.elf build/boot.o build/kernel.o build/heap.o build/cxx_heap.o build/memory-port.o build/c_runtime.o build/c_runtime_selftest.o build/runtime.o build/image.o build/image_blob.o build/activity.o build/fp_selftest.o build/cxx_guard.o build/guard_selftest.o build/clock.o build/switch.o build/platform.o build/platform-selftest.o build/sysactivity.o build/activity-selftest.o build/saved-image.o build/saved-image-selftest.o build/mail-envelope.o build/mail-guest.o build/mail-selftest.o
+objcopy -O elf32-i386 build/umi64.elf build/umi.elf
+ld -m elf_x86_64 --gc-sections --eh-frame-hdr -T tests/eh_host.ld -o build/eh-host.elf build/eh-host-start.o build/eh-host-main.o build/heap.o build/eh-cxx-heap.o build/memory-port.o build/c_runtime.o build/runtime.o build/activity.o build/switch.o build/cxx_guard.o build/eh-runtime.o build/eh-selftest.o build/stl-runtime.o build/stl-selftest.o build/utf8proc.o build/saved-image.o build/saved-image-selftest.o build/mail-envelope.o build/mail-guest.o build/mail-selftest.o --start-group /usr/lib/gcc/x86_64-linux-gnu/14/libstdc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a --end-group
+ld -m elf_x86_64 --gc-sections --eh-frame-hdr -T src/eh_link.ld -o build/umi-eh64.elf build/boot.o build/eh-kernel.o build/heap.o build/eh-cxx-heap.o build/memory-port.o build/c_runtime.o build/runtime.o build/activity.o build/switch.o build/cxx_guard.o build/c_runtime_selftest.o build/image.o build/image_blob.o build/fp_selftest.o build/guard_selftest.o build/clock.o build/platform.o build/platform-selftest.o build/sysactivity.o build/activity-selftest.o build/saved-image.o build/saved-image-selftest.o build/mail-envelope.o build/mail-guest.o build/mail-selftest.o build/eh-runtime.o build/eh-selftest.o build/stl-runtime.o build/stl-selftest.o build/utf8proc.o --start-group /usr/lib/gcc/x86_64-linux-gnu/14/libstdc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a --end-group
+objcopy -O elf32-i386 build/umi-eh64.elf build/umi-eh.elf
+sh tests/eh_check.sh
+PASS static runtime closure build/eh-host.elf
+PASS static runtime closure build/umi-eh64.elf
+PASS 1000 freestanding exception suites, 2000 worker throws with unwind-time and catch-time switches, RTTI, cleanup, rethrow, exception_ptr and heap recovery; 1000 runtime-private once/condition/mutex handoff suites
+PASS 1000 freestanding mailbox fixture suites and 1 MiB bulk round trip without linked libc
+PASS 10000 freestanding saved-image framing/copy suites (no object restoration)
+PASS 100 native STL suites, 100 two-activity container suites, full heap exhaustion, allocation failure/length/range exceptions, heap recovery and exhaustive Unicode scalar round trip
+./build/heap-test
+PASS 50000 deterministic operations, full recovery 2097120 bytes
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Dmemcpy=umi_memcpy -Dmemset=umi_memset -Dmemmove=umi_memmove -Dmemcmp=umi_memcmp -c src/runtime.cpp -o build/runtime-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/runtime_test.cpp build/runtime-host.o -o build/runtime-test
+./build/runtime-test
+PASS byte primitives: copy, fill, compare, overlapping moves, zero length
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/image_test.cpp src/image.cpp -o build/image-test
+./build/image-test build/boot.umi image/boot.rex
+PASS image exact source, CRC vector and 3593 malformed cases
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/activity_test.cpp src/activity.cpp src/switch.S -pthread -o build/activity-test
+./build/activity-test
+PASS 1000 activity suites, broadcast event, recursive mutex, stack bounds, join and stale ID rejection
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -msse2 -mno-avx -no-pie -Isrc tests/fp_test.cpp src/fp_selftest.cpp src/activity.cpp src/switch.S -pthread -o build/fp-test
+./build/fp-test
+PASS 1000 FP activity suites, 48000 FP iterations, x87/MXCSR isolation and recycled-state reset
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -fno-exceptions -Isrc -c src/cxx_guard.cpp -o build/guard-abi-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -fno-exceptions -Isrc -c src/guard_selftest.cpp -o build/guard-selftest-host.o
+objcopy --redefine-sym __cxa_guard_acquire=umi_guard_acquire --redefine-sym __cxa_guard_release=umi_guard_release --redefine-sym __cxa_guard_abort=umi_guard_abort build/guard-abi-host.o
+objcopy --redefine-sym __cxa_guard_acquire=umi_guard_acquire --redefine-sym __cxa_guard_release=umi_guard_release --redefine-sym __cxa_guard_abort=umi_guard_abort build/guard-selftest-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/guard_test.cpp src/activity.cpp src/switch.S build/guard-abi-host.o build/guard-selftest-host.o -pthread -o build/guard-test
+./build/guard-test
+PASS 1000 C++ guard suites, competing initialization, abort/retry and compiler-generated local static
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/timing_test.cpp src/activity.cpp src/switch.S -pthread -o build/timing-test
+./build/timing-test
+PASS 1000 deterministic timed-wait suites, 3000 idle deadlines, deadline ties, saturation, and host monotonic clock smoke
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc -Iport tests/platform_test.cpp port/Platform.cpp port/selftest.cpp port/SysActivityNative.cpp port/activity_selftest.cpp src/activity.cpp src/switch.S -pthread -o build/platform-test
+./build/platform-test
+PASS 1000 native SysActivity descriptor suites, 20000 self-close/reap cycles and actual stack bounds
+PASS 1000 platform suites, 20000 detach/reap cycles, thread identity, bounded creation, timed waits and joins
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc -Iport tests/memory_port_test.cpp port/MemoryPort.cpp src/heap.cpp -o build/memory-port-test
+./build/memory-port-test
+PASS 1000 memory port suites, 1000 variable-size zeroed segments, overflow, exhaustion and full recovery
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Isrc -Iport -Dmalloc=umi_malloc -Dcalloc=umi_calloc -Drealloc=umi_realloc -Dfree=umi_free -Dstrlen=umi_strlen -Dstrcmp=umi_strcmp -Dstrncmp=umi_strncmp -Dmemchr=umi_memchr -Dstrchr=umi_strchr -Dstrcpy=umi_strcpy -Dstrncpy=umi_strncpy -Dstrncat=umi_strncat -Dstrrchr=umi_strrchr -Dstrstr=umi_strstr -Dstrdup=umi_strdup -c src/c_runtime.cpp -o build/c-abi-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Isrc -Iport -Dmalloc=umi_malloc -Dcalloc=umi_calloc -Drealloc=umi_realloc -Dfree=umi_free -Dstrlen=umi_strlen -Dstrcmp=umi_strcmp -Dstrncmp=umi_strncmp -Dmemchr=umi_memchr -Dstrchr=umi_strchr -Dstrcpy=umi_strcpy -Dstrncpy=umi_strncpy -Dstrncat=umi_strncat -Dstrrchr=umi_strrchr -Dstrstr=umi_strstr -Dstrdup=umi_strdup -c src/c_runtime_selftest.cpp -o build/c-abi-selftest-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc -Iport tests/c_runtime_test.cpp src/heap.cpp port/MemoryPort.cpp build/c-abi-host.o build/c-abi-selftest-host.o -o build/c-abi-test
+./build/c-abi-test
+PASS 1000 C ABI suites: allocation, resize, failure preservation, zeroing and byte/string primitives including copy, append, reverse search, substring and duplication
+sh tests/check.sh
+PASS ELF classes, static link, Multiboot checksum and entry

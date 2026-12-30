@@ -1,0 +1,20 @@
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -c port/NativeStrtod.cpp -o build/native-strtod-host.o
+objcopy --redefine-sym strtod=umi_strtod build/native-strtod-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/native_strtod_test.cpp build/native-strtod-host.o -o build/native-strtod-test
+./build/native-strtod-test
+12000 generated decimal/hex comparisons + edge cases PASS; digest=550952789a9a2127
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -c port/NativeStrtod.cpp -o build/native-strtod.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -DUMI_NATIVE_PROBE -DUMI_PARSE_HASH=0x550952789a9a2127ull -c tests/native_strtod_test.cpp -o build/native-strtod-probe.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-strtod.elf build/eh-host-start.o build/native-strtod.o build/native-strtod-probe.o build/runtime.o
+test -z "$(nm -u build/native-strtod.elf)"
+./build/native-strtod.elf
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -c port/NativeProcess.cpp -o build/native-process-host.o
+objcopy --redefine-sym rand=umi_rand --redefine-sym srand=umi_srand --redefine-sym clock=umi_clock --redefine-sym getpid=umi_getpid build/native-process-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport tests/native_process_test.cpp build/native-process-host.o -o build/native-process-test
+./build/native-process-test
+native process: PASS 1000 repeatability/accounting suites (0)
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -c port/NativeProcess.cpp -o build/native-process.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -DUMI_NATIVE_PROBE -c tests/native_process_test.cpp -o build/native-process-probe.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-process.elf build/eh-host-start.o build/native-process.o build/native-process-probe.o
+test -z "$(nm -u build/native-process.elf)"
+./build/native-process.elf

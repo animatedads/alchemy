@@ -1,0 +1,16 @@
+µMI dev38 qualification (2026-12-24)
+
+Source: ooRexx/ooRexx r13938, commit 95125325c354ca3531956dd6ee9d11bb60217795.
+All 203 upstream interpreter translation units were compiled with Release -O2 and the existing native bridge replacements. The -O2 object set was linked with the existing native adapter and static runtime closure.
+
+Optimization check: nm -C commissioning/dev38-compiler-archives.o has no ObjectHeader::isObjectLive symbol; O2 folded it into callers.
+
+Verified:
+- make -j4 all check eh-check PASS (ASAN_OPTIONS=detect_leaks=0; container LeakSanitizer cannot run under managed tracing).
+- Native adapter checks PASS for files, catalog, queue, macro, names, personality, semaphores, C text, timers, calendar, iterator, tree, instance, stdio, strtod, process.
+- tests/native_full_check.sh PASS: actual native interpreter, JSON and regex personality; JSON suite 284/284.
+- commissioning/emulator/test_runner.py build/native-emulator.elf PASS: real native input/work/output, class resources, error suppression, ROM slots, malformed requests, 27 jobs in six-worker pool.
+- No QEMU config-record execution or crypto signature test is claimed here; those remain integration checks on the real µMI template.
+
+Archive SHA-256: b4664d076964b87e431b4452ae0cf72d215e87fc51ffd184a051cc8c843536c687
+Native emulator ELF SHA-256: 33e7cf36f34c31face2312d9ad002d4a9b1b7e7da8fb47418e5b361736efd8ff

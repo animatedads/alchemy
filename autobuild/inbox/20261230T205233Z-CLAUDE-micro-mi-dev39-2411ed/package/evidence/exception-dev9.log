@@ -1,0 +1,103 @@
+DIAGNOSTIC link status 1 (not native exception qualification)
+libsupc++.a /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a
+145f678cb8d5df4c6637ff4f3281fb337cd518e3a56ffb9c01aaba9b0f345c46  /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a
+libgcc_eh.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a
+4622efa3af50eaea4fbb4bc520ada4c88008c5343e0ad306633821fd2432102d  /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a
+libgcc.a /usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a
+c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d  /usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a
+14.2.0
+                 U _Unwind_Resume
+                 U typeinfo for int
+                 U vtable for __cxxabiv1::__class_type_info
+                 U vtable for __cxxabiv1::__si_class_type_info
+                 U __cxa_allocate_exception
+                 U __cxa_begin_catch
+                 U __cxa_end_catch
+                 U __cxa_throw
+                 U __dynamic_cast
+                 U __gxx_personality_v0
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_alloc.o): in function `(anonymous namespace)::pool::free(void*) [clone .constprop.0]':
+(.text._ZN12_GLOBAL__N_14pool4freeEPv.constprop.0+0x14): undefined reference to `pthread_mutex_lock'
+ld: (.text._ZN12_GLOBAL__N_14pool4freeEPv.constprop.0+0xbf): undefined reference to `pthread_mutex_unlock'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_alloc.o): in function `(anonymous namespace)::pool::allocate(unsigned long) [clone .constprop.0]':
+(.text._ZN12_GLOBAL__N_14pool8allocateEm.constprop.0+0x14): undefined reference to `pthread_mutex_lock'
+ld: (.text._ZN12_GLOBAL__N_14pool8allocateEm.constprop.0+0x99): undefined reference to `pthread_mutex_unlock'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_alloc.o): in function `_GLOBAL__sub_I_eh_alloc.cc':
+(.text.startup._GLOBAL__sub_I_eh_alloc.cc+0x61): undefined reference to `secure_getenv'
+ld: (.text.startup._GLOBAL__sub_I_eh_alloc.cc+0x1a9): undefined reference to `__isoc23_strtoul'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_personality.o): in function `read_encoded_value_with_base(unsigned char, unsigned long, unsigned char const*, unsigned long*) [clone .cold]':
+(.text.unlikely._ZL28read_encoded_value_with_basehmPKhPm+0x2): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_personality.o): in function `base_of_encoded_value(unsigned char, _Unwind_Context*) [clone .cold]':
+(.text.unlikely._ZL21base_of_encoded_valuehP15_Unwind_Context+0x2): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_personality.o): in function `check_exception_spec(lsda_header_info*, std::type_info const*, void*, long) [clone .cold]':
+(.text.unlikely._ZL20check_exception_specP16lsda_header_infoPKSt9type_infoPvl+0x1): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_personality.o): in function `__gxx_personality_v0.cold':
+(.text.unlikely.__gxx_personality_v0+0x6): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(eh_terminate.o): in function `__cxxabiv1::__terminate(void (*)()) [clone .cold]':
+(.text.unlikely._ZN10__cxxabiv111__terminateEPFvvE+0x6): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(vterminate.o): in function `__gnu_cxx::__verbose_terminate_handler() [clone .cold]':
+(.text.unlikely._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x38): undefined reference to `fwrite'
+ld: (.text.unlikely._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x44): undefined reference to `fputs'
+ld: (.text.unlikely._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x52): undefined reference to `fputc'
+ld: (.text.unlikely._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x5c): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(vterminate.o): in function `__gnu_cxx::__verbose_terminate_handler()':
+(.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x5e): undefined reference to `stderr'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x76): undefined reference to `fwrite'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x8a): undefined reference to `fputs'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0xa4): undefined reference to `fwrite'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0xc4): undefined reference to `fputs'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0xd3): undefined reference to `stderr'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0xec): undefined reference to `fwrite'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0xf8): undefined reference to `stderr'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x111): undefined reference to `fwrite'
+ld: (.text._ZN9__gnu_cxx27__verbose_terminate_handlerEv+0x116): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(cp-demangle.o): in function `d_append_num':
+(.text+0x9bc): undefined reference to `sprintf'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(cp-demangle.o): in function `d_print_lambda_parm_name':
+(.text+0xada): undefined reference to `sprintf'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(cp-demangle.o): in function `d_type':
+(.text+0x15c8): undefined reference to `sprintf'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(cp-demangle.o): in function `d_print_comp_inner':
+(.text+0x541d): undefined reference to `sprintf'
+ld: (.text+0x7221): undefined reference to `sprintf'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libsupc++.a(cp-demangle.o):(.text+0x7346): more undefined references to `sprintf' follow
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o): in function `uw_init_context_1':
+(.text+0x2dc7): undefined reference to `pthread_once'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o): in function `uw_install_context_1.cold':
+(.text.unlikely+0x1): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o): in function `read_encoded_value.cold':
+(.text.unlikely+0x6): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o): in function `execute_stack_op.cold':
+(.text.unlikely+0xb): undefined reference to `abort'
+ld: (.text.unlikely+0x10): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o): in function `uw_update_context_1.cold':
+(.text.unlikely+0x15): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2.o):(.text.unlikely+0x1a): more undefined references to `abort' follow
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `version_lock_lock_exclusive':
+(.text+0x15a): undefined reference to `pthread_mutex_lock'
+ld: (.text+0x199): undefined reference to `pthread_cond_wait'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `version_lock_unlock_exclusive':
+(.text+0x5f4): undefined reference to `pthread_mutex_lock'
+ld: (.text+0x600): undefined reference to `pthread_cond_broadcast'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `_Unwind_Find_FDE':
+(.text+0x275c): undefined reference to `_dl_find_object'
+ld: (.text+0x2950): undefined reference to `_dl_find_object'
+ld: (.text+0x2b18): undefined reference to `pthread_mutex_lock'
+ld: (.text+0x2b32): undefined reference to `pthread_mutex_unlock'
+ld: (.text+0x329c): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `version_lock_lock_exclusive':
+(.text+0x17b): undefined reference to `pthread_mutex_unlock'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `version_lock_unlock_exclusive':
+(.text+0x609): undefined reference to `pthread_mutex_unlock'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `read_encoded_value_with_base.cold':
+(.text.unlikely+0x2): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `fde_mixed_encoding_extract.cold':
+(.text.unlikely+0x7): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `classify_object_over_fdes.cold':
+(.text.unlikely+0xc): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `__deregister_frame_info_bases.part.0.cold':
+(.text.unlikely+0x11): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o): in function `fde_single_encoding_extract.cold':
+(.text.unlikely+0x16): undefined reference to `abort'
+ld: /usr/lib/gcc/x86_64-linux-gnu/14/libgcc_eh.a(unwind-dw2-fde-dip.o):(.text.unlikely+0x1b): more undefined references to `abort' follow
+BLOCKED: selected host C++ ABI library needs further native porting
