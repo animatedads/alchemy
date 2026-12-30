@@ -51,7 +51,7 @@
     if l~word(1)="disk" then if .stream~new(self~layerOf(l~word(2)))~query("exists")\=="" then l=l "changes="self~layerOf(l~word(2))
     if l~word(1)="reader" then if l~word(2)="000C" then l="reader 000C"; if l~word(1)="display" then l=l~changestr("tn3270:3270",terminals); o~append(l)
   end
-  o~appendAll(more); self~write("aos.conf",o); if answers~items=0 then answers=.stream~new(emulator"/tools/tk5.conf.replies")~arrayin; self~write("replies.txt",answers); return self~path("aos.conf")
+  o~appendAll(more); self~write("aos.conf",o); first=.false; do l over answers; if l~word(1)=="IEA101A" then first=.true; end; if \first then answers~appendAll(.stream~new(emulator"/tools/tk5.conf.replies")~arrayin); self~write("replies.txt",answers); return self~path("aos.conf")
 ::method write; use arg name,lines; f=.stream~new(self~path(name)); f~open("write replace"); f~arrayout(lines); f~close
 ::method load                                              /* START: a unit for a fresh start, or a state */
   expose machine work ready said

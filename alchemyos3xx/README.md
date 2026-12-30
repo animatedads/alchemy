@@ -65,7 +65,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `30-rexx` | proves BREXX/370 3.1.0, which TK5 Update 6 has, and adds our exec AOS: `RX AOS` | SYS2.EXEC(AOS) |
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
-| `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today | SYS1.LINKLIB(ALLOCATE), SYS2.CMDLIB(AOSALLO) |
+| `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today, the operator's displays of z/OS (`D IPLINFO`, `D SYMBOLS`, `D PROG,APF`, `D XCF`..) | SYS1.LINKLIB(ALLOCATE, AOSZ), SYS2.CMDLIB(AOSALLO), SYS2.PROCLIB(AOSZ) |
 
 ### How near to z/OS
 
@@ -83,6 +83,25 @@ The rule of this overlay: the same as z/OS when that can be true, a plain statem
 and `STORCLAS MGMTCLAS DATACLAS` (left out, `AOSA003I` says there is no SMS). A new data set without `BLKSIZE`, or with `BLKSIZE(0)`, gets the block size z/OS would work out: half a track of the device it came to lie on
 (27920 for 80-byte records on a 3390), written into its label at once, because MVS 3.8j does not work it out when the data set is opened; such a data set stays allocated under `AOSDnnnn`, as it stays under `SYSnnnnn` on z/OS.
 A command with none of these words goes to the command of MVS untouched, which is kept as `SYS2.CMDLIB(AOSALLO)`.
+
+**The operator's displays** (`aosz.asm`). The started task `AOSZ` comes up with JES2 at every start. It puts a routine of 300 bytes into common storage, behind a subsystem of its own (`AOZH`), which MVS calls for every command.
+The routine changes nothing: a display from its list is handed to `AOSZ` with the console that asked, and MVS is told that the command is done. `P AOSZ` takes it out again; then MVS says `IEE305I COMMAND INVALID` as before.
+
+| Typed | Answer | From where |
+|---|---|---|
+| `D IPLINFO` | `IEE254I`: when, release, device and volume of the IPL | the device the system was loaded from; the time is that of the start of JES2, MVS 3.8j keeps no other |
+| `D SYMBOLS` | `IEA007I`: `&SYSNAME.` `&SYSCLONE.` `&SYSPLEX.` `&SYSR1.` | the system's name of SMF, the volume of the IPL, `LOCAL` or `AOSPLEX` |
+| `D PARMLIB` | `IEE251I` | the catalog |
+| `D PROG,APF` | `CSV450I`: the authorised libraries | the table of MVS |
+| `D PROG,LNKLST` | `CSV470I`: the link list | `SYS1.PARMLIB(LNKLST00)` and the catalog |
+| `D SMF` | `IEE974I`: `SYS1.MANX` and `SYS1.MANY`, which is active | the control block of SMF |
+| `D XCF` | `IXC334I`: the systems of the sysplex, or `SYSPLEX LOCAL:` | the coupling facility of the emulator |
+| `D GRS` | `ISG343I`, and in a sysplex what `AOSXCF` says of the locks | the same, and `F AOSXCF,STATUS` |
+| `D SMS` `D WLM` `D OMVS` `D TCPIP` `D IOS` `D LOGGER` `D ASM` | `AOSZ010I`: one line that says this system has none, and what does the work here | |
+
+On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
+
+**The score** of `sh aos.sh zos` with this overlay, 30 December 2026: 28 of 89 the same, 27 work with another answer, 34 missing (`zos/report-2026-12-30.txt`); without it 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 ### 50-sysplex
 

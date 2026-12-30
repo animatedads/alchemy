@@ -35,6 +35,7 @@
   /* TCP: one door for both, 8080 and 2121, and ports of its own for each: 8081 and 2122 lead to the first system, 8082 and 2123 to the second. The ports for
      the data of FTP are the same numbers in both; whoever has one keeps the other from it */
   a=.stream~new(emulator"/tools/tk5.conf.replies")~arrayin; if services then do; o~append("offload 07C0 type=3172-3 connect=services: share=8080,2121 serve=8080:"8080+i",2121:"2121+i",22000-22200"); a=.array~of("IEA101A R 00,CMD=(00,75)"); end
+  if layers\==.nil then do; g=.stream~new(layers"/applied.txt"); if g~query("exists")\=="" then do; do x over g~arrayin; if x~word(1)=="60-zos" then a~append("$HASP493 S AOSZ"); end; g~close; end; end   /* the displays of z/OS, on every system */
   f=.stream~new(w"/replies.txt"); f~open("write replace"); f~arrayout(a); f~close
   p=w"/machine.conf"; f=.stream~new(p); f~open("write replace"); f~arrayout(o); f~close
   m=.S370Configuration~read(p)~build; machines~append(m); said~append(.PlexConsole~new(self,i,w"/said.log")); m~connection("0009")~listener=said[i]
