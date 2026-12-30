@@ -1,0 +1,9 @@
+ /*# flavour: f */
+ /*# expect: REFUSE FLAVOUR */
+ T: PROC OPTIONS(MAIN);
+   DCL N FIXED BIN(15) INIT(1);
+   SELECT (N);
+     WHEN (1) PUT LIST('ONE');
+     OTHERWISE PUT LIST('OTHER');
+   END;
+ END T;
