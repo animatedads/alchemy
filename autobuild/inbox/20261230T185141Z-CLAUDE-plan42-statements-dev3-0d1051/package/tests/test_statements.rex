@@ -1,0 +1,166 @@
+#!/usr/bin/env rexx
+/* test_statements.rex -- the whole package in one run.
+     1. the source has no string-then-x-or-b literal trap
+     2. every example derives and its derived tests pass (python3, oorexx;
+        java and c when javac and gcc are here)
+     3. the answers of four outside models pass, unchanged
+     4. plan, clarify, execute: the states and the reply keywords
+     5. the thinking reader finds the answers in the two traces
+     6. RPG III and DDS are derived for every example; no line is over 80
+        columns.  With PLAN42_AS400=1 and the AS/400 platform on REXX_PATH
+        the derived tests also run on AlchemyOS4.
+   Prints one line for each check and a PASS or FAIL summary.
+   Architecture: Tom Dyer.  Coding: Claude (Fable 5.2), 30 Dec 2026. */
+parse source . . me
+root = filespec("location", me)".."
+out = SysTempFileName("/tmp/p42s_test_?????")
+call SysMkDir out
+fails = 0
+checks = 0
+languages = "python3,oorexx"
+if has("javac") then languages = languages",java"
+if has("gcc") then languages = languages",c"
+as400 = (value("PLAN42_AS400", , "ENVIRONMENT") == "1")
+say "languages:" languages"; AlchemyOS4:" as400
+
+/* the progress log: through oorexx_logging when the estate's packages are
+   reachable, plain text when not; never on the output stream */
+estate = value("ESTATE_PACKAGES", , "ENVIRONMENT")
+framework = (estate \== "" & SysFileExists(estate"/oorexx_logging_stream_target_v0.1/src/LogStreamTarget.cls"))
+address system "rexx" root"/bin/plan42.rex" root"/examples/bank.p42" out"/progress python3 run" with output stem o. error stem e.
+viaFramework = .false
+plainLine = .false
+onOutput = .false
+do i = 1 to e.0
+  if e.i~pos("INFO  plan42: done: 0 failed") > 0 then viaFramework = .true
+  if e.i~pos("plan42: done: 0 failed") == 1 then plainLine = .true
+end
+do i = 1 to o.0
+  if o.i~pos("plan42: done") > 0 then onOutput = .true
+end
+if framework then call check viaFramework, "progress log goes through oorexx_logging (ToolProgress, stream target)"
+else call check plainLine, "progress log is plain text: oorexx_logging is not reachable here"
+call check \onOutput, "the progress log is not on the output stream"
+call value "PLAN42_QUIET", "1", "ENVIRONMENT"
+address system "rexx" root"/bin/plan42.rex" root"/examples/bank.p42" out"/quiet python3 run" with output stem o. error stem e.
+call check rc == 0 & e.0 == 0, "PLAN42_QUIET=1: no progress lines"
+
+address system "rexx" root"/bin/literal_scan.rex" root"/src/Plan42Statements.cls" root"/src/Plan42Emit.cls" root"/src/Plan42EmitRpg3.cls" root"/bin/plan42.rex" root"/bin/thinking.rex" with output stem o.
+call check rc == 0, "no literal trap in the source"
+
+examples = "bank bank2 bank3 bank4 creditcard three_accounts fees dated term pot backed full thinking answers/gpt-5.6-luna answers/gemini answers/deepseek answers/second_run"
+do name over examples~makearray(" ")
+  dir = out"/"name~translate("_", "/")
+  address system "rexx" root"/bin/plan42.rex" root"/examples/"name".p42" dir languages "run" with output stem o. error stem e.
+  code = rc
+  passed = 0
+  bad = 0
+  do i = 1 to o.0
+    if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+    if o.i~pos("FAILED") > 0 | o.i~pos("condition") > 0 then bad = bad + 1
+  end
+  call check code == 0 & bad == 0 & passed > 0, name": derived tests pass ("passed "test runs)"
+  /* RPG III: derived, and laid out by column */
+  rdir = dir"_rpg"
+  mode = ""
+  if as400 then mode = "run"
+  address system "rexx" root"/bin/plan42.rex" root"/examples/"name".p42" rdir "rpg3" mode with output stem o.
+  code = rc
+  ran = 0
+  do i = 1 to o.0
+    if o.i~pos("TEST: rpg3: PASS") == 1 then ran = ran + 1
+  end
+  if as400 then call check code == 0 & ran > 0, name": RPG III passes on AlchemyOS4"
+  else call check code == 0, name": RPG III is derived"
+  call SysFileTree rdir"/rpg3/*", "f.", "FSO"
+  wide = 0
+  sources = 0
+  do i = 1 to f.0
+    if f.i~right(4) \== ".rpg" & f.i~right(5) \== ".dspf" then iterate
+    sources = sources + 1
+    s = .stream~new(f.i)
+    do line over s~arrayIn
+      if line~length > 80 then wide = wide + 1
+    end
+    s~close
+  end
+  call check sources > 0 & wide == 0, name": RPG III and DDS lines are within 80 columns ("sources "members)"
+end
+
+/* plan, clarify, execute */
+plan = root"/examples/clarify/1_plan.p42"
+call run plan, "plan"
+call check code == 0 & said("STATUS: CLARIFY") & SysFileExists(dir"/clarify.txt"), "plan: state CLARIFY, clarify.txt written, nothing derived"
+call check \SysFileExists(dir"/python3"), "plan: no code"
+call run plan, "execute"
+call check code == 4 & said("EXECUTE: refused"), "execute with no reply is refused (rc 4)"
+call reply plan, "Clarify 1: 2.", "Clarify 2: 2.", "Clarify 3: 1.", "Yes."
+call check code == 0 & said("STATUS: READY") & said("always down"), "all points replied and Yes: READY, code derived and tested"
+call reply plan, "Clarify 1: 5.", "Clarify 2: the clock.", "Clarify 3: 1.", "Yes."
+call check code == 4 & said("there is no choice 5") & said("not a statement in a known shape"), "a reply that is no choice and no statement is not taken"
+call reply plan, "Clarify 1: 1.", "Clarify 2: 1.", "Clarify 3: 1."
+call check code == 4 & said("STATUS: CONFIRM"), "all points replied, no Yes: CONFIRM, refused"
+call reply plan, "Clarify 1: 2.", "Clarify 2: 2.", "Clarify 3: 1.", "Yes.", "Start over.", "Clarify 1: 1."
+call check code == 4 & said("STATUS: CLARIFY"), "Start over drops the replies before it"
+call reply plan, "Clarify 1: 1.", "Clarify 2: 1.", "Clarify 3: The balance must not go under -5000.", "Yes."
+call check code == 0 & said("STATUS: READY"), "a statement as a reply is read into the plan"
+
+/* the thinking reader */
+do pair over .array~of("deepseek 37", "second_run 38")
+  parse var pair name want
+  address system "rexx" root"/bin/thinking.rex" root"/examples/traces/"name"_thinking.txt" out"/"name"_thinking.p42" root"/examples/answers/"name".p42" with output stem o.
+  found = .false
+  do i = 1 to o.0
+    if o.i~pos("ANSWER:" want "of the answer's lines") == 1 then found = .true
+  end
+  call check found, "thinking of" name":" want "of 38 answer lines found word for word"
+end
+
+if fails == 0 then say "PASS plan42_statements:" checks "checks"
+else say "FAIL plan42_statements:" fails "of" checks "checks failed"
+exit (fails > 0)
+
+check: procedure expose fails checks
+  use arg ok, label
+  checks = checks + 1
+  if ok then say "ok  " label
+  else do
+    fails = fails + 1
+    say "FAIL" label
+  end
+  return
+
+has: procedure
+  use arg tool
+  address system "command -v" tool with output stem o. error stem e.
+  return rc == 0
+
+run: procedure expose root out o. code dir
+  use arg file, mode
+  dir = SysTempFileName(out"/cycle_?????")
+  address system "rexx" root"/bin/plan42.rex" file dir "python3,oorexx" mode with output stem o. error stem e.
+  code = rc
+  return
+
+/* the plan with reply lines added, then execute */
+reply: procedure expose root out o. code dir
+  file = SysTempFileName(out"/reply_?????")
+  s = .stream~new(arg(1))
+  lines = s~arrayIn
+  s~close
+  t = .stream~new(file)
+  t~open("write replace")
+  t~arrayOut(lines)
+  do i = 2 to arg()
+    t~lineOut(arg(i))
+  end
+  t~close
+  call run file, "execute"
+  return
+
+said: procedure expose o.
+  use arg text
+  do i = 1 to o.0
+    if o.i~pos(text) > 0 then return .true
+  end
+  return .false
