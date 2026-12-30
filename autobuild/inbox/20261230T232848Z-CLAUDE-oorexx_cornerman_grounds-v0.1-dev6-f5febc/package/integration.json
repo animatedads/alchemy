@@ -1,0 +1,97 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_cornerman_grounds",
+    "version": "0.1-dev6",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${PACKAGE_ROOT}/tests",
+        "${REPO_ROOT}/packages/oorexx_reasoned_thought_v0.2-dev7/src",
+        "${REPO_ROOT}/packages/oorexx_cornerman_rules_v0.1-dev25",
+        "${REPO_ROOT}/packages/oorexx_business_rules_v0.1-dev13",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT",
+      "REXXSQL_LIB",
+      "RULES_PLUGIN"
+    ]
+  },
+  "tests": [
+    {
+      "name": "list",
+      "argv": [
+        "rexx",
+        "tests/unit_grounds.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "compare",
+      "argv": [
+        "rexx",
+        "tests/unit_compare.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "journal",
+      "argv": [
+        "rexx",
+        "tests/unit_journal.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "judge",
+      "argv": [
+        "python3",
+        "-I",
+        "tests/judge.py",
+        "300",
+        "7"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "manifest",
+      "argv": [
+        "rexx",
+        "bin/manifest.rex",
+        "check"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "cornerman-core",
+      "argv": [
+        "rexx",
+        "tests/test_core.rex"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_cornerman_grounds_v0.1-dev6"
+    }
+  }
+}
