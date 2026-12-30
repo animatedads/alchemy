@@ -1,0 +1,56 @@
+ AGG: PROCEDURE OPTIONS(MAIN);
+   /* what old programs do with whole arrays and structures */
+   DCL (PRICE(4), QTY(4), VALUE(4)) FIXED DECIMAL(7,2);
+   DCL N(3) FIXED BINARY(15) INITIAL(2, 3, 3);
+   DCL CODES(3) CHARACTER(2) INITIAL((3)(1)'AB');
+   DCL WIDE(2) CHARACTER(4) INITIAL((2)(2)'XY');
+   DCL I FIXED BINARY(15);
+   DCL 1 MASTER,
+         2 ID      PICTURE '99999',
+         2 NAME    CHARACTER(10),
+         2 BALANCE FIXED DECIMAL(9,2),
+         2 ADDRESS,
+           3 TOWN  CHARACTER(8),
+           3 POST  CHARACTER(4);
+   DCL 1 PRINT_LINE,
+         2 NAME    CHARACTER(10),
+         2 FILLER1 CHARACTER(2) INITIAL('  '),
+         2 BALANCE PICTURE 'ZZZ,ZZ9V.99-',
+         2 ADDRESS,
+           3 POST  CHARACTER(4),
+           3 TOWN  CHARACTER(8);
+   DCL 1 KEY_PARTS,
+         2 BRANCH  CHARACTER(2),
+         2 ACCOUNT PICTURE '9999',
+         2 SUFFIX  CHARACTER(1);
+ HEAD: FORMAT(A(6), F(8,2));
+
+   PRICE = 1.50;
+   QTY(1) = 2; QTY(2) = 4; QTY(3) = 0; QTY(4) = 10;
+   VALUE = PRICE * QTY;
+   PUT SKIP LIST('VALUE', VALUE);
+   VALUE = VALUE + 0.25;
+   PUT SKIP LIST('PLUS', VALUE);
+   VALUE = -VALUE;
+   PUT SKIP LIST('NEGATED', VALUE(4), 'SUM', SUM(VALUE));
+
+   /* the trap: N(1) is changed first, and the others see its new value */
+   N = N * N(1);
+   PUT SKIP LIST('N', N);
+
+   PUT SKIP LIST(CODES(3), WIDE(2));
+
+   MASTER.ID = 42;
+   MASTER.NAME = 'DYER';
+   MASTER.BALANCE = -1500.75;
+   MASTER.TOWN = 'PAISLEY';
+   MASTER.POST = 'PA1';
+   PRINT_LINE = MASTER, BY NAME;
+   PUT SKIP EDIT(STRING(PRINT_LINE)) (A);
+
+   STRING(KEY_PARTS) = 'GL0042X';
+   PUT SKIP LIST(BRANCH, ACCOUNT + 1, SUFFIX);
+
+   PUT SKIP EDIT('TOTAL', 12.5, 'LESS', 2.25) (R(HEAD));
+   PUT SKIP EDIT('*', 'NET', 10.25) (A(2), R(HEAD));
+ END AGG;
