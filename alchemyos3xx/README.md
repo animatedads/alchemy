@@ -65,6 +65,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `30-rexx` | proves BREXX/370 3.1.0, which TK5 Update 6 has, and adds our exec AOS: `RX AOS` | SYS2.EXEC(AOS) |
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
+| `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today | SYS1.LINKLIB(ALLOCATE), SYS2.CMDLIB(AOSALLO) |
 
 ### How near to z/OS
 
@@ -72,6 +73,16 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 at a 3270 terminal of the Terminal Machine over TN3270, and jobs. `zos/probe.txt` is the table; a line is `KIND | what is typed | what z/OS answers | area`. The report is `WORK/zos.report.txt`, its last line the score.
 `zos AREA..` runs some areas only (operator, sysplex, JES2, ISPF, TSO, RACF, network, JCL), `zos /TEXT` the lines with that text. The answers of z/OS in the table are from the manuals as Claude remembers them, not measured on z/OS: correct them where you know better.
 TK5 itself brings much of z/OS already, made by the MVS 3.8j community: ISPF 2.2 with a data set list and SDSF, RAKF, and mvsMF, with which the Zowe CLI and Zowe Explorer work (`--port 8080 --protocol http`).
+
+### 60-zos
+
+The rule of this overlay: the same as z/OS when that can be true, a plain statement when it can not. Nothing of MVS or of the community is changed; our program stands in front and hands on.
+
+**`ALLOCATE` of TSO** (`allocate.asm`) takes what z/OS takes: `LRECL RECFM BLKSIZE DSORG KEYLEN BUFNO EXPDT RETPD` on the command itself (MVS 3.8j wants `ATTRIB` and `USING`: we do that and free the list),
+`LIKE(model)` (record form, lengths, organisation, space and the number of directory blocks are read from the model), `DSNTYPE(LIBRARY)` (a PDS is made, and `AOSA004I` says that this system has no PDSE),
+and `STORCLAS MGMTCLAS DATACLAS` (left out, `AOSA003I` says there is no SMS). A new data set without `BLKSIZE`, or with `BLKSIZE(0)`, gets the block size z/OS would work out: half a track of the device it came to lie on
+(27920 for 80-byte records on a 3390), written into its label at once, because MVS 3.8j does not work it out when the data set is opened; such a data set stays allocated under `AOSDnnnn`, as it stays under `SYSnnnnn` on z/OS.
+A command with none of these words goes to the command of MVS untouched, which is kept as `SYS2.CMDLIB(AOSALLO)`.
 
 ### 50-sysplex
 
