@@ -1,0 +1,1 @@
+int main(){ double a=0,b=1,m=0.25; bool k=true; (k?b:a)=m; std::cout<<a<<b; (!k?b:a)=0.5; std::cout<<a<<b; int n=0; while(b-a>0.01&&n<5){ ++n; double q=std::midpoint(a,b); (q>0.4?b:a)=q; } std::cout<<n<<a<<b<<std::midpoint(3,6); return 0; }

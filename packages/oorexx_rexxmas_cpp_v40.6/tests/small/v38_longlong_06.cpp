@@ -1,0 +1,1 @@
+int main(){ std::vector<long long> v{3, 1, 2}; std::sort(v.begin(), v.end()); long long s = std::accumulate(v.begin(), v.end(), 0LL); std::map<long long, unsigned long long> m{{1, 2}}; m[5] += 7; std::cout<<v[0]<<s<<m[5]<<m.size()<<std::max<long long>(3, 4)<<std::min(1LL, 2LL)<<std::abs(-3LL)<<std::llabs(-9LL); return 0; }
