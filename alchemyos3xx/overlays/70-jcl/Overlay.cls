@@ -2,7 +2,7 @@
    The source of JES2 on the system's own disk is not changed: the member is copied with our 27 cards (hasprdr.upd) into a temporary library, assembled, and linked into HASJES20.
    The JES2 as it was stays as SYS1.LINKLIB(HASJESBK).   Architecture: Tom Dyer. Code: Claude (Fable 5.2). */
 ::class Overlay public subclass AosOverlay
-::method title; return "z/OS: its JCL is taken (SET and symbols, IF/THEN/ELSE, DD keywords, program names) by a converter in the reader of JES2"
+::method title; return "z/OS: its JCL is taken (SET and symbols, IF/THEN/ELSE, INCLUDE, DD keywords, program names) by a converter in the reader of JES2"
 ::method run
   o=.array~of("//KEEP     EXEC PGM=IEWL,PARM='LIST,LET,NCAL',REGION=1024K","//SYSPRINT DD  SYSOUT=*","//SYSUT1   DD  UNIT=SYSDA,SPACE=(CYL,(2,1))","//SYSLMOD  DD  DISP=SHR,DSN=SYS1.LINKLIB","//SYSLIN   DD  *"," INCLUDE SYSLMOD(HASJES20)"," ENTRY HASP"," NAME HASJESBK","/*", -
     "//UPD      EXEC PGM=IEBUPDTE,PARM=MOD","//SYSPRINT DD  DUMMY","//SYSUT1   DD  DISP=SHR,DSN=SYS1.HASPSRC","//SYSUT2   DD  DSN=&&RDR,DISP=(NEW,PASS),UNIT=SYSDA,","//             SPACE=(CYL,(2,1,2)),DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)","//SYSIN    DD  DATA,DLM='@@'","./ CHANGE NAME=HASPRDR")
@@ -16,6 +16,6 @@
   t=self~build~submit("AOSJCL",o,,"ANY"); if \self~in(t~space,"HASJES20 NOW REPLACED") then do; self~build~note(t~right(2500)); self~build~wrong("JES2 was not linked again"); end
 ::method check                                                /* a job in the JCL of z/OS, read by the JES2 that now runs */
   o=.array~of("//         SET N=80","//G        EXEC PGM=ICEGENER,MEMLIMIT=NOLIMIT","//SYSPRINT DD  SYSOUT=*","//SYSIN    DD  DUMMY","//SYSUT1   DD  *","THE JCL OF Z/OS RAN","/*","//SYSUT2   DD  SYSOUT=*,RECFM=FB,LRECL=&N,DSNTYPE=LIBRARY", -
-    "// IF (G.RC = 0 & RC < 4) THEN","//YES      EXEC PGM=IEFBR14","// ELSE","//NO       EXEC PGM=IEFBR14","// ENDIF","//  IF G.RC > 0 | ABEND THEN","//NO2      EXEC PGM=IEFBR14","//  ELSE","//YES2     EXEC PGM=IEFBR14","//  ENDIF")
-  t=self~build~submit("AOSJCLP",o,,"ANY"); ok=.true; do w over .array~of("AOSIF010I TRUE: (G.RC = 0 & RC < 4)","YES IEFBR14 RC= 0000","NO IEFBR14 *FLUSH*","AOSIF010I FALSE:G.RC > 0 | ABEND","NO2 IEFBR14 *FLUSH*","YES2 IEFBR14 RC= 0000","THE JCL OF Z/OS RAN","//G EXEC PGM=IEBGENER","DCB=(RECFM=FB,LRECL=80,BLKSIZE=09440)","*** SET N=80"); ok=ok & self~in(t~space,w); end; if \ok then self~build~note(t~left(3000)); return ok
+    "// IF (G.RC = 0 & RC < 4) THEN","//YES      EXEC PGM=IEFBR14","// ELSE","//NO       EXEC PGM=IEFBR14","// ENDIF","//  IF G.RC > 0 | ABEND THEN","//NO2      EXEC PGM=IEFBR14","//  ELSE","//YES2     EXEC PGM=IEFBR14","//  ENDIF","// JCLLIB ORDER=(SYS2.NOSUCH,SYS1.PROCLIB)","// INCLUDE MEMBER=DEALLOC","//LAST     EXEC PGM=IEFBR14")
+  t=self~build~submit("AOSJCLP",o,,"ANY"); ok=.true; do w over .array~of("AOSIF010I TRUE: (G.RC = 0 & RC < 4)","YES IEFBR14 RC= 0000","NO IEFBR14 *FLUSH*","AOSIF010I FALSE:G.RC > 0 | ABEND","NO2 IEFBR14 *FLUSH*","YES2 IEFBR14 RC= 0000","DEALLOC IEFBR14 RC= 0000","LAST IEFBR14 RC= 0000","THE JCL OF Z/OS RAN","//G EXEC PGM=IEBGENER","DCB=(RECFM=FB,LRECL=80,BLKSIZE=09440)","*** SET N=80"); ok=ok & self~in(t~space,w); end; if \ok then self~build~note(t~left(3000)); return ok
 ::requires "AosBuild.cls"

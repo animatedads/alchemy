@@ -12,6 +12,8 @@
 *        of this system; MEMLIMIT and others are left out
 *    JOB: what MVS 3.8j does not know is left out
 *    JCLLIB is left out; IEBCOPY gets SYSUT3 and SYSUT4
+*    INCLUDE MEMBER=name: its cards, from the libraries of JCLLIB
+*        and then from the procedure libraries of JES2
 *    IF (..) THEN / ELSE / ENDIF: a step AOSIFnnn (program AOSIF)
 *        works the condition out, the steps get COND tests on it
 *  Entry +0: is a card waiting  +4: here is a card  +8: the end.
@@ -45,8 +47,13 @@ SIFN     DS    H                   and how many the job had
 SIFH     DS    X                   an IF statement is being held
          DS    X
 SIFL     DS    8XL4                each: number, 1 for ELSE, 1 ABEND
+SLIBN    DS    H                   libraries of JCLLIB
+SINJN    DS    H                   cards of an INCLUDE still to come
+SINJP    DS    F                   where they are
+SINJC    DS    F                   the next of them
 SUSER    DS    CL8
 SSYM     DS    24CL52
+SLIBS    DS    4CL44
 SHOLD    DS    30CL80
 SQBUF    DS    (NQ)CL80
 SLOTLEN  EQU   *-SLOT
@@ -87,13 +94,34 @@ NEXT1    LTR   R8,R8
          BZ    READON
          CLC   SQH,SQT
          BNE   POP
-         CLI   SEOF,0
+         CLC   SINJN,=H'0'
+         BE    NEXT2
+         L     R6,SINJC            a card of an INCLUDE: as if read
+         LA    R1,80(,R6)
+         ST    R1,SINJC
+         LH    R1,SINJN
+         BCTR  R1,0
+         STH   R1,SINJN
+         MVI   DIRECT,0
+         BAL   R9,CARD
+         L     R4,HDRP
+         CLI   DIRECT,0
+         BE    NEXT1A
+         L     R1,SINJC            as it is
+         SH    R1,=H'80'
+         BAL   R14,ENQ
+NEXT1A   CLC   SINJN,=H'0'
+         BNE   NEXT1
+         BAL   R9,INJFREE
+         B     NEXT1
+NEXT2    CLI   SEOF,0
          BNE   GIVEEND
 READON   MVI   HBUSY,1             read one
          L     R1,HRPI
          LA    R15,0
          B     BACK
-GIVEEND  XC    SOWNER,SOWNER       this job is read: the room is free
+GIVEEND  BAL   R9,INJFREE
+         XC    SOWNER,SOWNER       this job is read: the room is free
          XC    HBIG,HBIG
 GIVEEND1 L     R1,HRPI
          L     R0,HRL1
@@ -141,6 +169,14 @@ ENDIN    MVI   HBUSY,0
          L     R4,HDRP
          MVI   SEOF,1
          B     NEXT1
+INJFREE  L     R1,SINJP            the cards of an INCLUDE are done
+         LTR   R1,R1
+         BZR   R9
+         L     R0,=F'32000'
+         FREEMAIN R,LV=(0),A=(1)
+         XC    SINJP,SINJP
+         XC    SINJN,SINJN
+         BR    R9
 *  is the card at R1 one of ours (equal: yes)
 MINE     LTR   R8,R8
          BZ    MINENO
@@ -709,7 +745,35 @@ KIND3    CLC   OPER,=CL8'SET'
          MVI   CHANGED,2           comments only
          B     OUTPUT
 KIND4    CLC   OPER,=CL8'JCLLIB'
+         BNE   KIND5
+         BAL   R9,SUBST
+         BAL   R9,LIBS
+         MVI   CHANGED,2
+         B     OUTPUT
+KIND5    CLC   OPER,=CL8'INCLUDE'
          BNE   KIND9
+         BAL   R9,SUBST
+         CLC   SINJN,=H'0'         not one inside another
+         BNE   OUTPUT
+         LA    R1,=C'MEMBER='
+         LA    R0,7
+         BAL   R14,FIND
+         LTR   R2,R2
+         BZ    OUTPUT
+         MVC   MEMN,BLANKS
+         LA    R1,MEMN
+         LA    R0,8
+KIND5A   CR    R2,R3
+         BNL   KIND5B
+         CLI   0(R2),C','
+         BE    KIND5B
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         BCT   R0,KIND5A
+KIND5B   BAL   R9,FETCH
+         LTR   R15,R15
+         BNZ   OUTPUT              not found: as it came
          MVI   CHANGED,2
          B     OUTPUT
 KIND9    BAL   R9,SUBST            the symbols
@@ -771,6 +835,161 @@ OUTPUT9  CLI   KIND,4              does data follow
          MVC   SDLM,DLM
 OUTPUTX  L     R9,CONVR
          BR    R9
+*  where the word at R1 (length R0) ends in the operands: R2, or 0
+FIND     L     R2,=A(OPS)
+         L     R3,OPSEND
+         LR    R15,R0
+         BCTR  R15,0
+FIND1    LA    R5,0(R15,R2)
+         CR    R5,R3
+         BNL   FIND2
+         EX    R15,FINDC
+         BE    FIND3
+         LA    R2,1(,R2)
+         B     FIND1
+FIND2    SR    R2,R2
+         BR    R14
+FIND3    LA    R2,1(R15,R2)
+         BR    R14
+FINDC    CLC   0(0,R2),0(R1)
+*  JCLLIB ORDER=(a,b): up to four libraries
+LIBS     XC    SLIBN,SLIBN
+         LA    R1,=C'ORDER='
+         LA    R0,6
+         BAL   R14,FIND
+         LTR   R2,R2
+         BZR   R9
+         CLI   0(R2),C'('
+         BNE   *+8
+         LA    R2,1(,R2)
+         LA    R4,SLIBS
+LIBS1    CR    R2,R3
+         BNLR  R9
+         LH    R1,SLIBN
+         CH    R1,=H'4'
+         BNLR  R9
+         MVC   0(44,R4),BLANKS
+         LR    R1,R4
+         LA    R0,44
+LIBS2    CR    R2,R3
+         BNL   LIBS3
+         CLI   0(R2),C','
+         BE    LIBS3
+         CLI   0(R2),C')'
+         BE    LIBS3
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         BCT   R0,LIBS2
+LIBS3    LH    R1,SLIBN
+         LA    R1,1(,R1)
+         STH   R1,SLIBN
+         LA    R4,44(,R4)
+         LA    R2,1(,R2)
+         B     LIBS1
+*  the member MEMN: from the libraries of JCLLIB, then from the
+*  procedure libraries of JES2. Its cards (400 at most) are kept
+*  for NEXT1. R15: 0 found. The reader waits while this reads.
+FETCH    ST    R9,FETCHR
+         ST    R13,PCESV           the access methods want a save area
+         LA    R13,OSSAVE
+         LH    R7,SLIBN
+         LA    R6,SLIBS
+FETCH1   LTR   R7,R7
+         BZ    FETCH5
+         LA    R1,43(,R6)          the length of the name
+         LA    R0,44
+FETCH2   CLI   0(R1),C' '
+         BNE   FETCH3
+         BCTR  R1,0
+         BCT   R0,FETCH2
+         B     FETCH4
+FETCH3   STH   R0,TUDSN+4
+         MVC   TUDSN+6(44),0(R6)
+         MVI   RB+1,1              allocate
+         MVC   RB+8(4),=A(TUALLOC)
+         XC    RB+4(4),RB+4
+         LA    R1,RBP
+         SVC   99
+         LTR   R15,R15
+         BNZ   FETCH4
+         MVC   IDCB+40(8),TUDDN+6
+         BAL   R9,MEMREAD
+         LR    R5,R15
+         MVC   TUDDU+6(8),TUDDN+6
+         MVI   RB+1,2              and free it again
+         MVC   RB+8(4),=A(TUFREE)
+         XC    RB+4(4),RB+4
+         LA    R1,RBP
+         SVC   99
+         LTR   R15,R5
+         BZ    FETCH9
+FETCH4   LA    R6,44(,R6)
+         BCTR  R7,0
+         B     FETCH1
+FETCH5   MVC   IDCB+40(8),=CL8'PROC00'
+         BAL   R9,MEMREAD
+FETCH9   L     R13,PCESV
+         L     R9,FETCHR
+         BR    R9
+MEMREAD  XC    IDCB+62(2),IDCB+62  what the last library was
+         MVI   IDCB+36,0
+         XC    IDCB+82(2),IDCB+82
+         OPEN  (IDCB,INPUT)
+         TM    IDCB+48,X'10'
+         BZ    MEMNO
+         CLC   IDCB+82(2),=H'80'   cards only
+         BNE   MEMNOC
+         FIND  IDCB,MEMN,D
+         LTR   R15,R15
+         BNZ   MEMNOC
+         L     R0,=F'32000'
+         GETMAIN R,LV=(0)
+         ST    R1,SINJP
+         ST    R1,SINJC
+         XC    SINJN,SINJN
+         LH    R0,IDCB+62
+         GETMAIN R,LV=(0)
+         ST    R1,BLKAD
+MEMRD    L     R4,BLKAD
+         READ  IDECB,SF,IDCB,(R4),'S'
+         CHECK IDECB
+         LH    R5,IDCB+62
+         L     R1,IDECB+16
+         SH    R5,14(,R1)          so many bytes came
+MEMRD1   CH    R5,=H'80'
+         BL    MEMRD
+         LH    R1,SINJN
+         CH    R1,=H'400'
+         BNL   MEOD
+         LA    R0,1(,R1)
+         STH   R0,SINJN
+         MH    R1,=H'80'
+         A     R1,SINJP
+         MVC   0(72,R1),0(R4)
+         MVC   72(8,R1),BLANKS
+         LA    R4,80(,R4)
+         SH    R5,=H'80'
+         B     MEMRD1
+MEOD     LH    R0,IDCB+62
+         L     R1,BLKAD
+         FREEMAIN R,LV=(0),A=(1)
+         CLOSE (IDCB)
+         SR    R15,R15
+         CLC   SINJN,=H'0'
+         BNER  R9
+         ST    R9,MEMR
+         BAL   R9,INJFREE          an empty member
+         L     R9,MEMR
+         LA    R15,4
+         BR    R9
+MEMNOC   CLOSE (IDCB)
+MEMNO    LA    R15,4
+         BR    R9
+MABEND   TM    3(R1),X'04'         an ABEND in OPEN: go on without
+         BZR   R14
+         MVI   3(R1),4
+         BR    R14
 *  USER= of the JOB statement is &SYSUID
 USER     L     R2,=A(OPS)
          L     R3,OPSEND
@@ -1470,6 +1689,24 @@ SEEN     DS    X
 RECFM    DS    C
 RECFMB   DS    X
 DLM      DS    CL2
+MEMN     DS    CL8
+FETCHR   DS    F
+MEMR     DS    F
+PCESV    DS    F
+BLKAD    DS    F
+OSSAVE   DS    18F
+RBP      DC    X'80',AL3(RB)
+RB       DC    AL1(20,1),AL2(0),AL2(0),AL2(0),A(TUALLOC),A(0),A(0)
+TUALLOC  DC    A(TUDSN),A(TUSTAT),X'80',AL3(TUDDN)
+TUFREE   DC    X'80',AL3(TUDDU)
+TUDSN    DC    AL2(2),AL2(1),AL2(44),CL44' '
+TUSTAT   DC    AL2(4),AL2(1),AL2(1),X'08'
+         DS    0H
+TUDDN    DC    AL2(X'55'),AL2(1),AL2(8),CL8' '
+TUDDU    DC    AL2(1),AL2(1),AL2(8),CL8' '
+IEXL     DC    X'91',AL3(MABEND)
+IDCB     DCB   DDNAME=X,DSORG=PO,MACRF=R,EODAD=MEOD,SYNAD=MEOD,        X
+               EXLST=IEXL
 ABFLAG   DS    X
 HELPER   DS    X
 CEVEN    DS    X
