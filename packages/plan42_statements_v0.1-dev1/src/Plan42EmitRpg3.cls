@@ -1,0 +1,700 @@
+/* Plan42EmitRpg3.cls -- write a Plan42 construction as an RPG III program
+ * with a display file (DDS), for an AS/400.
+ *
+ * One thing with actions becomes one screen: its number fields, one input
+ * field for each value an action is given, one function key for each
+ * action, and one message for each rule.  A limit on a value becomes the
+ * field's length and decimal positions, its RANGE at the display, and its
+ * edit code.  Every line is laid out by column; nothing is typed free.
+ *
+ * The derived test drives the screen on AlchemyOS4 (oorexx_as400_platform),
+ * used as it is.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), plan42-harvest chat,
+ * 29 Dec 2026.
+ */
+
+::class P42EmitRpg3 public subclass P42Emitter
+
+::method language
+  return "rpg3"
+
+/* an RPG III name: capitals, letters and digits, 6 at most, not used yet */
+::method short
+  expose taken
+  use arg name, most = 6
+  compact = name~upper~space(0)~translate("", "_")~space(0)
+  try = compact~left(most)~strip
+  n = 1
+  do while taken~hasIndex(try)
+    n = n + 1
+    try = compact~left(most - n~length)~strip || n
+  end
+  taken[try] = name
+  return try
+
+/* digits before the point that a value's limits need */
+::method wholeDigits
+  use arg v
+  low = v~low~abs~trunc
+  high = v~high~abs~trunc
+  return max(low~length, high~length)
+
+/* one DDS line, by position */
+::method dds
+  use arg ind, type, name, length, decimals, usage, row, col, keywords
+  line = "     A"
+  if ind == "" then line = line || " "~copies(10)
+  else line = line || "  " || ind~right(2, "0") || " "~copies(6)
+  line = line || type~left(1) || " " || name~left(10) || " "
+  kind = " "
+  if length \== "" & decimals == "" then kind = "A"
+  line = line || length~right(5) || kind || decimals~right(2) || usage~left(1)
+  line = line || row~right(3) || col~right(3) || keywords
+  return line~strip("T")
+
+/* a constant that may be longer than the keyword area: carried on with - */
+::method constant
+  use arg lines, ind, row, col, text
+  quoted = "'" || text~changestr("'", "''") || "'"
+  first = .true
+  do while quoted~length > 36
+    part = quoted~left(35) || "-"
+    quoted = quoted~substr(36)
+    if first then lines~append(self~dds(ind, "", "", "", "", "", row, col, part))
+    else lines~append(self~dds("", "", "", "", "", "", "", "", part))
+    first = .false
+  end
+  if first then lines~append(self~dds(ind, "", "", "", "", "", row, col, quoted))
+  else lines~append(self~dds("", "", "", "", "", "", "", "", quoted))
+
+/* one RPG III calculation line, by position */
+::method calc
+  use arg factor1, opcode, factor2, result = "", length = "", decimals = "", indicators = "", half = " "
+  line = "     C" || " "~copies(11) || factor1~left(10) || opcode~left(5) || factor2~left(10) || result~left(6)
+  line = line || length~right(3) || decimals~left(1) || half~left(1) || indicators
+  return line~strip("T")
+
+::method sentence
+  use arg text
+  return text~left(1)~upper || text~substr(2)
+
+::method emit
+  expose taken work vias
+  use arg c
+  out = .array~new
+  ranges = .directory~new
+  do v over c~values
+    ranges[v~name] = v
+  end
+  do cls over c~classes
+    /* a kind of thing has no screen of its own: it is a field on the screen of the thing it was made from */
+    if cls~base \== "" then iterate
+    kinds = .array~new
+    do k over c~classes
+      if k~parent == cls then kinds~append(k)
+    end
+    screenActions = .array~new
+    do act over cls~actions
+      if \act~composite then do
+        if act~effects~items > 0 then do
+          if screenActions~items < 6 then screenActions~append(act)
+        end
+      end
+    end
+    /* an action that only a kind has gets a key too */
+    ownerOf = .directory~new
+    do k over kinds
+      do act over k~actions
+        if act~override == .true | act~composite then iterate
+        if screenActions~items < 6 then do
+          screenActions~append(act)
+          ownerOf[act~name] = k
+        end
+      end
+    end
+    if screenActions~items == 0 then iterate
+    do act over cls~actions
+      if act~composite then self~notes~append("'"act~name"' of '"cls~name"' is an action on two things: the screen holds one thing, so it is not in the RPG III program.")
+    end
+
+    taken = .directory~new
+    do word over .array~of("WORK", "MSG", "KIND", "FEE", "TODAY", "DUE")
+      taken[word] = word
+    end
+    library = "P42"
+    if cls~package \== "" then library = cls~package~upper~space(0)~left(10)~strip
+    base = self~short(cls~name, 6)
+    program = base
+    display = base"D"
+    format = base"R"
+
+    /* the fields on the screen: name, digits, decimal positions, usage, row */
+    shown = .array~new
+    names = .directory~new
+    left = .array~new
+    row = 3
+    do f over cls~fields
+      if \self~numeric(f~type) then do
+        left~append(f~name)
+        iterate
+      end
+      row = row + 1
+      shown~append(self~place(f~name, self~short(f~name), ranges, f~type, "O", row))
+      names[f~name] = shown~lastItem
+      if f~initial == .nil then shown~lastItem~usage = "B"
+      shown~lastItem~initial = f~initial
+    end
+    row = row + 1
+    do act over screenActions
+      do a over act~args
+        if names~hasIndex(a~name) then iterate
+        row = row + 1
+        shown~append(self~place(a~name, self~short(a~name), ranges, a~type, "B", row))
+        names[a~name] = shown~lastItem
+        shown~lastItem~initial = .nil
+      end
+    end
+
+    /* a fee is shown, and so is the value of a named thing that an action here changes */
+    do act over screenActions
+      if act~fee \== .nil & \names~hasIndex("fee") then do
+        row = row + 1
+        shown~append(self~place(act~fee~field, "FEE", ranges, "double", "O", row))
+        shown~lastItem~name = "fee"
+        shown~lastItem~initial = 0
+        shown~lastItem~signed = .false
+        names["fee"] = shown~lastItem
+      end
+      do e over act~effects
+        if e~thing == .nil | e~thing == "" then iterate
+        key = e~thing"."e~field
+        if names~hasIndex(key) then iterate
+        row = row + 1
+        shown~append(self~place(e~field, self~short(e~thing), ranges, "double", "O", row))
+        shown~lastItem~name = e~thing
+        shown~lastItem~initial = 0
+        names[key] = shown~lastItem
+      end
+    end
+
+    /* the kinds: their own number fields, the other things they change, and the field for the kind */
+    kindRow = 0
+    letters = .directory~new
+    if kinds~items > 0 then do
+      do k over kinds
+        do f over k~fields
+          if \self~numeric(f~type) then do
+            left~append(f~name)
+            iterate
+          end
+          row = row + 1
+          shown~append(self~place(f~name, self~short(f~name), ranges, f~type, "O", row))
+          names[f~name] = shown~lastItem
+          if f~initial == .nil then shown~lastItem~usage = "B"
+          shown~lastItem~initial = f~initial
+        end
+        do act over k~actions
+          do e over act~effects
+            if e~thing == .nil | e~thing == "" then iterate
+            key = e~thing"."e~field
+            if names~hasIndex(key) then iterate
+            row = row + 1
+            shown~append(self~place(e~field, self~short(e~thing), ranges, "double", "O", row))
+            shown~lastItem~name = e~thing
+            shown~lastItem~initial = 0
+            names[key] = shown~lastItem
+          end
+        end
+      end
+      /* an action with a date: the day is typed, and what is due is worked out */
+      do k over kinds
+        do act over k~actions
+          if act~cond == .nil | names~hasIndex("today") then iterate
+          row = row + 1
+          shown~append(self~place("today", "TODAY", ranges, "date", "B", row))
+          shown~lastItem~initial = 0
+          names["today"] = shown~lastItem
+          due = self~place(act~cond~operand, "DUE", ranges, "double", "O", 0)
+          names["due"] = due
+        end
+      end
+      row = row + 1
+      kindRow = row
+      letters[cls~name] = cls~name~left(1)~upper
+      do k over kinds
+        letters[k~name] = k~name~left(1)~upper
+      end
+    end
+
+    /* one message and one indicator for each rule text */
+    messages = .array~new
+    indicatorOf = .directory~new
+    next = 40
+    checked = .array~new
+    do act over screenActions
+      checked~append(act)
+    end
+    do k over kinds
+      do act over k~actions
+        checked~append(act)
+      end
+    end
+    do act over checked
+      do chk over act~checks
+        if \indicatorOf~hasIndex(chk~text) then do
+          next = next + 1
+          indicatorOf[chk~text] = next
+          messages~append(chk~text)
+        end
+      end
+    end
+    vias = .directory~new
+    do act over checked
+      do e over act~effects
+        if e~thing == .nil | e~thing == "" then iterate
+        key = e~thing"."e~field
+        if \vias~hasIndex(key) then do
+          th = self~thingNamed(c, e~thing)
+          via = .nil
+          if th \== .nil then via = self~viaAction(th, e~field)
+          if via \== .nil then vias[key] = via
+        end
+        if \vias~hasIndex(key) then iterate
+        do chk over vias[key]~checks
+          if "least argrange limit"~wordPos(chk~kind) == 0 then do
+            self~notes~append("A rule of '"e~thing"' is not checked in RPG III: '"chk~text"'.")
+            iterate
+          end
+          text = e~thing":" chk~text
+          if \indicatorOf~hasIndex(text) then do
+            next = next + 1
+            indicatorOf[text] = next
+            messages~append(text)
+          end
+        end
+      end
+    end
+    do act over screenActions
+      if ownerOf~hasIndex(act~name) then do
+        text = self~onlyText(ownerOf[act~name], act)
+        next = next + 1
+        indicatorOf[text] = next
+        messages~append(text)
+      end
+    end
+
+    /* ---- the display file */
+    D = .array~new
+    D~append("     A*" self~header)
+    D~append("     A* Display file" display "for" self~pascal(cls~name)": record format" format".")
+    do name over left
+      D~append("     A* '"name"' is not on the screen: what it is was not said.")
+    end
+    D~append(self~dds("", "", "", "", "", "", "", "", "DSPSIZ(24 80 *DS3)"))
+    D~append(self~dds("", "R", format, "", "", "", "", "", ""))
+    D~append(self~dds("", "", "", "", "", "", "", "", "CA03(03 'Exit')"))
+    key = 5
+    keyOf = .directory~new
+    do act over screenActions
+      key = key + 1
+      keyOf[act~name] = key
+      D~append(self~dds("", "", "", "", "", "", "", "", "CF"key~right(2, "0")"("key~right(2, "0") "'"self~sentence(act~phrase)~left(20)~strip"')"))
+    end
+    self~constant(D, "", 1, 30, self~sentence(cls~name))
+    do s over shown
+      self~constant(D, "", s~row, 5, self~sentence(s~name)":")
+      edit = "EDTCDE(1)"
+      if s~signed then edit = "EDTCDE(J)"
+      if s~isDate == .true then edit = "EDTCDE(3)"
+      D~append(self~dds("", "", s~short, s~digits, s~decimals, s~usage, s~row, 24, edit))
+      if s~usage == "B" then do
+        if s~hasRange then D~append(self~dds("", "", "", "", "", "", "", "", "RANGE("s~low~format(, s~decimals)~strip s~high~format(, s~decimals)~strip")"))
+      end
+    end
+    if kindRow > 0 then do
+      self~constant(D, "", kindRow, 5, "Kind:")
+      all = "'"letters[cls~name]"'"
+      legend = letters[cls~name]"="self~sentence(cls~name)
+      do k over kinds
+        all = all "'"letters[k~name]"'"
+        legend = legend"  "letters[k~name]"="self~sentence(k~name)
+      end
+      D~append(self~dds("", "", "KIND", 1, "", "B", kindRow, 24, "VALUES("all")"))
+      legendRow = kindRow
+      line = ""
+      do entry over legend~makeArray("  ")
+        if line \== "" & (line"  "entry)~length > 50 then do
+          self~constant(D, "", legendRow, 28, line)
+          legendRow = legendRow + 1
+          line = ""
+        end
+        if line == "" then line = entry
+        else line = line"  "entry
+      end
+      if line \== "" then self~constant(D, "", legendRow, 28, line)
+    end
+    do text over messages
+      self~constant(D, indicatorOf[text], 22, 2, self~sentence(text))
+    end
+    self~constant(D, "", 24, 2, "F3=Exit")
+    col = 12
+    do act over screenActions
+      label = "F"keyOf[act~name]"="self~sentence(act~phrase)
+      if col + label~length > 79 then leave
+      self~constant(D, "", 24, col, label)
+      col = col + label~length + 2
+    end
+    out~append(self~file(library"/"display".dspf", D))
+
+    /* ---- the RPG III program */
+    R = .array~new
+    R~append("      *" self~header)
+    R~append("      * Program" program": the screen" display "for" self~pascal(cls~name)", RPG III.")
+    R~append("     F" || display~left(8) || "CF  E" || " "~copies(20) || "WORKSTN")
+    do s over shown
+      if s~initial \== .nil then R~append(self~calc("", "Z-ADD", s~initial, s~short))
+      else do
+        start = 0
+        if s~hasRange then do
+          if s~low > 0 | s~high < 0 then start = s~low
+        end
+        R~append(self~calc("", "Z-ADD", start, s~short))
+      end
+    end
+    if kindRow > 0 then R~append(self~calc("", "MOVE", "'"letters[cls~name]"'", "KIND"))
+    R~append(self~calc("*IN03", "DOWEQ", "'0'"))
+    R~append(self~calc("", "EXFMT", format))
+    if names~hasIndex("fee") then R~append(self~calc("", "Z-ADD", 0, "FEE"))
+    off = ""
+    do text over messages
+      off = off || indicatorOf[text]
+      if off~length == 6 then do
+        R~append(self~calc("", "SETOF", "", "", "", "", off))
+        off = ""
+      end
+    end
+    if off \== "" then R~append(self~calc("", "SETOF", "", "", "", "", off))
+    work = 0
+    do act over screenActions
+      R~append("      * F"keyOf[act~name]":" act~phrase)
+      R~append(self~calc("*IN"keyOf[act~name]~right(2, "0"), "IFEQ", "'1'"))
+      if ownerOf~hasIndex(act~name) then do
+        owner = ownerOf[act~name]
+        R~append(self~calc("KIND", "IFEQ", "'"letters[owner~name]"'"))
+        self~logic(R, act, names, indicatorOf)
+        R~append(self~calc("", "ELSE", ""))
+        R~append(self~calc("", "SETON", "", "", "", "", indicatorOf[self~onlyText(owner, act)]))
+        R~append(self~calc("", "END", ""))
+        R~append(self~calc("", "END", ""))
+        iterate
+      end
+      overriding = .array~new
+      do k over kinds
+        do ka over k~actions
+          if ka~override == .true & ka~line == act~line then overriding~append(.array~of(k, ka))
+        end
+      end
+      do pair over overriding
+        R~append(self~calc("KIND", "IFEQ", "'"letters[pair[1]~name]"'"))
+        self~logic(R, pair[2], names, indicatorOf)
+        R~append(self~calc("", "ELSE", ""))
+      end
+      self~logic(R, act, names, indicatorOf)
+      do overriding~items
+        R~append(self~calc("", "END", ""))
+      end
+      R~append(self~calc("", "END", ""))
+    end
+    R~append(self~calc("", "END", ""))
+    R~append(self~calc("", "SETON", "", "", "", "", "LR"))
+    out~append(self~file(library"/"program".rpg", R))
+
+    /* ---- the test, on AlchemyOS4 */
+    T = .array~new
+    T~append("/* Test of" program "and" display "on AlchemyOS4:" self~header "*/")
+    T~append("signal on syntax")
+    T~append('root = SysTempFileName("/tmp/p42-os4-??????")')
+    T~append("s = .As400System~new(root)")
+    T~append('j = s~newJob("D", "QSECOFR")')
+    T~append('made = s~attach(j, "'library'", "'library'")~toString')
+    T~append('if made~pos("NOT created") > 0 | made~pos("'program' *PGM") == 0 then do')
+    T~append("  say made")
+    T~append('  say "FAIL the display file or the program is not created"')
+    T~append("  exit 1")
+    T~append("end")
+    T~append('w = .As400Session~new(s, "DSP01")')
+    T~append('ignore = w~send("USER=QSECOFR")')
+    T~append('ignore = w~send("CMDLINE=CHGCURLIB' library'")')
+    T~append("checks = 0")
+    stale = .false
+    do s over c~tests
+      mine = (s~cls == cls)
+      prefix = ""
+      if \mine then do
+        if s~cls~parent == cls then do
+          mine = .true
+          prefix = "KIND="letters[s~cls~name]"; "
+        end
+      end
+      if \mine then iterate
+      /* the screen holds one thing: a second thing, and an action on two things, are not tested here */
+      if s~op == "both" | s~op == "bothRefused" then do
+        stale = .true
+        iterate
+      end
+      if s~var == "b" then iterate
+      if s~op == "new" then stale = .false
+      if stale then iterate
+      select
+        when s~op == "new" then do
+          T~append('if w~state == "PROGRAM" then ignore = w~send("F3")')
+          T~append('ignore = w~send("CMDLINE=CALL' program'")')
+          T~append('call check w~state == "PROGRAM", "the program is at its screen", w')
+          if s~givens \== .nil then do
+            typed = prefix
+            given = .array~new
+            do f over cls~fields
+              given~append(f)
+            end
+            if s~cls \== cls then do f over s~cls~fields
+              if f~initial == .nil then given~append(f)
+            end
+            do f over given
+              if s~givens~hasIndex(f~name) & names~hasIndex(f~name) then typed = typed || names[f~name]~short"="s~givens[f~name]"; "
+            end
+            if typed \== "" then T~append('ignore = w~send("'typed'ENTER")')
+          end
+        end
+        when s~op == "call" then do
+          day = ""
+          if s~today \== .nil then day = "TODAY="s~today"; "
+          T~append('answer = w~send("'prefix || day || names[s~act~args[1]~name]~short'='s~value'; F'keyOf[s~act~name]'")')
+          T~append('call check answer == "" & w~screen[22]~strip == "", "'s~act~phrase s~value 'is done", w')
+        end
+        when s~op == "refused" then do
+          day = ""
+          if s~today \== .nil then day = "TODAY="s~today"; "
+          T~append('answer = w~send("'prefix || day || names[s~act~args[1]~name]~short'='s~value'; F'keyOf[s~act~name]'")')
+          T~append('call check answer \== "" | w~screen[22]~strip \== "", "'s~act~phrase s~value 'is refused", w')
+        end
+        when s~op == "thingBefore" then T~append('before = shown(w,' names[s~thing"."s~field]~row')')
+        when s~op == "thingDelta" then T~append('call check shown(w,' names[s~thing"."s~field]~row') - before =' s~value', "'s~field 'of' s~thing 'went up by' s~value'", w')
+        when s~op == "expect" then T~append('call check shown(w,' names[s~field]~row') =' s~value', "'s~field 'is' s~value'", w')
+        otherwise nop
+      end
+    end
+    T~append("s~powerDown")
+    T~append('say "PASS rpg3 on AlchemyOS4:" checks "checks"')
+    T~append("exit 0")
+    T~append("")
+    T~append("syntax:")
+    T~append('  say "condition" rc "at line" sigl":" condition("C") condition("D")')
+    T~append('  say condition("O")~message')
+    T~append("  exit 9")
+    T~append("")
+    T~append("check: procedure expose checks")
+    T~append("  use arg ok, what, w")
+    T~append("  if \ok then do")
+    T~append("    do line over w~screen")
+    T~append('      if line~strip \== "" then say line')
+    T~append("    end")
+    T~append('    say "FAIL" what')
+    T~append("    exit 1")
+    T~append("  end")
+    T~append("  checks = checks + 1")
+    T~append("  return")
+    T~append("")
+    T~append("/* the number that stands in the field of a row */")
+    T~append("shown: procedure")
+    T~append("  use arg w, row")
+    T~append('  text = w~screen[row]~substr(24)~word(1)~translate(" ", "_,")~space(0)')
+    T~append('  if text~right(1) == "-" then text = "-" || text~left(text~length - 1)')
+    T~append('  if text == "" then text = 0')
+    T~append("  return text")
+    T~append("")
+    T~append('::requires "As400System.cls"')
+    T~append('::requires "As400Session.cls"')
+    out~append(self~file("test_"program~lower"_os4.rex", T))
+    self~addRun("", "rexx test_"program~lower"_os4.rex")
+  end
+  return out
+
+/* the message when a thing of another kind asks for an action that one kind has */
+::method onlyText
+  use arg owner, act
+  article = "a"
+  if "aeiou"~pos(owner~name~left(1)~lower) > 0 then article = "an"
+  return "only" article owner~name "permits" act~name~translate(" ", "_")"s"
+
+/* what one action does: each check, then the changes */
+::method logic
+  expose work vias
+  use arg R, act, names, indicatorOf
+  depth = 0
+  if act~cond \== .nil then do
+    due = names["due"]
+    R~append(self~calc("", "Z-ADD", 0, "DUE", due~digits, due~decimals))
+    R~append(self~calc("TODAY", "IFLT", names[act~cond~date]~short))
+    R~append(self~calc("", "Z-ADD", names[act~cond~operand]~short, "DUE"))
+    R~append(self~calc("", "END", ""))
+  end
+  /* 3. a fee is shown only when it is taken */
+  feed = (act~fee \== .nil)
+  do chk over act~checks
+    if chk~kind == "never" then feed = .false
+  end
+  if feed then do
+    fee = act~fee
+    given = names[fee~arg]~short
+    do i = fee~bands~items to 1 by -1
+      band = fee~bands[i]
+      if i > 1 then R~append(self~calc(given, "IFGE", band~from))
+      if band~rate = 0 then R~append(self~calc("", "Z-ADD", band~fixed, "FEE"))
+      else do
+        half = "H"
+        if fee~round == "down" then half = " "
+        R~append(self~calc(given, "MULT", band~rate, "FEE", "", "", "", half))
+        if band~fixed \= 0 then R~append(self~calc("", "ADD", band~fixed, "FEE"))
+      end
+      if i > 1 then R~append(self~calc("", "ELSE", ""))
+    end
+    do fee~bands~items - 1
+      R~append(self~calc("", "END", ""))
+    end
+  end
+  do chk over act~checks
+    ind = indicatorOf[chk~text]
+    if chk~kind == "never" then do
+      R~append(self~calc("", "SETON", "", "", "", "", ind))
+      iterate
+    end
+    select
+      when chk~kind == "least" then do
+        R~append(self~calc(names[chk~arg]~short, "IFLE", chk~least))
+        depth = depth + 1
+      end
+      when chk~kind == "argfield" then do
+        R~append(self~calc(names[chk~arg]~short, "IFGT", names[chk~field]~short))
+        depth = depth + 1
+      end
+      when chk~kind == "argrange" then do
+        R~append(self~calc(names[chk~arg]~short, "IFLT", chk~low))
+        R~append(self~calc("", "SETON", "", "", "", "", ind))
+        if feed then R~append(self~calc("", "Z-ADD", 0, "FEE"))
+        R~append(self~calc("", "ELSE", ""))
+        R~append(self~calc(names[chk~arg]~short, "IFGT", chk~high))
+        depth = depth + 2
+      end
+      otherwise do
+        target = names[chk~field]
+        work = work + 1
+        w = "W"work
+        op = "ADD"
+        compare = "IFGT"
+        if chk~dir == "down" | chk~dir == "under" then do
+          op = "SUB"
+          compare = "IFLT"
+        end
+        if chk~terms == .nil then R~append(self~calc(target~short, op, names[chk~arg]~short, w, target~digits + 1, target~decimals))
+        else do
+          first = .true
+          do t over chk~terms
+            if first then R~append(self~calc(target~short, op, names[t~name]~short, w, target~digits + 1, target~decimals))
+            else R~append(self~calc(w, op, names[t~name]~short, w))
+            first = .false
+          end
+        end
+        if chk~kind == "limit" then R~append(self~calc(w, compare, chk~limit))
+        else R~append(self~calc(w, compare, names[chk~bound]~short))
+        depth = depth + 1
+      end
+    end
+    R~append(self~calc("", "SETON", "", "", "", "", ind))
+    if feed then R~append(self~calc("", "Z-ADD", 0, "FEE"))
+    R~append(self~calc("", "ELSE", ""))
+  end
+  /* the named things this action adds to: their own checks, before anything changes */
+  do e over act~effects
+    if e~thing == .nil | e~thing == "" then iterate
+    key = e~thing"."e~field
+    if \vias~hasIndex(key) then iterate
+    target = names[key]
+    given = names[e~arg]~short
+    do chk over vias[key]~checks
+      ind = indicatorOf[e~thing":" chk~text]
+      if ind == .nil then iterate
+      if e~cond == .true & chk~kind == "least" then do
+        if chk~least <= 0 then iterate
+      end
+      select
+        when chk~kind == "least" then do
+          R~append(self~calc(given, "IFLE", chk~least))
+          depth = depth + 1
+        end
+        when chk~kind == "argrange" then do
+          R~append(self~calc(given, "IFLT", chk~low))
+          R~append(self~calc("", "SETON", "", "", "", "", ind))
+          if feed then R~append(self~calc("", "Z-ADD", 0, "FEE"))
+          R~append(self~calc("", "ELSE", ""))
+          R~append(self~calc(given, "IFGT", chk~high))
+          depth = depth + 2
+        end
+        otherwise do
+          work = work + 1
+          w = "W"work
+          R~append(self~calc(target~short, "ADD", given, w, target~digits + 1, target~decimals))
+          if chk~dir == "down" | chk~dir == "under" then R~append(self~calc(w, "IFLT", chk~limit))
+          else R~append(self~calc(w, "IFGT", chk~limit))
+          depth = depth + 1
+        end
+      end
+      R~append(self~calc("", "SETON", "", "", "", "", ind))
+      if feed then R~append(self~calc("", "Z-ADD", 0, "FEE"))
+      R~append(self~calc("", "ELSE", ""))
+    end
+  end
+  do e over act~effects
+    op = "ADD"
+    if e~dir == "down" then op = "SUB"
+    if e~thing \== .nil & e~thing \== "" then R~append(self~calc("", "ADD", names[e~arg]~short, names[e~thing"."e~field]~short))
+    else R~append(self~calc("", op, names[e~arg]~short, names[e~field]~short))
+  end
+  do depth
+    R~append(self~calc("", "END", ""))
+  end
+
+/* a field's place on the screen */
+::method place
+  use arg name, short, ranges, type, usage, row
+  s = .directory~new
+  s~name = name
+  s~short = short
+  s~usage = usage
+  s~row = row
+  s~hasRange = ranges~hasIndex(name)
+  s~isDate = (type == "date")
+  if s~isDate then do
+    s~hasRange = .false
+    s~decimals = 0
+    s~digits = 8
+    s~signed = .false
+    return s
+  end
+  if s~hasRange then do
+    v = ranges[name]
+    s~decimals = v~places
+    s~digits = self~wholeDigits(v) + v~places
+    s~signed = (v~low < 0)
+    s~low = v~low
+    s~high = v~high
+  end
+  else do
+    s~decimals = 0
+    if type == "double" then s~decimals = 2
+    s~digits = 9 + s~decimals
+    s~signed = .true
+  end
+  return s
+
+::requires "Plan42Emit.cls"
