@@ -1,0 +1,82 @@
+# Senses beyond the first, imported as well as the first (v0.40).
+# lemma|pos|rank, rank as in OEWN's sense table. The first sense stays the
+# default reading; an observation (reader~readObservations) can choose these.
+# engagement 3: a mutual promise to marry (1, a battle, is the default)
+engagement|n|3
+# For Topic Follower (v0.42): homonyms it chooses between by topic
+# marriage 3: the act of marrying, the wedding (1 is the state of being married)
+marriage|n|3
+# court 3: the sovereign and advisers; 4: a court for a game; 8: a courtyard (1 is a law court)
+court|n|3
+court|n|4
+court|n|8
+# protocol 2: diplomatic etiquette (1 is a computer protocol)
+protocol|n|2
+# authentication 2: validating that something is genuine (1 is a mark of origin)
+authentication|n|2
+# combat 2: any fight or struggle (1 is a fight between military forces)
+combat|n|2
+# military, adjective 3: of the armed services (1 is of the study of warfare)
+military|a|3
+# pass 14: go successfully through a test (1, go across or through, is the
+# default). Chosen when the subject is an abstraction, "the tests passed"
+# (v0.65, Adrian Sutherland's case); "the dog passed" stays movement.
+pass|v|14|subj=^abstraction
+# platform 3: the combination of a computer and an operating system (1, a
+# raised surface, is the default). Chosen when a system is in the scene
+# (v0.67): "MacOS was an operating system. The tests passed on all platforms."
+platform|n|3|scene=^system~04384144-n
+# v0.92: adjectives with two everyday senses. The first sense stays the
+# default; the reader chooses one of these by what is described (adjSense):
+# of=CLASS it must be, not=CLASS it must not be. The classes are in
+# lexicon.src. Chosen by OEWN id, pinned in tests/context_senses.txt.
+# long 2: in space (1 is in time). short 2: in space; 3: of low stature
+long|a|2|of=*long-thing;not=*told
+short|a|2|of=*long-thing;not=*told
+short|a|3|of=*body
+# hard 3: resisting pressure (1 is difficult)
+hard|a|3|of=*firm-thing;not=*told
+# old 2: not new (1 is having lived long)
+old|a|2|of=*made-thing
+# deep 3: far down (1 is affecting one deeply). low 2: of small height (1 is of small degree)
+deep|a|3|of=*deep-thing
+low|a|2|of=*long-thing;not=*told
+# light 6: with much light (1 is of little weight)
+light|a|6|of=*lit-place
+# thin 2: lacking flesh (1 is of small extent between surfaces). bright 3: clever (1 is giving light)
+thin|a|2|of=*body
+bright|a|3|of=*body
+# clear 4: letting light through (1 is plain to the mind)
+clear|a|4|of=*see-through
+# v0.93: verbs with another sense by what they are done to. Imported here;
+# the need is in lexicon.src (^verb+*objN ... on=CLASS), where verbs of our
+# own (run, play, hold, have) have theirs too. Pinned in tests/context_senses.txt.
+# catch 9: reach in time (the bus); 12: be struck by (a cold)
+catch|v|9
+catch|v|12
+# miss 2: feel the lack of (Tom); 5: fail to reach (the bus); 3: fail to attend (the meeting)
+miss|v|2
+miss|v|5
+miss|v|3
+# lose 2: fail to win (the race). spend 2: pay out (money). break 6: act against (a rule)
+lose|v|2
+spend|v|2
+break|v|6
+# raise 6: bring up (a child); 4: collect (money); 2: lift (a hand, a flag)
+raise|v|6
+raise|v|4
+raise|v|2
+# fire 4: dismiss (a worker). shoot 4: film or photograph. take 9: travel by (the bus)
+fire|v|4
+shoot|v|4
+take|v|9
+# save 1: from harm (a life, Tom); 5: put money by. paint 2: put paint on (a door). serve 5: help to food (a guest)
+save|v|1
+save|v|5
+paint|v|2
+serve|v|5
+# give 6: organise, as a party or a talk (also hold 3, have 8, throw 11)
+give|v|6
+# v0.94. take 1: carry out (a walk, a bath, a test). make 27: put in order (the bed)
+take|v|1
+make|v|27
