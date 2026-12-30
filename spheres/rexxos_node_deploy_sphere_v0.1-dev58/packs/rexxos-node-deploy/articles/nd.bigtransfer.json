@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "nd.bigtransfer",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev58",
+ "section": "model",
+ "title": "The \u00b5MI starter with bigger transfers (dev57)",
+ "summary": "The kit is rexxos_umi_starter dev7. A run may bring 14 MiB of program, arguments and files, and take 14 MiB back; program text had 1 MiB. A message of a running \u00b5MI and its answer may have 16 MiB, or 32 where umi_starter_memory is at least 700 MB above umi_starter_heap; the deployer writes carry= accordingly. umi_starter_memory is the heap and 536 MB by default, 600 for a heap of 64; less than the heap and 500 stops the plan (dev58): with 16 MiB on the way the starter alone was measured at 386 MB. On XTP a record now travels as it is, so an answer of 3 MB from another node takes 1.0 s instead of 2.8 s here.",
+ "authority": "architecture Tom Dyer (30 Dec 2026: \"Need bigger grid transfer for up and down paths\"); coding and writing Claude (Opus 5.6), grid chat; guest and Queue Fabric ChatGPT",
+ "invariants": [
+  "Two nodes that work together need the same kit: a dev6 starter refuses one of dev7",
+  "umi_starter_memory is a limit, not a reservation; a \u00b5MI waits until the memory it may need is free",
+  "The C++ interpreter of the Bench needs umi_starter_heap=128"
+ ],
+ "procedure": [
+  "INSTALL_UMI.md in the bundle",
+  "rexxos_umi_starter dev7: bash run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev7/README.md",
+   "sha256": "8dc4ae2b60edc0f70ab7f1a4f44f23e4466a5e3cdac2fc62487b4ab7862ff10e",
+   "claim": "the starter, sizes and times"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev58/README.md",
+   "sha256": "649b989228d809831a0a840c37c99f0fddadb28d689ca4513a2d276ecdf520e7",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev58/rexxos-node-deploy-0.1-dev58.tar.gz",
+   "sha256": "3b29e4727b24e8f63ceceb4080bd1032eb7de1675d4255d8c138ef0def4b7469",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umijoin",
+  "nd.umiwire"
+ ],
+ "qualification_boundaries": {
+  "status": "dev58 20261230T224904Z-ae180180b1f3-82bfac3e",
+  "field": "two nodes in namespaces on one computer, without KVM; on no node"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "nd.forward",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "The forward step: a public port of the MU to a service MI (dev34)",
+ "section": "use",
+ "summary": "The forward step is a host firewall change. It is planned only with --service-forward; order_run refuses that option and the word nft, so no order file can run it; a person approves it each time. It writes its own nft table inet rexxos_service and never edits the node firewall table: prerouting dnat of the service ports on the public interface to the MI address; postrouting masquerade for the MI; a forward chain with policy drop that lets the public ports in to the MI and lets the MI out to its named outbound ports and DNS. It sets net.ipv4.ip_forward=1 and installs rexxos-service-forward.service to load the table at boot. It never forwards port 22. A dead-man rollback (rexxos-fwd-rollback, 180 s) removes the table unless sh deploy.sh NODE --confirm is run. Node file key: service_forward_iface. The ports come from the service definition (ports, outbound). On ED209M (order F8.a, approved by Tom 22 Dec 2026 17:26: \"lets connect it externally as a test\"): TCP 443 on eth0 to 10.209.3.2; the MI may go out on TCP 443 and 587 and DNS. Forwarded traffic passes the forward hook, not the input hook, so the node firewall input rule for 443 is not what admits it.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "The forward step is never run by an order file",
+  "Port 22 is never forwarded and the node firewall table is never edited by this step",
+  "A forward that is not confirmed in 180 s is removed"
+ ],
+ "procedure": [
+  "sh deploy.sh ed209m --only=forward --service-forward (plan)",
+  "sh deploy.sh ed209m --apply --only=forward --service-forward (apply; a person approves)",
+  "sh deploy.sh ed209m --confirm (within 180 s)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "the forward step in the dev34 section"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/tests/check.sh",
+   "sha256": "60a5e961d532de0688148222f4fe15dc4eb07123fa02d47cc8545091edceffc6",
+   "claim": "test_service_forward.rex, 16 checks, and the guard check"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.cornerman",
+  "nd.hazards"
+ ],
+ "qualification_boundaries": {
+  "status": "dev34 Autobuild PASS 20261222T161019Z-85a411f5011b-d360b191",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}
