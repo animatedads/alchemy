@@ -1,0 +1,35 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.cage",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "In a Steel Cage: CageMachines.cls, and Tom's steps 1 and 2",
+ "summary": "src/CageMachines.cls makes the machines of this package kinds of a Steel Cage. A model that has the line 'uses CageMachines.cls' gets a CageMachine for every 'linux NAME address ...' and 'windows NAME address ...' line after it, and for every server that is started in a cloud of the cage. The file was written and tested by Claude (Opus 5.6) of lane steel-cage (REQ-00016401) and taken into this package. A cage asks six things of a machine: new(cage, name, mac, ip, vlan, words), nic, gatewayIs(ip), do(line), holds, about. The words of the model line are the context of the machine. tests/test_cage.sh runs Tom's steps 1 and 2 in the unchanged oorexx_steel_cage v0.1-dev1 and compares the whole transcript. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "The test types: IBMC: create-instance NEW1 back 10.3.1.30 plant az-a vsi; WEB: ping; WEB: ssh user@10.3.1.30 with a command; WEB: ssh user@10.3.1.30 as a session, a file made there, exit; OFFICE: (Test-NetConnection 10.3.1.30 -Port 22).TcpTestSucceeded.",
+  "With 'IBMC: sg-delete-rule plant in tcp 10.0.10.0/24 22' ssh answers 'Connection timed out' and ping still answers. After 'rematch' the server was never started.",
+  "A room for each build of a cage: a rematch builds the cage again, and byIp must not find the machine of the build before. The key is cage~identityHash cage~root('').",
+  "holds is world~snapshot plus the environment, sorted: the same state gives the same text. No clock and no random number in a machine, because a rematch repeats the lines.",
+  "where answers the name of the machine that the next line goes to: another one inside an ssh session.",
+  "Run by hand: CAGE_FIRST=/path/to/this/src sh bin/cage.sh your.cage, in the cage's package.",
+  "v0.1-dev3: the test runs in oorexx_steel_cage v0.1-dev2, which uses switch v3.5; the transcript is the same as in v0.1-dev1.",
+  "v0.1-dev4: 'mac NAME address vlan N port N [words]' in a model is an Apple machine (class CageMacPC). tests/cage/mac.cage has one beside a Linux and a Windows machine: it pings, tests a port with nc -z, is reached by ssh from the Linux machine, and opens an ssh session on a server started in the cloud.",
+  "From v0.1-dev15 tests/test_cage.sh runs in oorexx_steel_cage v0.1-dev3; both transcripts are the same as in v0.1-dev2, to the byte.",
+  "From v0.1-dev16, CageLinuxPC and CageWindowsPC ask for the class CageLinuxNic or CageWindowsNic and use it as the card when it is there, and set nic~cage when the card has that attribute (lane steel-cage, REQ-00016879: the card's resolveName asks the cage first, so 'ssh WEB' finds the machine the drawing calls WEB). With a cage that has no such class (v0.1-dev3 and before) the card is Muse's VirtualLinux or VirtualWindowsServer as before. Not tried with oorexx_steel_cage v0.1-dev5: it was not on main on 29 December 2026.",
+  "v0.1-dev17, tried with oorexx_steel_cage v0.1-dev5 and Muse's switch v3.6.2, which are on main: tests/cage/names.cage, names.lines, names.expected (14 lines typed). 'ping -c 1 WEB', 'ssh WEB hostname' and 'host WEB' from a Linux PC; ping and ssh by name from the Apple and the AIX machine; (Test-NetConnection WEB -Port 22).TcpTestSucceeded from the Windows machine. A name that nobody has is refused in the machine's own words (ssh: Could not resolve hostname NOBODY: Name or service not known; on Windows the warning 'Name resolution of NOBODY failed' and False). tests/test_cage.sh pins v0.1-dev5 from this version; the transcripts steps12 and mac are unchanged in it.",
+  "v0.1-dev23, tests/cage/remote.cage, remote.lines, remote.expected, in oorexx_steel_cage v0.1-dev5: 'windows OFFICE', 'windows FILESRV', 'linux WEB'. OFFICE: Invoke-Command -ComputerName FILESRV { hostname } gives FILESRV; a file made there by a block is on FILESRV and not on OFFICE; $s = New-PSSession FILESRV keeps $n from one block to the next; Enter-PSSession FILESRV, hostname, exit; -ComputerName WEB is refused (a Linux machine has no WinRM). After 'cut FILESRV' the session is Broken and a new Invoke-Command gets the WinRM error; after 'mend FILESRV' a new Invoke-Command works, and the broken session stays Broken as in PowerShell. tests/test_cage.sh runs four transcripts: steps12, mac, names, remote."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev23.zip",
+   "sha256": "d9ad1dbbdac0e7aca12241fe4a9f1ef9b9c954395c3c5e03c8ec66f01a8f4999"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.ssh",
+  "steel-cage-machines.plan"
+ ],
+ "version": "0.21"
+}
