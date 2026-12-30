@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "bench.pl1",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev9",
+ "title": "PL/I: conditions put in by hand, and the ON-unit walked",
+ "section": "interfaces",
+ "summary": "Engine pl1, since dev9, on oorexx_pl1_interpreter v0.23 (Claude (Fable 5.2)), unchanged. A step is a statement; the statements of an ON-unit are steps too. fault kind signal with a name such as ZERODIVIDE or ENDFILE(SYSIN) runs a SIGNAL statement of its own just before the next statement: the program's ON-unit answers it, or the run ends REFUSED with UNCAUGHT_CONDITION. api_fail with the name GET ends the input at that GET, and explore does so for each GET. set takes QTY, PAY(3) or EMP.HOURS and a whole number. platform is the flavour: linux, zos, mvs (PL/I F), ibmi (AS/400). files gives input files and %INCLUDE members, a line is a record. What ALLOCATE makes is heap1, heap2; a pointer shows its block; NOT_FREED is a note.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-30)",
+ "invariants": [
+  "signal is a step of its own; set is not",
+  "A value that came out of SQRT, SIN, LOG and their kin can differ from rxmath in the last of 16 digits: a micro-MI has no native library, so they are worked out in ooRexx at every place",
+  "Not to be had: keyed files, records of bytes, MARGINS, EBCDIC records, set of a text, ALLOCATE made to fail"
+ ],
+ "procedure": [
+  "open engine pl1 source wages.pli input '40 10.5 20 8'",
+  "fault session s1 step 14 kind signal name ZERODIVIDE",
+  "explore session s1"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchPl1.cls",
+   "sha256": "c8ca68a56a7df01da105943f8b30e81bd80a31bb335c8e35b65e4e591d03929a",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/RunPl1.cls",
+   "sha256": "78241415e2acd795453fe8a72aff1b083001bfe6eb70a5fa6a5e129583ccdd52",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/RunPl1Maths.cls",
+   "sha256": "4cd06e51b5d4ab3dcb0df2b70cdc212a35891b3346bac0b8eeb75047231796eb",
+   "claim": "the maths"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/examples/wages.pli",
+   "sha256": "c11b47272fd296936ba1a723944738b81751fda3a7db2c93f0f1d90379f5324c",
+   "claim": "the example"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "363 checks, 58 with Cornerman v0.1-dev44 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}

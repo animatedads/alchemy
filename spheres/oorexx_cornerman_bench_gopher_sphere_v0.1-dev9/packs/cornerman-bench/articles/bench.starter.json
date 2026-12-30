@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "bench.starter",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev9",
+ "title": "Places on other nodes through rexxos_umi_starter",
+ "section": "architecture",
+ "summary": "BenchUmiPlaces makes the bench's places from the starter's file places.conf, read by the starter's own reader (dev6): PLACE lines over XTP, or TCP for tests. One line in the bench's configuration: bench.places=BenchUmiPlaces.cls BenchUmiPlaces FILE NUMBER HEAP. NUMBER is how many runs may go at one time, HEAP the heap of a micro-MI in MiB: 64 for C++ and Objective-C. A run goes only to a starter of its own zone. The links have threads of their own, so BenchUmiPlaces closes them when the stop file of Cornerman's host appears; without that the process would stay and hold its port.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-30)",
+ "invariants": [
+  "A UK or EU run never goes to another zone, not even when no place is left",
+  "A lost run is sent again elsewhere: a run changes nothing"
+ ],
+ "procedure": [
+  "bash tests/run_starter.sh (needs QEMU, the grid emulator and the guest bundle)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchUmiPlaces.cls",
+   "sha256": "54c36bf1a04577081ee5275a225c7fa37f10d6467bdaaa1b7834f4d5a982e76d",
+   "claim": "places from the starter's file"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/tests/run_starter.sh",
+   "sha256": "a08e16c0d2cbb540a3713ed815d4da5b9f0dc54a7421b25ac90e4ffb5d7ecd9d",
+   "claim": "three programs and QEMU"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "363 checks, 58 with Cornerman v0.1-dev44 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
