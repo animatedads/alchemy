@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.conditions",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-pl1",
+ "title": "Conditions and ON-units",
+ "version": "0.26",
+ "summary": "A condition is raised at the point of the fault; the ON-unit that was established last, in the chain of callers, runs there as if called. It ends by GO TO, which leaves everything between, or by coming to its end, and what happens then depends on the condition. An ON-unit that is running is not used for a condition raised inside itself. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Known: ZERODIVIDE 320, FIXEDOVERFLOW 310, OVERFLOW 300, UNDERFLOW 330, SIZE 340, STRINGRANGE 350, STRINGSIZE 150, SUBSCRIPTRANGE 520, CONVERSION 600 and above, ENDFILE(file) 70, ENDPAGE(file) 90, UNDEFINEDFILE(file) 82, RECORD(file) 21, ERROR 9, FINISH 4, CONDITION(name) 500, ANYCONDITION. The number is what ONCODE answers.",
+  "Enabled where nothing is said: CONVERSION, FIXEDOVERFLOW, OVERFLOW, UNDERFLOW, ZERODIVIDE. Disabled: SIZE, STRINGRANGE, STRINGSIZE, SUBSCRIPTRANGE. A prefix enables or disables for one statement or, on PROCEDURE or BEGIN, for the block: (SUBSCRIPTRANGE): A(I) = 0; or (NOZERODIVIDE):.",
+  "Where the condition is disabled and the fault happens, the real program has no defined result. The engine refuses: a subscript outside its bounds is REFUSE SUBSCRIPT, a SUBSTR outside its string is REFUSE STRING_RANGE, a division by zero with NOZERODIVIDE is REFUSE UNDEFINED.",
+  "With no ON-unit: ENDFILE, UNDEFINEDFILE, CONVERSION, ZERODIVIDE, FIXEDOVERFLOW, OVERFLOW, SIZE, SUBSCRIPTRANGE and RECORD raise ERROR; ERROR with no ON-unit raises FINISH and ends the program with outcome CONDITION, the name of the first condition and its line. STRINGSIZE, STRINGRANGE, UNDERFLOW and CONDITION(name) are noted and the program goes on. ENDPAGE starts a new page.",
+  "An ON-unit that comes to its end: after ENDFILE, ENDPAGE, STRINGSIZE, STRINGRANGE, UNDERFLOW, FINISH and CONDITION(name) the program goes on after the point. After CONVERSION the conversion is tried again if the unit gave ONSOURCE or ONCHAR a new value, and else ERROR is raised. After ERROR the program ends.",
+  "An ON-unit that comes to its end after ZERODIVIDE, FIXEDOVERFLOW, OVERFLOW, SIZE or SUBSCRIPTRANGE comes back to a point where there is no result. Since v0.6: when the fault is in an assignment, the program goes on, as PL/I (F) did in the witness run of REQ-00016489; each target of the assignment is marked as having no value, the note UNDEFINED_VALUE says so, and a use of it before a new assignment is REFUSE UNINITIALIZED. In any other statement (PUT LIST(1/J), IF 1/J > 0) there is no variable to mark and the run is REFUSE UNDEFINED. A fault after a function was called in the same expression is refused too. Since v0.17 the same holds when the fault is found while the value is stored, as SIZE is under the prefix (SIZE): before, that case was refused at once (tests/programs/size_return.pli). End such a unit with GO TO. A SIGNAL of these conditions does come back, since nothing is at fault.",
+  "ON condition SYSTEM; gives the standard action back. REVERT takes the ON-unit of this block away. SNAP is taken and noted. ONLOC is the procedure of the fault; ONFILE the file; ONSOURCE and ONCHAR the string and character of a CONVERSION, and both may be assigned to inside the unit.",
+  "FINISH is raised once: at RETURN from the main procedure, at STOP or EXIT, and before the program ends by ERROR.",
+  "GO TO out of an ON-unit may leave any number of procedures and functions, also from the middle of an expression. The label must be in a block that is still active."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.26/src/PlEngine.cls",
+   "sha256": "18dea2f634d81b7c6592e346c3d4e9d5f7725e08a21bd5893da48166246c5bcb"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.26/src/PlArith.cls",
+   "sha256": "656356b7ce6e1d673b61de4883842464b5c0309279c721299f8f2252e8deb6fd"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.language",
+  "rexxmas-pl1.notes",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.limits"
+ ]
+}
