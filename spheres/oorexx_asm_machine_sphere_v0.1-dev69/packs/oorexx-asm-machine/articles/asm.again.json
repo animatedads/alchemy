@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "asm.again",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev69",
+ "title": "A second call in the same job: machine~again",
+ "section": "start",
+ "summary": "Since 0.1-dev38, asked for by the AS/400 platform (REQ-00015967, point 3). On the machine a job keeps the static storage of a program between two calls. machine~again calls the first program once more in the same job; machine~run then runs the new call.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The machine must have returned (status RETURNED); a refused machine, or one that has not returned, refuses with BAD_COMMAND",
+  "Static storage stays, and the state of the job: files, subfile records, the job date; automatic storage is new; the arguments are where they were",
+  "RPG: after RETURN with LR off the fields and the open files are kept; after LR on the next call begins anew; since 0.1-dev38 also for the first program of a source",
+  "CL: the variables of a program are new in every call",
+  "The call is a step of its own on the tape: a step back goes over it",
+  "The host can keep the job as text between two calls: AsmState freeze of the returned machine, thaw, again",
+  "Other surroundings than the Machine Interface refuse it by name (NOT_MODELLED), and nothing changes"
+ ],
+ "procedure": [
+  "m=.AsmMachines~build('ibm-rpgle', source); m~run(limit); m~again; m~run(limit)",
+  "b=.AsmState~new~thaw(.AsmState~new~freeze(m)~encoded); b~again; b~run(limit)",
+  "rexx tests/test_again.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev69/src/AsmMachineCore.cls",
+   "sha256": "321fc2dac5cfaace4e83ee4cfc420c9559b1e5afe7a83134030526af6e02bbd2",
+   "claim": "AsmMachine: again"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev69/src/AsmEnvironment.cls",
+   "sha256": "a4197f5bc0e09a9686d31e399fa5500c3dd142c2e8a74c78126c4a6c95a3b7f1",
+   "claim": "AsmEnvironment: again, the refusal"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev69/src/IbmMi.cls",
+   "sha256": "5b1458597d98c546a7bc78ae8574ef22a8843de8046221eb5f8d3041b7493c7f",
+   "claim": "MiJob: again"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev69/src/IbmRpg.cls",
+   "sha256": "cc196fd3f8dbffa83c571a307afefc3c1b7388607ab8ff0aca748348cf759843",
+   "claim": "RpgTranslator: cycle, the state of a program for its next call"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev69/tests/test_again.rex",
+   "sha256": "25453c7ff119c2e32b7a208ac25c2ed5fb4d95646a4e011ecd7755b478c97c09",
+   "claim": "10 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
