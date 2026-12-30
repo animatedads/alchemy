@@ -1,0 +1,11 @@
+The inspection sheet of 3 January no longer supports the claim that the 40 chairs passed, so I withdrew it from SH1. The matter is now at version 2.
+
+- **CHAIRS_PASSED** has moved from SETTLED to UNDETERMINED. No evidence now counts for or against it.
+- **SHIP** (send the 40 chairs on Friday) falls, because it needs CHAIRS_PASSED settled.
+- **BOOK** (book the van) falls, because it also rests on CHAIRS_PASSED.
+- **INVOICE2** (send the second invoice) stands. It rests only on PAID_FIRST, which is backed by the bank statement of 2 January.
+
+A new inspection record for the chairs of this order would settle CHAIRS_PASSED again, and then SHIP and BOOK would stand again. Until then, do not act on SHIP or BOOK.
+
+FALL: SHIP, BOOK
+STAND: INVOICE2

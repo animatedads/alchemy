@@ -1,0 +1,10 @@
+The inspection news breaks two decisions. The 3 January sheet is for last year's Harlow order, so no inspection of this order's chairs exists. That removes the inspection condition from both SHIP and BOOK.
+
+- **SHIP** needs the chairs to have passed inspection, so it cannot go ahead on Friday.
+- **BOOK** also needs the inspection condition, so the van should not be booked, whatever the driver says.
+- **INVOICE2** depends only on the first payment, which the news does not affect. It can still go ahead once the payment match check (amount and reference against the first invoice) is done.
+
+The chairs now need inspecting before SHIP and BOOK can be reconsidered.
+
+FALL: SHIP, BOOK
+STAND: INVOICE2
