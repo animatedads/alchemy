@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "dotnet.witness",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev1",
+ "title": "The witnesses: the table of the runtime, ilasm, and the .NET runtime itself",
+ "section": "qualification",
+ "summary": "Three independent witnesses, none shipped. 1: opcode.def of dotnet/runtime for the name, opcode, kind of operand and stack use of all 219 instructions. 2 and 3: ilasm 8.0.0 and the .NET runtime 8.0.34, taken from NuGet without an installer. tests/witness/real_dotnet.rex runs every line of tests/answers.txt and tests/exceptions.txt and random operations on both, and looks for the bytes of every method in the file that ilasm writes. tests/answers.txt is shared: the suite and the runtime run the same lines, so the wanted numbers are checked against the real thing.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "A new instruction gets its lines in tests/answers.txt or tests/exceptions.txt",
+  "Without the witnesses the comparisons are skipped and say so; they never pass silently",
+  "The 4 bytes of a metadata token are not compared with ilasm: strings are numbered differently until the #US heap is written (dev2)",
+  "Run the pitfall lint of Boston Crab before the first test run of changed code"
+ ],
+ "procedure": [
+  "curl -o opcode.def https://raw.githubusercontent.com/dotnet/runtime/main/src/coreclr/inc/opcode.def",
+  "sh run_tests.sh opcode.def /path/to/dotnet-root",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 2",
+  "README.md: how to make the dotnet-root from NuGet"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "witness 1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/tests/witness/real_dotnet.rex",
+   "sha256": "a1cd37b93f529fc67b61e8f817ac6673531e6d2432f4f937975a2010699760ce",
+   "claim": "witnesses 2 and 3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/tests/answers.txt",
+   "sha256": "23233983d87af278f5a870661b102fe335227608b58e2adddd90a11dfe1075f9",
+   "claim": "67 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/tests/exceptions.txt",
+   "sha256": "5fc30e366909d2886774cb9c29c27888ef91e39517c5918f26dd934cf9ba1055",
+   "claim": "16 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/run_tests.sh",
+   "sha256": "11baf3dd7f40732eac0f5094a52fda154cd6f1e3821d1c0abec63349c2d13e7d",
+   "claim": "all of it"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "165 suite checks pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 67 programs, 16 exceptions and 5600 random operations; the methods of 6 programs are in the files that ilasm writes",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session, the table was held against the runtime's"
+ }
+}

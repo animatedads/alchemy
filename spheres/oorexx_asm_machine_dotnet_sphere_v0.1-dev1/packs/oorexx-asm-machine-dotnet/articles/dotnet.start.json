@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "dotnet.start",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev1",
+ "title": "What it is: CIL (ECMA-335) as one more chip of oorexx_asm_machine",
+ "section": "start",
+ "summary": "oorexx_asm_machine_dotnet is the .NET flavour. It is a package of its own beside oorexx_asm_machine and changes nothing in it. Source in the notation of ilasm is assembled and run on the same AsmMachine as every other chip, with the tape: step, back, forward. dev1 does integers, branches, calls, pointers to variables, strings and arrays; a compiled assembly (.dll) is read from dev2 on.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "It needs src of oorexx_asm_machine on REXX_PATH and nothing else",
+  "Nothing in oorexx_asm_machine is changed and nothing is asked of its lane",
+  "CATCH and FINALLY are not used: most installed ooRexx do not have them"
+ ],
+ "procedure": [
+  "REXX_PATH=$PWD/src:../oorexx_asm_machine_v0.1-dev68/src",
+  "rexx cil.rex run examples/factorial.il",
+  "rexx cil.rex run examples/primes.il --trace",
+  "rexx cil.rex list examples/hello.il",
+  "rexx cil.rex modelled",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/README.md",
+   "sha256": "5dfbaf66602aa0d4d156d3d2df2019a24cc9da7c389491f93feb7ece3c976f20",
+   "claim": "what it does, what it does not, the evidence"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/cil.rex",
+   "sha256": "22d87e907755ecd6754ef4ab0df9570c7fdc5b2f9e1e69d2ab7723bf43d4a0ae",
+   "claim": "the command"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/src/DotNetMachines.cls",
+   "sha256": "5a1c31208194d335bc0653906c70f3e78c95fe3a0080710d20eae54adf494eed",
+   "claim": "the catalogue of the flavour"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "165 suite checks pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 67 programs, 16 exceptions and 5600 random operations; the methods of 6 programs are in the files that ilasm writes",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session, the table was held against the runtime's"
+ }
+}

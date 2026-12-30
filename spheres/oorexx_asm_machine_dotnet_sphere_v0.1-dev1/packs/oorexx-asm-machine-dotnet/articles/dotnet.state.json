@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "dotnet.state",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev1",
+ "title": "The state of the chip and of the heap, and why a step can be taken back",
+ "section": "architecture",
+ "summary": "State of CilCpu: PC, SP (depth of the evaluation stack), ES (its top cell), FRAME, SERIAL, LIVE.f, A.f.n (argument n of frame f), L.f.n (local variable), PREFIX, RESULT. State of CilHeap: NEXT, O.n (object n), E.n.i (element i of array n), LIT.token (the object of a string literal). Every value in the state is immutable: CilValue, CilCell, CilFrame, CilObject. A change makes a new object and calls set(), which puts old and new on the tape.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Never change an object that is in the state: make a new one and set it",
+  "A frame gets a number that is never used twice",
+  "A managed pointer names module, key, type and frame; when LIVE.f is gone it is DANGLING_POINTER",
+  "An element that was never stored has no key: it has the zero of its type",
+  "Kinds on the stack: I4 int32, I8 int64, I native int (8 bytes), O object reference (0 is null), & managed pointer; F is not modelled"
+ ],
+ "procedure": [
+  "m~cpu~stackValues",
+  "m~cpu~frames",
+  "m~cpu~local(0); m~cpu~argument(0)",
+  "m~cpu~heap~count; m~cpu~heap~describe(1)",
+  "m~step; m~back; m~forward; m~goTo(n)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/src/CilCore.cls",
+   "sha256": "74bd1a1e0c475961987ca0f412ec15472cc8f3834a301762425f00388974c534",
+   "claim": "CilValue, CilCell, CilFrame, CilPlace, cilStore"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/src/CilCpu.cls",
+   "sha256": "21ffbf86b54a1c55bcff2d786c05cd0eb35e8f6a18aa7268b39fad6fc25bb456",
+   "claim": "the state and the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/src/CilHeap.cls",
+   "sha256": "43843fd14f7a560a71a7dc8ffa8492bde171d4e79563328aaa7ccbb0d476194d",
+   "claim": "objects, elements, literals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev1/tests/test_cil.rex",
+   "sha256": "476738684fd7227834f4627d228bb5e6bd7b2d275717f1fe7b021beecd4341df",
+   "claim": "taken back: 60 steps, ldstr, an element, a prefix"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "165 suite checks pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 67 programs, 16 exceptions and 5600 random operations; the methods of 6 programs are in the files that ilasm writes",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session, the table was held against the runtime's"
+ }
+}
