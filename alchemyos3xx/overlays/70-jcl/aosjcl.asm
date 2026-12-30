@@ -8,8 +8,9 @@
 *    DD: RECFM LRECL BLKSIZE DSORG KEYLEN go into DCB=(..); DSNTYPE
 *        and the classes of SMS are left out; a new data set with
 *        RECFM and LRECL and no BLKSIZE (or 0) gets a block size
-*    EXEC: PGM=ICEGENER ICEMAN IKJEFT1A IKJEFT1B are the programs
-*        of this system; MEMLIMIT and others are left out
+*    EXEC: PGM=ICEGENER IKJEFT1A IKJEFT1B are the programs of this
+*        system; SORT ICEMAN DFSORT are AOSSORT, which knows the
+*        statements of DFSORT; MEMLIMIT and others are left out
 *    JOB: what MVS 3.8j does not know is left out
 *    JCLLIB is left out; IEBCOPY gets SYSUT3 and SYSUT4
 *    EXEC name, when name is in a library of JCLLIB: the member
@@ -1799,7 +1800,9 @@ KEYS     DC    CL8'RECFM',AL1(5,4,4,0)
          DC    CL8'CCSID',AL1(5,7,0,0)
          DC    X'FF'
 PGMS     DC    CL8'ICEGENER',CL8'IEBGENER'
-         DC    CL8'ICEMAN',CL8'SORT'
+         DC    CL8'ICEMAN',CL8'AOSSORT'
+         DC    CL8'SORT',CL8'AOSSORT'
+         DC    CL8'DFSORT',CL8'AOSSORT'
          DC    CL8'IKJEFT1A',CL8'IKJEFT01'
          DC    CL8'IKJEFT1B',CL8'IKJEFT01'
          DC    X'FF'

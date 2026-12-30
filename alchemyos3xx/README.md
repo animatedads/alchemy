@@ -66,7 +66,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
 | `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today, the operator's displays of z/OS (`D IPLINFO`, `D SYMBOLS`, `D PROG,APF`, `D XCF`..) | SYS1.LINKLIB(ALLOCATE, AOSZ), SYS2.CMDLIB(AOSALLO), SYS2.PROCLIB(AOSZ) |
-| `70-jcl` | the JCL of z/OS: a converter in the reader of JES2 (`SET` and symbols, `IF/THEN/ELSE`, `INCLUDE`, `&SYSUID`, DD keywords, `ICEGENER`, `IKJEFT1B`, block sizes, `JCLLIB`) | SYS1.LINKLIB(HASJES20) linked again; the old one stays as HASJESBK; SYS2.LINKLIB(AOSIF) |
+| `70-jcl` | the JCL of z/OS: a converter in the reader of JES2 (`SET` and symbols, `IF/THEN/ELSE`, `INCLUDE`, procedures of `JCLLIB`, DFSORT, `&SYSUID`, DD keywords, `ICEGENER`, `IKJEFT1B`, block sizes, `JCLLIB`) | SYS1.LINKLIB(HASJES20) linked again; the old one stays as HASJESBK; SYS2.LINKLIB(AOSIF, AOSSORT) |
 
 ### How near to z/OS
 
@@ -102,7 +102,7 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 39 of 89 the same, 25 work with another answer, 25 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 41 of 89 the same, 25 work with another answer, 23 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 ### 70-jcl
 
@@ -119,7 +119,8 @@ A statement that needs no change goes on as it came, card for card. A changed on
 | DD: `RECFM= LRECL= BLKSIZE= DSORG= KEYLEN=` | `DCB=(..)`, together with a `DCB=` that is there |
 | DD: `DSNTYPE= STORCLAS= MGMTCLAS= DATACLAS= AVGREC= EATTR=` | left out |
 | DD with `RECFM` and `LRECL`, new or `SYSOUT`, and no `BLKSIZE` or `BLKSIZE=0` | a block size: half a track, 27998 for `UNIT=3390`, 23476 for `UNIT=3380`, else 9442, which fits every disk of this system |
-| `PGM=ICEGENER` `ICEMAN` `IKJEFT1A` `IKJEFT1B` | `IEBGENER` `SORT` `IKJEFT01` `IKJEFT01` |
+| `PGM=ICEGENER` `IKJEFT1A` `IKJEFT1B` | `IEBGENER` `IKJEFT01` `IKJEFT01` |
+| `PGM=SORT` `ICEMAN` `DFSORT` | `AOSSORT`, which knows the statements of DFSORT (below) |
 | JOB: `MEMLIMIT SCHENV SYSAFF SYSTEM JOBRC EMAIL LINES BYTES PAGES CARDS`; EXEC: `MEMLIMIT PARMDD` | left out |
 | `JCLLIB ORDER=(a,b)` | left out as a statement; its libraries (four at most) are where `INCLUDE` and `EXEC name` look first |
 | IEBCOPY without `SYSUT3` and `SYSUT4` | both are added to the step |
@@ -134,7 +135,21 @@ What is different from z/OS: the job has these extra steps in its listing, and a
 
 JES2 reads the member of an `INCLUDE` or of such a procedure itself, in its main task, so all of JES2 waits for those few milliseconds; a library that can not be allocated at once is passed over, never waited for.
 
-Not yet: statements of DFSORT. Never: `BPXBATCH`, `IRXJCL`.
+**DFSORT.** The sort of MVS 3.8j knows `SORT FIELDS=(..)` and wants work files, a sort library and all attributes of `SORTOUT`. `AOSSORT` (`aossort.asm`, in SYS2.LINKLIB) reads `SYSIN` first.
+A job with `SORTWK01`, or one that merges or has exits, and with no statement that only DFSORT has, is handed to the sort of MVS as before. Every other job AOSSORT does itself, in storage:
+
+| Statement | What it knows |
+|---|---|
+| `SORT FIELDS=(p,l,f,o,..)`, `FORMAT=f`, `SORT FIELDS=COPY`, `OPTION COPY` | formats `CH BI FI ZD PD`, ascending and descending, twelve keys; records with the same keys stay in their order |
+| `INCLUDE COND=(..)`, `OMIT COND=(..)` | `p,l,f,op,value` joined by `AND` and `OR`; `EQ NE GT GE LT LE`; the value is `C'..'`, `X'..'`, a number, or another field |
+| `OUTREC FIELDS=(..)` or `BUILD=(..)` | fields `p,l`, `C'..'`, `X'..'`, `nX`, and `c:` for a column |
+| `SUM FIELDS=NONE` | of records with the same keys the first stays |
+
+`SORTOUT` needs no attributes: they come from `SORTIN` and `OUTREC`. Messages go to `SYSOUT` (`AOSS000I RECORDS IN n, OUT m`).
+What it does not know it refuses with `AOSS002E NOT UNDERSTOOD` and code 16, never half done: `INREC`, `OUTFIL`, sums of fields, edit masks, conditions in brackets inside brackets, `MERGE` without the old sort's files.
+The limit is the region: `SORTIN` is held in storage whole (`AOSS005E` when it does not fit). `sh tests/jcl/sorttest.sh VOLUMES WORK OUT` runs seven such steps.
+
+Never: `BPXBATCH`, `IRXJCL`.
 `sh tests/jcl/jclconv.sh VOLUMES WORK OUT` runs the converter outside JES2 on a deck of cards.
 
 ### 50-sysplex
