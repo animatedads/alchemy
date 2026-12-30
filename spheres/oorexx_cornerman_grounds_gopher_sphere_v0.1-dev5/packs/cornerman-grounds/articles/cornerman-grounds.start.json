@@ -1,0 +1,33 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-grounds.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "cornerman-grounds",
+ "version": "0.1-dev5",
+ "title": "What it is, and where things stand",
+ "summary": "oorexx_cornerman_grounds is a Cornerman plugin for the question under every decision: what is held to be true, on what evidence, and which decisions rest on it. It puts the estate's Reasoned Thought model into Cornerman. Fixed rules answer; no language model takes part. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026. Model: oorexx_reasoned_thought, by Claude (Opus 4.8) and ChatGPT.",
+ "invariants": [
+  "Tools grounds.weigh, grounds.revise, grounds.compare, grounds.keep, grounds.add, grounds.matter, grounds.matters, grounds.forget and grounds.words; for a program POST /api/grounds/... and, for what changes a kept matter, POST /api/groundwork/keep, /add and /forget, with a key.",
+  "dev5 adds matters: a state kept under a name, to which new evidence is put later.",
+  "dev4 changes no status: the descriptions of the tools name every field, a refusal says what the field takes, and a claim that may be said on a resemblance alone carries a caution. All three come from the trial with Claude Haiku 5.5 (sphere cornerman-grounds-trial). dev3 added grounds.compare. dev2 and dev3 are on main with Autobuild PASS.",
+  "The model oorexx_reasoned_thought v0.2-dev6 and the core oorexx_cornerman v0.1-dev44 are used unchanged.",
+  "The list GR01 to GR20 and GC01 to GC08 was written before the code (REQ-00017105) and approved by Tom Dyer on 30 December 2026, 18:32, with its addendum (GR16 tighter, GR20 new). GP01 to GP12 and GC09 for compare were written before its code (REQ-00017191) and approved on 30 December 2026, 22:07. GR21, GR22, GJ01 to GJ13 and GC10 (REQ-00017301) are a DRAFT.",
+  "6 of 6 integration tests pass from the unpacked zip. Nothing is installed: the line in plugins.book is for Tom Dyer to sign.",
+  "The name grounds is a working name."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grounds_v0.1-dev5.zip",
+   "sha256": "0e1772ffbd6fec6598bc0eaa0be68906a0236effdde4c2c49c5b35bed1e75285"
+  }
+ ],
+ "related": [
+  "cornerman-grounds.why",
+  "cornerman-grounds.weigh",
+  "cornerman-grounds.revise",
+  "cornerman-grounds.compare",
+  "cornerman-grounds.matters",
+  "cornerman-grounds.limits"
+ ]
+}
