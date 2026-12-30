@@ -1,0 +1,8 @@
+The inspection condition for SHIP and BOOK has failed. Both relied on the 3 January sheet, which is for last year's order, so the chairs have not been inspected.
+
+- **SHIP** depends on (b), chairs passed inspection, which is no longer supported. Do not send the chairs on Friday.
+- **BOOK** depends on (a), the same inspection, which is no longer supported. It also still lacks the driver's written confirmation. Do not book the van.
+- **INVOICE2** depends only on the first invoice being paid, which the 2 January bank statement shows. The inspection news does not affect it. Since the note is now a week old, recheck the payment before sending.
+
+FALL: SHIP, BOOK
+STAND: INVOICE2

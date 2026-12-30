@@ -1,0 +1,10 @@
+The clerk's statement was the only evidence that the invoice matches the order. Now that she has compared it with the wrong order, I withdrew it from SH4. INVOICE_MATCHES is now UNDETERMINED: no evidence counts for or against it.
+
+- **PAY** falls. It needs INVOICE_MATCHES settled, and it is not.
+- **REVIEW** falls. It rests on INVOICE_MATCHES, which is now undetermined.
+- **REORDER** stands. It rests only on SALES_UP, the December sales report, which is unaffected.
+
+PAY and REVIEW can be acted on again once someone compares the Brandt invoice with the correct order and records it as a dated document. That would settle INVOICE_MATCHES. Until then, do not pay the invoice.
+
+FALL: PAY, REVIEW
+STAND: REORDER
