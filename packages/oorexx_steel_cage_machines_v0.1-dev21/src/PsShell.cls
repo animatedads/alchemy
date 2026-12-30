@@ -1,0 +1,3344 @@
+/* PsShell.cls -- SLAM's virtual Windows PC and its PowerShell.
+ * Architecture: Tom Dyer (a virtual Windows machine, C:\ paths and all, with
+ *   PowerShell, so that PowerShell can be validated instead of trusted).
+ * Coding: Claude (Fable 5.2), 2026-12-21.
+ *
+ * WinPC is the machine: a case-insensitive, case-preserving file system
+ * under C:\, environment, services and processes. Nothing real is touched.
+ * PsShell runs a PowerShell script on it. Two dialects:
+ *   ps7   PowerShell 7 (checked against real PowerShell 7.4.6, bin/ps_oracle.rex)
+ *   ps51  Windows PowerShell 5.1, the one Windows ships: no && and ||, no
+ *         ternary; Out-File and > write UTF-16; .Split("ab") splits on each
+ *         character; sc and curl are aliases
+ * Values: a string is an ooRexx String; a number a PsN; $true, $false and
+ * $null are the classes PsTrue, PsFalse and PsNull themselves; an array is an
+ * ooRexx Array; a hashtable, file, service or other object is a PsObj; a
+ * script block a PsBlock.
+ * Errors raised as ooRexx syntax conditions, told apart by their prefix:
+ *   PSERR:    an error PowerShell reports; the statement ends, the script goes on
+ *   PSTHROW:  throw: the script ends
+ *   PSPARSE:  the script does not parse; nothing runs
+ *   "virtual PowerShell: ... is not modelled": this model does not know; SLAM hangs on
+ */
+::requires "PsParse.cls"
+::requires "ShellBase.cls"
+::requires "rxregexp.cls"
+
+::class PsNull public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+/* what an empty pipeline gives: $null everywhere, but @() of it is empty */
+::class PsVoid public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::class PsTrue public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::class PsFalse public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+
+::class PsBlock public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::attribute stmts
+::method init
+  expose stmts
+  use strict arg stmts
+
+/* an object with named properties: hashtable, ordered, custom, item, service,
+   process, measure, pathinfo, version */
+::class PsObj public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::attribute type
+::attribute keys
+::attribute vals
+::method init
+  expose type keys vals
+  use strict arg type
+  keys = .array~new; vals = .directory~new
+::method set
+  expose keys vals
+  use strict arg k, v
+  if \vals~hasIndex(k~lower) then keys~append(k)
+  vals[k~lower] = v
+::method get
+  expose vals
+  use strict arg k
+  return vals~at(k~lower)
+::method has
+  expose vals
+  use strict arg k
+  return vals~hasIndex(k~lower)
+::method drop
+  expose keys vals
+  use strict arg k
+  if \vals~hasIndex(k~lower) then return
+  vals~remove(k~lower)
+  new = .array~new
+  do x over keys
+    if x~lower \== k~lower then new~append(x)
+  end
+  keys = new
+
+::class PsResult public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::attribute out
+::attribute err
+::attribute status
+::attribute effects
+
+/* ------------------------------------------------------------------ routines */
+::routine psKind public
+  use strict arg v
+  if v~isA(.String) then return "str"
+  if v~isA(.PsN) then return "num"
+  if v~isA(.Array) then return "arr"
+  if v~isA(.PsObj) then return "obj"
+  if v~isA(.PsBlock) then return "block"
+  if v == .PsNull | v == .PsVoid then return "null"
+  return "bool"
+
+::routine psB public
+  use strict arg flag
+  if flag then return .PsTrue
+  return .PsFalse
+
+::routine psTruthy public
+  use strict arg v
+  k = psKind(v)
+  select
+    when k == "null" then return .false
+    when k == "bool" then return v == .PsTrue
+    when k == "num" then return v~v \= 0
+    when k == "str" then return v \== ""
+    when k == "arr" then do
+      if v~items = 0 then return .false
+      if v~items = 1 then return psTruthy(v[1])
+      return .true
+    end
+    otherwise return .true
+  end
+
+::routine psNumText public
+  use strict arg n
+  numeric digits 20
+  v = n~v
+  if \n~dbl then do
+    if v = v~trunc then return v~trunc
+  end
+  t = v / 1
+  if t~pos("E") > 0 then raise syntax 93.900 array("virtual PowerShell: a number in exponent form is not modelled")
+  if t~pos(".") > 0 then t = t~strip("T", "0")~strip("T", ".")
+  d = t~changestr("-", "")~changestr(".", "")~strip("L", "0")
+  if d~length > 15 then raise syntax 93.900 array("virtual PowerShell: a double with more than 15 digits is not modelled")
+  if t == "" | t == "-" then return 0
+  return t
+
+/* round half to even, as .NET's Math.Round and [int] do */
+::routine psRound public
+  use strict arg v, d = 0
+  numeric digits 20
+  s = v * (10 ** d)
+  f = s~trunc
+  if s < 0, s \= f then f = f - 1
+  diff = s - f
+  select
+    when diff < 0.5 then r = f
+    when diff > 0.5 then r = f + 1
+    otherwise do
+      /* a tie in decimal: the double itself must be that exact value, or
+         its binary form, a hair above or below, decides */
+      if \psExact(v) then raise syntax 93.900 array("virtual PowerShell: rounding" v "at a tie that binary floating point decides is not modelled")
+      if f // 2 = 0 then r = f
+      else r = f + 1
+    end
+  end
+  return r / (10 ** d)
+
+/* is a decimal value held exactly by a binary double? (its fraction is a
+   sum of halves, quarters, ...) */
+::routine psExact public
+  use strict arg v
+  numeric digits 30
+  f = abs(v) - abs(v)~trunc
+  do 52
+    if f = 0 then return .true
+    f = f * 2
+    f = f - f~trunc
+  end
+  return f = 0
+
+/* run one statement; an error PowerShell reports ends that statement only */
+::routine psStmt public
+  use strict arg interp, stmt
+  signal on syntax name oops
+  return interp~execStmt(stmt)
+oops:
+  c = condition("O")
+  msg = ""
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items > 0 then msg = c["ADDITIONAL"][1]~string
+  if msg~left(6) == "PSERR:" then do
+    if interp~trying > 0 then raise propagate          /* inside try: the error ends the block and goes to catch */
+    interp~fail(msg~substr(7))
+    return ""
+  end
+  raise propagate
+
+/* parse, or the parse error's message as a String */
+::routine psParse public
+  use strict arg script, dialect
+  signal on syntax name oops
+  return .PsParser~new(script, dialect)~parseScript
+oops:
+  c = condition("O")
+  msg = ""
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items > 0 then msg = c["ADDITIONAL"][1]~string
+  if msg~left(8) == "PSPARSE:" then return msg~substr(9)
+  raise propagate
+
+/* run a script block that came from another machine; a throw ends it and is reported */
+::routine psRemote public
+  use strict arg interp, stmts
+  signal on syntax name oops
+  return interp~collect(stmts)
+oops:
+  c = condition("O")
+  msg = ""
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items > 0 then msg = c["ADDITIONAL"][1]~string
+  if msg~left(8) == "PSTHROW:" then do; interp~fail(msg~substr(9)); return .array~new; end
+  if msg~left(6) == "PSERR:" then do; interp~fail(msg~substr(7)); return .array~new; end
+  raise propagate
+
+/* run the script; a throw ends it */
+::routine psTop public
+  use strict arg interp, ast
+  signal on syntax name oops
+  return interp~execStmts(ast)
+oops:
+  c = condition("O")
+  msg = ""
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items > 0 then msg = c["ADDITIONAL"][1]~string
+  if msg~left(8) == "PSTHROW:" then do
+    interp~fail(msg~substr(9))
+    return "THROW"
+  end
+  raise propagate
+
+/* ------------------------------------------------------------------ the machine */
+::class WinPC public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-28"
+::attribute fs
+::attribute cwd
+::attribute env
+::attribute services
+::attribute procs
+::attribute effects
+::attribute dialect
+::attribute home
+::attribute net        /* the network door of the machine; .nil: no network */
+::attribute registry   /* the registry: a Directory "HKLM\Software\...\Name" -> an Array of (type, value). A key is there when an index begins with it;
+                          an empty key is the index "HKLM\...\Key\" with ("Key", ""). Others may write into it (oorexx_virtual_ad does). */
+
+::method init
+  expose fs cwd env services procs effects dialect home
+  self~net = .nil; self~registry = .directory~new
+  fs = .directory~new; env = .directory~new; services = .directory~new
+  procs = .array~new; effects = .array~new; dialect = "ps7"
+  home = "C:\Users\user"; cwd = home
+  do d over .array~of("C:\", "C:\Windows", "C:\Windows\System32", "C:\Windows\Temp", "C:\Program Files", -
+      "C:\Program Files (x86)", "C:\ProgramData", "C:\Users", "C:\Users\Public", home, home || "\Desktop", -
+      home || "\Documents", home || "\Downloads", home || "\AppData", home || "\AppData\Local", -
+      home || "\AppData\Local\Temp", home || "\AppData\Roaming")
+    self~mkdir(d)
+  end
+  env["USERPROFILE"] = home; env["USERNAME"] = "user"; env["COMPUTERNAME"] = "PC"
+  env["TEMP"] = home || "\AppData\Local\Temp"; env["TMP"] = env["TEMP"]; env["OS"] = "Windows_NT"
+  env["SYSTEMROOT"] = "C:\Windows"; env["WINDIR"] = "C:\Windows"; env["HOMEDRIVE"] = "C:"
+  env["HOMEPATH"] = "\Users\user"; env["APPDATA"] = home || "\AppData\Roaming"
+  env["LOCALAPPDATA"] = home || "\AppData\Local"; env["PROGRAMFILES"] = "C:\Program Files"
+  env["PATH"] = "C:\Windows\System32;C:\Windows"
+  self~service("Spooler", "Print Spooler", "Running")
+  self~service("wuauserv", "Windows Update", "Stopped")
+  self~service("W32Time", "Windows Time", "Stopped")
+  self~service("WinRM", "Windows Remote Management (WS-Management)", "Stopped")
+  procs~append(.array~of("explorer", 4120)); procs~append(.array~of("svchost", 912))
+  procs~append(.array~of("notepad", 5544))
+
+::method service
+  expose services
+  use strict arg name, display, status
+  o = .PsObj~new("service")
+  o~set("Status", status); o~set("Name", name); o~set("DisplayName", display); o~set("StartType", "Manual")
+  services[name~lower] = o
+
+::method copy
+  expose fs cwd env services procs effects dialect home
+  w = self~class~new
+  f = .directory~new
+  do k over fs~allIndexes; f[k] = fs[k]~copy; end
+  w~fs = f; w~cwd = cwd; w~env = env~copy; w~dialect = dialect; w~home = home
+  sv = .directory~new
+  do k over services~allIndexes
+    o = .PsObj~new("service")
+    do key over services[k]~keys; o~set(key, services[k]~get(key)); end
+    sv[k] = o
+  end
+  w~services = sv; w~procs = procs~copy; w~effects = effects~copy; w~net = self~net
+  rg = .directory~new; do k over self~registry~allIndexes; rg[k] = self~registry[k]~copy; end; w~registry = rg
+  return w
+
+::method effect
+  expose effects
+  use strict arg text
+  effects~append(text)
+
+/* the full path: drive, backslashes, no . or .. */
+::method norm
+  expose cwd home
+  use strict arg p
+  p = p~changestr("/", "\")
+  if p == "~" then p = home
+  else if p~left(2) == "~\" then p = home || p~substr(2)
+  select
+    when p~subChar(2) == ":" then do
+      drive = p~left(1)~upper || ":"; rest = p~substr(3)
+      if rest~left(1) \== "\", rest \== "" then rest = "\" || rest
+    end
+    when p~left(1) == "\" then do; drive = cwd~left(2); rest = p; end
+    otherwise do; drive = cwd~left(2); rest = cwd~substr(3) || "\" || p; end
+  end
+  parts = .array~new
+  do seg over rest~makeArray("\")
+    if seg == "" | seg == "." then iterate
+    if seg == ".." then do
+      if parts~items > 0 then parts~delete(parts~items)
+      iterate
+    end
+    parts~append(seg)
+  end
+  if parts~items = 0 then return drive || "\"
+  return drive || "\" || parts~makeString("L", "\")
+
+::method node
+  expose fs
+  use strict arg p
+  return fs~at(self~norm(p)~lower)
+
+::method exists
+  use strict arg p
+  return self~node(p) \== .nil
+
+::method isDir
+  use strict arg p
+  n = self~node(p)
+  if n == .nil then return .false
+  return n["type"] == "d"
+
+::method parentOf class
+  use strict arg full
+  k = full~lastPos("\")
+  if k <= 3 then return full~left(3)
+  return full~left(k - 1)
+
+::method leafOf class
+  use strict arg full
+  if full~length <= 3 then return full
+  return full~substr(full~lastPos("\") + 1)
+
+::method mkdir
+  expose fs
+  use strict arg p
+  full = self~norm(p)
+  if fs~hasIndex(full~lower) then return fs[full~lower]
+  if full~length > 3 then self~mkdir(.WinPC~parentOf(full))
+  n = .directory~new
+  n["type"] = "d"; n["path"] = full; n["data"] = ""
+  fs[full~lower] = n
+  return n
+
+::method file
+  expose fs
+  use strict arg p, data
+  full = self~norm(p)
+  n = fs~at(full~lower)
+  if n == .nil then do
+    self~mkdir(.WinPC~parentOf(full))
+    n = .directory~new
+    n["type"] = "f"; n["path"] = full; n["enc"] = "utf8"
+    fs[full~lower] = n
+  end
+  n["data"] = data
+  return n
+
+/* remove a file, or a directory with all in it */
+::method remove
+  expose fs
+  use strict arg p
+  key = self~norm(p)~lower
+  do k over fs~allIndexes
+    if k == key | k~left(key~length + 1) == key || "\" then fs~remove(k)
+  end
+
+/* the nodes directly inside a directory: directories first, each by name */
+::method children
+  expose fs
+  use strict arg p
+  key = self~norm(p)~lower
+  if key~right(1) \== "\" then key = key || "\"
+  dirs = .array~new; files = .array~new
+  do k over fs~allIndexes~sort
+    if k~length <= key~length | k~left(key~length) \== key then iterate
+    if k~substr(key~length + 1)~pos("\") > 0 then iterate
+    if fs[k]["type"] == "d" then dirs~append(fs[k])
+    else files~append(fs[k])
+  end
+  do f over files; dirs~append(f); end
+  return dirs
+
+/* a path whose last part may hold * ? [ ]: the full paths that match */
+::method glob
+  use strict arg p
+  full = self~norm(p)
+  leaf = .WinPC~leafOf(full)
+  if leaf~verify("*?[", "M") = 0 then return .array~of(full)
+  out = .array~new
+  do n over self~children(.WinPC~parentOf(full))
+    if .ShellPath~match(leaf~lower, .WinPC~leafOf(n["path"])~lower) then out~append(n["path"])
+  end
+  return out
+
+/* a file's lines: split at line ends, without them */
+::method lines class
+  use strict arg data
+  out = .array~new
+  if data == "" then return out
+  if data~right(1) == "0a"x then data = data~left(data~length - 1)
+  do while data~pos("0a"x) > 0
+    k = data~pos("0a"x)
+    out~append(data~left(k - 1)~strip("T", "0d"x))
+    data = data~substr(k + 1)
+  end
+  out~append(data~strip("T", "0d"x))
+  return out
+
+/* everything that tells two machines apart */
+::method snapshot
+  expose fs cwd services procs effects
+  s = .array~new
+  do k over fs~allIndexes~sort
+    n = fs[k]
+    s~append(n["path"] n["type"] n~at("enc")~string c2x(n["data"]))
+  end
+  do k over services~allIndexes~sort
+    s~append("service" k services[k]~get("Status") services[k]~get("StartType"))
+  end
+  do p over procs; s~append("process" p[1] p[2]); end
+  do k over self~registry~allIndexes~sort; s~append("registry" k self~registry[k][1] c2x(self~registry[k][2])); end
+  do e over effects; s~append("effect" e); end
+  return "cwd" cwd || "0a"x || s~makeString("L", "0a"x)
+
+/* a machine from a context's sentences */
+::method fromContext class
+  use strict arg text
+  w = self~new
+  low = " " || text~lower || " "
+  if low~pos("powershell 5") > 0 | low~pos("windows powershell") > 0 then w~dialect = "ps51"
+  rest = text
+  do while rest \== ""
+    k = rest~pos(". ")
+    if k = 0 then do; sentence = rest; rest = ""; end
+    else do; sentence = rest~left(k - 1); rest = rest~substr(k + 2); end
+    w~readSentence(sentence~strip~strip("T", "."))
+  end
+  return w
+
+::method readSentence
+  expose cwd services procs
+  use strict arg s
+  low = s~lower
+  paths = .array~new
+  do t over s~space(1)~makeArray(" ")
+    t = t~strip("T", ",")~strip("T", ";")
+    if t~length >= 3, t~subChar(2) == ":", t~subChar(3) == "\" then paths~append(t)
+  end
+  select
+    when (low~pos("current directory") > 0 | low~pos("working directory") > 0 | low~pos("current location") > 0), paths~items > 0 then do
+      self~mkdir(paths[1]); cwd = self~norm(paths[1])
+    end
+    when paths~items > 0, low~pos(" contains ") > 0, low~pos("on its own line") > 0 | low~pos("one per line") > 0 then do
+      parse var s . " contains " list
+      k = list~lastPos(",")
+      if k > 0 then list = list~left(k - 1)
+      data = ""
+      do item over list~makeArray(",")
+        item = item~strip
+        if item~left(4) == "and " then item = item~substr(5)
+        data = data || item || "0d0a"x
+      end
+      self~file(paths[1], data)
+    end
+    when paths~items > 0, low~pos(" contains the text ") > 0 then do
+      parse var s . " contains the text " t
+      self~file(paths[1], t~strip || "0d0a"x)
+    end
+    when paths~items > 0, low~pos("is an empty file") > 0 | low~pos("is empty") > 0 then do
+      if low~pos("directory") > 0 | low~pos("folder") > 0 then self~mkdir(paths[1])
+      else self~file(paths[1], "")
+    end
+    when paths~items > 0, low~pos("does not exist") > 0 then nop
+    when paths~items > 0, low~pos("exist") > 0 | low~pos(" is a ") > 0 | low~pos(" are ") > 0 then do
+      do p over paths
+        leaf = .WinPC~leafOf(p)
+        if low~pos("directory") > 0 | low~pos("folder") > 0 | leaf~pos(".") = 0 then self~mkdir(p)
+        else if \self~exists(p) then self~file(p, "content of" leaf || "0d0a"x)
+      end
+    end
+    when low~pos("service") > 0, low~pos("running") > 0 | low~pos("stopped") > 0 then do
+      st = "Running"; if low~pos("stopped") > 0 | low~pos("not running") > 0 then st = "Stopped"
+      ws = s~space(1)~makeArray(" ")
+      do i = 1 to ws~items - 1
+        if ws[i]~lower == "service" then do
+          name = ws[i + 1]~strip("T", ",")
+          if wordpos(name~lower, "is was named called") > 0 then iterate
+          if services~hasIndex(name~lower) then services[name~lower]~set("Status", st)
+          else self~service(name, name, st)
+          leave
+        end
+      end
+    end
+    when low~pos("process") > 0, low~pos("running") > 0 then do
+      ws = s~space(1)~makeArray(" ")
+      do i = 1 to ws~items - 1
+        if ws[i]~lower == "process" then do
+          name = ws[i + 1]~strip("T", ",")
+          if wordpos(name~lower, "is was named called") = 0 then procs~append(.array~of(name, 6000 + procs~items))
+          leave
+        end
+      end
+    end
+    otherwise nop
+  end
+
+/* ------------------------------------------------------------------ regex */
+/* PowerShell's -match, -replace and -split take .NET regular expressions.
+   A pattern with no special character is plain text. The rest go to ooRexx's
+   own RegularExpression class, rewritten into its dialect (\d \w \s become
+   sets; "." becomes its "?"); ^ and $ are handled here; the ? quantifier,
+   which that class lacks, is refused. What that class cannot do (groups in the replacement,
+   lookaround, lazy quantifiers, \b) is refused. */
+::class PsRegex public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-21"
+::attribute plain
+::method init
+  expose plain text cs re head tail
+  use strict arg pat, cs
+  head = .false; tail = .false; re = .nil
+  plain = (pat~verify("\.*+?|()[]{}^$", "M") = 0)
+  text = pat
+  if plain then return
+  if pat~pos("(?") > 0 | pat~pos("*?") > 0 | pat~pos("+?") > 0 | pat~pos("??") > 0 then
+    raise syntax 93.900 array("virtual PowerShell: the regular expression" pat "is not modelled")
+  if pat~left(1) == "^" then do; head = .true; pat = pat~substr(2); end
+  if pat~right(1) == "$", pat~right(2) \== "\$" then do; tail = .true; pat = pat~left(pat~length - 1); end
+  out = .mutableBuffer~new
+  i = 1
+  do while i <= pat~length
+    c = pat~subChar(i)
+    if c == "\" then do
+      e = pat~subChar(i + 1)
+      select
+        when e == "d" then out~append("[0-9]")
+        when e == "w" then out~append("[a-zA-Z0-9_]")
+        when e == "s" then out~append("[ " || "09"x || "]")
+        when e == "t" then out~append("09"x)
+        when e == "n" then out~append("0a"x)
+        when e == "." then out~append(".")     /* ooRexx: a dot is a plain character */
+        when e \== "", pos(e, "\*+?|()[]{}^$-/") > 0 then out~append("\" || e)
+        otherwise raise syntax 93.900 array("virtual PowerShell: the regular expression escape \" || e "is not modelled")
+      end
+      i = i + 2; iterate
+    end
+    if c == "^" | c == "$" then do
+      if pat~subChar(i - 1) \== "[" then raise syntax 93.900 array("virtual PowerShell: an anchor inside a regular expression is not modelled")
+    end
+    select
+      when c == "." then out~append("?")        /* ooRexx writes "any character" as ? */
+      when c == "?" then raise syntax 93.900 array("virtual PowerShell: the ? quantifier in a regular expression is not modelled")
+      when cs then out~append(c)
+      otherwise out~append(c~lower)
+    end
+    i = i + 1
+  end
+  if out~length = 0 then do; plain = .true; text = ""; return; end
+  re = .RegularExpression~new(out~string)
+
+/* the first match at or after start: (position, length), or .nil */
+::method find
+  expose plain text cs re head tail
+  use strict arg s, start = 1
+  hay = s; if \cs then hay = s~lower
+  if plain then do
+    needle = text; if \cs then needle = text~lower
+    if needle == "" then return .nil
+    k = hay~pos(needle, start)
+    if k = 0 then return .nil
+    return .array~of(k, needle~length)
+  end
+  if head, start > 1 then return .nil
+  last = hay~length
+  if head then last = 1
+  do k = start to last
+    sub = hay~substr(k)
+    if tail then do
+      /* the match must reach the end */
+      if head then do
+        if re~match(sub) then return .array~of(k, sub~length)
+        return .nil
+      end
+      if re~match(sub) then return .array~of(k, sub~length)
+      iterate
+    end
+    p = re~pos(sub)
+    if p = 0 then return .nil
+    if head, p \= 1 then return .nil
+    len = re~position - p + 1
+    if len < 1 then raise syntax 93.900 array("virtual PowerShell: a regular expression that matches nothing is not modelled")
+    return .array~of(k + p - 1, len)
+  end
+  return .nil
+
+/* ------------------------------------------------------------------ PowerShell */
+::class PsShell public
+::constant module_version "0.1-dev21"
+::constant module_lastChanged "2026-12-28"
+::attribute pc
+::attribute loose      /* objects with no modelled display print as <type> instead of refusing */
+
+::attribute keep       /* .true: variables and functions stay from one run to the next (a session at a prompt) */
+
+::method init
+  expose pc out err scopes funcs lastOk exitCode collectors failed loose quiet steps modules
+  use strict arg pc
+  loose = .false; quiet = .false; steps = 0; modules = .array~new
+  self~keep = .false
+
+/* A module adds cmdlets, and programs, from outside this file (the network
+   tools of a machine, the Active Directory cmdlets of oorexx_virtual_ad).
+   It answers:
+     cmdlets                   Directory: cmdlet name in lower case -> parameter list, in the form of ~cmdlets below
+     run(shell, name, b)       b: the bound arguments (pos, named, name, input); returns an Array of values
+     display(shell, obj)       the default display text of one of its own objects, else .nil
+     text(shell, obj)          one of its own objects as a string, else .nil
+   and, if it has programs (ping.exe and the like), also:
+     natives                   their names in lower case, as words
+     runNative(shell, exe, words)   returns an Array of output lines; shell~exitOf(n) sets $LASTEXITCODE */
+/* Run the statements of a script block here, for a shell on another machine (Invoke-Command -ComputerName).
+   The block sees this machine and this shell's own variables, not those of the caller. -> Array of (the objects, the error text) */
+::method runBlock
+  expose pc out err scopes funcs lastOk exitCode collectors failed steps fmtBuf fmtShape fmtStarted fmtWidths
+  use strict arg stmts, args
+  out = .mutableBuffer~new; err = .mutableBuffer~new; steps = 0
+  if \self~keep | \var("SCOPES") then do; scopes = .array~of(.directory~new); funcs = .directory~new; end
+  lastOk = .true; exitCode = .nil; collectors = .array~new; failed = .false; self~trying = 0
+  fmtBuf = .array~new; fmtShape = ""; fmtStarted = .false; fmtWidths = .nil
+  top = scopes[scopes~items]; old = top~at("args"); top["args"] = args
+  list = psRemote(self, stmts)
+  if old == .nil then top~remove("args"); else top["args"] = old
+  return .array~of(list, err~string)
+
+::method addModule
+  expose modules
+  use strict arg module
+  modules~append(module)
+
+::method modules
+  expose modules
+  return modules
+
+::method moduleFor
+  expose modules
+  use strict arg low
+  do m over modules
+    if m~cmdlets~hasIndex(low) then return m
+  end
+  return .nil
+
+::method nativeFor
+  expose modules
+  use strict arg exe
+  do m over modules
+    if \m~hasMethod("natives") then iterate
+    if wordpos(exe, m~natives) > 0 then return m
+  end
+  return .nil
+
+/* what a program ended with: $LASTEXITCODE, and $? */
+::method exitOf
+  expose scopes lastOk
+  use strict arg n
+  scopes[1]["lastexitcode"] = .PsN~new(n)
+  lastOk = (n = 0)
+
+::method nm
+  use strict arg what
+  raise syntax 93.900 array("virtual PowerShell:" what "is not modelled")
+
+::attribute trying     /* how many try blocks are being run, one inside the other */
+
+::method perr
+  use strict arg msg
+  raise syntax 93.900 array("PSERR:" || msg)
+
+::method fail
+  expose err lastOk failed quiet
+  use strict arg msg
+  lastOk = .false; failed = .true
+  if \quiet then err~append(msg || "0a"x)
+
+::method tick
+  expose steps
+  steps = steps + 1
+  if steps > 200000 then self~nm("a script this long-running")
+
+::method run
+  expose pc out err scopes funcs lastOk exitCode collectors failed steps fmtBuf fmtShape fmtStarted fmtWidths
+  use strict arg script
+  out = .mutableBuffer~new; err = .mutableBuffer~new
+  fresh = .true
+  if self~keep then do
+    steps = 0
+    if var("SCOPES") then fresh = .false
+  end
+  if fresh then do; scopes = .array~of(.directory~new); funcs = .directory~new; end
+  lastOk = .true; exitCode = .nil; collectors = .array~new; failed = .false; self~trying = 0
+  r = .PsResult~new
+  ast = psParse(script, pc~dialect)
+  if ast~isA(.String) then do
+    r~out = ""; r~err = "ParserError: " || ast || "0a"x; r~status = 1; r~effects = pc~effects
+    return r
+  end
+  fmtBuf = .array~new; fmtShape = ""; fmtStarted = .false; fmtWidths = .nil
+  sig = psTop(self, ast)
+  self~fmtFlush
+  if fmtStarted then out~append("0a"x)
+  r~out = out~string; r~err = err~string; r~effects = pc~effects
+  select
+    when exitCode \== .nil then r~status = exitCode
+    when sig == "THROW" then r~status = 1
+    when lastOk then r~status = 0
+    otherwise r~status = 1
+  end
+  return r
+
+/* ---------------------------------------------------------------- conversions */
+::method str
+  expose pc modules
+  use strict arg v
+  k = psKind(v)
+  if k == "obj" then do
+    if v~type == "matchinfo" then return v~get("Line")
+    if v~type == "formatted" then return v~get("Text")
+    if v~type == "errorrecord" | v~type == "exception" then return v~get("Message")
+  end
+  if k == "obj" then do m over modules
+    t = m~text(self, v)
+    if t \== .nil then return t
+  end
+  select
+    when k == "str" then return v
+    when k == "num" then return psNumText(v)
+    when k == "null" then return ""
+    when k == "bool" then do
+      if v == .PsTrue then return "True"
+      return "False"
+    end
+    when k == "arr" then do
+      t = .array~new
+      do x over v; t~append(self~str(x)); end
+      return t~makeString("L", " ")
+    end
+    when k == "block" then self~nm("a script block as text")
+    otherwise do
+      select
+        when v~type == "hashtable" then return "System.Collections.Hashtable"
+        when v~type == "ordered" then return "System.Collections.Specialized.OrderedDictionary"
+        when v~type == "pathinfo" then return v~get("Path")
+        when v~type == "version" then return v~get("Text")
+        when v~type == "item" then do
+          if pc~dialect == "ps51" then self~nm("a file object as text in Windows PowerShell 5.1")
+          return v~get("FullName")
+        end
+        when v~type == "custom" then do
+          /* a custom object in a string: @{Name=bob; Age=41} */
+          parts = .array~new
+          do key over v~keys; parts~append(key || "=" || self~str(v~get(key))); end
+          return "@{" || parts~makeString("L", "; ") || "}"
+        end
+        otherwise self~nm("a" v~type "object as text")
+      end
+    end
+  end
+
+::method num
+  use strict arg v
+  k = psKind(v)
+  select
+    when k == "num" then return v
+    when k == "null" then return .PsN~new(0)
+    when k == "bool" then return .PsN~new(v == .PsTrue)
+    when k == "str" then do
+      t = v~strip
+      n = .PsParser~number(t~strip("L", "-")~strip("L", "+"))
+      if n == .nil | t == "" then self~perr('Cannot convert value "' || v || '" to type "System.Int32". Error: "The input string ''' || v || ''' was not in a correct format."')
+      if t~left(1) == "-" then return .PsN~new(-n~v, n~dbl)
+      return n
+    end
+    otherwise self~perr("Cannot convert the value to a number.")
+  end
+
+::method enum
+  use strict arg v
+  if psKind(v) == "arr" then return v~copy
+  if \v~isA(.String) then if v == .PsVoid then return .array~new
+  return .array~of(v)
+
+::method collapse
+  use strict arg list
+  if list~items = 0 then return .PsVoid
+  if list~items = 1 then return list[1]
+  return list
+
+/* -eq on two single values */
+::method eq
+  use strict arg l, r, cs
+  k = psKind(l); kr = psKind(r)
+  select
+    when k == "null" then return kr == "null"
+    when kr == "null" then return .false
+    when k == "bool" then return psTruthy(r) == (l == .PsTrue)
+    when k == "num" then do
+      if kr == "num" then return l~v = r~v
+      if kr == "bool" then return l~v = (r == .PsTrue)
+      if kr == "str" then do
+        n = .PsParser~number(r~strip~strip("L", "-"))
+        if n == .nil then return .false
+        if r~strip~left(1) == "-" then return l~v = -n~v
+        return l~v = n~v
+      end
+      return .false
+    end
+    when k == "str" then do
+      if kr == "arr" | kr == "obj" | kr == "block" then return .false
+      rs = self~str(r)
+      if cs then return l == rs
+      return l~caselessEquals(rs)
+    end
+    otherwise return .false
+  end
+
+/* -1, 0, 1: the left value's type decides */
+::method cmp
+  use strict arg l, r, cs
+  if psKind(l) == "num" then do
+    n = self~num(r)
+    if l~v < n~v then return -1
+    if l~v > n~v then return 1
+    return 0
+  end
+  ls = self~str(l); rs = self~str(r)
+  if cs then return ls~compareTo(rs)
+  return ls~caselessCompareTo(rs)
+
+/* one comparison operator on single values */
+::method test
+  use strict arg op, l, r, cs
+  select
+    when op == "eq" then return self~eq(l, r, cs)
+    when op == "ne" then return \self~eq(l, r, cs)
+    when op == "gt" then return self~cmp(l, r, cs) > 0
+    when op == "ge" then return self~cmp(l, r, cs) >= 0
+    when op == "lt" then return self~cmp(l, r, cs) < 0
+    when op == "le" then return self~cmp(l, r, cs) <= 0
+    when op == "like" | op == "notlike" then do
+      a = self~str(l); p = self~str(r)
+      if \cs then do; a = a~lower; p = p~lower; end
+      hit = .ShellPath~match(p, a)
+      if op == "like" then return hit
+      return \hit
+    end
+    when op == "match" | op == "notmatch" then do
+      m = .PsRegex~new(self~str(r), cs)~find(self~str(l))
+      if op == "match" then return m \== .nil
+      return m == .nil
+    end
+    otherwise self~nm("the operator -" || op)
+  end
+
+::method arith
+  use strict arg op, a, b
+  numeric digits 20
+  dbl = a~dbl | b~dbl
+  select
+    when op == "+" then r = a~v + b~v
+    when op == "-" then r = a~v - b~v
+    when op == "*" then r = a~v * b~v
+    when op == "/" then do
+      if b~v = 0 then self~perr("Attempted to divide by zero.")
+      r = a~v / b~v
+      if r \= r~trunc then dbl = .true
+      else if \dbl then r = r~trunc
+    end
+    when op == "%" then do
+      if b~v = 0 then self~perr("Attempted to divide by zero.")
+      r = a~v // b~v
+    end
+    otherwise self~nm("the operator" op)
+  end
+  return .PsN~new(r, dbl)
+
+::method binop
+  expose pc
+  use strict arg op, l, r, cs
+  k = psKind(l)
+  select
+    when wordpos(op, "eq ne gt ge lt le like notlike match notmatch") > 0 then do
+      if k == "arr" then do
+        out = .array~new
+        do x over l
+          if self~test(op, x, r, cs) then out~append(x)
+        end
+        return out
+      end
+      hit = self~test(op, l, r, cs)
+      if op == "match", hit then do
+        m = .PsRegex~new(self~str(r), cs)~find(self~str(l))
+        h = .PsObj~new("hashtable")
+        h~set("0", self~str(l)~substr(m[1], m[2]))
+        self~setVar("matches", h)
+      end
+      return psB(hit)
+    end
+    when op == "contains" | op == "notcontains" | op == "in" | op == "notin" then do
+      if op == "in" | op == "notin" then do; set = r; item = l; end
+      else do; set = l; item = r; end
+      hit = .false
+      do x over self~enum(set)
+        if self~eq(x, item, cs) then do; hit = .true; leave; end
+      end
+      if op == "notcontains" | op == "notin" then hit = \hit
+      return psB(hit)
+    end
+    when op == "replace" then do
+      args = self~enum(r)
+      pat = self~str(args[1]); to = ""
+      if args~items > 1 then to = self~str(args[2])
+      if to~pos("$") > 0 then self~nm("a group reference in a -replace replacement")
+      rx = .PsRegex~new(pat, cs)
+      if k == "arr" then do
+        out = .array~new
+        do x over l; out~append(self~replace(self~str(x), rx, to)); end
+        return out
+      end
+      return self~replace(self~str(l), rx, to)
+    end
+    when op == "split" then do
+      args = self~enum(r)
+      rx = .PsRegex~new(self~str(args[1]), cs)
+      max = 0
+      if args~items > 1 then max = self~num(args[2])~v
+      out = .array~new
+      do x over self~enum(l)
+        do piece over self~split(self~str(x), rx, max); out~append(piece); end
+      end
+      return out
+    end
+    when op == "join" then do
+      t = .array~new
+      do x over self~enum(l); t~append(self~str(x)); end
+      return t~makeString("L", self~str(r))
+    end
+    when op == ".." then do
+      a = self~num(l)~v; b = self~num(r)~v
+      if abs(a - b) > 100000 then self~nm("a range this long")
+      out = .array~new
+      if a <= b then do i = a to b; out~append(.PsN~new(i)); end
+      else do i = a to b by -1; out~append(.PsN~new(i)); end
+      return out
+    end
+    when op == "f" then return self~format(self~str(l), self~enum(r))
+    when op == "+" then do
+      select
+        when k == "arr" then do
+          out = l~copy
+          do x over self~enum(r); out~append(x); end
+          return out
+        end
+        when k == "str" then return l || self~str(r)
+        when k == "null" then return r
+        when k == "num" then do
+          if psKind(r) == "arr" then self~perr('Method invocation failed because [System.Object[]] does not contain a method named ''op_Addition''.')
+          return self~arith("+", l, self~num(r))
+        end
+        when k == "bool" then return self~arith("+", self~num(l), self~num(r))
+        when k == "obj", l~type == "hashtable", psKind(r) == "obj" then do
+          h = .PsObj~new("hashtable")
+          do key over l~keys; h~set(key, l~get(key)); end
+          do key over r~keys
+            if h~has(key) then self~perr("Item has already been added. Key in dictionary: '" || key || "'  Key being added: '" || key || "'")
+            h~set(key, r~get(key))
+          end
+          return h
+        end
+        otherwise self~nm("+ on this kind of value")
+      end
+    end
+    when op == "*" then do
+      if k == "str" then do
+        c = self~num(r)~v
+        if c < 0 | c > 100000 then self~nm("a string repeated that many times")
+        return l~copies(c)
+      end
+      if k == "arr" then do
+        out = .array~new
+        do self~num(r)~v
+          do x over l; out~append(x); end
+        end
+        return out
+      end
+      return self~arith("*", self~num(l), self~num(r))
+    end
+    when op == "-" | op == "/" | op == "%" then do
+      if k == "arr" then self~perr("Method invocation failed because [System.Object[]] does not contain a method named 'op_Subtraction'.")
+      return self~arith(op, self~num(l), self~num(r))
+    end
+    otherwise self~nm("the operator -" || op)
+  end
+
+::method replace
+  use strict arg s, rx, to
+  out = .mutableBuffer~new
+  at = 1
+  do forever
+    m = rx~find(s, at)
+    if m == .nil then leave
+    out~append(s~substr(at, m[1] - at)); out~append(to)
+    at = m[1] + m[2]
+    if at > s~length then leave
+  end
+  if at <= s~length then out~append(s~substr(at))
+  return out~string
+
+::method split
+  use strict arg s, rx, max = 0
+  out = .array~new
+  at = 1
+  do forever
+    if max > 0, out~items = max - 1 then leave
+    m = rx~find(s, at)
+    if m == .nil then leave
+    out~append(s~substr(at, m[1] - at))
+    at = m[1] + m[2]
+  end
+  if at <= s~length then out~append(s~substr(at))
+  else out~append("")
+  return out
+
+/* the -f operator: {0}, {0,8}, {0:N2}, {0:F1}, {0:D3}, {0:X}, {0:0.00} */
+::method format
+  use strict arg f, args
+  out = .mutableBuffer~new
+  i = 1
+  do while i <= f~length
+    c = f~subChar(i)
+    if c == "{", f~subChar(i + 1) == "{" then do; out~append("{"); i = i + 2; iterate; end
+    if c == "}", f~subChar(i + 1) == "}" then do; out~append("}"); i = i + 2; iterate; end
+    if c \== "{" then do; out~append(c); i = i + 1; iterate; end
+    k = f~pos("}", i)
+    if k = 0 then self~perr("Error formatting a string: Input string was not in a correct format.")
+    item = f~substr(i + 1, k - i - 1)
+    i = k + 1
+    parse var item idx ":" spec
+    parse var idx idx "," width
+    if \datatype(idx~strip, "W") then self~perr("Error formatting a string: Input string was not in a correct format.")
+    if idx + 1 > args~items then self~perr("Error formatting a string: Index (zero based) must be greater than or equal to zero and less than the size of the argument list.")
+    t = self~spec(args[idx + 1], spec)
+    width = width~strip
+    if width \== "" then do
+      if width < 0 then t = t~left(max(-width, t~length))
+      else t = t~right(max(width, t~length))
+    end
+    out~append(t)
+  end
+  return out~string
+
+/* a number to d decimals as .NET formats it: PowerShell 7 rounds a tie to
+   even, Windows PowerShell 5.1 away from zero */
+::method fixed
+  expose pc
+  use strict arg x, d
+  numeric digits 20
+  if pc~dialect == "ps51" then return format(x, , d)
+  return format(psRound(x, d), , d)
+
+/* one value under a .NET format specifier */
+::method spec
+  use strict arg v, spec
+  if spec == "" | psKind(v) \== "num" then return self~str(v)
+  numeric digits 20
+  letter = spec~left(1)~upper; d = spec~substr(2)
+  select
+    when (letter == "N" | letter == "F"), d == "" | datatype(d, "W") then do
+      if d == "" then d = 2
+      t = self~fixed(abs(v~v), d)
+      if letter == "N" then do
+        parse var t whole "." frac
+        g = ""
+        do while whole~length > 3
+          g = "," || whole~right(3) || g; whole = whole~left(whole~length - 3)
+        end
+        t = whole || g
+        if d > 0 then t = t || "." || frac
+      end
+      if v~v < 0, t~verify("0.,") > 0 then t = "-" || t
+      return t
+    end
+    when letter == "D", d == "" | datatype(d, "W") then do
+      if v~dbl then self~perr("Error formatting a string: Format specifier was invalid.")
+      t = abs(v~v)~trunc
+      if d \== "" then t = t~right(max(d, t~length), "0")
+      if v~v < 0 then t = "-" || t
+      return t
+    end
+    when letter == "X", d == "" | datatype(d, "W") then do
+      if v~dbl | v~v < 0 then self~nm("hexadecimal format of this number")
+      t = d2x(v~v)
+      if spec~left(1) == "x" then t = t~lower
+      if d \== "" then t = t~right(max(d, t~length), "0")
+      return t
+    end
+    when spec~verify("0.") = 0, spec~countStr(".") <= 1 then do
+      parse var spec w "." fr
+      t = self~fixed(abs(v~v), fr~length)
+      parse var t whole "." frac
+      whole = whole~right(max(w~length, whole~length), "0")
+      t = whole
+      if fr~length > 0 then t = t || "." || frac
+      if v~v < 0, t~verify("0.") > 0 then t = "-" || t
+      return t
+    end
+    otherwise self~nm("the format" spec)
+  end
+
+/* ---------------------------------------------------------------- variables */
+::method getVar
+  expose pc scopes lastOk exitCode
+  use strict arg name
+  low = name~lower
+  select
+    when low == "true" then return .PsTrue
+    when low == "false" then return .PsFalse
+    when low == "null" then return .PsNull
+    when low == "psitem" then low = "_"
+    when low == "?" then return psB(lastOk)
+    when low == "home" then return pc~home
+    when low == "pwd" then do
+      o = .PsObj~new("pathinfo"); o~set("Path", pc~cwd)
+      return o
+    end
+    when low == "psversiontable" then do
+      v = .PsObj~new("version")
+      if pc~dialect == "ps51" then do; v~set("Major", .PsN~new(5)); v~set("Minor", .PsN~new(1)); v~set("Text", "5.1.22621.4391"); end
+      else do; v~set("Major", .PsN~new(7)); v~set("Minor", .PsN~new(4)); v~set("Text", "7.4.6"); end
+      t = .PsObj~new("custom")
+      t~set("PSVersion", v)
+      if pc~dialect == "ps51" then t~set("PSEdition", "Desktop"); else t~set("PSEdition", "Core")
+      return t
+    end
+    when low~left(4) == "env:" then do
+      v = pc~env~at(low~substr(5)~upper)
+      if v == .nil then return .PsNull
+      return v
+    end
+    when wordpos(low, "error host input myinvocation psscriptroot pid pscommandpath psboundparameters executioncontext profile") > 0 then self~nm("the variable $" || name)
+    otherwise nop
+  end
+  k = low~pos(":")
+  if k > 0 then do
+    scope = low~left(k - 1); low = low~substr(k + 1)
+    if wordpos(scope, "global script") > 0 then do
+      v = scopes[1]~at(low)
+      if v == .nil then return .PsNull
+      return v
+    end
+    if wordpos(scope, "local private") = 0 then self~nm("the variable $" || name)
+  end
+  do i = scopes~items to 1 by -1
+    v = scopes[i]~at(low)
+    if v \== .nil then return v
+  end
+  return .PsNull
+
+::method setVar
+  expose pc scopes
+  use strict arg name, v
+  low = name~lower
+  if wordpos(low, "true false null") > 0 then self~perr("Cannot overwrite variable" low "because it is read-only or constant.")
+  if low == "psitem" then low = "_"
+  if low~left(4) == "env:" then do
+    pc~env[low~substr(5)~upper] = self~str(v)
+    return
+  end
+  k = low~pos(":")
+  if k > 0 then do
+    scope = low~left(k - 1); low = low~substr(k + 1)
+    if wordpos(scope, "global script") > 0 then do; scopes[1][low] = v; return; end
+  end
+  scopes[scopes~items][low] = v
+
+/* ---------------------------------------------------------------- members */
+::method getMember
+  use strict arg o, name
+  low = name~lower
+  k = psKind(o)
+  select
+    when k == "null" then do
+      if low == "count" | low == "length" then return .PsN~new(0)
+      return .PsNull
+    end
+    when k == "str" then do
+      if low == "length" then return .PsN~new(o~length)
+      if low == "count" then return .PsN~new(1)
+      return .PsNull
+    end
+    when k == "arr" then do
+      if low == "count" | low == "length" then return .PsN~new(o~items)
+      out = .array~new
+      do x over o
+        v = self~getMember(x, name)
+        if psKind(v) \== "null" then do y over self~enum(v); out~append(y); end
+      end
+      return self~collapse(out)
+    end
+    when k == "obj" then do
+      if o~type == "hashtable" | o~type == "ordered" then do
+        if o~has(name) then return o~get(name)
+        if low == "count" then return .PsN~new(o~keys~items)
+        if low == "keys" | low == "values" then do
+          if o~type == "hashtable", o~keys~items > 1 then self~nm("the order of a hashtable's keys")
+          out = .array~new
+          do key over o~keys
+            if low == "keys" then out~append(key); else out~append(o~get(key))
+          end
+          return out
+        end
+        return .PsNull
+      end
+      if o~has(name) then return o~get(name)
+      if low == "count" | low == "length" then return .PsN~new(1)
+      return .PsNull
+    end
+    otherwise do
+      if low == "count" | low == "length" then return .PsN~new(1)
+      return .PsNull
+    end
+  end
+
+::method callMethod
+  expose pc
+  use strict arg o, name, args
+  low = name~lower
+  k = psKind(o)
+  if k == "null" then self~perr("You cannot call a method on a null-valued expression.")
+  if low == "tostring", args~items = 0 then return self~str(o)
+  if low == "gettype" then self~nm("GetType()")
+  select
+    when k == "str" then do
+      a1 = ""; a2 = ""
+      if args~items > 0 then a1 = args[1]
+      if args~items > 1 then a2 = args[2]
+      select
+        when low == "toupper" then return o~upper
+        when low == "tolower" then return o~lower
+        when low == "trim", args~items = 0 then return o~strip("B", " ")~strip("B", "09"x)~strip("B", " ")
+        when low == "trimstart", args~items = 0 then return o~strip("L", " ")
+        when low == "trimend", args~items = 0 then return o~strip("T", " ")
+        when low == "substring" then do
+          st = self~num(a1)~v
+          if st < 0 | st > o~length then self~perr('Exception calling "Substring" with "' || args~items || '" argument(s): "startIndex cannot be larger than length of string. (Parameter ''startIndex'')"')
+          if args~items = 1 then return o~substr(st + 1)
+          len = self~num(a2)~v
+          if len < 0 | st + len > o~length then self~perr('Exception calling "Substring" with "2" argument(s): "Index and length must refer to a location within the string. (Parameter ''length'')"')
+          return o~substr(st + 1, len)
+        end
+        when low == "replace", args~items = 2 then return o~changestr(self~str(a1), self~str(a2))
+        when low == "contains", args~items = 1 then return psB(o~pos(self~str(a1)) > 0 | self~str(a1) == "")
+        when low == "startswith", args~items = 1 then return psB(o~left(self~str(a1)~length) == self~str(a1))
+        when low == "endswith", args~items = 1 then return psB(o~right(self~str(a1)~length) == self~str(a1) & self~str(a1)~length <= o~length)
+        when low == "indexof", args~items = 1 then return .PsN~new(o~pos(self~str(a1)) - 1)
+        when low == "lastindexof", args~items = 1 then return .PsN~new(o~lastPos(self~str(a1)) - 1)
+        when low == "padleft" | low == "padright" then do
+          w = self~num(a1)~v; pad = " "
+          if args~items > 1 then pad = self~str(a2)
+          if o~length >= w then return o
+          if low == "padleft" then return o~right(w, pad)
+          return o~left(w, pad)
+        end
+        when low == "tochararray", args~items = 0 then do
+          out = .array~new
+          do i = 1 to o~length; out~append(o~subChar(i)); end
+          return out
+        end
+        when low == "split", args~items = 1, psKind(a1) == "str" then do
+          /* PowerShell 7 (.NET Core) has Split(string): the whole text is the
+             separator. Windows PowerShell 5.1 has only Split(char[]): each
+             character separates. */
+          sep = a1
+          out = .array~new; cur = .mutableBuffer~new; i = 1
+          do while i <= o~length
+            if pc~dialect == "ps51" | sep~length = 1 then hit = (pos(o~subChar(i), sep) > 0) * 1
+            else hit = (o~substr(i, min(sep~length, o~length - i + 1)) == sep) * sep~length
+            if sep == "" then hit = 0
+            if hit > 0 then do; out~append(cur~string); cur = .mutableBuffer~new; i = i + hit; end
+            else do; cur~append(o~subChar(i)); i = i + 1; end
+          end
+          out~append(cur~string)
+          return out
+        end
+        when low == "equals", args~items = 1 then return psB(psKind(a1) == "str" & o == a1)
+        otherwise self~nm("the string method" name "with" args~items "argument(s)")
+      end
+    end
+    when k == "arr" then do
+      select
+        when low == "contains", args~items = 1 then do
+          /* .NET equality: same type and same value, case-sensitive */
+          do x over o
+            if psKind(x) == psKind(args[1]) then do
+              if psKind(x) == "str" then do; if x == args[1] then return .PsTrue; end
+              else if psKind(x) == "num" then do; if x~v = args[1]~v then return .PsTrue; end
+            end
+          end
+          return .PsFalse
+        end
+        when low == "add" then self~perr('Exception calling "Add" with "' || args~items || '" argument(s): "Collection was of a fixed size."')
+        when low == "remove" | low == "removeat" | low == "clear" | low == "insert" then self~perr('Exception calling "' || name || '" with "' || args~items || '" argument(s): "Collection was of a fixed size."')
+        otherwise self~nm("the array method" name)
+      end
+    end
+    when k == "num" then do
+      if low == "tostring", args~items = 1 then return self~spec(o, self~str(args[1]))
+      self~nm("the number method" name)
+    end
+    when k == "obj" then do
+      if o~type == "hashtable" | o~type == "ordered" then do
+        select
+          when low == "containskey", args~items = 1 then return psB(o~has(self~str(args[1])))
+          when low == "add", args~items = 2 then do
+            key = self~str(args[1])
+            if o~has(key) then self~perr('Exception calling "Add" with "2" argument(s): "Item has already been added. Key in dictionary: ''' || key || '''  Key being added: ''' || key || '''"')
+            o~set(key, args[2]); return .PsNull
+          end
+          when low == "remove", args~items = 1 then do; o~drop(self~str(args[1])); return .PsNull; end
+          otherwise self~nm("the hashtable method" name)
+        end
+      end
+      self~nm("the method" name "of a" o~type "object")
+    end
+    otherwise self~nm("the method" name)
+  end
+
+::method getIndex
+  use strict arg o, idx
+  k = psKind(o)
+  select
+    when k == "null" then self~perr("Cannot index into a null array.")
+    when k == "arr" | k == "str" then do
+      if psKind(idx) == "arr" then do
+        out = .array~new
+        do x over idx
+          v = self~getIndex(o, x)
+          if psKind(v) \== "null" then out~append(v)
+        end
+        if k == "str" then return out
+        return out
+      end
+      i = self~num(idx)~v
+      if k == "str" then size = o~length; else size = o~items
+      if i < 0 then i = size + i
+      if i < 0 | i >= size then return .PsNull
+      if k == "str" then return o~subChar(i + 1)
+      return o[i + 1]
+    end
+    when k == "obj" then do
+      v = o~get(self~str(idx))
+      if v == .nil then return .PsNull
+      return v
+    end
+    otherwise self~perr("Unable to index into an object of this type.")
+  end
+
+::method static
+  expose pc
+  use strict arg type, name, args
+  t = type
+  if t~left(7) == "system." then t = t~substr(8)
+  low = name~lower
+  numeric digits 20
+  select
+    when t == "math" then do
+      if args == .nil then self~nm("[math]::" || name)
+      a = self~num(args[1])
+      select
+        when low == "round" then do
+          d = 0; if args~items > 1 then d = self~num(args[2])~v
+          r = psRound(a~v, d)
+          return .PsN~new(r, a~dbl)
+        end
+        when low == "floor" then do
+          f = a~v~trunc; if a~v < 0, a~v \= f then f = f - 1
+          return .PsN~new(f, a~dbl)
+        end
+        when low == "ceiling" then do
+          f = a~v~trunc; if a~v > 0, a~v \= f then f = f + 1
+          return .PsN~new(f, a~dbl)
+        end
+        when low == "truncate" then return .PsN~new(a~v~trunc, a~dbl)
+        when low == "abs" then return .PsN~new(abs(a~v), a~dbl)
+        when low == "max" then do; b = self~num(args[2]); if b~v > a~v then return b; return a; end
+        when low == "min" then do; b = self~num(args[2]); if b~v < a~v then return b; return a; end
+        when low == "pow" then do
+          b = self~num(args[2])
+          if b~v \= b~v~trunc | b~v < 0 then self~nm("[math]::Pow with this exponent")
+          return .PsN~new(a~v ** b~v, .true)
+        end
+        otherwise self~nm("[math]::" || name)
+      end
+    end
+    when t == "string" then do
+      select
+        when low == "isnullorempty" then return psB(psKind(args[1]) == "null" | (psKind(args[1]) == "str" & args[1] == ""))
+        when low == "isnullorwhitespace" then return psB(psKind(args[1]) == "null" | (psKind(args[1]) == "str" & args[1]~strip == ""))
+        when low == "join", args~items >= 2 then do
+          p = .array~new
+          do k = 2 to args~items
+            do x over self~enum(args[k]); p~append(self~str(x)); end
+          end
+          return p~makeString("L", self~str(args[1]))
+        end
+        when low == "empty", args == .nil then return ""
+        otherwise self~nm("[string]::" || name)
+      end
+    end
+    when t == "int" | t == "int32" then do
+      if low == "parse" then return self~cast("int", self~str(args[1]))
+      if low == "maxvalue" then return .PsN~new(2147483647)
+      if low == "minvalue" then return .PsN~new(-2147483648)
+      self~nm("[int]::" || name)
+    end
+    when t == "io.path" then do
+      select
+        when low == "combine", args~items = 2 then return self~str(args[1])~strip("T", "\") || "\" || self~str(args[2])
+        when low == "getfilename" then return .WinPC~leafOf(self~str(args[1]))
+        when low == "getextension" then do
+          leaf = .WinPC~leafOf(self~str(args[1]))
+          if leaf~lastPos(".") = 0 then return ""
+          return leaf~substr(leaf~lastPos("."))
+        end
+        when low == "getfilenamewithoutextension" then do
+          leaf = .WinPC~leafOf(self~str(args[1]))
+          if leaf~lastPos(".") = 0 then return leaf
+          return leaf~left(leaf~lastPos(".") - 1)
+        end
+        otherwise self~nm("[System.IO.Path]::" || name)
+      end
+    end
+    when t == "environment" then do
+      if low == "newline" then return "0d0a"x
+      self~nm("[Environment]::" || name)
+    end
+    otherwise self~nm("[" || type || "]::" || name)
+  end
+
+::method cast
+  use strict arg type, v
+  t = type
+  if t~left(7) == "system." then t = t~substr(8)
+  numeric digits 20
+  select
+    when t == "int" | t == "int32" | t == "long" | t == "int64" then do
+      if psKind(v) == "arr" then self~perr('Cannot convert the "System.Object[]" value of type "System.Object[]" to type "System.Int32".')
+      n = self~num(v)
+      return .PsN~new(psRound(n~v))
+    end
+    when t == "double" | t == "decimal" | t == "float" | t == "single" then do
+      n = self~num(v)
+      return .PsN~new(n~v, .true)
+    end
+    when t == "string" then return self~str(v)
+    when t == "bool" | t == "boolean" then return psB(psTruthy(v))
+    when t == "array" | t == "object[]" then return self~enum(v)
+    when t == "void" then return .PsNull
+    when t == "char" then do
+      if psKind(v) == "num" then return d2c(v~v)
+      if psKind(v) == "str", v~length = 1 then return v
+      self~perr('Cannot convert value "' || self~str(v) || '" to type "System.Char".')
+    end
+    when t == "int[]" | t == "string[]" | t == "double[]" then do
+      out = .array~new
+      do x over self~enum(v); out~append(self~cast(t~left(t~length - 2), x)); end
+      return out
+    end
+    when t == "ordered" then do
+      if psKind(v) == "obj" then v~type = "ordered"
+      return v
+    end
+    when t == "pscustomobject" then do
+      if psKind(v) == "obj" then v~type = "custom"
+      return v
+    end
+    otherwise self~nm("the type [" || type || "]")
+  end
+
+/* ---------------------------------------------------------------- evaluation */
+::method eval
+  expose pc
+  use strict arg node
+  kind = node[1]
+  select
+    when kind == "num" then return node[2]
+    when kind == "str" then return node[2]
+    when kind == "estr" then do
+      t = .mutableBuffer~new
+      do p over node[2]
+        if p~isA(.String) then t~append(p)
+        else t~append(self~str(self~eval(p)))
+      end
+      return t~string
+    end
+    when kind == "var" then return self~getVar(node[2])
+    when kind == "arr" then do
+      out = .array~new
+      do x over node[2]; out~append(self~eval(x)); end
+      return out
+    end
+    when kind == "sub" then return self~collapse(self~collect(node[2]))
+    when kind == "arrsub" then return self~collect(node[2])
+    when kind == "paren" then do
+      stmts = node[2]
+      if stmts~items = 1 then do
+        st = stmts[1]
+        if st[1] == "assign" then do
+          self~assign(st)
+          return self~eval(self~targetVar(st[2]))
+        end
+        if st[1] == "pipe" then return self~pipeValue(st)
+      end
+      return self~collapse(self~collect(stmts))
+    end
+    when kind == "block" then return .PsBlock~new(node[2])
+    when kind == "hash" then do
+      h = .PsObj~new("hashtable")
+      do pair over node[2]
+        key = self~str(self~eval(pair[1]))
+        if h~has(key) then raise syntax 93.900 array("PSPARSE:Duplicate keys '" || key || "' are not allowed in hash literals.")
+        h~set(key, self~stmtValue(pair[2]))
+      end
+      return h
+    end
+    when kind == "un" then do
+      x = self~eval(node[3])
+      select
+        when node[2] == "neg" then do
+          n = self~num(x)
+          return .PsN~new(-n~v, n~dbl)
+        end
+        when node[2] == "not" then return psB(\psTruthy(x))
+        when node[2] == "join" then do
+          t = .array~new
+          do y over self~enum(x); t~append(self~str(y)); end
+          return t~makeString("L", "")
+        end
+        otherwise do
+          out = .array~new
+          do y over self~enum(x)
+            do w over self~str(y)~space(1)~translate(" ", "090a0d"x)~space(1)~makeArray(" "); out~append(w); end
+          end
+          return out
+        end
+      end
+    end
+    when kind == "bin" then do
+      op = node[2]
+      if op == "and" then do
+        if \psTruthy(self~eval(node[3])) then return .PsFalse
+        return psB(psTruthy(self~eval(node[4])))
+      end
+      if op == "or" then do
+        if psTruthy(self~eval(node[3])) then return .PsTrue
+        return psB(psTruthy(self~eval(node[4])))
+      end
+      if op == "xor" then return psB(psTruthy(self~eval(node[3])) \== psTruthy(self~eval(node[4])))
+      l = self~eval(node[3])
+      return self~binop(op, l, self~eval(node[4]), node[5])
+    end
+    when kind == "cast" then return self~cast(node[2], self~eval(node[3]))
+    when kind == "mem" then return self~getMember(self~eval(node[2]), node[3])
+    when kind == "call" then do
+      o = self~eval(node[2])
+      args = .array~new
+      do a over node[4]; args~append(self~eval(a)); end
+      return self~callMethod(o, node[3], args)
+    end
+    when kind == "idx" then return self~getIndex(self~eval(node[2]), self~eval(node[3]))
+    when kind == "static" then do
+      args = .nil
+      if node[4] \== .nil then do
+        args = .array~new
+        do a over node[4]; args~append(self~eval(a)); end
+      end
+      return self~static(node[2], node[3], args)
+    end
+    otherwise self~nm("the expression kind" kind)
+  end
+
+/* the variable under casts, for ($x = 5) */
+::method targetVar
+  use strict arg t
+  if t[1] == "cast" then return self~targetVar(t[3])
+  return t
+
+::method stmtValue
+  use strict arg st
+  if st[1] == "pipe" then return self~pipeValue(st)
+  return self~collapse(self~collect(.array~of(st)))
+
+::method pipeValue
+  use strict arg st
+  elems = st[2]
+  if elems~items = 1, elems[1][1] == "expr", st[3] == .nil then return self~eval(elems[1][2])
+  return self~collapse(self~runPipe(st))
+
+::method assign
+  expose pc
+  use strict arg st
+  target = st[2]; op = st[3]
+  type = ""
+  do while target[1] == "cast"
+    type = target[2]; target = target[3]
+  end
+  v = self~stmtValue(st[4])
+  if op \== "=" then v = self~binop(op~left(1), self~eval(target), v, .false)
+  if type \== "" then v = self~cast(type, v)
+  select
+    when target[1] == "var" then self~setVar(target[2], v)
+    when target[1] == "idx" then do
+      o = self~eval(target[2]); idx = self~eval(target[3])
+      select
+        when psKind(o) == "arr" then do
+          i = self~num(idx)~v
+          if i < 0 then i = o~items + i
+          if i < 0 | i >= o~items then self~perr("Index was outside the bounds of the array.")
+          o[i + 1] = v
+        end
+        when psKind(o) == "obj" then o~set(self~str(idx), v)
+        when psKind(o) == "null" then self~perr("Cannot index into a null array.")
+        otherwise self~perr("Unable to index into an object of this type.")
+      end
+    end
+    when target[1] == "mem" then do
+      o = self~eval(target[2])
+      if psKind(o) \== "obj" then self~perr("The property '" || target[3] || "' cannot be found on this object. Verify that the property exists and can be set.")
+      if o~type \== "hashtable", o~type \== "ordered", \o~has(target[3]) then self~perr("The property '" || target[3] || "' cannot be found on this object. Verify that the property exists and can be set.")
+      o~set(target[3], v)
+    end
+    otherwise self~perr("The assignment expression is not valid. The input to an assignment operator must be an object that is able to accept assignments, such as a variable or a property.")
+  end
+
+/* ---------------------------------------------------------------- statements */
+/* try, catch, finally. An error that ends a statement (a cmdlet with -ErrorAction Stop, a failed method, a throw) inside the
+   block goes to the first catch; $_ there is the error, $_.Exception.Message its text. What is only reported (a cmdlet error
+   without -ErrorAction Stop) is not caught, as in PowerShell. What is not modelled is never caught. */
+::method tryStmt
+  expose scopes collectors
+  use strict arg st
+  nScopes = scopes~items; nColl = collectors~items; was = self~trying
+  self~trying = was + 1
+  signal on syntax name thrown
+  sig = self~execStmts(st[2])
+  self~trying = was
+  return self~tryFinally(st, sig)
+thrown:
+  self~trying = was
+  c = condition("O"); msg = ""
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items > 0 then msg = c["ADDITIONAL"][1]~string
+  select
+    when msg~left(6) == "PSERR:" then text = msg~substr(7)
+    when msg~left(8) == "PSTHROW:" then text = msg~substr(9)
+    otherwise raise propagate
+  end
+  do while scopes~items > nScopes; scopes~delete(scopes~items); end
+  do while collectors~items > nColl; collectors~delete(collectors~items); end
+  if st[3]~items = 0 then do
+    ignore = self~tryFinally(st, "")
+    raise syntax 93.900 array(msg)
+  end
+  /* the first catch takes it; a catch for one kind of error only is not modelled, but the general kinds are */
+  do t over st[3][1][1]
+    if wordpos(t~lower, "exception system.exception system.management.automation.runtimeexception") = 0 then self~nm("catch [" || t || "]")
+  end
+  ex = .PsObj~new("exception"); ex~set("Message", text)
+  rec = .PsObj~new("errorrecord"); rec~set("Message", text); rec~set("Exception", ex)
+  top = scopes[scopes~items]; old = top~at("_")
+  top["_"] = rec
+  sig = self~execStmts(st[3][1][2])
+  if old == .nil then top~remove("_"); else top["_"] = old
+  return self~tryFinally(st, sig)
+
+::method tryFinally private
+  use strict arg st, sig
+  if st[4] \== .nil then do
+    s2 = self~execStmts(st[4])
+    if s2 \== "" then return s2
+  end
+  return sig
+
+::method execStmts
+  use strict arg stmts
+  do st over stmts
+    sig = psStmt(self, st)
+    if sig \== "" then return sig
+  end
+  return ""
+
+::method truth
+  use strict arg stmts
+  return psTruthy(self~collapse(self~collect(stmts)))
+
+::method execStmt
+  expose lastOk failed exitCode funcs err quiet
+  use strict arg st
+  self~tick
+  kind = st[1]
+  select
+    when kind == "pipe" then do
+      failed = .false
+      mark = err~length
+      items = self~runPipe(st)
+      if st[3] \== .nil then if st[3][1] == "2>" then err~delete(mark + 1)
+      do x over items; self~emit(x); end
+      lastOk = \failed
+      return ""
+    end
+    when kind == "assign" then do
+      failed = .false
+      self~assign(st)
+      lastOk = \failed
+      return ""
+    end
+    when kind == "if" then do
+      do clause over st[2]
+        if self~truth(clause[1]) then return self~execStmts(clause[2])
+      end
+      if st[3] \== .nil then return self~execStmts(st[3])
+      return ""
+    end
+    when kind == "foreach" then do
+      src = self~stmtValue(st[3])
+      if psKind(src) == "null" then return ""
+      do x over self~enum(src)
+        self~tick
+        self~setVar(st[2], x)
+        sig = self~execStmts(st[4])
+        if sig == "BREAK" then leave
+        if sig == "CONTINUE" | sig == "" then iterate
+        return sig
+      end
+      return ""
+    end
+    when kind == "for" then do
+      if st[2] \== .nil then self~execStmts(.array~of(st[2]))
+      do forever
+        self~tick
+        if st[3] \== .nil then if \self~truth(.array~of(st[3])) then leave
+        sig = self~execStmts(st[5])
+        if sig == "BREAK" then leave
+        if sig \== "", sig \== "CONTINUE" then return sig
+        if st[4] \== .nil then self~execStmts(.array~of(st[4]))
+      end
+      return ""
+    end
+    when kind == "while" then do
+      do forever
+        self~tick
+        if \self~truth(st[2]) then leave
+        sig = self~execStmts(st[3])
+        if sig == "BREAK" then leave
+        if sig \== "", sig \== "CONTINUE" then return sig
+      end
+      return ""
+    end
+    when kind == "func" then do; funcs[st[2]~lower] = st; return ""; end
+    when kind == "param" then return ""
+    when kind == "return" then do
+      if st[2] \== .nil then do x over self~runPipe(st[2]); self~emit(x); end
+      return "RETURN"
+    end
+    when kind == "break" then return "BREAK"
+    when kind == "continue" then return "CONTINUE"
+    when kind == "exit" then do
+      exitCode = 0
+      if st[2] \== .nil then exitCode = self~num(self~eval(st[2]))~v
+      return "EXIT"
+    end
+    when kind == "try" then return self~tryStmt(st)
+    when kind == "throw" then do
+      msg = "ScriptHalted"
+      if st[2] \== .nil then msg = self~str(self~eval(st[2]))
+      raise syntax 93.900 array("PSTHROW:" || msg)
+    end
+    when kind == "chain" then do
+      sig = psStmt(self, st[2])
+      if sig \== "" then return sig
+      if (st[3] == "&&" & lastOk) | (st[3] == "||" & \lastOk) then return psStmt(self, st[4])
+      return ""
+    end
+    otherwise self~nm("the statement kind" kind)
+  end
+
+/* run statements; what they emit is gathered, not printed */
+::method collect
+  expose collectors
+  use strict arg stmts
+  collectors~append(.array~new)
+  self~execStmts(stmts)
+  list = collectors[collectors~items]
+  collectors~delete(collectors~items)
+  return list
+
+::method emit
+  expose collectors
+  use strict arg x
+  if collectors~items = 0 then self~print(x)
+  else collectors[collectors~items]~append(x)
+
+/* the default display of one value on the console */
+::method print
+  expose out loose modules
+  use strict arg x
+  k = psKind(x)
+  /* objects that the console shows as a table, a list or matched lines wait
+     until their neighbours are known: the widths come from all of them */
+  if k == "obj" then do
+    if wordpos(x~type, "custom matchinfo service registrykey") > 0 then do; self~fmtAdd(x); return; end
+  end
+  if k \== "arr" then self~fmtFlush
+  if k == "obj", x~type == "formatted" then do; out~append(x~get("Text")); return; end
+  if k == "obj", (x~type == "errorrecord" | x~type == "exception") then do; out~append(x~get("Message") || "0a"x); return; end
+  if k == "obj" then do m over modules
+    t = m~display(self, x)
+    if t \== .nil then do; out~append(t); return; end
+  end
+  select
+    when k == "null" then nop
+    when k == "arr" then do y over x; self~print(y); end
+    when k == "str" | k == "num" | k == "bool" then out~append(self~str(x) || "0a"x)
+    when k == "obj", x~type == "pathinfo" then out~append("0a"x || "Path" || "0a"x || "----" || "0a"x || x~get("Path") || "0a0a"x)
+    when k == "obj", x~type == "version" then self~nm("the default display of a version object")
+    otherwise do
+      what = "script block"; if k == "obj" then what = x~type
+      if loose then out~append("<" || what || ">" || "0a"x)
+      else self~nm("the default display of a" what "object")
+    end
+  end
+
+/* ---- the console's formatter: tables, lists, matched lines */
+::method fmtShapeOf
+  use strict arg x
+  return x~type || ":" || x~keys~makeString("L", "01"x)
+
+::method fmtAdd
+  expose fmtBuf fmtShape
+  use strict arg x
+  shape = self~fmtShapeOf(x)
+  if fmtShape \== "", shape \== fmtShape then do
+    self~fmtFlush
+    self~nm("objects of two shapes in one output")
+  end
+  fmtShape = shape; fmtBuf~append(x)
+
+::method fmtFlush
+  expose out fmtBuf fmtStarted fmtWidths
+  if \var("FMTBUF") then return
+  if fmtBuf~items = 0 then return
+  rows = fmtBuf; fmtBuf = .array~new
+  nl = "0a"x
+  first = rows[1]
+  select
+    when first~type == "matchinfo" then do
+      if \fmtStarted then out~append(nl)
+      do r over rows; out~append(r~get("Line") || nl); end
+    end
+    when first~type == "service" then do
+      /* the view of a service: Status 8, Name 18, DisplayName 38; what is longer ends in an ellipsis */
+      if \fmtStarted then out~append(nl || "Status   Name               DisplayName" || nl || "------   ----               -----------" || nl)
+      do r over rows
+        out~append((self~str(r~get("Status"))~left(8) self~fmtCut(self~str(r~get("Name")), 18)~left(18) self~fmtCut(self~str(r~get("DisplayName")), 38))~strip("T") || nl)
+      end
+    end
+    when first~type == "registrykey" then do
+      /* the view of a key of the registry: the hive line, then Name 30 and its values as "name : value", colons in line */
+      if \fmtStarted then out~append(nl || "    Hive:" first~get("Parent") || nl || nl || "Name                           Property" || nl || "----                           --------" || nl)
+      do r over rows
+        vals = r~get("Values"); w = 0
+        do v over vals; w = max(w, v[1]~length); end
+        line = self~fmtCut(r~get("PSChildName"), 30)~left(31)
+        if vals~items = 0 then out~append(line~strip("T") || nl)
+        do v over vals
+          out~append(line || v[1]~left(w) ":" self~str(self~regValueOf(v[2], v[3])) || nl); line = ""~left(31)
+        end
+      end
+    end
+    when first~keys~items >= 5 then do r over rows
+      out~append(nl || self~fmtListOf(r, r~keys))
+    end
+    otherwise do
+      cols = self~fmtColumns(first~keys)
+      if \fmtStarted then do
+        fmtWidths = self~fmtMeasure(rows, cols)
+        out~append(nl || self~fmtHead(rows, cols, fmtWidths))
+      end
+      out~append(self~fmtRows(rows, cols, fmtWidths, .true))
+    end
+  end
+  fmtStarted = .true
+
+::method fmtCut
+  use strict arg text, width
+  if text~length <= width then return text
+  return text~left(width - 1) || "e280a6"x          /* the ellipsis of PowerShell 7 */
+
+/* columns: Array of (title, name or block) */
+::method fmtColumns
+  use strict arg props
+  cols = .array~new
+  do pr over props
+    if psKind(pr) == "obj" then do
+      if pr~type \== "hashtable" & pr~type \== "ordered" then self~nm("this kind of -Property value")
+      title = .nil; what = .nil
+      do key over pr~keys
+        low = key~lower
+        if wordpos(low, "n name l label") > 0 then title = self~str(pr~get(key))
+        else if wordpos(low, "e expression") > 0 then what = pr~get(key)
+        else self~nm("the key" key "of a calculated property")
+      end
+      if what == .nil then self~perr("The Expression key is missing from the calculated property.")
+      if title == .nil then do
+        if psKind(what) == "block" then self~nm("a calculated property without a name")
+        title = self~str(what)
+      end
+      cols~append(.array~of(title, what))
+    end
+    else do
+      name = self~str(pr)
+      if name~verify("*?[", "M") > 0 then self~nm("a wildcard in -Property")
+      cols~append(.array~of(name, name))
+    end
+  end
+  return cols
+
+::method fmtValue
+  use strict arg row, col
+  what = col[2]
+  if psKind(what) == "block" then return self~collapse(self~invoke(what~stmts, row, .array~new))
+  return self~getMember(row, what)
+
+/* a cell: its text, and whether it stands at the right (numbers and booleans) */
+::method fmtCell
+  use strict arg v
+  k = psKind(v)
+  if k == "num" then do
+    if v~dbl then self~nm("a double in a table or a list")
+    if v~v~pos(".") > 0 then self~nm("a number with decimals in a table or a list")
+  end
+  if k == "arr" | k == "block" then self~nm("an array or a script block in a table or a list")
+  if k == "obj" then do
+    if wordpos(v~type, "hashtable ordered custom") > 0 then self~nm("an object in a table or a list")
+  end
+  return self~str(v)
+
+::method fmtMeasure
+  use strict arg rows, cols
+  w = .array~new
+  do c over cols; w~append(c[1]~length); end
+  do r over rows
+    do i = 1 to cols~items
+      w[i] = max(w[i], self~fmtCell(self~fmtValue(r, cols[i]))~length)
+    end
+  end
+  return w
+
+::method fmtRight
+  use strict arg rows, cols, i
+  k = psKind(self~fmtValue(rows[1], cols[i]))
+  return k == "num" | k == "bool"
+
+::method fmtLine
+  use strict arg cells, rows, cols, widths
+  line = ""
+  do i = 1 to cols~items
+    if i > 1 then line = line || " "
+    if self~fmtRight(rows, cols, i) then line = line || cells[i]~right(widths[i])
+    else line = line || cells[i]~left(widths[i])
+  end
+  return line~strip("T")
+
+::method fmtHead
+  use strict arg rows, cols, widths
+  names = .array~new; dashes = .array~new
+  do c over cols; names~append(c[1]); dashes~append(copies("-", c[1]~length)); end
+  nl = "0a"x
+  return self~fmtLine(names, rows, cols, widths) || nl || self~fmtLine(dashes, rows, cols, widths) || nl
+
+::method fmtRows
+  use strict arg rows, cols, widths, fixed
+  text = ""
+  do r over rows
+    cells = .array~new
+    do i = 1 to cols~items
+      cell = self~fmtCell(self~fmtValue(r, cols[i]))
+      if cell~length > widths[i] then self~nm("a table row wider than the rows before it")
+      cells~append(cell)
+    end
+    /* the alignment of a column is that of its first row */
+    text = text || self~fmtLine(cells, rows, cols, widths) || "0a"x
+  end
+  return text
+
+::method fmtListOf
+  use strict arg row, props
+  cols = self~fmtColumns(props)
+  w = 0
+  do c over cols; w = max(w, c[1]~length); end
+  text = ""
+  do c over cols
+    text = text || c[1]~left(w) || " : " || self~fmtCell(self~fmtValue(row, c)) || "0a"x
+  end
+  return text
+
+/* the objects a Format- cmdlet may show: custom ones, and a module's */
+::method fmtInput
+  use strict arg b, what
+  rows = .array~new
+  if b["input"] == .nil then return rows
+  do x over b["input"]
+    if psKind(x) \== "obj" then self~nm(what "of a value that is not an object")
+    if wordpos(x~type, "service file directory process pathinfo version hashtable ordered formatted matchinfo") > 0 then self~nm(what "of a" x~type "object")
+    rows~append(x)
+  end
+  return rows
+
+::method fmtProps
+  use strict arg b, rows
+  props = self~p(b, "property", 1)
+  if props == .nil then return rows[1]~keys
+  return self~enum(props)
+
+::method fmtResult
+  use strict arg text
+  o = .PsObj~new("formatted"); o~set("Text", text)
+  return .array~of(o)
+
+::method CMD_FORMAT_TABLE
+  use strict arg b
+  if self~has(b, "wrap") then self~nm("Format-Table -Wrap")
+  rows = self~fmtInput(b, "Format-Table")
+  if rows~items = 0 then return .array~new
+  cols = self~fmtColumns(self~fmtProps(b, rows))
+  if cols~items > 10 then self~nm("a table of more than 10 columns")
+  widths = self~fmtMeasure(rows, cols)
+  text = "0a"x
+  if \self~has(b, "hidetableheaders") then text = text || self~fmtHead(rows, cols, widths)
+  return self~fmtResult(text || self~fmtRows(rows, cols, widths, .false) || "0a"x)
+
+::method CMD_FORMAT_LIST
+  use strict arg b
+  rows = self~fmtInput(b, "Format-List")
+  if rows~items = 0 then return .array~new
+  props = self~fmtProps(b, rows)
+  text = ""
+  do r over rows; text = text || "0a"x || self~fmtListOf(r, props); end
+  return self~fmtResult(text || "0a"x)
+
+::method CMD_SELECT_STRING
+  use strict arg b
+  if b["named"]~hasIndex("path") then self~nm("Select-String -Path")
+  if b["pos"]~items > 1 then self~nm("Select-String with a path")
+  pat = self~p(b, "pattern", 1)
+  if pat == .nil then self~perr("Cannot bind argument to parameter 'Pattern' because it is null.")
+  if psKind(pat) == "arr" then self~nm("Select-String with more than one pattern")
+  pat = self~str(pat)
+  cs = self~has(b, "casesensitive"); simple = self~has(b, "simplematch")
+  neg = self~has(b, "notmatch"); quiet = self~has(b, "quiet")
+  out = .array~new
+  if b["input"] == .nil then return out
+  n = 0
+  do x over b["input"]
+    self~tick
+    n = n + 1
+    line = self~str(x)        /* an object is searched as its text: @{Name=Priya} */
+    if simple then do
+      if cs then hit = line~pos(pat) > 0
+      else hit = line~lower~pos(pat~lower) > 0
+    end
+    else hit = .PsRegex~new(pat, cs)~find(line) \== .nil
+    if neg then hit = \hit
+    if \hit then iterate
+    if quiet then return .array~of(.PsTrue)
+    o = .PsObj~new("matchinfo")
+    o~set("Line", line); o~set("LineNumber", .PsN~new(n)); o~set("Pattern", pat)
+    out~append(o)
+  end
+  if quiet then self~nm("Select-String -Quiet when nothing matches")
+  return out
+
+::method runPipe
+  use strict arg st
+  elems = st[2]
+  cur = .nil
+  do k = 1 to elems~items
+    e = elems[k]
+    if e[1] == "expr" then cur = self~enum(self~eval(e[2]))
+    else cur = self~runCmd(e, cur)
+  end
+  redir = st[3]
+  if redir \== .nil, redir[1] \== "2>" then do
+    target = self~eval(redir[2])
+    if psKind(target) == "null" then return .array~new
+    self~writeFile(self~str(target), cur, redir[1] == ">>", "outfile", .nil)
+    return .array~new
+  end
+  return cur
+
+/* ---------------------------------------------------------------- commands */
+::method aliases
+  expose pc aliasTable
+  if var("aliasTable") then return aliasTable
+  a = .directory~new
+  list = "% foreach-object foreach foreach-object ? where-object where where-object echo write-output write write-output" -
+    "gc get-content cat get-content type get-content ac add-content gci get-childitem ls get-childitem dir get-childitem" -
+    "cd set-location sl set-location chdir set-location pwd get-location gl get-location ni new-item" -
+    "rm remove-item del remove-item erase remove-item rd remove-item ri remove-item rmdir remove-item" -
+    "cp copy-item copy copy-item cpi copy-item mv move-item move move-item mi move-item ren rename-item rni rename-item" -
+    "select select-object sort sort-object measure measure-object gsv get-service sasv start-service spsv stop-service" -
+    "gps get-process ps get-process kill stop-process spps stop-process cls clear-host clear clear-host sleep start-sleep" -
+    "gu get-unique gi get-item md mkdir iwr invoke-webrequest irm invoke-restmethod iex invoke-expression" -
+    "ft format-table fl format-list sls select-string group group-object tee tee-object gm get-member"
+  do i = 1 to list~words by 2; a[list~word(i)] = list~word(i + 1); end
+  /* Windows PowerShell 5.1 only */
+  if pc~dialect == "ps51" then do
+    a["sc"] = "set-content"; a["curl"] = "invoke-webrequest"; a["wget"] = "invoke-webrequest"
+  end
+  a["ft"] = "format-table"; a["fl"] = "format-list"; a["sls"] = "select-string"
+  aliasTable = a
+  return a
+
+/* cmdlet -> parameters; ! marks a switch */
+::method cmdlets
+  expose cmdletTable
+  if var("cmdletTable") then return cmdletTable
+  c = .directory~new
+  c["write-output"] = "inputobject noenumerate!"
+  c["write-host"] = "object nonewline! foregroundcolor backgroundcolor separator"
+  c["write-error"] = "message"
+  c["write-verbose"] = "message"
+  c["write-debug"] = "message"
+  c["foreach-object"] = "process membername begin end"
+  c["where-object"] = "filterscript value eq ne gt ge lt le like notlike match notmatch contains notcontains in notin not!"
+  c["select-object"] = "property first last skip unique! expandproperty"
+  c["sort-object"] = "property descending! unique! casesensitive!"
+  c["measure-object"] = "property sum! average! maximum! minimum! line! word! character!"
+  c["get-content"] = "path raw! totalcount first head tail last encoding"
+  c["set-content"] = "path value nonewline! encoding force!"
+  c["add-content"] = "path value nonewline! encoding force!"
+  c["out-file"] = "filepath append! encoding nonewline! force!"
+  c["get-childitem"] = "path filter recurse! file! directory! name! force!"
+  c["get-item"] = "path"
+  c["test-path"] = "path pathtype"
+  c["get-itemproperty"] = "path name"
+  c["get-itempropertyvalue"] = "path name"
+  c["remove-itemproperty"] = "path name"
+  c["set-itemproperty"] = "path name value type"
+  c["new-itemproperty"] = "path name value propertytype force!"
+  c["new-item"] = "path itemtype name value force! type"
+  c["mkdir"] = "path force!"
+  c["remove-item"] = "path recurse! force!"
+  c["copy-item"] = "path destination recurse! force!"
+  c["move-item"] = "path destination force!"
+  c["rename-item"] = "path newname force!"
+  c["get-location"] = ""
+  c["set-location"] = "path"
+  c["join-path"] = "path childpath"
+  c["split-path"] = "path leaf! parent!"
+  c["out-null"] = ""
+  c["get-unique"] = ""
+  c["get-service"] = "name"
+  c["start-service"] = "name"
+  c["set-service"] = "name startuptype status"
+  c["stop-service"] = "name force!"
+  c["restart-service"] = "name force!"
+  c["get-process"] = "name id"
+  c["stop-process"] = "name id force!"
+  c["start-sleep"] = "seconds milliseconds"
+  c["clear-host"] = ""
+  c["format-table"] = "property autosize! hidetableheaders! wrap!"
+  c["format-list"] = "property"
+  c["select-string"] = "pattern path simplematch! casesensitive! notmatch! quiet!"
+  cmdletTable = c
+  return c
+
+::method runCmd
+  expose funcs pc
+  use strict arg e, input
+  self~tick
+  name = e[2]
+  if e[4] then do
+    v = self~eval(name)
+    if psKind(v) == "block" then do
+      args = .array~new
+      do a over e[3]
+        if a[1] == "pos" then args~append(self~eval(a[2]))
+      end
+      return self~invoke(v~stmts, .PsNull, args)
+    end
+    name = self~str(v)
+  end
+  low = name~lower
+  f = funcs~at(low)
+  if f \== .nil then return self~callFunc(f, e[3])
+  al = self~aliases~at(low)
+  if al \== .nil then low = al
+  spec = self~cmdlets~at(low)
+  mod = .nil
+  if spec == .nil then do
+    mod = self~moduleFor(low)
+    if mod \== .nil then spec = mod~cmdlets[low]
+  end
+  if spec == .nil then do
+    exe = low; if exe~right(4) == ".exe" then exe = exe~left(exe~length - 4)
+    do m over self~modules
+      if m~hasMethod("refuses") then do
+        if m~refuses(low) then self~nm("the cmdlet" name)
+      end
+    end
+    nat = self~nativeFor(exe)
+    if nat \== .nil then do
+      /* a program gets its arguments as words, as cmd.exe would hand them over */
+      words = .array~new
+      do a over e[3]
+        if a[1] == "pos" then words~append(self~str(self~eval(a[2])))
+        else do
+          words~append("-" || a[2])
+          if a[3] \== .nil then words~append(self~str(self~eval(a[3])))
+        end
+      end
+      return nat~runNative(self, exe, words)
+    end
+    known = "get-date select-string group-object format-table format-list out-string invoke-webrequest invoke-restmethod" -
+      "invoke-expression get-member convertto-json convertfrom-json import-csv export-csv get-random read-host tee-object" -
+      "compare-object get-command get-help start-process set-variable get-variable new-object add-member get-itemproperty" -
+      "set-itemproperty get-acl test-connection out-host write-warning resolve-path get-filehash set-executionpolicy" -
+      "get-executionpolicy convertto-csv set-service new-service get-ciminstance get-wmiobject clear-content" -
+      "push-location pop-location pushd popd enter-pssession exit-pssession invoke-command new-pssession remove-pssession get-pssession"
+    if wordpos(low, known) > 0 then self~nm("the cmdlet" name)
+    exe = low; if exe~right(4) == ".exe" then exe = exe~left(exe~length - 4)
+    native = "cmd ipconfig ping findstr robocopy xcopy tasklist taskkill net sc whoami hostname curl tar ssh git python node npm" -
+      "notepad explorer attrib icacls choice timeout reg schtasks wmic systeminfo powershell pwsh certutil msiexec winget" -
+      "netsh nslookup tracert fc comp more wsl"
+    if wordpos(exe, native) > 0 then self~nm("the program" name)
+    if low~pos("\") > 0 | low~pos("/") > 0 then self~nm("running a script or program by its path")
+    self~perr("The term '" || name || "' is not recognized as a name of a cmdlet, function, script file, or executable program." || "0a"x || "Check the spelling of the name, or if a path was included, verify that the path is correct and try again.")
+  end
+  more = ""
+  if mod \== .nil then do
+    if mod~hasMethod("unmodelled") then more = mod~unmodelled(low)
+  end
+  b = self~bind(e[3], spec, name, mod \== .nil, more)
+  b["input"] = input
+  if mod \== .nil then return mod~run(self, low, b)
+  return self~send("CMD_" || low~changestr("-", "_")~upper, b)
+
+/* arguments against a parameter list: positional values, named values */
+::method bind
+  use strict arg args, spec, name, forModule = .false, more = ""
+  common = "erroraction ea verbose! debug! whatif! confirm! passthru! warningaction"
+  all = spec common more
+  b = .directory~new
+  pos = .array~new; named = .directory~new
+  i = 1
+  do while i <= args~items
+    a = args[i]
+    if a[1] == "pos" then do; pos~append(self~eval(a[2])); i = i + 1; iterate; end
+    p = a[2]~lower
+    hit = ""
+    do w over all~makeArray(" ")
+      bare = w~strip("T", "!")
+      if bare == p then do; hit = w; leave; end
+    end
+    if hit == "" then do
+      n = 0
+      do w over all~makeArray(" ")
+        if w~left(p~length) == p then do; hit = w; n = n + 1; end
+      end
+      if n > 1 then self~perr("Parameter cannot be processed because the parameter name '" || a[2] || "' is ambiguous.")
+      if n = 0 then self~perr("A parameter cannot be found that matches parameter name '" || a[2] || "'.")
+    end
+    key = hit~strip("T", "!")
+    /* a parameter the real cmdlet has and the module does not model: said, not "cannot be found" */
+    do w over more~makeArray(" ")
+      if w~strip("T", "!") == key, wordpos(hit, spec common) = 0 then self~nm("the parameter -" || a[2] "of" name)
+    end
+    if key == "whatif", \forModule then self~nm("-WhatIf")
+    if a[3] \== .nil then named[key] = self~eval(a[3])
+    else if hit~right(1) == "!" then named[key] = .PsTrue
+    else do
+      if i = args~items then self~perr("Missing an argument for parameter '" || a[2] || "'. Specify a parameter of type 'System.Object' and try again.")
+      if args[i + 1][1] \== "pos" then self~perr("Missing an argument for parameter '" || a[2] || "'. Specify a parameter of type 'System.Object' and try again.")
+      named[key] = self~eval(args[i + 1][2])
+      i = i + 1
+    end
+    i = i + 1
+  end
+  b["pos"] = pos; b["named"] = named; b["name"] = name
+  return b
+
+/* a parameter by name, else by position */
+::method p
+  use strict arg b, name, k = 0
+  v = b["named"]~at(name)
+  if v \== .nil then return v
+  if k > 0, k <= b["pos"]~items then return b["pos"][k]
+  return .nil
+
+::method has
+  use strict arg b, name
+  v = b["named"]~at(name)
+  if v == .nil then return .false
+  return psTruthy(v)
+
+/* an error a cmdlet reports and then carries on */
+::method cmdErr
+  expose quiet
+  use strict arg b, msg
+  ea = b["named"]~at("erroraction")
+  if ea == .nil then ea = b["named"]~at("ea")
+  mode = ""
+  if ea \== .nil then mode = self~str(ea)~lower
+  if mode == "stop" then self~perr(msg)
+  if mode == "silentlycontinue" | mode == "ignore" | mode == "0" then do
+    was = quiet; quiet = .true
+    self~fail(msg)
+    quiet = was
+    return
+  end
+  self~fail(b["name"] || ": " || msg)
+
+/* a script block run with $_ and $args */
+::method invoke
+  expose scopes
+  use strict arg stmts, item, args
+  top = scopes[scopes~items]
+  old = top~at("_"); oldArgs = top~at("args")
+  top["_"] = item; top["args"] = args
+  list = self~collect(stmts)
+  if old == .nil then top~remove("_"); else top["_"] = old
+  if oldArgs == .nil then top~remove("args"); else top["args"] = oldArgs
+  return list
+
+::method callFunc
+  expose scopes
+  use strict arg f, args
+  params = f[3]; body = f[4]
+  if body~items > 0, body[1][1] == "param" then params = body[1][2]
+  spec = ""
+  do pr over params; spec = spec pr[1]~lower; end
+  b = self~bind(args, spec~strip, f[2])
+  local = .directory~new
+  k = 0
+  extra = .array~new
+  taken = .directory~new
+  do pr over params
+    v = b["named"]~at(pr[1]~lower)
+    if v \== .nil then do; local[pr[1]~lower] = v; taken[pr[1]~lower] = 1; end
+  end
+  do pr over params
+    if taken~hasIndex(pr[1]~lower) then iterate
+    k = k + 1
+    if k <= b["pos"]~items then local[pr[1]~lower] = b["pos"][k]
+    else if pr[2] \== .nil then local[pr[1]~lower] = self~eval(pr[2])
+  end
+  do j = k + 1 to b["pos"]~items; extra~append(b["pos"][j]); end
+  local["args"] = extra
+  scopes~append(local)
+  list = self~collect(body)
+  scopes~delete(scopes~items)
+  return list
+
+/* ---------------------------------------------------------------- the cmdlets */
+::method CMD_WRITE_OUTPUT
+  use strict arg b
+  out = .array~new
+  v = b["named"]~at("inputobject")
+  if v \== .nil then do x over self~enum(v); out~append(x); end
+  do a over b["pos"]
+    do x over self~enum(a); out~append(x); end
+  end
+  if v == .nil, b["pos"]~items = 0, b["input"] \== .nil then return b["input"]
+  return out
+
+::method CMD_WRITE_HOST
+  expose out
+  use strict arg b
+  parts = .array~new
+  v = b["named"]~at("object")
+  if v \== .nil then parts~append(self~str(v))
+  do a over b["pos"]; parts~append(self~str(a)); end
+  sep = " "
+  if b["named"]~hasIndex("separator") then sep = self~str(b["named"]["separator"])
+  out~append(parts~makeString("L", sep))
+  if \self~has(b, "nonewline") then out~append("0a"x)
+  return .array~new
+
+::method CMD_WRITE_ERROR
+  use strict arg b
+  self~fail("Write-Error: " || self~str(self~p(b, "message", 1)))
+  return .array~new
+
+::method CMD_WRITE_VERBOSE
+  use strict arg b
+  return .array~new
+::method CMD_WRITE_DEBUG
+  use strict arg b
+  return .array~new
+::method CMD_OUT_NULL
+  use strict arg b
+  return .array~new
+::method CMD_START_SLEEP
+  use strict arg b
+  return .array~new
+::method CMD_CLEAR_HOST
+  use strict arg b
+  return .array~new
+
+::method CMD_FOREACH_OBJECT
+  use strict arg b
+  out = .array~new
+  what = self~p(b, "process", 1)
+  if what == .nil then what = b["named"]~at("membername")
+  if what == .nil then self~perr("ForEach-Object: Parameter set cannot be resolved using the specified named parameters.")
+  if b["pos"]~items > 1 then self~nm("ForEach-Object with several script blocks")
+  if b["input"] == .nil then return out
+  do x over b["input"]
+    self~tick
+    if psKind(what) == "block" then do y over self~invoke(what~stmts, x, .array~new); out~append(y); end
+    else do
+      name = self~str(what)
+      v = self~getMember(x, name)
+      if psKind(v) == "null", psKind(x) == "str" then v = self~callMethod(x, name, .array~new)
+      if psKind(v) \== "null" then do y over self~enum(v); out~append(y); end
+    end
+  end
+  return out
+
+::method CMD_WHERE_OBJECT
+  use strict arg b
+  out = .array~new
+  if b["input"] == .nil then return out
+  what = self~p(b, "filterscript", 1)
+  if what == .nil then self~perr("Where-Object: The specified operator requires both the -Property and -Value parameters.")
+  if psKind(what) == "block" then do
+    do x over b["input"]
+      self~tick
+      if psTruthy(self~collapse(self~invoke(what~stmts, x, .array~new))) then out~append(x)
+    end
+    return out
+  end
+  prop = self~str(what)
+  op = ""
+  do o over .array~of("eq", "ne", "gt", "ge", "lt", "le", "like", "notlike", "match", "notmatch", "contains", "notcontains", "in", "notin")
+    if b["named"]~hasIndex(o) then op = o
+  end
+  do x over b["input"]
+    v = self~getMember(x, prop)
+    if op == "" then hit = psTruthy(v)
+    else hit = psTruthy(self~binop(op, v, b["named"][op], .false))
+    if self~has(b, "not") then hit = \hit
+    if hit then out~append(x)
+  end
+  return out
+
+::method CMD_SELECT_OBJECT
+  use strict arg b
+  list = b["input"]
+  if list == .nil then list = .array~new
+  if b["named"]~hasIndex("skip") then do
+    n = self~num(b["named"]["skip"])~v
+    if n >= list~items then list = .array~new
+    else list = list~section(n + 1)
+  end
+  if b["named"]~hasIndex("first") then do
+    n = self~num(b["named"]["first"])~v
+    if n < list~items then list = list~section(1, n)
+  end
+  if b["named"]~hasIndex("last") then do
+    n = self~num(b["named"]["last"])~v
+    if n < list~items then list = list~section(list~items - n + 1)
+  end
+  if b["named"]~hasIndex("expandproperty") then do
+    name = self~str(b["named"]["expandproperty"])
+    out = .array~new
+    do x over list
+      v = self~getMember(x, name)
+      if psKind(v) \== "null" then do y over self~enum(v); out~append(y); end
+    end
+    list = out
+  end
+  props = self~p(b, "property", 1)
+  if props \== .nil then do
+    out = .array~new
+    do x over list
+      o = .PsObj~new("custom")
+      do pr over self~enum(props); o~set(self~str(pr), self~getMember(x, self~str(pr))); end
+      out~append(o)
+    end
+    list = out
+  end
+  if self~has(b, "unique") then do
+    /* Select-Object -Unique compares with case */
+    seen = .directory~new; out = .array~new
+    do x over list
+      key = psKind(x) || ":" || self~str(x)
+      if seen~hasIndex(key) then iterate
+      seen[key] = 1; out~append(x)
+    end
+    list = out
+  end
+  return list
+
+::method sortKey
+  use strict arg x, prop
+  if prop \== .nil then return self~getMember(x, prop)
+  return x
+
+/* numbers by value, everything else as text without case */
+::method order
+  use strict arg a, b, cs
+  if psKind(a) == "num", psKind(b) == "num" then do
+    if a~v < b~v then return -1
+    if a~v > b~v then return 1
+    return 0
+  end
+  if psKind(a) == "num" | psKind(b) == "num" then do
+    if psKind(a) == "str" | psKind(b) == "str" then self~nm("sorting numbers and strings together")
+  end
+  as = self~str(a); bs = self~str(b)
+  if cs then return as~compareTo(bs)
+  return as~caselessCompareTo(bs)
+
+::method CMD_SORT_OBJECT
+  use strict arg b
+  list = b["input"]
+  if list == .nil then return .array~new
+  prop = self~p(b, "property", 1)
+  if prop \== .nil then prop = self~str(prop)
+  cs = self~has(b, "casesensitive")
+  desc = self~has(b, "descending")
+  out = .array~new
+  do x over list
+    k = self~sortKey(x, prop)
+    at = out~items + 1
+    do j = out~items to 1 by -1
+      c = self~order(self~sortKey(out[j], prop), k, cs)
+      if desc then c = -c
+      if c <= 0 then leave
+      at = j
+    end
+    if at = 1 then out~insert(x, .nil)
+    else out~insert(x, at - 1)
+  end
+  if self~has(b, "unique") then do
+    u = .array~new
+    do x over out
+      if u~items > 0 then if self~order(self~sortKey(u[u~items], prop), self~sortKey(x, prop), cs) = 0 then iterate
+      u~append(x)
+    end
+    out = u
+  end
+  return out
+
+::method CMD_MEASURE_OBJECT
+  use strict arg b
+  list = b["input"]
+  if list == .nil then list = .array~new
+  o = .PsObj~new("measure")
+  numeric digits 20
+  if self~has(b, "line") | self~has(b, "word") | self~has(b, "character") then do
+    lines = 0; words = 0; chars = 0
+    do x over list
+      t = self~str(x)
+      lines = lines + t~countStr("0a"x) + 1
+      words = words + t~translate("  ", "0a0d"x)~words
+      chars = chars + t~length
+    end
+    if self~has(b, "line") then o~set("Lines", .PsN~new(lines))
+    if self~has(b, "word") then o~set("Words", .PsN~new(words))
+    if self~has(b, "character") then o~set("Characters", .PsN~new(chars))
+    return .array~of(o)
+  end
+  prop = self~p(b, "property", 1)
+  o~set("Count", .PsN~new(list~items))
+  if self~has(b, "sum") | self~has(b, "average") | self~has(b, "maximum") | self~has(b, "minimum") then do
+    sum = 0; max = .nil; min = .nil; dbl = .false
+    do x over list
+      if prop \== .nil then x = self~getMember(x, self~str(prop))
+      n = self~num(x)
+      dbl = dbl | n~dbl
+      sum = sum + n~v
+      if max == .nil then do; max = n~v; min = n~v; end
+      if n~v > max then max = n~v
+      if n~v < min then min = n~v
+    end
+    if self~has(b, "sum") then o~set("Sum", .PsN~new(sum, dbl))
+    if self~has(b, "average"), list~items > 0 then do
+      avg = sum / list~items
+      o~set("Average", .PsN~new(avg, avg \= avg~trunc))
+    end
+    if self~has(b, "maximum"), max \== .nil then o~set("Maximum", .PsN~new(max, dbl))
+    if self~has(b, "minimum"), min \== .nil then o~set("Minimum", .PsN~new(min, dbl))
+  end
+  return .array~of(o)
+
+::method CMD_GET_UNIQUE
+  use strict arg b
+  out = .array~new
+  if b["input"] == .nil then return out
+  do x over b["input"]
+    if out~items > 0 then if self~str(out[out~items]) == self~str(x) then iterate
+    out~append(x)
+  end
+  return out
+
+/* the paths a cmdlet is given: -Path, a position, or the pipeline */
+::method paths
+  expose pc
+  use strict arg b, k = 1
+  v = self~p(b, "path", k)
+  if v == .nil, b["input"] \== .nil then v = b["input"]
+  out = .array~new
+  if v == .nil then return out
+  do x over self~enum(v)
+    if psKind(x) == "obj" then x = x~get("FullName")
+    if self~regKey(self~str(x)) \== "" then self~nm("the registry in" b["name"])       /* Test-Path, New-Item, Get-ChildItem, Remove-Item and the ItemProperty cmdlets know it */
+    out~append(self~str(x))
+  end
+  return out
+
+/* ---- the registry: HKLM: and HKCU: */
+/* a path of the registry -> "HKLM\Software\X" without a last backslash; "" when it is no path of the registry */
+::method regKey
+  use strict arg path
+  low = path~lower; hive = ""
+  do pair over .array~of("hklm:\ HKLM", "hkcu:\ HKCU", "hklm: HKLM", "hkcu: HKCU", "registry::hkey_local_machine\ HKLM", "registry::hkey_current_user\ HKCU", "registry::hkey_local_machine HKLM", "registry::hkey_current_user HKCU")
+    parse var pair prefix hive
+    if low~abbrev(prefix) then return (hive || "\" || path~substr(prefix~length + 1))~strip("T", "\")
+  end
+  return ""
+
+::method regShow                            /* as PowerShell writes it in a message */
+  use strict arg key
+  return key~left(4) || ":" || key~substr(5)
+
+::method regLong
+  use strict arg key
+  if key~left(4) == "HKLM" then return "HKEY_LOCAL_MACHINE" || key~substr(5)
+  return "HKEY_CURRENT_USER" || key~substr(5)
+
+/* is the key there? The hive itself always is */
+::method regHas
+  expose pc
+  use strict arg key
+  if key~pos("\") = 0 then return .true
+  /* the keys that every Windows has */
+  if wordpos(key~lower, "hklm\software hklm\system hklm\software\policies hklm\software\microsoft hkcu\software hkcu\software\policies hkcu\software\microsoft hkcu\environment") > 0 then return .true
+  low = key~lower || "\"
+  do k over pc~registry~allIndexes; if k~lower~abbrev(low) then return .true; end
+  return .false
+
+/* the values of a key -> Array of (name, type, value), sorted by name */
+::method regValues
+  expose pc
+  use strict arg key
+  low = key~lower || "\"; out = .array~new
+  do k over pc~registry~allIndexes~sort
+    if \k~lower~abbrev(low) then iterate
+    name = k~substr(low~length + 1); if name == "" | name~pos("\") > 0 then iterate
+    out~append(.array~of(name, pc~registry[k][1], pc~registry[k][2]))
+  end
+  return out
+
+::method regIndex                           /* the index of a value as it is written in the registry, or .nil */
+  expose pc
+  use strict arg key, name
+  low = (key || "\" || name)~lower
+  do k over pc~registry~allIndexes; if k~lower == low then return k; end
+  return .nil
+
+::method regValueOf                         /* (type, value) -> a value of PowerShell */
+  use strict arg type, value
+  if wordpos(type~lower, "dword qword") > 0, datatype(value, "W") then return .PsN~new(value)
+  return value
+
+::method regPath private                    /* the key that -Path names, checked; "" after an error */
+  use strict arg b, cmdlet
+  path = self~p(b, "path", 1)
+  if path == .nil then self~perr(cmdlet || ": Cannot bind argument to parameter 'Path' because it is null.")
+  key = self~regKey(self~str(path))
+  if key == "" then self~nm(cmdlet "on a path that is not in the registry")
+  if \self~regHas(key) then do; self~cmdErr(b, "Cannot find path '" || self~str(path) || "' because it does not exist."); return ""; end
+  return key
+
+::method CMD_GET_ITEMPROPERTY
+  use strict arg b
+  out = .array~new
+  key = self~regPath(b, "Get-ItemProperty"); if key == "" then return out
+  want = self~p(b, "name", 2)
+  o = .PsObj~new("custom"); found = .false
+  do v over self~regValues(key)
+    if want \== .nil then if \v[1]~caselessEquals(self~str(want)) then iterate
+    o~set(v[1], self~regValueOf(v[2], v[3])); found = .true
+  end
+  if want \== .nil, \found then do; self~cmdErr(b, "Property" self~str(want) "does not exist at path" self~regLong(key) || "."); return out; end
+  if \found then return out                  /* a key without values gives nothing */
+  up = ""; if key~lastPos("\") > 5 then up = key~left(key~lastPos("\") - 1); else up = key~left(4)
+  o~set("PSPath", "Microsoft.PowerShell.Core\Registry::" || self~regLong(key))
+  o~set("PSParentPath", "Microsoft.PowerShell.Core\Registry::" || self~regLong(up))
+  o~set("PSChildName", key~substr(key~lastPos("\") + 1))
+  o~set("PSDrive", key~left(4)); o~set("PSProvider", "Microsoft.PowerShell.Core\Registry")
+  out~append(o)
+  return out
+
+::method CMD_GET_ITEMPROPERTYVALUE
+  expose pc
+  use strict arg b
+  out = .array~new
+  key = self~regPath(b, "Get-ItemPropertyValue"); if key == "" then return out
+  want = self~p(b, "name", 2)
+  if want == .nil then self~perr("Get-ItemPropertyValue: Cannot bind argument to parameter 'Name' because it is null.")
+  k = self~regIndex(key, self~str(want))
+  if k == .nil then do; self~cmdErr(b, "Property" self~str(want) "does not exist at path" self~regLong(key) || "."); return out; end
+  out~append(self~regValueOf(pc~registry[k][1], pc~registry[k][2]))
+  return out
+
+::method regSet private
+  expose pc
+  use strict arg b, cmdlet, typeName, mustBeNew
+  out = .array~new
+  key = self~regPath(b, cmdlet); if key == "" then return out
+  want = self~p(b, "name", 2); value = self~p(b, "value", 3)
+  if want == .nil then self~perr(cmdlet || ": Cannot bind argument to parameter 'Name' because it is null.")
+  if value == .nil then value = ""
+  k = self~regIndex(key, self~str(want))
+  if k \== .nil, mustBeNew, \self~has(b, "force") then do; self~cmdErr(b, "The property already exists."); return out; end
+  type = ""; if b["named"]~hasIndex(typeName) then type = self~str(b["named"][typeName])
+  if type == "" then do
+    if k \== .nil then type = pc~registry[k][1]
+    else if psKind(value) == "num" then type = "DWord"
+    else type = "String"
+  end
+  known = "String ExpandString DWord QWord"
+  if wordpos(type~lower, known~lower) = 0 then self~nm("the registry type" type)
+  type = known~word(wordpos(type~lower, known~lower))
+  text = self~str(value)
+  if wordpos(type, "DWord QWord") > 0, \datatype(text, "W") then do; self~cmdErr(b, "The parameter is incorrect."); return out; end
+  if k == .nil then k = key || "\" || self~str(want)
+  pc~registry[k] = .array~of(type, text)
+  pc~effect("regset" k)
+  return out
+
+::method CMD_SET_ITEMPROPERTY
+  use strict arg b
+  return self~regSet(b, "Set-ItemProperty", "type", .false)
+
+/* Windows shows the new value with its PS properties; here nothing is shown */
+::method CMD_NEW_ITEMPROPERTY
+  use strict arg b
+  return self~regSet(b, "New-ItemProperty", "propertytype", .true)
+
+::method item
+  expose pc
+  use strict arg n
+  o = .PsObj~new("item")
+  full = n["path"]; leaf = .WinPC~leafOf(full)
+  o~set("Name", leaf); o~set("FullName", full)
+  o~set("PSIsContainer", psB(n["type"] == "d"))
+  if n["type"] == "f" then do
+    len = n["data"]~length
+    if n~at("enc") == "utf16" then len = 2 + 2 * len
+    o~set("Length", .PsN~new(len))
+    k = leaf~lastPos(".")
+    if k > 1 then do; o~set("Extension", leaf~substr(k)); o~set("BaseName", leaf~left(k - 1)); end
+    else do; o~set("Extension", ""); o~set("BaseName", leaf); end
+    o~set("DirectoryName", .WinPC~parentOf(full))
+  end
+  else do; o~set("Extension", ""); o~set("BaseName", leaf); end
+  return o
+
+::method CMD_GET_CONTENT
+  expose pc
+  use strict arg b
+  out = .array~new
+  list = self~paths(b)
+  if list~items = 0 then self~perr("Get-Content: Cannot bind argument to parameter 'Path' because it is null.")
+  do p over list
+    hits = pc~glob(p)
+    do full over hits
+      n = pc~node(full)
+      if n == .nil then do; self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist."); iterate; end
+      if n["type"] == "d" then do; self~cmdErr(b, "Access to the path '" || full || "' is denied."); iterate; end
+      if self~has(b, "raw") then do; out~append(n["data"]); iterate; end
+      lines = .WinPC~lines(n["data"])
+      do key over .array~of("totalcount", "first", "head")
+        if b["named"]~hasIndex(key) then do
+          c = self~num(b["named"][key])~v
+          if c < lines~items then lines = lines~section(1, c)
+        end
+      end
+      do key over .array~of("tail", "last")
+        if b["named"]~hasIndex(key) then do
+          c = self~num(b["named"][key])~v
+          if c < lines~items then lines = lines~section(lines~items - c + 1)
+        end
+      end
+      do l over lines; out~append(l); end
+    end
+  end
+  return out
+
+/* write items as lines; how: content (Set-Content) or outfile (Out-File, >) */
+::method writeFile
+  expose pc
+  use strict arg path, items, append, how, b
+  if self~regKey(path) \== "" then self~nm("writing a file to a path of the registry")     /* a key is no file; Set-ItemProperty writes values */
+  full = pc~norm(path)
+  if pc~isDir(full) then do
+    msg = "Access to the path '" || full || "' is denied."
+    if b == .nil then self~perr(msg)
+    self~cmdErr(b, msg); return
+  end
+  if \pc~isDir(.WinPC~parentOf(full)) then do
+    msg = "Could not find a part of the path '" || full || "'."
+    if b == .nil then self~perr(msg)
+    self~cmdErr(b, msg); return
+  end
+  data = .mutableBuffer~new
+  if items \== .nil then do x over items
+    do y over self~enum(x)
+      if psKind(y) == "obj" then self~nm("writing a" y~type "object to a file")
+      data~append(self~str(y) || "0d0a"x)
+    end
+  end
+  n = pc~node(full)
+  old = ""
+  if append, n \== .nil then old = n["data"]
+  fresh = (n == .nil)
+  n = pc~file(full, old || data~string)
+  /* Windows PowerShell 5.1: Out-File and > write UTF-16 */
+  if how == "outfile", pc~dialect == "ps51", fresh | \append then n["enc"] = "utf16"
+  else if \append then n["enc"] = "utf8"
+  pc~effect("write" full)
+
+::method CMD_SET_CONTENT
+  use strict arg b
+  self~content(b, .false)
+  return .array~new
+::method CMD_ADD_CONTENT
+  use strict arg b
+  self~content(b, .true)
+  return .array~new
+
+::method content
+  use strict arg b, append
+  path = self~p(b, "path", 1)
+  if path == .nil then self~perr(b["name"] || ": Cannot bind argument to parameter 'Path' because it is null.")
+  v = self~p(b, "value", 2)
+  if v == .nil then items = b["input"]
+  else items = self~enum(v)
+  if self~has(b, "nonewline") then self~nm("-NoNewline")
+  do pth over self~enum(path); self~writeFile(self~str(pth), items, append, "content", b); end
+
+::method CMD_OUT_FILE
+  use strict arg b
+  path = self~p(b, "filepath", 1)
+  if path == .nil then self~perr("Out-File: Cannot bind argument to parameter 'FilePath' because it is null.")
+  if self~has(b, "nonewline") then self~nm("-NoNewline")
+  self~writeFile(self~str(path), b["input"], self~has(b, "append"), "outfile", b)
+  return .array~new
+
+/* the keys directly below a key -> Array of names as they are written, sorted without regard to case */
+::method regSubKeys
+  expose pc
+  use strict arg key
+  low = key~lower || "\"; seen = .directory~new; out = .array~new
+  do k over pc~registry~allIndexes~sort
+    if \k~lower~abbrev(low) then iterate
+    rest = k~substr(low~length + 1); if rest~pos("\") = 0 then iterate
+    name = rest~left(rest~pos("\") - 1)
+    if \seen~hasIndex(name~lower) then do; seen[name~lower] = 1; out~append(name); end
+  end
+  return out
+
+/* is the first path a cmdlet was given a path of the registry? */
+::method regFirst private
+  use strict arg b
+  v = self~p(b, "path", 1)
+  if v == .nil then return .false
+  if psKind(v) \== "str" then return .false
+  return self~regKey(v) \== ""
+
+::method regChildItems private
+  use strict arg b
+  out = .array~new
+  do k over .array~of("recurse", "filter", "include", "exclude", "name", "depth")
+    if b["named"]~hasIndex(k) then self~nm("Get-ChildItem -" || k "in the registry")
+  end
+  key = self~regPath(b, "Get-ChildItem"); if key == "" then return out
+  do name over self~regSubKeys(key)
+    o = .PsObj~new("registrykey"); sub = key || "\" || name
+    o~set("Name", self~regLong(sub)); o~set("PSChildName", name); o~set("Parent", self~regLong(key)); o~set("Values", self~regValues(sub))
+    o~set("ValueCount", .PsN~new(self~regValues(sub)~items)); o~set("SubKeyCount", .PsN~new(self~regSubKeys(sub)~items))
+    o~set("PSPath", "Microsoft.PowerShell.Core\Registry::" || self~regLong(sub))
+    out~append(o)
+  end
+  return out
+
+/* Remove-Item on a key: the key, its values and all below it. A key that has keys below it asks first in PowerShell unless -Recurse is given */
+::method regRemoveKey private
+  expose pc
+  use strict arg b
+  key = self~regPath(b, "Remove-Item"); if key == "" then return .array~new
+  if key~pos("\") = 0 then self~nm("Remove-Item on a whole hive")
+  if self~regSubKeys(key)~items > 0, \self~has(b, "recurse") then self~nm("Remove-Item's confirmation prompt for a key that has keys below it (give -Recurse)")
+  low = key~lower || "\"; n = 0
+  do k over pc~registry~allIndexes
+    if k~lower~abbrev(low) then do; pc~registry~remove(k); n = n + 1; end
+  end
+  if n = 0 then do; self~cmdErr(b, "Cannot remove the key '" || self~regLong(key) || "': every Windows has it, and this machine does not let it go."); end
+  return .array~new
+
+::method CMD_REMOVE_ITEMPROPERTY
+  expose pc
+  use strict arg b
+  out = .array~new
+  key = self~regPath(b, "Remove-ItemProperty"); if key == "" then return out
+  name = self~p(b, "name", 2)
+  if name == .nil then self~perr("Remove-ItemProperty: Cannot bind argument to parameter 'Name' because it is null.")
+  do one over self~enum(name)
+    k = self~regIndex(key, self~str(one))
+    if k == .nil then do; self~cmdErr(b, "Property" self~str(one) "does not exist at path" self~regLong(key) || "."); iterate; end
+    pc~registry~remove(k)
+    /* a key that lost its last value is still there */
+    if \self~regHas(key) then pc~registry[key || "\"] = .array~of("Key", "")
+  end
+  return out
+
+::method CMD_GET_CHILDITEM
+  expose pc
+  use strict arg b
+  if self~regFirst(b) then return self~regChildItems(b)
+  out = .array~new
+  list = self~paths(b)
+  if list~items = 0 then list = .array~of(".")
+  filter = ""
+  if b["named"]~hasIndex("filter") then filter = self~str(b["named"]["filter"])~lower
+  do p over list
+    full = pc~norm(p)
+    leaf = .WinPC~leafOf(full)
+    if leaf~verify("*?[", "M") > 0 then do
+      base = .WinPC~parentOf(full)
+      do h over pc~glob(p); self~listInto(out, pc~node(h), base, filter, b, .false); end
+      iterate
+    end
+    n = pc~node(full)
+    if n == .nil then do; self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist."); iterate; end
+    if n["type"] == "f" then do; self~listInto(out, n, .WinPC~parentOf(full), filter, b, .false); iterate; end
+    self~listDir(out, full, full, filter, b)
+  end
+  return out
+
+::method listDir
+  expose pc
+  use strict arg out, dir, base, filter, b
+  kids = pc~children(dir)
+  do n over kids; self~listInto(out, n, base, filter, b, .true); end
+  if self~has(b, "recurse") then do n over kids
+    if n["type"] == "d" then self~listDir(out, n["path"], base, filter, b)
+  end
+
+::method listInto
+  use strict arg out, n, base, filter, b, inDir
+  leaf = .WinPC~leafOf(n["path"])
+  if filter \== "", \.ShellPath~match(filter, leaf~lower) then return
+  if self~has(b, "file"), n["type"] \== "f" then return
+  if self~has(b, "directory"), n["type"] \== "d" then return
+  if self~has(b, "name") then do
+    rel = n["path"]
+    if rel~length > base~length, rel~left(base~length)~caselessEquals(base) then rel = rel~substr(base~length + 1)~strip("L", "\")
+    out~append(rel)
+  end
+  else out~append(self~item(n))
+
+::method CMD_GET_ITEM
+  expose pc
+  use strict arg b
+  out = .array~new
+  do p over self~paths(b)
+    do full over pc~glob(p)
+      n = pc~node(full)
+      if n == .nil then self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist.")
+      else out~append(self~item(n))
+    end
+  end
+  return out
+
+::method CMD_TEST_PATH
+  expose pc
+  use strict arg b
+  out = .array~new
+  kind = ""
+  if b["named"]~hasIndex("pathtype") then kind = self~str(b["named"]["pathtype"])~lower
+  first = self~p(b, "path", 1)
+  if first \== .nil, psKind(first) == "str", self~regKey(self~str(first)) \== "" then do
+    if kind == "leaf" then return .array~of(psB(.false))
+    return .array~of(psB(self~regHas(self~regKey(self~str(first)))))
+  end
+  list = self~paths(b)
+  if list~items = 0 then self~perr("Test-Path: Cannot bind argument to parameter 'Path' because it is null.")
+  do p over list
+    hit = .false
+    do full over pc~glob(p)
+      n = pc~node(full)
+      if n == .nil then iterate
+      if kind == "leaf", n["type"] \== "f" then iterate
+      if kind == "container", n["type"] \== "d" then iterate
+      hit = .true
+    end
+    out~append(psB(hit))
+  end
+  return out
+
+::method CMD_NEW_ITEM
+  expose pc
+  use strict arg b
+  out = .array~new
+  path = self~p(b, "path", 1)
+  name = b["named"]~at("name")
+  type = b["named"]~at("itemtype")
+  if type == .nil then type = b["named"]~at("type")
+  if type == .nil then type = "file"
+  type = self~str(type)~lower
+  if path == .nil, name == .nil then self~perr("New-Item: Cannot bind argument to parameter 'Path' because it is null.")
+  if path \== .nil, psKind(path) == "str", self~regKey(self~str(path)) \== "" then do
+    /* a key of the registry. Windows shows the new key; here nothing is shown */
+    key = self~regKey(self~str(path)); if name \== .nil then key = key || "\" || self~str(name)
+    if self~regHas(key) then do
+      if \self~has(b, "force") then self~cmdErr(b, "A key in this path already exists.")
+      return out
+    end
+    up = key~left(key~lastPos("\") - 1)
+    if up~pos("\") > 0, \self~regHas(up), \self~has(b, "force") then do; self~cmdErr(b, "Cannot find path '" || self~regShow(up) || "' because it does not exist."); return out; end
+    pc~registry[key || "\"] = .array~of("Key", ""); pc~effect("regkey" key)
+    return out
+  end
+  if path == .nil then path = "."
+  do pth over self~enum(path)
+    full = pc~norm(self~str(pth))
+    if name \== .nil then full = pc~norm(full || "\" || self~str(name))
+    n = pc~node(full)
+    select
+      when type == "directory" | type == "dir" | type == "container" then do
+        if n \== .nil then do
+          if n["type"] == "d", self~has(b, "force") then do; out~append(self~item(n)); iterate; end
+          self~cmdErr(b, "An item with the specified name" full "already exists."); iterate
+        end
+        out~append(self~item(pc~mkdir(full)))
+        pc~effect("mkdir" full)
+      end
+      when type == "file" then do
+        if n \== .nil, \self~has(b, "force") then do; self~cmdErr(b, "The file '" || full || "' already exists."); iterate; end
+        if n \== .nil then if n["type"] == "d" then do; self~cmdErr(b, "Access to the path '" || full || "' is denied."); iterate; end
+        if \pc~isDir(.WinPC~parentOf(full)), \self~has(b, "force") then do
+          self~cmdErr(b, "Could not find a part of the path '" || full || "'."); iterate
+        end
+        data = ""
+        if b["named"]~hasIndex("value") then data = self~str(b["named"]["value"])
+        out~append(self~item(pc~file(full, data)))
+        pc~effect("write" full)
+      end
+      otherwise self~nm("New-Item -ItemType" type)
+    end
+  end
+  return out
+
+::method CMD_MKDIR
+  use strict arg b
+  b["named"]["itemtype"] = "directory"
+  return self~CMD_NEW_ITEM(b)
+
+::method CMD_REMOVE_ITEM
+  expose pc
+  use strict arg b
+  if self~regFirst(b) then return self~regRemoveKey(b)
+  list = self~paths(b)
+  if list~items = 0 then self~perr("Remove-Item: Cannot bind argument to parameter 'Path' because it is null.")
+  do p over list
+    hits = pc~glob(p)
+    do full over hits
+      n = pc~node(full)
+      if n == .nil then do; self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist."); iterate; end
+      if n["type"] == "d", pc~children(full)~items > 0, \self~has(b, "recurse") then self~nm("Remove-Item's confirmation prompt for a directory that is not empty")
+      if full~length <= 3 then self~nm("removing a drive root")
+      pc~remove(full)
+      pc~effect("remove" full)
+    end
+  end
+  return .array~new
+
+::method copyTree
+  expose pc
+  use strict arg from, to
+  n = pc~node(from)
+  if n["type"] == "f" then do
+    t = pc~file(to, n["data"]); t["enc"] = n~at("enc")
+    return
+  end
+  pc~mkdir(to)
+  do k over pc~children(from)
+    self~copyTree(k["path"], to || "\" || .WinPC~leafOf(k["path"]))
+  end
+
+::method CMD_COPY_ITEM
+  expose pc
+  use strict arg b
+  self~transfer(b, .false)
+  return .array~new
+::method CMD_MOVE_ITEM
+  expose pc
+  use strict arg b
+  self~transfer(b, .true)
+  return .array~new
+
+::method transfer
+  expose pc
+  use strict arg b, move
+  src = self~p(b, "path", 1)
+  dest = self~p(b, "destination", 2)
+  do x over .array~of(src, dest)            /* Copy-Item and Move-Item do not know the registry here */
+    if x \== .nil then do y over self~enum(x)
+      if psKind(y) == "str" then if self~regKey(y) \== "" then self~nm("the registry in" b["name"])
+    end
+  end
+  if src == .nil then do
+    if b["input"] == .nil then self~perr(b["name"] || ": Cannot bind argument to parameter 'Path' because it is null.")
+    src = b["input"]
+    if dest == .nil then dest = self~p(b, "destination", 1)
+  end
+  if dest == .nil then self~nm(b["name"] "without a destination")
+  dest = pc~norm(self~str(dest))
+  do s over self~enum(src)
+    if psKind(s) == "obj" then s = s~get("FullName")
+    do full over pc~glob(self~str(s))
+      n = pc~node(full)
+      if n == .nil then do; self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist."); iterate; end
+      to = dest
+      if pc~isDir(dest) then to = dest || "\" || .WinPC~leafOf(full)
+      else if \pc~isDir(.WinPC~parentOf(dest)) then do
+        self~cmdErr(b, "Could not find a part of the path '" || dest || "'."); iterate
+      end
+      if to~caselessEquals(full) then do
+        self~cmdErr(b, "Cannot overwrite the item" full "with itself."); iterate
+      end
+      if n["type"] == "d", \move, \self~has(b, "recurse") then self~nm("Copy-Item of a directory without -Recurse")
+      if move, pc~exists(to), \self~has(b, "force") then do
+        self~cmdErr(b, "Cannot create a file when that file already exists."); iterate
+      end
+      if pc~exists(to), pc~isDir(to) \== (n["type"] == "d") then self~nm("replacing a file with a directory or the reverse")
+      self~copyTree(full, to)
+      if move then pc~remove(full)
+      if move then pc~effect("move" full to); else pc~effect("copy" full to)
+    end
+  end
+
+::method CMD_RENAME_ITEM
+  expose pc
+  use strict arg b
+  list = self~paths(b)
+  new = self~p(b, "newname", 2)
+  if list~items = 0 | new == .nil then self~perr("Rename-Item: Cannot bind argument to parameter 'NewName' because it is null.")
+  full = pc~norm(list[1])
+  new = self~str(new)
+  if new~pos("\") > 0 then do; self~cmdErr(b, "Cannot rename the specified target, because it represents a path or device name."); return .array~new; end
+  if \pc~exists(full) then do; self~cmdErr(b, "Cannot rename because item at '" || full || "' does not exist."); return .array~new; end
+  to = .WinPC~parentOf(full)~strip("T", "\") || "\" || new
+  if pc~exists(to), \to~caselessEquals(full) then do; self~cmdErr(b, "Cannot create a file when that file already exists."); return .array~new; end
+  if \to~caselessEquals(full) then do; self~copyTree(full, to); pc~remove(full); end
+  else pc~node(full)["path"] = to
+  pc~effect("move" full to)
+  return .array~new
+
+::method CMD_GET_LOCATION
+  expose pc
+  use strict arg b
+  o = .PsObj~new("pathinfo"); o~set("Path", pc~cwd)
+  return .array~of(o)
+
+::method CMD_SET_LOCATION
+  expose pc
+  use strict arg b
+  list = self~paths(b)
+  target = pc~home
+  if list~items > 0 then target = list[1]
+  full = pc~norm(target)
+  if \pc~isDir(full) then do; self~cmdErr(b, "Cannot find path '" || full || "' because it does not exist."); return .array~new; end
+  pc~cwd = pc~node(full)["path"]
+  return .array~new
+
+::method CMD_JOIN_PATH
+  use strict arg b
+  a = self~p(b, "path", 1); c = self~p(b, "childpath", 2)
+  if a == .nil | c == .nil then self~perr("Join-Path: Cannot bind argument to parameter 'ChildPath' because it is null.")
+  if psKind(a) == "arr" | psKind(c) == "arr" then self~nm("Join-Path with several paths")
+  return .array~of(self~str(a)~strip("T", "\")~strip("T", "/") || "\" || self~str(c)~strip("L", "\")~strip("L", "/"))
+
+::method CMD_SPLIT_PATH
+  use strict arg b
+  t = self~str(self~p(b, "path", 1))~changestr("/", "\")
+  k = t~lastPos("\")
+  if self~has(b, "leaf") then return .array~of(t~substr(k + 1))
+  if k = 0 then return .array~of("")
+  if k = 3, t~subChar(2) == ":" then return .array~of(t~left(3))
+  return .array~of(t~left(k - 1))
+
+::method serviceNames
+  use strict arg b
+  v = self~p(b, "name", 1)
+  if v == .nil then v = b["input"]
+  out = .array~new
+  if v == .nil then return out
+  do x over self~enum(v)
+    if psKind(x) == "obj" then x = x~get("Name")
+    out~append(self~str(x))
+  end
+  return out
+
+::method CMD_GET_SERVICE
+  expose pc
+  use strict arg b
+  out = .array~new
+  names = self~serviceNames(b)
+  if names~items = 0 then do
+    do k over pc~services~allIndexes~sort; out~append(pc~services[k]); end
+    return out
+  end
+  do nmx over names
+    s = pc~services~at(nmx~lower)
+    if s == .nil then self~cmdErr(b, "Cannot find any service with service name '" || nmx || "'.")
+    else out~append(s)
+  end
+  return out
+
+::method serviceSet
+  expose pc
+  use strict arg b, status, verb
+  do nmx over self~serviceNames(b)
+    s = pc~services~at(nmx~lower)
+    if s == .nil then do; self~cmdErr(b, "Cannot find any service with service name '" || nmx || "'."); iterate; end
+    /* Windows does not start a service that is disabled */
+    if status == "Running", self~str(s~get("StartType")) == "Disabled" then do
+      self~cmdErr(b, "Service '" || self~str(s~get("DisplayName")) "(" || self~str(s~get("Name")) || ")' cannot be started due to the following error: Cannot start service '" || self~str(s~get("Name")) || "' on computer '.'."); iterate
+    end
+    s~set("Status", status)
+    pc~effect(verb s~get("Name"))
+  end
+  return .array~new
+
+/* Set-Service -Name N [-StartupType Automatic|Manual|Disabled] [-Status Running|Stopped] */
+::method CMD_SET_SERVICE
+  expose pc
+  use strict arg b
+  type = b["named"]~at("startuptype"); status = b["named"]~at("status")
+  if type \== .nil then do
+    k = wordpos(self~str(type)~lower, "automatic manual disabled")
+    if k = 0 then self~nm("Set-Service -StartupType" self~str(type))
+    type = word("Automatic Manual Disabled", k)
+  end
+  if status \== .nil then do
+    k = wordpos(self~str(status)~lower, "running stopped")
+    if k = 0 then self~nm("Set-Service -Status" self~str(status))
+    status = word("Running Stopped", k)
+  end
+  do nmx over self~serviceNames(b)
+    s = pc~services~at(nmx~lower)
+    if s == .nil then do; self~cmdErr(b, "Service" nmx "was not found on computer '.'."); iterate; end
+    if type \== .nil then do; s~set("StartType", type); pc~effect("starttype" s~get("Name") type); end
+  end
+  if status == .nil then return .array~new
+  if status == "Running" then return self~serviceSet(b, "Running", "start")
+  return self~serviceSet(b, "Stopped", "stop")
+
+::method CMD_START_SERVICE
+  use strict arg b
+  return self~serviceSet(b, "Running", "start")
+::method CMD_STOP_SERVICE
+  use strict arg b
+  return self~serviceSet(b, "Stopped", "stop")
+::method CMD_RESTART_SERVICE
+  use strict arg b
+  return self~serviceSet(b, "Running", "restart")
+
+::method CMD_GET_PROCESS
+  expose pc
+  use strict arg b
+  out = .array~new
+  want = self~p(b, "name", 1)
+  found = .false
+  do p over pc~procs
+    if want \== .nil then if \.ShellPath~match(self~str(want)~lower, p[1]~lower) then iterate
+    o = .PsObj~new("process")
+    o~set("ProcessName", p[1]); o~set("Name", p[1]); o~set("Id", .PsN~new(p[2]))
+    out~append(o); found = .true
+  end
+  if want \== .nil, \found then self~cmdErr(b, 'Cannot find a process with the name "' || self~str(want) || '". Verify the process name and call the cmdlet again.')
+  return out
+
+::method CMD_STOP_PROCESS
+  expose pc
+  use strict arg b
+  want = b["named"]~at("name"); id = self~p(b, "id", 1)
+  if want == .nil, id == .nil, b["input"] \== .nil then do
+    if b["input"]~items > 0 then id = b["input"][1]~get("Id")
+  end
+  keep = .array~new; hit = .false
+  do p over pc~procs
+    match = .false
+    if want \== .nil then match = p[1]~caselessEquals(self~str(want))
+    if id \== .nil then match = (p[2] = self~num(id)~v)
+    if match then do; hit = .true; pc~effect("kill" p[1]); end
+    else keep~append(p)
+  end
+  if \hit then self~cmdErr(b, "Cannot find a process with the given name or id.")
+  pc~procs = keep
+  return .array~new
