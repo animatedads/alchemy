@@ -1,0 +1,147 @@
+/* CilEnvironment.cls - what surrounds a CIL program: how it begins, and the methods of other assemblies that it calls.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ *
+ * An AsmEnvironment.  Input is given beforehand and output is kept as state, as in every environment of oorexx_asm_machine,
+ * so a step back also takes back what was printed.
+ *
+ * CilConsole has a small part of the base class library: the console, and a few methods of System.String and System.Int32.
+ * A method it does not have is refused by its name (NOT_MODELLED).  The name of the assembly in a call ([mscorlib],
+ * [System.Console], [System.Runtime]) is not looked at: the type and the method are.
+ */
+::requires "AsmEnvironment.cls"
+::requires "CilCore.cls"
+::options digits 45
+
+::class CilConsole public subclass AsmEnvironment
+::constant module_version "0.1-dev3"
+::constant module_lastChanged "2026-12-30"
+::attribute arguments                      /* the texts a program is started with: what Main(string[] args) gets (dev3) */
+::method init
+  use arg input="",arguments=(.array~new)
+  self~init:super("the console of the base class library",0,x2d("7FFFFFF0"),input)
+  self~arguments=arguments
+::method exitAdvice
+  return "ret from the method that has .entrypoint"
+::method prepare                           /* no stack in memory: the evaluation stack is state of the chip */
+  use arg program
+  self~cpu~bind(program)
+  self~cpu~reset(program~entry,0,self~returnAddress)
+::method modelled
+  return "System.Console::Write and WriteLine of bool, char, int32, uint32, int64, uint64, string, object; WriteLine(); ReadLine(); System.String::Concat of 2 to 4 strings; System.String::get_Length(); System.String::get_Chars(int32); System.String::op_Equality and op_Inequality; System.Int32::Parse(string); System.Environment::Exit(int32); System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray; System.Object::.ctor()"
+/* A call of a method of another assembly.  o is the CilOutsideMethod, args the values (the object first, for an instance method).
+ * -> the CilValue it returns, or .nil. */
+::method serve
+  use arg o,args
+  cpu=self~cpu; heap=cpu~heap
+  s=o~signature
+  select
+    when s=="System.Console::WriteLine()" then self~print("0A"x)
+    when o~name=="System.Console::WriteLine" | o~name=="System.Console::Write" then do
+      if args~items\=1 then self~refuse(o)
+      t=self~shown(o,o~paramTypes[1],args[1])
+      if o~name=="System.Console::WriteLine" then t=t||"0A"x
+      self~print(t)
+    end
+    when s=="System.Console::ReadLine()" then do
+      i=self~at("INPUT")
+      if i=="" then return .CilValue~new("O",0)        /* the end of the input: null */
+      parse var i line "0A"x rest
+      self~set("INPUT",rest)
+      return .CilValue~new("O",heap~newString(line~strip("T","0D"x)))
+    end
+    when o~name=="System.String::Concat" then do
+      if args~items<2 | args~items>4 then self~refuse(o)
+      t=""
+      do k=1 to args~items
+        if o~paramTypes[k]\=="string" then self~refuse(o)
+        t=t||self~textOf(args[k])
+      end
+      return .CilValue~new("O",heap~newString(t))
+    end
+    when s=="System.String::get_Length()" then do
+      if args[1]~v=0 then cpu~throw("System.NullReferenceException","get_Length of a string that is null")
+      return .CilValue~new("I4",heap~object(args[1]~v)~length)
+    end
+    when s=="System.String::get_Chars(int32)" then do
+      if args[1]~v=0 then cpu~throw("System.NullReferenceException","get_Chars of a string that is null")
+      c=cilUtf16At(heap~object(args[1]~v)~text,args[2]~v)
+      if args[2]~v<0 | c<0 then cpu~throw("System.IndexOutOfRangeException","character" args[2]~v "of a text of" heap~object(args[1]~v)~length)
+      return .CilValue~new("I4",c)
+    end
+    when s=="System.String::op_Equality(string,string)" then return .CilValue~new("I4",self~sameText(args[1],args[2]))
+    when s=="System.String::op_Inequality(string,string)" then return .CilValue~new("I4",\self~sameText(args[1],args[2]))
+    when o~name=="System.Object::.ctor" then nop          /* the constructor of every object does nothing */
+    when o~name=="System.Runtime.CompilerServices.RuntimeHelpers::InitializeArray" then self~fillArray(o,args)
+    when s=="System.Int32::Parse(string)" then do
+      if args[1]~v=0 then cpu~throw("System.ArgumentNullException","Int32.Parse of a string that is null")
+      t=heap~object(args[1]~v)~text~strip
+      sign=""; digits_=t
+      if t~left(1)=="-" | t~left(1)=="+" then do; sign=t~left(1); digits_=t~substr(2); end
+      if digits_=="" | verify(digits_,"0123456789")>0 then cpu~throw("System.FormatException",'"'t'" is not a number')
+      n=digits_~strip("L","0"); if n=="" then n=0
+      if sign=="-" then n=-n
+      if n< -2147483648 | n>2147483647 then cpu~throw("System.OverflowException",t "does not fit in int32")
+      return .CilValue~new("I4",n)
+    end
+    when s=="System.Environment::Exit(int32)" then self~set("EXIT",args[1]~v)
+    otherwise self~refuse(o)
+  end
+  return .nil
+/* RuntimeHelpers.InitializeArray(array, handle of a field): the elements get the bytes the field begins with. */
+::method fillArray
+  use arg o,args
+  cpu=self~cpu; heap=cpu~heap
+  if args~items\=2 then self~refuse(o)
+  if args[1]~kind\=="O" | args[2]~kind\=="H" then self~refuse(o)
+  if args[1]~v=0 then cpu~throw("System.ArgumentNullException","InitializeArray of an array that is null")
+  ob=heap~object(args[1]~v); type=ob~elementType
+  n=cilTypeBytes(type)
+  if n=0 then call fault "NOT_MODELLED","InitializeArray of an array of" type,"Arrays of integers, bool and char are filled."
+  data=cpu~program~fieldData[args[2]~v]
+  if data~length<n*ob~length then call fault "BAD_IMAGE","the field has" data~length "byte(s), and the array of" ob~length type "needs" n*ob~length
+  do k=0 to ob~length-1
+    v=c2d(data~substr(k*n+1,n)~reverse)
+    if n=8 then do
+      kind="I8"; if type~left(6)=="native" then kind="I"
+      heap~setElement(args[1]~v,k,.CilValue~new(kind,signed(v,8)))
+    end
+    else heap~setElement(args[1]~v,k,cilStore(.CilValue~new("I4",signed(wrap(v,4),4)),type))
+  end
+::method refuse
+  use arg o
+  call fault "NOT_MODELLED","the method" o~signature "of another assembly","Modelled:" self~modelled"."
+::method sameText                          /* two strings are equal: both null, or the same characters */
+  use arg a,b
+  if a~v=0 | b~v=0 then return a~v=b~v
+  return self~cpu~heap~object(a~v)~text==self~cpu~heap~object(b~v)~text
+::method textOf                            /* a string reference as text; null is the empty text */
+  use arg r
+  if r~v=0 then return ""
+  return self~cpu~heap~object(r~v)~text
+/* What the console writes for a value of a declared type. */
+::method shown
+  use arg o,type,value
+  select
+    when type=="string" then return self~textOf(value)
+    when type=="object" then do
+      if value~v=0 then return ""
+      ob=self~cpu~heap~object(value~v)
+      if ob~type\=="string" then self~refuse(o)
+      return ob~text
+    end
+    when type=="bool" then if value~v=0 then return "False"; else return "True"
+    when type=="char" then return self~utf8(o,wrap(value~v,2))
+    when type=="int32" | type=="int64" then return value~v
+    when type=="uint32" then return wrap(value~v,4)
+    when type=="uint64" then return wrap(value~v,8)
+    otherwise self~refuse(o)
+  end
+::method utf8
+  use arg o,c
+  select
+    when c<128 then return d2c(c)
+    when c<2048 then return d2c(192+c%64)d2c(128+c//64)
+    when c>=55296 & c<57344 then call fault "NOT_MODELLED","writing half of a surrogate pair (char" c") with" o~signature
+    otherwise return d2c(224+c%4096)d2c(128+c%64//64)d2c(128+c//64)
+  end

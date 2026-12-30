@@ -1,0 +1,144 @@
+/* test_image.rex - compiled assemblies: read, run, taken back, refused.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ * The files in tests/assemblies were written by ilasm and by the C# compiler, not by this package (see its README.md). */
+signal on syntax name broken
+.local~passed=0; .local~failed=0
+nl="0A"x
+here=.context~package~name; here=here~left(here~lastPos("/"))
+dir=here"assemblies/"; examples=here"../examples/"
+
+/* ---- the same program from its source and from the file that ilasm made of it ---- */
+do f over .array~of("hello","factorial","primes","guess")
+  a=.DotNetMachines~load(examples||f".il","50"nl"75"nl"62"nl); a~run
+  b=.DotNetMachines~load(dir||f".dll","50"nl"75"nl"62"nl); b~run
+  call ok f": the assembly prints what the source prints, in as many steps" b~fault, b~status=="RETURNED" & a~environment~output==b~environment~output & a~steps=b~steps & a~environment~output\==""
+  same=(a~program~methodList~items=b~program~methodList~items)
+  if same then do k=1 to a~program~methodList~items
+    x=a~program~methodList[k]; y=b~program~methodList[k]
+    if x~signature\==y~signature | x~codeSize\=y~codeSize | x~maxStack\=y~maxStack | x~returnType\==y~returnType | (x~localTypes~items>0 & x~initLocals\==y~initLocals) | x~localTypes~toString("L",",")\==y~localTypes~toString("L",",") | x~argTypes~toString("L",",")\==y~argTypes~toString("L",",") then same=.false
+  end
+  call ok f": every method has the same signature, size, .maxstack and local variables as in the source", same      /* ilasm sets the flag for zeroed local variables also where a method has none */
+end
+
+/* ---- what the runtime printed ---- */
+m=.DotNetMachines~load(dir"answers.dll"); m~run(100000)
+want=""; n=0
+do c over cases(here"answers.txt"); want=want||c[1]||nl; n=n+1; end
+call ok "answers.dll:" n+1 "methods with tiny and fat headers give the" n "numbers of answers.txt", m~status=="RETURNED" & m~environment~output==want & m~program~methodList~items=n+1
+m=.DotNetMachines~load(dir"rnd.dll"); m~sprint(100000)
+call ok "rnd.dll: one method of 10 KB behind a fat header prints what the .NET runtime printed", m~status=="RETURNED" & m~environment~output==fileText(dir"rnd.expected") & m~program~entryMethod~codeSize>9000
+m=.DotNetMachines~load(dir"csharp1.dll"); m~run(100000)
+call ok "csharp1.dll: a program that the C# compiler wrote prints what the .NET runtime printed" m~fault, m~status=="RETURNED" & m~environment~output==fileText(dir"csharp1.expected")
+call ok "its methods are named as the metadata names them", m~program~methodList[1]~signature=="Program::Gcd(int32,int32)" & m~program~methodList[1]~argNames~toString("L",",")=="a,b" & m~program~methodList~items=4
+call ok "the constructor that the compiler adds is there, and takes the object", m~program~methodList[4]~signature=="Program::.ctor()" & m~program~methodList[4]~hasThis & m~program~methodList[4]~argTypes[1]=="class Program"
+
+m=.DotNetMachines~load(dir"csharp2.dll","tom"nl); m~run(100000)
+call ok "csharp2.dll: two classes, ref parameters, a switch, an array with first values, s[i], and Main returns 3" m~fault, m~status=="RETURNED" & m~environment~output==fileText(dir"csharp2.expected") & m~cpu~resultValue=3
+data=0; do t over m~program~fieldData~allIndexes; data=data+m~program~fieldData[t]~length; end
+call ok "the first values of its array are the bytes of a field: 6 numbers of int32", data=24
+
+/* ---- a program with arguments, run for a host (dev3) ---- */
+r=.DotNetMachines~runProgram(fileText(dir"csharp3.dll"),.array~of("one","two-three","four five"))
+call ok "csharp3.dll: Main(string[] args) gets the arguments; what the runtime printed, and its exit code 21", r["status"]=="RETURNED" & r["output"]==fileText(dir"csharp3.expected") & r["exitCode"]=21 & r["exception"]==""
+r=.DotNetMachines~runProgram(fileText(dir"csharp3.dll"),.array~of("crash"))
+call ok "an exception that no handler takes: its name, and the first line the runtime writes:" r["stderr"], r["status"]=="REFUSED" & r["exception"]=="System.DivideByZeroException" & r["stderr"]=="Unhandled exception. System.DivideByZeroException: Attempted to divide by zero." & r["output"]=="arguments: 1"nl"[crash]"nl & r["exitCode"]==""
+r=.DotNetMachines~runProgram(fileText(dir"csharp3.dll"))
+call ok "without arguments the array is empty, not null", r["output"]=="arguments: 0"nl & r["exitCode"]=0
+r=.DotNetMachines~runProgram(fileText(dir"csharp1.dll"),,,50)
+call ok "a host can stop a program after so many instructions", r["status"]=="STEP_LIMIT" & r["exitCode"]==""
+r=.DotNetMachines~runProgram(fileText(dir"hello.dll"))
+call ok "a Main that returns nothing ends with 0", r["status"]=="RETURNED" & r["exitCode"]=0
+
+/* ---- what the reader found ---- */
+i=.CilImage~new(fileText(dir"factorial.dll"),"factorial.dll"); p=i~read
+call ok "the version text of the metadata:" i~runtimeVersion, i~runtimeVersion~left(1)=="v"
+call ok "the tables: 2 methods, 1 method of another assembly", i~rows("06")=2 & i~rows("0A")=1 & i~rows("02")=2
+call ok "a method lies at its relative virtual address", p~entryMethod~address>8192 & p~segments~items=2
+m=.DotNetMachines~load(dir"factorial.dll")
+call ok "a place is named by its method:" m~where(m~program~entry+3), m~where(m~program~entry+3)~pos("Program::Main+3")>0
+x=m~cpu~instructionAt(m~program~entry+3)
+call ok "an instruction is shown with the names of the metadata:" x~text, x~text=="call Program::Fact(int32)"
+m=.DotNetMachines~load(dir"hello.dll")
+x=m~cpu~instructionAt(m~program~entry)
+call ok "a text of the #US heap:" x~text, x~text=='ldstr "Hello from CIL"'
+m=.DotNetMachines~load(dir"guess.dll")
+call ok "a parameter that is a pointer", m~program~methodList[1]~signature=="Program::Count(int32&)" & m~program~methodList[1]~argNames[1]=="counter"
+
+/* ---- taken back ---- */
+m=.DotNetMachines~load(dir"csharp1.dll"); snaps=.array~new
+do 200; snaps~append(snapshot(m)); m~step; end
+same=.true
+do k=200 to 1 by -1; m~back; if snapshot(m)\==snaps[k] then same=.false; end
+call ok "200 steps into the program of the C# compiler, and back: every state is what it was", same & m~steps=0
+m~run(100000)
+call ok "and on to the end", m~status=="RETURNED" & m~environment~output==fileText(dir"csharp1.expected")
+
+/* ---- refused ---- */
+good=fileText(dir"hello.dll")
+call no "source text given as an assembly",.array~of(".method static void Main() cil managed { ret }")~toString,"NOT_AN_IMAGE"
+call no "a file that is cut short",good~left(300),"BAD_IMAGE"
+call no "a file cut in its metadata",good~left(800),"BAD_IMAGE"
+cli=good~pos("48000000"x||"0200"x||"0500"x)
+call ok "the CLI header is found in the fixture", cli>0
+call no "an assembly with no entry point: a library",good~overlay("00000000"x,cli+20),"NO_ENTRY_POINT"
+pe=c2d(good~substr(61,4)~reverse)
+call no "a PE file with no CLI header",good~overlay("0000000000000000"x,pe+24+96+14*8+1),"NOT_MANAGED"
+call no "a file with a wrong PE signature",good~overlay("XX",pe+1),"NOT_AN_IMAGE"
+call no "metadata without its signature",good~changestr("BSJB","BSJX"),"BAD_IMAGE"
+m=.DotNetMachines~load(dir"csharp1.dll")
+ctor=m~program~methodList[4]
+call ok "a method the program never calls is read and not run", ctor~codeSize>0
+
+say .local~passed "passed," .local~failed "failed"
+exit .local~failed>0
+
+broken:
+  co=condition("O"); f=faultFrom(co)
+  say "BROKEN" f~string f~hint "line" sigl
+  exit 2
+
+::requires "DotNetMachines.cls"
+::options digits 45
+::routine ok
+  use arg what,good
+  if good then .local~passed=.local~passed+1
+  else do; .local~failed=.local~failed+1; say "FAILED" what; end
+::routine no
+  use arg what,bytes,code
+  signal on syntax
+  m=.DotNetMachines~image(bytes)
+  call ok what "is refused with" code": it was accepted", .false
+  return
+syntax:
+  co=condition("O"); f=faultFrom(co)
+  call ok what "is refused with" code": got" f~string, f~code==code
+  return
+::routine fileText
+  use arg path
+  s=.stream~new(path)
+  if s~open("read")\="READY:" then return ""
+  t=s~charin(1,s~chars); s~close
+  return t
+::routine cases
+  use arg path
+  s=.stream~new(path); a=.array~new
+  if s~open("read")\="READY:" then do; say "BROKEN: cannot read" path; exit 2; end
+  do l over s~arrayin
+    if l="" | l~left(1)=="#" then iterate
+    parse var l one "|" two "|" three
+    a~append(.array~of(one~strip,two~strip,three~strip))
+  end
+  s~close
+  return a
+::routine snapshot
+  use arg m
+  c=m~cpu; t=m~status c~at("PC") c~at("SP") "|"
+  do v over c~stackValues; t=t v~string","; end
+  t=t "|"
+  do f over c~frames
+    t=t f~method~name f~number f~returnPc":"
+    do k=0 to f~method~argTypes~items-1; a=c~at("A."f~number"."k); if a==.nil then t=t "-"; else t=t a~string; end
+    t=t";"
+    do k=0 to f~method~localTypes~items-1; a=c~at("L."f~number"."k); if a==.nil then t=t "-"; else t=t a~string; end
+  end
+  return t "|" c~heap~count "|" m~environment~output "|" c~at("PREFIX")
