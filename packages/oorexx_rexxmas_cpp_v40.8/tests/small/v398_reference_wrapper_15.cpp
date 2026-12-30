@@ -1,0 +1,1 @@
+int main(){ int a = 3, b = 1, c = 2; std::vector<std::reference_wrapper<int>> v{a, b, c}; std::sort(v.begin(), v.end()); for (int i : v) std::cout << i; std::cout << a << b << c << std::count_if(v.begin(), v.end(), [](int x){ return x > 1; }) << (std::find(v.begin(), v.end(), 2) - v.begin()); return 0; }

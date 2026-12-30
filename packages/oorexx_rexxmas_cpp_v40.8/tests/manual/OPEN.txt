@@ -1,0 +1,16 @@
+# what the probes showed and v37 refuses by name (taken out of the probe lines so the rest of the line is measured)
+expr: std::is_constant_evaluated()
+expr: a lambda with a template parameter that is not a type: []<std::size_t N>(...)
+lex: wide and unicode strings L"..", u8"..", u"..", U".."
+dcl: std::reference_wrapper, std::ref in expressions (moved to the library chapter <functional>)
+dcl: structured bindings of a class by the tuple protocol (std::tuple_size, std::tuple_element and get<I> of the program)
+class: a data member with the same name in a base and in the derived class, or in two bases (d.L::k, d.R::k)
+temp: sizeof(A<double, 2>::data), a member array of a class template named in full
+temp: a template parameter that is a pointer (template<int* P>), or of a class type (template<Fix f>); a character as the value of template<auto V>
+temp: partial specialisations for const types (T<const U>), for function types (T<R(A)>), and T<U[]> beside T<U[N]>
+temp: partial specialisation of a variable template; the std::void_t detection idiom with a class specialisation (hs<T, std::void_t<decltype(..)>>)
+temp: an alias template with a parameter pack (template<class... A> using Tu = std::tuple<A...>)
+temp: a conversion function template (template<class T> operator T()); a class template inside a class template (O<int>::I<char>)
+temp: a cast to an alias template of a function pointer type (Fn<int>(f)); std::invoke_result_t
+except: a function-try-block on a constructor; std::system_error with std::error_code (moved to the library chapter <system_error>)
+except: std::vector::max_size and std::length_error from reserve (library)

@@ -1,0 +1,2 @@
+ struct N{ int x; N(int v=0):x(v){ std::cout<<"+"<<x; } N(const N& o):x(o.x){ std::cout<<"c"<<x; } N(N&& o) noexcept:x(o.x){ o.x=-1; std::cout<<"m"<<x; } N& operator=(const N& o){ x=o.x; std::cout<<"="<<x; return *this; } N& operator=(N&& o) noexcept{ x=o.x; o.x=-1; std::cout<<"M"<<x; return *this; } ~N(){ std::cout<<"~"<<x; } };
+int main(){ std::vector<N> v(3); std::vector<N> w(2,N(7)); std::cout<<"|"; v=w; std::cout<<"|"; w=v; std::cout<<"|"; std::vector<N> z(5); std::cout<<"|"; v=z; std::cout<<"|"; v=std::move(z); std::cout<<"|"; return 0; }
