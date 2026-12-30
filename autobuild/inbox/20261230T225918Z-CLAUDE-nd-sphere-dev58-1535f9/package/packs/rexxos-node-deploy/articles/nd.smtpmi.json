@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "nd.smtpmi",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev44",
+ "section": "model",
+ "title": "The inbound mail server as a service MI, and why port 25 stays closed for now (dev41)",
+ "summary": "SUPERSEDED by nd.mailmi (dev44). Kept for its measurements. services/smtp-inbound.service runs ChatGPT's inbound receiver (oorexx_smtp_secure_stack v0.1-dev7.9, unchanged) in a service MI: port 25 on the service NIC, mail for rasenfalcon.com only, 256 MB. State is a rw share at /var/lib/smtp; certificate, key and S/MIME CA are a ro share at /etc/smtp/secrets (tls.crt, tls.key, mail-ca.pem). Booted twice on each share transport with scratch keys: mail over TLS 1.3 and without TLS accepted and stored, relay refused with 550, mail kept over a power cut. No node uses it and no node file names it. DO NOT forward a public port 25 to dev7.9. Measured on the receiver outside an MI: one client that connects and says nothing stops all other mail while it stays; a TLS client that resets its connection stops the server for good (sendRaw waits for a dead socket to be writable, for ever). A patch tested on a scratch copy is with ChatGPT, lane mail (REQ-00014207). Missing for the whole mail server: programs that start submission (587), outbound delivery and IMAP (993). The classes exist in the packages read; the programs were not found.",
+ "authority": "architecture Tom Dyer; receiver ChatGPT (lane mail); service definition, test and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "The mail package is used unchanged; repairs are ChatGPT's",
+  "No public port 25 before both faults are repaired in a published version",
+  "Keys are Tom's files on the MU, never in a layer"
+ ],
+ "procedure": [
+  "sh service_layer.sh --alchemy DIR --net N --node NAME --zone ZZ build smtp-inbound",
+  "KIT= REXX_BIN= BUSYBOX= GRID_KERNEL= G54_HOME= LAYERS= MI_BUILD= TLS_CRT= TLS_KEY= MAIL_CA= bash tests/qualify/it_boot_smtp.sh (root; GRID_SERVICE_SHARE_TRANSPORT=virtiofs for that transport)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev41/README.md",
+   "sha256": "bdaf9034eaf33966e6470e0e847047eb3e9a510fb2f73fafc1545437d21cb246",
+   "claim": "what is new and what is not"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev41/evidence/smtp-mi/boot-smtp-9p.log",
+   "sha256": "d23054ee3387e7f8053ab56fd20202e4df3ef5ca0383e5855eea6de55d4d48c0",
+   "claim": "14 PASS on 9p"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev41/evidence/smtp-mi/boot-smtp-virtiofs.log",
+   "sha256": "90575521e46c3e1abaa07a0818b4630b339c11707879fde43e859d0e6e9fb069",
+   "claim": "14 PASS on virtiofs, the transport london1 has"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev41/tests/check.sh",
+   "sha256": "72e465fc15cd489379701f23d7c0058141482655a0356060b88db3a4babd038c",
+   "claim": "the dev41 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev41/rexxos-node-deploy-0.1-dev41.tar.gz",
+   "sha256": "a9a0c8eed7eb9269f373cb660cfe5d2dd0b6a7a3a9ee2322a263b96c4955cd2f",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.g10"
+ ],
+ "qualification_boundaries": {
+  "status": "dev41 20261223T110146Z-f8b50d319190-af39bd96",
+  "field": "booted here under QEMU TCG with scratch keys; not on a node"
+ }
+}

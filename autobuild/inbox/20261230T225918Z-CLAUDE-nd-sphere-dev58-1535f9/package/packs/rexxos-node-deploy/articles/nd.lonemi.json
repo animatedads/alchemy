@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "nd.lonemi",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev58",
+ "section": "model",
+ "title": "A grid of one MI, and which ports the world may reach (dev55, dev56)",
+ "summary": "Kit G13 (dev55) takes a grid with one management unit and one MI, as london1 has for its mail; until then the commissioning program refused it and left a half-made folder. An older /etc/grid/commissioning is kept under a name that is free. Order P11.c (rexxos_node_orders dev8 and later) installs that grid on london1. dev56: from outside only TCP 25, 443, 587 and 993 are ever forwarded to a service MI. A port that a service_links line names as its target is open for that link only; any other port in ports= stops the forward step.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; the fault on london1 found by order P11.b, run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "A lone MI has no peers: no redundancy",
+  "The public ports are a constant of the forward step, not a setting",
+  "Whether a node forwards at all is still Tom's yes, each time"
+ ],
+ "procedure": [
+  "Read order P11.c in rexxos_node_orders dev8",
+  "sh deploy.sh NODE --only=forward --service-forward (a plan; nothing changes without --apply)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev58/README.md",
+   "sha256": "649b989228d809831a0a840c37c99f0fddadb28d689ca4513a2d276ecdf520e7",
+   "claim": "dev55 and dev56"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev58/tests/check.sh",
+   "sha256": "7e508d65d63426d9a19399c5b4f11ea3552bd63dc17d840558e6c9b49059dad0",
+   "claim": "the checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev9/README.md",
+   "sha256": "17f258cf4b652c29faa6c0cfae87984a99c7617a2c38bdc3435e61963c09c180",
+   "claim": "the order"
+  }
+ ],
+ "related": [
+  "nd.servicelinks"
+ ],
+ "qualification_boundaries": {
+  "status": "dev58 20261230T224904Z-ae180180b1f3-82bfac3e",
+  "field": "one MI booted under QEMU without KVM; not yet on london1"
+ }
+}
