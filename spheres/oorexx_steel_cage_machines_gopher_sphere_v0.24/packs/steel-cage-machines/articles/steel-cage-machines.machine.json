@@ -1,0 +1,30 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.machine",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "One machine: a world, a card, a room and a session",
+ "summary": "CageMachine.cls joins two parts that existed before. The world (ShellWorld for Linux, WinPC for Windows) has the file system, the environment, the services and the shell language. The card is a VirtualHost of oorexx_cisco_switch, plugged into the virtual switch with a NetworkConnector. A MachineRoom holds the machines of one network and finds them by address, which is how ssh finds the machine behind an address. room~linux(host, context) and room~windows(host, context) make a machine; the context words are the ones ShellWorld~fromContext and WinPC~fromContext read, such as 'Debian 12 with bash.'. Each puts the class CageSession on the card through Muse's hook host~setShellSessionClass, so host~bash(user) and host~powershell(user) give a session of this package, and every typed line is still written to host~shellJournal. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "machine~run(line, user) returns the shell's result: out, err, status. It never raises for 'not modelled': at a prompt that is an answer, status 126 on Linux and 1 in PowerShell.",
+  "CageSession~execute(line) returns the text; ~status the exit status of the last line; ~prompt the prompt of the machine the lines go to now; ~depth is 2 or more inside an ssh session.",
+  "A Linux world belongs to one user at a time. machine~becomeUser(user) sets USER, HOME and the current directory.",
+  "machine~addUser(name) makes a user that ssh lets in. The card's default user and root exist from the start.",
+  "Every class answers module_version (0.1-dev1) and module_lastChanged.",
+  "v0.1-dev4: room~mac(host, context) makes an Apple machine. machine~unix is true for linux and mac; machine~homeOf(user) is /home/NAME, /Users/NAME on a Mac, /root or /var/root.",
+  "v0.1-dev4: a world has one current directory. A login from outside (ssh) starts in the user's home: machine~enter(user) answers what machine~leave(it) needs to put user and directory back when the login ends."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev26.zip",
+   "sha256": "149ebbb6f281ba69e846d253a979389b6f5dbe2ae16cd19124e1181ef0ac55e0"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.ssh"
+ ],
+ "version": "0.24"
+}
