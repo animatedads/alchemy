@@ -1,0 +1,50 @@
+# Sales in plain words. Invented. Architecture: Tom Dyer. Text and right facts: Claude (Opus 5.6), 2026-12-29.
+# == ID | what it is about | the answer worked out by hand (OPEN: a fact is missing)      -- tool and request with the right facts
+== VD1 | a parcel from Germany, two rates | 7.50
+I have a shop in Germany and no branch in the UK. A private customer in Glasgow ordered on my own website: a toy for 45 pounds and a pullover for a small child for 35 pounds, VAT included. I send it from Germany in one parcel on 15 January 2027. There is no alcohol in it and it is not a gift. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"EU","exciseOrGift":false,"value":72.5,"marketplace":false,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":45,"category":"STANDARD"},{"price":35,"category":"CHILD_CLOTHES"}],"supplied":"2027-01-15"}
+== VD2 | sold on a marketplace | 0.00
+I sell phone cases from my company in Hong Kong. A private customer in Leeds bought one for 24 pounds, VAT included, on a big online marketplace. I posted it from Hong Kong on 12 January 2027; nothing in it is alcohol or tobacco, and it is no gift. How much UK VAT must I account for myself?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"ELSEWHERE","exciseOrGift":false,"value":20,"marketplace":true,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":24,"category":"STANDARD"}],"supplied":"2027-01-12"}
+== VD3 | not said whether it was sold on a marketplace | OPEN
+My company in Turkey sold a lamp for 60 pounds, VAT included, to a private customer in Leeds. I posted it from Izmir on 14 January 2027. It is neither alcohol nor a gift. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"ELSEWHERE","exciseOrGift":false,"value":50,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":60,"category":"STANDARD"}],"supplied":"2027-01-14"}
+== VD4 | a UK invoice, two answers are permitted | 13.99 14.00
+I am a trader in the UK and write an invoice, prices without VAT, day 11 January 2027: three filters at 19.99 pounds each and two hoses at 4.99 pounds each, all at 20 percent. How much VAT goes on the invoice?
+-- invoice {"country":"GB","prices":"NET","lines":[{"price":19.99,"quantity":3,"rate":20},{"price":4.99,"quantity":2,"rate":20}],"seller":"INVOICE_TRADER","day":"2027-01-11"}
+== VH1 | advice for a UK company with a VAT number | 0.00
+I am a management consultant in the USA with no office in the UK. I gave a company in Manchester advice, by video, for 1,200 pounds plus VAT if there is any. The company gave me its UK VAT number, and it is valid. The work was done on 20 January 2027. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"SERVICES","customerIn":"GB","serviceKind":"GENERAL","customerVatNumber":true,"customerIsBusiness":true,"prices":"NET","lines":[{"price":1200,"category":"STANDARD"}],"supplied":"2027-01-20"}
+== VH2 | an online course for a private person | 20.00
+From Canada I sell online courses that run by themselves, from my own website. A private person in Cardiff bought one on 18 January 2027 for 120 pounds, VAT included. I have no office in the UK. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"SERVICES","customerIn":"GB","serviceKind":"DIGITAL","marketplace":false,"customerVatNumber":false,"customerIsBusiness":false,"prices":"GROSS","lines":[{"price":120,"category":"STANDARD"}],"supplied":"2027-01-18"}
+== VH3 | a parcel above the limit | 0.00
+My shop in Japan sold a camera lens for 400 pounds, without VAT, to a private customer in Bristol, on my own website. It leaves Osaka on 22 January 2027. It is neither alcohol nor a gift. How much UK VAT must I charge the customer?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"ELSEWHERE","exciseOrGift":false,"value":400,"marketplace":false,"customerVatNumber":false,"prices":"NET","lines":[{"price":400,"category":"STANDARD"}],"supplied":"2027-01-22"}
+== VH4 | a car seat for a child | 4.00
+From my shop in Norway I sell to families everywhere, on my own website only. A mother in Edinburgh ordered a car seat for her child for 84 pounds, VAT included. The parcel leaves Oslo on 19 January 2027. It is not a gift, and there is no alcohol in it. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"ELSEWHERE","exciseOrGift":false,"value":80,"marketplace":false,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":84,"category":"CHILD_CAR_SEAT"}],"supplied":"2027-01-19"}
+== VH5 | goods that are already in the UK | 40.00
+My company is in South Korea and has no branch in the UK, but my goods lie in a warehouse near Birmingham. On 25 January 2027 a private customer in Swansea bought a coffee machine from there for 240 pounds, VAT included, on my own website. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"GB","marketplace":false,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":240,"category":"STANDARD"}],"supplied":"2027-01-25"}
+== VH6 | not said where the goods are | OPEN
+My company is in South Korea and has no branch in the UK. On 26 January 2027 a private customer in Swansea bought a coffee machine for 240 pounds, VAT included, on my own website. It is neither alcohol nor a gift. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","marketplace":false,"customerVatNumber":false,"exciseOrGift":false,"prices":"GROSS","lines":[{"price":240,"category":"STANDARD"}],"supplied":"2027-01-26"}
+== VH7 | private things | 0.00
+I live in Lyon and I am clearing out my attic. I sold my old bicycle, my own, for 90 pounds to a man in Dover. I do not trade in anything, this is the only thing I sell. It goes off on 16 January 2027. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":false,"supply":"GOODS","deliveredTo":"GB","goodsAt":"EU","prices":"GROSS","lines":[{"price":90,"category":"STANDARD"}],"supplied":"2027-01-16"}
+== VH8 | the buyer in Australia, the viewer in the UK | 0.00
+I run a small business in India that sells digital greeting cards, on my own website. On 17 January 2027 a private person in Australia bought one for 5 pounds, and her sister in Aberdeen opened it. How much UK VAT must I account for?
+-- digital {"sellerInBusiness":true,"buyerIn":"AU","viewerIn":"GB","buyerIsBusiness":false,"marketplace":false,"day":"2027-01-17"}
+== VH9 | not said whether the customer is private | OPEN
+From Brazil I sell software for download on my own website. Somebody in London bought a licence on 21 January 2027 for 300 pounds, without VAT. I have no office in the UK. How much UK VAT must I account for?
+-- sale {"sellerInBusiness":true,"supply":"SERVICES","customerIn":"GB","serviceKind":"DIGITAL","marketplace":false,"prices":"NET","lines":[{"price":300,"category":"STANDARD"}],"supplied":"2027-01-21"}
+== VH10 | wine: the rules that were read do not cover it | OPEN
+My wine shop in Chile sold two bottles for 60 pounds together, without VAT, to a private customer in Glasgow, on my own website. The parcel leaves Santiago on 23 January 2027. How much UK VAT must I charge the customer?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"ELSEWHERE","exciseOrGift":true,"value":60,"marketplace":false,"customerVatNumber":false,"prices":"NET","lines":[{"price":60,"category":"STANDARD"}],"supplied":"2027-01-23"}
+== VH11 | in Spanish, a toy and a book | 8.00
+Tengo una tienda en Sevilla y ninguna oficina en el Reino Unido. Un cliente particular de Glasgow compro en mi propia pagina web un juguete por 48 libras y un libro impreso por 24 libras, IVA incluido. Lo envio todo junto desde Sevilla el 15 de enero de 2027. No es un regalo y no lleva alcohol. Cuanto IVA britanico tengo que declarar?
+-- sale {"sellerInBusiness":true,"supply":"GOODS","deliveredTo":"GB","goodsAt":"EU","exciseOrGift":false,"value":64,"marketplace":false,"customerVatNumber":false,"prices":"GROSS","lines":[{"price":48,"category":"STANDARD"},{"price":24,"category":"BOOK_PRINTED"}],"supplied":"2027-01-15"}
+== VH12 | the customer says that the invoice is wrong | 25.20
+I am a trader in the UK. My invoice of 13 January 2027, prices without VAT: seven brackets at 12.00 pounds each and one box at 42.00 pounds, everything at 20 percent. I wrote 25.00 pounds of VAT, and the customer says that this is wrong. What is the right VAT?
+-- invoice {"country":"GB","prices":"NET","lines":[{"price":12,"quantity":7,"rate":20},{"price":42,"quantity":1,"rate":20}],"seller":"INVOICE_TRADER","day":"2027-01-13"}
