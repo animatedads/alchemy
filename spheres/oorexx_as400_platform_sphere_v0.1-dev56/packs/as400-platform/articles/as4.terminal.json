@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "as4.terminal",
+ "sphere": "as400-platform",
+ "version": "0.1-dev56",
+ "title": "CALL QP2TERM: the console of PASE",
+ "section": "architecture",
+ "summary": "The Korn shell at a 5250. Prompt, output that rolls, a command line of two rows. Variables, directory and status stay from one command to the next; an unfinished command goes on in the next line.",
+ "authority": "asked for by Tom Dyer, 2026-12-29 (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this). The keys are those of Qp0zRunTerminal in IBM documentation; the look is ours. Not compared with a real machine",
+ "invariants": [
+  "F3 ends the shell, F12 leaves it waiting in the job, F6 prints to QPRINT, F7 F8 F17 F18 roll, F9 brings back commands, F11 wraps, F13 clears",
+  "A program gets no input from the keys: it finds the end of its input at once",
+  "Only the shell runs there: ALC0397 for another program",
+  "A CL command inside of PASE has no display: ALC0050",
+  "What a shell writes before an error is kept under the user who wrote it"
+ ],
+ "procedure": [
+  "CALL QP2TERM at a display",
+  "rexx tests/test_terminal.rex, 85 checks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev56/src/As400Terminal.cls",
+   "sha256": "87a66aa1434a1911791408ea84e22abc75dd00f58e4cb5e7bdaac824a17990de",
+   "claim": "the console"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev56/tests/test_terminal.rex",
+   "sha256": "07e4fd59e3b15f39d67162c43fa369d5c489f3999020e1a47aa2ff1b518f60f4",
+   "claim": "85 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
