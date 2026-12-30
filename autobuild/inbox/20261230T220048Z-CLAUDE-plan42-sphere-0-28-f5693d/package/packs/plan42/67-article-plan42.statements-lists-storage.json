@@ -1,0 +1,93 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-lists-storage",
+ "version": "0.28",
+ "sphere": "plan42",
+ "title": "Plan42 statements: a list of things, and storage by language (SQL, a file, records)",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The vibecoded \"I love cats\" that the test is measured against: ChatGPT. AlchemyOS4 (oorexx_as400_platform, oorexx_asm_machine): used as they are. Written by: Claude (Fable 5.2), 30 Dec 2026.",
+ "summary": "Tom Dyer, 30 Dec 2026: 'time to give it a test, we want our \"I love cats\" application', and 'you'll need to generate storage of some kind as well. sql on some platforms, files on others, and records on others still'. dev7: the author says that there is a list and that it is kept; each language keeps it in its own usual way. One fact, three storages, and the same derived test in each.",
+ "list_statements": [
+  "I keep a list of NAMES.",
+  "I can add a NAME to the list.",
+  "I can change a NAME in the list.",
+  "I can remove a NAME from the list.",
+  "The newest NAME comes first.",
+  "The oldest NAME comes first.",
+  "The list is in the order of the X.",
+  "The list is kept.",
+  "The screen shows the list of NAMES.",
+  "The X is text from LOW to HIGH letters."
+ ],
+ "storage_by_language": {
+  "python3": "SQL: a table through sqlite3 of the standard library; schema.sql; the same table for MySQL in schema_mysql.sql (written, not run: there is no MySQL where this was built); a web page from wsgiref when the screen shows the list",
+  "oorexx": "a file: one line for each thing, its number first, a tab between the values, the tab and the line ends written with a mark; the first line holds the next number",
+  "rpg3": "records: a physical file with a key (DESCEND when the newest comes first), a second physical file with one record for the next number and the count, a display file, and a program with WRITE, CHAIN, UPDAT, DELET, SETGT and READ; run on AlchemyOS4"
+ },
+ "the_same_in_every_language": [
+  "Each thing gets a number when it is added; a number is never used twice, also after the program stopped.",
+  "To add or to change a thing checks the limits of its values; a refused thing is not in the list.",
+  "A thing that is not there cannot be changed or removed.",
+  "A kept list is read back as it was after the program stopped and started."
+ ],
+ "clarify": [
+  "In what order is the list shown? [1] the oldest first [2] the newest first",
+  "Is the list kept when the program stops? [1] no [2] yes",
+  "How long can a text be? (a stored text needs a width; 0 to 50 letters when nobody said)"
+ ],
+ "how_to_run": [
+  "rexx bin/plan42.rex examples/i_love_cats.p42 OUT python3,oorexx,rpg3 run",
+  "python3 OUT/python3/cats/cat_web.py   (then http://127.0.0.1:8000)",
+  "the prompt for a model: docs/PROMPT_I_LOVE_CATS.md; its reference answer: examples/i_love_cats.p42"
+ ],
+ "measured": {
+  "i_love_cats": "python3: list 23 checks, web page 10 checks; oorexx: 23 checks; rpg3 on AlchemyOS4: 21 checks",
+  "package_test": "tests/test_statements.rex: 99 checks, all pass, with PLAN42_AS400=1",
+  "web_page": "served once on 127.0.0.1:8000 and a cat added through its form; typed text with < and > came back as text"
+ },
+ "faults_fixed": [
+  "A base class was tested with a fixed plan that made a thing with 0 for every value. A value whose limits do not hold 0 (a weight from 0.5 to 15) refused to be made, so the derived test failed before it began. A base class is now tested by running the facts, like a kind.",
+  "The first reading of 'text from A to B letters' also caught every 'number from A to B with N decimal places'; found by the first example run, not by a user."
+ ],
+ "not_done": [
+  "The list in java, c, objc and the rules emitter; the report says so when a list is there.",
+  "A subfile: the RPG III screen shows one record at a time, F8 goes to the next.",
+  "The order of a field in RPG III: it needs a logical file, which AlchemyOS4 does not model.",
+  "A text shorter than its least length, when that is over 1, is not refused in RPG III; an empty one is.",
+  "RPG III holds a text of 256 letters at most; the report says so when a longer one is said.",
+  "MySQL itself: schema_mysql.sql is written and not run. Ringer (the MySQL front of NoSQLServer) is the place to run it on the estate.",
+  "A date, or a thing that backs another, in a list; an action on a thing that is in the list.",
+  "What the vibecoded version has and the statements cannot say yet: the day and time a thing was added (a value from the clock), and a message of the author's own after an action."
+ ],
+ "invariants": [
+  "The author says what is kept, never how.",
+  "Nothing in oorexx_as400_platform or oorexx_asm_machine is changed."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes",
+  "plan42.statements-clarify",
+  "plan42.statements-screens-objc"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev7/src/Plan42EmitList.cls",
+   "sha256": "47177e823832ff36273d82358d4aff90d37ebadb5263c04c413178d9fd1cf7e2"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev7/src/Plan42Statements.cls",
+   "sha256": "0bfe2d6d88fa43eec389fe8ea2b2750591cc1fae15776f407d5764b1478046e6"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev7/docs/PROMPT_I_LOVE_CATS.md",
+   "sha256": "cd073f39085fe0be2ffbd607032c2a1542e98674f53959da3cd8d267feb1f4e2"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev7/examples/i_love_cats.p42",
+   "sha256": "b507f41a04c10a0e1b183ec966068dc2cf6a24506e26f76f47b8ecf8c5ff60fb"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev7/tests/test_statements.rex",
+   "sha256": "0b3af75e5e35cf12b09dd272440e25e5d52b0d69d738ca74df7944b22c21669b"
+  }
+ ]
+}
