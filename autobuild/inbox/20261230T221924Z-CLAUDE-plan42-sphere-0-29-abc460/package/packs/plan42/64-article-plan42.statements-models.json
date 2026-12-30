@@ -1,0 +1,72 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-models",
+ "version": "0.29",
+ "sphere": "plan42",
+ "title": "Plan42 statements: what four outside model runs showed, and reading a model's thinking",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The Intention Service, whose states and reply forms the clarify step follows: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "One prompt (docs/PROMPT_THREE_ACCOUNTS.md: how to write, the shapes with water-tank examples, the business rules of three bank accounts in plain English) was given to models with no knowledge of the estate. Their answers are in examples/answers, unchanged, and pass. Tom Dyer, 29 Dec 2026: the closer we can get to LLM thinking, the more accurate our results will be.",
+ "runs": {
+  "GPT Luna 5.6": "first answer found three faults in the reader (zero as a number, 'starts with an X', a start value for a value never added); all were the reader's; fixed; the text was not changed",
+  "Gemini": "38 statements, no questions; RPG III 135 checks on AlchemyOS4",
+  "DeepSeek": "38 statements with its whole thinking; first model to say the date; RPG III 128 checks",
+  "second run": "the same task on the corrected prompt; one line different; passes"
+ },
+ "findings": [
+  "Every doubt in the first thinking trace came from a gap in the prompt, not from the model: an order rule that contradicted itself, 'A amount', whether refusing an action refuses its kinds, whether a fee comes off the balance.",
+  "Both traces spend the largest part of their words on where to say a named thing. The engine did not need that order. A rule in a prompt that the engine does not need costs thinking and buys nothing.",
+  "A model's thinking sentences start with Need, Could, Wait, Good, But. The engine now reads those leads.",
+  "The models used 'I cannot say:' correctly and invented no shape.",
+  "Every model left 'a credit card is backed against a line of credit' as 'I cannot say:'. dev2 gives it a shape; the prompt now has one new rule with no shape, so the way out stays tested."
+ ],
+ "thinking_reader": {
+  "tool": "rexx bin/thinking.rex TRACE OUT.p42 [ANSWER.p42]",
+  "result": "first trace: 37 of 38 answer lines are in the thinking word for word; second trace: 38 of 38 (the model wrote its draft out in the thinking)",
+  "limit": "'meant' and 'weighed' are not marked well enough in a trace to take the program without the answer"
+ },
+ "not_done": [
+  "No trace yet from a model that was given the short leads and the doubts."
+ ],
+ "invariants": [
+  "A model's answer is kept unchanged; a fault it shows is fixed in the engine or the prompt."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes",
+  "plan42.statements-clarify"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/docs/PROMPT_THREE_ACCOUNTS.md",
+   "sha256": "bed24da513bb20858af8806208fc3fed8f8a58bca6403ab774ea0666c65ed355"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/answers/gpt-5.6-luna.p42",
+   "sha256": "f4d01c5d8fa6a7fabe2c42150c7a84d237dc9a076bf19f4a7effb19d12f44182"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/answers/gemini.p42",
+   "sha256": "ae1e1df8ab4b6556f7fca4cf0378224d4983996b45dcb1c17d4f78a6903d3004"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/answers/deepseek.p42",
+   "sha256": "7d2df47e4303968feb32abd73da384d81224eacd9241f8dc6a7a1ff10f46fa6d"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/answers/second_run.p42",
+   "sha256": "336cef5da2bcc956e78d219ebfc552985159cc9498bcdb7faedae6dfec0a0044"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/traces/deepseek_thinking.txt",
+   "sha256": "043202c01d00771d89e981a6698490dd96b329f6e05fecef916787635c1fb7cd"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/traces/second_run_thinking.txt",
+   "sha256": "7865794cca1280c437de355ef088bec8b7e24a00cb563156a2c6f0a4e50c0486"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/bin/thinking.rex",
+   "sha256": "9e68f140ad1a3f4084bda912f0ec3a508c440f22b532d3d5347a36ef5e749a0b"
+  }
+ ]
+}
