@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.85 - 2026-12-30
+- Designer v0.89: the plugin Transactions (CICS) on two systems, screen designer dev19, a sign that a button is at work, more room for a terminal.
+
 ## 0.84 - 2026-12-29
 - Designer v0.88: COBOL (screen designer dev15), errors said by event and line (OodDesign~placeOfError), double clicks on the page, OodFlowChart v0.6.1.
 

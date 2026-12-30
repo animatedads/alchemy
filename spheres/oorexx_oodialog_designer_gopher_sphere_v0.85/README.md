@@ -1,4 +1,4 @@
-# ooDialog Designer sphere (v0.84)
+# ooDialog Designer sphere (v0.85)
 
 Architecture: Tom Dyer. Code: Claude (Opus 5.5); the Database Lab: ChatGPT.
 Sphere written by Claude (Opus 5.5), 2026-11-22; v0.20 on 2026-12-10.
