@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "plan42.validate-and-contract",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "Validating Plan42 (including model-written Plan42) and reading compatibility",
+ "authority": "Architecture: Tom Dyer. Code dev9-dev12: Claude (Opus 5.5), on ChatGPT's dev1-dev8; dev12 estate checks and dev13: ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 19 Dec 2026",
+ "summary": "--validate checks every node against the 1.2 vocabulary and every capability against the registry; --compatibility says per target whether the output is native, scaffold, emulated or unsupported and whether it may be delivered.",
+ "decided": [
+  "plan42c.py SPEC --validate prints schema plan42.validate/2: valid, node_count, unknown_ops [path, op, near], unknown_capabilities [path, name, near], external_calls [path, name]. rc 0 valid, 4 invalid.",
+  "unknown_ops or unknown_capabilities make a spec invalid; external_calls (names the spec calls but does not define, such as print) are listed only: Python builtins lower on python3 alone.",
+  "An unknown node reached at run time fails (Python: NotImplementedError; Rexx, Bash, C: p42_unresolved, exit 99).",
+  "contract_status: native -> native; emulated -> emulated; degraded_but_reversible -> scaffold; runtime_unresolved -> unsupported; the Rust target is scaffold unless unresolved. deliverable is true only for native and emulated.",
+  "Found on the free-coder Rosetta run (Haiku 5.5 writing Plan42, 18 Dec 2026): two valid specs ran identically on python3 and ooRexx; one used invented capabilities preferred.data.random_permutation and random_sample, which --validate now rejects; two replies were not JSON (misbalanced braces in deep expressions)."
+ ],
+ "open": [
+  "The preferred registry has no randomness, sorting or list-search capabilities; let the Rosetta census of unknown_capabilities decide which to add first."
+ ],
+ "invariants": [
+  "A model's Plan42 is not used until --validate says valid.",
+  "Store contract_status beside every lowered file."
+ ],
+ "related": [
+  "plan42.core-dev9-dev13",
+  "plan42.spec-validation",
+  "plan42.preferred-registry"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tools/plan42c.py",
+   "sha256": "beb3071c60cd5667c6d40ed895ec1e039e04e6df978c19f3e398e26dcfe32731"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tests/test_plan42_dev11.py",
+   "sha256": "9c6ec2e5fc0f0653a4a877006b5d0fc17c393638bdd58e9b034fd38987bfd902"
+  }
+ ]
+}
