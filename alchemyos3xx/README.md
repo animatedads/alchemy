@@ -121,8 +121,9 @@ A statement that needs no change goes on as it came, card for card. A changed on
 | DD with `RECFM` and `LRECL`, new or `SYSOUT`, and no `BLKSIZE` or `BLKSIZE=0` | a block size: half a track, 27998 for `UNIT=3390`, 23476 for `UNIT=3380`, else 9442, which fits every disk of this system |
 | `PGM=ICEGENER` `ICEMAN` `IKJEFT1A` `IKJEFT1B` | `IEBGENER` `SORT` `IKJEFT01` `IKJEFT01` |
 | JOB: `MEMLIMIT SCHENV SYSAFF SYSTEM JOBRC EMAIL LINES BYTES PAGES CARDS`; EXEC: `MEMLIMIT PARMDD` | left out |
-| `JCLLIB` | left out (procedures still come from the procedure libraries of JES2) |
+| `JCLLIB ORDER=(a,b)` | left out as a statement; its libraries (four at most) are where `INCLUDE` and `EXEC name` look first |
 | IEBCOPY without `SYSUT3` and `SYSUT4` | both are added to the step |
+| `EXEC name` or `EXEC PROC=name`, when a library of `JCLLIB ORDER=` has that member | the member in front of the statement as a procedure in the stream (`//name PROC` .. `// PEND`), its cards converted too; once for each procedure in a job, eight at most, 360 cards each |
 | `// INCLUDE MEMBER=name` | the cards of that member, converted like any others: first from the libraries of `JCLLIB ORDER=`, then from the procedure libraries of JES2 (`PROC00`); 400 cards at most, not one INCLUDE inside another |
 | `// IF (cond) THEN`, `// ELSE`, `// ENDIF`, also one inside another | a step `AOSIFnnn EXEC PGM=AOSIF,PARM='cond'` in place of the IF; every step of the THEN part gets `COND=((0,NE,AOSIFnnn))`, of the ELSE part `(1,NE,AOSIFnnn)`, next to a `COND` it has |
 
@@ -131,9 +132,9 @@ reads from the job's step tables which steps ran, with what code, and which aben
 It knows `RC`, `ABEND`, `ABENDCC=Sxxx|Uxxxx` and `RUN`, each with or without `step.` or `step.procstep.`, the comparisons as signs or words, `NOT AND OR` (`¬ & |`) and brackets.
 What is different from z/OS: the job has these extra steps in its listing, and a later step with a `COND` test against 0 on all steps, such as `COND=(0,NE)`, sees the 1 of a condition that was false.
 
-JES2 reads the member of an `INCLUDE` itself, in its main task, so all of JES2 waits for those few milliseconds; a library that can not be allocated at once is passed over, never waited for.
+JES2 reads the member of an `INCLUDE` or of such a procedure itself, in its main task, so all of JES2 waits for those few milliseconds; a library that can not be allocated at once is passed over, never waited for.
 
-Not yet: procedures from a `JCLLIB` (only `INCLUDE` looks there), statements of DFSORT. Never: `BPXBATCH`, `IRXJCL`.
+Not yet: statements of DFSORT. Never: `BPXBATCH`, `IRXJCL`.
 `sh tests/jcl/jclconv.sh VOLUMES WORK OUT` runs the converter outside JES2 on a deck of cards.
 
 ### 50-sysplex

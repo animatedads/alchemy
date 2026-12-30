@@ -12,6 +12,8 @@
 *        of this system; MEMLIMIT and others are left out
 *    JOB: what MVS 3.8j does not know is left out
 *    JCLLIB is left out; IEBCOPY gets SYSUT3 and SYSUT4
+*    EXEC name, when name is in a library of JCLLIB: the member
+*        comes in front as a procedure in the stream
 *    INCLUDE MEMBER=name: its cards, from the libraries of JCLLIB
 *        and then from the procedure libraries of JES2
 *    IF (..) THEN / ELSE / ENDIF: a step AOSIFnnn (program AOSIF)
@@ -48,12 +50,14 @@ SIFH     DS    X                   an IF statement is being held
          DS    X
 SIFL     DS    8XL4                each: number, 1 for ELSE, 1 ABEND
 SLIBN    DS    H                   libraries of JCLLIB
+SPROCN   DS    H                   procedures taken from them
 SINJN    DS    H                   cards of an INCLUDE still to come
 SINJP    DS    F                   where they are
 SINJC    DS    F                   the next of them
 SUSER    DS    CL8
 SSYM     DS    24CL52
 SLIBS    DS    4CL44
+SPROCS   DS    8CL8
 SHOLD    DS    30CL80
 SQBUF    DS    (NQ)CL80
 SLOTLEN  EQU   *-SLOT
@@ -720,6 +724,7 @@ CONV9    LA    R4,80(,R4)
          XC    SSYMN,SSYMN         a new job: no symbols
          XC    SUSERL,SUSERL
          XC    SIFD(4),SIFD        and no IF is open
+         XC    SLIBN(4),SLIBN      no JCLLIB, no procedure from it
          MVI   SIFH,0
          BAL   R9,USER
          B     KIND9
@@ -777,6 +782,14 @@ KIND5B   BAL   R9,FETCH
          MVI   CHANGED,2
          B     OUTPUT
 KIND9    BAL   R9,SUBST            the symbols
+         CLI   KIND,2
+         BNE   KIND9A
+         BAL   R9,PROCIN           a procedure from a JCLLIB
+         LTR   R15,R15
+         BNZ   KIND9A
+         L     R9,CONVR            it comes first, then this again
+         BR    R9
+KIND9A   DS    0H
          CLI   KIND,0
          BE    OUTPUT
          BAL   R9,PARMS            the operands, one by one
@@ -927,7 +940,10 @@ FETCH3   STH   R0,TUDSN+4
 FETCH4   LA    R6,44(,R6)
          BCTR  R7,0
          B     FETCH1
-FETCH5   MVC   IDCB+40(8),=CL8'PROC00'
+FETCH5   LA    R15,4
+         CLI   FMODE,0
+         BNE   FETCH9              a procedure: MVS finds the others
+         MVC   IDCB+40(8),=CL8'PROC00'
          BAL   R9,MEMREAD
 FETCH9   L     R13,PCESV
          L     R9,FETCHR
@@ -947,7 +963,9 @@ MEMREAD  XC    IDCB+62(2),IDCB+62  what the last library was
          GETMAIN R,LV=(0)
          ST    R1,SINJP
          ST    R1,SINJC
-         XC    SINJN,SINJN
+         SR    R0,R0
+         IC    R0,FMODE            a procedure: the first card is ours
+         STH   R0,SINJN
          LH    R0,IDCB+62
          GETMAIN R,LV=(0)
          ST    R1,BLKAD
@@ -960,7 +978,7 @@ MEMRD    L     R4,BLKAD
 MEMRD1   CH    R5,=H'80'
          BL    MEMRD
          LH    R1,SINJN
-         CH    R1,=H'400'
+         CH    R1,=H'360'
          BNL   MEOD
          LA    R0,1(,R1)
          STH   R0,SINJN
@@ -976,7 +994,9 @@ MEOD     LH    R0,IDCB+62
          FREEMAIN R,LV=(0),A=(1)
          CLOSE (IDCB)
          SR    R15,R15
-         CLC   SINJN,=H'0'
+         SR    R0,R0
+         IC    R0,FMODE
+         CH    R0,SINJN
          BNER  R9
          ST    R9,MEMR
          BAL   R9,INJFREE          an empty member
@@ -986,6 +1006,131 @@ MEOD     LH    R0,IDCB+62
 MEMNOC   CLOSE (IDCB)
 MEMNO    LA    R15,4
          BR    R9
+*  EXEC name: is name a member of a library of JCLLIB? Then it is
+*  put in front as a procedure in the stream: name PROC .. PEND,
+*  and the EXEC statement comes again behind it. R15: 0 done.
+PROCIN   ST    R9,PROCR
+         LA    R15,4
+         CLC   SLIBN,=H'0'
+         BE    PROCX
+         CLC   SINJN,=H'0'
+         BNE   PROCX
+         L     R2,=A(OPS)
+         L     R3,OPSEND
+         CLC   0(4,R2),=C'PGM='
+         BE    PROCX
+         CLC   0(5,R2),=C'PROC='
+         BNE   *+8
+         LA    R2,5(,R2)
+         MVC   MEMN,BLANKS
+         LA    R1,MEMN
+         LA    R0,9
+PROCIN1  CR    R2,R3
+         BNL   PROCIN2
+         CLI   0(R2),C','
+         BE    PROCIN2
+         CLI   0(R2),C'='
+         BE    PROCX
+         BCT   R0,*+8
+         B     PROCX               more than eight
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         B     PROCIN1
+PROCIN2  CLI   MEMN,C' '
+         BE    PROCX
+         LA    R1,SPROCS           taken before in this job?
+         LH    R0,SPROCN
+         LTR   R0,R0
+         BZ    PROCIN4
+PROCIN3  CLC   0(8,R1),MEMN
+         BE    PROCX
+         LA    R1,8(,R1)
+         BCT   R0,PROCIN3
+PROCIN4  LH    R0,SPROCN
+         CH    R0,=H'8'
+         BNL   PROCX
+         MVI   FMODE,1
+         BAL   R9,FETCH
+         MVI   FMODE,0
+         LTR   R15,R15
+         BNZ   PROCX
+         LH    R1,SPROCN
+         LA    R0,1(,R1)
+         STH   R0,SPROCN
+         SLL   R1,3
+         LA    R1,SPROCS(R1)
+         MVC   0(8,R1),MEMN
+         L     R4,SINJP            the first statement of the member
+         LH    R5,SINJN
+         BCTR  R5,0
+PROCIN5  LA    R4,80(,R4)
+         CLC   0(3,R4),=C'//*'
+         BNE   PROCIN6
+         BCT   R5,PROCIN5
+         B     PROCIN9
+PROCIN6  LA    R2,2(,R4)
+         LA    R3,66(,R4)
+PROCIN6A CLI   0(R2),C' '          over its name
+         BE    PROCIN6B
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    PROCIN6A
+         B     PROCIN9
+PROCIN6B CLI   0(R2),C' '
+         BNE   PROCIN6C
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    PROCIN6B
+         B     PROCIN9
+PROCIN6C CLC   0(5,R2),=C'PROC '
+         BNE   PROCIN9
+         MVC   LINE,BLANKS         it is a PROC statement: our name
+         MVC   LINE(2),=C'//'
+         MVC   LINE+2(8),MEMN
+         LA    R1,71(,R4)
+         SR    R1,R2               what is behind, to column 71
+         CH    R1,=H'60'
+         BH    PROCINNO
+         BCTR  R1,0
+         EX    R1,PROCM
+         MVC   0(80,R4),LINE
+         L     R1,SINJP
+         LA    R1,80(,R1)
+         ST    R1,SINJC
+         LH    R1,SINJN
+         BCTR  R1,0
+         STH   R1,SINJN
+         B     PROCIN10
+PROCM    MVC   LINE+11(0),0(R2)
+PROCIN9  L     R1,SINJP            none: a PROC statement of ours
+         MVC   0(80,R1),BLANKS
+         MVC   0(2,R1),=C'//'
+         MVC   2(8,R1),MEMN
+         MVC   11(4,R1),=C'PROC'
+PROCIN10 LH    R1,SINJN            behind it: PEND, and the EXEC again
+         MH    R1,=H'80'
+         A     R1,SINJC
+         MVC   0(80,R1),BLANKS
+         MVC   0(7,R1),=C'// PEND'
+         LA    R1,80(,R1)
+         LA    R4,SHOLD
+         LH    R5,SHN
+PROCIN11 MVC   0(80,R1),0(R4)
+         LA    R1,80(,R1)
+         LA    R4,80(,R4)
+         BCT   R5,PROCIN11
+         LH    R1,SINJN
+         AH    R1,SHN
+         LA    R1,1(,R1)
+         STH   R1,SINJN
+         XC    SHN,SHN
+         SR    R15,R15
+PROCX    L     R9,PROCR
+         BR    R9
+PROCINNO BAL   R9,INJFREE          it does not fit: MVS shall look
+         LA    R15,4
+         B     PROCX
 MABEND   TM    3(R1),X'04'         an ABEND in OPEN: go on without
          BZR   R14
          MVI   3(R1),4
@@ -1692,6 +1837,8 @@ DLM      DS    CL2
 MEMN     DS    CL8
 FETCHR   DS    F
 MEMR     DS    F
+PROCR    DS    F
+FMODE    DC    X'00'
 PCESV    DS    F
 BLKAD    DS    F
 OSSAVE   DS    18F
