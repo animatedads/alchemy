@@ -1,0 +1,40 @@
+/*----------------------------------------------------------------------------*/
+/* Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.                */
+/* This program and the accompanying materials are made available under the   */
+/* terms of the Common Public License v1.0 which accompanies this             */
+/* distribution.                                                              */
+/*                                                                            */
+/* Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).                       */
+/*----------------------------------------------------------------------------*/
+// The ooRexx host of an Android app, without any Java in it: the JNI layer
+// (orxhost_jni.cpp) and the test program (hosttest.cpp) both sit on this.
+#ifndef orxhost_Included
+#define orxhost_Included
+
+#include <string>
+
+struct OrxHostIO
+{
+    // a line of SAY or trace output (no line end)
+    void (*output)(void *user, const char *text, size_t length, bool trace);
+    // a line for PULL / LINEIN(); false at end of input
+    bool (*input)(void *user, std::string &line);
+    // a command given to ADDRESS ANDROID; returns its return code (RC) and
+    // may fill reply, which the program finds in the variable ANDROID.REPLY
+    int (*command)(void *user, const char *text, size_t length, std::string &reply);
+    void *user;
+};
+
+// Make filesDir the interpreter's home: the image (rexx.img) and the class
+// files are looked for there.  Returns "" or what is missing.
+std::string orxhost_prepare(const char *filesDir);
+
+// Run a program on this thread to its end.  Returns 0, or the Rexx error
+// code (its message has gone to io.output), or -1 if no interpreter could be
+// made.  result gets what the program returned.
+int orxhost_run(const char *program, const OrxHostIO &io, std::string &result);
+
+// Ask the program running in orxhost_run (on another thread) to halt.
+void orxhost_halt();
+
+#endif

@@ -1,0 +1,95 @@
+# oorexx_android 0.1-dev3
+
+ooRexx as a proper Android app: no Termux, built off the phone with the NDK.
+
+Architecture: Tom Dyer. Coding: Claude (Fable 5.2). Written by: Claude (Fable 5.2).
+Lane: oorexx-android. Licence: CPL v1.0.
+
+## 0.1-dev3
+
+One correction to 0.1-dev2: selftest.rex failed on its second run on Linux, because Linux
+keeps a named semaphore after its last close and the test asked to create it again. It now
+opens and resets a name left behind. Android was not affected. 0.1-dev2 was submitted with
+that fault because the submit command did not stop when the test before it failed; the
+dev3 submit script stops on the first failure.
+
+## New in 0.1-dev2
+
+- Open a Rexx script: the menu's "Open script" picks a file anywhere on the phone, copies it
+  into the app (files/rexx/scripts) and has the console call it. "Scripts" lists the ones
+  already opened. A file manager's "open with" works for .rex files where the file manager
+  gives the name.
+- ADDRESS ANDROID: a command environment that reaches the app. Commands so far: toast TEXT,
+  title TEXT. An unknown command raises FAILURE. The reply text is in ANDROID.REPLY.
+- The console tells the app when the next line is its own prompt. A line the console takes
+  is echoed with ">", a line a program's PULL takes with "?", and the input hint changes.
+- Halt stops the running instruction or script and the console goes on. At the console's
+  prompt it says there is nothing to halt.
+- RESULT is kept from one console line to the next.
+- The output font is taken from Android's own monospace font files, because a phone's
+  font setting can replace Typeface.MONOSPACE.
+- Self-test in the menu: selftest.rex, 29 checks on the device, a pass count at the end.
+
+## What is here
+
+- `oorexx-android.patch`: 8 files changed against ooRexx trunk (GitHub mirror 934f38cb0864, 5.4.0).
+  - CMake: on Android the API server (queues, registrations, macrospace) is linked into
+    librexxapi and used in-process, with the loopback connection the WebAssembly build
+    already has. An app cannot start the rxapi daemon.
+  - CMake: the ncurses extension is skipped when curses is not found.
+  - SysRexxUtil: named semaphores kept in a table of the process (Android's C library has none).
+  - SysSemaphore: post, wait and reset on a closed semaphore do nothing. Found by the
+    test suite: Android's C library ends the process for a destroyed mutex, glibc does not.
+    This one is not Android-only and is a candidate upstream report.
+- `native/orxhost.cpp`: the host, without Java. SAY, trace and errors out and PULL in
+  through the RXSIO exit; HALT; the ADDRESS ANDROID environment.
+- `native/orxhost_jni.cpp`: the Java face. Natives registered by hand in JNI_OnLoad.
+- `java/`: RexxHost (interpreter on a 16 MB thread), Assets (unpack, build the image on
+  the device), MainActivity (an ordinary screen: action bar, scrolling text, input, Send).
+- `assets/rexx/console.rex`: the first program, a Rexx console.
+- `assets/rexx/selftest.rex`: the on-device self-test.
+- `samples/hello.rex`: a script to try Open script with.
+- `tools/`: configure-oorexx.sh, build-native.sh, build-apk.sh (no Gradle), audit_apk.rex.
+- `tests/hosttest.cpp`: the host driven without Java.
+
+## The startup image
+
+rexx.img is built on the device at first start, by ooRexx's own rexximage program shipped
+as lib/ABI/librexximage.so and run from the native library folder. No image is carried
+from one processor type to another.
+
+## Tested (30 Dec 2026)
+
+On x86_64, with the Android build running on Android 9's real C library and linker
+(taken from Google's API 28 system image), not on a phone:
+
+- ooRexx test suite: 26,770 tests, 109 failures. The Linux reference build beside it:
+  27,186 tests, 15 failures. 14 failures are common (the sandbox).
+- Of the 95 Android-only failures, about 90 are tests in which a second process shares
+  queues, registrations or macros through the rxapi daemon (ProcessInvocation 54,
+  ProcessRexxStart 20, rxqueue 8, rxsubcom 5, and single tests). That is the design here.
+  4 are socket tests, 1 expects .RexxInfo~platform to equal uname's name.
+- 19 test groups did not run: the framework does not know the platform name ANDROID.
+- hosttest: output and input through the exit, a Rexx-made thread, a syntax error, HALT,
+  a second run in one process, the image built in place.
+- audit_apk.rex on the APK: 230 checks, 0 failed (tests/audit-0.1-dev1.txt).
+
+## Tested for 0.1-dev2 (30 Dec 2026, x86_64 on Android 9's C library, not on a phone)
+
+- selftest.rex through the app's host: 29 passed, 0 failed (27 on the Linux reference,
+  where the two ADDRESS ANDROID checks are skipped).
+- console.rex through the host: a script called by full path, its PULL, its EXIT value in
+  RESULT on the next lines, a script with a syntax error (traceback shown, console goes on),
+  Halt in an endless loop (console goes on).
+- audit_apk.rex on the APK: 233 checks, 0 failed (tests/audit-0.1-dev3.txt).
+- Boston Crab pitfall lint on console.rex, selftest.rex and audit_apk.rex: clean.
+- Not run for dev2: the full ooRexx test suite (the interpreter is unchanged from dev1).
+- Not tested at all: the Java side of dev2 (file picker, Scripts list, "open with", the
+  font, the prompts). It compiles; only a handset can show the rest.
+
+## Not tested
+
+- Nothing has run on arm64, on a phone, or under ART. The APK has never been installed.
+- The screen has not been seen.
+- Running librexximage.so from the native library folder is allowed by Android's rules
+  as I know them; it has not been tried on a device.
