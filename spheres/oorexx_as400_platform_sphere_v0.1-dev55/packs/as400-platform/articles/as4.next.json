@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.next",
+ "sphere": "as400-platform",
+ "version": "0.1-dev55",
+ "title": "Not done yet",
+ "section": "qualification",
+ "summary": "In this order: user spaces; data queue waits.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "What is missing is refused by name",
+  "Wanted of nosqlserver: CHAR(n) columns, and arithmetic in UPDATE SET",
+  "Wanted of the Queue Fabric: a GET that chooses by correlation id or package id",
+  "Wanted of oorexx_asm_machine: CALL of a program that the host provides, as QCRCIPHR",
+  "Wanted of oorexx_asm_machine: CALL of a program of the host, and files with several record formats",
+  "Wanted of oorexx_asm_machine dev45: PREFIX, hexadecimal literals, one statement for each line, columns 8 to 80; later EXTPGM and EXTPROC with bound modules"
+ ],
+ "procedure": [
+  "Requests go to lane as400-platform"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev55/README.md",
+   "sha256": "2afc5e0b0a28e021739001988854ccfff1e7b594d494ff45d7b85c11daf3d956",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
