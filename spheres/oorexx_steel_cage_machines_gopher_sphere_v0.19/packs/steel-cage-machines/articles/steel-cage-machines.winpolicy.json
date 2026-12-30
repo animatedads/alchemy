@@ -1,0 +1,38 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.winpolicy",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "For Group Policy on a Windows machine: a disabled service, the table of Get-Service, and the registry pc~registry",
+ "summary": "Lane virtual-ad asked in REQ-00016597 for three things on the Windows machine, so that a person can see Group Policy of the virtual Active Directory at work. v0.1-dev9 has them. Start-Service and Restart-Service refuse a service whose StartType is Disabled, with the text of Windows, and Set-Service sets the start type. Get-Service shows the table Status, Name, DisplayName. WinPC has a registry, pc~registry, which Test-Path, New-Item, Get-ItemProperty, Get-ItemPropertyValue, Set-ItemProperty and New-ItemProperty read and write on HKLM: and HKCU:, and which another package may write into. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "pc~registry is a Directory: the index is 'HKLM\\Software\\...\\Name' or 'HKCU\\...\\Name', the item an Array of (type, value). Types: String, ExpandString, DWord, QWord; a DWord or QWord comes back as a number. This name and shape are fixed: oorexx_virtual_ad may write policy values into it directly.",
+  "A key is there when an index begins with it, compared without regard to case. An empty key is the index 'HKLM\\...\\Key\\' (with the last backslash) and the item ('Key', ''). HKLM\\Software, HKLM\\System, HKCU\\Software, their Policies and Microsoft, and HKCU\\Environment are always there.",
+  "A copy of the machine (pc~copy) has its own registry, and pc~snapshot holds each value, so the decision engine and a rematch see a change of the registry.",
+  "Start-Service on a Disabled service: \"Start-Service: Service 'Print Spooler (Spooler)' cannot be started due to the following error: Cannot start service 'Spooler' on computer '.'.\" The service stays as it was; -ErrorAction SilentlyContinue makes it silent. Stop-Service is not refused.",
+  "Set-Service -Name N [-StartupType Automatic|Manual|Disabled] [-Status Running|Stopped]. Another start type is not modelled, and says so.",
+  "Get-Service: a blank line, 'Status   Name               DisplayName', the dashes, one line a service (widths 8, 18, 38; longer text ends in an ellipsis), a blank line. Several services share one header. (Get-Service N).Status and .StartType work as before.",
+  "Get-ItemProperty shows the values and PSPath, PSParentPath, PSChildName, PSDrive, PSProvider as a list. A key that is not there: \"Cannot find path 'HKLM:\\...' because it does not exist.\" A value that is not there: 'Property N does not exist at path HKEY_LOCAL_MACHINE\\...'.",
+  "Not modelled, and said: the registry in Get-ChildItem, Get-Item, Remove-Item and every other cmdlet with a path; Remove-ItemProperty; Binary and MultiString; other hives. New-Item of a key and New-ItemProperty print nothing here, where Windows prints the new key or value.",
+  "Not compared with Windows: PowerShell 7 on Linux has no Get-Service and no registry. These texts and widths are from general knowledge.",
+  "Checked: tests/test_windows_policy.rex, 31 checks, this package only. The 54 cases against real PowerShell 7.4.6 still agree; virtual AD's tests/test_cmdlets.rex (55) passes with this shell. Its tests/test_policy.rex was not run here: it needs a cage model of its own.",
+  "From v0.1-dev18, Get-ChildItem KEY (dir, ls, gci) lists the keys directly below a key: a blank line, '    Hive: HKEY_LOCAL_MACHINE\\...', a blank line, 'Name                           Property', the dashes, then one key a row with each value as 'name : value', colons in line; a blank line. Each result is an object of type registrykey with Name, PSChildName, ValueCount, SubKeyCount, PSPath. -Recurse, -Filter, -Include, -Exclude, -Name and -Depth in the registry are not modelled and say so.",
+  "From v0.1-dev18, Remove-Item KEY removes the key with its values. A key that has keys below it needs -Recurse; without it PowerShell would ask, a question is not modelled, the shell says so and removes nothing. A whole hive is refused. Remove-ItemProperty -Path KEY -Name NAME removes one value; the key stays, also after its last value (the empty-key index is written back). What is not there gives PowerShell's error text, which -ErrorAction Stop with try and catch can take.",
+  "From v0.1-dev18, Copy-Item, Move-Item, Set-Content, Add-Content, Out-File and a redirection with > refuse a path of the registry: 'the registry in Copy-Item is not modelled', 'writing a file to a path of the registry is not modelled'. From v0.1-dev9 to v0.1-dev17 they took it for a file path and answered with a path like C:\\Users\\user\\HKCU:\\..., which was wrong. Push-Location and Pop-Location are still answered as unknown commands; they should say not modelled.",
+  "The shape of pc~registry is unchanged in v0.1-dev18. Check: tests/test_ps_registry.rex, 26 checks, all from general knowledge of Windows: PowerShell on Linux has no registry to compare with."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev21.zip",
+   "sha256": "02a870ffa3926ebb41b653d392b0610aa92a75a057ee33a64a843cfa4a1f4172"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.domain",
+  "steel-cage-machines.format",
+  "steel-cage-machines.notmodelled"
+ ],
+ "version": "0.19"
+}
