@@ -1,0 +1,122 @@
+                                      WW        WW   AAAAAAAAAA    GGGGGGGGGG   EEEEEEEEEEEE   SSSSSSSSSS
+                                     WW        WW  AAAAAAAAAAAA  GGGGGGGGGGGG  EEEEEEEEEEEE  SSSSSSSSSSSS
+                                    WW        WW  AA        AA  GG        GG  EE            SS        SS
+                                   WW        WW  AA        AA  GG            EE            SS
+                                  WW        WW  AA        AA  GG            EE            SSS
+                                 WW        WW  AAAAAAAAAAAA  GG            EEEEEEEE       SSSSSSSSS
+                                WW   WW   WW  AAAAAAAAAAAA  GG     GGGGG  EEEEEEEE        SSSSSSSSS
+                               WW  WWWW  WW  AA        AA  GG     GGGGG  EE                     SSS
+                              WW WW  WW WW  AA        AA  GG        GG  EE                      SS
+                             WWWW    WWWW  AA        AA  GG        GG  EE            SS        SS
+                            WWW      WWW  AA        AA  GGGGGGGGGGGG  EEEEEEEEEEEE  SSSSSSSSSSSS
+                           WW        WW  AA        AA   GGGGGGGGGG   EEEEEEEEEEEE   SSSSSSSSSS
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.42 JOB    1  IEF452I WAGES    JOB NOT RUN - JCL ERROR
+
+
+------ JES2 JOB STATISTICS ------
+
+
+       100 CARDS READ
+
+
+        39 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.00 MINUTES EXECUTION TIME
+    1     //WAGES    JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=HERC01,PASSWORD=
+    2     //C2       EXEC PGM=IKFCBL00,REGION=2048K,
+          //             PARM='LOAD,SUPMAP,SIZE=1024K,BUF=512K'
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSUT1   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    5     //SYSUT2   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    6     //SYSUT3   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    7     //SYSUT4   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    8     //SYSLIN   DD DSN=&&OBJ,DISP=(MOD,PASS),UNIT=SYSDA,SPACE=(80,(500,100))
+    9     //SYSIN    DD *
+   10     //C1       EXEC PGM=IKFCBL00,REGION=2048K,
+          //             PARM='LOAD,SUPMAP,SIZE=1024K,BUF=512K'
+   11     //SYSPRINT DD SYSOUT=*
+   12     //SYSUT1   DD UNIT=SYSDA,SPACE=(460,(700,100))
+   13     //SYSUT2   DD UNIT=SYSDA,SPACE=(460,(700,100))
+   14     //SYSUT3   DD UNIT=SYSDA,SPACE=(460,(700,100))
+   15     //SYSUT4   DD UNIT=SYSDA,SPACE=(460,(700,100))
+   16     //SYSLIN   DD DSN=&&OBJ,DISP=(MOD,PASS),UNIT=SYSDA,SPACE=(80,(500,100))
+   17     //SYSIN    DD *
+   18     //LKED     EXEC PGM=IEWL,PARM='LIST,LET',COND=(5,LT)
+   19     //SYSLIN   DD DSN=&&OBJ,DISP=(OLD,DELETE)
+   20     //         DD *
+   21     //SYSLMOD  DD DSN=&&GODATA(RUN),DISP=(NEW,PASS),UNIT=SYSDA,
+          //            SPACE=(1024,(50,20,1))
+   22     //SYSLIB   DD DSN=SYS1.COBLIB,DISP=SHR
+   23     //SYSUT1   DD UNIT=SYSDA,SPACE=(1024,(50,20))
+   24     //SYSPRINT DD SYSOUT=*
+   25     //GO       EXEC PGM=*.LKED.SYSLMOD,COND=(5,LT)
+   26     //SYSOUT   DD SYSOUT=*
+   27     //CARDS DDD *
+   28     //SYSIN     DD *               GENERATED STATEMENT
+          //
+ STMT NO. MESSAGE
+-
+   27     IEF605I UNIDENTIFIED OPERATION FIELD
+                                      WW        WW   AAAAAAAAAA    GGGGGGGGGG   EEEEEEEEEEEE   SSSSSSSSSS
+                                     WW        WW  AAAAAAAAAAAA  GGGGGGGGGGGG  EEEEEEEEEEEE  SSSSSSSSSSSS
+                                    WW        WW  AA        AA  GG        GG  EE            SS        SS
+                                   WW        WW  AA        AA  GG            EE            SS
+                                  WW        WW  AA        AA  GG            EE            SSS
+                                 WW        WW  AAAAAAAAAAAA  GG            EEEEEEEE       SSSSSSSSS
+                                WW   WW   WW  AAAAAAAAAAAA  GG     GGGGG  EEEEEEEE        SSSSSSSSS
+                               WW  WWWW  WW  AA        AA  GG     GGGGG  EE                     SSS
+                              WW WW  WW WW  AA        AA  GG        GG  EE                      SS
+                             WWWW    WWWW  AA        AA  GG        GG  EE            SS        SS
+                            WWW      WWW  AA        AA  GGGGGGGGGGGG  EEEEEEEEEEEE  SSSSSSSSSSSS
+                           WW        WW  AA        AA   GGGGGGGGGG   EEEEEEEEEEEE   SSSSSSSSSS
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WAGES     ALCHEMYOS             ROOM ....  10.01.42 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+
