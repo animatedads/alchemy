@@ -1,0 +1,42 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.start",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "start",
+ "title": "Start here: what the machines are, and the state after v0.1-dev22",
+ "summary": "Tom Dyer gave this lane the virtual Linux and Windows machines of Steel Cage on 28 December 2026. His aim: the more realistic the behaviour inside the box and the more correct the interactions with the rest of the virtual infrastructure, the safer the work space that Steel Cage can offer for testing. His target has three steps: use the virtual cloud to start a virtual server; log on to it and use it from a virtual PC behind the virtual router; from there connect to a NoSQLServer that pretends to be MySQL or DB2, connected to AlchemyOS4. Package oorexx_steel_cage_machines v0.1-dev1 does the first part: a machine is a SLAM world (ShellWorld or WinPC) joined to a network card (a VirtualHost of Muse's oorexx_cisco_switch), and the network tools of both shells go through the virtual network. ssh between two Linux machines works through the switch and the router. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Lane on Rasen Falcon: steel-cage-machines. Package: oorexx_steel_cage_machines, v0.1-dev22. Read README.md of the package first.",
+  "Four kinds of machine: linux (bash), mac (zsh, BSD tools; article steel-cage-machines.mac), aix (the Korn shell; article steel-cage-machines.aix, new in v0.1-dev5) and windows (PowerShell).",
+  "On main: v0.1-dev1, v0.1-dev2 and v0.1-dev3 (run 20261229T000113Z-05762a97f2d1-da09bd6b), all Autobuild PASS.",
+  "Steps 1 and 2 of Tom's target run in a real Steel Cage (article steel-cage-machines.cage). A Windows machine joins the virtual Active Directory (article steel-cage-machines.domain). Step 3, mysql and db2 clients, is not done.",
+  "The package adds. It does not change oorexx_cisco_switch, oorexx_cloud_emulator, oorexx_steel_cage or oorexx_virtual_ad.",
+  "Tests: test_machines.rex 88 checks, test_mac.rex 48 checks, test_ps_format.rex 36 scripts, test_domain_join.rex 23 checks (with oorexx_virtual_ad v0.1-dev4), test_cage.sh 17 and 12 lines in a cage.",
+  "New in v0.1-dev16: try, catch and finally in the virtual PowerShell (article steel-cage-machines.trycatch), and the cage machines take the cage's own cards CageLinuxNic and CageWindowsNic where the cage has them (oorexx_steel_cage v0.1-dev5; article steel-cage-machines.cage).",
+  "New in v0.1-dev17: tested with oorexx_steel_cage v0.1-dev5 (the names on the drawing work from all four kinds of machine; article steel-cage-machines.cage) and with oorexx_as400_platform v0.1-dev46 (the HA test reads and writes rows at the second node; article steel-cage-machines.ha).",
+  "New in v0.1-dev18: keys of the registry can be listed and removed in the virtual PowerShell (Get-ChildItem, Remove-Item, Remove-ItemProperty; article steel-cage-machines.winpolicy), and the cmdlets that write or copy files refuse a path of the registry plainly.",
+  "New in v0.1-dev19: PowerShell remoting between the Windows machines of a room, over the virtual switch to port 5985: Invoke-Command -ComputerName and Enter-PSSession (article steel-cage-machines.remote).",
+  "New in v0.1-dev20: the remoting door for other packages (a gate on a machine, a remote seat for a Windows box that is not a machine of the room; article steel-cage-machines.remote). Pins moved to Muse's switch v3.6.2 and oorexx_virtual_ad v0.1-dev14.",
+  "New in v0.1-dev21: Resolve-DnsName looks at -Type. Without a resolver a type that is not A is 'not modelled'; with machine~resolver (lookup(name, type)) A and SRV are asked with their type (article steel-cage-machines.winmodule). Before, -Type SRV got the answer to a question about an address: a wrong answer, in since v0.1-dev1.",
+  "New in v0.1-dev22: PowerShell sessions that stay (New-PSSession, Invoke-Command -Session, Enter-PSSession -Session, Get-PSSession, Remove-PSSession), each with a PowerShell and a directory of its own on the other machine (article steel-cage-machines.remote). The AS/400 tests run against oorexx_as400_platform v0.1-dev47."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev22.zip",
+   "sha256": "22ba99f8e6102b09892bcb3d12aab1204e590439df4566ae8c76eb4367cfcb38"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.cage",
+  "steel-cage-machines.format",
+  "steel-cage-machines.domain",
+  "steel-cage-machines.mac",
+  "steel-cage-machines.trycatch",
+  "steel-cage-machines.remote"
+ ],
+ "version": "0.20"
+}
