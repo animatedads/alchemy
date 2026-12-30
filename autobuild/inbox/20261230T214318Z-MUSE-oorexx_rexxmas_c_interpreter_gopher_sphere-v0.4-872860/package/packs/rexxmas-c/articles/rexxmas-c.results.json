@@ -1,0 +1,52 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-c",
+ "title": "What is measured, and against what",
+ "version": "0.4",
+ "summary": "Numbers of v0.45 on ooRexx 5.3.0: run_tests.sh 1839 PASS 0 FAIL (75 library + 30 performance checks added); public c-testsuite ISO 203 agree 15 refused 2 timeout 0 wrong, GNU 209 agree 9 refused 2 timeout 0 wrong (00204 now completes in harness). Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.45 and this sphere v0.4: Muse, 30 December 2026.",
+ "invariants": [
+  "run_tests.sh: exit 0, 1732 lines that begin with PASS, none with FAIL (v0.43: 1683; v0.42: 1646; v0.41: 1614). The checks added since v0.41: v042_test.rex, v043_test.rex 37, v044_test.rex 49 (exact auditBytes on 4-queens and fib(20), strict row identity across chunk boundaries, dictionary bounds 0/1/4/64, .nil fields, long inline and interned rows, LIMIT_AUDIT at exactly the event-count limit).",
+  "The other tests of integration.json pass unchanged at v0.44: generated witnesses with an oracle in Python and no compiler (scan 175 cases, AIX integers 338, formats 200, unions 660, floating and callbacks 180, declarations and Unicode 255), cold recording and replay in separate processes, the OpenSSL connector (27 assertions), the libc connector through the Foreign Runtime (14 and 33 checks).",
+  "The public c-testsuite (220 cases), run with external_suite.py through witness.rex, C_SUITE_WORKERS=2. ISO flavour: 203 agree, 15 refused, 2 timeout, 0 wrong, as at v0.43. GNU flavour: 208 agree, 9 refused, 3 timeout, 0 wrong in two runs; at v0.43 it was 209/9/2. The timeouts are 00040 and 00041 in both flavours, plus 00204 in GNU under concurrency; 00204 completes alone returning 0 (about 16.6s at v0.44, about 12.2s at v0.43).",
+  "Journal size, witnessed by engine~auditBytes (dictionary allowance included): 4-queens 2126442 bytes for 111446 events (19.1 per event; v0.43 packed form 61.6), 5-queens 19154878 for 830733 (23.1; packed 64.6), fib(20) 4312840 for 98509 (43.8; packed 65.2). Run time roughly a sixth higher on the boards. Rows are strict-identical to v0.43, verified row-for-row on all 111446 4-queens rows.",
+  "Receipts: v0.41, v0.42, v0.43 and sphere v0.2 are published PASS on alchemy main. v0.44 (lane claim REQ-00017153) and sphere v0.4 are delivered as zips to Tom; no Autobuild submission in this pass, so no receipt is claimed for them.",
+  "No customer C source was compiled for any of these numbers; the expected values in the new tests were checked against gcc when they were written, and the tests themselves call no compiler."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/run_tests.sh",
+   "sha256": "4460aae35f86523f7a910c669be5656f8cc48ea9a9f0f45af98e2ece0c1347c1"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/integration.json",
+   "sha256": "3cc5a5df1a17049ac3aa89d5d6670d65a1392c59f2f9c56e292f85251c2a3f7a"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/external_suite.py",
+   "sha256": "59a6112bda9d7d750525c09df34ec9f3bb9c6392d699e5e6f1849fe12e6c3c08"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/README.md",
+   "sha256": "473212a3e98ec615c810f4a7527437ce5a0f769eac11af3a39ad08552e601d3c"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v042_test.rex",
+   "sha256": "fa376366aa93797f7e306802ac80ff80ee6deea501a185432cb5703d156d789c"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v043_test.rex",
+   "sha256": "a0eabe702d44566d664f738fcea5b52abaef119ab5f6f07f26f22a019ea1876e"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v044_test.rex",
+   "sha256": "f5b1e6fd19c3a3e0bd4ef5406c2b2b2bfa71df6340e27752d8488f357c2885bd"
+  }
+ ],
+ "related": [
+  "rexxmas-c.start",
+  "rexxmas-c.limits"
+ ]
+}

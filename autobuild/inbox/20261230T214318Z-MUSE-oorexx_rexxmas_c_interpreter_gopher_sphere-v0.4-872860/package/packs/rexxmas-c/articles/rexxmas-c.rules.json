@@ -1,0 +1,59 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.rules",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-c",
+ "title": "How it decides: run, refuse, never guess",
+ "version": "0.4",
+ "summary": "The rule of the lane: a refusal by name is better than a wrong answer. Every refusal has a category that a caller can compare. The engine keeps memory as typed cells with physical bytes behind them and writes a journal of every read and write. v0.42 to v0.44 kept the rule while widening what runs and shrinking what is retained: long double input, a faster 8-queens path with identical rows, and a compact journal encoding with identical rows. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.45 and this sphere v0.4: Muse, 30 December 2026.",
+ "invariants": [
+  "Categories that say the program is undefined begin with UB_: UB_BOUNDS, UB_UNINITIALIZED, UB_SHIFT, UB_FORMAT, UB_EFFECTIVE_TYPE, UB_RETURN, UB_NULL_CALL, UB_CALL_TYPE and their kin. PARSE and LEX carry the line. TYPE is a constraint the program breaks. DIALECT is a form the chosen standard does not have. ABI_UNSUPPORTED and FLOAT are things not modelled. LIMIT_STEPS and LIMIT_AUDIT are the budgets of a run. LINK is a function that is declared and not there.",
+  "Not every refusal is undefined behaviour. PARSE, TYPE, DIALECT, ABI_UNSUPPORTED, FLOAT and the LIMIT categories say what the interpreter does not do; only the UB_ categories say the program is wrong.",
+  "A run has a step budget (engine default 4000000 since v0.42; recipe and Bench open default 250000 and cap at 4000000) and an audit-event budget (engine default 2000000, recipe cap 2000000). A long loop ends in LIMIT_STEPS or LIMIT_AUDIT by name, never in a wrong answer or a truncated journal: at LIMIT_AUDIT the journal holds exactly auditLimit events.",
+  "v0.36: a function with a result type that runs off its end is refused (UB_RETURN) only where the caller uses the value. f(); as a whole statement runs, as C17 6.9.1p12 says. On the linux-lp64 ABI an enumeration without a negative enumerator is unsigned int, one with a negative enumerator is int; the enumerators are int. On the AIX ABIs enumerations stay int: not qualified.",
+  "v0.37: const struct S *p, const struct S s = {...}, const struct by value and const char *const *v run. Read-only propagates through nested struct and array members: writes via p->x, p->in.y, p->a[i], (*p).x, whole-object assignment, increment, and discarding const via &p->x are refused by name (TYPE_CONST), never silently accepted.",
+  "v0.38: <time.h> time_t, clock_t, CLOCKS_PER_SEC, time, clock, difftime. Deterministic by default: time() starts at 0 (or the host start value) and advances one second per call; clock() steps 1000. The host may opt in to the real clock before the run with engine~setClock(\"real\"); guest code cannot. engine~clockStart reports the start actually used, so a real run can be replayed deterministically with engine~setClock(\"deterministic\", start). A bad mode is refused by name (CLOCK:).",
+  "v0.39: struct tm, gmtime, localtime, mktime, asctime, ctime, strftime. The calendar is proleptic Gregorian, computed in the interpreter; no host clock or timezone is consulted, so localtime and ctime are UTC (%z is +0000, %Z is UTC) and a deterministic run stays deterministic. gmtime/localtime return the one static struct tm, asctime/ctime one static string, as C specifies. mktime normalises out-of-range fields and writes them back. An unsupported strftime conversion or an out-of-range field is refused by name; a too-small buffer returns 0 writing nothing. Years 0..9999; outside that, RANGE: by name.",
+  "v0.39: a guest declaration of a catalogue library function with no header (int strlen(char *);, case 00025) links to the modelled function and the result is converted to the declared return type; the variadic printf family keeps its strict qualifier check. An explicit integer-to-pointer cast makes an integer-made pointer whose address is the integer: arithmetic, comparison and casting back work, a dereference is refused by name (UB_INTPTR:), and an implicit integer-to-pointer assignment is still refused (case 00214, GNU flavour).",
+  "v0.40: abstract and parenthesised declarators run (int f(int (), int), sizeof(int (*)(void)), sizeof(int *[3]), int (*p)[3] = &a, function and array typedefs, _Alignas on objects). sizeof a function type and a struct-member _Alignas above the natural alignment are refused by name. Designator chains (.a.j = 5) and repeated designators (later wins) run in both flavours.",
+  "v0.40: long double is the x86-64 80-bit extended type: 64-bit significand, 15-bit exponent, 16-byte object with 16-byte alignment, the x87 byte representation in the low ten bytes. Arithmetic, conversions, struct members, parameters, returns and va_arg carry it; printf takes %Lf %Le %Lg %La with exact rounding, and a length that does not match the argument is refused (UB_FORMAT:). The l-suffixed math functions and <float.h> are modelled; scanf floating conversions and strtold are not and refuse by name. Case 00204 agrees in both flavours.",
+  "v0.41: goto into a for-loop body runs in both flavours: the initializer is skipped, its declarations are made uninitialized (reading one refuses UB_UNINITIALIZED, a VLA there refuses GOTO_VLA), and the loop then runs its increment and test as usual. A jump out of a statement expression is GNU-flavour only; see rexxmas-c.flavours.",
+  "Library functions are modelled in ooRexx. Chosen ones can go through a connector to the Foreign Runtime; the program text is still never compiled. The connector core is the package oorexx_rexxmas_connector, shared with the C++ and Objective-C interpreters.",
+  "A run can be recorded and replayed: the journal, a frozen envelope with a SHA-256, a debugger that steps back. These are what the Bench uses.",
+  "v0.42: long double input runs: scanf %Lf/%Le/%Lg/%La and strtold, with the x87 80-bit representation; a bad conversion is refused by name. Step-budget performance work raised the engine step default to 4000000 and the audit default to 2000000, justified in the README: 00041 (primes to 5000) completes alone, 00040 still refuses LIMIT_AUDIT.",
+  "v0.43: 8-queens performance. A plain heap int records exactly the four byte rows the general path records; anything irregular falls through to the general path before recording, so partial rows and named faults are reproduced. Steps, audit rows, previous-writer links, results and refusals are identical to v0.42, verified row-for-row on 4-queens.",
+  "v0.44: the audit journal is stored compactly: one-byte action codes (lowercase when before and after are the same string, stored once), steps/line/previous-writer deltas as zigzag varints, implicit event id, and address/owner/value strings interned in one dictionary bounded by engine~auditDictLimit (default 4096) with inline fallback beyond the bound. auditRow/auditEvents return rows strict-identical to v0.43, including .nil fields and non-canonical previous links. engine~auditBytes reports retained bytes: journal, chunk index, dictionary characters and a 384-byte allowance per dictionary entry; it excludes the materialised auditEvents cache. Measured: 4-queens 19.1 bytes/event retained against 61.6 packed at v0.43, 5-queens 23.1 against 64.6, fib(20) 43.8 against 65.2, at roughly a sixth more run time. Budgets and LIMIT_AUDIT semantics are unchanged; 00040 does not complete."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/src/CInterpreter.cls",
+   "sha256": "23a07b52cf53b019038707ed5be655bc6a7a5c3de740b40f029a96d2a596184f"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/README.md",
+   "sha256": "473212a3e98ec615c810f4a7527437ce5a0f769eac11af3a39ad08552e601d3c"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/run_tests.sh",
+   "sha256": "4460aae35f86523f7a910c669be5656f8cc48ea9a9f0f45af98e2ece0c1347c1"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v042_test.rex",
+   "sha256": "fa376366aa93797f7e306802ac80ff80ee6deea501a185432cb5703d156d789c"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v043_test.rex",
+   "sha256": "a0eabe702d44566d664f738fcea5b52abaef119ab5f6f07f26f22a019ea1876e"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v044_test.rex",
+   "sha256": "f5b1e6fd19c3a3e0bd4ef5406c2b2b2bfa71df6340e27752d8488f357c2885bd"
+  }
+ ],
+ "related": [
+  "rexxmas-c.start",
+  "rexxmas-c.flavours",
+  "rexxmas-c.limits"
+ ]
+}

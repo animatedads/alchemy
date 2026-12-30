@@ -1,0 +1,36 @@
+{
+ "access_policy": "rexxmas-c-access",
+ "id": "rexxmas-c",
+ "inherits_services_from": [
+  "oorexx"
+ ],
+ "kind": "sphere",
+ "purpose": "Runs C source entirely as ooRexx objects, with no compiler; refuses undefined behaviour with a category and a line and refuses by name what it does not model. Documents interpreter v0.45: missing-library batch served in full (string/stdlib/wide/signal/fenv/locale/time, POSIX/GNU only under named posix-library extension) and performance (operand-derived exact float digits, bitwise/hot paths, identical steps/audit/refusals; long-double loop about 7x, 00204 about 1.34x). run_tests.sh 1839 PASS 0 FAIL; c-testsuite ISO 203/GNU 209 agree 0 wrong. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.45 and this sphere v0.4: Muse, 30 December 2026. Lane rexxmas-c-cpp; v0.44 claimed REQ-00017153, v0.45 claim to be made before submit.",
+ "sections": [
+  {
+   "id": "start",
+   "title": "Start"
+  },
+  {
+   "id": "rules",
+   "title": "How it works"
+  },
+  {
+   "id": "results",
+   "title": "Results"
+  },
+  {
+   "id": "interfaces",
+   "title": "Limits"
+  }
+ ],
+ "start_here": [
+  "rexxmas-c.start",
+  "rexxmas-c.rules",
+  "rexxmas-c.flavours",
+  "rexxmas-c.results",
+  "rexxmas-c.limits"
+ ],
+ "title": "Rexxmas C: an interpreter in ooRexx that refuses rather than guesses",
+ "version": "0.4"
+}

@@ -1,0 +1,65 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.flavours",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-c",
+ "title": "Flavours: ISO, ILE, AIX and GNU, and how an extension is asked for",
+ "version": "0.4",
+ "summary": "Flavours: default ISO takes no extensions; GNU flavour names include posix-library (v0.45, POSIX/GNU library names and _GNU_SOURCE) beside packed-struct, empty-struct, statement-expression and earlier names. GCC/POSIX-only answers never in default. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.45 and this sphere v0.4: Muse, 30 December 2026.",
+ "invariants": [
+  ".CDialect~new(standard): c90, c95, c99, c11, c17 (default), c23. Name iso, ABI linux-lp64, little-endian. A form of a later standard is refused with DIALECT.",
+  ".CDialectIle~new(options): the macros of IBM ILE C on the Linux LP64 execution ABI. Options LANGLVL, DFTCHAR, TGTVRM, IBMC, SYSIFCOPT, TERASPACE. It is not an IBM i target.",
+  ".CDialectAix~new(options): IBM Open XL C for AIX, big-endian, 64-bit or with MODE 32 a long of 32 bits; CHAR signed or unsigned. Integer work only: floating members of aggregates are refused with ABI_UNSUPPORTED.",
+  ".CDialectGnu~new(standard, without): GNU C on x86-64 Linux, name gnu, ABI linux-lp64. The parser and the engine ask dialect~extension(name); CDialect answers 0 to every name. The names at v0.44 (unchanged since v0.41): attribute, forward-enum, statement-expression, builtin-expect, void-conditional (v0.36), packed-struct, empty-struct, function-pointer-void, flexible-array, zero-length-array, range-designator (v0.40). The second argument leaves names out: .CDialectGnu~new(\"c17\", \"attribute\"); an unknown name is refused (DIALECT: unknown GNU extension).",
+  "attribute: __attribute__((..)) and __extension__ are taken out of the token list, except where another named extension gives one meaning: packed on a struct or union is packed-struct (v0.40). aligned, mode, vector_size, cleanup, constructor, destructor, alias, weak, section, transparent_union and their kin are refused by name, because leaving them out would change the answer.",
+  "forward-enum: enum E; and enum E *p; before the definition; the type is taken as unsigned int and a later definition with a negative enumerator is refused. void-conditional: c ? f() : g() with one void side. builtin-expect: __builtin_expect(e, hint) is e as long.",
+  "packed-struct (v0.40): __attribute__((packed)) on a struct or union, in either position; no padding, alignment 1, nested packed, packed bitfields contiguous, heap members at unaligned offsets; a member-level packed attribute is refused by name. empty-struct: struct S {}; size 0 alignment 1, empty members, arrays of empty, compound literals. function-pointer-void: a function pointer through void * and back, the actual signature travelling with it so a wrong cast back is refused at the call. flexible-array and zero-length-array last members, including GNU initialization past sizeof. range-designator: [1 ... 5] = 9, later designators win. Each is refused by name in ISO and when the extension is left out. Cases 00210 and 00216 agree in the GNU flavour.",
+  "statement-expression: ({ .. }) has the value of its last expression statement. v0.41 completes it, GNU flavour only: return, break, continue and goto to a label outside now run from any position in the enclosing expression, side effects before the jump standing in order and the rest not evaluated. A jump in a controlling expression belongs to the enclosing loop or switch, never to the one it controls, and with no enclosing loop or switch it is refused, as GCC rejects it. goto within one runs; jumping into one, and a case label inside one, are refused by name (GNU_STATEMENT_EXPRESSION), as GCC rejects both. The ISO flavour, and a GNU flavour with statement-expression left out, refuse ({ .. }) as before. Case 00213 agrees in the GNU flavour.",
+  "Predefined in the GNU flavour: __GNUC__ 13, __GNUC_MINOR__ 3, __x86_64__, __linux__, __LP64__, _LP64.",
+  "To add a flavour: subclass CDialect or CDialectGnu, give name, abi and extensionNames, and put a new extension behind a new name. An answer for what the standard leaves undefined is never taken without a name of its own and evidence from the real compiler. None is in v0.44."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/src/CDialectGnu.cls",
+   "sha256": "33449543493f482086066de8e11234cfe614ec40c700a0253b9e7c10f3eed9eb"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/src/CDialectIle.cls",
+   "sha256": "d3593fa7064701d26827f1540c2f36b77a31ec1fc13f1800c7c1834535b410dc"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/src/CDialectAix.cls",
+   "sha256": "87941cbc61e57c2f4a246db68740b75b60ea62bcab107a50454d8f0ea1c202bb"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/src/CInterpreter.cls",
+   "sha256": "23a07b52cf53b019038707ed5be655bc6a7a5c3de740b40f029a96d2a596184f"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/gnu_flavour_test.rex",
+   "sha256": "e8037030a2e8bc4d9607f2346f0e14e48a62c2b5342f854d55dda8e010a8ad6b"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/dialect_test.rex",
+   "sha256": "47a9dddc0726c89266c1abbda88e36774437e67a7e8764fcdce3ef060f2c7328"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/aix_dialect_test.rex",
+   "sha256": "509f82212a1fa01bc7400fb10b8cd2e5f134927a81459e1223cad151ddeeb8c7"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v040_test.rex",
+   "sha256": "54a42e6236caece7c42f35199cdcfc9523887e45d9f1939f0cd35423269fc1d0"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.45/v041_test.rex",
+   "sha256": "6fe121745ba9dcafdda00abf3f44aaf99dfa1b98f9fe453e51f21a018ead7c93"
+  }
+ ],
+ "related": [
+  "rexxmas-c.start",
+  "rexxmas-c.rules",
+  "rexxmas-c.results"
+ ]
+}

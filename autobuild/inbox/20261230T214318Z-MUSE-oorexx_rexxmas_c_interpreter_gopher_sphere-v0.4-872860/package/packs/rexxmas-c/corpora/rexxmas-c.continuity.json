@@ -1,0 +1,83 @@
+{
+ "id": "rexxmas-c.continuity",
+ "kind": "corpus",
+ "sphere": "rexxmas-c",
+ "records": [
+  {
+   "topic": "origin",
+   "value": "24 December 2026: Tom Dyer asked ChatGPT (Luna) for a C interpreter in ooRexx, a partner to the C++ interpreter of Muse. Source only: no compiler at any time."
+  },
+  {
+   "topic": "v0.1 to v0.35",
+   "value": "By Luna / ChatGPT. The engine, the journal and replay, the debugger, worker recipes, the Bench API, the ILE and AIX flavours, byte order, unions over physical bytes, floating point, variadic functions, the shared library connector. The README of the package has one section for each version."
+  },
+  {
+   "topic": "the corpus is shared",
+   "value": "shared/ and manifest.tsv are run by the C++ interpreter too. A change there is a change for both."
+  },
+  {
+   "topic": "hand over",
+   "value": "28 December 2026: Luna was short of usage for the week. Tom Dyer asked Claude (Fable 5.2), who has the C++ interpreter on the same lane, to continue the C line. C stays the design and the code of Luna; it is continued, not rewritten."
+  },
+  {
+   "topic": "the suite sorted",
+   "value": "Before any change the 20 open cases of c-testsuite were run under gcc with sanitizers: 8 are undefined programs and are refused rightly, 2 can be argued, 10 are gaps. The number to aim for in the ISO flavour is about 210, not 220."
+  },
+  {
+   "topic": "named flavours",
+   "value": "28 December 2026, Tom Dyer: answers that only GCC defines go in a named flavour, never in the default. CDialectGnu and dialect~extension(name) are that decision."
+  },
+  {
+   "topic": "v0.36",
+   "value": "By Claude (Fable 5.2). Two wrong answers about enumerations mended (unsigned int on the Linux ABI where no enumerator is negative). A function that runs off its end is refused only where the value is used. The GNU flavour with five extensions. c-testsuite: ISO 201, GNU 202, 0 wrong."
+  },
+  {
+   "topic": "a refusal can hide a wrong answer",
+   "value": "Case 00218 was refused for the missing return. When that was mended the case ran and printed the wrong text, because the enum bit-field behind it was signed. A case that leaves the refused list must be compared with its expected output before it is counted."
+  },
+  {
+   "topic": "the same question on the sister engine",
+   "value": "The enum mend in C led to the same probe on the C++ interpreter and found three wrong answers there (C++ v39.5). A mend in one interpreter is a probe for the others."
+  },
+  {
+   "topic": "hand back",
+   "value": "29 December 2026: Tom Dyer reassigned the C line to Muse. Claude (Fable 5.2) keeps the C++ interpreter and makes no further C versions; Muse continues C from v0.37, on the same lane rexxmas-c-cpp, claiming each version number on the lane before submitting."
+  },
+  {
+   "topic": "v0.37",
+   "value": "By Muse. const struct pointers: const struct S *p and kin run, read-only propagates through nested members, writes and discarding const refused by name (TYPE_CONST). const_struct_test.rex, 12 checks."
+  },
+  {
+   "topic": "v0.38",
+   "value": "By Muse. clock: <time.h> time, clock, difftime, deterministic by default (time() from 0, one second per call; clock() steps 1000). The host may opt in to the real clock with engine~setClock(\"real\") before the run; engine~clockStart makes a real run replayable deterministically. Guest code cannot ask for the real clock. clock_test.rex, 9 checks."
+  },
+  {
+   "topic": "v0.39",
+   "value": "By Muse. struct tm completed: gmtime, localtime (UTC by design), mktime, asctime, ctime, strftime, proleptic Gregorian computed in the interpreter, no host timezone. A guest declaration of a catalogue library function links to the modelled function (00025); an explicit integer-to-pointer cast runs with dereference refused UB_INTPTR (00214). tm_test.rex, 13 checks. c-testsuite ISO 202, GNU 204, 0 wrong."
+  },
+  {
+   "topic": "v0.40",
+   "value": "By Muse. Abstract declarators in both flavours; six new named GNU extensions: packed-struct, empty-struct, function-pointer-void, flexible-array, zero-length-array, range-designator; long double as the x86-64 80-bit extended type in both flavours (00204). Step budget 100000 to 250000. v040_test.rex, 48 checks; run_tests 1557 PASS; c-testsuite ISO 203/16/1 timeout, GNU 208/11/1, 0 wrong."
+  },
+  {
+   "topic": "v0.41",
+   "value": "By Muse. Statement expressions completed in the GNU flavour only, under the existing statement-expression name: return, break, continue and goto out of ({ .. }) run, jumping into one refused by name as GCC rejects it. goto into a for-loop body runs in both flavours. 00213 agrees in GNU. v041_test.rex, 56 checks; run_tests 1614 PASS; c-testsuite ISO 203/16/1 timeout, GNU 209/10/1, 0 wrong. Sphere v0.2 documents v0.41."
+  },
+  {
+   "topic": "v0.42",
+   "value": "By Muse. Long double input: scanf %Lf/%Le/%Lg/%La and strtold. Step-budget performance: engine step default 4000000, audit default 2000000. run_tests 1646 PASS; c-testsuite ISO 203/15/2 timeout, GNU 209/9/2, 0 wrong. Published PASS on alchemy main."
+  },
+  {
+   "topic": "v0.43",
+   "value": "By Muse. 8-queens performance: plain heap-int byte rows identical to the general path, index and call fast paths, audit offset index one entry per 256 events. Steps and audit rows identical to v0.42. run_tests 1683 PASS; c-testsuite ISO 203/15/2, GNU 209/9/2, 0 wrong; 00040 still refuses LIMIT_AUDIT, full per-access provenance retention named as the remaining limit (about 50 packed bytes/event, about 23GB extrapolated). Published PASS on alchemy main, as are v0.41 and sphere v0.2."
+  },
+  {
+   "topic": "v0.44",
+   "value": "By Muse, claimed on lane rexxmas-c-cpp as REQ-00017153. Audit-journal compaction: dictionary/delta encoding (bounded dictionary, default 4096 entries, inline fallback; one-byte action codes; implicit id; steps/line/previous deltas; before==after stored once), rows strict-identical to v0.43, engine~auditBytes witnesses retained size including a 384-byte-per-entry dictionary allowance. 4-queens 19.1 bytes/event retained against 61.6 packed, 5-queens 23.1 against 64.6, fib(20) 43.8 against 65.2, roughly a sixth more run time. Budgets and LIMIT_AUDIT semantics unchanged; 00040 does not complete (extrapolated journal of the order of 10GB, steps of the order of hours). run_tests 1732 PASS; c-testsuite ISO 203/15/2, GNU 208/9/3, 0 wrong (00204 completes alone, times out under concurrency). Sphere v0.3 documents v0.44. Neither submitted yet; zips to Tom."
+  },
+  {
+   "topic": "next",
+   "value": "Submit v0.44 and sphere v0.4 at Tom's go. Then speed and provenance retention for 00040 as a design question for the architect; typeof, case ranges, labels as values, nested functions, each behind its own name where GCC-only."
+  }
+ ]
+}
