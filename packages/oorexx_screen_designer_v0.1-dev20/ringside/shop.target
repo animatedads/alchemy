@@ -1,0 +1,11 @@
+target class
+class  RsHostTarget.cls RsHostTarget
+speech RsHostTarget.cls RsHostSpeech
+name   the customer transaction
+title  Customers on the mainframe: user guide
+reader For everybody who keeps the customer file at a 3270 terminal.
+verbs  open (value = the transaction SHOP, only on an empty screen), type (label of the field, value; it is typed over what is there and the rest stays), erase (label: makes a field empty), press (label or value = Enter, Clear, PF1 to PF24)
+with   SCRIPT=EXAMPLES/SHOP.kicks
+with   AOS=AOS_HOME
+with   VOLUMES=AOS_VOLUMES
+with   WORK=KICKS_WORK

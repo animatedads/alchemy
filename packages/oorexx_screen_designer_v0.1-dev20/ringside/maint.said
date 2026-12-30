@@ -1,0 +1,30 @@
+{"tool": "try", "verb": "open", "value": "MAINT"}
+{"tool": "begin", "title": "Change a customer", "goal": "The name or the credit limit of a customer is as you want it."}
+{"tool": "step", "verb": "open", "value": "MAINT"}
+{"tool": "expect", "words": "Customer Maintenance"}
+{"tool": "step", "verb": "type", "label": "Name", "value": "Jones"}
+{"tool": "step", "verb": "erase", "label": "Credit limit"}
+{"tool": "step", "verb": "type", "label": "Credit limit", "value": "2000", "note": "Whole pounds, without a sign for the currency."}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "Kept: Jones"}
+{"tool": "end"}
+{"tool": "begin", "title": "Add a customer", "goal": "A new customer has the next free number."}
+{"tool": "step", "verb": "open", "value": "MAINT"}
+{"tool": "step", "verb": "press", "label": "F6"}
+{"tool": "expect", "words": "New customer"}
+{"tool": "expect", "words": "Customer number: 1043"}
+{"tool": "step", "verb": "type", "label": "Name", "value": "Brown"}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "Kept: Brown"}
+{"tool": "end"}
+{"tool": "begin", "title": "Leave the program", "goal": "You are back at the command line."}
+{"tool": "step", "verb": "open", "value": "MAINT"}
+{"tool": "step", "verb": "press", "label": "F3"}
+{"tool": "expect", "words": "Delete this customer?"}
+{"tool": "step", "verb": "type", "label": "Delete this customer?", "value": "X"}
+{"tool": "step", "verb": "type", "label": "Delete this customer?", "value": "N", "note": "The program asks this each time that you leave it."}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "The program has ended"}
+{"tool": "end"}
+{"tool": "gaps"}
+{"tool": "check"}
