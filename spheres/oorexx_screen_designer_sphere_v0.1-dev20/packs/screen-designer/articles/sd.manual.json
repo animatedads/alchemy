@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "sd.manual",
+ "sphere": "screen-designer",
+ "version": "0.1-dev20",
+ "title": "A manual, written by using the program",
+ "section": "rpg",
+ "summary": "oorexx_ringside (lane ringside, v0.1-dev2 or later) lets an LLM write a manual by using the product. Two target classes make products of ours: RsProgramTarget.cls (since 0.1-dev17) a program with 5250 screens in the engine of the designer, RsHostTarget.cls (since 0.1-dev19) a transaction under KICKS on AlchemyOS3xx at a 3270. The writer gets the screen as text, each field by the words a reader sees before or above it, what it takes, and the keys. Ringside is used unchanged through target class.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A step is written by doing it; You see is written only when it was seen",
+  "Typing goes over what is there and the rest stays, as on the terminal: 2000 over 1000 in seven places is 2000000. The verb erase is Field Exit or Erase EOF",
+  "No name of a field, record or indicator of the program is given to the writer",
+  "A column of a list is called by its head; near says which line",
+  "On the host only the transactions of the script can be opened; each task begins on the same saved machine",
+  "No LLM but the author of the targets has written with them"
+ ],
+ "procedure": [
+  "rexx RINGSIDE/bin/write.rex ringside/maint.target BOOK ringside/maint.said",
+  "rexx RINGSIDE/bin/print.rex ringside/maint.target BOOK MD",
+  "CHECK in place of the lines does the book again for a new version of the program",
+  "The host target is started by aos.sh, see tests/run_all.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev20/ringside/RsProgramTarget.cls",
+   "sha256": "cf8f96019fa1947dbfcdccbe26effe3c27dabc93f29481398aae8052bf0c2b98",
+   "claim": "5250"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev20/ringside/RsHostTarget.cls",
+   "sha256": "7163119ee95fe6dc2e82cef04c7ec043b923001b0fae03858ed23fdfa9baa4de",
+   "claim": "3270"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev20/ringside/shop.target",
+   "sha256": "e23360549f22211266ee9f13d25f79eb69cd3fedfc460782afebd5f5fbb95d23",
+   "claim": "a target file"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev20/ringside/inorder.rex",
+   "sha256": "8cc3318d921cef992aa40629d141a5209453b4113e546aa9b4b1b91b3a4647b9",
+   "claim": "all tasks in their order on one machine"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev20/tests/t17_host.rex",
+   "sha256": "3b8a6b386c56e82a555b0fd82a1ecf053a07f20b52b1c1bba86a9782bf1adce0",
+   "claim": "the checks on MVS"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
