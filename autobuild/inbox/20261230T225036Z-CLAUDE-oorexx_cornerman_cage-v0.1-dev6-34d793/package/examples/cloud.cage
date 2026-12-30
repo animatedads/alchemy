@@ -1,0 +1,22 @@
+#@ title A server in a cloud
+#@ CORE 200 60
+#@ EDGE 400 170
+#@ IBMC 600 60
+#@ PC 120 280
+#@ WEB 720 250
+switch CORE
+vlan 10 OFFICE
+vlan 99 CLOUDLINE
+router EDGE 10.0.10.1 vlan 10 port 24 10.0.99.1 vlan 99 port 23
+uses CageMachines.cls
+cloud IBMC ibm 10.0.99.2 vlan 99 port 22 10.100.0.0/16 10.0.0.0/16
+in IBMC create-vpc site 10.100.0.0/16
+in IBMC create-subnet front site 10.100.1.0/24 az-a private
+in IBMC create-sg open site
+in IBMC sg-rule open in allow tcp 10.0.0.0/16 22
+in IBMC sg-rule open in allow tcp 10.0.0.0/16 80
+in IBMC sg-rule open in allow tcp 10.0.0.0/16 443
+in IBMC sg-rule open in allow icmp 10.0.0.0/16 0-65535
+in IBMC create-instance WEB front 10.100.1.10 open az-a vsi
+linux PC 10.0.10.40 vlan 10 port 1 Debian 12 with bash.
+linux WEB 10.100.1.10 cloud IBMC Debian 12 with bash.
