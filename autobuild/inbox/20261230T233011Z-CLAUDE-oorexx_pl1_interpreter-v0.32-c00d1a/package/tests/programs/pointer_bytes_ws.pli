@@ -1,0 +1,17 @@
+ PW: PROCEDURE OPTIONS(MAIN);
+   /* the workstation: the low byte of an address comes first, NULL is zero, */
+   /* and nothing is aligned                                                 */
+   DCL 1 PAIR, 2 C CHAR(1), 2 A POINTER, 2 B POINTER;
+   DCL X FIXED BINARY(15) INIT(7);
+   DCL Y FIXED BINARY(15) INIT(8);
+   DCL (P, Q) POINTER;
+   DCL N FIXED BINARY(15) BASED(P);
+   C = '*'; A = ADDR(X); B = NULL();
+   Q = ADDR(Y);
+   PUT SKIP LIST(STORAGE(PAIR), STORAGE(N), STORAGE(X));
+   PUT SKIP LIST(UNSPEC(A));
+   PUT SKIP LIST(UNSPEC(B));
+   PUT SKIP LIST(UNSPEC(Q));
+   UNSPEC(P) = UNSPEC(Q);
+   PUT SKIP LIST(P = Q, N);
+ END PW;
