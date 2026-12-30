@@ -1,0 +1,32 @@
+# stale_service.scn -- the same for a resident service (rexxos_grid_emulator v0.1-dev14).  Architecture: Tom Dyer.
+# Written by Claude (Opus 5.5).  A trap freezes the backup MI3 for 8 s at r20; the live takes MI4; MI3 thaws (dev14:
+# a FREEZE with seconds thaws itself wherever it came from; from a trap it never thawed before); the live is killed
+# at r55.  Only MI4 may take over, and it must find MI3 as its new backup.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI3 MU-MAN
+MI MI4 MU-EDI
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-MAN MU-EDI
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+SERVICE DOCS uk-london DocStore.cls DocStore doc_requests_70.txt UK-RESIDENT client=MU-GLA
+AT DOCS.P1 r20:executed FREEZE MI3 8
+AT DOCS.P1 r55:received KILL @live
+TIMEOUT 300
+EXPECT THAW MI3 (by timer)
+EXPECT MI4       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2
+EXPECT PASS DOCS UK-RESIDENT service: 70 requests answered in order
+EXPECT-NOT MI3       UK  PROMOTED
+# (in REAL time the stale MI3 may never need to refuse: the new live can name it its backup first.  Under
+#  GRID_CLOCK=VIRTUAL the order is fixed and its refusal is checked: tests/virtual_replay.sh, section 8)
+EXPECT-NOT SUSPENDED
+EXPECT-NOT FAIL

@@ -1,0 +1,26 @@
+# umi_durable.scn -- a run(sf) job in a µMI (rexxos_grid_emulator v0.1-dev30).  Architecture: Tom Dyer (the µMI
+# has no doors; the MI is resilient, the µMI need not be).  Written by Claude (Opus 5.5), grid chat.
+# FileMaker's run(sf) runs in the live MI's µMI; each create is a service request to the MI, which journals it to the
+# backup and writes it to two sites, as for a job in the MI.  The µMI is killed from outside at call 60: its run
+# starts again in a new generation and calls 1-60 return at once from the journal.  The live MI is killed at call
+# 140: the backup, in another site, starts its own µMI and carries on.  Every file once, at two sites.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+JOB J1 uk-london FileMaker.cls FileMaker - ANY 1 200 umi
+AT J1.P1 60 KILLUMI @live
+AT J1.P1 140 KILL @live
+TIMEOUT 240
+EXPECT run(sf) job FileMaker runs in this MI's µMI
+EXPECT KILLUMI (by
+EXPECT run attempt 1: CRASHED
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY bulldozer: 200 files
+EXPECT-NOT FAIL
+EXPECT-NOT REPLAY DIVERGED
+EXPECT-NOT HELD

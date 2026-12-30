@@ -1,0 +1,22 @@
+# once_notdone.scn -- the HELD rule, answered NOTDONE (rexxos_grid_emulator v0.1-dev30).  Architecture: Tom Dyer.
+# Written by Claude (Opus 5.5), grid chat.  The live MI is killed after batch 2's intent was committed and before it
+# was sent (call 12, phase tosend).  The backup cannot tell, so it HOLDS; the operator says NOTDONE; the backup sends
+# it now.  The bank has each batch once.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+OUTSIDE bank
+JOB J1 uk-london PayRun.cls PayRun - ANY 1 20 umi
+AT J1.P1 12:tosend KILL @live
+ON HELD J1.P1 RESOLVE @live J1.P1 NOTDONE
+TIMEOUT 200
+EXPECT HELD J1.P1 call 12
+EXPECT RESOLVED J1.P1 call 12 by the operator: the effect did not happen; sent now
+EXPECT PASS J1 ANY bulldozer: 20 files
+EXPECT AUDIT OUTSIDE: ONCE effects received: 4; received twice: 0
+EXPECT-NOT FAIL
