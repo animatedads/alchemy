@@ -1,0 +1,2 @@
+struct S{ std::string n; std::vector<int> v; }; void f(S s){ s.n="z"; } void g(S& s){ s.n="z"; }
+int main(){ S a{"x",{1,2}}; S b=a; b.v[0]=9; b.n="y"; std::cout<<a.v[0]<<a.n; std::vector<S> v{a,b}; v[0].v.push_back(3); std::cout<<a.v.size()<<v[0].v.size(); S& r=v[1]; r=a; std::cout<<v[1].n; S c; c=std::move(v[0]); std::cout<<c.v.size()<<v[0].v.size(); auto p=std::make_pair(a,1); p.first.n="p"; std::cout<<a.n<<p.first.n; std::map<int,S> m; m[1]=a; m[1].v.clear(); std::cout<<a.v.size(); f(a); std::cout<<a.n; g(a); std::cout<<a.n; const S d=a; std::cout<<d.v.size(); return 0; }

@@ -1,0 +1,2 @@
+ std::size_t count(std::span<const std::string> s){ return s.size(); } double total(std::span<const double> d){ return std::accumulate(d.begin(), d.end(), 0.0); }
+int main(){ std::vector<std::string> n{"a", "bb"}; std::span<std::string> s(n); s[1] += "!"; std::cout<<n[1]<<s.front().size(); for (auto& x : s) x = "z"; std::cout<<n[0]<<count(s)<<count(s.first(1))<<total(std::vector<double>{1.5, 2.5})<<std::ranges::size(s); return 0; }

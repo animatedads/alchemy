@@ -1,0 +1,1 @@
+int main(){ std::bitset<8> b; b[3]=true; b[0]=1; b[3]=!b[3]; b[5]=b[0]; std::cout<<b<<b.count(); auto r=b[5]; std::cout<<r; b[2].flip(); std::cout<<b; const auto c=b; std::cout<<c[2]; for(std::size_t i=0;i<b.size();++i) b[i]=i%2==0; std::cout<<b; return 0; }
