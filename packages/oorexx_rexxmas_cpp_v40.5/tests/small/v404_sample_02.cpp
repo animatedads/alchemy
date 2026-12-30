@@ -1,0 +1,2 @@
+ #include <cstring>
+int main(){ std::string s = ">> the"; std::cout << s.compare("a") << ' ' << s.compare(">> the") << ' ' << s.compare(">> them") << ' ' << s.compare(">>") << ' ' << std::string("b").compare("a") << ' ' << s.compare(0, 2, "zz") << ' ' << std::string("abc").compare(std::string("abd")) << ' ' << std::string("\xff").compare("a") << '\n'; std::string_view a = "x", b = "ya"; std::cout << a.compare(b) << ' ' << (a < b) << std::strcmp("a", "c") << std::strncmp("ab", "ac", 1) << std::memcmp("a", "c", 1) << '\n'; return 0; }
