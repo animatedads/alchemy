@@ -1,0 +1,201 @@
+# plan42_statements
+
+Architecture: Tom Dyer. Coding: Claude (Fable 5.2), plan42-harvest chat.
+
+## 0.1-dev9 (30 Dec 2026)
+
+Tom Dyer: "Continue" to a harder brief, where the model chooses what to say.
+First the two things that Gemini and Luna both wrote "I cannot say:" for.
+
+* "A NAME remembers the day and the time it was added." The list sets the
+  value from the clock; nobody gives it; a change leaves it. python3: a
+  column `added` and a clock a test can replace. oorexx: kept in the file,
+  read with `added(number)`.
+* "After I add | change | remove a NAME the screen says TEXT." The list keeps
+  what it said (`said`); the web page shows it; on the RPG III screen it is
+  the text of line 22.
+* Every action of a class on one thing with one value or none can be done to
+  a thing in the list, and the list keeps the change: `act(number, action,
+  value)` in python3 and oorexx, and a button for each on the web page.
+* docs/PROMPT_CAT_SHELTER.md: a brief written as a non-programmer's wish. The
+  author must choose names, kinds, limits, starts, actions and rules. Two
+  wishes cannot be said (a photo, a colour). examples/shelter.p42 is my own
+  answer; examples/prompt_shelter_shapes.p42 is every example sentence.
+* tests/test_statements.rex runs the shelter on Ringer (the clock column and
+  the update by an action included).
+
+Not done in RPG III: the day and time it was added, and actions on a thing
+of the list (they are on the screen of one thing). The report says so.
+The oorexx test of an action on a listed thing checks less than the python3
+one: it does not compare the values before and after.
+
+## 0.1-dev8 (30 Dec 2026)
+
+Tom Dyer: "You have nosqlserver and the msql front for it." dev7 said the
+MySQL table was written and not run because there was no MySQL here. That was
+wrong: Ringer (msqlshim 0.22-dev3 over nosqlserver 0.94-dev13) is on the
+estate and speaks MySQL's own protocol. The fault was not looking.
+
+* python3: the derived list class runs on sqlite3 or on a MySQL server with
+  one code path (`CatList(on_mysql={...})`; the mark of a value is ? or %s).
+* The derived test runs the same steps on both when P42_MYSQL=host:port:database
+  is set. The cats list: 23 checks on sqlite3 and the same 23 on Ringer.
+* The derived web page puts its list on MySQL when MYSQL_HOST is set (the
+  same variables as the vibecoded version), else in a sqlite3 file.
+* tests/test_statements.rex starts Ringer from ESTATE_PACKAGES, used as it
+  is, and runs the list on it; it says "skip" when Ringer or mysql.connector
+  is not there.
+* examples/answers/gemini_cats.p42: the answer to docs/PROMPT_I_LOVE_CATS.md
+  that Tom pasted (15 statements, two "I cannot say:"), unchanged. It passes
+  in python3 (sqlite3 and Ringer), oorexx (a file) and rpg3 (records).
+
+* examples/answers/gpt-5.6-luna_cats.p42: Luna 5.6 on light, as pasted, all
+  on one line. It passes the same. It showed a fault of mine: two "I cannot
+  say:" on one line had one point number between them. Each has its own now.
+
+Not done: the list on AlchemyOS4's own database through SQL; a MySQL server
+that is not Ringer was not run against.
+
+## 0.1-dev7 (30 Dec 2026)
+
+Asked for by Tom Dyer: the "I love cats" application as a test, and storage:
+"sql on some platforms, files on others, and ... records on others still".
+
+* A list of things, said in sentences: "I keep a list of NAMES.", "I can
+  add | change | remove a NAME (to | in | from) the list.", "The newest |
+  oldest NAME comes first.", "The list is in the order of the X.", "The list
+  is kept.", "The screen shows the list of NAMES."
+* Text with limits: "The X is text from LOW to HIGH letters." One fact: the
+  width of the stored text, the width of the field on a screen, the check.
+* Storage by language, from the one fact (src/Plan42EmitList.cls):
+  python3 a SQL table (sqlite3, and the same table as schema_mysql.sql);
+  oorexx a file, one line for each thing; rpg3 records: a physical file
+  with a key (DESCEND for newest first), a second one for the next number
+  and the count, WRITE, CHAIN, UPDAT, DELET, SETGT, READ.
+* python3: "The screen shows the list" gives a web page from the standard
+  library (wsgiref): forms with the limits of the values, typed text shown
+  as text, changes by POST with a token.
+* Two new points to clarify: the order of a list and whether it is kept,
+  when nobody said. Reply 2 changes the code.
+* A base class is now tested by running the facts, like a kind. The fixed
+  plan made a thing with 0 for every value, which a value whose limits do
+  not hold 0 refused (found by examples/cat_care.p42).
+* docs/PROMPT_I_LOVE_CATS.md, examples/i_love_cats.p42 (reference answer),
+  examples/prompt_cats_shapes.p42 (every example sentence of the prompt).
+
+Not done: the list in java, c, objc and the rules emitter; a subfile (the
+RPG III screen shows one record at a time); the order of a field in RPG III
+(a logical file, which AlchemyOS4 does not model); a text shorter than its
+least length, when that is over 1, in RPG III; the web page on MySQL itself
+(schema_mysql.sql is written and not run: there is no MySQL here); a date
+or a thing that backs another in a list; an action on a thing in the list.
+
+## 0.1-dev6 (30 Dec 2026)
+
+* The screen said in sentences: the order, beside, under, labels, the title.
+  One layout pass in the RPG III emitter; the test reads each value at its
+  own line and column.
+* bin/screen_check.rex: the Screen Designer's own reader as a second referee
+  for every derived display file. It found three labels that ran into their
+  fields; the fields now stand after the longest label.
+* New emitter, language "objc" (src/Plan42EmitObjC.cls): Objective-C in
+  Apple's style, tested on oorexx_objc_interpreter 0.6. Every example passes,
+  with everything Java and C still leave out.
+* examples/screen.p42.
+
+Qualified here: tests/test_statements.rex, 82 checks, with the rules engine,
+the Objective-C interpreter, the Screen Designer and oorexx_logging in
+ESTATE_PACKAGES; with PLAN42_AS400=1 all derived RPG III programs pass on
+AlchemyOS4 (reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev5 (30 Dec 2026)
+
+* New emitter, language "rules" (src/Plan42EmitRules.cls): the same facts as
+  business rules declarations for oorexx_cornerman_rules 0.1-dev27 over
+  oorexx_business_rules 0.1-dev13. One decision endpoint for each action.
+* Each test step from running the facts now keeps what the thing held before
+  and after, so another engine can be given the same cases.
+* The derived test decides every case with the engine's own RulesDecide.
+  examples/full.p42: 9 endpoints, 45 cases, 69 checks, all agree; the engine's
+  check says COMPATIBLE for all 9.
+
+Qualified here: tests/test_statements.rex, 73 checks, with the rules engine and
+oorexx_logging in ESTATE_PACKAGES; with PLAN42_AS400=1 all derived RPG III
+programs pass on AlchemyOS4 (reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev4 (30 Dec 2026)
+
+* A value worked out from other values: "The X is the A times the B divided by
+  100." Operands: "the Y", "the Y of the OTHER", a number, "N percent of the
+  Y". Python (property), ooRexx (method), RPG III (a shown field, worked out
+  before each showing). Rounding is a numbered point when the formula scales.
+* A start value may have a decimal point.
+* examples/computed.p42. The prompt has shape 21 and one rule that uses it.
+
+Qualified here: tests/test_statements.rex, 68 checks; with PLAN42_AS400=1 all
+derived RPG III programs pass on AlchemyOS4
+(reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev3 (30 Dec 2026)
+
+* The running progress log of bin/plan42.rex goes through the estate's logging
+  framework: ToolProgress of oorexx_logging_stream_target 0.1 over
+  oorexx_logging 0.7 (one service, one stream target, one rule). It goes to the
+  error stream; the report on the output stream is unchanged. Each derived
+  test is logged when it starts and when it ends, with the seconds it took.
+* The framework is found by PLAN42_LOGGING, ESTATE_PACKAGES, or ../../ in the
+  repository. Where it is not reachable the lines are plain text and the first
+  line says so. PLAN42_QUIET=1 turns the log off.
+
+Qualified here: tests/test_statements.rex, 65 checks, with the framework
+reachable (ESTATE_PACKAGES); with PLAN42_AS400=1 all derived RPG III programs
+pass on AlchemyOS4 (reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev2 (30 Dec 2026)
+
+* "A NAME is backed by a OTHER." (also "backed against"): a thing holds one
+  thing of another class, given when it is made. A rule may read
+  "the X of the OTHER". This is the rule every outside model had to leave as
+  "I cannot say:". Python, ooRexx and RPG III; Java and C leave the class out.
+* Python: one refusal class for a package, in rule_broken.py.
+* Every test of a kind now comes from running the facts. The fixed plan for
+  kinds took for granted that a new thing accepts its first action; a kind
+  with a rule of its own may refuse it, and the test then failed for no fault
+  in the code.
+* examples/backed.p42 and examples/full.p42 (the three accounts, whole).
+* The prompt has shape 20 and one new rule that cannot be said, to keep
+  testing the way out.
+
+Qualified here: tests/test_statements.rex, 62 checks; with PLAN42_AS400=1 all
+derived RPG III programs pass on AlchemyOS4
+(reports/local_qualification_alchemyos4.txt).
+
+## 0.1-dev1 (29 and 30 Dec 2026)
+
+First package. Plan42 statements -> the intermediate (facts) -> code.
+
+* Closed sentence shapes read into facts; a sentence with no shape gets a
+  question and nothing is derived.
+* Emitters: Python, ooRexx, RPG III with a DDS display file; Java and C for
+  base classes only.
+* Value limits said once: stored kind, validation, input and display.
+* Kinds of a class, kinds of an action, refused actions, named single things.
+* A table of fees for an action, paid to a named thing.
+* A date, and "Before the DATE, ...".
+* Notes to self in long form (I must remember, Correction, Idea) and in the
+  short form models use in their own thinking (Need, Wait, Could, Good).
+* Doubts the engine answers from the facts.
+* Plan, clarify, execute, on the Intention Service's states (UNKNOWN, CLARIFY,
+  CONFIRM, READY) and reply forms (numbered choices, yes or no, start over).
+* bin/thinking.rex: take the statements out of a model's thinking.
+* bin/literal_scan.rex: find the "..."x literal trap.
+* Answers of GPT Luna 5.6, Gemini and DeepSeek to docs/PROMPT_THREE_ACCOUNTS.md
+  are kept unchanged in examples/answers and pass.
+
+Qualified here: tests/test_statements.rex, 56 checks, with python3, ooRexx,
+javac and gcc. With PLAN42_AS400=1 and oorexx_as400_platform 0.1-dev42 on
+REXX_PATH the same 56 checks run every derived RPG III program on AlchemyOS4:
+reports/local_qualification_alchemyos4.txt.
+
+Not done: Java and C for kinds, fees, named things and dates; COBOL and KICKS;
+a call to the Intention Service itself.
