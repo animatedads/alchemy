@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "as4.powerloss",
+ "sphere": "as400-platform",
+ "version": "0.1-dev58",
+ "title": "After a loss of power, and what SQL refuses",
+ "section": "operations",
+ "summary": "A system that was not powered down starts again from its folder, with every object and record that a finished command made. It says how it ended (QABNORMSW, CPI091D). SQL refuses a text that is longer than its column (SQL0404) and gives Db2 numbers for what the database below refuses.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-29). Found at the screens by Haiku 5.5 and Sonnet 5.6 without the source, reported by Claude (Opus 5.6): REQ-00017007, REQ-00017051. The measure is what an AS/400 does, from IBM documentation; not compared with a real IBM i",
+ "invariants": [
+  "Since v0.1-dev51 the objects of every library are written to the disk behind each command of a job (As400System~harden). Before, they were written only at the start and at PWRDWNSYS, and records were written at once: a second start on the same folder found tables without their files and failed with SQL9010 ALREADYEXISTS",
+  "Order on the disk: the objects of a library are written before a table of it is made (As400LibraryDatabase keeper). So a table without its file object cannot come from a loss of power",
+  "A file object without its table (the power went in the middle of CRTPF) gets an empty table at the start; QSYSOPR and the history get ALC0011 with the name of the file",
+  "The files of the system itself in QUSRSYS (QATOCIFC, QATOCRTE, QATOCHOST, QACRKTBL, the office files) take up a table that is there already, with its records. That mends a folder of a version before v0.1-dev58",
+  "The file running in the root folder is there while the system runs. PWRDWNSYS takes it away. Found at the start: QABNORMSW is 1 and the history has CPI091D. QABNORMSW cannot be changed (CPF1030)",
+  "The history itself (DSPLOG) is not kept over a start, and neither are jobs: a job that ran when the power went is gone",
+  "INSERT and UPDATE: a text longer than its CHAR or VARCHAR column is refused with SQL0404 before the statement runs; blanks at the end do not count. Nothing of a statement with several rows stays. Through RUNSQL, the host servers, ODBC and JDBC alike",
+  "INSERT and UPDATE: a text that is computed is computed since v0.1-dev58 (A || B, UPPER, CONCAT, TRIM, LEFT, RIGHT, SET A = B, USER, CURRENT USER, CURRENT DATE), with and without a key, by nosqlserver v0.94-dev14, which the package names (v0.94-dev1 before). USER is the user of the job. v0.1-dev51 to v0.1-dev57 refused it with SQL9010, because the database kept the words of the expression as the value (REQ-00017061; repaired there on Tom Dyer's order). What is computed is measured after the statement: too long is SQL0404 and the file is as it was. What the database cannot compute is SQL9010",
+  "Numbers of Db2 for i for refusals of the database below: SQL0117 (number of values is not the number of columns), SQL0407 (no value where one must be), SQL0408 (value does not suit the column), SQL0803 (the same key twice), SQL0204 (no such table), SQL0601 (the table is there already; both since v0.1-dev53). SQL9010 stays for what has no number here. The words are ours",
+  "SQLSTATE for the host servers: 22001 for SQL0404, 42802 for SQL0117, 23502 for SQL0407, 42821 for SQL0408, 23505 for SQL0803",
+  "Ours: a CHAR column is not filled with blanks inside an expression (NAME || 'X' with AB in CHAR(5) is ABX here, AB   X on a real machine). Rows of a file without a key that take each other's content (SET A = B, B = A) are refused"
+ ],
+ "procedure": [
+  "Lose the power in a test: drop the system object without powerDown, then .As400System~new(folder, name) again",
+  "Check: rexx tests/test_powerloss.rex, 78 checks",
+  "After an abnormal end: DSPSYSVAL QABNORMSW, DSPMSG QSYSOPR for ALC0011"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev58/src/As400System.cls",
+   "sha256": "fd5ecb4a35cdba4a10cec438d6d90302c5164f60377b6deabd57c1406248ccee",
+   "claim": "harden, keep, mend, the running mark, QABNORMSW"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev58/src/As400Database.cls",
+   "sha256": "942b1686990ebf475e91a20efc788526e032a29fb117c95372794e772dc775b9",
+   "claim": "keeper, has, as400SqlRefused, As400SqlStatement~fits"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev58/tests/test_powerloss.rex",
+   "sha256": "a852cccfaddcbcdcab373503a300b29c6f97c63fe50079ac9795986b3c8f20f4",
+   "claim": "the checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
