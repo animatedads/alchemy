@@ -1,0 +1,2 @@
+ void f(int d){ try{ if(d==0) throw std::out_of_range("deep"); f(d-1); } catch(...){ std::throw_with_nested(std::runtime_error("level "+std::to_string(d))); } } void show(const std::exception& e, int n=0){ std::cout<<n<<e.what()<<' '; try{ std::rethrow_if_nested(e); } catch(const std::exception& x){ show(x,n+1); } catch(...){} }
+int main(){ show(std::runtime_error("solo")); try{ f(2); } catch(const std::exception& e){ show(e); } return 0; }

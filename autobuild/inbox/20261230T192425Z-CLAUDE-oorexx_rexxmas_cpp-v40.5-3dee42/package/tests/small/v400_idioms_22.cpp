@@ -1,0 +1,2 @@
+ #include <variant>
+int main(){ std::vector<std::tuple<int,std::string>> v{{1,"a"}}; auto it = v.begin(); std::cout << std::get<0>(*it) << std::get<1>(*it).size() << '\n'; std::vector<std::variant<int,std::string>> w{1, std::string("s")}; std::cout << w.begin()->index() << (w.begin() + 1)->index() << std::holds_alternative<int>(*w.begin()) << '\n'; std::vector<std::function<int()>> f{[]{ return 7; }}; std::cout << (*f.begin())() << f.front()() << '\n'; return 0; }

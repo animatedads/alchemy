@@ -1,0 +1,1 @@
+int main(){ printf("%lld %llu %llx %ld %lu %zu\n", -3LL, 5ULL, 255ULL, 4L, 6UL, sizeof(long long)); long long r; sscanf("123456789012", "%lld", &r); std::cout<<r<<std::to_string(7LL)<<std::stoll("-8")<<std::stoull("9"); return 0; }

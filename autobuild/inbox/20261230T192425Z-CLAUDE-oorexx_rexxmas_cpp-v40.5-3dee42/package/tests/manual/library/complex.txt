@@ -1,0 +1,53 @@
+std::complex<double> a(1,2), b(3,-1); auto c = a + b; std::cout << c.real() << ' ' << c.imag() << '\n'; ||| #include <complex>
+std::complex<double> a(1,2), b(3,-1); auto c = a * b; std::cout << c << '\n'; ||| #include <complex>
+std::complex<double> a(1,2), b(3,-1); std::cout << a / b << ' ' << a - b << '\n'; ||| #include <complex>
+std::complex<double> a(3,4); std::cout << std::abs(a) << ' ' << std::norm(a) << ' ' << std::conj(a) << '\n'; ||| #include <complex>
+std::complex<double> a(0,1); std::cout << std::arg(a) << ' ' << (a*a) << ' ' << (a == std::complex<double>(0,1)) << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); a += 2.0; a *= std::complex<double>(0,1); std::cout << a << ' ' << -a << ' ' << a * 2.0 << ' ' << 2.0 + a << '\n'; ||| #include <complex>
+using namespace std::complex_literals; auto z = 1.0 + 2i; std::cout << z << ' ' << std::real(z) << ' ' << std::imag(z) << '\n'; ||| #include <complex>
+std::complex<int> a(1,2), b(3,4); std::cout << a*b << ' ' << a+b << '\n'; std::complex<float> f(1.5f,2); std::cout << f << ' ' << sizeof f << ' ' << sizeof(std::complex<double>) << '\n'; ||| #include <complex>
+std::complex<double> z = std::polar(2.0, 0.5); std::cout << z << ' ' << std::polar(3.0) << '\n'; ||| #include <complex>
+std::complex<int> a(1,2), b(3,4); std::cout << a*b << ' ' << a+b << '\n'; std::complex<float> f(1.5f,2); std::cout << f << ' ' << sizeof f << ' ' << sizeof(std::complex<double>) << '\n'; ||| #include <complex>
+std::vector<std::complex<double>> v{{1,1},{2,-1}}; std::complex<double> s; for (auto& x : v) s += x; std::cout << s << ' ' << v.size() << '\n'; ||| #include <complex>
+std::complex<double> z = 2.0; std::complex<double> w{1.5, -2.5}; std::complex<double> u = {3, 4}; z = w; w = 7.0; std::cout << z << w << u << std::setw(12) << u << '|' << std::fixed << std::setprecision(2) << z << '\n'; ||| #include <complex>
+std::complex<double> a(1.1,2.2), b(3.3,-4.4); std::cout << std::setprecision(17) << a*b << a/b << b/a << std::abs(a) << ' ' << std::abs(b) << ' ' << std::arg(b) << ' ' << std::norm(a) << '\n'; ||| #include <complex>
+std::complex<float> a(1.1f,2.2f), b(3.3f,-4.4f); std::cout << std::setprecision(9) << a*b << a/b << b/a << std::abs(a) << ' ' << std::norm(a) << ' ' << 2.0f/a << a/3.0f << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); std::cout << 2.0 - a << ' ' << 2.0 / a << ' ' << a / 2.0 << ' ' << (a == 1.0) << (a != a) << (std::complex<double>(3,0) == 3.0) << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); a.real(5); a.imag(a.imag() + 1); const std::complex<double> c(a); std::cout << c << ' ' << c.real() + c.imag() << '\n'; a -= c; a /= 2.0; std::cout << a << '\n'; ||| #include <complex>
+auto f = [](std::complex<double> z) { return z * z; }; std::complex<double> r = f({0, 1}); std::cout << r << f(2.0) << '\n'; ||| #include <complex>
+using namespace std::complex_literals; std::complex<double> z = 3.0 + 4i; auto w = z * 1i; std::cout << w << std::abs(z) << ' ' << std::conj(w) << (2.5i).imag() << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); std::map<int, std::complex<double>> m; m[1] = a; m[2] += a; std::cout << m[1] + m[2] << m.size() << '\n'; struct P { std::complex<double> z{1,1}; }; P p; p.z *= 2.0; std::cout << p.z << '\n'; ||| #include <complex>
+std::complex<double> a(1e200,1), b(1,1); std::cout << std::hypot(3.0,4.0) << ' ' << std::setprecision(17) << std::hypot(1.1,2.2) << ' ' << std::hypot(1e300,1e300) << ' ' << std::hypot(1e-300, 3e-300) << ' ' << std::hypot(1.0, 1e-20) << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); std::map<int, std::complex<double>> m; m[1] = a; m[2] += a; std::cout << m[1] + m[2] << m.size() << '\n'; ||| #include <complex>
+struct P { std::complex<double> z{1,1}; }; P p; p.z *= 2.0; std::cout << p.z << '\n'; ||| #include <complex>
+struct P { std::complex<double> z; int k; P(double r) : z(r, -r), k(1) {} }; P p(2); P q{3}; std::cout << p.z + q.z << '\n'; struct A { std::complex<float> c; int n; }; A g{{1,2}, 3}; std::cout << g.c << g.n << '\n'; ||| #include <complex>
+std::complex<double> arr[3] = {{1,2},{3,4}}; std::array<std::complex<double>, 2> ar{{{1,1},{2,2}}}; std::cout << arr[0] + arr[1] + arr[2] << ar[1] << '\n'; ||| #include <complex>
+std::complex<double> z(1,2); auto [x, y] = std::pair(z.real(), z.imag()); std::complex<double>* p = &z; std::cout << p->real() << x + y << (*p + z) << '\n'; ||| #include <complex>
+std::vector<std::complex<double>> v(3, {1,1}); v.push_back({2,3}); v.emplace_back(4,5); auto s = std::accumulate(v.begin(), v.end(), std::complex<double>{}); std::cout << s << '\n'; ||| #include <numeric>
+std::complex<double> z(3,4); std::ostringstream o; o << z; std::string t = o.str(); std::cout << t << t.size() << std::showpos << z << std::noshowpos << std::left << std::setw(8) << z << '|' << '\n'; ||| #include <complex>
+std::cout << twice(std::complex<double>(1,2)) << twice(std::complex<float>(1,2)) << std::complex<double>(std::complex<float>(1,2)) << (char)10; ||| template <class T> T twice(T x) { return x + x; }
+std::complex<double> a(1,2), b(a), c = a; c += 1.0; std::cout << a << b << c << (a == b) << (a == c) << std::boolalpha << (a != c) << '\n'; ||| #include <complex>
+std::complex<double> z(1,2); std::complex<double>& r = z; r += 1.0; const std::complex<double>& c = z; std::cout << c << std::real(c) << (z == r) << '\n'; ||| #include <complex>
+std::complex<double> sum(0,0); for (int k = 1; k <= 5; ++k) sum += std::complex<double>(k, -k) * std::complex<double>(0.5, 0.25); std::cout << sum << ' ' << std::abs(sum) << ' ' << std::arg(sum) << '\n'; ||| #include <complex>
+std::complex<double> z(1,2); std::cout << (z + 1.0).real() << (-z).imag() << std::conj(z).imag() << (z * z).real() << '\n'; std::complex<double> w; std::cout << w << std::complex<double>(5) << std::complex<float>{} << '\n'; ||| #include <complex>
+std::complex<float> f(1,2); std::complex<double> d = f; d += f; std::cout << d << '\n'; ||| #include <complex>
+complex<double> a{1,2}, b{3,4}; auto c = a + b; std::cout << c.re << c.im << '\n'; ||| template <class T> struct complex { T re, im; complex operator+(const complex& o) const { return {re + o.re, im + o.im}; } };
+complex a{1,2}, b{3,4}; complex c = a * b; std::cout << c.re << c.im << (a == b) << '\n'; ||| struct complex { double re, im; }; complex operator*(complex x, complex y) { return {x.re*y.re - x.im*y.im, x.re*y.im + x.im*y.re}; } bool operator==(complex x, complex y) { return x.re == y.re && x.im == y.im; }
+std::complex<double> z(1,2); z = 1; z += 1; z *= 2; std::cout << z << (z == 4.0) << '\n'; ||| #include <complex>
+std::complex<double> z(0.1,0.2); std::cout << std::scientific << z << std::fixed << std::setprecision(3) << z * z << std::defaultfloat << std::showpos << -z << '\n'; ||| #include <complex>
+std::complex<double> z(0,0); std::cout << -z << z * -1.0 << 2.0 - std::complex<double>(2,0) << std::conj(z) << '\n'; ||| #include <complex>
+std::complex<double> a(1,2); std::cout << (a == std::complex<double>(1,2) ? "same" : "other") << (a != 1.0 ? 1 : 0) << (1.0 == std::complex<double>(1,0)) << '\n'; ||| #include <complex>
+std::complex<double> z(3,4); double m = std::abs(z) + std::norm(z) + z.real() * z.imag(); int k = static_cast<int>(std::abs(z)); std::cout << m << k << std::abs(-3) << std::abs(-2.5) << '\n'; ||| #include <complex>
+std::complex<double> z(1e10, 1e-10); std::cout << std::setprecision(17) << z * z << z / std::complex<double>(3e5, -7e-3) << std::abs(z) << '\n'; ||| #include <complex>
+std::complex<float> a(0.1f, 0.2f), b(0.3f, 0.7f); std::cout << std::setprecision(9) << a + b << a - b << a * b << a / b << std::norm(b) << ' ' << std::abs(b) << std::conj(a) << '\n'; ||| #include <complex>
+std::vector<std::complex<double>> v{{1,2},{3,4},{5,6}}; std::complex<double> p(1,0); for (const auto& z : v) p *= z; std::sort(v.begin(), v.end(), [](auto& x, auto& y){ return std::abs(x) > std::abs(y); }); std::cout << p << v[0] << v.size() << '\n'; ||| #include <complex>
+std::cout << mag({3,4}) << twice(std::complex<double>(1,1)) << '\n'; ||| double mag(std::complex<double> z) { return std::abs(z); } std::complex<double> twice(const std::complex<double>& z) { return z + z; }
+std::complex<double> z(1,2); auto w = z; w.real(9); std::complex<double> u = std::move(z); std::cout << z << w << u << '\n'; std::optional<std::complex<double>> o = z; std::pair<std::complex<double>, int> p{z, 1}; std::cout << *o << p.first << '\n'; ||| #include <complex>
+using C = std::complex<double>; C z = C(1,2) * C(3,4) + C(0.5); typedef std::complex<float> CF; CF f(1,2); std::cout << z << f << (z == C(-4.5,10)) << '\n'; ||| #include <complex>
+double hyp = std::hypot(1e-200, 1e-200); float hf = std::hypot(3.0f, 4.0f); std::cout << std::setprecision(17) << hyp << ' ' << hf << ' ' << std::hypot(0.1, 0.3) << ' ' << std::hypot(7.0, 0.0) << ' ' << std::hypot(-5.5, 12.25) << ' ' << std::hypot(1e10, 1.0) << '\n'; ||| #include <cmath>
+std::cout << std::setprecision(17); for (double x = 0.1; x < 3; x += 0.37) for (double y = 0.05; y < 3; y += 0.41) std::cout << std::hypot(x, y) << ' '; std::cout << '\n'; ||| #include <cmath>
+complex<double> a{1,2}, b{3,4}; auto c = a + b; std::cout << c.re << c.im << '\n'; ||| template <class T> struct complex { T re, im; complex operator+(const complex& o) const { return {re + o.re, im + o.im}; } };
+complex a{1,2}, b{3,4}; complex c = a * b; std::cout << c.re << c.im << (a == b) << '\n'; ||| struct complex { double re, im; }; complex operator*(complex x, complex y) { return {x.re*y.re - x.im*y.im, x.re*y.im + x.im*y.re}; } bool operator==(complex x, complex y) { return x.re == y.re && x.im == y.im; }
+static const std::complex<double> k = std::complex<double>(1.1,2.2) / std::complex<double>(3.3,-4.4); std::cout << std::setprecision(17) << k << '\n'; ||| #include <complex>
+std::complex<double> a(1.1,2.2), b(3.3,-4.4); std::cout << std::setprecision(17) << a * b << a / b << '\n'; ||| #include <complex>
+std::cout << std::setprecision(17) << g << std::abs(g) << '\n'; ||| std::complex<double> g = std::complex<double>(1,2) * std::complex<double>(3,4);

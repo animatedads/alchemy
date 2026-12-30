@@ -1,0 +1,1 @@
+int main(){ auto c=std::make_shared<int>(2); std::tuple<int,std::shared_ptr<int>> t{1,c}; std::cout<<c.use_count(); auto [a,b]=t; std::cout<<c.use_count(); auto& [x,y]=t; std::cout<<c.use_count(); std::pair<int,std::shared_ptr<int>> p(2,c); std::cout<<c.use_count(); auto q=p; std::cout<<c.use_count(); q=p; std::cout<<c.use_count(); return 0; }
