@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "sd.desk",
+ "sphere": "signing-desk",
+ "version": "0.1-dev1",
+ "section": "use",
+ "title": "The desk on Tom's PC",
+ "summary": "desk NODE makes a new clone of main, lists what waits, and shows for each what it would be allowed to do; for a newer version only what is new. y, n with a reason, off, undo, go. go signs one sheet for the node with one passphrase and writes one tar with sheet, signature and files. desk --core VERSION signs for a Cornerman that the node will get.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; Cornerman's book tool Claude (Opus 5.5) and Claude (Fable 5.2)",
+ "invariants": [
+  "Tom runs it; no agent does",
+  "The private key is ssh-keygen's; the desk never opens it",
+  "It reads git objects of main and never touches the checkout of Autobuild",
+  "A new right is shown before a yes counts; y routine takes only versions without a new right"
+ ],
+ "procedure": [
+  "sh install.sh",
+  "~/signing-desk/desk"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/bin/desk.rex",
+   "sha256": "04c4cd7409f89aadfb82dbe49047c1df56b934179b6f1f495995e884f819f916",
+   "claim": "the words"
+  },
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/src/DeskPlugin.cls",
+   "sha256": "b3681decb0b35347ea563037b09f9e1423a0ae06ddf225bf21272db5f7137022",
+   "claim": "rights and what is new"
+  },
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/src/DeskEstate.cls",
+   "sha256": "27d17b37b1c55902d752bcb6d442098938d8d97bbeb54e3ba64936f3aa302295",
+   "claim": "the clone"
+  }
+ ],
+ "related": [
+  "sd.ask",
+  "sd.sheet"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 Autobuild PASS 20261230T235044Z-7fb51e860aff-0f2daf4b",
+  "field": "not on Tom's PC, not on a node"
+ }
+}

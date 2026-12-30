@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "sd.sheet",
+ "sphere": "signing-desk",
+ "version": "0.1-dev1",
+ "section": "model",
+ "title": "The signed sheet",
+ "summary": "Plain text: node, serial, signed, expires (14 days), core, estate, then the whole plugins.book as PLUGIN lines or \"plugins keep\", then BOOK and FILE lines, END. The signature is OpenSSH's, namespace rasenfalcon-signing, identity tom.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; Cornerman's book tool Claude (Opus 5.5) and Claude (Fable 5.2)",
+ "invariants": [
+  "There is one way to write a sheet; any other line refuses the whole",
+  "A node takes each serial once and none that is older",
+  "The manifest's SHA-256 pins every file of a plugin"
+ ],
+ "procedure": [
+  "src/DeskSheet.cls reads and writes it"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_signing_desk_v0.1-dev1/src/DeskSheet.cls",
+   "sha256": "f0b4efc7b1a38f564d0d719eb3d13c21aaceaa88680c4a7d5005c0aa94b6df38",
+   "claim": "the format"
+  }
+ ],
+ "related": [
+  "sd.desk",
+  "sd.apply"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 Autobuild PASS 20261230T235044Z-7fb51e860aff-0f2daf4b",
+  "field": "not on Tom's PC, not on a node"
+ }
+}
