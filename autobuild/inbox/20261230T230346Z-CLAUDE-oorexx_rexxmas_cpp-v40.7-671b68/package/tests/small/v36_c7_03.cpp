@@ -1,0 +1,1 @@
+int main(){ struct S{ int a; std::vector<int> b; } s{1,{2}}; auto [a,b]=s; a=5; b.push_back(3); std::cout<<s.a<<s.b.size()<<b.size(); auto& [c,d]=s; c=4; d.clear(); std::cout<<s.a<<s.b.size(); int r[2]={1,2}; auto [e,f]=r; e=9; std::cout<<r[0]; auto& [g,h]=r; g=9; std::cout<<r[0]; std::array<int,2> z{3,4}; auto [i,j]=z; i=0; std::cout<<z[0]<<j; return 0; }

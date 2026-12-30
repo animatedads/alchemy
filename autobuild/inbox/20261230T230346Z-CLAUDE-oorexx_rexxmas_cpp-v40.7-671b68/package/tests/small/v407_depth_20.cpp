@@ -1,0 +1,2 @@
+ std::function<int()> counter() { int n = 0; return [n]() mutable { return ++n; }; }
+int main(){ auto c = counter(); std::cout << c() << c() << c(); auto d = counter(); std::cout << d() << c(); auto add = [](int a) { return [a](int b) { return [a, b](int c) { return a + b + c; }; }; }; std::cout << add(1)(2)(3); int total = 0; auto acc = [&total](int x) { total += x; return total; }; acc(5); acc(6); std::cout << total; auto gen = [n = 0]() mutable { return n++; }; gen(); std::cout << gen() << '\n'; return 0; }
