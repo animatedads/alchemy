@@ -1,0 +1,3 @@
+# Reasoned Thought v0.2-dev4 — estate-ready citation audit
+
+This is the corrected successor to the immutable dev3 candidate. It retains every accepted v0.2-dev2 source file, adds the public judgment paragraph-binding audit and a real Grid Emulator job class/scenario, and fixes the Grid Bash launcher invocation. A synthetic two-check wrapper transport smoke gate is NOT a Grid qualification. The native r13938 tests exercise 17 source bindings + 10 job methods + 7 fixture rows + 2 wrapper guards (36 checks). Actual Grid scenario and terminal Autobuilder receipt are separate gates. See docs/ESTATE_JUDGMENT_ANCHOR_AUDIT.md and docs/REASONED_THOUGHT_SPHERE_DEV3.md. No private asylum material.
