@@ -66,6 +66,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
 | `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today, the operator's displays of z/OS (`D IPLINFO`, `D SYMBOLS`, `D PROG,APF`, `D XCF`..) | SYS1.LINKLIB(ALLOCATE, AOSZ), SYS2.CMDLIB(AOSALLO), SYS2.PROCLIB(AOSZ) |
+| `70-jcl` | the JCL of z/OS: a converter in the reader of JES2 (`SET` and symbols, `&SYSUID`, DD keywords, `ICEGENER`, `IKJEFT1B`, block sizes, `JCLLIB`) | SYS1.LINKLIB(HASJES20) linked again; the old one stays as HASJESBK |
 
 ### How near to z/OS
 
@@ -101,7 +102,30 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with this overlay, 30 December 2026: 28 of 89 the same, 27 work with another answer, 34 missing (`zos/report-2026-12-30.txt`); without it 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 37 of 89 the same, 25 work with another answer, 27 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+
+### 70-jcl
+
+JES2 itself takes the JCL of z/OS. Every card of every reader (the card reader, the internal readers that TSO `SUBMIT`, FTP and mvsMF write to, remote readers) is got by one routine of JES2's reader, `RGET` in HASPRDR.
+The overlay copies that member from the system's own `SYS1.HASPSRC` into a temporary library with 27 cards of ours (`hasprdr.upd`), assembles it, and links it with the converter (`aosjcl.asm`) into `HASJES20`.
+`SYS1.HASPSRC` is not changed, nothing of JES2 is in this repository, and the JES2 as it was stays as `SYS1.LINKLIB(HASJESBK)`.
+
+A statement that needs no change goes on as it came, card for card. A changed one is printed in the listing as comment (`***` and the old text, a password blanked) with the new statement behind it.
+
+| z/OS | What MVS 3.8j gets |
+|---|---|
+| `// SET A=B,C='x y'`, then `&A`, `&A.` | the values; `&SYSUID` is the `USER=` of the JOB statement, `&SYSNAME` and `&SYSCLONE` as `D SYMBOLS` shows them |
+| `NOTIFY=&SYSUID` | `NOTIFY=` that user; left out when the job names none |
+| DD: `RECFM= LRECL= BLKSIZE= DSORG= KEYLEN=` | `DCB=(..)`, together with a `DCB=` that is there |
+| DD: `DSNTYPE= STORCLAS= MGMTCLAS= DATACLAS= AVGREC= EATTR=` | left out |
+| DD with `RECFM` and `LRECL`, new or `SYSOUT`, and no `BLKSIZE` or `BLKSIZE=0` | a block size: half a track, 27998 for `UNIT=3390`, 23476 for `UNIT=3380`, else 9442, which fits every disk of this system |
+| `PGM=ICEGENER` `ICEMAN` `IKJEFT1A` `IKJEFT1B` | `IEBGENER` `SORT` `IKJEFT01` `IKJEFT01` |
+| JOB: `MEMLIMIT SCHENV SYSAFF SYSTEM JOBRC EMAIL LINES BYTES PAGES CARDS`; EXEC: `MEMLIMIT PARMDD` | left out |
+| `JCLLIB` | left out (procedures still come from the procedure libraries of JES2) |
+| IEBCOPY without `SYSUT3` and `SYSUT4` | both are added to the step |
+
+Not yet: `IF/THEN/ELSE/ENDIF` and `INCLUDE` (they pass and MVS refuses them as before), statements of DFSORT, procedures from a `JCLLIB`. Never: `BPXBATCH`, `IRXJCL`.
+`sh tests/jcl/jclconv.sh VOLUMES WORK OUT` runs the converter outside JES2 on a deck of cards.
 
 ### 50-sysplex
 

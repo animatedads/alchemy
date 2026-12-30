@@ -1,0 +1,27 @@
+RGET     LR    R0,RL1              AOS: WHERE THE READER GOES BACK TO
+         LR    R1,RPI              AOS: WHERE IT STANDS IN ITS BUFFER
+         L     R15,=V(AOSJCL)      AOS: THE CONVERTER OF Z/OS JCL
+         BALR  R14,R15             AOS: DOES A CARD WAIT THERE
+RGETA    B     *+4(R15)            AOS
+         B     RGETB               AOS: NONE, READ ONE
+         B     RGETC               AOS: ONE WAITS
+         LR    RL1,R0              AOS: THE END OF THE INPUT
+         LR    RPI,R1              AOS
+         BR    RL1                 AOS
+RGETB    LR    RPI,R1              AOS
+         BAL   RL1,RGETR           AOS: THE REAL READ
+         B     RGETD               AOS: THE READER IS AT ITS END
+         LR    R1,RPI              AOS: A CARD
+         SR    R0,R0               AOS
+         IC    R0,RCARDLRL         AOS
+         L     R15,=V(AOSJCL)      AOS
+         BAL   R14,4(,R15)         AOS: THE CONVERTER TAKES IT
+         B     RGETA               AOS
+RGETD    L     R15,=V(AOSJCL)      AOS
+         BAL   R14,8(,R15)         AOS: THE CONVERTER HEARS OF THE END
+         B     RGETA               AOS
+RGETC    LR    RPI,R1              AOS
+         LR    RL1,R0              AOS
+         MVI   RCARDLRL,80         AOS
+         B     4(,RL1)             AOS
+RGETR    TM    RDRSW,RSYSINSW      TEST FOR GENERATED DD *

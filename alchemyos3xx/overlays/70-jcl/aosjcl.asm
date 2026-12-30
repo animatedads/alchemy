@@ -1,0 +1,1216 @@
+*  AOSJCL: the JCL of z/OS, made into JCL that MVS 3.8j takes. It is
+*  a part of JES2 (HASJES20): the reader calls it for every card of
+*  every reader, also the internal ones. A statement that needs no
+*  change goes on as it came. A changed one comes as comment cards
+*  (//* and the old text) and behind them the new statement.
+*    SET name=value, and the symbols in what follows (&name, &name.)
+*    &SYSUID (the USER of the JOB statement), &SYSNAME, &SYSCLONE
+*    DD: RECFM LRECL BLKSIZE DSORG KEYLEN go into DCB=(..); DSNTYPE
+*        and the classes of SMS are left out; a new data set with
+*        RECFM and LRECL and no BLKSIZE (or 0) gets a block size
+*    EXEC: PGM=ICEGENER ICEMAN IKJEFT1A IKJEFT1B are the programs
+*        of this system; MEMLIMIT and others are left out
+*    JOB: what MVS 3.8j does not know is left out
+*    JCLLIB is left out; IEBCOPY gets SYSUT3 and SYSUT4
+*  Entry +0: is a card waiting  +4: here is a card  +8: the end.
+*  R13 is the reader (its PCE); nothing here waits.
+*  Architecture: Tom Dyer. Code: Claude (Fable 5.2).
+HDR      DSECT                     one line for each reader
+HPCE     DS    F
+HRL1     DS    F
+HRPI     DS    F
+HBIG     DS    F
+HBUSY    DS    X
+         DS    XL3
+HDRLEN   EQU   *-HDR
+NHDR     EQU   128
+NQ       EQU   64
+NSLOT    EQU   6
+SLOT     DSECT                     the room of a job that is being read
+SOWNER   DS    F
+SQH      DS    H
+SQT      DS    H
+SHN      DS    H
+SSYMN    DS    H
+SUSERL   DS    H
+SEOF     DS    X
+SDATA    DS    X
+SCOPY    DS    X
+         DS    X
+SDLM     DS    CL2
+SUSER    DS    CL8
+SSYM     DS    24CL52
+SHOLD    DS    30CL80
+SQBUF    DS    (NQ)CL80
+SLOTLEN  EQU   *-SLOT
+AOSJCL   CSECT
+         USING AOSJCL,R15
+         B     ENTER0
+         B     ENTER4
+         B     ENTER8
+REGS     DS    15F
+ENTER0   STM   R14,R12,REGS
+         LA    R9,0
+         B     ENTER
+ENTER4   STM   R14,R12,REGS
+         LA    R9,4
+         B     ENTER
+ENTER8   STM   R14,R12,REGS
+         LA    R9,8
+ENTER    LR    R12,R15
+         DROP  R15
+         USING AOSJCL,R12,R11,R10
+         LA    R11,4095(,R12)
+         LA    R11,1(,R11)
+         LA    R10,4095(,R11)
+         LA    R10,1(,R10)
+         BAL   R14,GETHDR
+         USING HDR,R4
+         USING SLOT,R8
+         L     R1,REGS+12
+         B     *+4(R9)
+         B     NEXT
+         B     FEED
+         B     ENDIN
+NEXT     MVC   HRL1,REGS+8         where the reader goes back to
+         BAL   R14,MINE
+         BE    NEXT1
+         ST    R1,HRPI
+NEXT1    LTR   R8,R8
+         BZ    READON
+         CLC   SQH,SQT
+         BNE   POP
+         CLI   SEOF,0
+         BNE   GIVEEND
+READON   MVI   HBUSY,1             read one
+         L     R1,HRPI
+         LA    R15,0
+         B     BACK
+GIVEEND  XC    SOWNER,SOWNER       this job is read: the room is free
+         XC    HBIG,HBIG
+GIVEEND1 L     R1,HRPI
+         L     R0,HRL1
+         LA    R15,8
+         B     BACK
+POP      LH    R1,SQH
+         LA    R2,1(,R1)
+         STH   R2,SQH
+         MH    R1,=H'80'
+         A     R1,QBASE
+         CLC   SQH,SQT
+         BNE   POP1
+         XC    SQH(4),SQH          empty: from the start again
+POP1     L     R0,HRL1
+         LA    R15,4
+BACK     L     R14,REGS
+         LM    R2,R12,REGS+16
+         BR    R14
+FEED     MVI   HBUSY,0
+         LTR   R8,R8
+         BNZ   FEED1
+         BAL   R14,GETBIG          a room for this job
+         LTR   R8,R8
+         BZ    FEEDAS              none: the card goes on as it is
+FEED1    BAL   R14,MINE
+         BE    FEEDAS
+         ST    R1,HRPI
+         CLC   REGS+8(4),=F'80'
+         BNE   FEEDAS
+         LR    R6,R1               the card
+         MVI   DIRECT,0
+         BAL   R9,CARD
+         L     R4,HDRP
+         CLI   DIRECT,0
+         BE    NEXT1
+         L     R1,HRPI             nothing to change, nothing waits
+FEEDAS   L     R0,HRL1
+         LA    R15,4
+         B     BACK
+ENDIN    MVI   HBUSY,0
+         LTR   R8,R8
+         BZ    GIVEEND1
+         BAL   R9,FLUSH
+         BAL   R9,COPYDD
+         L     R4,HDRP
+         MVI   SEOF,1
+         B     NEXT1
+*  is the card at R1 one of ours (equal: yes)
+MINE     LTR   R8,R8
+         BZ    MINENO
+         C     R1,QBASE
+         BL    MINENO
+         L     R0,=A(NQ*80)
+         A     R0,QBASE
+         CR    R1,R0
+         BNL   MINENO
+         CR    R1,R1
+         BR    R14
+MINENO   LTR   R14,R14
+         BR    R14
+*  the line of this reader in the table, and its room if it has one
+GETHDR   L     R4,=A(HDRS)
+         LA    R0,NHDR
+         SR    R2,R2               a free line
+GH1      C     R13,HPCE-HDR(,R4)
+         BE    GH4
+         CLC   HPCE-HDR(4,R4),=F'0'
+         BNE   GH2
+         LTR   R2,R2
+         BNZ   GH2
+         LR    R2,R4
+GH2      LA    R4,HDRLEN(,R4)
+         BCT   R0,GH1
+         LTR   R4,R2
+         BNZ   GH3
+         L     R4,=A(HDRS+HDRLEN*(NHDR-1))   full: the last is taken
+GH3      XC    0(HDRLEN,R4),0(R4)
+         ST    R13,HPCE-HDR(,R4)
+GH4      ST    R4,HDRP
+         L     R8,HBIG-HDR(,R4)
+         LTR   R8,R8
+         BZR   R14
+GH5      L     R1,=A(SQBUF-SLOT)
+         AR    R1,R8
+         ST    R1,QBASE
+         BR    R14
+GETBIG   L     R8,=A(SLOTS)
+         LA    R0,NSLOT
+GB1      CLC   SOWNER-SLOT(4,R8),=F'0'
+         BE    GB2
+         A     R8,=A(SLOTLEN)
+         BCT   R0,GB1
+         SR    R8,R8
+         BR    R14
+GB2      XC    0(SSYM-SLOT,R8),0(R8)
+         ST    R4,SOWNER-SLOT(,R8)
+         ST    R8,HBIG-HDR(,R4)
+         L     R1,=A(SQBUF-SLOT)
+         AR    R1,R8
+         ST    R1,QBASE
+         L     R1,REGS+12
+         BR    R14
+*  a card to the cards that wait (R1)
+ENQ      LH    R15,SQT
+         N     R15,=X'0000FFFF'
+         C     R15,=A(NQ)
+         BNLR  R14
+         LA    R0,1(,R15)
+         STH   R0,SQT
+         MH    R15,=H'80'
+         A     R15,QBASE
+         MVC   0(80,R15),0(R1)
+         BR    R14
+*  the held cards go on as they are
+FLUSH    LH    R5,SHN
+         LTR   R5,R5
+         BZR   R9
+         LA    R4,SHOLD
+FLUSH1   LR    R1,R4
+         BAL   R14,ENQ
+         LA    R4,80(,R4)
+         BCT   R5,FLUSH1
+         XC    SHN,SHN
+         BR    R9
+*  one card (R6). DIRECT 1: give the reader's own card
+CARD     ST    R9,CARDR
+         CLI   SDATA,0
+         BE    CARD2
+         CLC   0(2,R6),SDLM        data in the stream
+         BE    CARD1
+         CLI   SDATA,C'*'
+         BNE   CARDAS
+         CLC   0(2,R6),=C'//'
+         BNE   CARDAS
+         MVI   SDATA,0
+         B     CARD2
+CARD1    MVI   SDATA,0
+         B     CARDAS
+CARD2    CLC   0(2,R6),=C'//'
+         BNE   CARDNO
+         CLC   0(3,R6),=C'//*'
+         BNE   CARD3
+         CLC   SHN,=H'0'           a comment
+         BE    CARDAS
+         B     CARDHOLD
+CARD3    CLC   2(70,R6),BLANKS     the end of the job
+         BNE   CARD4
+         BAL   R9,FLUSH
+         BAL   R9,COPYDD
+         B     CARDQ
+CARD4    CLC   SHN,=H'0'
+         BE    CARD5
+         CLI   2(R6),C' '          it must go on
+         BE    CARD5
+         BAL   R9,FLUSH
+CARD5    BAL   R14,MORE            does the statement go on
+         LTR   R15,R15
+         BM    CARDNO              not for us
+         BNZ   CARDHOLD
+         LH    R1,SHN              complete
+         CH    R1,=H'30'
+         BNL   CARDNO
+         MH    R1,=H'80'
+         LA    R1,SHOLD(R1)
+         MVC   0(80,R1),0(R6)
+         LH    R1,SHN
+         LA    R1,1(,R1)
+         STH   R1,SHN
+         BAL   R9,CONVERT
+         L     R9,CARDR
+         BR    R9
+CARDHOLD LH    R1,SHN
+         CH    R1,=H'29'
+         BNL   CARDNO
+         LA    R2,1(,R1)
+         STH   R2,SHN
+         MH    R1,=H'80'
+         LA    R1,SHOLD(R1)
+         MVC   0(80,R1),0(R6)
+         L     R9,CARDR
+         BR    R9
+CARDNO   BAL   R9,FLUSH
+CARDAS   CLC   SQH,SQT             as it is
+         BNE   CARDQ
+         CLC   SHN,=H'0'
+         BNE   CARDQ
+         MVI   DIRECT,1
+         L     R9,CARDR
+         BR    R9
+CARDQ    LR    R1,R6
+         BAL   R14,ENQ
+         L     R9,CARDR
+         BR    R9
+*  does the statement on the card R6 go on (R15: 0 no, 4 yes,
+*  -1 a statement we leave alone)
+MORE     LA    R2,2(,R6)
+         LA    R3,71(,R6)
+         CLC   SHN,=H'0'
+         BNE   MORE4               a card that goes on: operands
+MORE1    CLI   0(R2),C' '          over the name
+         BE    MORE2
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    MORE1
+         B     MORENO
+MORE2    CLI   0(R2),C' '
+         BNE   MORE3
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    MORE2
+         B     MORENO
+MORE3    CLC   0(3,R2),=C'IF '     these we leave alone
+         BE    MOREOUT
+         CLC   0(4,R2),=C'ELSE'
+         BE    MOREOUT
+         CLC   0(5,R2),=C'ENDIF'
+         BE    MOREOUT
+MORE3A   CLI   0(R2),C' '          over the operation
+         BE    MORE4
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    MORE3A
+         B     MORENO
+MORE4    CLI   0(R2),C' '
+         BNE   MORE5
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    MORE4
+         B     MORENO
+MORE5    SR    R1,R1               in quotes or not
+MORE6    CR    R2,R3
+         BNL   MORE8
+         CLI   0(R2),C''''
+         BNE   MORE7
+         X     R1,=F'1'
+         B     MORE7A
+MORE7    LTR   R1,R1
+         BNZ   MORE7A
+         CLI   0(R2),C' '
+         BE    MORE8
+MORE7A   LA    R2,1(,R2)
+         B     MORE6
+MORE8    BCTR  R2,0
+         CLI   0(R2),C','
+         BNE   MORENO
+         LA    R15,4
+         BR    R14
+MORENO   SR    R15,R15
+         BR    R14
+MOREOUT  SR    R15,R15
+         BCTR  R15,0
+         BR    R14
+*  SYSUT3 and SYSUT4 for an IEBCOPY that has none
+COPYDD   TM    SCOPY,1
+         BZ    COPYDD9
+         TM    SCOPY,2
+         BO    COPYDD1
+         LA    R1,UT3
+         BAL   R14,ENQ
+COPYDD1  TM    SCOPY,4
+         BO    COPYDD9
+         LA    R1,UT4
+         BAL   R14,ENQ
+COPYDD9  MVI   SCOPY,0
+         BR    R9
+*  a whole statement is in SHOLD: name, operation, operands
+CONVERT  ST    R9,CONVR
+         MVI   CHANGED,0
+         MVC   NAME,BLANKS
+         MVC   OPER,BLANKS
+         L     R5,=A(OPS)          the operands in one piece
+         LA    R4,SHOLD
+         LH    R9,SHN
+         SR    R0,R0               the first card
+CONV1    CLC   0(3,R4),=C'//*'
+         BE    CONV9
+         LA    R2,2(,R4)
+         LA    R3,71(,R4)
+         LTR   R0,R0
+         BNZ   CONV5
+         LA    R0,1
+         LA    R1,NAME
+CONV2    CLI   0(R2),C' '
+         BE    CONV3
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         B     CONV2
+CONV3    CLI   0(R2),C' '
+         BNE   CONV3A
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    CONV3
+         B     CONV9
+CONV3A   LA    R1,OPER
+CONV4    CLI   0(R2),C' '
+         BE    CONV5
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    CONV4
+         B     CONV9
+CONV5    CLI   0(R2),C' '
+         BNE   CONV6
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    CONV5
+         B     CONV9
+CONV6    SR    R1,R1
+CONV7    CR    R2,R3
+         BNL   CONV9
+         CLI   0(R2),C''''
+         BNE   CONV8
+         X     R1,=F'1'
+         B     CONV8A
+CONV8    LTR   R1,R1
+         BNZ   CONV8A
+         CLI   0(R2),C' '
+         BE    CONV9
+CONV8A   MVC   0(1,R5),0(R2)
+         LA    R5,1(,R5)
+         LA    R2,1(,R2)
+         B     CONV7
+CONV9    LA    R4,80(,R4)
+         BCT   R9,CONV1
+         ST    R5,OPSEND
+*  what kind of statement
+         MVI   KIND,0
+         CLC   OPER,=CL8'JOB'
+         BNE   KIND1
+         MVI   KIND,1
+         BAL   R9,COPYDD
+         XC    SSYMN,SSYMN         a new job: no symbols
+         XC    SUSERL,SUSERL
+         BAL   R9,USER
+         B     KIND9
+KIND1    CLC   OPER,=CL8'EXEC'
+         BNE   KIND2
+         MVI   KIND,2
+         BAL   R9,COPYDD
+         B     KIND9
+KIND2    CLC   OPER,=CL8'DD'
+         BNE   KIND3
+         MVI   KIND,4
+         CLC   NAME,=CL8'SYSUT3'
+         BNE   *+8
+         OI    SCOPY,2
+         CLC   NAME,=CL8'SYSUT4'
+         BNE   *+8
+         OI    SCOPY,4
+         B     KIND9
+KIND3    CLC   OPER,=CL8'SET'
+         BNE   KIND4
+         BAL   R9,SUBST
+         BAL   R9,SET
+         MVI   CHANGED,2           comments only
+         B     OUTPUT
+KIND4    CLC   OPER,=CL8'JCLLIB'
+         BNE   KIND9
+         MVI   CHANGED,2
+         B     OUTPUT
+KIND9    BAL   R9,SUBST            the symbols
+         CLI   KIND,0
+         BE    OUTPUT
+         BAL   R9,PARMS            the operands, one by one
+*  the cards go out
+OUTPUT   CLI   CHANGED,0
+         BNE   OUTPUT1
+         LH    R1,SHN              as it came
+         CH    R1,=H'1'
+         BNE   OUTPUT0
+         CLC   SQH,SQT
+         BNE   OUTPUT0
+         MVI   DIRECT,1
+         XC    SHN,SHN
+         B     OUTPUT9
+OUTPUT0  BAL   R9,FLUSH
+         B     OUTPUT9
+OUTPUT1  LA    R4,SHOLD            the old cards as comments
+         LH    R5,SHN
+OUTPUT2  MVC   LINE,BLANKS
+         MVC   LINE(3),=C'//*'
+         MVC   LINE+3(68),2(R4)
+         CLC   0(3,R4),=C'//*'
+         BNE   *+10
+         MVC   LINE(71),0(R4)
+         LA    R1,LINE             a password is not shown
+OUTPUT3  CLC   0(9,R1),=C'PASSWORD='
+         BE    OUTPUT4
+         LA    R1,1(,R1)
+         LA    R0,LINE+62
+         CR    R1,R0
+         BL    OUTPUT3
+         B     OUTPUT6
+OUTPUT4  LA    R1,9(,R1)
+OUTPUT5  CLI   0(R1),C','
+         BE    OUTPUT6
+         CLI   0(R1),C' '
+         BE    OUTPUT6
+         MVI   0(R1),C' '
+         LA    R1,1(,R1)
+         LA    R0,LINE+71
+         CR    R1,R0
+         BL    OUTPUT5
+OUTPUT6  LA    R1,LINE
+         BAL   R14,ENQ
+         LA    R4,80(,R4)
+         BCT   R5,OUTPUT2
+         XC    SHN,SHN
+         CLI   CHANGED,2
+         BE    OUTPUT9
+         BAL   R9,EMIT
+OUTPUT9  CLI   KIND,4              does data follow
+         BNE   OUTPUTX
+         CLI   INDATA,0
+         BE    OUTPUTX
+         MVC   SDATA,INDATA
+         MVC   SDLM,DLM
+OUTPUTX  L     R9,CONVR
+         BR    R9
+*  USER= of the JOB statement is &SYSUID
+USER     L     R2,=A(OPS)
+         L     R3,OPSEND
+USER1    LA    R1,5(,R2)
+         CR    R1,R3
+         BNLR  R9
+         CLC   0(5,R2),=C'USER='
+         BE    USER2
+         LA    R2,1(,R2)
+         B     USER1
+USER2    LA    R2,5(,R2)
+         LA    R1,SUSER
+         SR    R0,R0
+USER3    CR    R2,R3
+         BNL   USER4
+         CLI   0(R2),C','
+         BE    USER4
+         CH    R0,=H'8'
+         BNL   USER4
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         AH    R0,=H'1'
+         B     USER3
+USER4    STH   R0,SUSERL
+         BR    R9
+*  SET name=value,name='value'
+SET      L     R2,=A(OPS)
+         L     R3,OPSEND
+SET1     CR    R2,R3
+         BNLR  R9
+         MVC   SYMN,BLANKS
+         LA    R1,SYMN
+SET2     CR    R2,R3
+         BNLR  R9
+         CLI   0(R2),C'='
+         BE    SET3
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         LA    R0,SYMN+8
+         CR    R1,R0
+         BL    SET2
+         BR    R9
+SET3     LA    R2,1(,R2)
+         MVC   SYMV,BLANKS
+         LA    R1,SYMV
+         SR    R5,R5               its length
+         CLI   0(R2),C''''
+         BE    SET6
+SET4     CR    R2,R3               to the comma
+         BNL   SET8
+         CLI   0(R2),C','
+         BE    SET8
+         BAL   R14,SETC
+         B     SET4
+SET6     LA    R2,1(,R2)           in quotes
+SET7     CR    R2,R3
+         BNL   SET8
+         CLI   0(R2),C''''
+         BNE   SET7A
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BNL   SET8
+         CLI   0(R2),C''''         two are one
+         BNE   SET8
+SET7A    BAL   R14,SETC
+         B     SET7
+SETC     CH    R5,=H'43'
+         BNL   SETC1
+         MVC   0(1,R1),0(R2)
+         LA    R1,1(,R1)
+         LA    R5,1(,R5)
+SETC1    LA    R2,1(,R2)
+         BR    R14
+SET8     BAL   R14,SYMPUT
+         CR    R2,R3
+         BNLR  R9
+         LA    R2,1(,R2)           over the comma
+         B     SET1
+*  the symbol SYMN with the value SYMV (length R5) into the table
+SYMPUT   LA    R4,SSYM
+         LH    R0,SSYMN
+         LTR   R0,R0
+         BZ    SYMPUT2
+SYMPUT1  CLC   0(8,R4),SYMN
+         BE    SYMPUT3
+         LA    R4,52(,R4)
+         BCT   R0,SYMPUT1
+SYMPUT2  LH    R0,SSYMN
+         CH    R0,=H'24'
+         BNLR  R14
+         AH    R0,=H'1'
+         STH   R0,SSYMN
+SYMPUT3  MVC   0(8,R4),SYMN
+         STC   R5,8(,R4)
+         MVC   9(43,R4),SYMV
+         BR    R14
+*  the symbols in the operands: OPS becomes what it stands for
+SUBST    L     R2,=A(OPS)
+         L     R3,OPSEND
+         L     R5,=A(OPN)
+SUBST1   CR    R2,R3
+         BNL   SUBST9
+         CLI   0(R2),C'&&'
+         BNE   SUBSTC
+         CLI   1(R2),C'&&'         two: a temporary name
+         BNE   SUBST2
+         MVC   0(2,R5),0(R2)
+         LA    R5,2(,R5)
+         LA    R2,2(,R2)
+         B     SUBST1
+SUBST2   MVC   SYMN,BLANKS         the name behind it
+         LA    R4,1(,R2)
+         LA    R1,SYMN
+         SR    R6,R6
+SUBST3   CR    R4,R3
+         BNL   SUBST4
+         CLI   0(R4),C'A'
+         BL    SUBST3A
+SUBST3B  CH    R6,=H'8'
+         BNL   SUBST4
+         MVC   0(1,R1),0(R4)
+         LA    R1,1(,R1)
+         LA    R4,1(,R4)
+         LA    R6,1(,R6)
+         B     SUBST3
+SUBST3A  CLI   0(R4),C'$'
+         BE    SUBST3B
+         CLI   0(R4),C'#'
+         BE    SUBST3B
+         CLI   0(R4),C'@'
+         BE    SUBST3B
+SUBST4   LTR   R6,R6
+         BZ    SUBSTC
+         BAL   R14,SYMGET          R1: value, R0: length, or R1 = 0
+         LTR   R1,R1
+         BZ    SUBSTC
+         LTR   R0,R0
+         BZ    SUBST5
+         LR    R14,R0
+         BCTR  R14,0
+         EX    R14,SUBSTM
+         AR    R5,R0
+SUBST5   LR    R2,R4
+         MVI   CHANGED,1
+         CR    R2,R3
+         BNL   SUBST9
+         CLI   0(R2),C'.'          the period ends the name
+         BNE   SUBST1
+         LA    R2,1(,R2)
+         B     SUBST1
+SUBSTM   MVC   0(0,R5),0(R1)
+SUBSTC   MVC   0(1,R5),0(R2)
+         LA    R5,1(,R5)
+         LA    R2,1(,R2)
+         B     SUBST1
+SUBST9   L     R14,=A(OPN)         and back into OPS
+         LR    R15,R5
+         SR    R15,R14
+         L     R0,=A(OPS)
+         LR    R1,R15
+         LR    R2,R0
+         AR    R2,R15
+         ST    R2,OPSEND
+         MVCL  R0,R14
+         BR    R9
+*  the value of the symbol SYMN
+SYMGET   CLC   SYMN,=CL8'SYSUID'
+         BNE   SYMGET1
+         LA    R1,SUSER
+         LH    R0,SUSERL
+         LTR   R0,R0
+         BNZR  R14
+         SR    R1,R1
+         BR    R14
+SYMGET1  CLC   SYMN,=CL8'SYSNAME'
+         BNE   SYMGET2
+         L     R1,16
+         L     R1,196(,R1)
+         LA    R1,16(,R1)          the name SMF has for this system
+         LA    R0,4
+         BR    R14
+SYMGET2  CLC   SYMN,=CL8'SYSCLONE'
+         BNE   SYMGET3
+         L     R1,16
+         L     R1,196(,R1)
+         LA    R1,18(,R1)
+         LA    R0,2
+         BR    R14
+SYMGET3  LA    R1,SSYM
+         LH    R0,SSYMN
+         LTR   R0,R0
+         BZ    SYMGET5
+SYMGET4  CLC   0(8,R1),SYMN
+         BE    SYMGET6
+         LA    R1,52(,R1)
+         BCT   R0,SYMGET4
+SYMGET5  SR    R1,R1
+         BR    R14
+SYMGET6  SR    R0,R0
+         IC    R0,8(,R1)
+         LA    R1,9(,R1)
+         BR    R14
+*  the operands one by one, from OPS to OPN
+PARMS    ST    R9,PARMR
+         L     R2,=A(OPS)
+         L     R3,OPSEND
+         L     R5,=A(OPN)
+         XC    DCBAT(8),DCBAT
+         LA    R1,DCBX
+         ST    R1,DCBXP
+         MVI   INDATA,0
+         MVC   DLM,=C'/*'
+         MVI   SEEN,0
+         MVC   LRECL,=F'0'
+         MVI   RECFM,C' '
+         MVI   RECFMB,0
+         MVC   HALF,=F'9442'
+PARM1    CR    R2,R3
+         BNL   PARM90
+         LR    R4,R2               one operand: R4 to R2
+         SR    R6,R6               the length of its keyword
+         SR    R0,R0               brackets
+         SR    R1,R1               quotes
+PARM2    CR    R2,R3
+         BNL   PARM5
+         CLI   0(R2),C''''
+         BNE   PARM3
+         X     R1,=F'1'
+         B     PARM4
+PARM3    LTR   R1,R1
+         BNZ   PARM4
+         CLI   0(R2),C'('
+         BNE   *+8
+         AH    R0,=H'1'
+         CLI   0(R2),C')'
+         BNE   *+6
+         BCTR  R0,0
+         LTR   R0,R0
+         BNZ   PARM4
+         CLI   0(R2),C','
+         BE    PARM5
+         CLI   0(R2),C'='
+         BNE   PARM4
+         LTR   R6,R6
+         BNZ   PARM4
+         LR    R6,R2
+         SR    R6,R4
+PARM4    LA    R2,1(,R2)
+         B     PARM2
+PARM5    LR    R7,R2
+         SR    R7,R4               the length of the operand
+         LTR   R6,R6
+         BZ    PARMPOS
+         LA    R1,KEYS
+PARM6    CLI   0(R1),X'FF'
+         BE    PARMKEEP
+         SR    R14,R14
+         IC    R14,8(,R1)
+         CR    R14,R6
+         BNE   PARM7
+         IC    R14,9(,R1)
+         EX    R14,PARMTM          for this kind of statement
+         BZ    PARM7
+         LR    R14,R6
+         BCTR  R14,0
+         EX    R14,PARMCLC
+         BE    PARM8
+PARM7    LA    R1,12(,R1)
+         B     PARM6
+PARMTM   TM    KIND,0
+PARMCLC  CLC   0(0,R4),0(R1)
+PARM8    SR    R14,R14
+         IC    R14,10(,R1)
+         LA    R15,1(R6,R4)        its value
+         LR    R0,R7
+         SR    R0,R6
+         BCTR  R0,0                and the length of that
+         B     *+4(R14)
+         B     PARMDROP            0
+         B     PARMMOVE            4
+         B     PARMBLK             8
+         B     PARMDCB             12
+         B     PARMPGM             16
+         B     PARMDLM             20
+         B     PARMDISP            24
+         B     PARMUNIT            28
+         B     PARMSPC             32
+         B     PARMNTFY            36
+         B     PARMSYSO            40
+PARMPOS  CLI   KIND,4              * or DATA
+         BNE   PARMKEEP
+         CH    R7,=H'1'
+         BNE   PARMPOS1
+         CLI   0(R4),C'*'
+         BNE   PARMKEEP
+         MVI   INDATA,C'*'
+         B     PARMKEEP
+PARMPOS1 CH    R7,=H'4'
+         BNE   PARMKEEP
+         CLC   0(4,R4),=C'DATA'
+         BNE   PARMKEEP
+         MVI   INDATA,C'D'
+         B     PARMKEEP
+PARMDLM  CH    R0,=H'2'
+         BNE   PARMKEEP
+         MVC   DLM,0(R15)
+         B     PARMKEEP
+PARMDISP CLC   0(4,R15),=C'(NEW'
+         BE    *+14
+         CLC   0(3,R15),=C'NEW'
+         BNE   *+8
+         OI    SEEN,SNEW
+         OI    SEEN,SDISP
+         B     PARMKEEP
+PARMUNIT CLC   0(4,R15),=C'3390'
+         BNE   *+10
+         MVC   HALF,=F'27998'
+         CLC   0(4,R15),=C'3380'
+         BNE   *+10
+         MVC   HALF,=F'23476'
+         B     PARMKEEP
+PARMSYSO OI    SEEN,SNEW           output: it needs a block size too
+         B     PARMKEEP
+PARMSPC  OI    SEEN,SSPACE
+         B     PARMKEEP
+PARMNTFY CLI   0(R15),C'&&'        nobody to tell
+         BE    PARMDROP
+         B     PARMKEEP
+PARMPGM  LA    R1,PGMS
+PARMPGM1 CLI   0(R1),X'FF'
+         BE    PARMKEEP
+         CH    R0,=H'8'
+         BH    PARMKEEP
+         MVC   SYMN,BLANKS
+         LR    R14,R0
+         BCTR  R14,0
+         EX    R14,PGMM
+         CLC   SYMN,0(R1)
+         BE    PARMPGM2
+         LA    R1,16(,R1)
+         B     PARMPGM1
+PGMM     MVC   SYMN(0),0(R15)
+PARMPGM2 MVC   0(4,R5),=C'PGM='
+         MVC   4(8,R5),8(R1)
+         MVI   12(R5),C' '
+         LA    R5,4(,R5)
+PARMPGM3 CLI   0(R5),C' '
+         BE    PARMPGM4
+         LA    R5,1(,R5)
+         B     PARMPGM3
+PARMPGM4 MVI   0(R5),C','
+         LA    R5,1(,R5)
+         MVI   CHANGED,1
+         B     PARMNEXT
+PARMBLK  DS    0H                  into DCB=(..)
+PARMMOVE BAL   R9,DCBPIECE
+         MVI   CHANGED,1
+         B     PARMNEXT
+*  DCB=(..): its pieces are kept apart and written again at the end
+PARMDCB  LR    R4,R15
+         LR    R6,R2
+         CLI   0(R4),C'('
+         BNE   PARMDCB1
+         LA    R4,1(,R4)
+         BCTR  R6,0
+PARMDCB1 ST    R6,DCBE
+PARMDCB2 C     R4,DCBE
+         BNL   PARMNEXT
+         LR    R7,R4               one piece
+         SR    R0,R0
+PARMDCB3 C     R7,DCBE
+         BNL   PARMDCB5
+         CLI   0(R7),C'('
+         BNE   *+8
+         AH    R0,=H'1'
+         CLI   0(R7),C')'
+         BNE   *+6
+         BCTR  R0,0
+         LTR   R0,R0
+         BNZ   PARMDCB4
+         CLI   0(R7),C','
+         BE    PARMDCB5
+PARMDCB4 LA    R7,1(,R7)
+         B     PARMDCB3
+PARMDCB5 ST    R7,DCBN
+         SR    R7,R4
+         BNP   PARMDCB6
+         BAL   R9,DCBPIECE
+PARMDCB6 L     R4,DCBN
+         LA    R4,1(,R4)
+         B     PARMDCB2
+*  one piece for DCB (R4, length R7): what it says is noted
+DCBPIECE LR    R15,R4
+         LA    R14,0(R7,R4)
+DP1      CR    R15,R14
+         BNL   DPADD
+         CLI   0(R15),C'='
+         BE    DP2
+         LA    R15,1(,R15)
+         B     DP1
+DP2      LR    R6,R15
+         SR    R6,R4
+         LA    R15,1(,R15)
+         LR    R0,R14
+         SR    R0,R15
+         CH    R6,=H'7'
+         BNE   DP3
+         CLC   0(7,R4),=C'BLKSIZE'
+         BNE   DP3
+         CH    R0,=H'1'
+         BNE   DP2A
+         CLI   0(R15),C'0'
+         BNE   DP2A
+         MVI   CHANGED,1           BLKSIZE=0: it is worked out
+         BR    R9
+DP2A     OI    SEEN,SBLK
+         B     DPADD
+DP3      CH    R6,=H'5'
+         BNE   DPADD
+         CLC   0(5,R4),=C'LRECL'
+         BNE   DP5
+         SR    R1,R1
+DP4      CR    R15,R14
+         BNL   DP4A
+         CLI   0(R15),C'0'
+         BL    DPADD
+         MH    R1,=H'10'
+         IC    R0,0(,R15)
+         N     R0,=F'15'
+         AR    R1,R0
+         LA    R15,1(,R15)
+         B     DP4
+DP4A     ST    R1,LRECL
+         B     DPADD
+DP5      CLC   0(5,R4),=C'RECFM'
+         BNE   DPADD
+         MVC   RECFM,0(R15)
+DP6      CR    R15,R14
+         BNL   DPADD
+         CLI   0(R15),C'B'
+         BNE   *+8
+         MVI   RECFMB,1
+         LA    R15,1(,R15)
+         B     DP6
+DPADD    L     R1,DCBXP
+         LR    R14,R7
+         BCTR  R14,0
+         EX    R14,MOVEM
+         AR    R1,R7
+         MVI   0(R1),C','
+         LA    R1,1(,R1)
+         ST    R1,DCBXP
+         BR    R9
+MOVEM    MVC   0(0,R1),0(R4)
+PARMDROP MVI   CHANGED,1
+         B     PARMNEXT
+PARMKEEP LR    R14,R4
+         LR    R15,R7
+         LR    R0,R5
+         LR    R1,R7
+         MVCL  R0,R14
+         LR    R5,R0
+         MVI   0(R5),C','
+         LA    R5,1(,R5)
+PARMNEXT CR    R2,R3
+         BNL   PARM90
+         LA    R2,1(,R2)           over the comma
+         B     PARM1
+*  all operands seen: the block size, and what goes into DCB
+PARM90   CLI   KIND,4
+         BNE   PARM95
+         TM    SEEN,SBLK
+         BO    PARM93
+         CLI   RECFM,C' '
+         BE    PARM93
+         TM    SEEN,SNEW
+         BO    PARM91
+         TM    SEEN,SDISP
+         BO    PARM93
+         TM    SEEN,SSPACE
+         BZ    PARM93
+PARM91   L     R1,HALF             a new data set: half a track
+         CLI   RECFM,C'F'
+         BNE   PARM92
+         L     R6,LRECL
+         LTR   R6,R6
+         BNP   PARM93
+         CR    R6,R1
+         BH    PARM93
+         CLI   RECFMB,0
+         BNE   *+10
+         LR    R1,R6
+         B     PARM92
+         SR    R0,R0
+         DR    R0,R6
+         MR    R0,R6
+PARM92   L     R6,DCBXP
+         MVC   0(8,R6),=C'BLKSIZE='
+         LA    R6,8(,R6)
+         CVD   R1,DW
+         OI    DW+7,X'0F'
+         UNPK  0(5,R6),DW
+         MVI   5(R6),C','
+         LA    R6,6(,R6)
+         ST    R6,DCBXP
+         MVI   CHANGED,1
+PARM93   L     R6,DCBXP            is there something for DCB
+         LA    R1,DCBX
+         SR    R6,R1
+         BNP   PARM95
+         BCTR  R6,0                without the last comma
+         MVC   0(5,R5),=C'DCB=('
+         LA    R5,5(,R5)
+         LR    R14,R6
+         BCTR  R14,0
+         EX    R14,DCBM
+         AR    R5,R6
+         MVC   0(2,R5),=C'),'
+         LA    R5,2(,R5)
+         B     PARM95
+DCBM     MVC   0(0,R5),DCBX
+PARM95   L     R1,=A(OPN)          without the last comma
+         CR    R5,R1
+         BNH   *+6
+         BCTR  R5,0
+         ST    R5,OPNEND
+         CLI   KIND,2              is this step IEBCOPY
+         BNE   PARM99
+         L     R1,=A(OPN)
+         CLC   0(11,R1),=C'PGM=IEBCOPY'
+         BNE   PARM99
+         LA    R1,11(,R1)
+         CR    R1,R5
+         BNL   PARM98
+         CLI   0(R1),C','
+         BNE   PARM99
+PARM98   MVI   SCOPY,1
+PARM99   L     R9,PARMR
+         BR    R9
+*  the new statement: NAME OPER and OPN in cards of 71 columns
+EMIT     MVC   LINE,BLANKS
+         MVC   LINE(2),=C'//'
+         MVC   LINE+2(8),NAME
+         LA    R6,LINE+2
+EMIT1    CLI   0(R6),C' '
+         BE    EMIT2
+         LA    R6,1(,R6)
+         B     EMIT1
+EMIT2    LA    R6,1(,R6)
+         MVC   0(8,R6),OPER
+EMIT3    CLI   0(R6),C' '
+         BE    EMIT4
+         LA    R6,1(,R6)
+         B     EMIT3
+EMIT4    LA    R6,1(,R6)
+         L     R2,=A(OPN)
+         L     R3,OPNEND
+EMIT5    LA    R4,LINE+71
+         SR    R4,R6               room on this card
+         LR    R5,R3
+         SR    R5,R2               what is left
+         CR    R5,R4
+         BH    EMIT6
+         LTR   R5,R5               the last card
+         BNP   EMIT5A
+         BCTR  R5,0
+         EX    R5,EMITM
+EMIT5A   LA    R1,LINE
+         BAL   R14,ENQ
+         BR    R9
+EMITM    MVC   0(0,R6),0(R2)
+EMIT6    SR    R1,R1               the last comma that fits
+         SR    R15,R15
+         LR    R14,R2
+         LA    R5,0(R4,R2)
+EMIT7    CLI   0(R14),C''''
+         BNE   EMIT8
+         X     R1,=F'1'
+         B     EMIT9
+EMIT8    LTR   R1,R1
+         BNZ   EMIT9
+         CLI   0(R14),C','
+         BNE   EMIT9
+         LR    R15,R14
+EMIT9    LA    R14,1(,R14)
+         CR    R14,R5
+         BL    EMIT7
+         LTR   R15,R15
+         BNZ   EMIT10
+         LR    R15,R5              none: as much as fits
+         BCTR  R15,0
+EMIT10   LA    R15,1(,R15)
+         LR    R5,R15
+         SR    R5,R2
+         BCTR  R5,0
+         EX    R5,EMITM
+         LR    R2,R15
+         ST    R9,EMITR
+         LA    R1,LINE
+         BAL   R14,ENQ
+         L     R9,EMITR
+         MVC   LINE,BLANKS
+         MVC   LINE(2),=C'//'
+         LA    R6,LINE+15
+         B     EMIT5
+         LTORG
+*  keyword, its length, the kinds (1 JOB 2 EXEC 4 DD), what to do
+KEYS     DC    CL8'RECFM',AL1(5,4,4,0)
+         DC    CL8'LRECL',AL1(5,4,4,0)
+         DC    CL8'DSORG',AL1(5,4,4,0)
+         DC    CL8'KEYLEN',AL1(6,4,4,0)
+         DC    CL8'BLKSIZE',AL1(7,4,8,0)
+         DC    CL8'DCB',AL1(3,4,12,0)
+         DC    CL8'DSNTYPE',AL1(7,4,0,0)
+         DC    CL8'STORCLAS',AL1(8,4,0,0)
+         DC    CL8'MGMTCLAS',AL1(8,4,0,0)
+         DC    CL8'DATACLAS',AL1(8,4,0,0)
+         DC    CL8'AVGREC',AL1(6,4,0,0)
+         DC    CL8'EATTR',AL1(5,4,0,0)
+         DC    CL8'DLM',AL1(3,4,20,0)
+         DC    CL8'DISP',AL1(4,4,24,0)
+         DC    CL8'UNIT',AL1(4,4,28,0)
+         DC    CL8'SPACE',AL1(5,4,32,0)
+         DC    CL8'SYSOUT',AL1(6,4,40,0)
+         DC    CL8'PGM',AL1(3,2,16,0)
+         DC    CL8'MEMLIMIT',AL1(8,3,0,0)
+         DC    CL8'PARMDD',AL1(6,2,0,0)
+         DC    CL8'NOTIFY',AL1(6,1,36,0)
+         DC    CL8'SCHENV',AL1(6,1,0,0)
+         DC    CL8'SYSAFF',AL1(6,1,0,0)
+         DC    CL8'SYSTEM',AL1(6,1,0,0)
+         DC    CL8'JOBRC',AL1(5,1,0,0)
+         DC    CL8'EMAIL',AL1(5,1,0,0)
+         DC    CL8'LINES',AL1(5,1,0,0)
+         DC    CL8'BYTES',AL1(5,1,0,0)
+         DC    CL8'PAGES',AL1(5,1,0,0)
+         DC    CL8'CARDS',AL1(5,1,0,0)
+         DC    CL8'CCSID',AL1(5,7,0,0)
+         DC    X'FF'
+PGMS     DC    CL8'ICEGENER',CL8'IEBGENER'
+         DC    CL8'ICEMAN',CL8'SORT'
+         DC    CL8'IKJEFT1A',CL8'IKJEFT01'
+         DC    CL8'IKJEFT1B',CL8'IKJEFT01'
+         DC    X'FF'
+UT3      DC    CL80'//SYSUT3   DD UNIT=SYSDA,SPACE=(TRK,(15,15))'
+UT4      DC    CL80'//SYSUT4   DD UNIT=SYSDA,SPACE=(TRK,(15,15))'
+BLANKS   DC    CL80' '
+SNEW     EQU   1
+SDISP    EQU   2
+SSPACE   EQU   4
+SBLK     EQU   8
+CARDR    DS    F
+QBASE    DS    F
+HDRP     DS    F
+CONVR    DS    F
+PARMR    DS    F
+EMITR    DS    F
+OPSEND   DS    F
+OPNEND   DS    F
+DCBAT    DS    F
+DCBLEN   DS    F
+DCBE     DS    F
+DCBN     DS    F
+DCBXP    DS    F
+LRECL    DS    F
+HALF     DS    F
+DW       DS    D
+DIRECT   DS    X
+CHANGED  DS    X
+KIND     DS    X
+INDATA   DS    X
+SEEN     DS    X
+RECFM    DS    C
+RECFMB   DS    X
+DLM      DS    CL2
+NAME     DS    CL8
+         DC    C' '
+OPER     DS    CL8
+         DC    C' '
+SYMN     DS    CL8
+SYMV     DS    CL44
+LINE     DS    CL80
+DCBX     DS    CL200
+OPS      DS    CL3300
+OPN      DS    CL3600
+HDRS     DC    (NHDR*HDRLEN)X'00'
+SLOTS    DC    (NSLOT*SLOTLEN)X'00'
+R0       EQU   0
+R1       EQU   1
+R2       EQU   2
+R3       EQU   3
+R4       EQU   4
+R5       EQU   5
+R6       EQU   6
+R7       EQU   7
+R8       EQU   8
+R9       EQU   9
+R10      EQU   10
+R11      EQU   11
+R12      EQU   12
+R13      EQU   13
+R14      EQU   14
+R15      EQU   15
+         END
