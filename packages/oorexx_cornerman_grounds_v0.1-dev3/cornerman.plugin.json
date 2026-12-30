@@ -1,0 +1,159 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "grounds",
+ "version": "0.1-dev3",
+ "title": "What a decision rests on",
+ "summary": "Say what you hold to be true, what speaks for and against it, and which decisions rest on it. The answer says what may be said, what is settled, which decisions stand, and the weakest new evidence that would change each. By the fixed rules of Reasoned Thought, without a language model. No likelihood is worked out, and nothing checks a source: the class of evidence is the one you give.",
+ "surface": "CmGroundsSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "grounds.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "grounds.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-grounds",
+ "seals": {
+  "posted": "REQ-00017105 (approved 30 December 2026), REQ-00017191 (draft)",
+  "prefix": "GR"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmGroundsSurface.cls",
+  "files": [
+   {
+    "path": "CmGroundsSurface.cls",
+    "sha256": "b21e02317313b139f92fa3e9d8b41fbf8aba3ca469c7f383f0485144028bc368"
+   },
+   {
+    "path": "GroundsDoor.cls",
+    "sha256": "bfb0d9c69104ed24befedc4d46868aeeda6cce31d1d6276c71ce1099b7731d4f"
+   },
+   {
+    "path": "GroundsWords.cls",
+    "sha256": "4ce2141c63187a2bfd87d3bf1e8c98c0f1987156700c9b93bae26f52b39b0be1"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorGrounds",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "grounds",
+   "path": "/api/grounds/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "grounds.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.weigh",
+   "method": "toolWeigh",
+   "title": "What may be said, and which decisions stand",
+   "description": "Before you act on a decision or state something as fact: send the claims, the evidence for and against each with its class, and the decisions that rest on them. Each claim comes back SETTLED, SUPPORTED, REBUTTED, DISPUTED, HINT or UNDETERMINED, each decision STANDS or FALLS with the reason, and wouldChange and fallsIf say what new evidence would turn it. Send only evidence that you have: do not fill in a class that nobody gave. A resemblance or your own guess is STYLOMETRIC. grounds.words gives every field and an example.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. claims: a list, each with id and, if you wish, sayAt, settleAt (STYLOMETRIC, TESTIMONY, DOCUMENTARY or PROVENANCE) and accepts. evidence: a list, each with id, claim, kind (SUPPORT, REBUT or UNDERCUT), class, and if you wish source, binds, undercuts. decisions: a list, each with id, restsOn (ids of claims or decisions) and, if you wish, needsSettled."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.revise",
+   "method": "toolRevise",
+   "title": "What new evidence changes",
+   "description": "The state as it was, and then what came after: new evidence in then, ids of evidence that was taken back in withdraw. The answer names the claims that moved, the decisions that fell and those that stand again, and the whole new state. Use it when somebody corrects you or a record turns up, before you go on.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. As for grounds.weigh, and then: a list of new evidence; withdraw: a list of ids of evidence."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.compare",
+   "method": "toolCompare",
+   "title": "Where two readings part",
+   "description": "Your reading of a matter and another one: a second opinion, a colleague, a second model. Both are about the same claims and decisions, and each has its own evidence; the same piece has the same id in both. The answer says in what they differ (how a piece is classed, how it is wired, a piece that only one has, an accepted objection), which claims and decisions come out differently, and turnsOn: the single piece on which a claim turns. Talk about that piece, and not about the conclusion.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. claims and decisions as for grounds.weigh; a and b: each an object with evidence (a list as for grounds.weigh) and, if you wish, by; objections: a list, each with on (an id of evidence) and accepted (true or false)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "grounds.read",
+   "asOf": true,
+   "name": "grounds.words",
+   "method": "toolWords",
+   "title": "Every field and word, with examples",
+   "description": "Every field of a request and of an answer, every allowed word with its meaning, the limits, and three examples that can be sent as they are.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
