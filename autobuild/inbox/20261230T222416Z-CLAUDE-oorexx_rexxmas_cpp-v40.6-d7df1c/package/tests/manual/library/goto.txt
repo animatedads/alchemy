@@ -1,0 +1,20 @@
+int i = 0; goto in; for (i = 5; i < 8; ++i) { in: std::cout << i; } std::cout << '\n'; ||| #include <iostream>
+int i = 0; goto in; while (i < 3) { std::cout << 'a'; in: std::cout << i; ++i; } std::cout << '\n'; ||| #include <iostream>
+int i = 0; goto in; do { std::cout << 'a'; in: std::cout << i; ++i; } while (i < 3); std::cout << '\n'; ||| #include <iostream>
+int i = 0; goto in; if (i == 7) { std::cout << 'a'; in: std::cout << 'b'; } else { std::cout << 'c'; } std::cout << '\n'; ||| #include <iostream>
+int i = 0; goto in; { std::cout << 'a'; in: std::cout << 'b'; } std::cout << '\n'; ||| #include <iostream>
+int n = 0; again: ++n; if (n < 3) goto again; std::cout << n; for (int i = 0; i < 5; ++i) { for (int j = 0; j < 5; ++j) { if (i * j == 6) goto done; } } done: std::cout << 'd' << '\n'; ||| #include <iostream>
+int i = 0; for (;;) { if (i == 2) goto out; ++i; std::cout << i; } out: std::cout << 'o'; goto end; std::cout << 'x'; end: std::cout << '\n'; ||| #include <iostream>
+int i = 0; if (i == 0) goto skip; std::cout << 'a'; skip: { int k = 5; std::cout << k; } std::cout << '\n'; ||| #include <iostream>
+int i = 0; loop: if (i < 3) { std::cout << i; ++i; goto loop; } std::cout << '\n'; int j = 0; while (true) { while (true) { if (++j > 2) goto fin; } } fin: std::cout << j << '\n'; ||| #include <iostream>
+auto f = [](int n) { int i = 0; goto in; while (i < n) { in: ++i; } return i; }; std::cout << f(3) << '\n'; ||| #include <iostream>
+std::cout << g(2) << '\n'; ||| int g(int n) { if (n > 5) { back: return n; } n += 10; goto back; }
+S s; std::cout << s.n << '\n'; ||| struct S { int n = 0; S() { goto in; if (n) { in: n = 4; } } };
+int i = 0, n = 0; goto mid; for (i = 0; i < 3; ++i) { for (int j = 0; j < 2; ++j) { ++n; } mid: n += 10; } std::cout << i << n << '\n'; ||| #include <iostream>
+int k = 0; goto e; if (k) { std::cout << 't'; } else { std::cout << 'x'; e: std::cout << 'e'; } std::cout << '\n'; int c = 0; top: if (c < 2) { ++c; if (c == 1) goto inner; while (c < 5) { c += 2; inner: std::cout << c; } goto top; } std::cout << c << '\n'; ||| #include <iostream>
+int x; goto L; { int y; L: y = 3; x = y + 1; std::cout << x; } std::cout << '\n'; ||| #include <iostream>
+int state = 0, out = 0; goto resume; while (true) { state = 1; resume: if (state == 0) { out += 1; state = 2; continue; } out += 10; if (out > 30) break; } std::cout << out << state << '\n'; ||| #include <iostream>
+int n = 0; goto a; do { ++n; a: n += 2; if (n > 20) goto b; } while (n < 10); b: std::cout << n << '\n'; int m = 0; do { goto c; m = 99; c: ++m; } while (m < 3); std::cout << m << '\n'; ||| #include <iostream>
+T t(1); goto in; for (;;) { { T u(2); std::cout << "never "; } in: T w(3); std::cout << "x "; break; } std::cout << "| "; ||| struct T { int n; T(int x) : n(x) { std::cout << "c" << n << ' '; } ~T() { std::cout << "d" << n << ' '; } };
+int r = f(0) * 100 + f(1) * 10 + f(5); std::cout << r << '\n'; ||| int f(int n) { if (n == 0) goto zero; if (n == 1) goto one; while (n > 3) { --n; continue; one: return 7; } return n; { zero: return 9; } }
+int i = 0, s = 0; goto in; for (; i < 3; ++i) { s += 100; in: s += i; if (s > 1000) break; continue; } std::cout << s << i << '\n'; int a = 0; while (a < 2) { ++a; goto skip; { a += 50; skip: a += 0; } } std::cout << a << '\n'; ||| #include <iostream>
