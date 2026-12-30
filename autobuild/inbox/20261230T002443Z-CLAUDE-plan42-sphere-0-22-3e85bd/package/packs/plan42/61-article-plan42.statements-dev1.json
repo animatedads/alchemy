@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-dev1",
+ "version": "0.22",
+ "sphere": "plan42",
+ "title": "Plan42 statements: plain sentences -> facts -> code (plan42_statements 0.1-dev1). Read this first.",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The Intention Service, whose states and reply forms the clarify step follows: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "A new package beside the bridge. A model writes plain sentences in fixed shapes ('Make me a class bank account in the package bank.', 'The balance must not go under the overdraft limit.'). A fixed ooRexx program reads them into facts, the intermediate, and derives Python, ooRexx, and RPG III with a DDS display file. No LLM is in the code step, so the code cannot be hallucinated. A sentence with no shape gets a question and nothing is derived.",
+ "instruction": "Tom Dyer, 29 Dec 2026: the design goal is a non-wrong-language language which cannot be hallucinated by an LLM and which is simple for an LLM to derive because it is effectively conversational. Plan42 -> the intermediate -> the output in language X. The earlier work provides samples of intermediates and constructions.",
+ "how_to_run": [
+  "rexx bin/plan42.rex STATEMENTS OUTDIR [LANGUAGES] [plan | execute | run]",
+  "LANGUAGES: a comma list of python3, oorexx, rpg3, java, c",
+  "rexx tests/test_statements.rex   (56 checks; PLAN42_AS400=1 also runs the RPG III programs on AlchemyOS4)"
+ ],
+ "decided": [
+  "One fact, four uses: a limit on a value is the stored kind, the validation, the input routine and the display (Tom Dyer: rules about ranges are equally rules about display, input and validation).",
+  "A kind of a class is a subclass in Python and ooRexx, and a KIND field on the one screen in RPG III (Tom Dyer's rule: one inheritance statement, a different shape per language).",
+  "A rule is said once and placed in every action that can break it. An action that takes a fee is checked against the amount plus the fee.",
+  "'I cannot say: RULE' is the model's way out. The rule is recorded and is not in the code. It is never guessed.",
+  "The tests are derived from the facts: the engine runs the facts and the emitted test must agree."
+ ],
+ "measured": {
+  "package_test": "tests/test_statements.rex: 56 checks, python3, ooRexx, javac, gcc",
+  "rpg3_on_alchemyos4": "every example's derived RPG III program passes its derived checks on oorexx_as400_platform 0.1-dev42 (reports/local_qualification_alchemyos4.txt); the three accounts with fees and a date: 128 checks",
+  "outside_models": "GPT Luna 5.6, Gemini and DeepSeek answered docs/PROMPT_THREE_ACCOUNTS.md with no knowledge of the estate; all answers pass unchanged"
+ },
+ "not_done": [
+  "Java and C derive base classes only; a class with a kind, a fee, a named thing or a date is left out and the report says so.",
+  "COBOL 1968 and KICKS on AlchemyOS3xx.",
+  "A thing backed by another thing ('a credit card is backed against a line of credit').",
+  "An action on two things is not in the RPG III program.",
+  "Logging through oorexx_logging.",
+  "Reading existing code back into statements."
+ ],
+ "invariants": [
+  "No LLM is in the step from statements to code.",
+  "A sentence with no known shape derives nothing; it is never guessed.",
+  "Every decision the engine makes for the author is a numbered point the author can see."
+ ],
+ "related": [
+  "plan42.statements-shapes",
+  "plan42.statements-clarify",
+  "plan42.statements-models",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/README.md",
+   "sha256": "5d15e2c4f7f7a66c04da33aea8853671ed8d6af99721c3aac91e021f6d71fada"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/src/Plan42Statements.cls",
+   "sha256": "a14c38a5416b5097476d0370d7a369d70536eb030380b7c8596f606eec98fb12"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/src/Plan42Emit.cls",
+   "sha256": "c1ef19145be0f12dd73da3696ad228e4bce5be5b2ee26f0aeb60a185db9c80d3"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/src/Plan42EmitRpg3.cls",
+   "sha256": "4c6d2950d3be447e079f0ebccfc7d2a12ce3126d70bf7ea6540be0993575c492"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/bin/plan42.rex",
+   "sha256": "eccc1a66542645aa93e3b92ffc7c03e9517e22d44ffe0db04c872dcd8f3a2de9"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/tests/test_statements.rex",
+   "sha256": "5c3aab2a75b1107959a55ad9a75cad437a1b084ef5de06de4d48d02f97494203"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev1/reports/local_qualification_alchemyos4.txt",
+   "sha256": "ebd062f2720e29b1f9ba2828b2bf8468569f1270f78d30132f38db25e8514d15"
+  }
+ ]
+}
