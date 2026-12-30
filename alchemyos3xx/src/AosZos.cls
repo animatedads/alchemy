@@ -33,7 +33,7 @@
 /* SAME when what z/OS answers is there and nothing was refused */
 ::method verdict
   use arg kind,want,got; text=got~toString("L","0a"x)~upper; refused=.false; do x over self~REFUSALS~makearray("|"); if text~pos(x)>0 then refused=.true; end
-  if kind=="J" then do; if text~strip==want~upper then return "SAME"; if text~pos("NOT-RUN")>0 | text~pos("ABEND")>0 then return "MISSING"; return "DIFFERS"; end
+  if kind=="J" then do; mine=""; do w over text~subWords; if w~left(5)\=="AOSIF" then mine=mine w; end; if mine~strip==want~upper then return "SAME";   /* the helper steps of an IF are ours, not the job's */ if text~pos("NOT-RUN")>0 | text~pos("ABEND")>0 then return "MISSING"; return "DIFFERS"; end
   if want=="-" then do; n=0; do l over got; if l~strip\=="" & l~strip\=="READY" then n=n+1; end; if n=0 then return "SAME"; if refused then return "MISSING"; return "DIFFERS"; end
   if want=="*" then do; if refused then return "MISSING"; return "SAME"; end
   hit=.false; do alt over want~upper~makearray("||"); all=.true; do part over alt~makearray("&&"); if text~pos(part~strip)=0 then all=.false; end; if all then hit=.true; end

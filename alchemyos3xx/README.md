@@ -66,7 +66,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 | `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
 | `50-sysplex` | AOSXCF: membership in a sysplex, takeover, locks and VSAM for all systems, switched while MVS runs | members of SYS1.LINKLIB, SYS2.PROCLIB, SYS1.PARMLIB(AOSGRS00) |
 | `60-zos` | what z/OS has and MVS 3.8j has not: `ALLOCATE` of TSO with the operands of today, the operator's displays of z/OS (`D IPLINFO`, `D SYMBOLS`, `D PROG,APF`, `D XCF`..) | SYS1.LINKLIB(ALLOCATE, AOSZ), SYS2.CMDLIB(AOSALLO), SYS2.PROCLIB(AOSZ) |
-| `70-jcl` | the JCL of z/OS: a converter in the reader of JES2 (`SET` and symbols, `&SYSUID`, DD keywords, `ICEGENER`, `IKJEFT1B`, block sizes, `JCLLIB`) | SYS1.LINKLIB(HASJES20) linked again; the old one stays as HASJESBK |
+| `70-jcl` | the JCL of z/OS: a converter in the reader of JES2 (`SET` and symbols, `IF/THEN/ELSE`, `&SYSUID`, DD keywords, `ICEGENER`, `IKJEFT1B`, block sizes, `JCLLIB`) | SYS1.LINKLIB(HASJES20) linked again; the old one stays as HASJESBK; SYS2.LINKLIB(AOSIF) |
 
 ### How near to z/OS
 
@@ -102,7 +102,7 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 37 of 89 the same, 25 work with another answer, 27 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 38 of 89 the same, 25 work with another answer, 26 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 ### 70-jcl
 
@@ -123,8 +123,14 @@ A statement that needs no change goes on as it came, card for card. A changed on
 | JOB: `MEMLIMIT SCHENV SYSAFF SYSTEM JOBRC EMAIL LINES BYTES PAGES CARDS`; EXEC: `MEMLIMIT PARMDD` | left out |
 | `JCLLIB` | left out (procedures still come from the procedure libraries of JES2) |
 | IEBCOPY without `SYSUT3` and `SYSUT4` | both are added to the step |
+| `// IF (cond) THEN`, `// ELSE`, `// ENDIF`, also one inside another | a step `AOSIFnnn EXEC PGM=AOSIF,PARM='cond'` in place of the IF; every step of the THEN part gets `COND=((0,NE,AOSIFnnn))`, of the ELSE part `(1,NE,AOSIFnnn)`, next to a `COND` it has |
 
-Not yet: `IF/THEN/ELSE/ENDIF` and `INCLUDE` (they pass and MVS refuses them as before), statements of DFSORT, procedures from a `JCLLIB`. Never: `BPXBATCH`, `IRXJCL`.
+**IF/THEN/ELSE.** MVS 3.8j has only `COND`, which can not say "the highest code so far" or "that step ran". So the condition is worked out by a step of its own: `AOSIF` (`aosif.asm`, in SYS2.LINKLIB)
+reads from the job's step tables which steps ran, with what code, and which abended, and ends with 0 (true), 1 (false) or 16 (not understood: neither part runs). It writes `AOSIF010I TRUE: (cond)` into the job log.
+It knows `RC`, `ABEND`, `ABENDCC=Sxxx|Uxxxx` and `RUN`, each with or without `step.` or `step.procstep.`, the comparisons as signs or words, `NOT AND OR` (`¬ & |`) and brackets.
+What is different from z/OS: the job has these extra steps in its listing, and a later step with a `COND` test against 0 on all steps, such as `COND=(0,NE)`, sees the 1 of a condition that was false.
+
+Not yet: `INCLUDE` (it passes and MVS refuses it as before), statements of DFSORT, procedures from a `JCLLIB`. Never: `BPXBATCH`, `IRXJCL`.
 `sh tests/jcl/jclconv.sh VOLUMES WORK OUT` runs the converter outside JES2 on a deck of cards.
 
 ### 50-sysplex

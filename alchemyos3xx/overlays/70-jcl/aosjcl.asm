@@ -12,6 +12,8 @@
 *        of this system; MEMLIMIT and others are left out
 *    JOB: what MVS 3.8j does not know is left out
 *    JCLLIB is left out; IEBCOPY gets SYSUT3 and SYSUT4
+*    IF (..) THEN / ELSE / ENDIF: a step AOSIFnnn (program AOSIF)
+*        works the condition out, the steps get COND tests on it
 *  Entry +0: is a card waiting  +4: here is a card  +8: the end.
 *  R13 is the reader (its PCE); nothing here waits.
 *  Architecture: Tom Dyer. Code: Claude (Fable 5.2).
@@ -38,6 +40,11 @@ SDATA    DS    X
 SCOPY    DS    X
          DS    X
 SDLM     DS    CL2
+SIFD     DS    H                   IF statements that are open
+SIFN     DS    H                   and how many the job had
+SIFH     DS    X                   an IF statement is being held
+         DS    X
+SIFL     DS    8XL4                each: number, 1 for ELSE, 1 ABEND
 SUSER    DS    CL8
 SSYM     DS    24CL52
 SHOLD    DS    30CL80
@@ -201,7 +208,8 @@ ENQ      LH    R15,SQT
          MVC   0(80,R15),0(R1)
          BR    R14
 *  the held cards go on as they are
-FLUSH    LH    R5,SHN
+FLUSH    MVI   SIFH,0
+         LH    R5,SHN
          LTR   R5,R5
          BZR   R9
          LA    R4,SHOLD
@@ -242,9 +250,15 @@ CARD4    CLC   SHN,=H'0'
          CLI   2(R6),C' '          it must go on
          BE    CARD5
          BAL   R9,FLUSH
-CARD5    BAL   R14,MORE            does the statement go on
+CARD5    CLI   SIFH,0
+         BE    CARD5A
+         CLC   SHN,=H'0'
+         BNE   IFMORE              an IF statement goes on
+         MVI   SIFH,0
+CARD5A   BAL   R14,MORE            does the statement go on
+         CH    R15,=H'8'
+         BE    IFFAM               IF, ELSE, ENDIF
          LTR   R15,R15
-         BM    CARDNO              not for us
          BNZ   CARDHOLD
          LH    R1,SHN              complete
          CH    R1,=H'30'
@@ -268,6 +282,254 @@ CARDHOLD LH    R1,SHN
          MVC   0(80,R1),0(R6)
          L     R9,CARDR
          BR    R9
+*  IF (..) THEN, ELSE, ENDIF. R2: the word
+IFFAM    CLC   0(3,R2),=C'IF '
+         BNE   IFELSE
+         BAL   R14,HOLDC
+         BAL   R14,THEN
+         LTR   R15,R15
+         BNZ   IFDO
+         MVI   SIFH,1
+         B     CARDRET
+IFMORE   BAL   R14,HOLDC
+         BAL   R14,THEN
+         LTR   R15,R15
+         BZ    CARDRET
+IFDO     MVI   SIFH,0
+         BAL   R9,CONVIF
+         B     CARDRET
+IFELSE   LH    R1,SIFD
+         LTR   R1,R1
+         BZ    CARDNO              no IF is open: as it is
+         SLL   R1,2
+         LA    R1,SIFL-4(R1)       the innermost
+         CLC   0(4,R2),=C'ELSE'
+         BNE   IFEND
+         MVI   2(R1),1
+         B     IFCOMM
+IFEND    LH    R1,SIFD
+         BCTR  R1,0
+         STH   R1,SIFD
+IFCOMM   BAL   R9,FLUSH
+         MVC   LINE,BLANKS
+         MVC   LINE(3),=C'//*'
+         MVC   LINE+3(68),2(R6)
+         LA    R1,LINE
+         BAL   R14,ENQ
+CARDRET  L     R9,CARDR
+         BR    R9
+HOLDC    LH    R1,SHN              the card R6 is held
+         CH    R1,=H'29'
+         BNLR  R14
+         LA    R15,1(,R1)
+         STH   R15,SHN
+         MH    R1,=H'80'
+         LA    R1,SHOLD(R1)
+         MVC   0(80,R1),0(R6)
+         BR    R14
+THEN     LA    R1,2(,R6)           is THEN on the card R6
+         LA    R0,66
+         SR    R15,R15
+THEN1    CLC   0(4,R1),=C'THEN'
+         BNE   THEN2
+         CLI   4(R1),C' '
+         BNE   THEN2
+         LA    R15,1
+         BR    R14
+THEN2    LA    R1,1(,R1)
+         BCT   R0,THEN1
+         BR    R14
+*  the IF statement in SHOLD becomes a step that works it out
+CONVIF   ST    R9,CONVR
+         LH    R1,SIFD
+         CH    R1,=H'8'
+         BNL   CONVIFNO
+         L     R5,=A(OPS)          the condition in one piece
+         LA    R4,SHOLD
+         LH    R7,SHN
+         SR    R0,R0               1: behind the word IF
+         MVI   ABFLAG,0
+CONVIF1  CLC   0(3,R4),=C'//*'
+         BE    CONVIF7
+         LA    R2,2(,R4)
+         LA    R3,71(,R4)
+         LTR   R0,R0
+         BNZ   CONVIF3
+CONVIF2  CLC   0(3,R2),=C'IF '
+         BE    CONVIF2A
+         LA    R2,1(,R2)
+         CR    R2,R3
+         BL    CONVIF2
+         B     CONVIFNO
+CONVIF2A CR    R2,R4
+         BE    CONVIF2B
+         LR    R1,R2
+         BCTR  R1,0
+         CLI   0(R1),C' '
+         BE    CONVIF2B
+         LA    R2,1(,R2)
+         B     CONVIF2
+CONVIF2B LA    R2,3(,R2)
+         LA    R0,1
+CONVIF3  CR    R2,R3
+         BNL   CONVIF6
+         CLC   0(4,R2),=C'THEN'
+         BNE   CONVIF4
+         CLI   4(R2),C' '
+         BE    CONVIF8
+CONVIF4  CLI   0(R2),C' '          one blank for many
+         BNE   CONVIF5
+         L     R1,=A(OPS)
+         CR    R5,R1
+         BE    CONVIF5A
+         LR    R1,R5
+         BCTR  R1,0
+         CLI   0(R1),C' '
+         BE    CONVIF5A
+CONVIF5  MVC   0(1,R5),0(R2)
+         LA    R5,1(,R5)
+         CLI   0(R2),C'&&'         one & is two in a PARM
+         BNE   CONVIF5B
+         MVI   0(R5),C'&&'
+         LA    R5,1(,R5)
+CONVIF5B CLC   0(5,R2),=C'ABEND'
+         BNE   CONVIF5A
+         MVI   ABFLAG,1
+CONVIF5A LA    R2,1(,R2)
+         B     CONVIF3
+CONVIF6  MVI   0(R5),C' '
+         LA    R5,1(,R5)
+CONVIF7  LA    R4,80(,R4)
+         BCT   R7,CONVIF1
+CONVIF8  L     R1,=A(OPS)          without blanks at the end
+CONVIF8A CR    R5,R1
+         BNH   CONVIFNO
+         LR    R2,R5
+         BCTR  R2,0
+         CLI   0(R2),C' '
+         BNE   CONVIF9
+         LR    R5,R2
+         B     CONVIF8A
+CONVIF9  LR    R6,R5
+         SR    R6,R1               its length
+         CH    R6,=H'96'
+         BH    CONVIFNO
+         LH    R1,SIFN             the name of the step
+         LA    R1,1(,R1)
+         STH   R1,SIFN
+         CVD   R1,DW
+         OI    DW+7,X'0F'
+         MVC   NAME,=CL8'AOSIF'
+         UNPK  NAME+5(3),DW
+         MVC   OPER,=CL8'EXEC'
+         L     R5,=A(OPN)
+         MVC   0(10,R5),=C'PGM=AOSIF,'
+         LA    R5,10(,R5)
+         MVI   HELPER,1
+         XC    CONDL,CONDL
+         BAL   R9,CONDBLD
+         MVC   0(7,R5),=C',PARM='''
+         LA    R5,7(,R5)
+         L     R14,=A(OPS)
+         LR    R15,R6
+         LR    R0,R5
+         LR    R1,R6
+         AR    R5,R6
+         MVCL  R0,R14
+         MVI   0(R5),C''''
+         LA    R5,1(,R5)
+         ST    R5,OPNEND
+         LH    R1,SIFD             the IF is open now
+         LA    R2,1(,R1)
+         STH   R2,SIFD
+         SLL   R1,2
+         LA    R1,SIFL(R1)
+         MVC   0(2,R1),SIFN
+         MVI   2(R1),0
+         MVC   3(1,R1),ABFLAG
+         MVI   CHANGED,1
+         MVI   KIND,0
+         B     OUTPUT1
+CONVIFNO BAL   R9,FLUSH            not for us: as it came
+         L     R9,CONVR
+         BR    R9
+*  COND=(..) at R5: what the job wrote and the tests of the open IFs
+CONDBLD  LH    R2,SIFD
+         MVI   CEVEN,0
+         MVC   CKEY,BLANKS
+         CLI   HELPER,0
+         BE    CONDB0
+         MVI   CEVEN,1
+         LTR   R2,R2
+         BNZ   CONDB0
+         MVC   0(9,R5),=C'COND=EVEN'
+         LA    R5,9(,R5)
+         BR    R9
+CONDB0   MVC   0(6,R5),=C'COND=('
+         LA    R5,6(,R5)
+         LH    R1,CONDL
+         LTR   R1,R1
+         BZ    CONDB4
+         CH    R1,=H'4'
+         BNE   CONDB1
+         CLC   CONDV(4),=C'EVEN'
+         BE    *+14
+         CLC   CONDV(4),=C'ONLY'
+         BNE   CONDB1
+         MVC   CKEY,CONDV
+         B     CONDB4
+CONDB1   LA    R14,CONDV
+         CLC   CONDV(2),=C'(('
+         BNE   CONDB2
+         LA    R14,1(,R14)         without the outer brackets
+         SH    R1,=H'2'
+CONDB2   LR    R15,R1
+         BCTR  R15,0
+         EX    R15,CONDM
+         LA    R15,0(R1,R5)
+CONDB3   CLC   0(4,R5),=C'EVEN'    it says so itself
+         BE    *+14
+         CLC   0(4,R5),=C'ONLY'
+         BNE   *+8
+         MVI   CEVEN,2
+         LA    R5,1(,R5)
+         CR    R5,R15
+         BL    CONDB3
+         MVI   0(R5),C','
+         LA    R5,1(,R5)
+CONDB4   LTR   R2,R2
+         BZ    CONDB7
+         LA    R3,SIFL
+CONDB5   MVC   0(16,R5),=C'(0,NE,AOSIF000),'
+         CLI   2(R3),0
+         BE    *+8
+         MVI   1(R5),C'1'
+         LH    R1,0(,R3)
+         CVD   R1,DW
+         OI    DW+7,X'0F'
+         UNPK  11(3,R5),DW
+         CLI   3(R3),0
+         BE    CONDB6
+         CLI   CEVEN,0
+         BNE   CONDB6
+         MVI   CEVEN,1
+CONDB6   LA    R5,16(,R5)
+         LA    R3,4(,R3)
+         BCT   R2,CONDB5
+CONDB7   CLI   CKEY,C' '
+         BE    CONDB8
+         MVC   0(4,R5),CKEY
+         B     CONDB9
+CONDB8   CLI   CEVEN,1
+         BNE   CONDB10
+         MVC   0(4,R5),=C'EVEN'
+CONDB9   MVI   4(R5),C','
+         LA    R5,5(,R5)
+CONDB10  BCTR  R5,0
+         MVI   0(R5),C')'
+         LA    R5,1(,R5)
+         BR    R9
+CONDM    MVC   0(0,R5),0(R14)
 CARDNO   BAL   R9,FLUSH
 CARDAS   CLC   SQH,SQT             as it is
          BNE   CARDQ
@@ -298,11 +560,11 @@ MORE2    CLI   0(R2),C' '
          CR    R2,R3
          BL    MORE2
          B     MORENO
-MORE3    CLC   0(3,R2),=C'IF '     these we leave alone
+MORE3    CLC   0(3,R2),=C'IF '     these have their own way
          BE    MOREOUT
-         CLC   0(4,R2),=C'ELSE'
+         CLC   0(5,R2),=C'ELSE '
          BE    MOREOUT
-         CLC   0(5,R2),=C'ENDIF'
+         CLC   0(6,R2),=C'ENDIF '
          BE    MOREOUT
 MORE3A   CLI   0(R2),C' '          over the operation
          BE    MORE4
@@ -336,8 +598,7 @@ MORE8    BCTR  R2,0
          BR    R14
 MORENO   SR    R15,R15
          BR    R14
-MOREOUT  SR    R15,R15
-         BCTR  R15,0
+MOREOUT  LA    R15,8
          BR    R14
 *  SYSUT3 and SYSUT4 for an IEBCOPY that has none
 COPYDD   TM    SCOPY,1
@@ -422,6 +683,8 @@ CONV9    LA    R4,80(,R4)
          BAL   R9,COPYDD
          XC    SSYMN,SSYMN         a new job: no symbols
          XC    SUSERL,SUSERL
+         XC    SIFD(4),SIFD        and no IF is open
+         MVI   SIFH,0
          BAL   R9,USER
          B     KIND9
 KIND1    CLC   OPER,=CL8'EXEC'
@@ -727,6 +990,7 @@ PARMS    ST    R9,PARMR
          MVI   RECFM,C' '
          MVI   RECFMB,0
          MVC   HALF,=F'9442'
+         XC    CONDL,CONDL
 PARM1    CR    R2,R3
          BNL   PARM90
          LR    R4,R2               one operand: R4 to R2
@@ -799,6 +1063,7 @@ PARM8    SR    R14,R14
          B     PARMSPC             32
          B     PARMNTFY            36
          B     PARMSYSO            40
+         B     PARMCOND            44
 PARMPOS  CLI   KIND,4              * or DATA
          BNE   PARMKEEP
          CH    R7,=H'1'
@@ -831,6 +1096,16 @@ PARMUNIT CLC   0(4,R15),=C'3390'
          BNE   *+10
          MVC   HALF,=F'23476'
          B     PARMKEEP
+PARMCOND CLC   SIFD,=H'0'          inside an IF: it is written again
+         BE    PARMKEEP
+         CH    R0,=H'80'
+         BH    PARMKEEP
+         STH   R0,CONDL
+         LR    R14,R0
+         BCTR  R14,0
+         EX    R14,CONDSAVE
+         B     PARMDROP
+CONDSAVE MVC   CONDV(0),0(R15)
 PARMSYSO OI    SEEN,SNEW           output: it needs a block size too
          B     PARMKEEP
 PARMSPC  OI    SEEN,SSPACE
@@ -1031,7 +1306,16 @@ PARM93   L     R6,DCBXP            is there something for DCB
          LA    R5,2(,R5)
          B     PARM95
 DCBM     MVC   0(0,R5),DCBX
-PARM95   L     R1,=A(OPN)          without the last comma
+PARM95   CLI   KIND,2              a step inside an IF
+         BNE   PARM95A
+         CLC   SIFD,=H'0'
+         BE    PARM95A
+         MVI   HELPER,0
+         BAL   R9,CONDBLD
+         MVI   0(R5),C','
+         LA    R5,1(,R5)
+         MVI   CHANGED,1
+PARM95A  L     R1,=A(OPN)          without the last comma
          CR    R5,R1
          BNH   *+6
          BCTR  R5,0
@@ -1135,6 +1419,7 @@ KEYS     DC    CL8'RECFM',AL1(5,4,4,0)
          DC    CL8'SPACE',AL1(5,4,32,0)
          DC    CL8'SYSOUT',AL1(6,4,40,0)
          DC    CL8'PGM',AL1(3,2,16,0)
+         DC    CL8'COND',AL1(4,2,44,0)
          DC    CL8'MEMLIMIT',AL1(8,3,0,0)
          DC    CL8'PARMDD',AL1(6,2,0,0)
          DC    CL8'NOTIFY',AL1(6,1,36,0)
@@ -1185,6 +1470,12 @@ SEEN     DS    X
 RECFM    DS    C
 RECFMB   DS    X
 DLM      DS    CL2
+ABFLAG   DS    X
+HELPER   DS    X
+CEVEN    DS    X
+CKEY     DS    CL4
+CONDL    DS    H
+CONDV    DS    CL80
 NAME     DS    CL8
          DC    C' '
 OPER     DS    CL8
