@@ -1,0 +1,14 @@
+PASS both tables load
+umi-starter: accel tcg
+umi-starter READY T-umi callers 1
+PASS run 1 over the service NIC, 20 messages
+PASS run 2 over the service NIC, 20 messages
+PASS run 3 over the service NIC, 20 messages
+PASS from 10.209.3.2 to port 7471 gets in
+PASS from 10.209.3.2 to port 9999 is kept out
+PASS from 10.209.3.4 to port 7471 is kept out
+PASS from 10.209.3.4 to port 9999 is kept out
+2026-12-25T14:16:42Z INFO open: 1 links
+2026-12-25T14:16:43Z INFO MI-BENCH l.782496743277.1.1 OK zone UKEU heap 16 waited 1 ms, ran 978 ms, answer 3 bytes
+2026-12-25T14:16:44Z INFO MI-BENCH l.782496743277.1.2 OK zone UKEU heap 16 waited 0 ms, ran 818 ms, answer 3 bytes
+2026-12-25T14:16:45Z INFO MI-BENCH l.782496743277.1.3 OK zone UKEU heap 16 waited 0 ms, ran 734 ms, answer 3 bytes
