@@ -1,0 +1,39 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.db2",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "Step 3, the DB2 half: isql with the driver for IBM i against AlchemyOS4's database host server, over the switch",
+ "summary": "The second half of Tom Dyer's third step is a connection from a virtual PC to the database of AlchemyOS4. From v0.1-dev7 .IbmiOdbc~install(machine) of src/CageIbmi.cls puts isql of unixODBC and a driver for IBM i on a Linux machine or a Mac, and .Os4DatabaseFront~new(card, system, password) of src/CageOs4.cls puts AlchemyOS4's own As400DatabaseServer, unchanged, on port 8471 of a card. The client (class IbmiClient) speaks the host server messages that AlchemyOS4 reads: seeds, a SHA-1 proof of the password, then prepare, open and fetch. The command is isql and not db2 because IBM's db2 command speaks DRDA on port 446, which AlchemyOS4 does not serve; the host servers are what IBM's JDBC driver jt400 and IBM's ODBC driver talk to. Architecture: Tom Dyer. Code: Claude (Fable 5.2); AlchemyOS4 by Claude (Opus 5.6), unchanged. Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "A message: length 4, header 2, server E004, instance 4, correlation 4, length of the template 2, function 2, template, then parameters (length 4, code point 2, data). Used: 7001 seeds, 7002 start with proof (1105) and user in EBCDIC (1104), 180E prepare with open and fetch (statement in 3831 as UTF-8, rows wanted in 380C), 180B fetch, 180A close. Read back: 3812 the columns, 380E the rows, 3801 and 3802 the message, 3807 the SQLCA.",
+  "The proof: token = SHA1(wide(USER padded to 10) || wide(password)); proof = SHA1(token || seed of the server || seed of the client || wide(USER) || 0000000000000001). The password never goes over the line. CryptoAuth.cls of oorexx_crypto_auth gives SHA-1.",
+  "The server end has no thread: a message on the card goes into a pipe, server~hear(peer, pipe) is called, and what it wrote goes back with host~tcpSendData. This is what AlchemyOS4's own test of the host servers does.",
+  "A data source is a section of ~/.odbc.ini or /etc/odbc.ini in the machine's own file system: Driver = IBM i Access ODBC Driver; System; optional Port, UserID, Password. No section: [IM002] Data source name not found. Another driver: not modelled.",
+  "isql -b [-dX] [-c] [-v] DSN [user [password]], statements as lines of standard input. A query: a table with lines, 'SQLRowCount returns -1', 'n rows fetched'; with -dX delimited rows, with -c the names first. Another statement: 'SQLRowCount returns n'. isql without -b is not modelled.",
+  "Refusals: [28000] CWBSY0002 for a wrong password, an unknown name and a disabled profile alike; [08001] CWBCO1049 for a closed port, CWBCO1048 for no answer, CWBCO1011 for an unknown name; an error of SQL as [state] ... [DB2 for i5/OS]ID - text, status 1.",
+  "machine~addTool(name, tool) puts a program on one machine: the tool answers run(door, exec, argv, io). Without it the machine says 'command not found'. isql is such a tool.",
+  "Each connection is a job QZDASOINIT of AlchemyOS4 with the rights of its user and ends with the connection; an update from the PC is seen by RUNSQL on the system.",
+  "In a Steel Cage the AlchemyOS4 is the cage's own kind as400, whose card serves port 23 only: the host server ports in a cage are asked of lane steel-cage. Os4DatabaseFront is for a room made in ooRexx.",
+  "Checked: tests/test_ibmi.rex, 34 checks, with oorexx_as400_platform v0.1-dev40 and its path of packages (its own entry in integration.json), oorexx_cisco_switch v3.5.",
+  "The takeover address of a two-node AlchemyOS4, and the system's own host servers with the password of the run, are in article steel-cage-machines.ha (v0.1-dev8).",
+  "From v0.1-dev13 the client asks the port mapper first: without Port in the data source it connects to 449, sends as-database, and goes to the port in the answer ('+' and four bytes); with Port it goes straight there. In AlchemyOS4's laboratory the mapper is the system's own; Os4DatabaseFront answers 449 on its card with class Os4MapperFront. A firewall that lets 8471 through and not 449 makes the usual data source fail (CWBCO1048) while one with Port = 8471 works.",
+  "Limits: 2000 rows a message; types CHAR, VARCHAR, TIMESTAMP, DECIMAL, NUMERIC, SMALLINT, INTEGER, BIGINT; Os4DatabaseFront lets every profile in with the one password it was given. Not tried against a real IBM i; no real isql was compared; the texts CWBCO and CWBSY are from general knowledge. tests/test_ibmi.rex has 39 checks from v0.1-dev13.",
+  "From v0.1-dev22 the pin is oorexx_as400_platform v0.1-dev47 with oorexx_asm_machine v0.1-dev55 and oorexx_pl1_interpreter v0.10; tests/test_ibmi.rex (39) and tests/test_ha.rex (22) pass unchanged.",
+  "From v0.1-dev24 the pin is oorexx_as400_platform v0.1-dev52 with oorexx_asm_machine v0.1-dev59; both AS/400 tests pass unchanged."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev25.zip",
+   "sha256": "e020a36110e611999907c30a7721982daec4bbad80699ea586c8ef9c78eec568"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.mysql",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.machine"
+ ],
+ "version": "0.23"
+}
