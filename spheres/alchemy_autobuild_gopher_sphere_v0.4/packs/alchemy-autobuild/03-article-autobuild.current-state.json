@@ -1,0 +1,47 @@
+{
+  "kind": "article",
+  "id": "autobuild.current-state",
+  "version": "0.4",
+  "sphere": "alchemy-autobuild",
+  "title": "Current state of autobuild (2026-12-30, 19:03 UTC)",
+  "summary": "The service on Tom's workstation runs v0.5.6: three builds at once. It built nothing from 29 Dec 22:19 to 30 Dec 18:41 UTC (failure 9 in autobuild.failure-modes); Tom put its checkout right by hand and it builds again. v0.5.7 (one runner for one root, a checkout that puts itself right, Git's own words in the log) was submitted on 30 Dec and is not installed. Until it is, a split main has to be repaired by Tom with the commands in autobuild.one-runner.",
+  "invariants": [
+    "A version is installed only when bootstrap.sh --check of that version prints PASS on the build host. Being on main is not being installed, and a written unit file is not a running service.",
+    "v0.5.7 loads v0.5.6, which loads v0.5.4, which loads v0.5.2: all four folders must be in the checkout the service runs from.",
+    "v0.5.3 (the Python gate) is not in the v0.5.4 / v0.5.6 / v0.5.7 chain; joining them is the Architect's decision."
+  ],
+  "procedure": [
+    "sh ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.6/bootstrap.sh --check",
+    "python3 ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py --config ~/alchemy-autobuild/config.json --status"
+  ],
+  "evidence": {
+    "category": "FIELD_OBSERVED",
+    "scope": "The runner's own state file and queue.log, read on the build host at 18:43 UTC on 30 Dec 2026: v0.5.6, three slots, building."
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 6,
+      "line_end": 7,
+      "claim": "v0.5.6 is built on v0.5.4."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "1ba973b9e8a47f34ca3fc8e3fa6ffef40501fb960b7e3b491ddc2c26f5f83630",
+      "member": "packages/alchemy_autobuild_v0.5.6/README.md",
+      "line_start": 119,
+      "line_end": 136,
+      "claim": "How v0.5.6 is installed and checked."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "e8bc8ce14c807a065a8f77fddc4b3bb808bcd08573ff17d470cba5b95e81b7af",
+      "member": "packages/alchemy_autobuild_v0.5.7/README.md",
+      "line_start": 1,
+      "line_end": 10,
+      "claim": "v0.5.7 and what it is built on."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "article",
+  "id": "autobuild.failure-modes",
+  "version": "0.4",
+  "sphere": "alchemy-autobuild",
+  "title": "How autobuild has failed, so it does not fail the same way again",
+  "summary": "Each item happened. (1) v0.5 passed its own tests, was published by autobuild, then could not start: its tests never started the service entry point. (2) v0.3 to v0.5 integrated only the newest ZIP of a batch, silently dropping the rest. (3) Wrapped ZIPs (one top folder) were rejected. (4) Packages declared a publish source that only their tests create. (5) Execute bits are lost in ZIP extraction. (6) A runner printed PASS, then ran an unconfigured test that exited 2. (7) Work was never submitted at all. (8) 29 Dec 2026: v0.5.4 was installed and the service went on running v0.5.2 for hours. bootstrap.sh wrote the unit; a drop-in (alchemy-autobuild.service.d/50-oorexx-runtime.conf) sets ExecStart again to start Autobuild through rexxenv.sh, and a drop-in wins over the unit. Nothing said so: the unit file named v0.5.4, and only the process list named v0.5.2. (9) 29 Dec 2026, 22:19 UTC, for 20 hours: an older runner worked beside v0.5.6 in the same checkout and left two commits there that never reached GitHub. After that merge --ff-only could not work and was tried again about 8,000 times; a restart did not help, queue.log had only the exit status, and nobody was told.",
+  "invariants": [
+    "An autobuild change must include a test that starts the real service entry point (v0.5.1 tests/test_end_to_end.py does).",
+    "A silent service is a failed service: check --status and the receipts, not the absence of errors.",
+    "Work that is not in Git does not exist for the next chat: commit it, even unqualified, and say so.",
+    "An installer must change every place that sets the service's command (the unit and its drop-ins) and must have a check that reads what systemd has loaded and what is running: bootstrap.sh --check from v0.5.6.",
+    "After an install, read the version from the running process or the state file, never from the unit file.",
+    "Two runners on one root ruin its checkout. v0.5.7 holds a lock and refuses to work beside another one; before v0.5.7 nothing prevents it.",
+    "No new receipt for half an hour while submissions wait means the service stands still, also when its process is alive: read the last lines of queue.log."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "2e2de7118684c68d33561e1e4bc3fab000d7e82b9ab7600d9a8e8fe724357ad7",
+      "member": "packages/alchemy_autobuild_v0.5.1/alchemy_autobuild.py",
+      "line_start": 9,
+      "line_end": 15,
+      "claim": "v0.5 start failure."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "2e2de7118684c68d33561e1e4bc3fab000d7e82b9ab7600d9a8e8fe724357ad7",
+      "member": "packages/alchemy_autobuild_v0.5.1/alchemy_autobuild.py",
+      "line_start": 17,
+      "line_end": 19,
+      "claim": "Batch downloads lost all but the newest ZIP."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "f2bd013e1659a52ade641976815c48eb0f00d83144612f59658dddc841f79723",
+      "member": "packages/oorexx_semantic_source_store_v0.1-dev28/test_live/run_live_suite.sh",
+      "line_start": 27,
+      "line_end": 27,
+      "claim": "The mutation test now gets its database before PASS is printed."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "b42c2574d8768871519f824aa2a9ac7bf08800ce580be9a2d05786102b03bd8e",
+      "member": "autobuild/manual-publication/2026-10-23.json",
+      "line_start": 19,
+      "line_end": 19,
+      "claim": "Declared publish sources that only tests generate."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "d0073d3518a7a02b703ba8329f0f830fe1e543cde4766eea25223085021f4895",
+      "member": "packages/alchemy_autobuild_v0.5.6/bootstrap.sh",
+      "line_start": 10,
+      "line_end": 12,
+      "claim": "The 29 Dec install that installed nothing."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "5a02b87d02fc2ec3375e0bde190da0c001dc4b023554882c97bf00b04facc9b9",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_bootstrap.py",
+      "line_start": 22,
+      "line_end": 24,
+      "claim": "The drop-in as it was on the build host."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "5a02b87d02fc2ec3375e0bde190da0c001dc4b023554882c97bf00b04facc9b9",
+      "member": "packages/alchemy_autobuild_v0.5.6/tests/test_bootstrap.py",
+      "line_start": 122,
+      "line_end": 128,
+      "claim": "--check fails in that state."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "e8bc8ce14c807a065a8f77fddc4b3bb808bcd08573ff17d470cba5b95e81b7af",
+      "member": "packages/alchemy_autobuild_v0.5.7/README.md",
+      "line_start": 9,
+      "line_end": 16,
+      "claim": "What happened from 29 to 30 Dec 2026."
+    }
+  ]
+}
