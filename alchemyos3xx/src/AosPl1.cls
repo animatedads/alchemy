@@ -1,5 +1,6 @@
 /* AosPl1.cls - runs PL/I sources through the PL/I (F) compiler that TK5 has, procedure PL1LFCLG: compile, link, go. One job for each source.
    It is a witness: what this compiler of the 1960s answers, a PL/I interpreter can be compared with.
+   A file name.dd beside name.pl1 holds DD statements for the GO step (//GO.WORK DD ..).
    For each FILE there comes into the folder OUT:   name.out  what the program printed;  name.msg  the messages of the compiler;  name.prt  the whole printout
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 December 2026. */
 ::class AosPl1 public
@@ -14,6 +15,7 @@
     wide=0; do l over source; if l~length>72 then wide=wide+1; end
     if wide>0 then do; build~note(name":" wide "line(s) go past column 72 and are not run. The compiler reads columns 2 to 72"); bad=bad+1; iterate; end
     cards=.array~of("//P EXEC PL1LFCLG","//PL1L.SYSIN DD *"); cards~appendAll(source); cards~append("/*")
+    d=.stream~new(f~left(f~lastPos(".")-1)".dd"); if f~lastPos(".")>1 & d~query("exists")\=="" then do; cards~appendAll(d~arrayin); d~close; end   /* name.dd: DD statements for the GO step */
     text=build~submit("AOSPL1",cards,6000,"ANY")
     self~keep(out"/"name".prt",text); self~keep(out"/"name".msg",self~messages(text)); self~keep(out"/"name".out",self~printed(text)); build~note(name":" self~codes(text))
   end
