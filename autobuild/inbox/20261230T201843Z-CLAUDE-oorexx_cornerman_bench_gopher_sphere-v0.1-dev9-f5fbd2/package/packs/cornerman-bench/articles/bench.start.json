@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "bench.start",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev9",
+ "title": "What Cornerman Bench is and how to call it",
+ "section": "start",
+ "summary": "The service behind a Cornerman feature decided by Tom Dyer on 24 December 2026: run C, Objective-C, PL/I and machine code step by step, forward and back, put faults in and see the state, for a person and for an LLM through the same sixteen tools. Source is run on the estate's interpreters and never compiled. The bench has its own MI, and that MI never runs a customer's program: each run goes to a micro-MI outside it and comes back as a recording. v0.1-dev9 has C, C++, Objective-C, and assembly or ELF files for thirteen machines, among them the Arduino chips, the STM32F103 and the IBM Machine Interface, and IBM Control Language, RPG III and RPG IV. BenchService~call takes a request (tenant, requestId, tool, arguments, zone, limits) and answers a reply (ok, steps, result or error).",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-30)",
+ "invariants": [
+  "The Cornerman core names the tenant and the zone; a caller never does",
+  "A program that is refused is a result, not an error",
+  "Customers' source is never compiled",
+  "BenchHerePlace (own/) is for your own programs on your own computer and for tests, never for customers"
+ ],
+ "procedure": [
+  "export ALCHEMY_REPO_ROOT=/path/to/clone",
+  "sh run_tests.sh",
+  "sh run_cornerman.sh",
+  "sh run_page.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/README.md",
+   "sha256": "14c497da91212e2a5120eac715fd206ffb095b6ecb9d738a6710e6c38867ce2b",
+   "claim": "use, tools, checks, limits"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchService.cls",
+   "sha256": "769ce950f70d1b5be8461d4a739d267cdd5112464e184ee2ac88ef79c71fcc6c",
+   "claim": "the service"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "363 checks, 58 with Cornerman v0.1-dev44 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}

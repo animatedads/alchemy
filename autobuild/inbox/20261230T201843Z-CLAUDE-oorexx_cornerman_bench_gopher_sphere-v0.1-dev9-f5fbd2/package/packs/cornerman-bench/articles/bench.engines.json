@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "bench.engines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev9",
+ "title": "How to add an engine",
+ "section": "architecture",
+ "summary": "One subclass of BenchEngine (id, version, faults, targets, guestText, entry, newRun) and one of BenchRun (request, take, state, lineAt, changes, memory, lastWrite, stepText). guestText is one source text without files; entry is its routine that takes a request and returns a recording. BenchSource.cls is the model for an interpreter, BenchObjc.cls for one that brings its own recording, BenchMachine.cls for a machine with a tape. An engine is used unchanged; its owner changes it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-30)",
+ "invariants": [
+  "An engine repeats a run exactly: the same source, input and faults give the same recording",
+  "The engine's version is part of every recipe",
+  "What an engine cannot do is refused by name"
+ ],
+ "procedure": [
+  "Copy BenchPl1.cls and RunPl1.cls: the shortest whole example",
+  "Add its programs to tests/test_bench.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchPl1.cls",
+   "sha256": "c8ca68a56a7df01da105943f8b30e81bd80a31bb335c8e35b65e4e591d03929a",
+   "claim": "PL/I, the shortest adapter"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchSource.cls",
+   "sha256": "7533c7c0e5145118d47743cb5760401430eb6bdc7b186e8aeabbe2e02ed355e3",
+   "claim": "C and C++"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/RunCpp.cls",
+   "sha256": "95e057bd68c5cb0006864ac24e4141bfcd58e7e74b4a7cf365a5ae7834e20316",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchObjc.cls",
+   "sha256": "11a051f2ab32f20c383108bb15f2a4736b7b9e50b560f334a14e3528ac5f6592",
+   "claim": "Objective-C, an engine with a recording of its own"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev9/src/BenchMachine.cls",
+   "sha256": "c6bbd5d0ff5f6e8ef0bcb5e480545b371fc3706414a3bd70685c426643ce95c4",
+   "claim": "thirteen machines and three IBM languages"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "363 checks, 58 with Cornerman v0.1-dev44 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
