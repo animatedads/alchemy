@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "nd.servicemi",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "A service MI: a grid MI that also runs a resident service (grid kit G8, dev34)",
+ "section": "model",
+ "summary": "A service MI still passes the platform check, registers with its MU, heartbeats and runs jobs. It has four things more. (1) Layers appended to its image: library layers and one service layer that carries etc/grid/service. (2) Host shares: folders of the MU mounted in the MI; durable state read-write, secrets read-only. (3) A service NIC with IPv4: MI 10.209.N.2, MU 10.209.N.1, TAP svcNNNN, MAC 02:52:53:00:00:NN; the XTP NIC stays eth0 with no IP. (4) Memory 256 to 1024 MB. guest/init-grid.c reads etc/grid/service after it has started the grid agents. The file is lines of words and no shell reads it: service NAME; share TAG PATH rw|ro; address MAC IPV4 NETMASK GATEWAY; setenv NAME VALUE; dir PATH; run PROGRAM ARG... . A share or address that fails stops the service and not the MI. Shares use virtio-9p where QEMU has the device and virtiofs where it has not (AlmaLinux qemu-kvm has no virtio-9p): one virtiofsd per share, a child of run_mi_foreground.sh, with shared guest memory. The MI kernel has FUSE_FS and VIRTIO_FS for that; no /dev/fuse node exists in an MI. SQLite in WAL mode works on both transports. An MI offers a service: Linux x86_64, Debian trixie glibc 2.41, ooRexx 5.3.0, libcrypto and libssl 3, libz, libffi, libforeign_runtime. It has no shell, no procfs, no sysfs, no epoll, no eventfd, no timerfd, no POSIX timers, no SHMEM and no block devices. Its wall clock is read from the virtual RTC at boot.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "A secret is never in an image, a layer or a release: it reaches the MI as a read-only share of a folder that only the owner fills",
+  "A failed share or address stops the service, not the MI",
+  "The XTP NIC is first (eth0) and is refused as a service NIC",
+  "An image without etc/grid/service behaves as a plain grid MI"
+ ],
+ "procedure": [
+  "Read CHANGES-G8.md in the kit tarball (grid/rexxos-machine-install-candidate3-g5.tar.gz in the bundle)",
+  "bash grid/tests/test_service_mi.sh (kit; needs no root)",
+  "tests/qualify/it_boot_service.sh boots one MU and one service MI under QEMU (needs root)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "the dev34 section: what a service MI is"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g8/boot-service-9p.log",
+   "sha256": "f8ce3724c033c743bf2e8536bea0a9c5eaba2f02609967f9ca656e56a27a2782",
+   "claim": "dev34: Cornerman dev26 in a booted MI, shares over 9p"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/rexxos-node-deploy-0.1-dev35.tar.gz",
+   "sha256": "ed1b8d5eb9ae60bc40e947d144bc9ed4d716519b6be001b06765e5e214d75e44",
+   "claim": "the bundle with the kit"
+  }
+ ],
+ "related": [
+  "nd.g9",
+  "nd.servicelayer",
+  "nd.forward",
+  "nd.cornerman",
+  "nd.platform"
+ ],
+ "qualification_boundaries": {
+  "status": "dev34 Autobuild PASS 20261222T161019Z-85a411f5011b-d360b191",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}

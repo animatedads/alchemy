@@ -1,0 +1,83 @@
+{
+ "kind": "article",
+ "id": "nd.umiwire",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev51",
+ "section": "model",
+ "title": "An MI asks the starter over XTP level 2 on its own wire (dev51)",
+ "summary": "A service MI reaches the \u00b5MI starter of its management unit over XTP at level 2 on its service NIC, which ends at one TAP (svcNNNN). xtpd v0.1-dev4 listens on that TAP for the service umi.run.SERVICE alone and hands the session to the starter as for another node. The MI opens the session itself (UmiXtpMi.cls); its places file names the service, the TAP's fixed Ethernet address 02:52:53:01:00:NN, the NIC and a key file. No TCP is left on any hop: port 7471 of nd.umistarter is gone from every firewall the bundle writes, and so are the key files in /etc/umi-starter.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; xtpd dev1 to dev3 and XTP dev38 Claude (Opus 5.5); guest and Queue Fabric ChatGPT; QEMU and BIOS Muse",
+ "invariants": [
+  "One XTP listener for an interface. On the grid's bridge that is the grid's receiver: a second one refuses the grid's sessions (0 of 20 came through)",
+  "A service named on a level 2 line of xtpd.conf is accepted on that interface and on no other carrier",
+  "A node whose xtpd is older than v0.1-dev4 does not start with a level 2 line: the umi step stops there",
+  "An MI built with --net none has no such wire and cannot ask the starter",
+  "Keys are the owner's; the deployer looks for the name of a key only"
+ ],
+ "procedure": [
+  "bash tests/qualify/it_boot_umi.sh (root, QEMU): a booted MI",
+  "bash tests/qualify/umi-starter/relay.sh BUNDLE REXX (root): two nodes and an MI in namespaces",
+  "oorexx_xtpd: tests/test_l2.sh, tests/test_stop.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev51/README.md",
+   "sha256": "3794768c10b74d2431431a690dee39fec081648b24f29938bc27694df2117631",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev51/evidence/dev51/boot_umi.log",
+   "sha256": "47453183d3bfc8b273eb5df5fee7ee10ece82f08aa63348b7b1f91af1c0e40ae",
+   "claim": "the booted MI"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev51/evidence/dev51/relay.log",
+   "sha256": "181f6a4949c5a80d12490d74edf2cc2fecff6db55906f5c6bf7a18c426aee854",
+   "claim": "two nodes, no port"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev6/README.md",
+   "sha256": "50e6220698ba91d020d7196277bc2cc2d15dfda03346f019d226abf6be4f53f7",
+   "claim": "the starter"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev6/src/UmiXtpMi.cls",
+   "sha256": "186038aa4964426ae954006f83938b858de36966100dd3dfae6ec2964b2a856e",
+   "claim": "the MI side"
+  },
+  {
+   "artifact": "packages/oorexx_xtpd_v0.1-dev4/README.md",
+   "sha256": "3aaca7a04ebc0ee55e332b7a8841610f6fd67962a65c1b898d3d209a90d56957",
+   "claim": "xtpd dev4"
+  },
+  {
+   "artifact": "packages/oorexx_xtpd_v0.1-dev4/src/Xtpd.cls",
+   "sha256": "11db56aebf060eb0e5e99489961d0c35e16c7021c5d60ebef67fd39d57e4218d",
+   "claim": "the daemon"
+  },
+  {
+   "artifact": "packages/xtpd_field_kit_v0.1-dev10/README.md",
+   "sha256": "bd57b3bee3afdfb7d190518a50e2bb249368e71410a064a2c654b34e15df33f6",
+   "claim": "the field kit"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev51/tests/check.sh",
+   "sha256": "4778fd512a63af4251986cd0ef40b776dfa7cfec58cc02e5651f9f3527be2d3f",
+   "claim": "the dev51 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev51/rexxos-node-deploy-0.1-dev51.tar.gz",
+   "sha256": "5e6fce38e1d33ab3fb8475a228f4f692babf6f27db993f9ae6d4ba6cfc1a142c",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umixtp",
+  "nd.umistarter",
+  "nd.services"
+ ],
+ "qualification_boundaries": {
+  "status": "dev51 20261226T222702Z-4041de198abe-2b44d82b",
+  "field": "on no node; KVM, a real systemd and SELinux not tested; xtpd on ed209a and ed209b not known"
+ }
+}

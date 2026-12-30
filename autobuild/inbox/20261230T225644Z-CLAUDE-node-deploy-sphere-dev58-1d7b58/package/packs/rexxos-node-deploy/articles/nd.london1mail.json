@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nd.london1mail",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev46",
+ "section": "model",
+ "title": "The mail release of london1, ed209f-m12-1, and what it waits for (dev46)",
+ "summary": "etc/nodes/ed209f.conf names the mail server as the service of MN1. Order of work: P11_B (one plain MI, dev45) proves the platform on a live node without KVM; P12_R reads what is not known yet; Tom fills /etc/mail/secrets with his own tool; P12_A installs the mail server, checks its three doors from the MU only, and rolls back by itself; then the forward of 25, 587 and 993, with Tom's yes. The packages of the mail programs are taken out of git beside the checkout, which is not changed.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "P12_A stops without Tom's six files, with the key of the mail CA among them, or when others can read one",
+  "No port is opened by P12_A",
+  "london1 held an RTO2 smoke release of October 2026 (ed209f-rto2-smoke-20261022), idle; it is kept"
+ ],
+ "procedure": [
+  "sh run.sh P11_B",
+  "sh run.sh P12_R",
+  "sh run.sh P12_A"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev3/run.sh",
+   "sha256": "c665a95974456a6b6585eb602c78b770af14e7140d08aaf551d1eeabf9b9fe59",
+   "claim": "the orders"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev3/tests/check.sh",
+   "sha256": "63931f579cb3750ac6047a8b6df6d878250896a7d58c3d7f703844d09ed8dbac",
+   "claim": "the checks on stand-in nodes"
+  }
+ ],
+ "related": [
+  "nd.mailmi",
+  "nd.mailcommission",
+  "nd.runorders",
+  "nd.g12"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 20261224T151137Z-a8b0f6e14723-c00b59b4; orders 20261224T154439Z-02c6b633a26c-7c479bf0",
+  "field": "not on a node at the time of writing"
+ }
+}
