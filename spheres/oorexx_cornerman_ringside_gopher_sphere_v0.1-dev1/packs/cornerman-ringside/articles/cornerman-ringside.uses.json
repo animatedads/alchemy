@@ -1,0 +1,34 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.uses",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev1",
+ "title": "How one plugin uses another",
+ "summary": "Ringside has no browser and no network. It is placed in the core (CORE_MI), because only there context~tool works (core dev42, PT09), and its manifest names six tools of the browser plugin in requires.tools: browser.fetch, read, click, type, choose, close. Each use is c~tool(name, args, key) and is checked as if the person had made the call. So the operator's browser rules decide which sites can be documented. This is the second user of context~tool after the task plugin, and the first that uses the browser. A plugin that wants to do the same: be CORE_MI, name the tools, give every use a key that is never used for another use, and expect WAIT. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "The used plugin must be placed OWN_MI and its tool must not ask an LLM (PT02).",
+  "A key that is used again runs nothing: the first answer comes back."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev1/plugin/ringside/RpSurface.cls",
+   "sha256": "fd4a47e283c7ec21d0e999e45f09543796e1169a9d68064a225ebb62a11be8c3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev1/plugin/ringside/cornerman.plugin.json",
+   "sha256": "28c152c59100bc845d7e8041b231f863d818e87eee6da4633d3fe1a805097204"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev1/tools/make_manifest.rex",
+   "sha256": "87ca4f3a23c9c2979792d765a6ddf9d9b9207820c75b0c82da7b7df2e8e37ffb"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.evidence"
+ ]
+}
