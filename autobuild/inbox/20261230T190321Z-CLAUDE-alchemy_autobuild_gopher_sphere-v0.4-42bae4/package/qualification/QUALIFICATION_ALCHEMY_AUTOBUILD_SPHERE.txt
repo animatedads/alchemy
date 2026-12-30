@@ -1,0 +1,20 @@
+Alchemy Autobuild Gopher Sphere v0.4 qualification
+Date: 2026-12-30
+Written by: Claude (Opus 5.6). Architecture: Tom Dyer.
+
+What was run (Anthropic cloud workspace):
+- sha256sum --check MANIFEST.sha256: OK.
+- rexx tests/check_sphere_json.rex . : OK.
+- The provenance entries of the changed articles were computed from the files (SHA-256 and line range).
+
+What was NOT run:
+- gopher sphere validate / lint / package and tests/run_alchemy_autobuild_sphere.sh (no LLM Gopher host here).
+
+The new articles cite packages/alchemy_autobuild_v0.5.7, submitted on 2026-12-30 and not on main when this was
+written; the hashes are those of the submitted files.
+
+Evidence category: LOCAL_PASS for the structure only. Autobuild v0.5.7 itself: LOCAL_PASS (14 new tests, 7 of the
+installer, v0.5.6's 32 queue tests); not run on the build host.
+
+Known staleness: autobuild.current-state must be replaced when v0.5.7 is installed. autobuild.operations still
+names v0.5.1 paths.
