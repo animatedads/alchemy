@@ -1,0 +1,1775 @@
+/* PlStreamIO.cls - PUT, GET, OPEN, CLOSE, READ and WRITE of the Rexxmas      */
+/* PL/I interpreter. No file of the host is touched: SYSIN is the input text  */
+/* given to run, every other input file is a dataset the host put into        */
+/* engine~datasets, and what the program writes comes back in the result.     */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+::options digits 80 novalue error
+::requires "PlRuntime.cls"
+
+::class PlStreamIO public mixinclass Object
+::method module_version
+  return "0.30"
+::method module_lastChanged
+  return "2026-12-30"
+
+/* ----------------------------------------------------------------- files */
+::method fileFor
+  use arg name, d = .nil
+  files = self~files
+  fl = files[name]
+  if fl == .nil then do
+    fl = .PlFile~new(name)
+    files[name] = fl
+    if name == "SYSPRINT" then do
+      fl~stream = self~sysprint
+      fl~kind = "STREAM"
+      fl~mode = "OUTPUT"
+      fl~isOpen = 1
+    end
+    if name == "SYSIN" then do
+      fl~stream = self~sysin
+      fl~kind = "STREAM"
+      fl~mode = "INPUT"
+      fl~isOpen = 1
+    end
+  end
+  if d \== .nil then if d~fileAttrs \== .nil then do
+    fl~declared = d~fileAttrs
+    if d~env \== .nil then fl~env = d~env
+    fl~attrs = d~fileAttrs
+  end
+  return fl
+
+::method getFile
+  use arg ref, f
+  name = ref~parts[1]~name
+  thing = self~lookup(f, name)
+  if thing == .nil then return self~fileFor(name)
+  if thing~isA(.PlVar) then thing = self~load(thing)~v
+  if \thing~isA(.PlFile) then self~refuse("TYPE", name "is used as a file and is not one")
+  return thing
+
+::method openFile
+  use arg fl, mode, kind
+  if fl~isOpen = 1 then return
+  attrs = fl~attrs
+  if attrs~wordPos("INPUT") > 0 then mode = "INPUT"
+  if attrs~wordPos("OUTPUT") > 0 | attrs~wordPos("PRINT") > 0 then mode = "OUTPUT"
+  if attrs~wordPos("UPDATE") > 0 then mode = "UPDATE"
+  if attrs~wordPos("RECORD") > 0 then kind = "RECORD"
+  if attrs~wordPos("STREAM") > 0 | attrs~wordPos("PRINT") > 0 then kind = "STREAM"
+  fl~mode = mode
+  fl~kind = kind
+  /* a host that wants to know: the attributes and the ENVIRONMENT text of the file */
+  if self~fileHost \== .nil then if self~fileHost~hasMethod("describe") then,
+    self~fileHost~describe(fl~name, fl~title, attrs~space, fl~env)
+  if mode == "OUTPUT" then do
+    if self~fileHost \== .nil then do
+      ans = self~fileHost~open(fl~name, fl~title, mode, kind)
+      if ans == .nil then do
+        extra = .directory~new
+        extra~onfile = fl~name
+        self~raiseCond("UNDEFINEDFILE:"fl~name, 82, "file" fl~name "cannot be opened for output: the host has no file named" fl~title, extra)
+        return
+      end
+      if ans == "RECORD-AT-A-TIME" & kind == "RECORD" then fl~hostMode = 1
+    end
+    if kind == "RECORD" then fl~records = .array~new
+    else fl~stream = .PlOutStream~new(fl~name, attrs~wordPos("PRINT") > 0)
+    fl~isOpen = 1
+    return
+  end
+  host = self~fileHost
+  if host \== .nil then ds = host~open(fl~name, fl~title, mode, kind)
+  else do
+    ds = self~written[fl~title]
+    if ds == .nil then ds = self~datasets[fl~title~upper]
+    if ds == .nil then ds = self~datasets[fl~name]
+  end
+  if ds == .nil then do
+    extra = .directory~new
+    extra~onfile = fl~name
+    self~raiseCond("UNDEFINEDFILE:"fl~name, 82, "file" fl~name "cannot be opened: the host gave the interpreter no dataset named" fl~title, extra)
+    return
+  end
+  if kind == "RECORD" then do
+    if ds == "RECORD-AT-A-TIME" then do
+      fl~hostMode = 1
+      ds = .array~new
+    end
+    else if ds~isA(.String) then ds = ds~makeArray("0A"x)
+    if mode == "UPDATE" then ds = ds~copy
+    fl~records = ds
+    fl~next = 1
+    fl~current = 0
+  end
+  else do
+    if \ds~isA(.String) then ds = ds~makeString("L", "0A"x)
+    fl~stream = .PlInStream~new(ds)
+  end
+  fl~isOpen = 1
+
+::method xOPEN
+  use arg s, f
+  do o over s~files
+    fl = self~getFile(o~file, f)
+    if o~title \== .nil then fl~title = self~toChar(self~scalar(self~ev(o~title, f)))~strip
+    if fl~isOpen = 1 then iterate
+    base = fl~declared
+    if o~attrs~wordPos("INPUT") > 0 | o~attrs~wordPos("OUTPUT") > 0 | o~attrs~wordPos("UPDATE") > 0 then do
+      /* the mode given on OPEN stands instead of the declared one */
+      keep = ""
+      do w over base~makeArray(" ")
+        if "INPUT OUTPUT UPDATE"~wordPos(w) = 0 then keep = keep w
+      end
+      base = keep
+    end
+    fl~attrs = (base o~attrs)~strip
+    mode = "INPUT"
+    kind = "STREAM"
+    if fl~attrs~wordPos("OUTPUT") > 0 then mode = "OUTPUT"
+    if fl~attrs~wordPos("KEYED") > 0 | fl~attrs~wordPos("DIRECT") > 0 | fl~attrs~wordPos("SEQUENTIAL") > 0 | fl~attrs~wordPos("SEQL") > 0 then kind = "RECORD"
+    self~openFile(fl, mode, kind)
+    if fl~isOpen = 1 & fl~stream \== .nil then if fl~stream~isA(.PlOutStream) then do
+      if o~linesize \== .nil then fl~stream~linesize = self~intOf(self~ev(o~linesize, f))
+      if o~pagesize \== .nil then fl~stream~pagesize = self~intOf(self~ev(o~pagesize, f))
+    end
+  end
+  return .nil
+
+::method xCLOSE
+  use arg s, f
+  do o over s~files
+    fl = self~getFile(o~file, f)
+    if fl~name == "SYSPRINT" | fl~name == "SYSIN" then iterate
+    if fl~isOpen = 1 then self~closeFile(fl, "")
+  end
+  return .nil
+
+/* close a file: what was written is kept for the result and for a later    */
+/* OPEN, and handed to the host. ended is "" at a CLOSE statement and the     */
+/* outcome of the run when the file was still open at the end.                */
+::method closeFile
+  use arg fl, ended
+  if fl~pending \== .nil then do
+    if ended == "PAUSED" then fl~pending = .nil
+    else self~flushLocate(fl)
+  end
+  data = .nil
+  if fl~mode == "OUTPUT" | fl~mode == "UPDATE" then do
+    if fl~hostMode = 1 then data = .nil
+    else if fl~kind == "RECORD" then data = fl~records
+    else if fl~stream \== .nil then data = fl~stream~text
+    if data \== .nil then self~written[fl~title] = data
+  end
+  if self~fileHost \== .nil then self~fileHost~close(fl~name, fl~title, fl~mode, fl~kind, data, ended)
+  fl~isOpen = 0
+  fl~records = .nil
+  fl~stream = .nil
+  fl~next = 1
+  fl~mode = ""
+  fl~kind = ""
+  fl~current = 0
+  fl~hostMode = 0
+  fl~attrs = fl~declared
+
+::method endfile
+  use arg name
+  extra = .directory~new
+  extra~onfile = name
+  self~raiseCond("ENDFILE:"name, 70, "the end of file" name "is reached", extra)
+
+/* ---------------------------------------------------- record statements */
+/* open a record file for a statement, if it is not open; .false when it could not be */
+::method recordFile
+  use arg s, f, mode
+  fl = self~getFile(s~file, f)
+  if fl~isOpen \= 1 then self~openFile(fl, mode, "RECORD")
+  if fl~isOpen \= 1 then return .nil
+  if fl~kind \== "RECORD" then self~raiseError(1002, s~kind "on file" fl~name", which is a STREAM file")
+  if s~options \== .nil & fl~hostMode \= 1 then do
+    /* AS/400 PL/I: POSITION and KEYSEARCH of READ say which record is meant, */
+    /* and the interpreter can answer that for a file it holds itself         */
+    if \(self~dialect~readOptions & s~kind == "READ") then,
+      self~refuse("FILE", s~kind "with OPTIONS("s~options"): the options belong to the system that holds the file. They are handed to a file host that answers RECORD-AT-A-TIME; this file is not held that way")
+  end
+  return fl
+
+/* OPTIONS of a READ on a file the interpreter holds: (POSITION, KEYSEARCH), .nil for one not written */
+::method readOptions
+  use arg s, fl
+  pos = .nil
+  ks = .nil
+  rest = s~options~upper~translate(" ", ",")
+  do while rest~strip \== ""
+    rest = rest~strip
+    parse var rest word "(" arg ")" tail
+    if word~words > 1 | rest~pos("(") = 0 then do
+      parse var rest word tail
+      arg = ""
+    end
+    word = word~strip
+    arg = arg~strip
+    rest = tail
+    select
+      when word == "POSITION" then do
+        if arg == "NXT" then arg = "NEXT"
+        if arg == "PRV" then arg = "PREVIOUS"
+        if "NEXT PREVIOUS FIRST LAST NXTUNQ PRVUNQ NXTEQL PRVEQL"~wordPos(arg) = 0 then self~refuse("FILE", "READ with POSITION("arg"): AS/400 PL/I has NEXT, PREVIOUS, FIRST, LAST, NXTUNQ, PRVUNQ, NXTEQL and PRVEQL (manual p. 11-12 and 11-13)")
+        pos = arg
+      end
+      when word == "KEYSEARCH" then do
+        if "EQUAL AFTER BEFORE EQLAFT EQLBFR"~wordPos(arg) = 0 then self~refuse("FILE", "READ with KEYSEARCH("arg"): AS/400 PL/I has EQUAL, AFTER, BEFORE, EQLAFT and EQLBFR (manual p. 11-13)")
+        ks = arg
+      end
+      when "RECORD INDICATORS NBRKEYFLDS MODIFIED"~wordPos(word) > 0 then,
+        self~refuse("FILE", "READ with OPTIONS("word"): record formats, indicators and the fields of a key belong to the system that holds the file. They are handed to a file host that answers RECORD-AT-A-TIME; file" fl~name "is not held that way")
+      otherwise self~refuse("FILE", "READ with OPTIONS("word"): AS/400 PL/I has no such option of READ (manual p. 11-12 to 11-14)")
+    end
+  end
+  if s~keyE \== .nil & pos \== .nil then self~refuse("FLAVOUR", "READ with KEY and POSITION together: they are mutually exclusive in AS/400 PL/I (manual p. 11-12)")
+  if s~keyE == .nil & ks \== .nil then self~refuse("FLAVOUR", "READ with KEYSEARCH and no KEY: KEYSEARCH is not allowed if KEY is not specified (manual p. 11-13)")
+  return .array~of(pos, ks)
+
+/* the index of the record a KEYSEARCH means, 0 when there is none; the records lie in the order of their keys */
+::method searchKey
+  use arg fl, keyText, how
+  sp = self~keySpec(fl)
+  want = self~dialect~collate(keyText~left(sp[2]))
+  eq = 0
+  after = 0
+  before = 0
+  i = 0
+  do r over fl~records
+    i = i + 1
+    k = self~dialect~collate(self~dialect~fromRecord(r~substr(sp[1], sp[2])))
+    if k == want then eq = i
+    else if k << want then before = i
+    else if after = 0 then after = i
+  end
+  select
+    when how == "AFTER" then return after
+    when how == "BEFORE" then return before
+    when how == "EQLAFT" then return (eq > 0)~?(eq, after)
+    when how == "EQLBFR" then return (eq > 0)~?(eq, before)
+    otherwise return eq
+  end
+
+::method keySpec
+  use arg fl
+  sp = self~keySpecs[fl~title~upper]
+  if sp == .nil then sp = self~keySpecs[fl~name]
+  if sp == .nil then self~refuse("FILE", "file" fl~name "is used with a key, and the host has not said where the key lies in its records: e~keyed(name, start, length)")
+  return sp
+
+/* a key as text, as it lies in a record of the file */
+::method keyBytes
+  use arg fl, keyText
+  if fl~hostMode = 1 & self~keySpecs[fl~title~upper] == .nil & self~keySpecs[fl~name] == .nil then return self~dialect~toRecord(keyText)
+  return self~dialect~toRecord(keyText~left(self~keySpec(fl)[2]))
+
+/* the index of the record with a key, 0 when there is none */
+::method findKey
+  use arg fl, keyText
+  sp = self~keySpec(fl)
+  want = self~keyBytes(fl, keyText)
+  i = 0
+  do r over fl~records
+    i = i + 1
+    if r~substr(sp[1], sp[2]) == want then return i
+  end
+  return 0
+
+::method keyCond
+  use arg fl, oncode, what, keyText
+  extra = .directory~new
+  extra~onfile = fl~name
+  extra~onkey = keyText
+  self~raiseCond("KEY:"fl~name, oncode, what, extra)
+
+::method xREAD
+  use arg s, f
+  fl = self~recordFile(s, f, "INPUT")
+  if fl == .nil then return .nil
+  if fl~mode == "OUTPUT" then self~raiseError(1002, "READ on file" fl~name", which is open for OUTPUT")
+  ro = .array~of(.nil, .nil)
+  if s~options \== .nil & fl~hostMode \= 1 then ro = self~readOptions(s, fl)
+  if s~keyE \== .nil then do
+    keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+    rec = .nil
+    if fl~hostMode = 1 then rec = self~fileHost~readKey(fl~name, self~keyBytes(fl, keyText), s~options)
+    else do
+      if ro[2] == .nil then idx = self~findKey(fl, keyText)
+      else idx = self~searchKey(fl, keyText, ro[2])
+      if idx > 0 then do
+        rec = fl~records[idx]
+        fl~current = idx
+        fl~next = idx + 1
+      end
+    end
+    if rec == .nil then do
+      self~keyCond(fl, 51, "no record of file" fl~name "has the key '"keyText"'", keyText)
+      return .nil
+    end
+  end
+  else do
+    if fl~hostMode = 1 then do
+      rec = self~fileHost~readNext(fl~name, s~options)
+      /* the next record has another key (POSITION(NXTEQL), manual p. 7-18) */
+      if rec \== .nil then if rec == "KEY" then do
+        self~keyCond(fl, 51, "the next record of file" fl~name "has not the key that was asked for", "")
+        return .nil
+      end
+    end
+    else do
+      rec = .nil
+      p = fl~next
+      if ro[1] \== .nil then do
+        here = fl~next - 1
+        if fl~current > 0 then here = fl~current
+        how = ro[1]
+        if how~right(3) == "UNQ" | how~right(3) == "EQL" then sp = self~keySpec(fl)
+        select
+          when how == "FIRST" then p = 1
+          when how == "LAST" then p = fl~records~items
+          when how == "PREVIOUS" | how == "PRVUNQ" then p = here - 1
+          when how == "NXTEQL" | how == "PRVEQL" then do
+            /* the keys of a file held here are all different: a neighbour never has the key of the record in hand */
+            p = fl~next
+            if how == "PRVEQL" then p = here - 1
+            if p >= 1 & p <= fl~records~items then do
+              self~keyCond(fl, 51, "the" (how == "NXTEQL")~?("next", "previous") "record of file" fl~name "has not the key of the record in hand", "")
+              return .nil
+            end
+          end
+          otherwise nop
+        end
+      end
+      if p >= 1 & p <= fl~records~items then do
+        rec = fl~records[p]
+        fl~current = p
+        fl~next = p + 1
+      end
+    end
+    if rec == .nil then do
+      self~endfile(fl~name)
+      return .nil
+    end
+  end
+  if s~setRef \== .nil then do
+    /* locate mode: the pointer is set to the record where it lies */
+    buf = .PlVar~new(.PlType~char(rec~length), "the record of" fl~name)
+    buf~recBytes = rec
+    buf~v = ""
+    self~store(self~resolveRef(s~setRef, f), .PlVal~new(buf, .PlType~other("PTR")))
+    if s~keyTo \== .nil then self~refuse("UNSUPPORTED", "READ with SET and KEYTO together is not supported")
+    return .nil
+  end
+  st = self~resolveRef(s~into, f)
+  need = self~recordSize(st)
+  if rec~length > need then do
+    extra = .directory~new
+    extra~onfile = fl~name
+    self~raiseCond("RECORD:"fl~name, 21, "a record of" rec~length "bytes is read into" st~name", which holds" need, extra)
+  end
+  if rec~length < need & self~dialect~shortRecordRaises then do
+    extra = .directory~new
+    extra~onfile = fl~name
+    self~raiseCond("RECORD:"fl~name, 22, "a record of" rec~length "bytes is read into" st~name", which holds" need": the rest of the variable would be undefined", extra)
+  end
+  if rec~length < need then do
+    self~note("RECORD_SHORT", "a record of" rec~length "bytes is read into" st~name", which holds" need": it is filled up with blanks, as a fixed-length dataset would have held them")
+    rec = rec || self~dialect~toRecord(" "~copies(need - rec~length))
+  end
+  self~deserialize(st, rec, 1)
+  self~flushStorage(st)
+  if s~keyTo \== .nil then do
+    sp = self~keySpec(fl)
+    k = self~dialect~fromRecord(rec~substr(sp[1], sp[2]))
+    self~store(self~resolveRef(s~keyTo, f), .PlVal~new(k, .PlType~char(k~length)))
+  end
+  return .nil
+
+::method xWRITE
+  use arg s, f
+  fl = self~recordFile(s, f, "OUTPUT")
+  if fl == .nil then return .nil
+  if fl~mode == "INPUT" then self~raiseError(1002, "WRITE on file" fl~name", which is open for INPUT")
+  self~flushLocate(fl)
+  rec = self~serialize(self~resolveRef(s~into, f))
+  keyText = .nil
+  if s~keyE \== .nil then keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+  self~writeRecord(fl, rec, keyText, s~options)
+  return .nil
+
+/* LOCATE variable FILE(f): storage for the record is made and the pointer   */
+/* set; the record goes to the file at the next LOCATE or WRITE on the file, */
+/* or when the file is closed.                                               */
+::method xLOCATE
+  use arg s, f
+  fl = self~recordFile(s, f, "OUTPUT")
+  if fl == .nil then return .nil
+  if fl~mode \== "OUTPUT" then self~raiseError(1002, "LOCATE on file" fl~name", which is not open for OUTPUT")
+  self~flushLocate(fl)
+  name = s~into~parts[1]~name
+  thing = self~lookup(f, name)
+  if thing == .nil then self~refuse("LOCATE", name "is not declared")
+  if \thing~isA(.PlBased) then self~refuse("LOCATE", name "is not BASED: LOCATE builds the record in based storage")
+  d = thing~decl
+  st = self~alloc(d, thing~frame)
+  st~origin = d
+  pn = s~setRef
+  pf = f
+  if pn == .nil then do
+    pn = d~basedRef
+    pf = thing~frame
+  end
+  if pn == .nil then self~refuse("LOCATE", name "is BASED with no pointer named; write LOCATE" name "FILE(...) SET(pointer)")
+  self~store(self~resolveRef(pn, pf), .PlVal~new(st, .PlType~other("PTR")))
+  keyText = .nil
+  if s~keyE \== .nil then keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+  fl~pending = .array~of(st, keyText)
+  return .nil
+
+/* write the record of the last LOCATE, if one waits */
+::method flushLocate
+  use arg fl
+  pd = fl~pending
+  if pd == .nil then return
+  fl~pending = .nil
+  self~writeRecord(fl, self~serialize(pd[1]), pd[2], .nil)
+
+::method writeRecord
+  use arg fl, rec, keyText, options
+  if fl~hostMode = 1 then do
+    kb = .nil
+    if keyText \== .nil then kb = self~keyBytes(fl, keyText)
+    if self~fileHost~write(fl~name, rec, kb, options) \== .true then,
+      self~keyCond(fl, 52, "file" fl~name "did not take the record" || (keyText == .nil)~?("", " with the key '"keyText"': the key is there already"), keyText)
+    return .nil
+  end
+  if keyText == .nil & fl~mode \== "UPDATE" then do
+    fl~records~append(rec)
+    return .nil
+  end
+  if keyText == .nil then do
+    if self~keySpecs[fl~title~upper] == .nil & self~keySpecs[fl~name] == .nil then do
+      fl~records~append(rec)
+      return .nil
+    end
+  end
+  sp = self~keySpec(fl)
+  rk = rec~substr(sp[1], sp[2])
+  shown = self~dialect~fromRecord(rk)
+  if keyText \== .nil then if self~keyBytes(fl, keyText) \== rk then,
+    self~note("KEY_MISMATCH", "KEYFROM is '"keyText"' and the key field of the record holds '"shown"': the record is filed under what its key field holds")
+  before = 0
+  i = 0
+  do r over fl~records
+    i = i + 1
+    k = r~substr(sp[1], sp[2])
+    if k == rk then do
+      self~keyCond(fl, 52, "file" fl~name "has a record with the key '"shown"' already", shown)
+      return .nil
+    end
+    if self~dialect~collate(self~dialect~fromRecord(k)) << self~dialect~collate(shown) then before = i
+  end
+  if before = 0 then fl~records~insert(rec, .nil)
+  else fl~records~insert(rec, before)
+  if before < fl~next - 1 then fl~next = fl~next + 1
+  return .nil
+
+/* the record a REWRITE or DELETE means: by key, or the one read last */
+::method target
+  use arg s, f, fl
+  if s~keyE \== .nil then do
+    keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+    idx = self~findKey(fl, keyText)
+    if idx = 0 then self~keyCond(fl, 51, "no record of file" fl~name "has the key '"keyText"'", keyText)
+    return idx
+  end
+  if fl~current = 0 then self~raiseError(1014, s~kind "on file" fl~name "without KEY, and no record was read before it")
+  return fl~current
+
+::method xREWRITE
+  use arg s, f
+  fl = self~recordFile(s, f, "UPDATE")
+  if fl == .nil then return .nil
+  if fl~mode \== "UPDATE" then self~raiseError(1002, "REWRITE on file" fl~name", which is open for" fl~mode "and not for UPDATE")
+  rec = self~serialize(self~resolveRef(s~into, f))
+  if fl~hostMode = 1 then do
+    keyText = .nil
+    kb = .nil
+    if s~keyE \== .nil then do
+      keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+      kb = self~keyBytes(fl, keyText)
+    end
+    if self~fileHost~rewrite(fl~name, rec, kb, s~options) \== .true then self~keyCond(fl, 51, "file" fl~name "has no such record to rewrite", keyText)
+    return .nil
+  end
+  idx = self~target(s, f, fl)
+  if idx > 0 then fl~records[idx] = rec
+  return .nil
+
+::method xDELETE
+  use arg s, f
+  fl = self~recordFile(s, f, "UPDATE")
+  if fl == .nil then return .nil
+  if fl~mode \== "UPDATE" then self~raiseError(1002, "DELETE on file" fl~name", which is open for" fl~mode "and not for UPDATE")
+  if fl~hostMode = 1 then do
+    keyText = .nil
+    kb = .nil
+    if s~keyE \== .nil then do
+      keyText = self~toChar(self~scalar(self~ev(s~keyE, f)))
+      kb = self~keyBytes(fl, keyText)
+    end
+    if self~fileHost~delete(fl~name, kb, s~options) \== .true then self~keyCond(fl, 51, "file" fl~name "has no such record to delete", keyText)
+    return .nil
+  end
+  idx = self~target(s, f, fl)
+  if idx > 0 then do
+    fl~records~delete(idx)
+    if idx < fl~next then fl~next = fl~next - 1
+    fl~current = 0
+  end
+  return .nil
+
+/* ------------------------------------------- records as bytes of storage */
+::method recordSize
+  use arg st
+  if st~isA(.PlArray) then do
+    n = 0
+    do c over st~cells
+      if c~isA(.PlVar) then n = n + c~pad
+      n = n + self~recordSize(c)
+    end
+    return n
+  end
+  if st~isA(.PlStruct) then do
+    n = 0
+    do k over st~names
+      c = st~kids[k]
+      if c~isA(.PlVar) then n = n + c~pad
+      n = n + self~recordSize(c)
+    end
+    return n
+  end
+  t = st~t
+  select
+    when t~kind == "CHAR" then return t~len + (t~varying = 1)~?(2, 0)
+    when t~kind == "PIC" then return t~len
+    when t~kind == "FIXED" & t~base == "DEC" then return t~p % 2 + 1
+    when t~kind == "FIXED" then return self~dialect~fixedBinBits(t~p) / 8
+    when t~kind == "FLOAT" then do
+      n = self~dialect~floatBytes(t)
+      if n = 0 then self~refuse("RECORD_LAYOUT", st~name "is" t~text": extended floating point has no byte model")
+      return n
+    end
+    when t~kind == "PTR" then return self~dialect~pointerBytes
+    when t~kind == "BIT" & st~bitRun \== .nil then do
+      if st~bitRun[1] == st then return st~runSize
+      return 0
+    end
+    otherwise self~refuse("RECORD_LAYOUT", st~name "is" t~text": its bytes in a record are not modelled (CHARACTER, PICTURE, FIXED DECIMAL, FIXED BINARY, FLOAT, POINTER and BIT of fixed length are)")
+  end
+
+::method serialize
+  use arg st
+  if st~isA(.PlArray) then do
+    out = ""
+    do c over st~cells
+      if c~isA(.PlVar) then out = out || "00"x~copies(c~pad)
+      out = out || self~serialize(c)
+    end
+    return out
+  end
+  if st~isA(.PlStruct) then do
+    out = ""
+    do k over st~names
+      c = st~kids[k]
+      if c~isA(.PlVar) then out = out || "00"x~copies(c~pad)
+      out = out || self~serialize(c)
+    end
+    return out
+  end
+  n = self~recordSize(st)
+  if st~t~kind == "BIT" then do
+    if n = 0 then return ""
+    do m over st~bitRun
+      val = self~load(m)
+    end
+    return self~runImage(st)[1]
+  end
+  val = self~load(st)
+  t = st~t
+  v = val~v
+  select
+    when t~kind == "CHAR" then do
+      if t~varying = 1 then return self~binBytes(v~length, 2) || self~encode(v~left(t~len))
+      return self~encode(v)
+    end
+    when t~kind == "PIC" then return self~encode(self~toChar(val))
+    when t~kind == "FLOAT" then return self~floatBytesOf(v, n)
+    when t~kind == "PTR" then do
+      if \self~storageView then self~note("POINTER_IN_RECORD", st~name "is a POINTER and goes into a record. An address means something only to the run that made it: a program that reads it back later has bytes, not a pointer")
+      if v~isA(.String) then return self~dialect~nullPointerHex~x2c
+      return self~binBytes(self~addressOf(v), n)
+    end
+    when t~base == "DEC" then do
+      digs = (v~abs * 10 ** t~q)~trunc~right(2 * n - 1, "0")
+      return (digs || (v < 0)~?("D", "C"))~x2c
+    end
+    otherwise return self~binBytes((v * 2 ** t~q)~trunc, n)
+  end
+
+/* --------------------------------------------- floating point as bytes */
+/* Two forms: the hexadecimal form of System/360 (sign, a power of 16 in   */
+/* excess 64, 6 or 14 hexadecimal digits of fraction) and the binary form  */
+/* of IEEE 754 (sign, exponent, 23 or 52 bits of fraction).                */
+::method floatBytesOf
+  use arg v, n
+  numeric digits 60
+  if self~dialect~floatForm == "HEX" then do
+    if v = 0 then return "00"x~copies(n)
+    neg = (v < 0)
+    m = v~abs
+    e = 0
+    do while m >= 1
+      m = m / 16
+      e = e + 1
+    end
+    do while m < 1 / 16
+      m = m * 16
+      e = e - 1
+    end
+    digs = 2 * n - 2
+    f = (m * 16 ** digs + 0.5)~trunc
+    if f >= 16 ** digs then do
+      f = f / 16
+      e = e + 1
+    end
+    ch = 64 + e
+    if ch > 127 then self~raiseCond("OVERFLOW", 300, "the floating-point value" v "is beyond what" n "bytes can hold")
+    if ch < 0 then return "00"x~copies(n)
+    sign = 0
+    if neg then sign = 128
+    if n = 16 then do
+      /* extended: two long numbers. The second has the next 14 digits and a  */
+      /* characteristic 14 less; digs was 30 for it, 28 are there             */
+      f = (m * 16 ** 28 + 0.5)~trunc
+      if f >= 16 ** 28 then do
+        f = f / 16
+        ch = ch + 1
+        if ch > 127 then self~raiseCond("OVERFLOW", 300, "the floating-point value" v "is beyond what" n "bytes can hold")
+      end
+      hi = f % 16 ** 14
+      lo = f // 16 ** 14
+      lowCh = (ch - 14) // 128
+      if lowCh < 0 then lowCh = lowCh + 128
+      return (sign + ch)~d2c || hi~d2x(14)~x2c || (sign + lowCh)~d2c || lo~d2x(14)~x2c
+    end
+    return (sign + ch)~d2c || f~d2x(digs)~x2c
+  end
+  /* IEEE 754 */
+  if n = 4 then do
+    ebits = 8
+    fbits = 23
+  end
+  else do
+    ebits = 11
+    fbits = 52
+  end
+  bias = 2 ** (ebits - 1) - 1
+  if v = 0 then b = "00"x~copies(n)
+  else do
+    neg = (v < 0)
+    m = v~abs
+    e = 0
+    do while m >= 2
+      m = m / 2
+      e = e + 1
+    end
+    do while m < 1
+      m = m * 2
+      e = e - 1
+    end
+    f = ((m - 1) * 2 ** fbits + 0.5)~trunc
+    if f >= 2 ** fbits then do
+      f = 0
+      e = e + 1
+    end
+    if e + bias >= 2 ** ebits - 1 then self~raiseCond("OVERFLOW", 300, "the floating-point value" v "is beyond what" n "bytes can hold")
+    if e + bias <= 0 then b = "00"x~copies(n)
+    else do
+      whole = neg * 2 ** (ebits + fbits) + (e + bias) * 2 ** fbits + f
+      b = whole~d2x(2 * n)~x2c
+    end
+  end
+  if self~dialect~byteOrder == "LITTLE" then return b~reverse
+  return b
+
+/* the value of floating-point bytes, or .nil when they are no number */
+::method floatValueOf
+  use arg raw
+  numeric digits 60
+  n = raw~length
+  if self~dialect~floatForm == "HEX" then do
+    ch = raw~left(1)~c2d
+    neg = (ch >= 128)
+    if neg then ch = ch - 128
+    if n = 16 then do
+      f = raw~substr(2, 7)~c2x~x2d * 16 ** 14 + raw~substr(10, 7)~c2x~x2d
+      if f = 0 then return 0
+      v = f / 16 ** 28 * 16 ** (ch - 64)
+      if neg then v = -v
+      return v
+    end
+    f = raw~substr(2)~c2x~x2d
+    if f = 0 then return 0
+    v = f / 16 ** (2 * n - 2) * 16 ** (ch - 64)
+    if neg then v = -v
+    return v
+  end
+  if self~dialect~byteOrder == "LITTLE" then raw = raw~reverse
+  if n = 4 then do
+    ebits = 8
+    fbits = 23
+  end
+  else do
+    ebits = 11
+    fbits = 52
+  end
+  whole = raw~c2x~x2d
+  neg = (whole >= 2 ** (ebits + fbits))
+  if neg then whole = whole - 2 ** (ebits + fbits)
+  ex = whole % 2 ** fbits
+  f = whole // 2 ** fbits
+  if ex = 2 ** ebits - 1 then return .nil
+  bias = 2 ** (ebits - 1) - 1
+  if ex = 0 then v = f / 2 ** fbits * 2 ** (1 - bias)
+  else v = (1 + f / 2 ** fbits) * 2 ** (ex - bias)
+  if neg then v = -v
+  return v
+
+/* ------------------------------------------------------------ the sort */
+/* CALL PLISRTA(sort, record, storage, code): the records of SORTIN come  */
+/* out in SORTOUT in the order of the SORT FIELDS=(place, length, form,   */
+/* A or D, ...) statement. PLISRTB takes the records from a function      */
+/* (E15: it returns a record and calls PLIRETC(12), and PLIRETC(8) when   */
+/* there are no more); PLISRTC gives each sorted record to a procedure    */
+/* (E35); PLISRTD does both. Forms: CH, BI, ZD, PD, FI. Records with the  */
+/* same fields keep their order.                                          */
+::method sortCall
+  use arg name, argNodes, f
+  kind = name~substr(7)
+  need = 4 + (kind \== "A") + (kind == "D")
+  if argNodes == .nil then argNodes = .array~new
+  if argNodes~items < need then self~refuse("ARGUMENTS", "CALL" name "needs" need "arguments: the SORT statement, the RECORD statement, the storage, the return code" || (kind == "A")~?("", ", and the procedures"))
+  stmt = self~toChar(self~scalar(self~ev(argNodes[1], f)))~upper~space(0)
+  parse var stmt "FIELDS=(" spec ")"
+  if spec == "" then self~refuse("SORT", name": the first argument has no FIELDS=(...): '"stmt"'")
+  parts = spec~makeArray(",")
+  if parts~items // 4 \= 0 then self~refuse("SORT", name": FIELDS=("spec") is not groups of four: place, length, form, A or D")
+  fields = .array~new
+  do i = 1 to parts~items by 4
+    if \parts[i]~dataType("W") | \parts[i + 1]~dataType("W") then self~refuse("SORT", name": place and length in FIELDS=("spec") are not whole numbers")
+    if "CH BI ZD PD FI"~wordPos(parts[i + 2]) = 0 then self~refuse("SORT", name": the form" parts[i + 2] "is not modelled; CH, BI, ZD, PD and FI are")
+    if "A D"~wordPos(parts[i + 3]) = 0 then self~refuse("SORT", name": the order" parts[i + 3] "is neither A nor D")
+    fields~append(.array~of(parts[i], parts[i + 1], parts[i + 2], parts[i + 3]))
+  end
+  recs = .array~new
+  if kind == "A" | kind == "C" then do
+    ds = self~written["SORTIN"]
+    if ds == .nil then ds = self~datasets["SORTIN"]
+    if ds == .nil then do
+      self~note("SORT_NO_INPUT", name": the host gave the interpreter no dataset SORTIN; the return code is 16")
+      self~store(self~resolveRef(argNodes[4], f), .PlVal~new(16, .PlType~fixed("BIN", 31, 0)))
+      return
+    end
+    if ds~isA(.String) then ds = ds~makeArray("0A"x)
+    do r over ds
+      recs~append(r)
+    end
+  end
+  else do
+    e15 = self~entryArg(argNodes[5], f, name)
+    do forever
+      self~retcode = 0
+      got = self~callFunction(e15, .array~new, f)
+      if self~retcode = 8 then leave
+      if self~retcode \= 12 then self~refuse("SORT", name": the input procedure" e15~name "came back with PLIRETC("self~retcode"); 12 gives a record, 8 says there are no more")
+      recs~append(self~dialect~toRecord(self~toChar(self~scalar(got))))
+      if recs~items > 1000000 then self~refuse("SORT", name": the input procedure" e15~name "gave a million records and no PLIRETC(8)")
+    end
+  end
+  keyed = .array~new
+  n = 0
+  do r over recs
+    n = n + 1
+    k = .array~new
+    do fd over fields
+      if fd[1] + fd[2] - 1 > r~length then self~refuse("SORT", name": record" n "has" r~length "bytes and the field at" fd[1] "of length" fd[2] "lies beyond it")
+      k~append(self~sortKey(r~substr(fd[1], fd[2]), fd[3], name, n))
+    end
+    keyed~append(.array~of(k, r))
+  end
+  keyed = keyed~stableSortWith(.PlSortOrder~new(fields))
+  if kind == "A" | kind == "B" then do
+    out = .array~new
+    do kr over keyed
+      out~append(kr[2])
+    end
+    self~written["SORTOUT"] = out
+  end
+  else do
+    e35 = self~entryArg(argNodes[need], f, name)
+    do kr over keyed
+      lit = .directory~new
+      lit~kind = "STR"
+      lit~val = self~dialect~fromRecord(kr[2])
+      lit~line = f~line
+      self~retcode = 0
+      self~invoke(e35, .array~of(lit), f)
+      if self~retcode = 8 then leave
+    end
+  end
+  self~retcode = 0
+  self~store(self~resolveRef(argNodes[4], f), .PlVal~new(0, .PlType~fixed("BIN", 31, 0)))
+
+::method entryArg
+  use arg node, f, name
+  /* the name of a procedure here is the procedure, not a call of it */
+  if node~kind == "REF" then if node~ptr == .nil & node~parts~items = 1 then if node~parts[1]~args == .nil then do
+    thing = self~lookup(f, node~parts[1]~name)
+    if thing \== .nil then if thing~isA(.PlEntry) then return thing
+  end
+  v = self~ev(node, f)
+  if v~isA(.PlVal) then v = v~v
+  if \v~isA(.PlEntry) then self~refuse("ARGUMENTS", name": an argument that must be a procedure is not one")
+  return v
+
+/* what a field is compared by: a text that sorts right, or a number */
+::method sortKey
+  use arg raw, form, name, n
+  select
+    when form == "CH" then return self~dialect~collate(self~dialect~fromRecord(raw))
+    when form == "BI" then return raw~c2x
+    when form == "FI" then return self~binValue(raw)
+    when form == "PD" then do
+      hex = raw~c2x
+      digits = hex~left(hex~length - 1)
+      if digits~verify("0123456789") > 0 | "ABCDEF"~pos(hex~right(1)) = 0 then self~refuse("SORT", name": record" n "has X'"hex"' where a packed decimal field (PD) is said to be")
+      if "BD"~pos(hex~right(1)) > 0 then return -digits
+      return digits~abs
+    end
+    otherwise
+      /* ZD: a digit a byte; the last byte has the sign in its zone. Text files have plain digits. */
+      digits = ""
+      neg = .false
+      do i = 1 to raw~length
+        b = raw~substr(i, 1)
+        if b~datatype("W") then digits = digits || b
+        else do
+          hx = b~c2x
+          if hx~right(1)~verify("0123456789") > 0 then self~refuse("SORT", name": record" n "has X'"raw~c2x"' where a zoned decimal field (ZD) is said to be")
+          digits = digits || hx~right(1)
+          if i = raw~length then if "BD"~pos(hx~left(1)) > 0 then neg = .true
+        end
+      end
+      if neg then return -digits
+      return digits~abs
+  end
+
+/* --------------------------------------------------- pointers as bytes */
+/* The engine has no real addresses. The first time a pointer is wanted as  */
+/* bytes, what it points to is given a number: X'00100000' and then every   */
+/* 16 after it. The bytes of a pointer are that number. Read back, the      */
+/* number finds the same storage again, freed or not. Any other bytes are   */
+/* not a pointer of this run, and their use is refused.                     */
+::method addressOf
+  use arg target
+  a = self~addrOf[target]
+  if a == .nil then do
+    a = self~addrNext
+    self~addrNext = a + 16
+    self~addrOf[target] = a
+    self~addrBack[a] = target
+  end
+  return a
+
+::method binBytes
+  use arg n, bytes
+  b = n~d2c(bytes)
+  if self~dialect~byteOrder == "LITTLE" then return b~reverse
+  return b
+
+::method deserialize
+  use arg st, rec, pos
+  if st~isA(.PlArray) then do
+    do c over st~cells
+      if c~isA(.PlVar) then pos = pos + c~pad
+      pos = self~deserialize(c, rec, pos)
+    end
+    return pos
+  end
+  if st~isA(.PlStruct) then do
+    do k over st~names
+      c = st~kids[k]
+      if c~isA(.PlVar) then pos = pos + c~pad
+      pos = self~deserialize(c, rec, pos)
+    end
+    return pos
+  end
+  n = self~recordSize(st)
+  raw = rec~substr(pos, n)
+  t = st~t
+  if t~kind == "BIT" then do
+    if st~bitRun[1] == st then self~runFill(st, raw, "1"~copies(n))
+    return pos + n
+  end
+  st~bad = .nil
+  select
+    when t~kind == "CHAR" then do
+      if t~varying = 1 then do
+        l = self~binValue(raw~left(2))
+        if l < 0 | l > t~len then st~bad = raw~c2x
+        else st~v = self~decode(raw~substr(3, l))
+      end
+      else st~v = self~decode(raw)
+    end
+    when t~kind == "PIC" then do
+      hexRaw = raw~c2x
+      raw = self~decode(raw)
+      if t~pic~numeric then do
+        v = t~pic~value(raw)
+        if v == .nil then st~bad = hexRaw
+        else st~v = v
+      end
+      else do
+        if t~pic~fits(raw) then st~v = raw
+        else st~bad = hexRaw
+      end
+    end
+    when t~kind == "PTR" then do
+      if raw~c2x == self~dialect~nullPointerHex then st~v = "NULL"
+      else do
+        tgt = self~addrBack[self~binValue(raw)]
+        if tgt == .nil then st~bad = raw~c2x
+        else st~v = tgt
+      end
+    end
+    when t~kind == "FLOAT" then do
+      fv = self~floatValueOf(raw)
+      if fv == .nil then st~bad = raw~c2x
+      else st~v = self~roundSig(fv, self~storeDigits(t))
+    end
+    when t~base == "DEC" then do
+      hx = raw~c2x
+      digs = hx~left(hx~length - 1)
+      sign = hx~right(1)
+      if digs~verify("0123456789") > 0 | "ABCDEF"~pos(sign) = 0 then st~bad = hx
+      else do
+        v = digs / (10 ** t~q)
+        if sign == "D" | sign == "B" then v = -v
+        st~v = v
+      end
+    end
+    otherwise st~v = self~binValue(raw) / (2 ** t~q)
+  end
+  return pos + n
+
+/* characters as bytes: of a record, or of storage when a view is being made */
+::method encode
+  use arg text
+  if self~storageView then return self~dialect~toStorage(text)
+  return self~dialect~toRecord(text)
+::method decode
+  use arg bytes
+  if self~storageView then return self~dialect~fromStorage(bytes)
+  return self~dialect~fromRecord(bytes)
+
+::method binValue
+  use arg raw
+  if self~dialect~byteOrder == "LITTLE" then raw = raw~reverse
+  return raw~c2d(raw~length)
+
+/* ---------------------------------------------------------- data lists */
+/* every single variable inside a piece of storage, in order */
+/* ------------------------------------------------ alignment in structures */
+/* The mapping of the IBM compilers: the members are taken in pairs from the */
+/* left. A unit has a length, an alignment and the place of its first byte   */
+/* past a boundary of that alignment (its hang). The next member is put on   */
+/* its own boundary and the unit before it is moved up to it, so that the    */
+/* padding between them is the least that both alignments allow. That        */
+/* padding is kept in the first single member of the one that follows.       */
+/* Answers (length, alignment, hang), or .nil when a member has no bytes.    */
+::method mapUnit
+  use arg st, d, unal, expl = .false
+  if d \== .nil then do
+    if d~unaligned == 1 then do
+      unal = .true
+      expl = .false
+    end
+    if d~aligned == 1 then do
+      unal = .false
+      expl = .true
+    end
+  end
+  if st~isA(.PlVar) then return self~mapLeaf(st, unal, expl)
+  parts = .array~new
+  decls = .array~new
+  if st~isA(.PlArray) then do c over st~cells
+    parts~append(c)
+    decls~append(.nil)
+  end
+  else do
+    i = 0
+    do nm over st~names
+      i = i + 1
+      parts~append(st~kids[nm])
+      kd = .nil
+      if d \== .nil then if d~kids \== .nil then kd = d~kids[i]
+      decls~append(kd)
+    end
+  end
+  u = .nil
+  i = 0
+  do p over parts
+    i = i + 1
+    pd = decls[i]
+    if st~isA(.PlArray) then do
+      /* the elements of an array share the declaration, without its bounds */
+      e = self~mapElement(p, d, unal, expl)
+    end
+    else e = self~mapUnit(p, pd, unal, expl)
+    if e == .nil then return .nil
+    if u == .nil then do
+      u = e
+      iterate
+    end
+    lu = u[1]
+    au = u[2]
+    hu = u[3]
+    le = e[1]
+    ae = e[2]
+    he = e[3]
+    padding = (he - lu - hu) // min(au, ae)
+    if padding < 0 then padding = padding + min(au, ae)
+    first = .array~new
+    self~leaves(p, first)
+    if first~items > 0 then first[1]~padBits = padding
+    if au >= ae then hang = hu
+    else do
+      hang = (he - lu - padding) // ae
+      if hang < 0 then hang = hang + ae
+    end
+    u = .array~of(lu + padding + le, max(au, ae), hang)
+  end
+  if u == .nil then return .array~of(0, 8, 0)
+  return u
+
+/* one element of an array: a single value or a structure */
+::method mapElement
+  use arg p, d, unal, expl
+  if p~isA(.PlVar) then return self~mapLeaf(p, unal, expl)
+  return self~mapUnit(p, d, unal, expl)
+
+/* a single value as a unit: its length, its boundary and its hang, all in bits. */
+/* A bit string is on a bit boundary; on a byte only when ALIGNED was written    */
+/* for it or for a structure it is in.                                           */
+::method mapLeaf
+  use arg st, unal, expl
+  k = st~t~kind
+  st~pad = 0
+  st~padBits = 0
+  st~bitRun = .nil
+  if k == "BIT" then do
+    if st~t~varying = 1 then return .nil
+    a = 1
+    if expl & \unal then a = 8
+    return .array~of(st~t~len, a, 0)
+  end
+  if k \== "CHAR" & k \== "PIC" & k \== "FIXED" & k \== "FLOAT" & k \== "PTR" then return .nil
+  if k == "FLOAT" then if self~dialect~floatBytes(st~t) = 0 then return .nil
+  a = 1
+  if \unal then a = self~dialect~alignment(st~t)
+  else if k == "PTR" then if self~dialect~pointerAlwaysAligned then a = self~dialect~alignment(st~t)
+  return .array~of(8 * self~recordSize(st), 8 * a, 0)
+
+/* After the mapping in bits: where each single value lies in bytes. Bit strings */
+/* that follow one another share bytes: they are a run. The first of a run       */
+/* carries its bytes; the others take none. hang: the bits the whole lies past   */
+/* its boundary; only its part within a byte matters here.                       */
+::method settleBits
+  use arg st, hang
+  lv = .array~new
+  self~leaves(st, lv)
+  pos = hang // 8
+  prevEnd = 0
+  run = .nil
+  runStart = 0
+  runEnd = 0
+  do v over lv
+    pos = pos + v~padBits
+    if v~t~kind == "BIT" then do
+      if run == .nil then do
+        run = .array~new
+        runStart = pos % 8
+      end
+      v~bitPos = pos - 8 * runStart
+      run~append(v)
+      pos = pos + v~t~len
+      runEnd = pos
+      iterate
+    end
+    if run \== .nil then do
+      prevEnd = self~closeRun(run, runStart, runEnd, prevEnd)
+      run = .nil
+    end
+    v~pad = pos % 8 - prevEnd
+    pos = pos + 8 * self~recordSize(v)
+    prevEnd = pos % 8
+  end
+  if run \== .nil then prevEnd = self~closeRun(run, runStart, runEnd, prevEnd)
+
+::method closeRun
+  use arg run, runStart, runEnd, prevEnd
+  endByte = (runEnd + 7) % 8
+  do m over run
+    m~bitRun = run
+    m~runSize = endByte - runStart
+    m~pad = 0
+  end
+  run[1]~pad = runStart - prevEnd
+  return endByte
+
+/* the bytes of a run of bit strings and their mask; a bit of no variable is 0 and counts as set */
+::method runImage
+  use arg head
+  n = head~runSize
+  bits = "0"~copies(8 * n)
+  mbits = "1"~copies(8 * n)
+  do m over head~bitRun
+    if m~freed = 1 then self~refuse("USE_AFTER_FREE", m~name "lies in storage that has been freed")
+    if m~v == .nil then mbits = mbits~overlay("0"~copies(m~t~len), m~bitPos + 1)
+    else bits = bits~overlay(m~v~left(m~t~len, "0"), m~bitPos + 1)
+  end
+  mask = ""
+  do i = 1 to n
+    mask = mask || (mbits~substr(8 * i - 7, 8)~pos("0") = 0)
+  end
+  if n = 0 then return .array~of("", "")
+  return .array~of(bits~b2x~x2c, mask)
+
+/* give the variables of a run their values from bytes; one that touches a byte never set has no value */
+::method runFill
+  use arg head, raw, mask
+  bits = raw~c2x~x2b
+  do m over head~bitRun
+    b1 = m~bitPos % 8
+    b2 = (m~bitPos + m~t~len - 1) % 8
+    m~bad = .nil
+    m~part = .nil
+    if m~t~len = 0 then m~v = ""
+    else if mask~substr(b1 + 1, b2 - b1 + 1)~pos("0") = 0 then m~v = bits~substr(m~bitPos + 1, m~t~len)
+    else m~v = .nil
+  end
+
+::method leaves
+  use arg st, out
+  if st~isA(.PlArray) then do c over st~cells
+    self~leaves(c, out)
+  end
+  else if st~isA(.PlStruct) then do k over st~names
+    self~leaves(st~kids[k], out)
+  end
+  else out~append(st)
+
+::method namedLeaves
+  use arg st, name, out
+  if st~isA(.PlArray) then do
+    nd = st~dims~items
+    idx = .array~new
+    do d over st~dims
+      idx~append(d[1])
+    end
+    do c over st~cells
+      self~namedLeaves(c, name"("idx~makeString("L", ",")")", out)
+      j = nd
+      do while j >= 1
+        idx[j] = idx[j] + 1
+        if idx[j] <= st~dims[j][2] then leave
+        idx[j] = st~dims[j][1]
+        j = j - 1
+      end
+    end
+  end
+  else if st~isA(.PlStruct) then do k over st~names
+    self~namedLeaves(st~kids[k], name"."k, out)
+  end
+  else out~append(.array~of(name, st))
+
+/* walk a data list; ctx says what to do with each item */
+::method dataWalk
+  use arg list, f, ctx
+  do item over list
+    if ctx~stop == 1 then return
+    if item~kind == "DOLIST" then do
+      do sp over item~specs
+        st = self~resolveRef(item~var, f)
+        self~store(st, self~ev(sp~fromE, f))
+        toV = .nil
+        byV = .nil
+        if sp~toE \== .nil then toV = self~arithOf(self~scalar(self~ev(sp~toE, f)))
+        if sp~byE \== .nil then byV = self~arithOf(self~scalar(self~ev(sp~byE, f)))
+        else if toV \== .nil then byV = .PlVal~new(1, .PlType~fixed("DEC", 1, 0))
+        do forever
+          if toV \== .nil then do
+            if byV~v >= 0 then do
+              if self~compare(">", self~load(st), toV) then leave
+            end
+            else if self~compare("<", self~load(st), toV) then leave
+          end
+          if sp~whileE \== .nil then if \self~truth(self~ev(sp~whileE, f)) then leave
+          self~dataWalk(item~list, f, ctx)
+          if ctx~stop == 1 then return
+          if sp~untilE \== .nil then if self~truth(self~ev(sp~untilE, f)) then leave
+          if sp~repeatE \== .nil then self~store(st, self~ev(sp~repeatE, f))
+          else if byV \== .nil then self~store(st, self~binop("+", self~load(st), byV))
+          else leave
+        end
+      end
+      iterate
+    end
+    if ctx~input == 1 then do
+      if item~kind \== "REF" then self~refuse("GET", "GET needs variables to read into; an expression stands in its list")
+      targets = .array~new
+      self~leaves(self~resolveRef(item, f), targets)
+      do t over targets
+        self~getOne(t, f, ctx)
+        if ctx~stop == 1 then return
+      end
+    end
+    else if ctx~mode == "DATA" then do
+      if item~kind \== "REF" then self~refuse("PUT", "PUT DATA needs names; an expression stands in its list")
+      nm = ""
+      do part over item~parts
+        if nm \== "" then nm = nm"."
+        nm = nm || part~name
+        if part~args \== .nil then do
+          subs = .array~new
+          do a over part~args
+            subs~append(self~intOf(self~ev(a, f)))
+          end
+          nm = nm"("subs~makeString("L", ",")")"
+        end
+      end
+      pairs = .array~new
+      self~namedLeaves(self~resolveRef(item, f), nm, pairs)
+      do pr over pairs
+        ctx~pending~append(pr)
+      end
+    end
+    else do
+      x = self~ev(item, f)
+      if x~isA(.PlVal) then self~putOne(x, f, ctx)
+      else do
+        vals = .array~new
+        self~leaves(x, vals)
+        do v over vals
+          self~putOne(self~load(v), f, ctx)
+        end
+      end
+    end
+  end
+
+/* ---------------------------------------------------------------- PUT */
+::method listText
+  use arg val, quote
+  k = val~t~kind
+  select
+    when k == "BIT" then return "'"val~v"'B"
+    when k == "CHAR" | (k == "PIC" & \val~t~isArith) then do
+      if quote then return "'"val~v~changeStr("'", "''")"'"
+      return val~v
+    end
+    when k == "PTR" | k == "LABEL" | k == "ENTRY" | k == "FILE" then self~refuse("PUT", "a" val~t~text "value cannot be printed")
+    otherwise return self~toChar(val)
+  end
+
+::method endpageCheck
+  use arg out
+  if out~endpage \= 1 then return
+  out~endpage = 0
+  key = "ENDPAGE:"out~name
+  u = self~findUnit(self~cur, key)
+  if u == .nil then do
+    out~page
+    return
+  end
+  if u~isA(.String) then do
+    out~page
+    return
+  end
+  extra = .directory~new
+  extra~onfile = out~name
+  self~raiseCond(key, 90, "the end of a page of" out~name "is reached", extra)
+
+::method putOne
+  use arg val, f, ctx
+  out = ctx~out
+  if ctx~mode == "LIST" then do
+    out~tab
+    txt = self~listText(val, out~isPrint \= 1)
+    if out~col > 1 & out~col + txt~length - 1 > out~linesize then out~newline
+    out~put(txt)
+  end
+  else do
+    it = self~nextFormat(ctx, f)
+    out~put(self~fmtOut(it, val, f))
+  end
+  self~endpageCheck(out)
+
+::method xPUT
+  use arg s, f
+  if s~stringE \== .nil then do
+    out = .PlOutStream~new("STRING", 0)
+    out~linesize = 32767
+  end
+  else do
+    if s~file == .nil then out = self~sysprint
+    else do
+      fl = self~getFile(s~file, f)
+      if fl~isOpen \= 1 then self~openFile(fl, "OUTPUT", "STREAM")
+      out = fl~stream
+      if out == .nil then self~raiseError(1002, "PUT on file" fl~name", which is a" fl~kind "file")
+      if \out~isA(.PlOutStream) then self~raiseError(1002, "PUT on file" fl~name", which is open for INPUT")
+    end
+  end
+  if s~page == 1 then out~page
+  if s~lineE \== .nil then do
+    n = self~intOf(self~ev(s~lineE, f))
+    if out~lineNo > n then out~page
+    do while out~lineNo < n
+      out~newline
+    end
+    self~endpageCheck(out)
+  end
+  if s~skipE \== .nil then do
+    n = 1
+    if s~skipE~isA(.Directory) then n = self~intOf(self~ev(s~skipE, f))
+    out~skip(n)
+    self~endpageCheck(out)
+  end
+  do sp over s~specs
+    ctx = .directory~new
+    ctx~out = out
+    ctx~mode = s~mode
+    ctx~input = 0
+    if s~mode == "EDIT" then do
+      ctx~flat = .array~new
+      self~flatten(sp~fmt, f, ctx~flat)
+      ctx~fi = 1
+    end
+    if s~mode == "DATA" then do
+      ctx~pending = .array~new
+      if sp~data~items = 0 then do
+        g = f
+        do while g~isOnUnit = 1 | g~block~kind == "BEGIN"
+          g = g~parent
+        end
+        do name over g~vars~allIndexes~sort
+          thing = g~vars[name]
+          if thing~isA(.PlVar) | thing~isA(.PlArray) | thing~isA(.PlStruct) then self~namedLeaves(thing, name, ctx~pending)
+        end
+      end
+      else self~dataWalk(sp~data, f, ctx)
+      n = 0
+      do pr over ctx~pending
+        n = n + 1
+        st = pr[2]
+        if st~v == .nil | st~bad \== .nil | st~freed = 1 then txt = pr[1]"=?"
+        else txt = pr[1]"="self~listText(self~load(st), .true)
+        if n = ctx~pending~items then txt = txt";"
+        out~tab
+        if out~col > 1 & out~col + txt~length - 1 > out~linesize then out~newline
+        out~put(txt)
+        self~endpageCheck(out)
+      end
+    end
+    else self~dataWalk(sp~data, f, ctx)
+  end
+  if s~stringE \== .nil then do
+    if s~stringE~kind \== "REF" then self~refuse("PUT", "PUT STRING needs a variable to write into")
+    self~store(self~resolveRef(s~stringE, f), .PlVal~new(out~text, .PlType~char(out~text~length)))
+  end
+  return .nil
+
+/* --------------------------------------------------------- format lists */
+/* GET DATA: NAME = value, NAME = value; from the stream, to the semicolon. */
+/* Each one is an assignment in PL/I's own form, and is run as one.         */
+::method getData
+  use arg s, f, in, fileName
+  text = in~text
+  from = text~verify(" " || "0A0D09"x, "N", in~pos)
+  if from = 0 then do
+    in~pos = text~length + 1
+    self~endfile(fileName)
+    return
+  end
+  /* the semicolon that ends the list, not one inside a string */
+  to = 0
+  quoted = .false
+  do i = from to text~length
+    c = text~subchar(i)
+    if c == "'" then quoted = \quoted
+    else if c == ";" & \quoted then do
+      to = i
+      leave
+    end
+  end
+  if to = 0 then do
+    in~pos = text~length + 1
+    self~raiseError(1002, "GET DATA: the data in file" fileName "have no semicolon at their end")
+    return
+  end
+  in~pos = to + 1
+  body = text~substr(from, to - from)~translate("   ", "0A0D09"x)
+  allowed = .nil
+  do sp over s~specs
+    if sp~data \== .nil then do d over sp~data
+      if allowed == .nil then allowed = .directory~new
+      if d~kind == "REF" then allowed[d~parts[1]~name] = 1
+    end
+  end
+  /* cut at the commas and blanks that stand between items, not inside one */
+  items = .array~new
+  cur = ""
+  depth = 0
+  quoted = .false
+  do i = 1 to body~length
+    c = body~subchar(i)
+    if c == "'" then quoted = \quoted
+    if \quoted then do
+      if c == "(" then depth = depth + 1
+      if c == ")" then depth = depth - 1
+      if c == "," & depth = 0 then do
+        if cur~strip \== "" then items~append(cur~strip)
+        cur = ""
+        iterate
+      end
+    end
+    cur = cur || c
+  end
+  if cur~strip \== "" then items~append(cur~strip)
+  do it over items
+    /* items parted by blanks only: A=1 B=2 */
+    parts = self~dataParts(it)
+    do one over parts
+      parse var one nm "=" .
+      nm = nm~strip~upper
+      root = nm
+      parse var root root "(" .
+      parse var root root "." .
+      if one~pos("=") = 0 | nm == "" then do
+        self~raiseError(1002, "GET DATA: '"one"' is not NAME = value")
+        return
+      end
+      known = .true
+      if allowed \== .nil then known = allowed~hasIndex(root~strip)
+      if known then if self~lookup(f, root~strip) == .nil then known = (self~findMemberPath(f, root~strip) \== .nil)
+      if \known then do
+        extra = .directory~new
+        extra~onfile = fileName
+        extra~datafield = one
+        self~raiseCond("NAME:"fileName, 10, "GET DATA: the name" nm "in the data is not one this statement can take", extra)
+        iterate
+      end
+      stmts = self~parseStatements(one";")
+      do st over stmts
+        st~line = f~line
+        if st~kind \== "ASSIGN" then self~raiseError(1002, "GET DATA: '"one"' is not NAME = value")
+        else self~xASSIGN(st, f)
+      end
+    end
+  end
+
+/* A=1 B='X Y' C=2 : the pieces, each NAME = value */
+::method dataParts
+  use arg it
+  parts = .array~new
+  cur = ""
+  quoted = .false
+  seenEq = .false
+  valueBegun = .false
+  do i = 1 to it~length
+    c = it~subchar(i)
+    if c == "'" then quoted = \quoted
+    if \quoted & c == " " & seenEq & valueBegun then do
+      /* a blank after a value: the next name begins, unless only a suffix as B follows */
+      rest = it~substr(i)~strip
+      if rest \== "" & rest~pos("=") > 0 then do
+        parts~append(cur~strip)
+        cur = ""
+        seenEq = .false
+        valueBegun = .false
+        iterate
+      end
+    end
+    if c == "=" & \quoted then seenEq = .true
+    else if seenEq & c \== " " then valueBegun = .true
+    cur = cur || c
+  end
+  if cur~strip \== "" then parts~append(cur~strip)
+  return parts
+
+::method flatten
+  use arg list, f, flat
+  do it over list
+    if it~f == "GROUP" then do
+      n = self~intOf(self~ev(it~n, f))
+      do n
+        if flat~items > 20000 then self~refuse("FORMAT", "the format list unrolls to more than 20000 items")
+        self~flatten(it~list, f, flat)
+      end
+    end
+    else if it~f == "R" then do
+      other = self~formats[it~label]
+      if other == .nil then self~refuse("FORMAT", "R("it~label"): no FORMAT statement has that label")
+      if flat~items > 20000 then self~refuse("FORMAT", "the format list unrolls to more than 20000 items")
+      self~flatten(other, f, flat)
+    end
+    else do
+      x = .directory~new
+      x~f = it~f
+      x~pic = it~pic
+      if it~w \== .nil then x~w = self~intOf(self~ev(it~w, f))
+      if it~d \== .nil then x~d = self~intOf(self~ev(it~d, f))
+      flat~append(x)
+    end
+  end
+
+/* the next data format item; control items on the way are carried out */
+::method nextFormat
+  use arg ctx, f
+  flat = ctx~flat
+  seen = 0
+  do forever
+    if ctx~fi > flat~items then ctx~fi = 1
+    it = flat[ctx~fi]
+    ctx~fi = ctx~fi + 1
+    seen = seen + 1
+    if seen > flat~items + 1 then self~refuse("FORMAT", "the format list has no item that holds data (A, B, E, F or P)")
+    k = it~f
+    if "A B E F P"~wordPos(k) > 0 then return it
+    w = it~w
+    if ctx~input = 1 then do
+      in = ctx~in
+      select
+        when k == "X" then do
+          if in~take(w) == .nil then nop
+        end
+        when k == "SKIP" then do
+          if w == .nil then w = 1
+          in~skipLines(w)
+        end
+        otherwise self~refuse("FORMAT", "the format item" k "is not supported for input")
+      end
+    end
+    else do
+      out = ctx~out
+      select
+        when k == "X" then out~put(" "~copies(w))
+        when k == "SKIP" then do
+          if w == .nil then w = 1
+          out~skip(w)
+        end
+        when k == "COLUMN" then out~toCol(w)
+        when k == "PAGE" then out~page
+        when k == "LINE" then do
+          if out~lineNo > w then out~page
+          do while out~lineNo < w
+            out~newline
+          end
+        end
+        otherwise nop
+      end
+      self~endpageCheck(out)
+    end
+  end
+
+::method fieldFit
+  use arg txt, w, what
+  if txt~length <= w then return txt~right(w)
+  if self~isEnabled("SIZE") then self~raiseCond("SIZE", 341, what "needs" txt~length "characters and the field has" w)
+  self~note("FIELD_TOO_SMALL", what "needs" txt~length "characters and the field has" w"; SIZE is not enabled, so the field is shown as asterisks (the real output is undefined)")
+  return "*"~copies(w)
+
+::method fmtOut
+  use arg it, val, f
+  k = it~f
+  w = it~w
+  select
+    when k == "A" then do
+      s = self~toChar(val)
+      if w == .nil then return s
+      return s~left(w)
+    end
+    when k == "B" then do
+      s = self~toBit(val)
+      if w == .nil then return s
+      return s~left(w)
+    end
+    when k == "F" then do
+      if w == .nil then self~refuse("FORMAT", "the F format item needs a width, as in F(8,2)")
+      d = it~d
+      if d == .nil then d = 0
+      n = self~arithOf(val)~v
+      s = n~format(, d)
+      if s = 0 then s = s~strip("L", "-")
+      return self~fieldFit(s, w, "F("w","d") of" self~plain(n))
+    end
+    when k == "E" then do
+      if w == .nil | it~d == .nil then self~refuse("FORMAT", "the E format item needs a width and a number of decimal places, as in E(12,5)")
+      n = self~arithOf(val)~v
+      s = self~floatToChar(n, it~d + 1)~strip
+      return self~fieldFit(s, w, "E("w","it~d") of" self~plain(n))
+    end
+    otherwise
+      if it~ptype == .nil then do
+        pic = .PlPic~new(it~pic)
+        if pic~problem \== "" then self~refuse("PICTURE", pic~problem)
+        it~ptype = .PlType~picture(pic)
+      end
+      t = it~ptype
+      return self~toChar(.PlVal~new(self~convert(val, t), t))
+  end
+
+/* ---------------------------------------------------------------- GET */
+::method getOne
+  use arg st, f, ctx
+  in = ctx~in
+  if ctx~mode == "LIST" then do
+    item = in~listItem
+    if item == .nil then do
+      if ctx~fileName == "SYSIN" & self~waitForInput then self~pause("WAIT:SYSIN", self~cur~line)
+      ctx~stop = 1
+      self~endfile(ctx~fileName)
+      return
+    end
+    if item[2] = 2 then return
+    if item[2] = 3 then self~store(st, .PlVal~new(item[1], .PlType~bit(item[1]~length)))
+    else self~store(st, .PlVal~new(item[1], .PlType~char(item[1]~length)))
+    return
+  end
+  it = self~nextFormat(ctx, f)
+  k = it~f
+  w = it~w
+  if k == "P" then do
+    if it~ptype == .nil then do
+      pic = .PlPic~new(it~pic)
+      if pic~problem \== "" then self~refuse("PICTURE", pic~problem)
+      it~ptype = .PlType~picture(pic)
+    end
+    w = it~ptype~len
+  end
+  if w == .nil then self~refuse("FORMAT", "the format item" k "needs a width for input")
+  raw = in~take(w)
+  if raw == .nil then do
+    if ctx~fileName == "SYSIN" & self~waitForInput then self~pause("WAIT:SYSIN", self~cur~line)
+    ctx~stop = 1
+    self~endfile(ctx~fileName)
+    return
+  end
+  select
+    when k == "A" then self~store(st, .PlVal~new(raw, .PlType~char(w)))
+    when k == "B" then do
+      b = raw~strip
+      self~store(st, .PlVal~new(self~toBit(.PlVal~new(b, .PlType~char(b~length))), .PlType~bit(b~length)))
+    end
+    when k == "P" then do
+      pic = it~ptype~pic
+      if pic~numeric then do
+        v = pic~value(raw)
+        do while v == .nil
+          extra = .directory~new
+          extra~onsource = raw
+          extra~onchar = raw~left(1)
+          r = self~raiseCond("CONVERSION", 621, "'"raw"' read by P'"pic~spec"' does not fit that picture", extra)
+          raw = r~onsource~left(w)
+          v = pic~value(raw)
+        end
+        self~store(st, .PlVal~new(v, .PlType~fixed("DEC", pic~p, pic~q)))
+      end
+      else self~store(st, .PlVal~new(raw, .PlType~char(w)))
+    end
+    otherwise
+      n = self~charToNum(raw)
+      if k == "F" & it~d \== .nil then if raw~pos(".") = 0 then n = n / (10 ** it~d)
+      self~store(st, .PlVal~new(n, .PlType~float("DEC", 16)))
+  end
+
+::method xGET
+  use arg s, f
+  name = "SYSIN"
+  if s~stringE \== .nil then do
+    in = .PlInStream~new(self~toChar(self~scalar(self~ev(s~stringE, f))))
+    name = "STRING"
+  end
+  else do
+    if s~file == .nil then in = self~sysin
+    else do
+      fl = self~getFile(s~file, f)
+      if fl~isOpen \= 1 then self~openFile(fl, "INPUT", "STREAM")
+      if fl~isOpen \= 1 then return .nil
+      in = fl~stream
+      name = fl~name
+      if in == .nil then self~raiseError(1002, "GET on file" fl~name", which is a" fl~kind "file")
+      if \in~isA(.PlInStream) then self~raiseError(1002, "GET on file" fl~name", which is open for OUTPUT")
+    end
+  end
+  if s~skipE \== .nil then do
+    n = 1
+    if s~skipE~isA(.Directory) then n = self~intOf(self~ev(s~skipE, f))
+    in~skipLines(n)
+  end
+  if s~mode == "DATA" then do
+    self~getData(s, f, in, name)
+    return .nil
+  end
+  do sp over s~specs
+    ctx = .directory~new
+    ctx~in = in
+    ctx~mode = s~mode
+    ctx~input = 1
+    ctx~fileName = name
+    if s~mode == "EDIT" then do
+      ctx~flat = .array~new
+      self~flatten(sp~fmt, f, ctx~flat)
+      ctx~fi = 1
+    end
+    self~dataWalk(sp~data, f, ctx)
+    if ctx~stop == 1 then leave
+  end
+  return .nil
+
+/* the order of two records by their sort fields */
+::class PlSortOrder public
+::method init
+  expose fields
+  use arg fields
+::method compare
+  expose fields
+  use arg a, b
+  do i = 1 to fields~items
+    x = a[1][i]
+    y = b[1][i]
+    numeric = "ZD PD FI"~wordPos(fields[i][3]) > 0
+    if numeric then c = sign(x - y)
+    else c = (x >> y) - (x << y)
+    if c \= 0 then do
+      if fields[i][4] == "D" then return -c
+      return c
+    end
+  end
+  return 0
