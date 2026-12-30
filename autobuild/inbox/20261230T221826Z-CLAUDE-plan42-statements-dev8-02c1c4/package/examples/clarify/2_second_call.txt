@@ -1,0 +1,42 @@
+Your statements were read. Before any code is made, check that the picture is right.
+
+POINTS TO CLARIFY
+
+1. How is the fee of 'transfer' rounded to 2 decimal places? Nobody said.
+    [1] a half goes up: 1.655 is 1.66
+    [2] always down: 1.655 is 1.65
+
+2. What day is it in 'withdrawal' of 'fixed term deposit'? Nobody said. A date is kept as a number, year month day: 20270630.
+    [1] the day of the clock, unless the caller gives a day
+    [2] the caller must always give the day
+
+3. Line 38 could not be said, and it is not in the code: 'a credit card is backed against a line of credit'.
+    [1] leave it out of the code
+    or a statement in one of the shapes you were given
+
+THE PICTURE: what will be built from your statements
+
+- A bank account holds: balance (double, starts at 0), overdraft limit (double, given when it is made).
+- In a bank account, 'deposit': the balance goes up by the amount. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; the balance must be from -1000000 to 1000000.
+- In a bank account, 'withdrawal': the balance goes down by the amount. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; the balance must be from -1000000 to 1000000; the balance must not go under the overdraft limit.
+- In a bank account, 'transfer': the balance goes down by the amount; the balance goes down by the fee from its table of fees; the balance of bankprofits goes up by the fee from its table of fees. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; the balance must be from -1000000 to 1000000; the balance must not go under the overdraft limit.
+- A fixed term deposit holds: balance (double, starts at 0), overdraft limit (double, given when it is made), withdrawal date (date, given when it is made), early withdrawal fee (double, starts at 25).
+- In a fixed term deposit, 'withdrawal': the balance goes down by the amount; the balance goes down by the early withdrawal fee (only on a day before the withdrawal date); the balance of bankprofits goes up by the early withdrawal fee (only on a day before the withdrawal date). It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; the balance must be from -1000000 to 1000000; the balance must not go under the overdraft limit.
+- A credit card holds: balance (double, starts at 0), overdraft limit (double, given when it is made), cash limit (double, starts at 500), payment limit (double, starts at 2000).
+- In a credit card, 'cash withdrawal': the balance goes down by the amount. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; in a cash withdrawal the amount must not be more than the cash limit; the balance must be from -1000000 to 1000000; the balance must not go under the overdraft limit.
+- In a credit card, 'payment withdrawal': the balance goes down by the amount. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; in a payment withdrawal the amount must not be more than the payment limit; the balance must be from -1000000 to 1000000; the balance must not go under the overdraft limit.
+- In a credit card, 'transfer' is always refused. Line 32 says: 'A credit card does not permit transfers'.
+- In a credit card, 'withdrawal' is always refused. Line 33 says: 'A credit card does not permit withdrawals'.
+- In a credit card, 'deposit': the balance goes up by the amount. It is refused when a rule would be broken: an amount must be more than zero; the amount must be from 0 to 50000; the balance must be from -1000000 to 1000000; the balance must not go over 0.
+
+HOW TO REPLY
+
+Write one line for each point above. Use the number of the point and the number of the choice:
+    Clarify 2: 1.
+If a point lets you, you may give a statement in place of a choice:
+    Clarify 3: The level must not go over 9000.
+If the picture is wrong, write the statements that put it right, in the shapes you were given.
+Then write one last line:
+    Yes.      the picture is right, with your replies
+    No.       the picture is still not right
+Write nothing else.
