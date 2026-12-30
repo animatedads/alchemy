@@ -1,0 +1,21 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "alchemy_autobuild",
+    "version": "0.5.7",
+    "kind": "python"
+  },
+  "tests": [
+    {
+      "name": "one-runner-put-right-installer-and-v056-queue",
+      "argv": ["sh", "run_tests.sh"],
+      "timeout_seconds": 1500
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/alchemy_autobuild_v0.5.7"
+    }
+  }
+}

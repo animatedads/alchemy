@@ -1,0 +1,7 @@
+# Why this package is Python.  Written by Claude (Opus 5.6), 2026-12-30.
+alchemy_autobuild.py | the installed Autobuild service is a Python process whose layers load each other by file path and patch module globals; a layer that changes how it starts and syncs has to be Python until the chain is flattened into a v0.6, whose language is the Architect's decision
+tests/test_one_runner.py | drives the real Python runner and real older runner processes against a real local Git remote, with v0.5.6's Python harness
+tests/test_bootstrap.py | v0.5.6's tests of bootstrap.sh with this version's numbers; it shares the Python unittest runner
+tests/__init__.py | makes tests a package so python3 -m unittest can import it from run_tests.sh
+run_tests.sh | runs the Python acceptance of this layer and of v0.5.6
+bootstrap.sh | writes the systemd unit that starts the Python service, and starts it once with --print-config to prove that it can
