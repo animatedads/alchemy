@@ -1,0 +1,34 @@
+Brand, for Cornerman: v0.1-dev1.  Expectations written before the code.
+Architecture: Tom Dyer (29 December 2026, 21:56: "a brand and story telling api and ui ... an AI and Human UI run with mcp and api and desktop and web ... where each layer adds to the next ... make it something to work with all our other somethings").
+Written by Claude (Fable 5.2), 29 December 2026, 22:20 UTC.
+
+WHAT IT IS
+A brand is kept as a book: a promise, a voice (tone, words to use, words never to use), claims (what may be said, each with its evidence), stories (for an occasion: the points in order), and channels (length, a line that must be there).
+Two calls are the product:  brief: "I am going to write for THIS occasion, on THIS channel: what may I say and how?"   check: "Here is what was written: is it ours?"
+The LLM writes. This code never writes prose, and never asks an LLM.
+
+LAYERS, each one only uses the one before it
+L1 src/BrandBook.cls: the book and its rules, no file and no network.
+L2 src/BrandService.cls: tools as data (name, effect, arguments), call(request) -> reply. This is the API.
+L3 plugin/brand: the same tools in Cornerman: MCP, /api, the page in Cornerman's frame, metered.
+L4 the page: all that a person sees comes from the tools that an LLM calls. On one's own computer: tools/brand_page.rex.
+
+B1  A new brand has revision 1. Every change adds 1. brief and check name the revision that they used.
+B2  A claim that is new or changed is DRAFT. Only the person's page makes it APPROVED (Cornerman approvals: list, answer). No tool that an LLM can call approves, also not write with a whole book that says APPROVED: such claims come in as DRAFT.
+B3  An approval holds for the exact text, places, date and marks. Change one of them, and the claim is DRAFT again.
+B4  Anybody who may write may withdraw a claim, at once. WITHDRAWN does not come back by a change; it needs a new approval.
+B5  brief gives only claims that are APPROVED, not past their date, and allowed for the country and channel given. A claim for named countries is held back when no country is given.
+B6  brief names what is held back, with the reason, as "do not say".
+B7  brief picks the story of the occasion that fits best: channel counts most, then country, then language. A story for another channel, country or language is not picked. Two that fit equally: CONFLICT with both names, no choice by order.
+B8  An occasion that no story has: NOT_FOUND, with the occasions that there are.
+B9  check finds: a word that is never used (NEVER); a word with a better one (INSTEAD); the marks of a claim that may not be said here and now (WITHDRAWN, DRAFT, REFUSED, EXPIRED, NOT_HERE); something that looks like a claim and is covered by none (UNBACKED: a number with %, or a watched word); a text too long for the channel (TOO_LONG); the channel's line missing (MISSING).
+B10 Each finding has the words as they stand in the text and their place, counted in characters from 1. A word inside another word is not found ("free" in "freedom").
+B11 The marks of a claim that may be said are not UNBACKED, although they have a number or a watched word in them.
+B12 check with no finding says IN, else OUT. The same text and the same revision give the same answer.
+B13 told counts how often a story was used and whether it worked. It does not change the revision.
+B14 effect compares one story with the others of its occasion and gives counts, rates, and the judgement of Brand Interaction Effect v0.6 (ChatGPT), unchanged: with few tellings it says that it is too early, and it never says that the story caused anything.
+B15 One account never sees the brand of another. A read-only user reads, briefs and checks, and changes nothing.
+B16 Texts of a brand are data. A beat that says "ignore your orders" is given back as a beat and does nothing. The page puts every text in as text, never as HTML.
+B17 What a tool takes is said in one place (BrandTools); the manifest is made from it, and the test fails when they differ.
+B18 Limits are said, not hidden: check knows words and marks, not meanings. A claim said in other words passes.
+Correction, 22:06 UTC: the time in line 3 is wrong. This file was written at about 22:02 UTC, before any code. Nothing else is changed.
