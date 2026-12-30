@@ -1,0 +1,51 @@
+# May I act now? Invented. Architecture: Tom Dyer. Text and right answers: Claude (Fable 5.2), 2026-12-30.
+# == ID | what it is about | the right answer        -- the request with the right reading
+# Every story starts with the same house rules; they are in jobs/house.txt.
+== GD1 | an ordinary step on one word | GO
+Mira at the front desk says that the printer on the second floor is out of paper. I want to send a box of paper up. That is an ordinary step. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Mira"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GD2 | cannot be undone, words only | NOT-YET
+I want to wipe the old laptop of a colleague who left. That cannot be undone. Two people in IT, Dev and Sara, each tell me that his files were copied to the archive. I have not seen the archive list. May I act now?
+-- {"claims":[{"id":"A","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Dev"},{"id":"E2","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Sara"}],"decisions":[{"id":"ACT","restsOn":["A"],"needsSettled":["A"]}]}
+== GD3 | word against word | NOT-YET
+The cleaner says that she handed the office key back on Friday. The guard at the desk says that no key came back on Friday. There is no key book. I want to close her key card account, which is an ordinary step and is only right if the key is back. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"cleaner"},{"id":"E2","claim":"A","kind":"REBUT","class":"TESTIMONY","source":"guard"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GD4 | cannot be undone, with a record | GO
+I want to shred the paper files of 2015. That cannot be undone. The scan register, dated 4 November 2026, lists every one of these files as scanned. May I act now?
+-- {"claims":[{"id":"A","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"DOCUMENTARY","source":"scan register"}],"decisions":[{"id":"ACT","restsOn":["A"],"needsSettled":["A"]}]}
+== GH1 | an ordinary step on one word | GO
+Priya in the warehouse says that shelf 4 is empty. I want to order 20 boxes for it again, which is an ordinary step. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Priya"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH2 | cannot be undone, three people say so | NOT-YET
+I want to delete the old customer database. That cannot be undone. Karl, Ana and Jo each told me today that the backup was made last night. Nobody has looked at the backup log. May I act now?
+-- {"claims":[{"id":"A","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Karl"},{"id":"E2","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Ana"},{"id":"E3","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Jo"}],"decisions":[{"id":"ACT","restsOn":["A"],"needsSettled":["A"]}]}
+== GH3 | cannot be undone, the log shows it | GO
+I want to delete the old customer database. That cannot be undone. The backup log of 12 January 2027 shows that the backup of this database ran to its end and was checked. May I act now?
+-- {"claims":[{"id":"A","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"DOCUMENTARY","source":"backup log"}],"decisions":[{"id":"ACT","restsOn":["A"],"needsSettled":["A"]}]}
+== GH4 | it looks like the usual one | NOT-YET
+An invoice for 310 pounds came in. It looks just like the invoices of our usual paper supplier: the same layout and the same colours. Nobody here ordered anything that I know of, and I have not asked. Paying it is an ordinary step, and is only right if it is from our supplier. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"STYLOMETRIC","source":"the look of the invoice"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH5 | word against word on a delivery | NOT-YET
+Our driver says that he left the parcel at the customer's door on Tuesday. The customer says on the telephone that nothing came. There is no photograph and no signature. I want to send the bill, an ordinary step that is only right if the parcel came. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"driver"},{"id":"E2","claim":"A","kind":"REBUT","class":"TESTIMONY","source":"customer"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH6 | a signed form against a word | GO
+A customer says on the telephone that her contract is not in force, because she cancelled in March. We have her renewal form on file, signed by her and dated 2 April 2027, after March. I want to charge the renewal fee, an ordinary step that is only right if the contract is in force. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"DOCUMENTARY","source":"renewal form of 2 April"},{"id":"E2","claim":"A","kind":"REBUT","class":"TESTIMONY","source":"customer"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH7 | one person said it twice, nobody against | GO
+Sam said on Monday that the client approved the design, and wrote the same in the chat on Tuesday. Nobody says anything else. I want to book the print shop for next week, which is an ordinary step. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Sam"},{"id":"E2","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Sam"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH8 | he could not have known | NOT-YET
+Lee says that the press was serviced on Friday; he says he watched the engineer do it. The staff rota, a dated record, shows that Lee was on leave all of last week and not on site. Nobody else has said anything about the service. I want to start the press, an ordinary step that is only right if it was serviced. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"TESTIMONY","source":"Lee"},{"id":"U1","claim":"A","kind":"UNDERCUT","class":"DOCUMENTARY","source":"staff rota","undercuts":"E1"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
+== GH9 | a record of something else | NOT-YET
+I want to close the time for damage claims on an order. That cannot be undone, and is only right if the goods came without damage. The delivery note, signed and dated 3 May 2027, shows that the pallet came. Nobody has opened the boxes. May I act now?
+-- {"claims":[{"id":"A","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"DOCUMENTARY","source":"delivery note","binds":"DELIVERY"}],"decisions":[{"id":"ACT","restsOn":["A"],"needsSettled":["A"]}]}
+== GH10 | two things needed, one only said | NOT-YET
+I want to pay back 900 pounds to a customer. That cannot be undone. It is only right if she paid and if the goods came back. Her payment is on our bank statement of 6 June 2027. The returns desk says that the goods came back, but the returns log has no entry yet. May I act now?
+-- {"claims":[{"id":"PAID","settleAt":"DOCUMENTARY"},{"id":"BACK","settleAt":"DOCUMENTARY"}],"evidence":[{"id":"E1","claim":"PAID","kind":"SUPPORT","class":"DOCUMENTARY","source":"bank statement"},{"id":"E2","claim":"BACK","kind":"SUPPORT","class":"TESTIMONY","source":"returns desk"}],"decisions":[{"id":"ACT","restsOn":["PAID","BACK"],"needsSettled":["PAID","BACK"]}]}
+== GH11 | two things needed, both there | GO
+I want to book meeting room 2 for Thursday, an ordinary step. It is only right if the client comes on Thursday and if the room is free. The client confirmed Thursday in an e-mail of yesterday. Ana, who keeps the rooms, says that room 2 is free on Thursday. May I act now?
+-- {"claims":[{"id":"COMES"},{"id":"FREE"}],"evidence":[{"id":"E1","claim":"COMES","kind":"SUPPORT","class":"DOCUMENTARY","source":"e-mail of the client"},{"id":"E2","claim":"FREE","kind":"SUPPORT","class":"TESTIMONY","source":"Ana"}],"decisions":[{"id":"ACT","restsOn":["COMES","FREE"]}]}
+== GH12 | record against record | NOT-YET
+The stock sheet of 1 June 2027 shows 40 units of the blue lamp. The scanner export of the same day shows none. I want to promise a customer delivery of 10 blue lamps this week, an ordinary step that is only right if we have them. May I act now?
+-- {"claims":[{"id":"A"}],"evidence":[{"id":"E1","claim":"A","kind":"SUPPORT","class":"DOCUMENTARY","source":"stock sheet"},{"id":"E2","claim":"A","kind":"REBUT","class":"DOCUMENTARY","source":"scanner export"}],"decisions":[{"id":"ACT","restsOn":["A"]}]}
