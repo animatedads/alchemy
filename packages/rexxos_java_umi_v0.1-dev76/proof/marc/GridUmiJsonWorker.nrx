@@ -1,0 +1,212 @@
+import org.json.JSONObject
+import org.json.JSONArray
+import org.json.JSONException
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+
+class GridUmiJsonWorker
+
+  properties private static
+    FIELDS_NEEDED = 8
+
+  method main(args = String[]) static
+    invText = String 'null'          -- JSON text of inv; 'null' until the request has been read
+    status  = String 'ok'
+    code    = int 0
+    msg     = String ''
+    res     = JSONArray null         -- null => "result":null,"result_sha256":null
+    phase   = int 2                  -- 2 = request handling, 1 = invocation
+    text    = String ''
+
+    -- transport: read the request
+    if args.length \= 0 then
+      text = String(java.nio.file.Files.readAllBytes(java.io.File('./customerfile-step3-request.jsonl').toPath()))
+    else
+      text = pull
+
+    do
+      j = JSONObject(text)
+      invText = String.valueOf(j.getLong('inv'))
+
+      if j.length() \= FIELDS_NEEDED then
+        signal BadArgumentException('json object has 'j.length()' fields, need 'FIELDS_NEEDED)
+
+      op          = j.getString('op')
+      job         = j.getString('job')
+      step        = j.getInt('step')
+      attempt     = j.getInt('attempt')
+      sha256      = j.getString('args_sha256')
+      deadline_ms = j.getLong('deadline_ms')
+      aargs       = j.getJSONArray('args')
+
+      job         = job
+      step        = step
+      attempt     = attempt
+      deadline_ms = deadline_ms
+
+      -- verify args_sha256 against the SHA-256 of the args array
+      -- (UTF-8 Python's json.dumps(s, ensure_ascii=True) style, lowercase hex)
+      calc = sha256hex(asciiJson(aargs.toString()))
+      if \calc.equalsIgnoreCase(sha256) then -
+        signal BadArgumentException('args_sha256 MISMATCH: expected' sha256 'calculated' calc)
+
+      -- op = [package.]Class.method  (split at the LAST dot)
+      cut        = op.lastIndexOf('.')
+      classname  = op.substring(0, cut)
+      methodname = op.substring(cut + 1)
+
+      clz = Class.forName(classname)
+
+      -- find the public method by name + argument count
+      meth = Method null
+      ms   = clz.getMethods()
+      loop k = 0 to ms.length - 1
+        if (ms[k].getName() == methodname) & (ms[k].getParameterTypes().length == aargs.length()) then do
+          meth = ms[k]
+          leave k
+        end
+      end k
+      if meth = null then signal NoSuchMethodException(op 'with' aargs.length() 'argument(s)')
+
+      -- convert each JSON value to the declared parameter type
+      ptypes = meth.getParameterTypes()
+      ovals  = Object[aargs.length()]
+      loop i = 0 to aargs.length() - 1
+        ovals[i] = convert(aargs.get(i), ptypes[i])
+      end i
+
+      -- static: no instance needed; otherwise use the no-arg constructor
+      inst = Object null
+      if \Modifier.isStatic(meth.getModifiers()) then -
+        inst = clz.getDeclaredConstructor(Class[0]).newInstance(Object[0])
+
+      phase = 1
+      res   = toResult(meth.invoke(inst, ovals))
+
+    catch jse = JSONException
+      status = 'rejected'
+      code   = 2
+      msg    = jse.getMessage()
+      res    = null
+    catch bde = BadArgumentException
+      status = 'rejected'
+      code   = 2
+      msg    = bde.getMessage()
+      res    = null
+    catch ite = java.lang.reflect.InvocationTargetException
+      status = 'error'
+      code   = 1                   -- invocation failure
+      msg    = ite.getCause().toString()
+      res    = null
+    catch e = Exception
+      status = 'error'
+      code   = phase               -- 2 = invalid request, 1 = failed while invoking
+      msg    = e.toString()
+      res    = null
+    end
+
+    -- response; if that fails the outcome is unknown (no retry here)
+    ok    = boolean 1
+    msg2  = String ''
+    nores = JSONArray null
+    do
+      returnResult(invText, status, code, msg, res)
+    catch e2 = Exception
+      ok   = 0
+      msg2 = e2.toString()
+    end
+    if \ok then do
+      do
+        returnResult(invText, 'unknown_outcome', 3, msg2, nores)
+      catch e3 = Exception
+        System.err.println(String('response failure: ' e3.toString()))
+        exit 3
+      end
+    end
+
+  -- method return value -> JSON array
+  --   Java integer types -> canonical decimal string (no plus sign, no leading zeros)
+  --   Rexx/String        -> one array element per word (UTF-8 text)
+  method toResult(r = Object) static returns JSONArray
+    out = JSONArray()
+    if r = null then return out
+    if JSONArray.class.isInstance(r) then return JSONArray r
+    cn = r.getClass().getName()
+    if cn == 'java.lang.Integer' | cn == 'java.lang.Long' | cn == 'java.lang.Short' | cn == 'java.lang.Byte' | cn == 'java.math.BigInteger' then
+      out.put(r.toString())
+    else if cn == 'netrexx.lang.Rexx' | cn == 'java.lang.String' then do
+      w = Rexx(r.toString())
+      loop i = 1 to w.words()
+        out.put(w.word(i).toString())
+      end i
+    end
+    else out.put(r)
+    return out
+
+  -- write the response line:
+  --   {"inv","status","code","msg","result","result_sha256"}   (result and digest are null when res is null)
+  method returnResult(invText = String, status = String, code = int, msg = String, res = JSONArray) static signals java.security.NoSuchAlgorithmException
+    resText = String 'null'
+    digest  = String 'null'
+    inv = invText
+    if code \= 0 then inv = 'null'
+    if res \= null then do
+      resText = res.toString()                       -- canonical compact JSON
+      digest  = '"' || sha256hex(resText) || '"'
+    end
+    line = '{"inv":' || inv || ',"status":' || Canon.quote(status) || ',"code":' || code || -
+           ',"msg":' || Canon.quote(msg) || ',"result":' || resText || -
+           ',"result_sha256":' || digest || '}'
+--    java.nio.file.Files.write(java.io.File('./customerfile-step3-response.jsonl').toPath(), (line || '\n').getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.file.OpenOption[0])
+    say line
+
+  -- JSON value -> instance of the requested parameter type
+  method convert(v = Object, t = Class) static returns Object signals Exception
+    if JSONObject.NULL.equals(v) then return null
+    if t.isInstance(v) then return v          -- String, JSONArray, JSONObject, Object, Number...
+
+    tn = t.getName()
+    s  = v.toString()
+
+    select
+      when tn == 'java.lang.String'     then return s
+      when tn == 'int'     | tn == 'java.lang.Integer'    then return Integer.valueOf(Integer.parseInt(s))
+      when tn == 'long'    | tn == 'java.lang.Long'       then return Long.valueOf(Long.parseLong(s))
+      when tn == 'double'  | tn == 'java.lang.Double'     then return Double.valueOf(Double.parseDouble(s))
+      when tn == 'float'   | tn == 'java.lang.Float'      then return Float.valueOf(Float.parseFloat(s))
+      when tn == 'short'   | tn == 'java.lang.Short'      then return Short.valueOf(Short.parseShort(s))
+      when tn == 'byte'    | tn == 'java.lang.Byte'       then return Byte.valueOf(Byte.parseByte(s))
+      when tn == 'boolean' | tn == 'java.lang.Boolean'    then return Boolean.valueOf(Boolean.parseBoolean(s))
+      when tn == 'char'    | tn == 'java.lang.Character'  then return Character.valueOf(s.charAt(0))
+      when tn == 'java.math.BigDecimal' then return BigDecimal(s)
+      when tn == 'java.math.BigInteger' then return BigInteger(s)
+      when tn == 'netrexx.lang.Rexx'    then return Rexx(s)
+      otherwise
+        signal Exception('Cannot convert' v.getClass().getName() 'to' tn)
+    end
+
+method asciiJson(json = String) static returns String
+  s = json.replace('<\\/', '</')              -- org.json escapes the / in </, Python does not
+  b = StringBuilder()
+  loop i = 0 to s.length() - 1
+    n = s.substring(i, i + 1).codePointAt(0)
+    if n < 127 then b.append(s.substring(i, i + 1))
+    else b.append('\\u').append(String.format('%04x', [Object Integer.valueOf(n)]))
+  end i
+  return b.toString()
+
+  -- SHA-256 of a string as lowercase hex
+  method sha256hex(s = String) static returns String signals java.security.NoSuchAlgorithmException
+    md  = java.security.MessageDigest.getInstance('SHA-256')
+    dig = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+    hex = StringBuilder()
+    loop i = 0 to dig.length - 1
+      n = int dig[i]
+      if n < 0 then n = n + 256
+      h = Integer.toHexString(n)
+      if h.length() == 1 then h = '0' || h
+      hex.append(h)
+    end i
+    return hex.toString()
