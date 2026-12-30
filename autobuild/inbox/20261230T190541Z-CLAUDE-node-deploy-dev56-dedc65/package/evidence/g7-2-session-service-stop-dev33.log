@@ -1,0 +1,41 @@
+# G7.2 QueueXtpSessionService (kit sha256 6c64d65b4ab29ede8a1bd94c987bfaa89cea4edc8f40493afbc47a185b2b849e) stopped while serving, in rexxos_grid_emulator dev26 (pre-release), 2026-12-13T17:57:52Z, x86_64
+# Architecture: Tom Dyer.  Run by Claude (Opus 5.5), grid chat.
+SAME the emulator's copy is the G7.2 kit file
+== unit_xtpqf.sh (two tasks; each stops its kit service after 40 messages each way)
+A listening on route QX.GRID.A.56628 crypto foreign.openssl.crypto
+RESULT A sent 40 of 40 in 3.11s; received 40 of 40; in order 1; refused by listener 0
+B listening on route QX.GRID.B.46414 crypto foreign.openssl.crypto
+RESULT B sent 40 of 40 in 3.31s; received 40 of 40; in order 1; refused by listener 0
+PASS unit_xtpqf: two tasks, Queue Fabric both ways at once over XTP sessions on UDP, 40 each, in order
+PASS unit_xtpqf: a sender with the wrong key is refused; nothing reaches the queue
+== unit_qfsize.rex (two units in one process; both kit services stopped at the end)
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+PASS two units listening through the grid kit's QueueXtpSessionService (ports 57283 49595)
+PASS message small (5 bytes) delivered
+PASS a small message goes whole, with no note
+PASS message 2k (2000 bytes) delivered
+PASS a 2000-byte string goes whole, with no note
+NOTE QF TOO BIG A to B: a SIZE message of 14070 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 9070 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 6570 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 5320 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+INFO the largest string that goes whole is about 2615 bytes (genuine sender's check; next refused at 2625)
+PASS the genuine limit is about 2.6 KB of payload, as measured on the kit (REQ-00011421)
+NOTE QF TOO BIG A to B: a MID message of 6068 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+PASS 3000 bytes: sent whole, refused by the transport's own check, taken out of the lane
+PASS message after-mid (4 bytes) delivered
+NOTE QF TOO BIG A to B: a BIG message of 20068 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+PASS GRID_QF_STRICT=1: a 10 KB message is refused by the sender, not sent (XTP_FRAME_TOO_LARGE (GRID_QF_STRICT=1))
+PASS and the refusal is a line in the log
+PASS message after-strict (10 bytes) delivered
+NOTE QF TOO BIG A to B: a BIG message of 20068 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE); the genuine grid would not deliver it; the emulator sends it in 9 pieces (GRID_QF_STRICT=1 refuses it)
+PASS without GRID_QF_STRICT the 10 KB message is sent in pieces
+PASS and arrives whole
+PASS byte for byte
+PASS the log says the genuine grid would not deliver it
+PASS message after-pieces (8 bytes) delivered
+RESULT pass=16 fail=0
+QF XTP SESSION SERVICE STOPPED served=0 refused=0
+QF XTP SESSION SERVICE STOPPED served=20 refused=0
+rc=0
