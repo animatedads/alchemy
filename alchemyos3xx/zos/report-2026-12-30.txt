@@ -87,15 +87,17 @@ MISSING  J IRXJCL                                       | z/OS: S1=0000         
 SAME     J IDCAMSIF                                     | z/OS: S1=0000                  | here: S1=0000
 SAME     J IEBCOPY                                      | z/OS: S1=0000                  | here: S1=0000
 MISSING  J BPXBATCH                                     | z/OS: S1=0000                  | here: S1=ABEND S806
+SAME     J ZPSUBJ                                       | z/OS: S1=0000                  | here: S1=0000
+SAME     T SUBMIT 'HERC01.ZPSUBJ' ;; DELETE 'HERC01.ZPS | z/OS: SUBMITTED && HERC01Z     | here: JOB HERC01Z(JOB00020) SUBMITTED
 
 ISPF                 same   4   differs   8   missing   0
-JCL                  same  16   differs   0   missing   2
+JCL                  same  17   differs   0   missing   2
 JES2                 same   1   differs   7   missing   0
 RACF                 same   0   differs   6   missing   0
-TSO                  same   9   differs   3   missing   2
+TSO                  same  10   differs   3   missing   2
 TSO allocate         same   5   differs   0   missing   0
 network              same   1   differs   2   missing   1
 not in MVS 3.8j      same   0   differs   4   missing   0
 operator             same   8   differs   7   missing   0
 sysplex              same   2   differs   1   missing   0
-z/OS at a 3270: 46 of 89 the same, 38 work with another answer, 5 missing
+z/OS at a 3270: 48 of 91 the same, 38 work with another answer, 5 missing

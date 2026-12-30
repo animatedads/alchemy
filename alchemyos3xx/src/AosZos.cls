@@ -27,7 +27,7 @@
   expose rows user
   use arg table; f=.stream~new(table); if f~query("exists")=="" then self~build~wrong("no" table); lines=f~arrayin; f~close; i=0
   do while i<lines~items; i=i+1; l=lines[i]~changestr("&U",user); if l~left(1)=="#" | l="" then iterate
-    if l~left(2)=="J " then do; parse var l "J " name "|" want; cards=.array~new; do while i<lines~items; i=i+1; if lines[i]~strip=="/J" then leave; cards~append(lines[i]); end; rows~append(.array~of("J",name~strip,want~strip,"JCL",cards)); iterate; end
+    if l~left(2)=="J " then do; parse var l "J " name "|" want; cards=.array~new; do while i<lines~items; i=i+1; if lines[i]~strip=="/J" then leave; cards~append(lines[i]~changestr("&U",user)); end; rows~append(.array~of("J",name~strip,want~strip,"JCL",cards)); iterate; end
     parse var l kind " | " typed " | " rest; k=rest~lastPos(" | "); rows~append(.array~of(kind~strip,typed~strip,rest~left(k-1)~strip,rest~substr(k+3)~strip)); end       /* the answer of z/OS may hold || */
 ::method build; expose build; return build
 /* SAME when what z/OS answers is there and nothing was refused */
@@ -59,7 +59,8 @@
   if got~toString("L"," ")~upper~pos("ISPF PRIMARY OPTION MENU")>0 then got=.array~of("INVALID OPTION, STILL AT THE MENU"); return got
 ::method toReady                                           /* out of ISPF or whatever has the screen */
   use arg t
-  do 30; if \t~see(.array~of("READY","***","===>","REENTER","ENTER "),60) then return .false; last=t~last
+  nudged=.false
+  do 30; if \t~see(.array~of("READY","***","===>","REENTER","ENTER "),60) then do; if nudged then return .false; nudged=.true; t~press("ENTER"); iterate; end; last=t~last   /* a message alone on the screen (ISPF as it ends): ENTER once */
     select
       when last=="READY" then do; t~see("nothing",6); if t~last=="READY" then return .true; end
       when last=="***" then do; t~press("ENTER"); t~see("nothing",2); end
