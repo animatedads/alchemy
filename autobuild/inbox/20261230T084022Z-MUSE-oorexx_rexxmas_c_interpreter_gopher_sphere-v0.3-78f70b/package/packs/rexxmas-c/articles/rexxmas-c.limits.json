@@ -1,0 +1,48 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-c.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-c",
+ "title": "What it does not do yet",
+ "version": "0.3",
+ "summary": "The open work after v0.44, by case of the public c-testsuite where there is one, so that the next chat can take one item and know what evidence closes it. Full per-access provenance retention is the large one: v0.44 made the journal about three times cheaper per event on the queens boards, and 00040 still does not complete. Architecture: Tom Dyer. Interpreter v0.1 to v0.35: Luna / ChatGPT. v0.36: Claude (Fable 5.2). v0.37 to v0.44 and this sphere v0.3: Muse, 30 December 2026.",
+ "invariants": [
+  "00040 (8 queens) still refuses LIMIT_AUDIT by name at the default budgets and times out in the external harness: an estimated 862 million steps and 462 million audit events. At the v0.44 retained rate (5-queens 23.1 bytes/event including dictionary allowance) that journal extrapolates to of the order of 10GB, against about 23GB at the v0.43 packed estimate, and the steps are of the order of hours. Compaction did not make it complete; steps and time block it, not journal bytes alone. A faster mode without the journal would be a design decision, not a mend.",
+  "00041 (primes to 5000) completes alone returning 0 and times out in the external harness under concurrency (20s per case, two workers), as at v0.43. 00204 (long double) completes alone returning 0 in about 16.6s at v0.44 against about 12.2s at v0.43 and now times out under the same concurrency in the GNU flavour: the journal-compaction time trade, named.",
+  "Done since sphere v0.2, no longer limits: scanf floating conversions and strtold (v0.42), the heap-int and call hot paths (v0.43), journal size per event (v0.44, about three times smaller on the boards, a third smaller on fib(20), roughly a sixth more run time).",
+  "GNU still not modelled: typeof, case ranges, labels as values, nested functions, attribute aligned and its kin, a member-level packed attribute. Each would take a name of its own in CDialectGnu and evidence from gcc on x86-64.",
+  "localtime and ctime are UTC by design, so a deterministic run stays deterministic; struct tm years are 0..9999, RANGE: outside.",
+  "No answer of the machine for undefined behaviour in any flavour. If one is wanted, it gets a name of its own in the GNU flavour and evidence from gcc on x86-64.",
+  "witness.rex gives the program no arguments; a worker recipe does.",
+  "On the AIX flavours: enumerations are int (not qualified against the compiler), floating members of aggregates are refused.",
+  "More than one chat writes this package. Before a new version, read the lane rexxmas-c-cpp and base on the newest published version; say on the lane which version number you take. v0.44 was claimed as REQ-00017153; v0.41, v0.42, v0.43 and sphere v0.2 are published PASS on alchemy main, v0.44 and sphere v0.3 await Tom's go to submit."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.44/README.md",
+   "sha256": "c320f7c59b58829183fea09b656361bb76d2b485d957a5bf551f9c8b80ecd713"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.44/src/CInterpreter.cls",
+   "sha256": "bfd1ab0e17f2df6e306b8e0ae84a2c95cb6bf07cbabb751191ff6a26652baa43"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.44/src/CDialectGnu.cls",
+   "sha256": "3be77c16f0a146c3790e7929d8f642131658a22827e68a51e78b7e65750c991d"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.44/witness.rex",
+   "sha256": "d60d18eeb1d866f5a14e8972c50bfa3e594a038bcf425dc1fe0b8809e76bef66"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_c_interpreter_v0.44/v044_test.rex",
+   "sha256": "f5b1e6fd19c3a3e0bd4ef5406c2b2b2bfa71df6340e27752d8488f357c2885bd"
+  }
+ ],
+ "related": [
+  "rexxmas-c.rules",
+  "rexxmas-c.flavours",
+  "rexxmas-c.results"
+ ]
+}
