@@ -64,7 +64,9 @@ FREECIB  L     R7,COMMAD
 CMDM     MVC   CMD(0),CIBDATA-CIB(R8)
 STOP     QEDIT ORIGIN=4(R7),BLOCK=(R8)
          L     R4,SSCTAD
-         XC    16(4,R4),16(R4)     the subsystem is not there
+         XC    16(4,R4),16(R4)     the subsystems are not there
+         L     R4,SSCTAD2
+         XC    16(4,R4),16(R4)
          WTO   'AOSZ002I DISPLAYS OF Z/OS ARE NOT ANSWERED ANY MORE'
 LEAVE    MODESET KEY=NZERO,MODE=PROB
          L     R13,SAVE+4
@@ -75,18 +77,23 @@ LEAVE    MODESET KEY=NZERO,MODE=PROB
 HOOK     L     R2,16
          L     R2,CVTJESCT-CVT(,R2)
          L     R3,24(,R2)          the first subsystem
+         ST    R3,FIRSTS
          SR    R4,R4
+         SR    R9,R9
 HOOK1    CLC   8(4,R3),=C'AOZH'
-         BNE   HOOK2
+         BNE   *+6
          LR    R4,R3               from an earlier start
-HOOK2    LR    R5,R3
+         CLC   8(4,R3),=C'AOZJ'
+         BNE   *+6
+         LR    R9,R3
+         LR    R5,R3
          L     R3,4(,R3)
          LTR   R3,R3
          BNZ   HOOK1
-         GETMAIN RU,LV=296+HOOKLEN,SP=241
+         GETMAIN RU,LV=296+HOOKLEN+288,SP=241
          LR    R6,R1
          LR    R0,R6
-         LA    R1,296+HOOKLEN
+         LA    R1,296+HOOKLEN+288
          SR    R15,R15
          MVCL  R0,R14              zeros
          LA    R0,296(,R6)
@@ -98,14 +105,23 @@ HOOK2    LR    R5,R3
          MVI   28+9(R6),1          function 10, commands
          LA    R0,296(,R6)
          ST    R0,284(,R6)
-         LA    R1,24(,R6)          the vector table
+         LA    R8,296+HOOKLEN(,R6) the second subsystem, for JES2
+         MVC   26(2,R8),=H'1'
+         MVI   28+9(R8),1
+         LA    R0,296+HOOKJ-HOOKR(,R6)
+         ST    R0,284(,R8)
+         LA    R1,24(,R6)          the vector tables
+         LA    R2,24(,R8)
          LTR   R4,R4
          BZ    HOOK3
-         L     R2,20(,R4)
-         MVC   288(8,R6),288(R2)   when this IPL began
+         L     R3,20(,R4)
+         MVC   288(8,R6),288(R3)   when this IPL began
          ST    R6,20(,R4)
          ST    R1,16(,R4)
-         B     HOOK4
+         LTR   R9,R9
+         BZ    HOOK4
+         ST    R2,16(,R9)
+         B     HOOK5
 HOOK3    TIME  DEC
          ST    R0,288(,R6)
          ST    R1,292(,R6)
@@ -116,7 +132,18 @@ HOOK3    TIME  DEC
          ST    R1,16(,R4)
          ST    R6,20(,R4)
          ST    R4,4(,R5)           the last in the chain
-HOOK4    ST    R4,SSCTAD
+HOOK4    LR    R9,R8               and one at the head: it sees a
+         MVC   0(4,R9),=C'SSCT'    command before JES2 does
+         MVC   8(4,R9),=C'AOZJ'
+         LA    R2,24(,R8)
+         ST    R2,16(,R9)
+         L     R3,FIRSTS           it becomes the first of all
+         ST    R3,4(,R9)
+         L     R2,16
+         L     R2,CVTJESCT-CVT(,R2)
+         ST    R9,24(,R2)
+HOOK5    ST    R4,SSCTAD
+         ST    R9,SSCTAD2
          ST    R6,BLOCKAD
          BR    R10
 *
@@ -557,6 +584,50 @@ GRS1     BAL   R9,MEMBERS
 GRS9     L     R10,BACK
          BR    R10
 *
+*  D JES2,word: what a display of JES2 on z/OS was written into
+JES      CLC   5(6,R8),=C'MEMBER'
+         BE    JESMEM
+         MVC   LBUF(N9L),N9
+         MVC   LBUF+12(8),5(R8)
+         B     OUT
+JESMEM   ST    R10,BACK
+         BAL   R14,WHO
+         L     R4,MASK
+         LTR   R4,R4
+         BNZ   JESMEM1
+         MVC   DATA(4),SYSN        alone
+         BAL   R9,JESLINE
+         B     JESMEM9
+JESMEM1  LA    R3,1
+JESMEM2  LR    R1,R4
+         N     R1,=F'1'
+         BZ    JESMEM3
+         BAL   R14,RDNAME
+         BAL   R9,JESLINE
+JESMEM3  LA    R3,1(,R3)
+         SRL   R4,1
+         LTR   R4,R4
+         BNZ   JESMEM2
+JESMEM9  L     R10,BACK
+         BR    R10
+JESLINE  MVC   LBUF(L'J673),J673
+         MVC   LBUF+16(4),DATA
+         BAL   R10,OUT
+         BR    R9
+*  the name of the member R3 of the sysplex, into DATA
+RDNAME   ST    R3,KEY
+         XC    BLOCK(48),BLOCK
+         MVC   BLOCK(8),=CL8'SYSPLEX'
+         LA    R1,KEY
+         ST    R1,BLOCK+8
+         MVC   BLOCK+12(2),=H'4'
+         LA    R1,DATA
+         ST    R1,BLOCK+16
+         MVC   BLOCK+20(4),=F'16'
+         MVC   DATA(4),=C'?   '
+         LA    R1,BLOCK
+         DC    X'8310',S(X'C22')   his name
+         BR    R14
 NOSMS    MVC   LBUF(N1L),N1
          B     OUT
 NOWLM    MVC   LBUF(N2L),N2
@@ -654,11 +725,87 @@ HD       DC    C'D '
 HDISP    DC    C'DISPLAY '
 HF       DC    C'F AOSZ,'
 HTAB     DC    AL1(7),CL8'IPLINFO',AL1(7),CL8'SYMBOLS'
+         DC    AL1(4),CL8'JES2'
          DC    AL1(7),CL8'PARMLIB',AL1(4),CL8'PROG'
          DC    AL1(3),CL8'ASM',AL1(3),CL8'SMF',AL1(3),CL8'GRS'
          DC    AL1(3),CL8'XCF',AL1(3),CL8'SMS',AL1(3),CL8'WLM'
          DC    AL1(4),CL8'OMVS',AL1(5),CL8'TCPIP',AL1(3),CL8'IOS'
          DC    AL1(6),CL8'LOGGER',AL1(0)
+*  the second routine, called before JES2 sees the command: a
+*  display of JES2 on z/OS that this JES2 does not have is written
+*  again as one it has, or as D JES2,word, which AOSZ answers
+         DS    0D
+HOOKJ    STM   R14,R12,12(R13)
+         LR    R10,R15
+         USING HOOKJ,R10
+         LR    R2,R1
+         CLC   6(2,R2),JTEN
+         BNE   JEXIT
+         L     R3,16(,R2)
+         L     R4,4(,R3)
+         LH    R5,0(,R4)
+         SH    R5,JFOUR
+         BNP   JEXIT
+         CH    R5,J100
+         BNH   *+8
+         LH    R5,J100
+         LA    R6,4(,R4)
+JTRIM    LA    R14,0(R5,R6)
+         BCTR  R14,0
+         CLI   0(R14),C' '
+         BH    JTRIMMED
+         BCT   R5,JTRIM
+         B     JEXIT
+JTRIMMED CLC   0(2,R6),JD
+         BNE   JEXIT
+         LA    R8,2(,R6)
+         CLI   0(R8),C' '
+         BNE   *+8
+         LA    R8,1(,R8)
+         LA    R7,0(R5,R6)         the end of the command
+         LA    R9,JTAB
+JLOOK    CLI   0(R9),X'FF'
+         BE    JEXIT
+         SR    R1,R1
+         IC    R1,0(,R9)
+         LA    R14,1(R1,R8)        what stands behind the word
+         CR    R14,R7
+         BH    JNEXT
+         EX    R1,JCLC
+         BNE   JNEXT
+         CR    R14,R7
+         BE    JMINE
+         CLI   0(R14),C' '
+         BE    JMINE
+         CLI   0(R14),C'('
+         BE    JMINE
+         CLI   0(R14),C','
+         BE    JMINE
+JNEXT    LA    R9,25(,R9)
+         B     JLOOK
+JMINE    MVI   0(R6),C' '          the command is written again
+         SH    R5,JTWO
+         BM    JMINE1
+         EX    R5,JBLANK
+JMINE1   MVC   0(16,R6),9(R9)
+JEXIT    LM    R14,R12,12(R13)
+         SR    R15,R15
+         BR    R14
+JCLC     CLC   0(0,R8),1(R9)
+JBLANK   MVC   1(0,R6),0(R6)
+JTEN     DC    H'10'
+JFOUR    DC    H'4'
+JTWO     DC    H'2'
+J100     DC    H'126'
+JD       DC    C'$D'
+JTAB     DC    AL1(7),CL8'SPOOLDEF',CL16'D JES2,SPOOLDEF'
+         DC    AL1(4),CL8'SPOOL',CL16'$DQ'
+         DC    AL1(2),CL8'SPL',CL16'$DQ'
+         DC    AL1(5),CL8'MASDEF',CL16'D JES2,MASDEF'
+         DC    AL1(5),CL8'MEMBER',CL16'D JES2,MEMBER'
+         DC    AL1(3),CL8'JOBQ',CL16'$DN'
+         DC    AL1(7),CL8'JOBCLASS',CL16'$DI'
+         DC    X'FF'
 HOOKLEN  EQU   *-HOOKR
          DROP  R10
 *  what is typed (length less one, the word), and who answers
@@ -676,6 +823,7 @@ ATAB     DC    AL1(6),AL3(0),CL8'IPLINFO',A(IPLINFO)
          DC    AL1(2),AL3(0),CL8'IOS',A(NOIOS)
          DC    AL1(5),AL3(0),CL8'LOGGER',A(NOLOGGER)
          DC    AL1(2),AL3(0),CL8'ASM',A(NOASM)
+         DC    AL1(3),AL3(0),CL8'JES2',A(JES)
          DC    X'FF'
 MDAYS    DC    AL1(31,28,31,30,31,30,31,31,30,31,30,31)
 H254     DC    CL8'IEE254I',CL24'IPLINFO DISPLAY'
@@ -730,6 +878,10 @@ N7L      EQU   *-N7
 N8       DC    C'AOSZ010I THIS SYSPLEX HAS NO COUPLE DATA SETS: '
          DC    C'THE COUPLING FACILITY KEEPS ITS MEMBERS'
 N8L      EQU   *-N8
+J673     DC    C'$HASP673 MEMBER(....)  STATUS=ACTIVE'
+N9       DC    C'AOSZ010I $D          IS NOT IN THIS JES2 OF 1977: '
+         DC    C'IT HAS $DQ $DN $DA $DJ $DU $DI $DF'
+N9L      EQU   *-N9
 M011     DC    C'AOSZ011I NOT ANSWERED HERE: D '
 M012     DC    C'AOSZ012I THE LINK LIST IS IN '
          DC    C'SYS1.PARMLIB(LNKLST00), WHICH AOSZ CAN NOT READ'
@@ -743,6 +895,8 @@ WPL      DS    F,CL104
 SAVE     DS    18F
 COMMAD   DS    F
 SSCTAD   DS    F
+SSCTAD2  DS    F
+FIRSTS   DS    F
 BLOCKAD  DS    F
 BACK     DS    F
 CIBAD    DS    F

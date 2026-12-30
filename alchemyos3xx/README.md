@@ -86,7 +86,7 @@ and `STORCLAS MGMTCLAS DATACLAS` (left out, `AOSA003I` says there is no SMS). A 
 A command with none of these words goes to the command of MVS untouched, which is kept as `SYS2.CMDLIB(AOSALLO)`.
 
 **The operator's displays** (`aosz.asm`). The started task `AOSZ` comes up with JES2 at every start. It puts a routine of 300 bytes into common storage, behind a subsystem of its own (`AOZH`), which MVS calls for every command.
-The routine changes nothing: a display from its list is handed to `AOSZ` with the console that asked, and MVS is told that the command is done. `P AOSZ` takes it out again; then MVS says `IEE305I COMMAND INVALID` as before.
+The routine changes nothing: a display from its list is handed to `AOSZ` with the console that asked, and MVS is told that the command is done. A second routine (subsystem `AOZJ`, first in the chain) sees a command before JES2 does: a `$D` form of z/OS that this JES2 of 1977 does not know is written again, as the display it has or as `D JES2,word` for AOSZ. `P AOSZ` takes it out again; then MVS says `IEE305I COMMAND INVALID` as before.
 
 | Typed | Answer | From where |
 |---|---|---|
@@ -98,11 +98,17 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 | `D SMF` | `IEE974I`: `SYS1.MANX` and `SYS1.MANY`, which is active | the control block of SMF |
 | `D XCF` | `IXC334I`: the systems of the sysplex, or `SYSPLEX LOCAL:` | the coupling facility of the emulator |
 | `D GRS` | `ISG343I`, and in a sysplex what `AOSXCF` says of the locks | the same, and `F AOSXCF,STATUS` |
+| `$D SPL`, `$D JOBQ`, `$D JOBCLASS(c)` | what `$DQ`, `$DN`, `$DI` of this JES2 say: the spool in percent, the jobs that wait, the initiators and their classes | the command is written again before JES2 sees it |
+| `$D MEMBER` | `$HASP673 MEMBER(name) STATUS=ACTIVE` for each system | the coupling facility of the emulator |
+| `$D MASDEF`, `$D SPOOLDEF` | `AOSZ010I`: not in this JES2, and which displays it has | |
 | `D SMS` `D WLM` `D OMVS` `D TCPIP` `D IOS` `D LOGGER` `D ASM` | `AOSZ010I`: one line that says this system has none, and what does the work here | |
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 41 of 89 the same, 25 work with another answer, 23 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 45 of 89 the same, 39 work with another answer, 5 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+
+**Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
+answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.
 
 ### 70-jcl
 
