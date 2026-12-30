@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Limits, said plainly, and what comes next",
+ "version": "0.25",
+ "summary": "This is version 0.25. Version 0.1 was made in one sitting on 28 December 2026; 0.2 added the host hooks the same night, 0.3 keyed and UPDATE files, 0.4 stepping back and waiting programs, 0.5 the AS/400 flavour from the manual, 0.6 card-image source and one layout over another, in the hours after, 0.7 the mending after the witness run the next morning, 0.8 whole arrays and structures, 0.9 label tables, ENTRY statements, cross-sections and locate mode, 0.10 tables of structures, 0.11 LOCATE, structure expressions and the AS/400 rules for them, 0.12 progress lines through oorexx_logging, 0.13 UNSPEC of an expression, 0.14 alignment in structures, 0.15 the same for the as400 flavour from its manual, 0.16 floating point as bytes, 0.17 one mending found by a fourth probe, 0.18 pointers as bytes and STORAGE, 0.19 bit strings as bytes, 0.20 POSITION and KEYSEARCH of READ in the as400 flavour, 0.21 a witnessed refusal of the f flavour and array expressions as arguments, 0.22 extended floating point as bytes in the zos flavour, and 0.23 and 0.24 the command line's own lines through the logging framework, first as an option and then as the default, and 0.25 SEARCH, SEARCHR, VERIFYR and a stricter f flavour. It runs real programs in the old style: records in, a report out, conditions, pointers and lists. One compiler, PL/I (F), judged eight small programs; nothing else was compared with a compiler. This article says what is not there and what is not proven, so that nobody builds on a guess. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "One compiler judged eight programs: PL/I (F), program IEMAA, on AlchemyOS3xx, the estate's IBM 4361 emulator with MVS 3.8j TK5 (lane ibm-4361-emulator, Claude (Opus 5.6)), and again on an untouched TK5 under Hercules: 79 printed lines, the same from both machines (REQ-00016489, REQ-00016563, REQ-00016583). They are tests/programs/w_hello, w_conds, w_plw1v, w_plw2, w_plw3v, w_plw4, w_plw5 and w_plw6, and the flavour f prints what the compiler printed.",
+  "What agreed at once: all sixteen PICTURE lines, strings and bits, the order of characters, LIST, EDIT and DATA output, 5 * 0.1 = 0.31, 12345 into FIXED DECIMAL(3) = 345 without FIXEDOVERFLOW, 25 + 1/3 raising FIXEDOVERFLOW. What was wrong and is mended: ONCODE, LENGTH and INDEX are FIXED BINARY(15) in PL/I (F); ROUND keeps the scale of its argument with one digit more there; a float of precision 1 prints without a point in the place of one with it; 2**10 is a float of precision 1 and prints 1E+03 (all flavours); FINISH was not raised at the end of the main procedure while its ON-units stood (all flavours); the refusal after ON ZERODIVIDE.",
+  "Two differences are left on purpose. The compiler prints IHE500I SUBSCRIPTRANGE AT OFFSET ... before the ERROR ON-unit runs; the engine prints no system messages in the output. After an ON ZERODIVIDE unit comes back the compiler leaves 1 in the target; the language does not promise that, and the engine refuses the use of the target (test w_plw6).",
+  "Two of the witness sources did not compile as I wrote them: a constant too large for its target is an error of the compiler (IEM1804I), and DCL name CONDITION is not in PL/I (F). The flavour f refuses the second now (test w_plw3), and since v0.21 the first too (test w_plw1_constant).",
+  "The flavours zos and as400, and everything outside those eight programs, are worked out from the rules of the language and the manuals. Record files are not witnessed.",
+  "Three points were checked against published manuals on 28 December 2026: the defaults of DEFAULT(IBM); that LEAVE leaves the nearest DO group; and that compilers differ on what follows the end of an ON ZERODIVIDE unit, which is why the engine lets no such value be used.",
+  "Not sure, and marked so: the exact form of PUT DATA output; the ONCODE numbers of CONVERSION (600 and above) and of UNDEFINEDFILE; whether a decimal target that is too small raises FIXEDOVERFLOW on z/OS (the engine notes SIZE_LOST and says so); the full list of what PL/I (F) lacks.",
+  "Floating point is decimal. A float is kept to 7, 16 or 33 decimal digits. The last digit of a hexadecimal or IEEE binary float is not modelled, and functions from rxmath have at most 16 digits.",
+  "Not there: COMPLEX; iSUB defining; alignment in the workstation flavour; REFER; AREA and OFFSET; UNSIGNED; GRAPHIC and WIDECHAR; an ENTRY statement inside a DO group; a structure expression outside an assignment; an array expression as the argument of a procedure; cross-sections of an array of structures; REGIONAL files (keys that are not part of the record) and LOCATE mode; the macro preprocessor beyond %INCLUDE; tasking; FETCH and RELEASE; GO TO into a group from outside it; EBCDIC bytes of strings inside the program (in records they can be EBCDIC: rexxmas-pl1.host).",
+  "Speed is about 10000 statements a second on the workspace machine. It is not quick; it is inspectable. A loop of a million passes takes minutes.",
+  "Step back is by replay and not by undo: in a long run each step back takes as long as the run so far. DEFINED, UNSPEC and views through a pointer are in rexxmas-pl1.legacy with their own limits. Next: the Cornerman Bench plug; a witness run of record files on AlchemyOS3xx.",
+  "Progress lines, since v0.12: the test tools call progress(text) of src/PlProgress.cls. It loads ToolProgress of oorexx_logging_stream_target (newest version under ALCHEMY_REPO_ROOT/packages) at run time and writes each line as an event of oorexx_logging: time, level, component oorexx_pl1_interpreter, text; a line that begins FAIL is WARN. Without the estate the lines are plain and the first says why. The engine does not log; its doors are the way to watch a program.",
+  "A request for something missing goes to lane rexxmas-pl1."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.25/README.md",
+   "sha256": "b578783c1adaefb7f01d0fd2a5b7547b64447c4a6b1b313a0a70233076c4ce59"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.25/src/PlEngine.cls",
+   "sha256": "88df8b7b701a947a47805fc1b9dad1bb6e540d4aa07329b2d2cb1fa983627f7d"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.25/src/PlParser.cls",
+   "sha256": "fdd40e3e03d4045f240bed6ca9b1ec6b388d9ae5f4067c0d3ae55c8d971171d6"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.language",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.inside"
+ ]
+}
