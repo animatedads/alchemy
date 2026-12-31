@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "asm.quick",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev76",
+ "title": "The short way for arithmetic of the Machine Interface: operands looked at once; the general way stays the reference",
+ "section": "start",
+ "summary": "Since 0.1-dev52. Code: Claude (Fable 5.2). CPYNV, ADDN, SUBN, MULT, DIV, REM, NEG, EXTRMAG, CMPNV and CMPBLA on literal values, constants and numbers in the static or automatic storage of the program read, compute and write without the general way through place, bytes, number and result.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The operands of such an instruction are described once, when it is first met",
+  "The short way does only the case where nothing is wrong. A byte without a value, a wrong digit, a number that does not fit, a division by 0, an element outside its array, a pointer under the receiver, an operand behind a pointer or a part of a string: it gives up before anything is changed, and the general way does the instruction and words the refusal",
+  "A step on the short way writes the same record as a step on the general way: back works as before",
+  "machine~cpu~shortWay=.false sends everything the general way. machine~cpu~shortTaken counts the instructions that went the short way",
+  "Not used behind the memory with a counting cache",
+  "Measured on one ILE RPG loop of 40,890 instructions, 0.1-dev51 against 0.1-dev52: run 9.5 s against 6.6 s, sprint 5.8 s against 3.75 s; 36,016 instructions went the short way",
+  "What is left is the number of method calls of ooRexx; a further real gain needs a native library, which is not in it"
+ ],
+ "procedure": [
+  "rexx tests/test_quick.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev76/src/IbmMi.cls",
+   "sha256": "5b1458597d98c546a7bc78ae8574ef22a8843de8046221eb5f8d3041b7493c7f",
+   "claim": "MiCpu: planned, described1, quick, quickNumber, quickPlace, plainAt"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev76/tests/test_quick.rex",
+   "sha256": "789d71362f22906ce6ab653b1d296cb0d741573fb268d2b3c79ce7d71ca2ab8f",
+   "claim": "36 checks: both ways, the same status, steps, digest, output and refusal"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
