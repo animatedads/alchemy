@@ -1,0 +1,160 @@
+# Published instruction set: ARMv4T (ARM7TDMI), ARM and Thumb state, user mode
+#   state | operands | bits, highest first
+#   Fields: cccc condition  S sets flags  nnnn dddd ssss mmmm registers (nnn ddd sss mmm in Thumb)
+#           I constant  oooooooooooo second operand or offset  P pre-indexed  U offset added
+#           B byte  W base is written back  L link  llll.. register list  iiii.. constant  H high destination register
+#   ? on a flag letter does not occur; c means: only when S is written (always in most Thumb forms)
+chip: armv4t
+title: ARMv4T (ARM7TDMI), ARM and Thumb instructions, user mode
+source: ARM Architecture Reference Manual, ARM DDI 0100, version 4T; ARM7TDMI Data Sheet, ARM DDI 0029
+byteorder: little
+flags: N Z C V
+= AND | And | cccc
+ARM | Rd, Rn, op2 | cccc00I0000Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100000000sssddd
+= EOR | Exclusive or | cccc
+ARM | Rd, Rn, op2 | cccc00I0001Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100000001sssddd
+= SUB | Subtract | cccc
+ARM | Rd, Rn, op2 | cccc00I0010Snnnnddddoooooooooooo
+Thumb | Rd, Rs, Rn | 0001101nnnsssddd
+Thumb | Rd, Rs, imm | 0001111iiisssddd
+Thumb | Rd, imm | 00111dddiiiiiiii
+Thumb | SP, imm | 101100001iiiiiii
+= RSB | Reverse subtract | cccc
+ARM | Rd, Rn, op2 | cccc00I0011Snnnnddddoooooooooooo
+= ADD | Add | cccc
+ARM | Rd, Rn, op2 | cccc00I0100Snnnnddddoooooooooooo
+Thumb | Rd, Rs, Rn | 0001100nnnsssddd
+Thumb | Rd, Rs, imm | 0001110iiisssddd
+Thumb | Rd, imm | 00110dddiiiiiiii
+Thumb | SP, imm | 101100000iiiiiii
+Thumb | Hd, Hs | 01000100Hssssddd
+Thumb | Rd, PC, imm | 10100dddiiiiiiii
+Thumb | Rd, SP, imm | 10101dddiiiiiiii
+= ADC | Add with carry | cccc
+ARM | Rd, Rn, op2 | cccc00I0101Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100000101sssddd
+= SBC | Subtract with carry | cccc
+ARM | Rd, Rn, op2 | cccc00I0110Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100000110sssddd
+= RSC | Reverse subtract with carry | cccc
+ARM | Rd, Rn, op2 | cccc00I0111Snnnnddddoooooooooooo
+= TST | And, keep only the flags | mmc-
+ARM | Rn, op2 | cccc00I10001nnnn0000oooooooooooo
+Thumb | Rd, Rs | 0100001000sssddd
+= TEQ | Exclusive or, keep only the flags | mmc-
+ARM | Rn, op2 | cccc00I10011nnnn0000oooooooooooo
+= CMP | Subtract, keep only the flags | mmmm
+ARM | Rn, op2 | cccc00I10101nnnn0000oooooooooooo
+Thumb | Rd, imm | 00101dddiiiiiiii
+Thumb | Rd, Rs | 0100001010sssddd
+Thumb | Hd, Hs | 01000101Hssssddd
+= CMN | Add, keep only the flags | mmmm
+ARM | Rn, op2 | cccc00I10111nnnn0000oooooooooooo
+Thumb | Rd, Rs | 0100001011sssddd
+= ORR | Or | cccc
+ARM | Rd, Rn, op2 | cccc00I1100Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100001100sssddd
+= MOV | Copy | cccc
+ARM | Rd, op2 | cccc00I1101S0000ddddoooooooooooo
+Thumb | Rd, imm | 00100dddiiiiiiii
+Thumb | Hd, Hs | 01000110Hssssddd
+= BIC | And with the complement | cccc
+ARM | Rd, Rn, op2 | cccc00I1110Snnnnddddoooooooooooo
+Thumb | Rd, Rs | 0100001110sssddd
+= MVN | Copy the complement | cccc
+ARM | Rd, op2 | cccc00I1111S0000ddddoooooooooooo
+Thumb | Rd, Rs | 0100001111sssddd
+= LSL | Shift left (in ARM state a form of MOV) | mmc-
+Thumb | Rd, Rs, imm | 00000iiiiisssddd
+Thumb | Rd, Rs | 0100000010sssddd
+= LSR | Shift right, zero fill (in ARM state a form of MOV) | mmc-
+Thumb | Rd, Rs, imm | 00001iiiiisssddd
+Thumb | Rd, Rs | 0100000011sssddd
+= ASR | Shift right, sign fill (in ARM state a form of MOV) | mmc-
+Thumb | Rd, Rs, imm | 00010iiiiisssddd
+Thumb | Rd, Rs | 0100000100sssddd
+= ROR | Rotate right (in ARM state a form of MOV) | mmc-
+Thumb | Rd, Rs | 0100000111sssddd
+= NEG | Negate (in ARM state RSB) | mmmm
+Thumb | Rd, Rs | 0100001001sssddd
+= MUL | Multiply, low 32 bits | cccc
+ARM | Rd, Rm, Rs | cccc0000000Sdddd0000ssss1001mmmm
+Thumb | Rd, Rs | 0100001101sssddd
+= MLA | Multiply and add | cccc
+ARM | Rd, Rm, Rs, Rn | cccc0000001Sddddnnnnssss1001mmmm
+= UMULL | Unsigned multiply to 64 bits | cccc
+ARM | Rn, Rd, Rm, Rs | cccc0000100Sddddnnnnssss1001mmmm
+= UMLAL | Unsigned multiply to 64 bits and add | cccc
+ARM | Rn, Rd, Rm, Rs | cccc0000101Sddddnnnnssss1001mmmm
+= SMULL | Signed multiply to 64 bits | cccc
+ARM | Rn, Rd, Rm, Rs | cccc0000110Sddddnnnnssss1001mmmm
+= SMLAL | Signed multiply to 64 bits and add | cccc
+ARM | Rn, Rd, Rm, Rs | cccc0000111Sddddnnnnssss1001mmmm
+= LDR | Load a word, or a byte with B | ----
+ARM | Rd, address | cccc01IPUBW1nnnnddddoooooooooooo
+Thumb | Rd, pcrel | 01001dddiiiiiiii
+Thumb | Rd, [Rb,Ro] | 0101100ooobbbddd
+Thumb | Rd, [Rb,imm] | 01101iiiiibbbddd
+Thumb | Rd, [SP,imm] | 10011dddiiiiiiii
+= STR | Store a word, or a byte with B | ----
+ARM | Rd, address | cccc01IPUBW0nnnnddddoooooooooooo
+Thumb | Rd, [Rb,Ro] | 0101000ooobbbddd
+Thumb | Rd, [Rb,imm] | 01100iiiiibbbddd
+Thumb | Rd, [SP,imm] | 10010dddiiiiiiii
+= LDRB | Load a byte, zero-extended | ----
+Thumb | Rd, [Rb,Ro] | 0101110ooobbbddd
+Thumb | Rd, [Rb,imm] | 01111iiiiibbbddd
+= STRB | Store a byte | ----
+Thumb | Rd, [Rb,Ro] | 0101010ooobbbddd
+Thumb | Rd, [Rb,imm] | 01110iiiiibbbddd
+= LDRH | Load a halfword, zero-extended | ----
+ARM | Rd, address8 | cccc000PUIW1nnnnddddoooo1011oooo
+Thumb | Rd, [Rb,Ro] | 0101101ooobbbddd
+Thumb | Rd, [Rb,imm] | 10001iiiiibbbddd
+= STRH | Store a halfword | ----
+ARM | Rd, address8 | cccc000PUIW0nnnnddddoooo1011oooo
+Thumb | Rd, [Rb,Ro] | 0101001ooobbbddd
+Thumb | Rd, [Rb,imm] | 10000iiiiibbbddd
+= LDRSB | Load a byte, sign-extended | ----
+ARM | Rd, address8 | cccc000PUIW1nnnnddddoooo1101oooo
+Thumb | Rd, [Rb,Ro] | 0101011ooobbbddd
+= LDRSH | Load a halfword, sign-extended | ----
+ARM | Rd, address8 | cccc000PUIW1nnnnddddoooo1111oooo
+Thumb | Rd, [Rb,Ro] | 0101111ooobbbddd
+= LDM | Load many registers | ----
+ARM | Rn, list | cccc100PU0W1nnnnllllllllllllllll
+Thumb | Rb!, list | 11001bbbllllllll
+= STM | Store many registers | ----
+ARM | Rn, list | cccc100PU0W0nnnnllllllllllllllll
+Thumb | Rb!, list | 11000bbbllllllll
+= PUSH | Push registers (in ARM state STMDB SP!) | ----
+Thumb | list | 1011010Rllllllll
+= POP | Pop registers (in ARM state LDMIA SP!) | ----
+Thumb | list | 1011110Rllllllll
+= SWP | Exchange a register with memory; byte with B | ----
+ARM | Rd, Rm, [Rn] | cccc00010B00nnnndddd00001001mmmm
+= B | Branch | ----
+ARM | label | cccc1010iiiiiiiiiiiiiiiiiiiiiiii
+Thumb | label | 11100iiiiiiiiiii
+Thumb | cond | 1101cccciiiiiiii
+= BL | Branch and link | ----
+ARM | label | cccc1011iiiiiiiiiiiiiiiiiiiiiiii
+Thumb | label | 11110iiiiiiiiiii11111jjjjjjjjjjj
+= BX | Branch to a register; bit 0 selects Thumb state | ----
+ARM | Rm | cccc000100101111111111110001mmmm
+Thumb | Hs | 010001110ssss000
+= MRS | Copy the flags to a register | ----
+ARM | Rd, CPSR | cccc000100001111dddd000000000000
+= MSR | Copy a register to the flags | mmmm
+ARM | CPSR_f, Rm | cccc000100101000111100000000mmmm
+= SWI | Call the operating system | ----
+ARM | imm | cccc1111iiiiiiiiiiiiiiiiiiiiiiii
+Thumb | imm | 11011111iiiiiiii
+alias: SVC=SWI
+! BLX CLZ BKPT SMLABB SMULBB QADD QSUB LDRD STRD PLD | was added with ARMv5 and does not exist on the ARM7TDMI
+! REV REV16 SXTB SXTH UXTB UXTH LDREX STREX CPS SETEND SMMUL USAT SSAT | was added with ARMv6 and does not exist on the ARM7TDMI
+! MOVW MOVT SDIV UDIV MLS IT CBZ CBNZ TBB TBH RBIT BFI BFC UBFX SBFX ORN DMB DSB ISB LDA STL | was added with ARMv7 and does not exist on the ARM7TDMI
+! CDP LDC STC MCR MRC | is for a coprocessor; the ARM7TDMI core has none here
+! VLDR VSTR VADD VMUL VMOV FLDS FADDS | is floating point or NEON, which the ARM7TDMI does not have
