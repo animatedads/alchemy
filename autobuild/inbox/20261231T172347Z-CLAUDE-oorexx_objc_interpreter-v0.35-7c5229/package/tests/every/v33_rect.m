@@ -1,0 +1,2 @@
+#import <Foundation/Foundation.h>
+int main(void) { NSRect r = NSMakeRect(1, 2, 0, 0); NSRect big = NSMakeRect(0, 0, 10, 10); printf("%d %d %d %d %d\n", NSIntersectsRect(r, big), NSIntersectsRect(big, r), NSIntersectsRect(big, NSMakeRect(5, 5, 2, 2)), NSIntersectsRect(NSMakeRect(0,0,0,5), big), NSIsEmptyRect(NSIntersectionRect(r, big))); NSRect u = NSUnionRect(r, big); printf("%g %g %g %g %d\n", u.origin.x, u.origin.y, u.size.width, u.size.height, NSContainsRect(big, r)); return 0; }

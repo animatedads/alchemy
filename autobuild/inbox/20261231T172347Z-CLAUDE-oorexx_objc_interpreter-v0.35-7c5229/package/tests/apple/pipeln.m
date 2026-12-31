@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#import <objc/runtime.h>
+#include <ctype.h>
+#include <math.h>
+int main(){ @autoreleasepool{ dispatch_queue_t q=dispatch_queue_create("q",DISPATCH_QUEUE_CONCURRENT); NSMutableDictionary*d=[NSMutableDictionary new]; dispatch_group_t g=dispatch_group_create(); for(int i=0;i<5;i++) dispatch_group_async(g,q,^{ int v=i*i; dispatch_barrier_async(q,^{ d[@(i)]=@(v); }); }); dispatch_group_wait(g,DISPATCH_TIME_FOREVER); dispatch_barrier_sync(q,^{}); int s=0; for(id k in d) s+=[d[k] intValue]; printf("%d %lu\n",s,(unsigned long)d.count); __block int done=0; dispatch_semaphore_t m=dispatch_semaphore_create(0); [NSThread detachNewThreadWithBlock:^{ done=1; dispatch_semaphore_signal(m); }]; dispatch_semaphore_wait(m,DISPATCH_TIME_FOREVER); printf("%d\n",done); __block int o=0; NSBlockOperation*a=[NSBlockOperation blockOperationWithBlock:^{ o=o*10+1; }],*b=[NSBlockOperation blockOperationWithBlock:^{ o=o*10+2; }]; [a addDependency:b]; NSOperationQueue*w=[NSOperationQueue new]; [w addOperations:@[a,b] waitUntilFinished:YES]; printf("%d\n",o); dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_MSEC*5),dispatch_get_main_queue(),^{ puts("after"); }); [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]]; } return 0; }

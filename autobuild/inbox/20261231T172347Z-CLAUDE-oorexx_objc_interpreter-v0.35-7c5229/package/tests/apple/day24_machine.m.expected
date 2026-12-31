@@ -1,0 +1,32 @@
+88 bytes
+0000 PUSH 6
+0005 STORE 0
+0010 PUSH 1
+0015 STORE 1
+0020 LOAD 0
+0025 JZ 67
+0030 LOAD 1
+0035 LOAD 0
+0040 MUL
+0041 STORE 1
+0046 LOAD 0
+0051 PUSH 1
+0056 SUB
+0057 STORE 0
+0062 JMP 20
+0067 LOAD 1
+0072 PRINT
+0073 CALL 79
+0078 HALT
+0079 PUSH 7
+0084 DUP
+0085 MUL
+0086 PRINT
+0087 RET
+720 49 after 81 ticks
+VMError at 10: division by zero
+VMError at 1: stack underflow
+VMError at 1: line 1: PUSH needs an operand
+VMError at 1: undefined label nowhere
+VMError at 0: line 1: unknown op 'frob'
+16 256

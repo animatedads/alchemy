@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+@interface A : NSObject - (void)go NS_REQUIRES_SUPER; - (void)log:(NSString *)f, ... NS_FORMAT_FUNCTION(1,2); - (void)each:(void (NS_NOESCAPE ^)(int))b; - (NSString *)nm NS_SWIFT_NAME(name()); - (id)mk NS_RETURNS_RETAINED; - (void)old NS_SWIFT_UNAVAILABLE("x"); @property int a API_AVAILABLE(macos(10.15), ios(13)); - (void)dep API_DEPRECATED("no", macos(10.1,10.2)); - (void)dd __deprecated_msg("a"); - (void)dq DEPRECATED_ATTRIBUTE; - (void)d3 NS_DEPRECATED_MAC(10_1, 10_2); - (void)d4 NS_AVAILABLE(10_1, 2_0); @end @implementation A - (void)go {} - (void)log:(NSString *)f, ... {} - (void)each:(void (NS_NOESCAPE ^)(int))b { b(3); } - (NSString *)nm { return @"n"; } - (id)mk { return @1; } - (void)old {} - (void)dep {} - (void)dd {} - (void)dq {} - (void)d3 {} - (void)d4 {} @end
+int main(void) { [[A new] each:^(int x) { printf("%d\n", x); }];
+return 0; }

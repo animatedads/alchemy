@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#include <stdio.h>
+#import <objc/runtime.h>
+struct Pt { double x, y; }; typedef struct { int a; char *s; struct Pt p[2]; id o; } Mix; @interface Z : NSObject @property (nonatomic, copy, readonly) NSString *s; @end @implementation Z @end union Un { int i; float f; };
+int main(void) { printf("%s %s %s %s %s\n", @encode(int), @encode(unsigned long), @encode(char *), @encode(id), @encode(SEL)); printf("%s %s %s\n", @encode(struct Pt), @encode(struct Pt *), @encode(Mix)); printf("%s %s %s %s\n", @encode(int[3]), @encode(int (^)(void)), @encode(Z *), @encode(Class)); printf("%s %s %s %s\n", @encode(union Un), @encode(void (*)(int)), @encode(BOOL) , @encode(const char *)); printf("%s %s %s\n", @encode(__typeof__(1.0f)), @encode(int **), @encode(void)); @autoreleasepool { SEL a = @selector(foo:bar:), b = @selector(setX:), c = @selector(x), d = @selector(:), e = @selector(a::); printf("%s %s %s %s %s\n", sel_getName(a), sel_getName(b), sel_getName(c), sel_getName(d), sel_getName(e)); printf("%s\n", [[Z instanceMethodSignatureForSelector:@selector(s)] methodReturnType]); } return 0; }

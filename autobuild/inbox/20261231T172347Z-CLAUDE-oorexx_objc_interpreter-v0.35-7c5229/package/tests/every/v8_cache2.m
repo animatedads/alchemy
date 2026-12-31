@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <ctype.h>
+#include <math.h>
+@interface F:NSObject @property(readonly) NSUInteger misses; -(NSNumber*)fib:(int)n; @end @implementation F{ NSCache*c; } -(id)init{ if((self=[super init])) c=[NSCache new]; return self; } -(NSNumber*)fib:(int)n{ if(n<2) return @(n); NSNumber*k=@(n),*v=[c objectForKey:k]; if(v) return v; _misses++; v=@([self fib:n-1].unsignedLongLongValue+[self fib:n-2].unsignedLongLongValue); [c setObject:v forKey:k]; return v; } @end
+int main(){ @autoreleasepool{ F*f=[F new]; printf("%llu",[f fib:20].unsignedLongLongValue); printf(" %lu\n",(unsigned long)f.misses); NSMapTable*m=[NSMapTable strongToStrongObjectsMapTable]; [m setObject:@"x" forKey:@1]; [m setObject:@"y" forKey:@1]; printf("%lu %s\n",(unsigned long)m.count,[[m objectForKey:@1] UTF8String]); NSIndexSet*s=[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(2,3)]; printf("%s\n",[[@[@"a",@"b",@"c",@"d",@"e",@"f"] objectsAtIndexes:s] componentsJoinedByString:@""].UTF8String); NSCountedSet*q=[NSCountedSet setWithArray:@[@"a",@"b",@"a"]]; printf("%lu\n",(unsigned long)[q countForObject:@"a"]); NSOrderedSet*o=[NSOrderedSet orderedSetWithArray:@[@3,@1,@3,@2]]; printf("%s\n",[[o.array componentsJoinedByString:@","] UTF8String]); } return 0; }
