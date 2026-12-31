@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "ad.rehearse",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev19",
+ "title": "What would this do? Rehearse and rewind",
+ "section": "use",
+ "summary": "lab~rehearse runs a piece of work, replicates, compares who can log on and who is in which group by any route, and puts everything back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "The rewind is exact, compared by digest of each controller",
+  "Lines that begin with !! are the serious ones: LOGON, BROKEN, POWER, LOCKOUT",
+  "lab~thawOne puts one controller back alone, as a restored snapshot does; its partners notice and it is quarantined"
+ ],
+ "procedure": [
+  "work is any object with a method run that answers its output",
+  "impact = lab~rehearse(work)",
+  "say impact~string, or loop over impact~severe",
+  "held = lab~freeze, and later lab~thaw(held)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev19/src/AdLab.cls",
+   "sha256": "f77598934b95bb1d2a7f21413d93414849f007557dbb7dd1616d6cfce9f3bc44",
+   "claim": "rehearse, freeze, thaw, impact"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T002723Z-0dcd5ad08c8f-0828db60: 1251 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
