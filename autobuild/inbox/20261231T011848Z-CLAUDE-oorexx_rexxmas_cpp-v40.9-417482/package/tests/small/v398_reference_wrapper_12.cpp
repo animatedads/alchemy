@@ -1,0 +1,1 @@
+int main(){ int a = 3, b = 1, c = 2; std::vector<std::reference_wrapper<int>> v{a, b, c}; std::sort(v.begin(), v.end(), [](int l, int r){ return l < r; }); for (int i : v) std::cout << i; std::cout << a << b << c; v[0].get() = 9; std::cout << b; return 0; }

@@ -1,0 +1,2 @@
+ struct P { int x, y; P(int a, int b) : x(a), y(b) { std::cout << "c"; } P(const P& o) : x(o.x), y(o.y) { std::cout << "C"; } };
+int main(){ std::optional<P> a(std::in_place, 2, 3); std::cout << a->x + a->y << a.has_value(); std::optional<int> i(std::in_place, 7); std::optional<int> z(std::in_place); std::cout << *i << *z << z.has_value(); std::optional<std::vector<int>> v(std::in_place, 3, 9); std::cout << v->size() << (*v)[2]; std::optional<std::string> e(std::in_place); std::cout << e->empty() << e.has_value(); return 0; }
