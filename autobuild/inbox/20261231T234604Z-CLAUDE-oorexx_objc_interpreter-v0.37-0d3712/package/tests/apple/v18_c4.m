@@ -1,0 +1,26 @@
+#import <Foundation/Foundation.h>
+/* text in many hands: words, cases, unicode, wrapping, a template language, a diff, comparing, encodings */
+@interface NSString (Tools) - (NSArray<NSString *> *)wrappedTo:(NSUInteger)w; - (NSString *)reversed; - (NSString *)camel; - (NSUInteger)distanceTo:(NSString *)o; @end
+@implementation NSString (Tools)
+- (NSArray *)wrappedTo:(NSUInteger)w { NSMutableArray *r = [NSMutableArray new]; NSMutableString *l = [NSMutableString new]; for (NSString *x in [self componentsSeparatedByCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]) { if (!x.length) continue; if (l.length && l.length + 1 + x.length > w) { [r addObject:[l copy]]; [l setString:@""]; } if (l.length) [l appendString:@" "]; [l appendString:x]; } if (l.length) [r addObject:l]; return r; }
+- (NSString *)reversed { NSMutableString *s = [NSMutableString stringWithCapacity:self.length]; [self enumerateSubstringsInRange:NSMakeRange(0, self.length) options:NSStringEnumerationReverse | NSStringEnumerationByComposedCharacterSequences usingBlock:^(NSString *c, NSRange a, NSRange b, BOOL *stop) { [s appendString:c]; }]; return s; }
+- (NSString *)camel { NSArray *p = [self componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet]; NSMutableString *s = [NSMutableString string]; [p enumerateObjectsUsingBlock:^(NSString *x, NSUInteger i, BOOL *stop) { [s appendString:i ? x.capitalizedString : x.lowercaseString]; }]; return s; }
+- (NSUInteger)distanceTo:(NSString *)o { NSUInteger n = self.length, m = o.length, d[n + 1][m + 1]; for (NSUInteger i = 0; i <= n; i++) d[i][0] = i; for (NSUInteger j = 0; j <= m; j++) d[0][j] = j; for (NSUInteger i = 1; i <= n; i++) for (NSUInteger j = 1; j <= m; j++) d[i][j] = MIN(MIN(d[i - 1][j], d[i][j - 1]) + 1, d[i - 1][j - 1] + ([self characterAtIndex:i - 1] != [o characterAtIndex:j - 1])); return d[n][m]; }
+@end
+int main(void) {
+  @autoreleasepool {
+    for (NSString *l in [@"The time has come, the walrus said,\nto talk   of many things" wrappedTo:16]) printf("|%s|\n", [l stringByPaddingToLength:16 withString:@"." startingAtIndex:0].UTF8String);
+    printf("%s %s %lu\n", [@"stressed" reversed].UTF8String, [@"make-this_camel case" camel].UTF8String, (unsigned long)[@"kitten" distanceTo:@"sitting"]);
+    NSString *u = @"na\u00efve caf\u00e9 \U0001F600"; printf("%lu %lu %lu\n", (unsigned long)u.length, (unsigned long)[u lengthOfBytesUsingEncoding:NSUTF8StringEncoding], (unsigned long)[u lengthOfBytesUsingEncoding:NSUTF16StringEncoding]); printf("%s|%s|%s\n", u.uppercaseString.UTF8String, u.capitalizedString.UTF8String, [u stringByFoldingWithOptions:NSDiacriticInsensitiveSearch locale:nil].UTF8String);
+    printf("%d %d %d %d\n", (int)[@"item10" compare:@"item9"], (int)[@"item10" compare:@"item9" options:NSNumericSearch], (int)[@"Abc" caseInsensitiveCompare:@"aBC"], [@"abc" isEqualToString:@"ABC".lowercaseString]);
+    printf("%d %d %s\n", [@"report.final.pdf" hasSuffix:@".pdf"], [@"a/b" hasPrefix:@"a"], [[@"/usr/local/../lib/x.tar.gz" stringByStandardizingPath] stringByDeletingPathExtension].UTF8String); printf("%s %s %s\n", [@"/a/b/c.txt" lastPathComponent].UTF8String, [@"/a/b/c.txt" pathExtension].UTF8String, [[@"/a/b/c.txt" pathComponents] componentsJoinedByString:@"|"].UTF8String);
+    NSRange r = [@"one two one" rangeOfString:@"one" options:NSBackwardsSearch], z = [@"abc" rangeOfString:@"x"]; printf("%s %d %s\n", NSStringFromRange(r).UTF8String, z.location == NSNotFound, [@"one two one" stringByReplacingCharactersInRange:r withString:@"1"].UTF8String);
+    printf("%d %.2f %lld %d %d\n", [@" 42abc" intValue], [@"3.14xyz" doubleValue], [@"9999999999" longLongValue], [@"yes" boolValue], [@"abc" intValue]);
+    unsigned h = 0; [[NSScanner scannerWithString:@"0xff"] scanHexInt:&h]; NSInteger q = 0; NSString *w = nil; NSScanner *s = [NSScanner scannerWithString:@"width: 120 px"]; [s scanUpToCharactersFromSet:[NSCharacterSet characterSetWithCharactersInString:@":"] intoString:&w]; [s scanString:@":" intoString:NULL]; [s scanInteger:&q]; printf("%u %s=%ld '%s'\n", h, w.UTF8String, (long)q, [@"width: 120 px" substringFromIndex:s.scanLocation].UTF8String);
+    printf("%s\n", [@"a b&c=d/é" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet].UTF8String); printf("%s\n", [@"%E2%82%AC%205" stringByRemovingPercentEncoding].UTF8String);
+    NSMutableString *m = [@"aXbXc" mutableCopy]; NSUInteger k = [m replaceOccurrencesOfString:@"X" withString:@"--" options:0 range:NSMakeRange(0, m.length)]; [m deleteCharactersInRange:NSMakeRange(0, 1)]; [m appendFormat:@"|%@|%03d|%5.2f|%-4s|%c", @[@1], 7, 2.5, "ab", 'q']; printf("%lu %s\n", (unsigned long)k, m.UTF8String);
+    const char *raw = [@"h\u00e9" cStringUsingEncoding:NSISOLatin1StringEncoding]; printf("%d %02x\n", (int)strlen(raw), (unsigned char)raw[1]); printf("%s\n", [[NSString alloc] initWithBytes:"\xe9" length:1 encoding:NSUTF8StringEncoding] ? "?" : "nil"); printf("%s\n", [@[@"b", @"A", @"c"] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)].description.UTF8String);
+    printf("%s\n", [@"x = 1, yy = 22" stringByReplacingOccurrencesOfString:@"(\\w+) = (\\d+)" withString:@"$2:$1" options:NSRegularExpressionSearch range:NSMakeRange(0, 14)].UTF8String);
+  }
+  return 0;
+}

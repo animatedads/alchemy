@@ -1,0 +1,92 @@
+// Package count. Derived from Plan42 statements. Change the statements, not this file.
+// Objective-C in Apple's style: properties, initializers that may answer nil,
+// actions that answer BOOL and give their reason through NSError **.
+#import <Foundation/Foundation.h>
+#include <math.h>
+
+static NSString *const P42ErrorDomain = @"count";
+
+// An action that would break a rule changes nothing and answers NO.
+static BOOL P42Refuse(NSString *rule, NSError **error) {
+    if (error) {
+        *error = [NSError errorWithDomain:P42ErrorDomain code:1 userInfo:@{NSLocalizedDescriptionKey: rule}];
+    }
+    return NO;
+}
+
+// Rounding as the statements say: a half goes away from zero, or always toward zero.
+static double P42Round(double value, int places, BOOL down) {
+    double scale = 1;
+    for (int i = 0; i < places; i++) {
+        scale = scale * 10;
+    }
+    double scaled = value * scale;
+    if (down) {
+        return (scaled < 0 ? ceil(scaled - 0.000000001) : floor(scaled + 0.000000001)) / scale;
+    }
+    return (scaled < 0 ? ceil(scaled - 0.5 - 0.000000001) : floor(scaled + 0.5 + 0.000000001)) / scale;
+}
+
+@interface Counter : NSObject
+@property (nonatomic) double tally;
+- (instancetype)init;
+- (BOOL)click:(double)step error:(NSError **)error;
+- (BOOL)unclick:(double)step error:(NSError **)error;
+@end
+
+@implementation Counter
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _tally = 9007199254740990;
+    }
+    return self;
+}
+
+// Click a counter.
+- (BOOL)click:(double)step error:(NSError **)error {
+    self.tally = self.tally + step;
+    return YES;
+}
+
+// Unclick a counter.
+- (BOOL)unclick:(double)step error:(NSError **)error {
+    self.tally = self.tally - step;
+    return YES;
+}
+
+@end
+
+static int checks = 0;
+static int fails = 0;
+
+static void check(BOOL ok, const char *label) {
+    checks = checks + 1;
+    if (!ok) {
+        fails = fails + 1;
+        printf("FAIL %s\n", label);
+    }
+}
+
+int main(void) {
+    @autoreleasepool {
+        NSError *error = nil;
+        double before = 0;
+        Counter *t1 = [[Counter alloc] init];
+        check(t1 != nil, "a counter is made");
+        check([t1 click:5 error:&error], "click 5 is done");
+        check(fabs(t1.tally - (9.00719925E+15)) < 0.005, "tally is 9.00719925E+15");
+        Counter *t2 = [[Counter alloc] init];
+        check(t2 != nil, "a counter is made");
+        check([t2 click:5 error:&error], "click 5 is done");
+        check([t2 unclick:3 error:&error], "unclick 3 is done");
+        check(fabs(t2.tally - (9.00719925E+15)) < 0.005, "tally is 9.00719925E+15");
+    }
+    if (fails == 0) {
+        printf("PASS objc: %d checks\n", checks);
+    } else {
+        printf("FAIL objc: %d of %d checks failed\n", fails, checks);
+    }
+    return fails;
+}

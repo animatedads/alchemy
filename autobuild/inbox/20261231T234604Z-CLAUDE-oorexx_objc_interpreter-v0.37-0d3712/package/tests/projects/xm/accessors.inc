@@ -1,0 +1,2 @@
+- (NSString *)kind { return NSStringFromClass([self class]); }
+- (id)twice { return [NSString stringWithFormat:@"%@%@", [self kind], [self kind]]; }

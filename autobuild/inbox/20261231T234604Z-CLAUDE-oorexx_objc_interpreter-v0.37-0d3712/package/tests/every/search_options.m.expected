@@ -1,0 +1,26 @@
+compare 0: 120000200010000200221100220221100220222212220222201220000000100220000210222222221
+compare 1: 110000200110000200221100220221100220222212220222201220000000100220000210222222221
+compare 2: 120000200010000200221222222220100220220212220220201220000000100220000210220222221
+compare 4: 120000200010000200221100220221100220222212220222201220000000100220000210222222221
+compare 5: 110000200110000200221100220221100220222212220222201220000000100220000210222222221
+compare 8: 120000200010000200221100220221100220222212220222201220000000100220000210222222221
+compare 9: 110000200110000200221100220221100220222212220222201220000000100220000210222222221
+compare 12: 120000200010000200221100220221100220222212220222201220000000100220000210222222221
+compare 13: 110000200110000200221100220221100220222212220222201220000000100220000210222222221
+compare 256: 120000200010000200221100220221100220222212220222201220000000100220000210222222221
+range 0: 1+3 1+3 4+3 4+3 0+1 - 7+1 7+1 7+3 7+3 3+1 3+1 - - 0+2 - 2+2 2+2 
+range 1: 1+3 1+3 1+3 1+3 0+1 - 7+1 7+1 7+3 7+3 3+1 3+1 - - 0+2 - 2+2 2+2 
+range 2: 1+3 1+3 4+3 4+3 0+1 - 7+1 7+1 10+4 10+4 3+1 3+1 - - 0+2 - 2+2 2+2 
+range 8: - 1+3 - - 0+1 - - - - - - - - - 0+2 - - - 
+range 9: - 1+3 - 1+3 0+1 - - - - - - - - - 0+2 - - - 
+range 12: 14+3 - - - - - - - - - 16+1 - - - - - 15+2 - 
+range 13: 14+3 - 14+3 - - - - - - - 16+1 - - - - - 15+2 - 
+range 256: 1+3 1+3 4+3 4+3 0+1 - 7+1 7+1 7+3 7+3 3+1 3+1 - - 0+2 - 2+2 2+2 
+range 512: 1+3 1+3 4+3 4+3 0+1 - 7+1 7+1 7+3 7+3 3+1 3+1 - - 0+2 - 2+2 2+2 
+replace 2: x_ABCäbcäbc_ xabc_äbcäbcabc _abcABCäbcäbcabc xabcABC_bcäbcabc xabcABCäbc_abc xab_ABCäb_äb_ab_ xabcABCäbcäbcabc _bcABCäbcäbcabc xa_ABCä_ä_a_ 
+replace 8: xabcABCäbcäbcabc xabcABCäbcäbcabc _abcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc _bcABCäbcäbcabc xabcABCäbcäbcabc 
+replace 9: xabcABCäbcäbcabc xabcABCäbcäbcabc _abcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc _bcABCäbcäbcabc xabcABCäbcäbcabc 
+replace 12: xabcABCäbcäbc_ xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcab_ xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbca_ 
+replace 13: xabcABCäbcäbc_ xabcABCäbcäbc_ xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbcab_ xabcABCäbcäbcabc xabcABCäbcäbcabc xabcABCäbcäbca_ 
+1024 [0-9]+ 1+1 a<#>b<#>-c<#> 1025 [0-9]+ 1+1 a<#>b<#>-c<#> 1032 [0-9]+ - a1b22-c333 1033 [0-9]+ - a1b22-c333 1024 ^A - a1b22-c333 1025 ^A 0+1 <#>1b22-c333 1032 ^A - a1b22-c333 1033 ^A 0+1 <#>1b22-c333 1024 B - a1b22-c333 1025 B 2+1 a1<#>22-c333 1032 B - a1b22-c333 1033 B - a1b22-c333 1024 \d$ 9+1 a1b22-c33<#> 1025 \d$ 9+1 a1b22-c33<#> 1032 \d$ - a1b22-c333 1033 \d$ - a1b22-c333 
+1+1 1+1 1+1 1+1 9+1 4+1 9+1 4+1 1+1 1+1 1+1 1+1 9+1 4+1 9+1 4+1 

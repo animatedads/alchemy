@@ -1,0 +1,8 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#import <objc/runtime.h>
+#include <string.h>
+#include <math.h>
+static NSString*rle(NSString*s){ NSMutableString*o=[NSMutableString new]; for(NSUInteger i=0;i<s.length;){ unichar c=[s characterAtIndex:i]; NSUInteger j=i; while(j<s.length&&[s characterAtIndex:j]==c) j++; [o appendFormat:@"%lu%C",(unsigned long)(j-i),c]; i=j; } return o; }
+static NSString*rot13(NSString*s){ NSMutableString*o=[s mutableCopy]; for(NSUInteger i=0;i<o.length;i++){ unichar c=[o characterAtIndex:i]; if((c>='a'&&c<='z')||(c>='A'&&c<='Z')){ unichar b=c<'a'?'A':'a'; [o replaceCharactersInRange:NSMakeRange(i,1) withString:[NSString stringWithFormat:@"%c",(c-b+13)%26+b]]; } } return o; }
+int main(){ @autoreleasepool{ puts(rle(@"aaabccdddd").UTF8String); puts(rot13(@"Hello, World!").UTF8String); puts(rot13(rot13(@"Same")).UTF8String); NSData*d=[@"Man" dataUsingEncoding:NSASCIIStringEncoding]; puts([d base64EncodedStringWithOptions:0].UTF8String); const unsigned char*b=d.bytes; unsigned x=0; for(NSUInteger i=0;i<d.length;i++) x=x<<8|b[i]; printf("%u %08x\n",x,x); NSMutableData*m=[NSMutableData dataWithLength:3]; ((char*)m.mutableBytes)[1]=7; printf("%s\n",m.description.length>0?"ok":""); NSString*h=@"ff10"; unsigned v; [[NSScanner scannerWithString:h] scanHexInt:&v]; printf("%u\n",v); puts([[@"a-b_c d" componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"-_ "]] componentsJoinedByString:@""].UTF8String); puts([@"  trim me \n" stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].UTF8String); printf("%d %d\n",[@"apple" compare:@"Banana"]==NSOrderedDescending,[@"apple" caseInsensitiveCompare:@"Banana"]==NSOrderedAscending); } return 0; }

@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+@interface C:NSObject -(int)add:(int)a to:(int)b; @end @implementation C -(int)add:(int)a to:(int)b{ return a+b; } @end
+int main(){ @autoreleasepool{ C*c=[C new]; SEL s=@selector(add:to:); NSInvocation*i=[NSInvocation invocationWithMethodSignature:[c methodSignatureForSelector:s]]; i.selector=s; i.target=c; int a=3,b=4,r=0; [i setArgument:&a atIndex:2]; [i setArgument:&b atIndex:3]; [i invoke]; [i getReturnValue:&r]; printf("%d %lu\n",r,(unsigned long)[[c methodSignatureForSelector:s] numberOfArguments]); id o=[@"abc" performSelector:@selector(uppercaseString)]; puts([o UTF8String]); } return 0; }
