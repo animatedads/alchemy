@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+@interface Stack<T>:NSObject -(void)push:(T)o; -(T)pop; @property(readonly) NSUInteger depth; @property(readonly,getter=isEmpty) BOOL empty; @end
+@implementation Stack{ NSMutableArray*_a; } -(instancetype)init{ if(self=[super init]) _a=[NSMutableArray array]; return self; } -(void)push:(id)o{ [_a addObject:o]; } -(id)pop{ id o=_a.lastObject; if(o)[_a removeLastObject]; return o; } -(NSUInteger)depth{ return _a.count; } -(BOOL)isEmpty{ return !_a.count; } @end
+static double rpn(NSString*s){ Stack<NSNumber*>*k=[Stack new]; for(NSString*t in [s componentsSeparatedByString:@" "]){ unichar c=[t characterAtIndex:0]; if(t.length==1&&[@"+-*/" rangeOfString:t].location!=NSNotFound){ double b=[k pop].doubleValue,a=[k pop].doubleValue; [k push:@(c=='+'?a+b:c=='-'?a-b:c=='*'?a*b:a/b)]; } else [k push:@(t.doubleValue)]; } return k.depth==1?k.pop.doubleValue:-1; }
+int main(){ @autoreleasepool{ printf("%g %g %d\n",rpn(@"3 4 + 2 *"),rpn(@"5 1 2 + 4 * + 3 -"),isnan(rpn(@"1 2"))); Stack*s=[Stack new]; printf("%d %d\n",s.isEmpty,[s pop]==nil); } return 0; }

@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+@interface T : NSThread @property int n; @end @implementation T - (void)main { printf("%s %d %d\n", self.name.UTF8String, self.n, self.isExecuting); } - (void)dealloc { printf("d%d\n", _n); } @end
+int main(void) { @autoreleasepool { T *t = [[T alloc] init]; t.name = @"w"; t.n = 4; printf("%d%d%d\n", t.isFinished, t.isExecuting, t.isCancelled); [t start]; while (!t.isFinished) [NSThread sleepForTimeInterval:0.001]; printf("%d\n", t.isFinished); T *u = [T new]; printf("%d\n", u.name.length == 0); [u cancel]; printf("%d\n", u.isCancelled); u.threadDictionary[@"a"] = @1; printf("%d\n", [u.threadDictionary[@"a"] intValue]); } return 0; }

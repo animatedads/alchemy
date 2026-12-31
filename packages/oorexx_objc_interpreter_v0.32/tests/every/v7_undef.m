@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+@interface Bagg:NSObject{ NSMutableDictionary*x; } @end @implementation Bagg -(id)init{ if((self=[super init])) x=[NSMutableDictionary new]; return self; } -(id)valueForUndefinedKey:(NSString*)k{ return x[k]?:[@"no " stringByAppendingString:k]; } -(void)setValue:(id)v forUndefinedKey:(NSString*)k{ x[k]=v; } @end
+int main(){ @autoreleasepool{ Bagg*b=[Bagg new]; [b setValue:@"red" forKey:@"color"]; puts([[b valueForKey:@"color"] UTF8String]); puts([[b valueForKey:@"size"] UTF8String]); [b setValuesForKeysWithDictionary:@{@"q":@"1"}]; puts([[b valueForKey:@"q"] UTF8String]); @try{ [[NSObject new] valueForKey:@"zz"]; }@catch(NSException*e){ puts(e.name.UTF8String); } } return 0; }

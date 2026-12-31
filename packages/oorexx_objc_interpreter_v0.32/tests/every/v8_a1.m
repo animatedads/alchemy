@@ -1,0 +1,7 @@
+#import <Foundation/Foundation.h>
+#include <string.h>
+#include <stddef.h>
+@interface Shape:NSObject -(double)area; @property(readonly,class) int made; @end static int made_; @implementation Shape +(int)made{ return made_; } +(void)initialize{ if(self==[Shape class]) puts("init"); } -(instancetype)init{ self=[super init]; made_++; return self; } -(double)area{ [self doesNotRecognizeSelector:_cmd]; return 0; } @end
+@interface Sq:Shape{ double s; } -(id)initWithSide:(double)d; @end @implementation Sq -(id)initWithSide:(double)d{ if(self=[super init]) s=d; return self; } -(double)area{ return s*s; } -(NSUInteger)hash{ return (NSUInteger)s; } -(BOOL)isEqual:(id)o{ return [o isMemberOfClass:[Sq class]]&&((Sq*)o)->s==s; } @end
+@interface Shape(Cmp) -(NSComparisonResult)cmp:(Shape*)o; @end @implementation Shape(Cmp) -(NSComparisonResult)cmp:(Shape*)o{ return self.area<o.area?NSOrderedAscending:self.area>o.area; } @end
+int main(){ @autoreleasepool{ NSArray*a=@[[[Sq alloc] initWithSide:3],[[Sq alloc] initWithSide:1.5],[[Sq alloc] initWithSide:2]]; a=[a sortedArrayUsingSelector:@selector(cmp:)]; for(Shape*x in a) printf("%.2f ",x.area); printf("%d\n",Shape.made); NSSet*s=[NSSet setWithArray:[a arrayByAddingObject:[[Sq alloc] initWithSide:2]]]; printf("%lu\n",(unsigned long)s.count); @try{ [[Shape new] area]; }@catch(NSException*e){ puts([e.name isEqual:NSInvalidArgumentException]?"abstract":"?"); } @finally{ puts("fin"); } } return 0; }

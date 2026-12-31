@@ -1,0 +1,8 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+NSString*const BankErr=@"bank"; typedef NS_ENUM(NSInteger,BankCode){ BankLow=100, BankFrozen };
+@protocol Acc<NSObject> @property(nonatomic,readonly) NSDecimalNumber*bal; -(BOOL)take:(NSDecimalNumber*)a error:(NSError*__autoreleasing*)e; @end
+@interface Sav:NSObject<Acc>{ NSMutableArray<NSString*>*_log; } @property(nonatomic,strong,readwrite) NSDecimalNumber*bal; @property(nonatomic,getter=isFrozen) BOOL frozen; @end
+@implementation Sav -(instancetype)init{ if((self=[super init])){ _bal=[NSDecimalNumber decimalNumberWithString:@"100.10"]; _log=[NSMutableArray array]; } return self; }
+-(BOOL)take:(NSDecimalNumber*)a error:(NSError*__autoreleasing*)e{ if(self.isFrozen){ if(e)*e=[NSError errorWithDomain:BankErr code:BankFrozen userInfo:nil]; return NO; } if([self.bal compare:a]==NSOrderedAscending){ if(e)*e=[NSError errorWithDomain:BankErr code:BankLow userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"short by %@",[a decimalNumberBySubtracting:self.bal]]}]; return NO; } self.bal=[self.bal decimalNumberBySubtracting:a]; [_log addObject:[NSString stringWithFormat:@"-%@",a]]; return YES; } -(NSString*)description{ return [NSString stringWithFormat:@"%@ [%@]",self.bal,[_log componentsJoinedByString:@"|"]]; } @end
+int main(){ @autoreleasepool{ Sav*s=[Sav new]; NSError*e; for(NSString*t in @[@"0.1",@"50.05",@"60"]) if(![s take:[NSDecimalNumber decimalNumberWithString:t] error:&e]) printf("%ld %s\n",(long)e.code,e.localizedDescription.UTF8String); s.frozen=YES; if(![s take:[NSDecimalNumber one] error:&e]) printf("%d\n",e.code==BankFrozen); puts(s.description.UTF8String); } return 0; }
