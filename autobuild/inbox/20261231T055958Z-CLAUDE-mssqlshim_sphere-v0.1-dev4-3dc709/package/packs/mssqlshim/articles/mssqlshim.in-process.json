@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.in-process",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev4",
+ "title": "T-SQL without a wire: TSqlSession",
+ "section": "use",
+ "summary": "An emulated program in the same process as the database needs no socket. src/TSqlDialect.cls gives the answers as objects.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev1 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017501), this version not yet; not compared with a real SQL Server (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "house = .TSqlHouse~new(root)      -- one for a root; it holds the databases, the catalogue and the lock",
+  "s = .TSqlSession~new(house, user, database);  answers = s~run(text, parameters)",
+  "parameters is a Directory of '@name' -> value. Wrap a text in .TSqlTyped~new(value, .true), so that '007' stays a text.",
+  "An answer has kind ROWS (columns: TSqlLabel with name, type, length, precision, scale, nullable, identity; rows: arrays in the order of the columns), DONE (word, count), ERROR (fault: number, class, state, message) or INFO.",
+  "s~close when the program ends or its machine loses power: open work is gone and the lock is free.",
+  "house~clock may be an object with a method now ('YYYY-MM-DD HH:MM:SS.fffffff'), for a sealed network that must give the same rows again.",
+  "The functions of T-SQL are given to NoSQLServer's function registry, which is one for the process: after the first session, every SQL layer of the process knows LEN, CHARINDEX, DATEADD and the others."
+ ],
+ "procedure": [
+  "rexx tests/test_dialect.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev4/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
