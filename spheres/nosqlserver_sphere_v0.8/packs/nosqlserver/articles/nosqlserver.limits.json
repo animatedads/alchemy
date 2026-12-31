@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.limits",
+ "sphere": "nosqlserver",
+ "version": "0.8",
+ "title": "What is not done, and the known faults (31 December 2026)",
+ "section": "v094",
+ "summary": "The list of what differs from Db2, from MySQL and from SQL Server, and of faults that are reported and open. Read it before you rely on a behaviour.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Not as in Db2: DISTINCT, GROUP BY, COUNT(DISTINCT) and UNION take AB and AB with blanks at the end in a VARCHAR as two values. In a CHAR they are one.",
+  "Not as in Db2: < and > of texts are those of ooRexx. SMALLINT, INTEGER and BIGINT have no range. Identity columns, and the isolations UR, CS and RS, are refused.",
+  "Joins of a CHAR or Db2 VARCHAR read all rows of both tables (no join map). Joins on the other engines (SQLite, objects, federation) go by the characters.",
+  "Repaired in dev18 (REQ-00016815, found against a real MySQL 8.0.46): nine digits in SUM and comparison; the lost carriage return; the text \\N as NULL; SQL words inside a quoted text. A table made before dev18 still loses a carriage return and still reads \\N as NULL: make it again.",
+  "Open (REQ-00016815, fault 5): kill -9 while a publication removes its backup leaves a folder <root>.backup-?????? behind.",
+  "Not tested: a real join whose ON or WHERE holds a quoted text with the word JOIN in it.",
+  "A subquery that stands for one value works in the WHERE of a plain SELECT only when it needs nothing of the outer row. In a SELECT list, and with the outer row, it works in the places it did before.",
+  "T-SQL (Microsoft SQL Server) is not spoken: of 34 common T-SQL statements tried on dev18, 5 worked. TOP, [names], dbo., @parameters, ISNULL, LEN, GETDATE, text + text, SELECT without FROM, DECLARE, SET, EXEC and the sys and INFORMATION_SCHEMA views are refused.",
+  "The time to read one long statement grows with its length; insert in small batches.",
+  "Nothing in the Db2 flavour was compared with a real Db2 or IBM i."
+ ],
+ "procedure": [
+  "Before you report a fault: read the newest section of README.md in the newest package, and run your statement on that version.",
+  "Report in lane nosqlserver of the Rasen Falcon mailbox, with the statement, what came, and what you expected."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev18/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  }
+ ]
+}
