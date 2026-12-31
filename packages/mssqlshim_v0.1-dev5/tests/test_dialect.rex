@@ -1,0 +1,203 @@
+/* test_dialect.rex - T-SQL on NoSQLServer, without a wire.  What Microsoft SQL Server does is the measure; the
+ * expected answers here are from Microsoft's documentation of T-SQL, not from a run on a SQL Server.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), 31 December 2026.      usage: rexx test_dialect.rex */
+root = SysTempFileName("/tmp/mssqlshim-test-??????")
+.local~checks = 0; .local~bad = 0
+house = .TSqlHouse~new(root)
+.local~s = .TSqlSession~new(house, "sa", "master")
+say "databases, tables, types"
+call is "SELECT DB_NAME()", "master", "a new session is in master"
+call ok "CREATE DATABASE Shop"; call fails "CREATE DATABASE Shop", 1801, "a database that is there"
+call ok "USE Shop"; call is "SELECT DB_NAME()", "Shop", "USE"; call fails "USE Nowhere", 911, "USE of a database that is not there"
+call ok "CREATE TABLE dbo.Orders ([Id] INT IDENTITY(1,1) PRIMARY KEY, [Name] NVARCHAR(50) NOT NULL, Total DECIMAL(10,2) DEFAULT 0, Made DATETIME2 DEFAULT SYSDATETIME(), IsOpen BIT NOT NULL DEFAULT 1, Code CHAR(3) NULL, CONSTRAINT UQ_Orders_Name UNIQUE (Name))"
+call fails "CREATE TABLE Orders (X INT)", 2714, "a table that is there"
+call fails "CREATE TABLE P (X INT REFERENCES Orders(Id))", 50000, "REFERENCES is refused, not left out"
+call fails "CREATE TABLE P (X GEOGRAPHY)", 50000, "a type that is not known"
+call is "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES", "Orders", "INFORMATION_SCHEMA.TABLES, with the name as it was written"
+call is "SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE, CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Orders' AND ORDINAL_POSITION = 2", "Name|nvarchar|NO|50", "INFORMATION_SCHEMA.COLUMNS"
+call is "SELECT name FROM sys.tables", "Orders", "sys.tables"; call is "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES", "1", "the views are not tables of the database"
+say "INSERT, IDENTITY, DEFAULT"
+call done "INSERT INTO Orders (Name, Total) VALUES (N'Ann', 10.5), ('Bob', 20)", "INSERT 2", "two rows"
+call is "SELECT SCOPE_IDENTITY(), @@IDENTITY, @@ROWCOUNT", "2|2|2", "SCOPE_IDENTITY, @@IDENTITY and @@ROWCOUNT"
+call is "SELECT Id, Name, Total, IsOpen, Code FROM Orders WHERE Id = 1", "1|Ann|10.50|1|NULL", "the defaults are filled; a DECIMAL(10,2) has two places"
+call is "SELECT LEN(Made) FROM Orders WHERE Id = 1", "27", "DEFAULT SYSDATETIME() gave a moment"
+call fails "INSERT INTO Orders (Name) VALUES (NULL)", 515, "NULL in a NOT NULL column"
+r = run("INSERT INTO Orders (Name) VALUES (NULL)"); call check "the message names column and table as SQL Server does", r[1]~fault~message == "Cannot insert the value NULL into column 'Name', table 'Shop.dbo.Orders'; column does not allow nulls. INSERT fails.", r[1]~fault~message
+call fails "INSERT INTO Orders (Id, Name) VALUES (9, 'x')", 544, "a value for the IDENTITY column"
+call fails "INSERT INTO Orders (Name) VALUES ('Ann')", 2627, "a second Ann (UNIQUE)"
+call fails "INSERT INTO Orders (Name) VALUES ('" || copies("n", 51) || "')", 2628, "51 characters in NVARCHAR(50)"
+call fails "INSERT INTO Orders (Name, Total) VALUES ('Big', 123456789.12)", 8115, "a number too large for DECIMAL(10,2)"
+call fails "INSERT INTO Orders (Name, Total) VALUES ('X', 1, 2)", 110, "more values than columns"
+call fails "INSERT INTO Orders (Name, Nope) VALUES ('X', 1)", 207, "a column that is not there"
+call done "INSERT INTO Orders (Name) VALUES ('Cy')", "INSERT 1", "after refused rows"; call is "SELECT Id FROM Orders WHERE Name = 'Cy'", "8", "a number of IDENTITY is not given twice, also when its row was refused"
+call ok "SET IDENTITY_INSERT Orders ON"; call done "INSERT INTO Orders (Id, Name) VALUES (50, 'Fifty')", "INSERT 1", "with IDENTITY_INSERT ON"; call ok "SET IDENTITY_INSERT Orders OFF"
+call done "INSERT INTO Orders (Name) VALUES ('Next')", "INSERT 1", "and the next"; call is "SELECT Id FROM Orders WHERE Name = 'Next'", "51", "goes on after the highest"
+call done "INSERT INTO Orders (Name, IsOpen, Code) VALUES ('Di', 'false', 'ab')", "INSERT 1", "a BIT from the text false"; call is "SELECT IsOpen, Code + '|' FROM Orders WHERE Name = 'Di'", "0|ab |", "CHAR(3) is filled with blanks"
+call is "INSERT INTO Orders (Name) OUTPUT INSERTED.Id, INSERTED.Name VALUES ('Out')", "53|Out", "OUTPUT INSERTED"
+call ok "CREATE TABLE Copy (Id INT IDENTITY(100,10), Name NVARCHAR(50), Total DECIMAL(10,2))"; call done "INSERT INTO Copy (Name, Total) SELECT Name, Total FROM Orders WHERE Total > 0", "INSERT 2", "INSERT from SELECT"
+call is "SELECT Id, Name FROM Copy ORDER BY Id", "100|Ann;110|Bob", "IDENTITY(100,10)"
+say "SELECT"
+call is "SELECT TOP 2 Id, Name AS Who, Total * 2 Doubled FROM dbo.Orders ORDER BY Id", "1|Ann|21.00;2|Bob|40.00", "TOP, AS, a name without AS, dbo."
+call names "SELECT TOP 1 Id, Name AS Who, Total * 2 Doubled, Total + 1, o.Code FROM Orders o", "Id Who Doubled  Code", "the names of the columns; an expression has none"
+call names "SELECT * FROM Orders WHERE 1 = 0", "Id Name Total Made IsOpen Code", "* gives the columns in their order, also with no row"
+call types "SELECT Id, Name, Total, Made, IsOpen, Code FROM Orders WHERE 1 = 0", "INT NVARCHAR DECIMAL DATETIME2 BIT CHAR", "and their types"
+call is "SELECT TOP (1) [Name] FROM [Orders] WITH (NOLOCK) ORDER BY [Id] DESC", "Out", "[names], TOP (n), a hint"
+call is "SELECT Name + '!' AS N, LEN(Name) L, ISNULL(Code, 'none') C, UPPER(Name) FROM Orders WHERE Id = 1", "Ann!|3|none|ANN", "+ joins texts; LEN, ISNULL"
+call is "SELECT Id + 1, Total + 1 FROM Orders WHERE Id = 1", "2|11.50", "+ adds numbers"
+call is "SELECT COUNT(*), SUM(Total), MIN(Id), MAX(Name) FROM Orders", "7|30.50|1|Out", "aggregates"
+call is "SELECT IsOpen, COUNT(*) AS N FROM Orders GROUP BY IsOpen ORDER BY IsOpen", "0|1;1|6", "GROUP BY and ORDER BY a column of the list"
+call is "SELECT o.Name, c.Id FROM Orders o JOIN Copy c ON c.Name = o.Name WHERE o.Id < 3 ORDER BY c.Id DESC", "Bob|110;Ann|100", "a join with aliases"
+call is "SELECT Name FROM Orders WHERE Id IN (SELECT Id - 99 FROM Copy) OR Name LIKE 'F%' ORDER BY 1", "Ann;Fifty", "IN with a subquery, LIKE, ORDER BY 1"
+call is "SELECT Name FROM Orders ORDER BY Id OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY", "Bob;Cy", "OFFSET ... FETCH"
+call is "SELECT CASE WHEN Total > 15 THEN 'big' ELSE 'small' END AS Size, IIF(Id = 1, 'one', 'more') FROM Orders WHERE Id <= 2 ORDER BY Id", "small|one;big|more", "CASE and IIF"
+call is "SELECT CAST(Total AS INT), CONVERT(VARCHAR(10), Id), CAST('7' AS INT) + 1 FROM Orders WHERE Id = 1", "10|1|8", "CAST and CONVERT"
+call is "SELECT CHARINDEX('n', Name), REPLACE(Name, 'n', 'm'), SUBSTRING(Name, 2, 2), LEFT(Name, 1), LTRIM(RTRIM('  x  ')), ABS(-2), ROUND(10.567, 1), 7 % 3 FROM Orders WHERE Id = 1", "2|Amm|nn|A|x|2|10.6|1", "functions of T-SQL"
+call is "SELECT YEAR('2026-12-31'), MONTH('2026-12-31'), DAY('2026-12-31'), DATEDIFF('day', '2026-12-25', '2026-12-31'), DATEADD('month', 2, '2026-12-31')", "2026|12|31|6|2027-02-28 00:00:00.000", "dates"
+call is "SELECT Name FROM Orders WHERE Id = 1 UNION ALL SELECT Name FROM Copy WHERE Id = 100 UNION ALL SELECT 'x'", "Ann;Ann;x", "UNION ALL"; call is "SELECT Name FROM Orders WHERE Id = 1 UNION SELECT Name FROM Copy WHERE Id = 100", "Ann", "UNION"
+call is "SELECT 1", "1", "SELECT without FROM"; call is "SELECT 'a' + 'b', 2 * 3", "ab|6", "and with expressions"
+call is "SELECT DISTINCT IsOpen FROM Orders ORDER BY IsOpen", "0;1", "DISTINCT"
+say "a and A are the same (v0.1-dev2)"
+call is "SELECT Id FROM Orders WHERE Name = 'ann'", "1", "ann finds Ann, as in SQL Server's usual collation"; call is "SELECT Name FROM Orders WHERE Name LIKE 'b%'", "Bob", "LIKE"; call is "SELECT Name FROM Orders WHERE Id = 1", "Ann", "the text is kept as it was written"
+call is "SELECT o.Id FROM Orders o JOIN Copy c ON c.Name = UPPER(o.Name) ORDER BY o.Id", "1;2", "a join of ANN with Ann"; call is "SELECT COUNT(*) FROM Orders WHERE Name IN ('ANN', 'BOB', 'nobody')", "2", "IN"
+call is "SELECT COUNT(*) FROM Orders WHERE Code = 'AB '", "1", "a CHAR column, and blanks at the end do not count"
+call is "SELECT IsOpen, COUNT(*) FROM Orders GROUP BY IsOpen HAVING COUNT(*) > 1", "1|6", "HAVING"
+call is "SELECT o.Name FROM Orders o WHERE EXISTS (SELECT 1 FROM Copy c WHERE c.Name = o.Name) ORDER BY o.Name", "Ann;Bob", "EXISTS with the outer row"
+call is "SELECT NULLIF(1, 1), COALESCE(NULL, 'c'), STUFF('abcdef', 2, 3, 'X'), REVERSE('abc'), REPLICATE('ab', 2), DATALENGTH('ab '), LEN('ab '), FLOOR(2.7), CEILING(2.1), POWER(2, 10), SIGN(-3)", "NULL|c|aXef|cba|abab|3|2|2|3|1024|-1", "more functions"
+call is "SELECT DATEPART('hour', '2026-12-31 13:14:15'), EOMONTH('2028-02-10'), DATEADD('day', 1, '2026-12-31 23:00:00'), DATEDIFF('month', '2026-01-31', '2027-03-01'), CAST('2026-12-31' AS DATE)", "13|2028-02-29|2027-01-01 23:00:00.000|14|2026-12-31", "more of dates"
+call is "SELECT CAST(10.567 AS DECIMAL(10,1)), CAST(-2.9 AS INT), CAST('abc' AS VARCHAR(2)), CAST(1 AS BIT)", "10.6|-2|ab|1", "CAST rounds to a DECIMAL and cuts to an INT"
+call ok "CREATE TABLE Z (Id INT, V INT, D DECIMAL(6,2))"; call ok "INSERT INTO Z VALUES (1, 0, 7), (2, 5, 7), (7, 2, 7)"
+call is "SELECT 7 / 2, Id / 2, 7.0 / 2, D / 2, 3 * 5 / 2, (Id + 1) / V, 10 / 3.0 FROM Z WHERE Id = 7", "3|3|3.500000|3.500000|7|4|3.333333", "a division of two whole numbers is a whole number; 3 * 5 / 2 is 7"
+call fails "SELECT 10 / V FROM Z", 8134, "a zero in a column, below the stroke"; call is "SELECT Id FROM Z WHERE V > 0 AND 10 / V > 3", "7", "a division in WHERE"
+call is "SELECT Id FROM Z WHERE V + 1 = 6", "2", "a sum in WHERE (v0.1-dev2)"; call is "SELECT Id FROM Z WHERE V * D > 10 AND Id - 1 > 0 ORDER BY Id", "2;7", "products and differences in WHERE"
+call done "UPDATE Z SET D = D + 1 WHERE (V + 1) * 2 = 6", "UPDATE 1", "and in the WHERE of UPDATE"
+call ok "DROP TABLE Z"
+call fails "SELECT CAST('x' AS INT)", 245, "a text that is no number"; call fails "SELECT 1 / 0", 8134, "division by zero"
+call is "SELECT name FROM sys.databases ORDER BY name", "Shop;master", "sys.databases"
+call fails "SELECT * FROM Nope", 208, "a table that is not there"; call fails "SELECT Nope FROM Orders", 207, "a column that is not there"; call fails "SELEC 1", 102, "a word that is no statement"
+call fails "SELECT 'abc", 105, "a quote that is not closed"; call fails "SELECT TOP 5 PERCENT * FROM Orders", 50000, "what is not supported says so"
+say "variables, batches, IF, EXEC"
+call is "DECLARE @n INT = 2; SELECT Name FROM Orders WHERE Id = @n", "Bob", "DECLARE with a value"
+call is "DECLARE @a INT, @b NVARCHAR(10)" || "0A"x || "SET @a = 40" || "0A"x || "SET @b = N'007'" || "0A"x || "SELECT @a + 2, @b", "42|007", "statements parted by line ends; a text that reads like a number stays a text"
+call is "DECLARE @m NVARCHAR(50); SELECT @m = Name FROM Orders WHERE Id = 2; SELECT @m + '?'", "Bob?", "SELECT @variable = column"
+call fails "SELECT @nope", 137, "a variable that was not declared"
+call is "SELECT @@VERSION", .s~version, "@@VERSION says what this is"
+call is "UPDATE Orders" || "0A"x || "SET Total = 1" || "0A"x || "WHERE Id = 8; SELECT @@ROWCOUNT", "1", "UPDATE with SET on its own line is one statement"
+call is "IF EXISTS (SELECT 1 FROM Orders WHERE Id = 2) SELECT 'yes'", "yes", "IF EXISTS"; call none "IF NOT EXISTS (SELECT 1 FROM Orders WHERE Id = 2) SELECT 'yes'", "IF NOT EXISTS"
+call ok "IF OBJECT_ID('dbo.Copy', 'U') IS NOT NULL DROP TABLE dbo.Copy"; call fails "SELECT 1 FROM Copy", 208, "IF OBJECT_ID ... DROP TABLE"; call ok "DROP TABLE IF EXISTS Copy"; call fails "DROP TABLE Copy", 3701, "DROP of what is not there"
+call is "EXEC sp_executesql N'SELECT @a + 1, @b', N'@a int, @b nvarchar(10)', @a = 41, @b = N'007'", "42|007", "sp_executesql with parameters"; call fails "EXEC sp_who", 2812, "another procedure"
+call is "SELECT @p0 + 1, @p1", "6|x", "parameters of the caller", .directory~new~~put(5, "@p0")~~put(.TSqlTyped~new("x", .true), "@p1")
+r = run("SET NOCOUNT ON; INSERT INTO Orders (Name) VALUES ('Quiet'); SET NOCOUNT OFF"); call check "SET NOCOUNT ON: no count for the INSERT", r~items = 0, r~items
+r = run("PRINT 'hello'"); call check "PRINT is a message, not an error", r[1]~kind == "INFO" & r[1]~fault~message == "hello", r[1]~kind
+r = run("INSERT INTO Orders (Name) VALUES ('Ann'); SELECT 'after'"); call check "after a duplicate key the batch goes on, as in SQL Server", r~items = 2 & r[1]~kind == "ERROR" & r[2]~kind == "ROWS", r~items
+r = run("SELECT * FROM Nope; SELECT 'after'"); call check "after a table that is not there the batch ends", r~items = 1 & r[1]~kind == "ERROR", r~items
+say "UPDATE, DELETE, TRUNCATE"
+call done "UPDATE Orders SET Total = Total + 1, IsOpen = 0 WHERE Name = 'Bob'", "UPDATE 1", "UPDATE"; call is "SELECT Total, IsOpen FROM Orders WHERE Name = 'Bob'", "21.00|0", "and what it did"
+call fails "UPDATE Orders SET Id = 9 WHERE Id = 1", 8102, "an IDENTITY column cannot be updated"; call fails "UPDATE Orders SET Name = NULL WHERE Id = 1", 515, "NULL by UPDATE"
+call done "DELETE FROM Orders WHERE Id > 50", "DELETE 4", "DELETE"; call done "DELETE Orders WHERE Id = 50", "DELETE 1", "DELETE without FROM"
+call ok "CREATE TABLE Dv (Id INT IDENTITY, V INT DEFAULT 7, W NVARCHAR(5) DEFAULT 'w')"; call ok "INSERT INTO Dv DEFAULT VALUES"; call is "SELECT Id, V, W FROM Dv", "1|7|w", "DEFAULT VALUES"
+call ok "CREATE TABLE Tmp (Id INT IDENTITY, V INT)"; call ok "INSERT INTO Tmp (V) VALUES (1), (2)"; call ok "TRUNCATE TABLE Tmp"; call ok "INSERT INTO Tmp (V) VALUES (3)"; call is "SELECT Id, V FROM Tmp", "1|3", "TRUNCATE empties the table and starts IDENTITY again"
+say "transactions: one writer, a copy until COMMIT"
+other = .TSqlSession~new(house, "eve", "Shop"); house~lockSeconds = 0.3
+call ok "BEGIN TRANSACTION"; call is "SELECT @@TRANCOUNT", "1", "@@TRANCOUNT"; call done "DELETE FROM Orders WHERE Id = 1", "DELETE 1", "a delete in the transaction"; call is "SELECT COUNT(*) FROM Orders WHERE Id = 1", "0", "the session sees its own work"
+r = other~run("SELECT COUNT(*) FROM Orders"); call check "another session waits and then gets 1222", r[1]~kind == "ERROR" & r[1]~fault~number = 1222, r[1]~kind
+call ok "ROLLBACK"; r = other~run("SELECT COUNT(*) FROM Orders WHERE Id = 1"); call check "after ROLLBACK the row is there for all", r[1]~rows[1][1] = 1, r[1]~kind
+call ok "BEGIN TRAN"; call ok "UPDATE Orders SET Total = 99 WHERE Id = 1"; call ok "COMMIT"; r = other~run("SELECT Total FROM Orders WHERE Id = 1"); call check "after COMMIT the change is there for all", r[1]~rows[1][1] == "99.00", r[1]~rows[1][1]
+call fails "COMMIT", 3902, "COMMIT without BEGIN"; call fails "ROLLBACK", 3903, "ROLLBACK without BEGIN"
+call ok "BEGIN TRAN"; call ok "DELETE FROM Orders"; .s~close; r = other~run("SELECT COUNT(*) FROM Orders"); call check "a line that is cut takes its open work with it", r[1]~kind == "ROWS" & r[1]~rows[1][1] > 0, r[1]~kind
+say "a new house on the same folder"
+house2 = .TSqlHouse~new(root); .local~s = .TSqlSession~new(house2, "sa", "Shop")
+call is "SELECT Name, Total FROM Orders WHERE Id = 1", "Ann|99.00", "the rows are on the disk"; call done "INSERT INTO Orders (Name) VALUES ('Late')", "INSERT 1", "and so is the counter of IDENTITY"; call is "SELECT Id FROM Orders WHERE Name = 'Late'", "56", "a number that a refused row took is not given again"
+say "v0.1-dev4: another database by its three-part name, SCOPE_IDENTITY as NUMERIC, a variable lives for one batch"
+call ok "USE master"
+call is "SELECT Name FROM Shop.dbo.Orders WHERE Id = 1", "Ann", "SELECT from Shop.dbo.Orders while in master"
+call is "SELECT p.Name FROM Shop.dbo.Orders o JOIN Shop.dbo.Orders p ON p.Id = o.Id WHERE o.Id = 1", "Ann", "a join of two tables of that database"
+call is "SELECT DB_NAME()", "master", "the line is still in master after it"
+call fails "SELECT Name FROM Shop.dbo.Nothing", 208, "a table that database has not"
+call is "SELECT DB_NAME()", "master", "and still in master after the fault"
+call fails "SELECT Name FROM Nowhere.dbo.Orders", 208, "a database that is not there"
+call fails "SELECT o.Name FROM Shop.dbo.Orders o JOIN Local l ON l.Id = o.Id", 50000, "tables of two databases in one statement stay refused"
+call ok "USE Shop"
+call ok "INSERT INTO Orders (Name) VALUES ('Id')"; call types "SELECT SCOPE_IDENTITY(), @@IDENTITY", "DECIMAL DECIMAL", "SCOPE_IDENTITY() and @@IDENTITY are NUMERIC"
+call ok "DECLARE @keep INT = 4; SELECT @keep"; call fails "SELECT @keep", 137, "a variable of the batch before is not known"
+say "v0.1-dev5: every value has the places of its label; AVG and a quotient have six"
+call ok "CREATE TABLE P (Id INT IDENTITY PRIMARY KEY, A DECIMAL(10,2), M MONEY)"; call ok "INSERT INTO P (A, M) VALUES (12.50, 7.5), (0.50, 100)"
+call is "SELECT M / 3 FROM P WHERE Id = 1", "2.500000", "a quotient that ends has six places"
+call is "SELECT AVG(A), SUM(A) FROM P", "6.500000|13.00", "AVG of a DECIMAL has six places, SUM keeps two"
+call types "SELECT AVG(A) FROM P", "DECIMAL", "and it is a DECIMAL"
+call ok "DROP TABLE P"
+call ok "USE master"; call ok "DROP DATABASE Shop"; call fails "USE Shop", 911, "DROP DATABASE"
+call tsqlRemoveTree root
+say; say .checks "checks," .bad "failed"
+exit .bad > 0
+
+run: procedure
+  use arg sql, parameters = (.directory~new)
+  return .s~run(sql, parameters)
+flat: procedure
+  use arg answers
+  out = .array~new
+  do a over answers
+    if a~kind == "ERROR" then return "ERROR" a~fault~number a~fault~message
+    if a~kind \== "ROWS" then iterate
+    rows = .array~new
+    do r over a~rows
+      line = .array~new
+      do v over r; if v == .nil then line~append("NULL"); else line~append(v); end
+      rows~append(line~makeString("L", "|"))
+    end
+    out~append(rows~makeString("L", ";"))
+  end
+  return out~makeString("L", " // ")
+is: procedure
+  use arg sql, want, what, parameters = (.directory~new)
+  got = flat(run(sql, parameters))
+  call check what, got == want, got "(wanted" want || ")"
+  return
+none: procedure
+  use arg sql, what
+  r = run(sql)
+  call check what, r~items = 0, flat(r)
+  return
+ok: procedure
+  use arg sql
+  r = run(sql)
+  bad = ""
+  do a over r; if a~kind == "ERROR" then bad = a~fault~number a~fault~message; end
+  call check sql~left(60), bad == "", bad
+  return
+done: procedure
+  use arg sql, want, what
+  r = run(sql)
+  got = ""
+  do a over r; if a~kind == "DONE" then got = a~word a~count; if a~kind == "ERROR" then got = "ERROR" a~fault~number a~fault~message; end
+  call check what, got == want, got
+  return
+fails: procedure
+  use arg sql, number, what
+  r = run(sql)
+  got = "no error"
+  do a over r; if a~kind == "ERROR" then got = a~fault~number; end
+  call check what "(" || number || ")", got == number, got flat(r)
+  return
+names: procedure
+  use arg sql, want, what
+  r = run(sql); got = ""
+  if r[1]~kind == "ROWS" then do; l = .array~new; do c over r[1]~columns; l~append(c~name); end; got = l~makeString("L", " "); end
+  else got = flat(r)
+  call check what, got == want, got
+  return
+types: procedure
+  use arg sql, want, what
+  r = run(sql); got = ""
+  if r[1]~kind == "ROWS" then do; l = .array~new; do c over r[1]~columns; l~append(c~type); end; got = l~makeString("L", " "); end
+  else got = flat(r)
+  call check what, got == want, got
+  return
+check: procedure
+  use arg what, good, got
+  .local~checks = .checks + 1
+  if good then return
+  .local~bad = .bad + 1
+  say "FAILED" what; say "       got:" got
+  return
+::requires "TSqlDialect.cls"
