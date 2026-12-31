@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "whatsapp-archiver.pattern",
+ "version": "0.2",
+ "sphere": "whatsapp-archiver",
+ "title": "How to write a phone-sized ooDialog app",
+ "summary": "The WhatsApp Archiver as a worked example. Keep two layers. The engine has no screen and can be tested alone. The dialogs only show the engine and call it. Make the dialogs 220 dialog units wide, with entry fields and pickers that are easy to touch, and buttons about 16 high. Look before you move: Preview counts and moves nothing, and the action button then shows the count. No message box is needed to ask. A long move runs on its own thread, so the screen still answers, and the button becomes Stop. The engine asks its observer whether to stop, between files. Settings are a small text file in the home folder. The program is packed as one .rxa with a manifest that names the main file.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Call noAutoDetection, then fill the controls in initDialog. Without it ooDialog sets the dialog's data after initDialog and empties them.",
+  "Choose a list entry or a tab by its place (selectIndex), not by its text.",
+  "To learn whether the person changed something, compare what the controls show with what the program last set (rangeKey, kindsKey). A flag set around the program's own change is not enough, because the event can come later.",
+  "Start long work with self~start, and let the other methods it needs be unguarded.",
+  "Load an Android-only class by name inside a SYNTAX trap, so the program also runs where there is no Android."
+ ],
+ "procedure": [
+  "1. Write the engine first, with a test that makes its own folders.",
+  "2. Give the engine an observer class for progress and Stop. The dialog subclasses it.",
+  "3. Make the dialog in code with create, 220 units wide.",
+  "4. Test on the Android stand-in: put touches in the queue with .Android~inject, so the program's own thread delivers them.",
+  "5. After a touch, wait for the text you expect (waitText) before you check it. A tab is touched with touchText.",
+  "6. Pack with tools/build_rxa.rex. It stages the source files, writes RXA-INF/MANIFEST and checks the archive."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "30f379a90f805eeee0e7a909067fbd08a8908b3f2b53ae1eff137a741ab74cae",
+   "member": "src/WhatsAppArchive.cls",
+   "claim": "The engine, with no screen."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "0375529d4d43aca6799b4557d70abd5569156b34a027b7c02f0072db2f26adfe",
+   "member": "src/WhatsAppArchiverDialogs.cls",
+   "claim": "noAutoDetection, create, selectIndex, rangeKey and kindsKey, start, the intent loaded by name."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "ac9e6f50cd25d6d4a33b98bb539bb2def71caa6090a4a6a296b0e0ac20a18ba8",
+   "member": "src/WhatsAppArchiver.rex",
+   "claim": "The home folder and the settings file."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "549f43872c6cc11685bdd9573d2163286f2443e2bad64513988418718de68cb4",
+   "member": "tests/t02_drive.rex",
+   "claim": "inject, touchText and waitText."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "80f67a6f69cc916a7e1bb3dd9f4e1fd290eb88880ae1091b21407279f18abd48",
+   "member": "tools/build_rxa.rex",
+   "claim": "The manifest and the pack."
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "kind": "article",
+ "id": "whatsapp-archiver.testing",
+ "version": "0.2",
+ "sphere": "whatsapp-archiver",
+ "title": "How it is tested, the results of 0.1-dev4, and what only a phone can show",
+ "summary": "Four tests. t01_engine.rex is the engine without a screen against a phone and a card made of folders, 71 checks: settings saved and read, the card found, the presets, a time that is not one, all dates, a date range, a time range inside one day, kinds, archive (moved, gone from the phone, the dot file left, the time kept, index and log written), a file whose time the card lost still found by the index, a run a script made (no index, a folder inside a kind, an unknown kind left alone), retrieve with the time it had, a name already on the phone not written over, an emptied run removed, stop after two files, nothing to archive, no card, sizes over nine digits, module_version on every class; the verify check, the removal of index lines on retrieve, the date taken from a WhatsApp file name when the index and the file time cannot give it, a second run in the same second, the log cap, and nine folder= lines that add received media. t03_rxa.rex unpacks WhatsAppArchiver.rxa, sets its three files against src byte for byte, reads the manifest, and runs t01 with the archive's class. t02_drive.rex works the whole application by events in ooDialog's native renderer for Android on the stand-in (oorexx_android's tests/hosttest with ANDROIDFAKE=1 and OOD_RENDERER=native): touches are put into the queue with .Android~inject so the program's own thread delivers them, and the texts of the controls and the files on disk are checked; 37 checks: the window, Preview of all dates moving nothing, the count on the button, a preset, the button making a preview when there is none, archive of 3, today from 00:10, a bad time refused, the Retrieve tab with its own range, retrieve of 3 with the time they had, the Archive tab's range kept, a kind's box turned off, Setup with its two folders, Allow file access, Save, the settings file, Stop during a move, and the All, None and Verify buttons. t04_web.rex with t04_web.steps drives the dialogs on ooDialog/WASM with oodtest.py of animatedads/oorexx. Results, 31 Dec 2026, all on a PC: t01 71 passed, t03 0 failed and t02 37 passed on the Android stand-in, from a fresh extraction of dev4, on the Linux reference build (ooRexx 5.4.0); t04 1 passed on ooDialog/WASM. The web renderer was tried by hand on dev3 and earlier; pictures in evidence. Pitfall lint (Boston Crab 0.97) clean on the eight ooRexx files. Not run here on ooRexx 5.3.0, which Autobuild uses. Not tested: a phone. Nothing has run on Android itself, and with oorexx_android 0.1-dev30 the application cannot reach WhatsApp's folder there (no storage permission in the app's manifest). What only a phone can show: that all-files access reaches Android/media/com.whatsapp and the card on Android 13; whether df answers inside the app (free room shows ? if not, and the move is not refused); whether the card takes a file's time; how long a large video takes and whether the status line moves while it is copied; the look of the list's boxes and the tab strip in native views. The package declares manifest, t01 and t03 for Autobuild; t02 needs oorexx_android's test host and is run by hand.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Say which a result comes from: a phone, the Android stand-in on a PC, the web renderer on a PC, or the Linux reference build.",
+  "t02 waits for a text before it checks one (waitText): a move runs on its own thread.",
+  "A test of dates makes its files relative to today (t02) or gives the engine its own now (t01's presets): never the day the test was written."
+ ],
+ "procedure": [
+  "rexx tests/t01_engine.rex [WORK_DIRECTORY]",
+  "python3 oodtest.py --tree . tests/t04_web.rex   (from the package folder)",
+  "rexx tests/t03_rxa.rex   (from the package's folder; needs unzip)",
+  "OOD_RENDERER=native ANDROIDFAKE=1 hosttest FILES tests/t02_drive.rex --dir src --arg WORK   (FILES holds rexx.img, ooRexx's class files, the ooDialog files and oorexx_android's assets/rexx; hosttest is oorexx_android's native/orxhost.cpp and tests/hosttest.cpp built against the interpreter)"
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "7877c84addaa8a5cc464f141d8b50bf9db77772b5e9b45a6137623431dd91606",
+   "member": "tests/t01_engine.rex",
+   "claim": "The 71 checks."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "549f43872c6cc11685bdd9573d2163286f2443e2bad64513988418718de68cb4",
+   "member": "tests/t02_drive.rex",
+   "claim": "The 37 checks on the stand-in."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "4e1d15fdcb7c04e79b96dc8a22e189c5076f73905d61424bf635808d381fd283",
+   "member": "tests/t03_rxa.rex",
+   "claim": "The archive is what src is."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "fda28957b806f8e78ee099ae10dfc853998e10efb5ea700acb044331bb3065bf",
+   "member": "evidence/t02_drive-native-standin-dev2-20261231.txt",
+   "claim": "The stand-in run's lines, from dev2."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "3033dfbe0566212c1a7b3e784505cad1891d6e0607ba73c441ae99c36f3dd087",
+   "member": "evidence/web-1-archive-preview.png",
+   "claim": "The Archive tab after Preview, web renderer."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "7281d072c54c24a88ba3cb6694d1a7dcfa5b9411dafabe9d04ad74f31739153a",
+   "member": "evidence/web-2-archived-verify.png",
+   "claim": "After an archive and Verify, web renderer."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "f801f0aff44aed17c1133692e03b2faef8f169d9dc25177562dd5f54a2f13af7",
+   "member": "README.md",
+   "claim": "Tested and not tested."
+  }
+ ]
+}
