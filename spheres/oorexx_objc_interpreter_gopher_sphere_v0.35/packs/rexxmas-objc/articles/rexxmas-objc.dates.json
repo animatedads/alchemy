@@ -1,0 +1,47 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.dates",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Dates, zones, patterns and observing from v0.12",
+ "version": "0.35",
+ "summary": "v0.12 brings time zones by name, date styles, the calendar, predicates with variables, more of ICU's regular expressions, archivers one makes oneself, Apple's byte-order functions, and changes of arrays and sets told as Foundation tells them. The code is OcDate.cls, OcZones.cls (tables) and OcRegex.cls. Architecture: Tom Dyer. Code: Claude (Opus 5.6). List of Apple's API: Muse (Muse Spark 1.3). Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "Wrong without a word in v0.11 and before, right from v0.12: classes that write automaticallyNotifiesObserversForKey:, keyPathsForValuesAffectingValueForKey:, accessInstanceVariablesDirectly, replacementObjectForCoder: or awakeAfterUsingCoder: were not asked; mutableArrayValueForKey: told a new whole instead of an insertion; insertObject:in<Key>AtIndex: and add<Key>Object: told nothing; setURL: did not count as a change of URL; setValue:forKey: did not retain with manual counting; [^a] ignoring case matched A.",
+  "Zones: changes from 1900 on, to the second, from the IANA database. Before 1900 the offset of its start is used, with the note ZONE_EARLY. v0.12 and v0.13 knew them from 1970 on, in whole minutes, for room in the uMI.",
+  "A formatter is strict: nil for 30 February, 24:00, text behind the date and a time that the clocks skip. A time shown twice: the calendar takes the first, the formatter the second, as ICU.",
+  "Date and time styles are as on macOS 14 by documents of others, not seen on a Mac: a narrow space (U+202F) before AM and PM, 'at' between a medium date and a time. Note DATE_STYLE.",
+  "A wrong regular expression gives nil and an NSError with code 2048, and a note PATTERN. One that is right for ICU and not here is refused as NOT_HERE.",
+  "Byte order: low byte first, as every Mac with ARC has it. NSSwap.., CFSwapInt.., OSSwap.. and htonll turn numbers round. There is no profile with the high byte first; ChatGPT's C interpreter has one for AIX.",
+  "parse~forget lets the words of the source go after parsing. In the native uMI that made room for programs about a tenth longer than in v0.11, though the text grew by 170 KB."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcDate.cls",
+   "sha256": "afb4ab38d03464946d2a811f847ea4c9a1acf49f89558d49d958043d3214809d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcZones.cls",
+   "sha256": "92f2861d54a8daf31e7687802d93762040ca78550d55add63eca28c07ddcbc1d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcRegex.cls",
+   "sha256": "7909161cbf7e3b0fdac0871a4606c0a654dff4aeaa83cbf907c3b0e873d3a3b6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcMore.cls",
+   "sha256": "afc23a97df29f6f09033c73056feb72f5f23c7318e8b3fd102d2a94f296b960d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/tools/zone_tables.py",
+   "sha256": "54ab09100eff882a77579c528c65c5a7ddc768ad21c813a8f3467194f7b18a95"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.language",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
