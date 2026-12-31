@@ -1,0 +1,312 @@
+// Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.  CPL v1.0.
+// Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).
+// The app's host without Java: hosttest filesDir program [--twice] [--halt] [--dir DIRECTORY] [--arg ARGUMENT] [input lines...]
+// Output lines are printed as OUT|text or TRC|text, so a test can tell that
+// they came through the exit and not from the C library's stdout.
+#include "orxhost.hpp"
+#include <stdio.h>
+#include <vector>
+#include <thread>
+#include <chrono>
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <mutex>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+static std::vector<std::string> lines;
+static size_t next = 0;
+
+static void out(void *, const char *text, size_t length, bool trace)
+{
+    printf("%s|%.*s\n", trace ? "TRC" : "OUT", (int)length, text);
+    fflush(stdout);
+}
+static bool in(void *, std::string &line)
+{
+    if (next >= lines.size()) return false;
+    line = lines[next++];
+    return true;
+}
+
+// ADDRESS ANDROID in the test: the app's commands are printed, others refused
+static int cmd(void *, const char *text, size_t length, std::string &reply)
+{
+    std::string command(text, length);
+    printf("CMD|%s\n", command.c_str());
+    fflush(stdout);
+    std::string verb = command.substr(0, command.find(' '));
+    if (verb != "toast" && verb != "prompt" && verb != "title" && verb != "seven") return -3;
+    reply = "did " + command;
+    return command == "seven" ? 7 : 0;
+}
+
+// ---- a stand-in for the app's web view: a browser page behind a TCP port ----
+// ORXWEB_BRIDGE=PORT names the port of tests/webbridge.py on this machine.
+// A request is one line, "E <hex of the script>" or "N <milliseconds>"; the
+// answer is one line of hex ("!" before it: the page raised an error).
+static int bridge = -1;
+static std::mutex bridgeLock;
+
+static std::string toHex(const char *data, size_t length)
+{
+    static const char digits[] = "0123456789abcdef";
+    std::string out;
+    out.reserve(length * 2);
+    for (size_t i = 0; i < length; i++)
+    {
+        out += digits[(unsigned char)data[i] >> 4];
+        out += digits[(unsigned char)data[i] & 15];
+    }
+    return out;
+}
+
+static std::string fromHex(const std::string &hex)
+{
+    std::string out;
+    for (size_t i = 0; i + 1 < hex.length(); i += 2)
+    {
+        out += (char)strtol(hex.substr(i, 2).c_str(), NULL, 16);
+    }
+    return out;
+}
+
+static bool ask(const std::string &request, std::string &answer)
+{
+    std::lock_guard<std::mutex> guard(bridgeLock);
+    if (bridge < 0)
+    {
+        answer = "no bridge (ORXWEB_BRIDGE is not set)";
+        return false;
+    }
+    std::string line = request + "\n";
+    if (write(bridge, line.c_str(), line.length()) != (ssize_t)line.length())
+    {
+        answer = "the bridge is gone";
+        return false;
+    }
+    std::string got;
+    char c;
+    while (read(bridge, &c, 1) == 1 && c != '\n')
+    {
+        got += c;
+    }
+    bool ok = got.empty() || got[0] != '!';
+    answer = fromHex(ok ? got : got.substr(1));
+    return ok;
+}
+
+static bool webEval(void *, const char *script, size_t length, std::string &result)
+{
+    return ask("E " + toHex(script, length), result);
+}
+
+// One connection serves every Rexx thread, so a wait must not hold it: a
+// thread waiting 200 ms for an event would keep another thread's call out,
+// again and again.  The wait is made of short asks with the line free between.
+static bool webNext(void *, int ms, std::string &record)
+{
+    auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+    for (;;)
+    {
+        if (ask("N 0", record) && !record.empty()) return true;
+        if (std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(4));
+    }
+}
+
+// ---- a stand-in for the device and its views: it keeps what it is told ----
+// Enough of the app's NativeViews (Java) to test android.cls here: the same
+// operations by name, a text and a state a view, and click events for views
+// that asked for them.  ANDROIDFAKE=1 turns it on; each batch is printed.
+#include <map>
+#include <deque>
+struct FakeView { std::string kind, text; std::vector<std::string> items; int selected = 0, value = 0, drawn = 0; bool checked = false, wantsClick = false, wantsChange = false, wantsSelect = false; };
+static std::map<std::string, FakeView> fakeViews;
+static std::deque<std::string> fakeEvents;
+static std::map<std::string, int> fakeImages;
+static std::mutex fakeLock;
+static std::string fakeClipboard;
+
+static std::vector<std::string> split(const std::string &text, char separator)
+{
+    std::vector<std::string> parts;
+    size_t from = 0;
+    for (;;)
+    {
+        size_t at = text.find(separator, from);
+        parts.push_back(text.substr(from, at == std::string::npos ? std::string::npos : at - from));
+        if (at == std::string::npos) break;
+        from = at + 1;
+    }
+    return parts;
+}
+
+static std::string fakeOperation(const std::vector<std::string> &f)
+{
+    const std::string &op = f[0];
+    auto field = [&](size_t i) { return i < f.size() ? f[i] : std::string(); };
+    if (op == "device.info") return "sdk=28\nrelease=9\nmodel=hosttest\nmanufacturer=none\nabi=x86_64\nlocale=en-GB\ndensity=2\nwidthPx=800\nheightPx=1200\ntimezone=Europe/London\nfilesDir=/tmp\ncacheDir=/tmp";
+    if (op == "device.toast" || op == "device.title" || op == "root.clear" || op == "view.place" || op == "view.enable"
+        || op == "view.show" || op == "view.font" || op == "view.color" || op == "root.color" || op == "device.keyboard")
+    { if (op == "root.clear") { fakeViews.clear(); fakeImages.clear(); } return ""; }
+    if (op == "root.size") return "800 1000";
+    // a dialog is answered at once with its first button; a file request with no file
+    if (op == "device.dialog") { fakeEvents.push_back(std::string("0\x1f") + "dialog" + "\x1f" + field(1) + " 1"); return ""; }
+    if (op == "device.menu") return "";
+    if (op == "device.date") { fakeEvents.push_back(std::string("0\x1f") + "date" + "\x1f" + field(1) + " 2027-01-02"); return ""; }
+    if (op == "view.popup") { fakeEvents.push_back(std::string("0\x1f") + "popup" + "\x1f" + field(2) + " 1"); return ""; }
+    if (op == "device.pick") { fakeEvents.push_back(std::string("0\x1f") + "picked" + "\x1f" + field(1) + " "); return ""; }
+    if (op == "clipboard.set") { fakeClipboard = field(1); return ""; }
+    if (op == "clipboard.get") return fakeClipboard;
+    if (op == "text.measure")
+    {
+        double size = atof(field(1).c_str()); if (size <= 0) size = 14;
+        return std::to_string((long)(field(2).length() * size * 1.1)) + " " + std::to_string((long)(size * 2.4));
+    }
+    if (op == "image.put") { fakeImages[field(1)] = 1; return "1 8 8"; }
+    if (op == "image.has") return fakeImages.count(field(1)) ? "1" : "0";
+    if (op == "view.new") { FakeView v; v.kind = field(2); fakeViews[field(1)] = v; return ""; }
+    if (fakeViews.find(field(1)) == fakeViews.end()) return std::string("\x01") + "there is no view " + field(1);
+    FakeView &v = fakeViews[field(1)];
+    if (op == "view.text")
+    {
+        v.text = field(2);
+        if (v.wantsChange) fakeEvents.push_back(field(1) + "\x1f" + "change" + "\x1f" + v.text);
+        return "";
+    }
+    if (op == "view.get")
+    {
+        if (field(2) == "text") return v.text;
+        if (field(2) == "size") return "100 40";
+        if (field(2) == "checked") return v.checked ? "1" : "0";
+        if (field(2) == "selected") return std::to_string(v.selected);
+        if (field(2) == "value") return std::to_string(v.value);
+        if (field(2) == "pixel") return v.drawn > 0 ? "#ff000000" : "#ffffffff";
+        return std::string("\x01") + "view.get does not know " + field(2);
+    }
+    if (op == "view.columns" || op == "view.rows")
+    {
+        if (v.kind != "table") return std::string("\x01") + "view " + field(1) + " is not a table";
+        if (op == "view.rows") v.items.assign(f.begin() + 2, f.end());
+        return "";
+    }
+    if (op == "view.items") { v.items.assign(f.begin() + 2, f.end()); return ""; }
+    if (op == "view.select") { v.selected = atoi(field(2).c_str()); return ""; }
+    if (op == "view.value") { v.value = atoi(field(2).c_str()); return ""; }
+    if (op == "view.check") { v.checked = field(2) == "1"; return ""; }
+    if (op == "view.hint" || op == "view.image" || op == "view.focus" || op == "canvas.save" || op == "view.gravity" || op == "view.compact" || op == "view.itemfont" || op == "view.order" || op == "view.lines") return "";
+    if (op == "canvas.draw")
+    {
+        if (v.kind != "canvas") return std::string("\x01") + "view " + field(1) + " is not a canvas";
+        // as the app's canvas: a command it does not have, or a colour Android cannot read, is an error
+        for (size_t i = 2; i < f.size(); i++)
+        {
+            const std::string &c = f[i];
+            if (c.empty()) continue;
+            if (std::string("CWSXLPRFOETZNMDABGJKHVQ").find(c[0]) == std::string::npos)
+                return std::string("\x01") + "canvas.draw: the canvas has no command " + c.substr(0, 1);
+            std::string colour;
+            if (c[0] == 'C') colour = c.substr(c.length() > 2 ? 2 : c.length());
+            if (c[0] == 'K' && c != "K -") colour = c.substr(c.length() > 2 ? 2 : c.length());
+            if (c[0] == 'Q') colour = c.substr(c.rfind(' ') + 1);
+            if (c[0] == 'C' || !colour.empty())
+                if (colour.empty() || colour[0] != '#' || (colour.length() != 7 && colour.length() != 9)
+                    || colour.find_first_not_of("0123456789abcdefABCDEF", 1) != std::string::npos)
+                    return std::string("\x01") + "canvas.draw: Unknown color " + colour;
+        }
+        v.drawn += (int)f.size() - 2;
+        for (size_t i = 2; i < f.size(); i++) { v.text += f[i]; v.text += "|"; }   // (a test reads them back: view.get ID text)
+        if (v.text.length() > 60000) v.text.erase(0, v.text.length() - 60000);
+        return "";
+    }
+    if (op == "view.on") { if (field(2) == "click") v.wantsClick = true; if (field(2) == "change") v.wantsChange = true; if (field(2) == "select") v.wantsSelect = true; return ""; }
+    if (op == "view.click") { if (v.wantsClick) fakeEvents.push_back(field(1) + "\x1f" + "click" + "\x1f"); return ""; }
+    if (op == "view.remove") { fakeViews.erase(field(1)); return ""; }
+    return std::string("\x01") + "unknown operation " + op;
+}
+
+static bool fakeBatch(void *, const char *batch, size_t length, std::string &answers)
+{
+    std::lock_guard<std::mutex> guard(fakeLock);
+    std::vector<std::string> records = split(std::string(batch, length), '\x1e');
+    printf("BATCH|%zu operation(s), first %s\n", records.size(), split(records[0], '\x1f')[0].c_str());
+    fflush(stdout);
+    for (size_t i = 0; i < records.size(); i++)
+    {
+        std::vector<std::string> fields = split(records[i], '\x1f');
+        for (auto &value : fields) for (auto &c : value) if (c == '\x1d') c = '\x1f';
+        if (i > 0) answers += '\x1e';
+        answers += fakeOperation(fields);
+    }
+    return true;
+}
+
+static bool fakeNext(void *, int ms, std::string &record)
+{
+    auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+    for (;;)
+    {
+        {
+            std::lock_guard<std::mutex> guard(fakeLock);
+            if (!fakeEvents.empty()) { record = fakeEvents.front(); fakeEvents.pop_front(); return true; }
+        }
+        if (std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+}
+
+static void openBridge()
+{
+    const char *port = getenv("ORXWEB_BRIDGE");
+    if (port == NULL) return;
+    bridge = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_port = htons((unsigned short)atoi(port));
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(bridge, (struct sockaddr *)&address, sizeof(address)) != 0)
+    {
+        printf("BRIDGE|cannot connect to port %s\n", port);
+        close(bridge);
+        bridge = -1;
+    }
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 3) { fprintf(stderr, "hosttest filesDir program [input...]\n"); return 2; }
+    bool halt = false;
+    bool twice = false;
+    std::string directory, argument;
+    for (int i = 3; i < argc; i++)
+    {
+        if (strcmp(argv[i], "--halt") == 0) halt = true;
+        else if (strcmp(argv[i], "--twice") == 0) twice = true;
+        else if (strcmp(argv[i], "--dir") == 0 && i + 1 < argc) directory = argv[++i];
+        else if (strcmp(argv[i], "--arg") == 0 && i + 1 < argc) argument = argv[++i];
+        else lines.push_back(argv[i]);
+    }
+    std::string missing = orxhost_prepare(argv[1]);
+    if (!missing.empty()) { printf("PREPARE|%s\n", missing.c_str()); return 3; }
+    openBridge();
+    bool fake = getenv("ANDROIDFAKE") != NULL;
+    OrxHostIO io = { out, in, cmd, webEval, webNext, fake ? fakeBatch : NULL, fake ? fakeNext : NULL, NULL };
+    std::thread killer;
+    if (halt) killer = std::thread([] { std::this_thread::sleep_for(std::chrono::milliseconds(700)); orxhost_halt(); });
+    std::string result;
+    int rc = orxhost_run(argv[2], directory.c_str(), argument.c_str(), io, result);
+    if (halt) killer.join();
+    printf("RC|%d\nRESULT|%s\n", rc, result.c_str());
+    if (twice)
+    {
+        // a second run in the same process: the app starts programs again
+        std::string again;
+        int rc2 = orxhost_run(argv[2], directory.c_str(), argument.c_str(), io, again);
+        printf("RC2|%d\n", rc2);
+    }
+    return 0;
+}
