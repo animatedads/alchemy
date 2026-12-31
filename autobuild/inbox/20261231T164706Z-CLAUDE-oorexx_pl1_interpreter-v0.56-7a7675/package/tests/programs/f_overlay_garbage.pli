@@ -1,0 +1,9 @@
+/*# expect: REFUSE UNINITIALIZED */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* half the number has a value, half has what was there before */
+   DCL 1 PAIR,
+         2 A CHAR(2) INIT('12'),
+         2 B CHAR(2);
+   DCL N PIC '9999' DEFINED PAIR;
+   PUT LIST(N + 1);
+ END P;

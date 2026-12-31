@@ -1,0 +1,27 @@
+  /*# flavour: zos */
+ /*# expect: REFUSE OVERLAY */
+  /*# dd: TRANS=locate.hex */
+  /*# ebcdic: yes */
+ LOC: PROCEDURE OPTIONS(MAIN);
+   /* locate mode: the record is looked at where it lies, and its first */
+   /* byte says which of two layouts it has                             */
+   DCL TRANS FILE RECORD INPUT;
+   DCL P POINTER;
+   DCL 1 ANY BASED(P), 2 KIND CHARACTER(1);
+   DCL 1 PAYMENT BASED(P),
+         2 KIND    CHARACTER(1),
+         2 ACCOUNT PICTURE '9999',
+         2 AMOUNT  FIXED DECIMAL(7,2);
+   DCL 1 NOTE BASED(P),
+         2 KIND    CHARACTER(1),
+         2 TEXT    CHARACTER(7);
+   DCL 1 TOO_LONG BASED(P), 2 ALL CHARACTER(20);
+   ON ENDFILE(TRANS) GO TO DONE;
+   DO WHILE('1'B);
+     READ FILE(TRANS) SET(P);
+     IF ANY.KIND = 'P' THEN PUT SKIP LIST('PAYMENT', ACCOUNT, AMOUNT);
+     ELSE PUT SKIP LIST('NOTE', TEXT);
+   END;
+ DONE:
+   PUT SKIP LIST('LAST RECORD', TOO_LONG.ALL);
+ END LOC;
