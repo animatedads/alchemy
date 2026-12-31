@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.native-renderer",
+ "version": "0.8",
+ "sphere": "oorexx-android",
+ "title": "ooDialog's native renderer: dialogs made of Android views, in ooRexx (stage 1)",
+ "summary": "ooDialog's layer (oodWeb.cls, unchanged) reaches a renderer through one object and takes its events through one handler; the contract is the Qt6 lane's RENDERER_CONTRACT.md (sphere oodialog-linux-qt6). About 25 messages, three of them multiplexed (op with about 115 names, msg with the Windows control messages, sub), and some 20 kinds of control. Renderers before this one: the page (oodialog-web.js, about 3,200 lines), Qt6 (oodqt.cpp, about 7,900), and Swing in the oodialog-java lane. Decision (Tom Dyer, 31 Dec 2026): the Android one is written in ooRexx on the .Android class, with no policy in Java; where a view primitive is missing it is added to .Android. assets/rexx/oodnative.cls: OodNativeRenderer (the messages), OodNativeDialog (a dialog: a shade if modal, a panel, a title with a close button, a client panel), OodNativeControl (one control: its view or views, its state, message(msg, w, l) and operation(name, a, b, c)), OodNativeEvent. Dialog units: the 52-letter text is measured with Android's text measure at the font's size in sp (points times 96/72 times 1.25, as the page scales), fx is trunc((width/26 + 1)/2)/4 and fy is the height/8, as Windows computes them; create answers fx fy and the pixel size. A dialog wider than the screen gets a smaller font, down to six tenths. State (texts, checks, selections, items, positions) is kept in Rexx and kept current by the views' events, so what a program asks costs no crossing; what changes a view is posted and crosses with the next batch. Events: the pump of ooDialog's layer calls .js~nextEvent, which in native mode takes one .Android event, lets its handler queue page events (CMD, MSGBOX), and gives back one of them. The message box is Android's own; its answer is passed on as MSGBOX(token, the button's Windows value). What is not made yet answers as nothing and is named once on the console (notYet), so a program runs and the gap is read off. Choice of renderer: js.cls reads OOD_RENDERER from the environment once (native, or the web view); the app's menu entry Dialogs in native views (trial) sets it with Os.setenv and starts the console again; the web view is the default until the native one passes enough of ooDialog/WASM's suite. Stage 1 (0.1-dev18) makes: static text, push button, check box, radio button (groups in Rexx), group box (four thin panels and a label), edit, multi-line edit, list box, combo box, progress bar, message box. On the stand-in, OOD_RENDERER=native: oodcheck.rex 6 of 6 at the first run; oodhello.rex builds with nothing missing. Not yet on a phone when written. Stages to come: 2, menus, tab, list-view, tree-view, track bar, up-down, date picker (controls.rex, views.rex, menu.rex); 3, drawing, images, owner-draw, the mouse (ooPaint.rxa against the web view's time); 4, the rest of the contract by suite group, then the designer's studio.",
+ "authority": "project-artifact",
+ "invariants": [
+  "oodWeb.cls and ooDialog.cls are not edited here; a change they need is a request to lane oodialog_wasm.",
+  "No policy in Java: a need is met in Rexx first, and by a new .Android primitive only when Rexx cannot.",
+  "A program must never get a wrong answer in silence: what is not made says so once (notYet) and answers as nothing.",
+  "State the program reads is kept in Rexx; do not ask a view for what an event already told."
+ ],
+ "procedure": [
+  "On the stand-in: OOD_RENDERER=native ANDROIDFAKE=1 hosttest FILESDIR oodcheck.rex",
+  "On a phone: menu, Dialogs in native views (trial); then menu, Samples, oodhello.rex. The same entry goes back to the web view.",
+  "To see what a program still needs: run it the same way and read the lines that begin [ooDialog native renderer: not made yet."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "e63eadc58b16498ea941baaf7af3fb74bd87a871e3df8e7c6f1a3209a8502150",
+   "member": "assets/rexx/oodnative.cls",
+   "claim": "The renderer."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "36d3dbb2b8d3791076613d1c8514eda95207fcdbe0eb9a151da2d7b13af45f63",
+   "member": "assets/rexx/js.cls",
+   "claim": "The choice of renderer and the pump's event."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "0af9fb5ad103601174386c47e629dc3d060c1a39f69e4df27bb4852e25075095",
+   "member": "assets/rexx/android.cls",
+   "claim": "The views it is made of."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "4aa2993ef6f837193048ec30f8a756ec365c5c4d23a5f05697e6997798e63e0c",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "The menu entry and the environment."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "3a8375f4cd4e869ba369903bc246f63edba3c0709b9a91bfea3ab450429f6c4c",
+   "member": "samples/oodcheck.rex",
+   "claim": "The check it passes."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev18",
+   "sha256": "5a58699c08095f78f43e8e9ca3a1885a4f4fa79fbbe15ed2958021c908412b02",
+   "member": "README.md",
+   "claim": "0.1-dev18."
+  }
+ ]
+}
