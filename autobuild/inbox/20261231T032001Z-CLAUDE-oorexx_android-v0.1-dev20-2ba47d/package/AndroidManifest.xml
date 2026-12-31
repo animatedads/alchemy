@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.rasenfalcon.oorexx"
+    android:versionCode="20"
+    android:versionName="0.1-dev20">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:label="ooRexx"
+        android:extractNativeLibs="true"
+        android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- "open with" for Rexx files from a file manager -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.rex" />
+                <data android:pathPattern=".*\\.rexx" />
+                <data android:pathPattern=".*\\.rxa" />
+                <data android:pathPattern=".*\\..*\\.rxa" />
+                <data android:pathPattern=".*\\.REX" />
+                <data android:pathPattern=".*\\..*\\.rex" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/x-rexx" />
+                <data android:mimeType="application/x-rexx" />
+                <data android:mimeType="application/rexx" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
