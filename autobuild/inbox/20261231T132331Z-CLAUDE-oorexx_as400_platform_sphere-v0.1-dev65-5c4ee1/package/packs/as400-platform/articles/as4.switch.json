@@ -1,0 +1,62 @@
+{
+ "kind": "article",
+ "id": "as4.switch",
+ "sphere": "as400-platform",
+ "version": "0.1-dev65",
+ "title": "An Ethernet line in a port of the Cisco switch emulator",
+ "section": "architecture",
+ "summary": "as400.rex FOLDER lab puts the switch of Muse (v3.3.1) beside the system. A line is plugged into a port; PING, 5250 and FTP go through the switch.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "RCYPND: the line is varied on and has no link; it goes on by itself",
+  "The port decides the VLAN: frames are untagged",
+  "In the lab the servers listen at the line, ports 23 and 21, and at no address of the host",
+  "PING into the network of the host is refused with ALC0088",
+  "The switch is not changed; the neighbour object is ours"
+ ],
+ "procedure": [
+  "rexx as400.rex FOLDER lab",
+  "CRTLINETH ETHLINE; ADDTCPIFC '10.0.10.10' ETHLINE; plug ETHLINE 1; host PRINTER 10.0.10.20 2; VRYCFG ETHLINE *LIN *ON",
+  "PING '10.0.10.20'",
+  "switch show cdp neighbors detail",
+  "switch write memory",
+  "STRTCPSVR *TELNET",
+  "desk PC1 10.0.10.5 3 2323 10.0.10.10 23; run; then a terminal at 127.0.0.1:2323 comes through the switch"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/src/As400Wire.cls",
+   "sha256": "50a6eca08acc17037db1641a26a64df3390547dd0508173162a3443218f4f225",
+   "claim": "the neighbour and the lab"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/src/As400Network.cls",
+   "sha256": "d4a264c3168f992517f3324ced6da5b7b31340dfa9d22d3c3e9324ca3bb011c7",
+   "claim": "plug, unplug, look, ping"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/tests/test_lab.rex",
+   "sha256": "05e5e6d4808b12f45d61c2295bbeddbbcce8b417dac2c135e489671d2e929a04",
+   "claim": "54 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/src/As400WireTcp.cls",
+   "sha256": "c76f216628ef9d81b9ccd70b410145ac847d5dc3bd5b3bac393fa15846143e19",
+   "claim": "sockets on the line"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/src/As400Desk.cls",
+   "sha256": "2208b8337097d5ceece572b2c9e4bd73845c21afd12f5a6d24f129f6b41333e4",
+   "claim": "the desk"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev65/tests/test_wire.rex",
+   "sha256": "244db566ffe3ebe20f3b73a71bdfb78cbe36bd4d07fff837254ee55966e1e7ff",
+   "claim": "49 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
