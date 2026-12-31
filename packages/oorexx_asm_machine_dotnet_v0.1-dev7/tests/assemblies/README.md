@@ -1,0 +1,34 @@
+# tests/assemblies
+
+Compiled assemblies for tests/test_image.rex. Architecture: Tom Dyer. Written by Claude (Fable 5.2), 31 December 2026.
+
+None was written by this package: that is the point of them.
+
+| file | made from | by |
+|---|---|---|
+| hello.dll factorial.dll primes.dll guess.dll | examples/*.il of this package | ilasm 8.0.0 (Microsoft, from NuGet) |
+| answers.dll | the 92 programs of tests/answers.txt as they are in 0.1-dev5 | ilasm 8.0.0 |
+| shapes.dll safe.dll points.dll circle.dll | examples/shapes.il examples/safe.il examples/points.il examples/circle.il | ilasm 8.0.0 |
+| rnd.dll | 600 random operations, seed 1, of tests/witness/real_dotnet.rex | ilasm 8.0.0 |
+| csharp1.dll to csharp10.dll | csharp1.cs to csharp10.cs | the C# compiler of Microsoft.Net.Compilers.Toolset 4.8.0, with -optimize+ |
+
+rnd.expected and csharp1.expected to csharp5.expected are what the .NET runtime 8.0.34 printed for them
+(csharp2 with the input "tom"; it ends with exit code 3; csharp3 with the arguments one, two-three and "four five";
+it ends with exit code 21; csharp5 ends with an exception that no handler takes, and the runtime writes
+"Unhandled exception. MyError: at the end" to its error stream).
+
+csharp6.expected and csharp7.expected are what the runtime printed for the collections, structs and enums of dev6.
+csharp8 runs the case its argument names. On the runtime every case prints and ends with "done"; here 9 of them are
+refused by name (tests/test_image.rex lists them), so it has no .expected file. tests/points.expected is what the runtime
+printed for points.il when ilasm had made a program of it.
+
+csharp9.expected is what the runtime printed for the floats, formats and enum names of dev7. csharp10 runs the case
+its argument names, like csharp8: 18 cases are refused by name here, so it has no .expected file.
+tests/circle.expected is what the runtime printed for circle.il when ilasm had made a program of it.
+answers.dll was made again for dev7 from the 142 lines of tests/answers.txt.
+
+The files that ilasm wrote are libraries (it was run with -dll), so a Windows machine does not start them by their path.
+The files of the C# compiler are programs.
+
+When tests/answers.txt gets new lines, answers.dll is made again: tests/witness/real_dotnet.rex leaves answers.dll in
+its work folder.

@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "dotnet.refusals",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev7",
+ "title": "What is refused, and with which code",
+ "section": "qualification",
+ "summary": "On paper (the assembler, with the line): UNKNOWN_INSTRUCTION, UNKNOWN_LABEL, UNKNOWN_VARIABLE, UNKNOWN_METHOD, OPERAND_RANGE, BAD_OPERAND, BRANCH_TOO_FAR, DUPLICATE_LABEL, DUPLICATE_METHOD, NO_ENTRY_POINT, BAD_SOURCE, NOT_MODELLED. While it runs: STACK_UNDERFLOW, STACK_OVERFLOW (deeper than .maxstack), BAD_RETURN, BAD_BRANCH, BAD_STACK_TYPES, BAD_VARIABLE_NUMBER, UNINITIALISED, BAD_POINTER_TYPE, DANGLING_POINTER, BAD_ARRAY_TYPE, BAD_PREFIX, BAD_TOKEN, FELL_OFF_METHOD, ILLEGAL_INSTRUCTION, TRUNCATED_INSTRUCTION, UNDEFINED_RESULT, NOT_MODELLED, UNHANDLED_EXCEPTION, BAD_RETHROW, BAD_ENDFINALLY, BAD_ENDFILTER, and ENDLESS_LOOP of the machine. A refused instruction has changed nothing. From 0.1-dev6 the surroundings refuse by name what would need the culture of the machine or a method of the program they cannot run: Sort of texts beyond a-z and 0-9, the text of an enum value, a hole with a width or a format, Contains on objects with their own Equals. From 0.1-dev7: conv of a float to an integer that cannot hold it is UNDEFINED_RESULT (III.3.27 leaves it open; conv.ovf throws). Math.Pow, Sin, Cos, Log, Exp are NOT_MODELLED on purpose: the runtime takes them from the C library of the machine and no bit of them is laid down.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A shift by the width of the value or more is UNDEFINED_RESULT: III.3.58 leaves it unspecified; the .NET runtime masks the amount",
+  "An exception of the CLI that no handler takes ends the run as UNHANDLED_EXCEPTION; as on the runtime, no finally block runs for it",
+  "The smallest integer divided by -1 is System.OverflowException as in the runtime; III.3.31 names ArithmeticException, and it is one",
+  "ckfinite throws System.OverflowException as the runtime does; III.3.19 names ArithmeticException, and it is one"
+ ],
+ "procedure": [
+  "m~run; if m~status==\"REFUSED\" then say m~fault~string m~fault~hint m~fault~line",
+  "rexx tests/test_cil.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/CilCpu.cls",
+   "sha256": "e1fb03d905c13cfc4a3365c9581ea95263860ba1037b0061e8373ea654dbbdcc",
+   "claim": "the refusals of the chip"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/CilAssembler.cls",
+   "sha256": "22bc65abc2e7f4e2b7e37dbd57acca61e5b98435706518904827970d99a291c5",
+   "claim": "the refusals on paper"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/tests/exceptions.txt",
+   "sha256": "e1dea22f1828c4c241ef039f51fa238b8f292c16edc37547d7b98ccc86d3b37b",
+   "claim": "16 programs that end with an exception"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/tests/test_cil.rex",
+   "sha256": "1e31ed8c949d098f978f792a13e7df468c6e1870e39d6889935f87debf659bd2",
+   "claim": "refused while it runs; refused on paper"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "321 suite checks, 100 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 142 programs, 29 exceptions, 10,000 random integer operations and 10,000 random float operations; 10 assemblies of ilasm and 9 of the C# compiler run as on the runtime; 7 planted defects in the dev7 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71 and 0.1-dev68; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only"
+ }
+}

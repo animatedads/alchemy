@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "dotnet.door",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev7",
+ "title": "The chip as a processor of a Windows machine of Steel Cage: WinDotNetDoor",
+ "section": "architecture",
+ "summary": "oorexx_steel_cage_machines 0.1-dev25 gave its Windows machines a program door (WinProgramDoor in PsShell.cls): a file typed by its path goes to machine~world~programs, and without a processor nothing runs. WinDotNetDoor in src/SteelCageDotNet.cls is a processor: binary(shell, path, node, words, info) reads the bytes with CilImage, runs them on the CIL chip with the words as the arguments of Main, and returns the lines that were written. What Main returns goes to shell~exitOf, so $LASTEXITCODE and $? are right. An exception that no handler takes: the lines written before it are returned, the first line the .NET runtime writes goes to shell~fail, and the exit code is -532462766 (0xE0434352). A host that is not Steel Cage uses .DotNetMachines~runProgram(bytes, arguments, input, limit), which gives a Directory with status, output, exitCode, exception, stderr and fault. From oorexx_steel_cage_machines 0.1-dev31 one line makes it the door of every Windows machine of the process: .WinProgramDoor~standard = .WinDotNetDoor (tests/test_door.rex checks it).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "SteelCageDotNet.cls is the only file here that needs oorexx_steel_cage_machines; nothing else requires it",
+  "A program that is not .NET, and a library, go to binary of the door above: the person gets the plain refusal of the machine",
+  "A .NET program that needs what the chip does not model is refused by shell~nm with the code and the reason of the chip",
+  "The door has no standard input: a program that reads the console gets the end of the input",
+  "The lines of a stack trace are not written",
+  "The files that ilasm writes with -dll are libraries: a Windows machine does not start them by their path"
+ ],
+ "procedure": [
+  "::requires \"SteelCageDotNet.cls\"",
+  "machine~world~programs = .WinDotNetDoor~new     -- machine: a CageMachine of kind windows; for a WinPC alone: pc~programs = .WinDotNetDoor~new",
+  ".WinProgramDoor~standard = .WinDotNetDoor     -- every Windows machine made after this line, with oorexx_steel_cage_machines 0.1-dev31 or later",
+  "PS> C:\\tools\\app.exe one two; $LASTEXITCODE",
+  "door~limit = 5000000     -- instructions before a program is stopped",
+  "r=.DotNetMachines~runProgram(bytes,.array~of('one','two')); say r['status'] r['exitCode']; say r['output']",
+  "rexx tests/test_door.rex     -- with src of oorexx_steel_cage_machines on REXX_PATH"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/SteelCageDotNet.cls",
+   "sha256": "628fd968d7262c4b9b2fa419a29dbfd7836a436b2a76451ff7aace25b7e1f4b6",
+   "claim": "WinDotNetDoor"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/DotNetMachines.cls",
+   "sha256": "8d4a01b55089598f4b17295e3941007b5ff367fdd16a4dd8ec08c9af4f845255",
+   "claim": "runProgram"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/tests/test_door.rex",
+   "sha256": "a653b04ae2790ef512c1d0aa97ac269cd0763472178dd0e2e98dec06692835f3",
+   "claim": "15 checks with the real PsShell"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/tests/assemblies/csharp3.cs",
+   "sha256": "57494906d282c9a54749750c566f42fee4d3e48b60add60c78c9dc01b2922f94",
+   "claim": "a program with arguments that can crash"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "321 suite checks, 100 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 142 programs, 29 exceptions, 10,000 random integer operations and 10,000 random float operations; 10 assemblies of ilasm and 9 of the C# compiler run as on the runtime; 7 planted defects in the dev7 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71 and 0.1-dev68; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only"
+ }
+}

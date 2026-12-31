@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "dotnet.source",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev7",
+ "title": "The assembler: what of the notation of ilasm is read",
+ "section": "architecture",
+ "summary": "CilAssembler reads .assembly and .module (and reads over their blocks), .namespace, .class, .method with its return type, name and parameters, and in a method .entrypoint, .maxstack, .locals [init], labels and instructions. Statements may run over several lines as ildasm writes them. It gives a CilProgram: an AsmProgram with the methods, the strings, the types and the methods of other assemblies by their tokens (06 MethodDef, 0A MemberRef, 70 string, 01 TypeRef, 02 TypeDef, 04 Field). Two passes: addresses first, operands second. From 0.1-dev4: .class with extends and implements, .field, virtual, newslot and abstract methods, .ctor and .cctor. From 0.1-dev5: .try { } catch Type { } finally { } fault { }, each brace on a line of its own. From 0.1-dev6: structs (a class that extends System.ValueType, the type valuetype Name, initobj, ldobj, stobj, cpobj with a type); an enum in source is refused by name.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "A short branch that does not reach is BRANCH_TOO_FAR; the assembler does not choose the long form itself, as ilasm does not",
+  "A floating-point number is written as its bytes: ldc.r8 (18 2D 44 54 FB 21 09 40)",
+  "A filter, a .try given by labels, generics and data are refused by name",
+  "A call of a method of the program must name a method that exists; a method of another assembly is written with [assembly]"
+ ],
+ "procedure": [
+  "rexx cil.rex list examples/guess.il",
+  "program=.DotNetMachines~newAssembler(cpu)~assemble(lines)",
+  "program~methodList; program~strings; program~outsideMethods"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/CilAssembler.cls",
+   "sha256": "22bc65abc2e7f4e2b7e37dbd57acca61e5b98435706518904827970d99a291c5",
+   "claim": "the two passes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/examples/guess.il",
+   "sha256": "dfd3888ddcc97a4f9dcdb5fabd9991f15c9e8254f15f39a0060d661b5727d135",
+   "claim": "a program with input, a pointer parameter and joined text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/tests/test_cil.rex",
+   "sha256": "1e31ed8c949d098f978f792a13e7df468c6e1870e39d6889935f87debf659bd2",
+   "claim": "refused on paper; source in the layout of ildasm"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "321 suite checks, 100 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 142 programs, 29 exceptions, 10,000 random integer operations and 10,000 random float operations; 10 assemblies of ilasm and 9 of the C# compiler run as on the runtime; 7 planted defects in the dev7 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71 and 0.1-dev68; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only"
+ }
+}

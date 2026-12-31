@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "dotnet.start",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev7",
+ "title": "What it is: CIL (ECMA-335) as one more chip of oorexx_asm_machine",
+ "section": "start",
+ "summary": "oorexx_asm_machine_dotnet is the .NET flavour. It is a package of its own beside oorexx_asm_machine and changes nothing in it. Source in the notation of ilasm, or a compiled assembly (.dll, .exe, from 0.1-dev2), is run on the same AsmMachine as every other chip, with the tape: step, back, forward. It does integers, branches, calls, pointers, strings, arrays, and from 0.1-dev4 objects of the classes of a program with virtual calls, static fields, boxes and text joined with values, from 0.1-dev5 exceptions (try, catch, finally, throw), from 0.1-dev6 structs, enums, List<T>, Dictionary<K,V> and texts with holes, and from 0.1-dev7 floating point (float, double), Math, the formats of numbers and the names of enum values; programs that the C# compiler wrote run when they stay inside that. From 0.1-dev3 it is also the processor of the Windows machines of Steel Cage: a .NET program typed by its path at the virtual PowerShell runs.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "It needs src of oorexx_asm_machine on REXX_PATH and nothing else",
+  "Nothing in oorexx_asm_machine is changed and nothing is asked of its lane",
+  "CATCH and FINALLY are not used: most installed ooRexx do not have them"
+ ],
+ "procedure": [
+  "REXX_PATH=$PWD/src:../oorexx_asm_machine_v0.1-dev71/src",
+  "rexx cil.rex run examples/factorial.il",
+  "rexx cil.rex run tests/assemblies/csharp2.dll --input 'tom\\n'",
+  "rexx cil.rex run tests/assemblies/csharp6.dll",
+  "rexx cil.rex run tests/assemblies/csharp9.dll",
+  "rexx cil.rex list tests/assemblies/csharp1.dll",
+  "rexx cil.rex modelled",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/README.md",
+   "sha256": "4a234137e87024fd6ed3da35170c8f3a74a53470a735c5a3101879930b765fb9",
+   "claim": "what it does, what it does not, the evidence"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/cil.rex",
+   "sha256": "30b7df787c108af084c9fc2a7fba9882a7945f6ef6ce97ee63a756622608dc0f",
+   "claim": "the command"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev7/src/DotNetMachines.cls",
+   "sha256": "8d4a01b55089598f4b17295e3941007b5ff367fdd16a4dd8ec08c9af4f845255",
+   "claim": "the catalogue of the flavour"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "321 suite checks, 100 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 142 programs, 29 exceptions, 10,000 random integer operations and 10,000 random float operations; 10 assemblies of ilasm and 9 of the C# compiler run as on the runtime; 7 planted defects in the dev7 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71 and 0.1-dev68; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only"
+ }
+}
