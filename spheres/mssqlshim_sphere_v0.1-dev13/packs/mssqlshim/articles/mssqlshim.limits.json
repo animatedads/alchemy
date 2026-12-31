@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.limits",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev13",
+ "title": "What differs from SQL Server, and what is not done",
+ "section": "qualification",
+ "summary": "Read this before you rely on a behaviour. The list is of 0.1-dev13.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), from v0.1-dev9 Claude (Sonnet 5.6); 2026-12-31)",
+ "invariants": [
+  "From v0.1-dev2 a and A are the same in =, <>, <, >, IN, LIKE and joins, as in SQL Server's usual collation, and blanks at the end do not count. Only A to Z are folded.",
+  "From v0.1-dev8 PRIMARY KEY and UNIQUE take Ann and ann for one value: an INSERT or UPDATE that would make a second is refused with 2627 before anything is written. A table made before v0.1-dev8 keeps the old way: make it again. An UPDATE that sets a column of a key with a text reads the key columns of the whole table.",
+  "From v0.1-dev12 ORDER BY goes without case also in a join, with DISTINCT, beside a subquery or a calculation; Ganger sorts those rows itself, then applies OFFSET, FETCH and TOP, so TOP does not save the engine work there; sentences below that say otherwise speak of earlier versions. From v0.1-dev11 GROUP BY a text column of one table and DISTINCT take Ann, ann and Ann followed by a blank for one; the spelling answered is one that is stored. Still by the characters: GROUP BY in a join, beside a subquery, or where the grouped column is used in another way in the list or in HAVING; DISTINCT over a calculation or with OFFSET; UNION. From v0.1-dev8 ORDER BY a plain text column of one table sorts without case (ann, Bob, cy). Still by the characters: ORDER BY in a join, beside a subquery or a calculation, with GROUP BY or DISTINCT (see dev11 below). Before v0.1-dev11: DISTINCT and GROUP BY themselves take Ann and ann for two.",
+  "From v0.1-dev2 +, - and * work in a WHERE (WHERE Qty * Price > 100). In v0.1-dev1 they were refused. A database made by v0.1-dev1 keeps comparing by the characters: make its tables again.",
+  "Refused with error 50000: ALTER, MERGE, WITH (common table expressions), FOREIGN KEY, REFERENCES, CHECK, CREATE UNIQUE INDEX, temporary tables, table variables, stored procedures other than sp_executesql, the prepared-statement ones, sp_who, sp_tables, sp_columns and sp_helpdb; ALTER TABLE ADD (the engine cannot add a column yet), SELECT INTO, EXCEPT, INTERSECT, ORDER BY after UNION, TOP PERCENT, TOP and OUTPUT in UPDATE and DELETE, UPDATE ... FROM, AND or OR in an IF condition, WHILE, TRY ... CATCH. A variable declared in a branch that is not run does not exist afterwards; SQL Server declares every variable of a batch.",
+  "No TLS, no server cursors, no MARS, no bulk copy, no VARBINARY, no XML, no DATETIMEOFFSET columns.",
+  "From v0.1-dev4 a VARCHAR or CHAR goes over the wire as SQL Server sends it, one byte for a character in Windows-1252; a character outside it arrives as ?. Use NVARCHAR for such texts. MONEY goes as a decimal. FLOAT is kept as an exact decimal number.",
+  "From v0.1-dev4 a SELECT can read another database by its three-part name (Shop.dbo.Orders) when all its tables are of that one database. INSERT, UPDATE and DELETE into another database are refused.",
+  "From v0.1-dev4 a variable lives for one batch, as in SQL Server. In v0.1-dev1 to dev3 it lived on.",
+  "From v0.1-dev5 a decimal value has every place of its label (2.500000 under a scale of 6), and AVG of a decimal and a quotient of decimals have at least six places. The precision of a computed value is always 38 in its label; SQL Server works out a smaller one.",
+  "A date compared with a text is compared as a text in the form YYYY-MM-DD HH:MM:SS.fff.",
+  "A subquery that needs the outer row works in EXISTS and IN, not as a value in the select list.",
+  "No session reads while another has a transaction open: it waits house~lockSeconds (5), or the milliseconds of SET LOCK_TIMEOUT (from v0.1-dev7), and then gets 1222. SQL Server would wait for ever and the client would get its timeout, -2.",
+  "Not run: Windows; ODBC and JDBC drivers; Entity Framework (it uses MERGE and OUTPUT in ways that are refused here); a real SQL Server for comparison."
+ ],
+ "procedure": [
+  "The next checks nobody has made: Entity Framework, a Windows client, a real SQL Server beside it with the same 39 steps.",
+  "Report what differs in lane mssql-front, with the statement, what came, and what SQL Server gives."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev13/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
