@@ -1,0 +1,14 @@
+{
+ "schema": "oorexx.foreign/0.11",
+ "library": {"provider": "native", "names": ["libcrypto.so.3", "libcrypto.so", "libcrypto-3-x64.dll"]},
+ "types": {"I32Box": {"kind": "struct", "size": 4, "alignment": 4, "fields": [{"name": "value", "type": "i32", "offset": 0}]}},
+ "functions": {
+  "ctx_new": {"symbol": "EVP_CIPHER_CTX_new", "return": {"type": "pointer", "object": "EVP_CIPHER_CTX", "ownership": "owned", "destructor": "EVP_CIPHER_CTX_free"}, "args": []},
+  "ede3_ecb": {"symbol": "EVP_des_ede3_ecb", "return": {"type": "pointer", "object": "EVP_CIPHER", "ownership": "borrowed"}, "args": []},
+  "ede3_cbc": {"symbol": "EVP_des_ede3_cbc", "return": {"type": "pointer", "object": "EVP_CIPHER", "ownership": "borrowed"}, "args": []},
+  "cipher_start": {"symbol": "EVP_CipherInit_ex", "return": "i32", "args": ["pointer", "pointer", "pointer", "bytes", "bytes", "i32"]},
+  "cipher_padding": {"symbol": "EVP_CIPHER_CTX_set_padding", "return": "i32", "args": ["pointer", "i32"]},
+  "cipher_update": {"symbol": "EVP_CipherUpdate", "return": "i32", "args": ["pointer", {"type": "pointer", "direction": "out"}, {"type": "pointer"}, "bytes", "i32"]},
+  "rand_bytes": {"symbol": "RAND_bytes", "return": "i32", "args": [{"type": "pointer", "direction": "out"}, "i32"]}
+ }
+}
