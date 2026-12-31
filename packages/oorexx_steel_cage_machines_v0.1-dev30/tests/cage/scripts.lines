@@ -1,0 +1,12 @@
+OFFICE: Get-ExecutionPolicy
+OFFICE: C:\scripts\inventory.ps1
+OFFICE: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+OFFICE: C:\scripts\inventory.ps1 -Tag shop
+OFFICE: cd C:\scripts; .\inventory.ps1 -Fail 4; "$LASTEXITCODE $?"
+OFFICE: $env:PATH += ';C:\scripts'; inventory fromPath | Select-Object -First 1
+FILESRV: Get-ExecutionPolicy
+OFFICE: Invoke-Command FILESRV { C:\scripts\inventory.ps1 -Tag far }
+OFFICE: Invoke-Command FILESRV { Set-ExecutionPolicy Restricted -Force }
+OFFICE: Invoke-Command FILESRV { C:\scripts\inventory.ps1 }
+FILESRV: C:\scripts\inventory.ps1
+quit
