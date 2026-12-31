@@ -1,0 +1,26 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.other-apps",
+ "version": "0.6",
+ "sphere": "notnotes-oodialog",
+ "title": "The other notNotes applications on main, and which one this front end should show next",
+ "summary": "Looked at on 31 Dec 2026 by reading, except where said. The two applications here (Service Sales Tracker, Site Visits) are small demos on the core class. The larger ones are ChatGPT's. notnotes_mini_approval_app_v0.1-dev24, Mini NotNotes: the application the others stand on; user-made document formats, reports, sub-views, many-document references, dates through the Time Service, submit, approve and reject, SQLite or file store. It has a presentation contract meant for any renderer: semanticApplicationProjection, semanticCollectionRange (at most 100 rows), semanticDocumentProjection. initech_notnotes_helpdesk_v0.1-dev5 (examples): a help desk over it, whose person is a command-line name that nobody checks. notnotes_estate_service_v0.1-dev15: Mini NotNotes behind RFAuthentication, ApplicationAuthorization, SecurityManager and UK zoning, list and read only; no approval, because Mini NotNotes decides everything as one fixed reviewer, codex. notnotes_wire_web, notnotes_windows_client, notnotes_designer_browser and the Swing client are other screens. Tried here: Mini NotNotes with MININOTES_DB_BACKEND=file opens, seeds its five documents and answers its projection on native Linux ooRexx 5.4.0 in 0.3 s with no native library (its classes are 1.4 MB). That was proposed as 0.1-dev6 and set aside the same evening, when Tom Dyer asked for a competent application of its own: Mini NotNotes has one node, no replication and one fixed reviewer. Its PDF and spreadsheet classes are used here.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The fixed reviewer codex is Mini NotNotes' own known blocker (sphere notnotes, article notnotes.security): do not show its approvals as a person's until the signed-in person is the node's current user.",
+  "Mini NotNotes is not changed from this lane; a need is a request to lane notnotes-core.",
+  "Another chat's design says a NotNotes desktop screen should be made with the ooDialog Designer (sphere notnotes, article notnotes.ui): weigh that before writing new forms by hand."
+ ],
+ "procedure": [
+  "Read the sphere notnotes, articles notnotes.ui, notnotes.security and notnotes.estate-service.",
+  "First check: MiniNotesApp~node~setCurrentUser with the signed-in person, then decideSelected; its private reviewer may still be used (MiniNotesApp.cls, decideSelected)."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev6",
+   "sha256": "8601e8019e257f293c6d4b24c57c58dd92a4ba4de2b1924abadc729a9c22f69a",
+   "member": "README.md",
+   "claim": "This front end's side."
+  }
+ ]
+}
