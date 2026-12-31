@@ -1,0 +1,14 @@
+P: PROC OPTIONS(MAIN);
+ DCL Y FIXED DEC(5,2) INIT(123.45), (A, B, C) FLOAT DEC(6), N FIXED DEC(7,3), S CHAR(30);
+ PUT EDIT('[', -1234.56, ']') (A, F(12,1,2), A) SKIP;
+ PUT EDIT('[', 0.25, ']') (A, F(6,0,2), A) SKIP;
+ PUT EDIT('[', 12345, ']') (A, F(8,2,-2), A) SKIP;
+ PUT EDIT('[', Y, ']') (A, E(14,3,6), A) SKIP;
+ PUT EDIT('[', Y, ']') (A, E(14,4,4), A) SKIP;
+ PUT EDIT('[', Y, ']') (A, E(14,0,3), A) SKIP;
+ PUT EDIT('[', -Y, ']') (A, E(14,2,5), A) SKIP;
+ PUT EDIT('[', 0, ']') (A, E(14,3,6), A) SKIP;
+ S = '12345 12345    3';
+ GET STRING(S) EDIT(A, B, N) (E(6,2), E(6,2), F(4,0,2));
+ PUT SKIP LIST(A, B, N);
+END P;

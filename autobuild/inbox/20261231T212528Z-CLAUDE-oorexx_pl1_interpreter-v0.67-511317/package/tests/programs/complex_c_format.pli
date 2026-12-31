@@ -1,0 +1,15 @@
+/* C(real item): both parts by one item, the real one first, and never the letter I   */
+/* (LR 5.3, C-format item); on input the letter I raises CONVERSION                   */
+P: PROC OPTIONS(MAIN);
+ DCL (X, Y) COMPLEX FIXED DEC(5,2) INIT(1.5-2.25I), Z COMPLEX FLOAT, A(2) CPLX FIXED DEC(3) INIT(1+2I, -3-4I), S CHAR(40);
+ PUT SKIP EDIT(X, 'I')(C(F(7,2)), A);
+ PUT SKIP EDIT(A, 9)(2 C(F(4)), F(3));
+ Z = X; PUT SKIP EDIT(Z)(C(E(12,3)));
+ PUT SKIP EDIT(X)(C(P'S99V.99'));
+ GET STRING('  12.5    -3') EDIT(Y)(C(F(6,1))); PUT SKIP LIST(Y);
+ GET STRING('   7   8') EDIT(Y)(C(F(4))); PUT SKIP LIST(Y);
+ ON CONVERSION BEGIN; PUT SKIP LIST('bad', ONSOURCE()); ONSOURCE = '   2'; END;
+ GET STRING('   7  8I') EDIT(Y)(C(F(4))); PUT SKIP LIST(Y);
+ PUT STRING(S) EDIT(Y)(R(FF)); PUT SKIP LIST(S);
+ FF: FORMAT(C(F(5,1)));
+END P;

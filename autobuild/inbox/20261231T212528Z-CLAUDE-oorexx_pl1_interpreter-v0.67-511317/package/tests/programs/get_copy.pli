@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* the COPY option of GET is not done */
+P: PROC OPTIONS(MAIN);
+ DCL S CHAR(3) INIT('1'), A FIXED BIN;
+ GET STRING(S) COPY LIST(A);
+END P;
