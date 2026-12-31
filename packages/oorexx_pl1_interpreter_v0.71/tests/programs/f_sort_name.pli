@@ -1,0 +1,20 @@
+ /*# flavour: f */
+ /*# expect: REFUSE FLAVOUR */
+ FS: PROCEDURE OPTIONS(MAIN);
+   /* PL/I (F) calls the sort IHESRTA; PLISRTA is the name of later compilers */
+   DCL T(3) CHAR(4) INIT('CCCC', 'AAAA', 'BBBB');
+   DCL (I, RC) FIXED BINARY(31) INIT(0);
+   CALL IHESRTD(' SORT FIELDS=(1,4,CH,D) ', ' RECORD TYPE=F,LENGTH=(4) ', 20000, RC, E15, E35);
+   CALL PLISRTA(' SORT FIELDS=(1,4,CH,A) ', ' RECORD TYPE=F,LENGTH=(4) ', 20000, RC);
+ E15: PROCEDURE RETURNS(CHAR(4));
+   I = I + 1;
+   IF I > 3 THEN DO; CALL PLIRETC(8); RETURN('    '); END;
+   CALL PLIRETC(12);
+   RETURN(T(I));
+ END E15;
+ E35: PROCEDURE(R);
+   DCL R CHAR(4);
+   PUT SKIP LIST(R);
+   CALL PLIRETC(4);
+ END E35;
+ END FS;
