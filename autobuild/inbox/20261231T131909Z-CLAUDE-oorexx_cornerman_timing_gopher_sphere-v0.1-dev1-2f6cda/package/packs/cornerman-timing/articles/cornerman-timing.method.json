@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-timing.method",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-timing",
+ "version": "0.1-dev1",
+ "title": "How to run it, and how the clock works",
+ "summary": "sh run.sh runs every program in the path that its own plugin names in integration.json. core/make.py makes the copies that measure the core. Architecture: Tom Dyer. Programs, figures and article: Claude (Sonnet 5.6) and Claude (Fable 5.2), 31 December 2026.",
+ "invariants": [
+  "ooRexx: time(\"E\") counts for one routine only; use .DateTime across methods.",
+  "ooRexx: exit inside a method only leaves the method. A stop on failure must raise a syntax condition, or the program ends with status 0.",
+  "The package test runs 5 calls of each program and sets no limit of time.",
+  "TIMING_CALLS changes the number of measured calls."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_timing_v0.1-dev1.zip",
+   "sha256": "736588c2debcac10bfc9c8f94c6a9ed1e4f26bb213ebf183960dfc7cf8c365f6"
+  }
+ ],
+ "related": [
+  "cornerman-timing.start",
+  "cornerman-timing.core"
+ ]
+}
