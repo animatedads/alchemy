@@ -1,0 +1,62 @@
+{
+ "kind": "article",
+ "id": "dotnet.objects",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev10",
+ "title": "Classes and objects: constructors, fields, virtual calls, initializers, boxes",
+ "section": "architecture",
+ "summary": "A class of the program is a CilClass: what it extends, the interfaces it has, its fields and its methods. Both ways in make it: CilImage from the tables TypeDef, Field, InterfaceImpl and the flags of MethodDef; CilAssembler from .class, .field and the attributes of .method. newobj makes an object in the heap, leaves it for the caller and enters the constructor with it. callvirt takes the method of the class of the object: from the class that declares the method down to the class of the object, a virtual method with the same name and parameters takes its place, and one that says newslot ends the search; for a method of an interface the first method of that name upward from the class of the object. The initializer of a class (.cctor) runs once: before the first use of a static field, and for a class without beforefieldinit also before its first static method or constructor. box makes an object that holds a value; unbox.any takes it out and throws System.InvalidCastException for another type.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "A field is kept under the class that declares it: F.n.Class::name. An object has the fields of every class it comes from",
+  "An instruction that can start an initializer does so before it takes anything from the stack, because it runs again afterwards",
+  "Where the surroundings make a text of an object of the program, the call waits (PENDING) and its own ToString runs as a method of the program",
+  "A constructor returns nothing: newobj puts the object on the stack of the caller before the constructor runs",
+  "Value types of a program, generics and an explicit implementation of an interface are refused by name",
+  "The runtime may run an initializer of a beforefieldinit class earlier than the chip does; the standard lets it"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/shapes.il",
+  "rexx cil.rex run tests/assemblies/csharp4.dll",
+  "rexx cil.rex list tests/assemblies/csharp4.dll",
+  "m~program~classes['Square']~parent; m~program~classes['Shape']~fields",
+  "m~program~resolveVirtual('Square',method)",
+  "m~cpu~heap~field(1,'Shape::w','int32'); m~cpu~heap~static('Shape::made','int32'); m~cpu~heap~describe(1)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/src/CilCore.cls",
+   "sha256": "dcbe23114dca5fc6bc6abf428741f98d354c1c9cb2b9aba43e36bfb693412947",
+   "claim": "CilClass, CilField, resolveVirtual, isA"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/src/CilCpu.cls",
+   "sha256": "b7cb31ed05709d7527ad66273a7aa3fbe95dc3003ba1be63c12f65df70ed55b9",
+   "claim": "op_newobj, op_callvirt, initClass, PENDING, op_box"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/src/CilHeap.cls",
+   "sha256": "7d324046c7387f550bb5804a8d719ca4fd9409e030812976c6ceefff6f4cb543",
+   "claim": "objects, fields, static fields, boxes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/examples/shapes.il",
+   "sha256": "decf3a499ef1dace0202c3763d233f9215e4865cb4f8d3d75021ee8e7e08fa21",
+   "claim": "classes in source"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/tests/assemblies/csharp4.cs",
+   "sha256": "4e0cb666c76f91f234e0bcfabb743081190ec50941f2d50905eb8bb2be210cf1",
+   "claim": "classes from the C# compiler"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/tests/test_cil.rex",
+   "sha256": "9f7cf752a33a0c15f873298bfd264bba4ffb0005161e2f8b92c6e1c2762abc1b",
+   "claim": "classes and objects"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "379 suite checks, 108 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 164 programs, 32 exceptions, 2500 random integer operations, 2500 random float operations, 2500 random decimal operations and 5620 calls of Math and MathF (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 14 of the C# compiler run as on the runtime; 9 planted defects in the dev10 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}

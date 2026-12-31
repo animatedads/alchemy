@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "dotnet.isa",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev10",
+ "title": "The published instruction set of CIL: isa/cil.isa",
+ "section": "architecture",
+ "summary": "All 219 instructions of ECMA-335 Partition III, 191 with one byte and 28 behind FE. A line says: operand | opcode bytes : stack before -> stack after. The assembler writes from it, the chip decodes from it. CilCpu~plan says which method does an instruction; one with no plan is refused as NOT_MODELLED. 206 are modelled in dev7.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Change an opcode or the kind of an operand in cil.isa, never in a class",
+  "An instruction is added by a line in CilCpu~plan and a method op_...",
+  "no. (FE 19) is in ECMA-335 III.2.2 and not in the .NET runtime",
+  "The alignment of unaligned. is an unsigned int8"
+ ],
+ "procedure": [
+  "rexx cil.rex isa",
+  "rexx cil.rex isa conv.ovf.u4.un",
+  "rexx cil.rex modelled",
+  "rexx tests/witness/opcodes.rex opcode.def"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/isa/cil.isa",
+   "sha256": "ca3350d813772217762bf0e91a0b3b497f63a2532c982a90a08a4b60ac281a7c",
+   "claim": "219 instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/src/CilCpu.cls",
+   "sha256": "b7cb31ed05709d7527ad66273a7aa3fbe95dc3003ba1be63c12f65df70ed55b9",
+   "claim": "decode, plan"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev10/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "the comparison with opcode.def of dotnet/runtime"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "379 suite checks, 108 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 164 programs, 32 exceptions, 2500 random integer operations, 2500 random float operations, 2500 random decimal operations and 5620 calls of Math and MathF (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 14 of the C# compiler run as on the runtime; 9 planted defects in the dev10 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
