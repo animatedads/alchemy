@@ -1,0 +1,2 @@
+ struct B{ virtual ~B() = default; }; struct D: B{ int k = 4; }; struct E: B{};
+int main(){ D d; B* b = &d; std::cout<<(dynamic_cast<D*>(b) != nullptr)<<(dynamic_cast<E*>(b) == nullptr)<<dynamic_cast<D&>(*b).k<<(dynamic_cast<void*>(b) == &d)<<typeid(*b).name()<<(typeid(*b) == typeid(D))<<(typeid(b) == typeid(B*))<<(typeid(int) != typeid(long))<<typeid(d).hash_code() % 1 << typeid(int).name()<<typeid(double).name()<<typeid(std::string).name()[0]; return 0; }

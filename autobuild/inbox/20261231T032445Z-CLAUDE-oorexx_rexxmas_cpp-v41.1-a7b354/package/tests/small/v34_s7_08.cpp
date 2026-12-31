@@ -1,0 +1,1 @@
+int main(){ try{ std::vector<int> v{1}; v.at(3); }catch(const std::exception& e){ std::cout<<"E"; } try{ throw std::runtime_error("boom"); }catch(const std::exception& e){ std::cout<<e.what(); } struct X:std::exception{ const char* what() const noexcept override { return "x!"; } }; try{ throw X(); }catch(std::exception& e){ std::cout<<e.what(); } return 0; }
