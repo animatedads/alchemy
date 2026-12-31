@@ -1,0 +1,19 @@
+ P: PROCEDURE OPTIONS(MAIN);
+   DCL A(10) FIXED BIN(15) INIT((10)0), S FIXED BIN(31) INIT(0);
+   %DECLARE I FIXED;
+   %I = 0;
+   %LOOP: ;
+   %I = I + 1;
+   S = S + I;
+   %IF I < 4 %THEN %GOTO LOOP;
+   PUT SKIP LIST(S);                    /* 1+2+3+4 = 10 */
+   %GOTO OVER;
+   PUT SKIP LIST('never');
+   %OVER: ;
+   %DO I = 1 TO 10;
+     %IF I = 3 %THEN %GOTO OUT;
+     S = I;
+   %END;
+   %OUT: ;
+   PUT SKIP LIST(S);                    /* 2 */
+ END P;
