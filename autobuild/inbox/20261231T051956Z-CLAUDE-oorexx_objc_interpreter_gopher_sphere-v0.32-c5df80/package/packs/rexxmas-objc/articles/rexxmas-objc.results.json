@@ -1,0 +1,76 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-objc",
+ "title": "What was measured, and against what",
+ "version": "0.32",
+ "summary": "Checked against clang 18 with libobjc2, gnustep-base, Apple's libdispatch and LLVM's ThreadSanitizer with dispatch support, all built from source, not against Apple's Foundation. The random programs come from the author's own generators, so they show that the parts agree; the GNUstep files show how much real code is covered, and that is still little. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "v0.32 against Muse's list of Apple's API v0.23.0: v0.23.0: 946 of the 954 facts of the surface that can be looked at are here, and all 25 exceptions agree; 2 of 111 examples and 6 of 13 whole programs differ. Six expected results are wrong by GNUstep's own library, compiled with clang; the interpreter prints what that prints for five of them, and refuses the sixth, which asks for French numbers; told to Muse in REQ-00015941 and REQ-00015943. 23 classes are not here: AppKit, NSURLSession",
+  "v0.15: of two programs written before trying them one was right at the first go; the other (a log reader) showed that lines ending in CR LF kept the CR.",
+  "v0.14: three programs written before trying them (job board, calculator, shop fed by XML with undo) all failed at first; all right now. They showed a wrong kind of change for dependent keys, two wrong digits in per cent, and missing parts of NSOrderedSet, NSDecimalNumber and NSSortDescriptor.",
+  "v0.13: three programs written before trying them (feed reader, drawing with undo, followed log) all failed at first, by four faults of the new code and two missing methods; all right now.",
+  "v0.12 against Muse's list of Apple's API v0.8.0: 732 of 746 names, 82 of 85 examples, 19 of 19 exceptions; 28 classes not here (AppKit, streams, NSTask, NSUndoManager and others).",
+  "v0.12: the last 500 of 1,400 random programs with regular expressions differ from ICU only where GNUstep answers (null); 59,691 of 59,700 random moments from 1970 on have Python's offset.",
+  "v0.11, programs not mine: GCC's C tests, 1,338 of 1,522 right, 184 refused by name, none wrong. GCC's Objective-C tests: 141 of the 147 that pass with clang. c-testsuite: 214 of 220 right, 5 refused, 1 wrong. ChatGPT's 240 C cases: 218 as expected there, the rest other names or notes.",
+  "v0.11, programs of mine that use the language hard, written before trying them: 29 of 37 right at the first go, 3 wrong without a word, 5 others; all now.",
+  "v0.11 against what clang writes for a Mac: 21 new random programs, 1,075 of 1,075 facts the same. Against Muse's list of Apple's API v0.1.0: 374 of 383 names, 48 of 48 examples, 17 of 17 exceptions.",
+  "v0.10: 12 everyday programs written before looking at what would run: 9 right at the first go, 3 refused; all now.",
+  "v0.9: 6 programs of 3 to 6 files, written when it stood and before looking at what would run: 6 right at the first go, as clang has them. 13 projects and 13 broken ones are kept.",
+  "Whole small programs, right at the first go, each batch written before looking at what would run. 28 on v0.8 when it stood: 21; 4 refused, 2 wrong in a value, 1 in an object's life. The 24 written to ask for what v0.7 lacked: 7 on v0.7. All are right now. The 28 are the fairest figure.",
+  "727 files of GNUstep's own tests (libs-base 556d5d4) on v0.15: 350 of 727 GNUstep test files ran to the end, 3,920 checks passed, 305 failed; 360 were refused.",
+  "467 kept programs print what is kept with them; for 62 (tests/apple) no compiled program agrees and Apple's documentation was followed, 8 (tests/mac) follow clang for a Mac. 136 of 136 programs that go wrong, or look so, are told right, on the right line.",
+  "56 random programs on v0.10 with new seeds: 52 the same, 2 refused for undefined behaviour, 2 where GNUstep reads a text with two signs in its own way.",
+  "v0.32 in the native uMI (dev37): 712 programs, 28 of them of several files, 12 that ask for other programs and 8 that ask the web, whose answers come with the request: with 1,023 MiB, in a private test copy of the emulator whose only change is the size of its arena, 709 of 712 give the same bytes as on Linux. The three others have more than three threads that wait at once: v24_threads ends as THREADS_ROOM; v24_posix and day27_h4 print the same, but their threads come in another order, and the recordings show it. In the 64 MiB of the emulator as published: 705; beside those three, four do not end there for want of room, and say so; none ends with exit 139. The journal: 169,545 steps and 9,363 stopped runs, all the same.",
+  "15 deliberate breaks in v0.6: 10 caught at first, all 15 after the tests they asked for were written.",
+  "20 written programs: 20 do what the compiled ones do.",
+  "40 random programs new to v0.5: 39 the same, 1 refused for undefined behaviour. 40 new to v0.4: all the same. 100 new to v0.3: 97 the same, 2 refused for undefined behaviour, 1 differs by a minus zero that was noted.",
+  "40 random GCD programs on v0.2: race or no race in all 40 as ThreadSanitizer says. 300 earlier ones: 298, and the other 2 are races it did not meet.",
+  "25 deliberate breaks on v0.2: all caught, after five had shown what was not tested.",
+  "The check of Cornerman Bench (REQ-00014889) on v0.5: every step from the last to the first, twice, against one recorded run, with and without a change by hand: 36 of 36, 606 stops.",
+  "The journal of v0.4, against runs that know nothing of it: 9,907 steps and 1,830 stopped runs of 125 programs, all the same. 21 deliberate breaks: 19 caught, 2 change nothing that shows.",
+  "v0.5 in ChatGPT's native ooRexx uMI (dev37, 64 MiB heap): 66 programs give the same bytes as on Linux. 34 of 34 checks of requests, faults and exploring; 16 deliberate breaks, 15 caught, 1 costs memory only.",
+  "Not measured for v0.15: ThreadSanitizer, deliberate breaks, QEMU, guest dev38. Those figures are of the versions named.",
+  "v0.32: GNUstep's 727 files: 432 ran to the end, 4,904 checks passed, 327 failed; 261 were refused, each file as in v0.31; clang for a Mac 1,129 of 1,129 facts; c-testsuite 214 of 220; GCC's Objective-C tests 142 of 147; GCC's C tests 1,340 right, 182 refused, none wrong.",
+  "Autobuild: v0.11 to v0.16 fail there on one line that its checker for Rexx pitfalls takes for a mistake; all tests of the interpreter had passed. From v0.17 each package is run as autobuild runs it before it is given out.",
+  "v0.19: 3,920 results of regular expressions with options, ways of matching and ranges, all as ICU gives them.",
+  "v0.20: binary property lists are byte for byte those of Python plistlib; 28 texts of JSON at the edges, read by hand against the grammar.",
+  "v0.21: GCD against libdispatch built from source: timers, data sources, target queues, cancelled blocks, and three patterns of customers (a debouncer, a counter of progress, a limiter) written before trying them: right at the first go in what they print; their notes showed a block keeping what is __unsafe_unretained.",
+  "v0.22: some twenty ordinary programs, written as people write them, found what the kept programs had not: an asynchronous NSOperation refused as DEADLOCK, folders that could not be copied, wrong error codes of NSFileManager. Every note of the kept programs was read: nine kinds were false or of no use in some place, and are narrower now.",
+  "v0.23: every method with an argument, 1,454 of them, was given nil and zero; those that GNUstep has too also a number out of range, a string, a number and an array: 4,195 calls, compared with the same calls compiled with clang and gnustep-base. A string given for an NSCharacterSet used to work here and throws on a Mac. 1,648 calls on which both agree are kept as tests.",
+  "v0.24: nineteen whole programs of 30 to 130 lines, written as customers write them, ran here and, where GNUstep has what they need, compiled with clang. Nine were refused or wrong at first; no test of a single feature had shown why. All are kept in tests/apple/day24_*.",
+  "v0.25: the clock has its own test, tests/clock.rex: 20 checks, and 54 kept programs that wait, run with the real clock and again from the recording, the same to the byte.",
+  "v0.26: 21 whole programs in the style from before ARC, four of them of several files, run against GNUstep and here; twelve showed something missing or wrong here. 89 recordings of v0.25 play back in v0.26.",
+  "v0.27: 103 small cases and four whole programs that print when their objects are freed, with ARC and without, run against GNUstep and here; and tests/sweep.rex, 324 expressions of the library with ARC and without: nothing left, nothing let go twice. 116 of 130 recordings of v0.26 play back; the others are of programs in which objects are let go at another step now, or whose journal had it wrong.",
+  "v0.28: eleven more programs of several files, four of them without ARC, against GNUstep and here: six were refused or went wrong at first. Of 237 recordings of v0.27, 236 play back in v0.28.",
+  "v0.29: ten programs with NSTask, NSPipe, popen and NSHost; seven against clang and GNUstep with the real echo, sort, wc, env, sh. Each is run again from its recording, as a request and in a session, without the programs. 190 of 190 recordings of v0.28 play back in v0.29.",
+  "v0.30: eight programs that ask the web, six of them run with clang and GNUstep against a small real server. Each is run again from its recording, as a request, in a session and in a uMI, without the server. 195 of 195 recordings of v0.29 play back in v0.30.",
+  "v0.31: tests/plan42 has 22 files of Plan42 sentences; from them plan42_statements 0.1-dev6 (architecture Tom Dyer, code Claude Fable 5.2) derived 20 kept programs and 2 that are refused. In five of the 20 the derived check itself is wrong, natively too. 197 of 197 recordings of v0.30 play back in v0.31.",
+  "v0.31.1 is v0.31 with mended tests; the interpreter is the same, byte for byte. v0.31 failed at autobuild: tests/run.rex closed no file it read, and the machine there allows 1,024 open files. To learn from: a check before packing must run under the limits of the machine that judges, not only with its paths.",
+  "v0.32: 23 more programs for names used too early; 203 of 203 recordings of v0.31.1 play back in v0.32; the whole run was made with 1,024 open files."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/tests/run.rex",
+   "sha256": "dd56df4eb9686a72343233f23eb10b49a478d715917b667c310d7f5e2146db9a"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/tests/horrors.rex",
+   "sha256": "533a8f3d6df195475c62e7b25e04a6b523a8488309f78c135fb59c0fb11bfc2b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/tests/gen.py",
+   "sha256": "361e16004be666c76420449082f0fbd86b9db54ad54d80cd1c8b99adc6acff04"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/README.md",
+   "sha256": "0ccbd9d2b465a2b661f7e3fec11cda344083e74981f786451a0e38ae11dd5b2b"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.limits"
+ ]
+}

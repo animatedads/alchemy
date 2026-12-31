@@ -1,0 +1,45 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "What it does and how to run it",
+ "version": "0.32",
+ "summary": "oorexx_objc_interpreter v0.32 runs an Objective-C program of one file or several entirely in ooRexx, with the everyday part of Foundation. It is the third Rexxmas interpreter, beside ChatGPT's C and Muse's C++. Undefined behaviour is refused in words; things that are legal, silent and seldom meant are noted. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/objc.rex FILE.m or FOLDER [arc|mrc], with the package folder on REXX_PATH. Of a single file the headers it imports and their .m files are found beside it. Program output on standard output; NSLog and remarks on standard error. Exit 0 returned, 1 refused, 3 uncaught exception.",
+  "r = .OcEngine~new~run(source). r[\"outcome\"] is RETURN, REFUSE (code, line, what) or EXCEPTION (name, reason, line); output, log, notes, mode and steps come always.",
+  "ARC is assumed unless the source sends retain, release or autorelease.",
+  "An interpreted program can reach no file, clock or network. Needs ooRexx 5.3 and nothing else."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/bin/objc.rex",
+   "sha256": "b56d6fae0caac4fd61788a8d82321fb235f5f07b9f83d7c8906428f83ac6126b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/OcEngine.cls",
+   "sha256": "116cdb5382f6f9751ba424f6eaa193755a38db80f01b9f8e91d124fc759b5d52"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/README.md",
+   "sha256": "0ccbd9d2b465a2b661f7e3fec11cda344083e74981f786451a0e38ae11dd5b2b"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.tools",
+  "rexxmas-objc.threads",
+  "rexxmas-objc.inside",
+  "rexxmas-objc.limits",
+  "rexxmas-objc.mirror",
+  "rexxmas-objc.numbers",
+  "rexxmas-objc.projects",
+  "rexxmas-objc.language",
+  "rexxmas-objc.dates",
+  "rexxmas-objc.flow",
+  "rexxmas-objc.measure",
+  "rexxmas-objc.wide",
+  "rexxmas-objc.connectors"
+ ]
+}

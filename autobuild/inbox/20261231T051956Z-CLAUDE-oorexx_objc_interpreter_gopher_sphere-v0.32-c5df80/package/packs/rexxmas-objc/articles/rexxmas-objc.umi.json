@@ -1,0 +1,55 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.umi",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "In a uMI: one text in, one text out; and failing each call in its turn",
+ "version": "0.32",
+ "summary": "umi/objc_run.rex is the interpreter as one source text without a file, command, clock or hash. It takes a request and answers a recording, written while the program runs. Checked in the genuine native ooRexx uMI of ChatGPT with 64 MiB of heap, not in QEMU. Tom Dyer decided that engines run on uMIs and that no SHA-256 is written in Rexx, so the parent hashes. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "From v0.8: the job is umi/objc_load.rex, two lines, and umi/objc_run.rex goes with it as a read-only resource (kind 1) of that name. As the job itself the guest keeps a second, translated copy, and 11 of 276 small programs ended with System resources exhausted.",
+  "Entry: the routine ocRun(request [, job, step]), or the program itself with the request as its argument.",
+  "Request, one line each: OBJC_RUN/1; at will MODE arc|mrc, UNTIL n, STEPS n, BYTES n, CALLS 1, INPUT text (coded as SOURCE is), CHANGE step 00 function 00 variable 00 value, FAULT kind 00 fields; then SOURCE with backslash, 00, 0a and 0d escaped. .OcRequest makes it.",
+  "FAULT: ALLOC n; THROW step; ANSWER name k value; RAISE name k exception reason; DUMMY name values (nil or =text); DUMMYTHROW name exception reason.",
+  "Answer: OBJC_RECORDING/2 text for .OcRecording~read, or OBJC_NOT_RUN/1 with a WHY. Codes to know: RECORDING_FULL (outcome STOPPED), STEP_LIMIT and MEMORY (outcome REFUSE).",
+  "Exploring: with CALLS 1 events of kind CALL hold name, number and failing answer. Run once for each with FAULT ANSWER of those three, or FAULT ALLOC number when the name is alloc.",
+  "tests/native.rex does the check; GRID_UMI_NATIVE names the executable.",
+  "Size: the text has 1,909 KB, without comments. Room in the uMI is no limit to design for: Tom Dyer, 26 December 2026, up to 1 GiB. 712 programs, 28 of them of several files, 12 that ask for other programs and 8 that ask the web, whose answers come with the request: with 1,023 MiB, in a private test copy of the emulator whose only change is the size of its arena, 709 of 712 give the same bytes as on Linux. The three others have more than three threads that wait at once: v24_threads ends as THREADS_ROOM; v24_posix and day27_h4 print the same, but their threads come in another order, and the recordings show it. In the 64 MiB of the emulator as published: 705; beside those three, four do not end there for want of room, and say so; none ends with exit 139.",
+  "A program of several files goes in as one SOURCE: .OcProject~new, ~add(name, text) for each, ~source. OcProject.cls needs no other class, so a parent can load it alone. The recording is as before; .OcProject~place(source, line) gives file and line.",
+  "Depth, from v0.10: 60 to 170 calls inside each other, by what is between them; v0.9 had 10 to 50. When a stack of 512 KiB is nearly full the call goes on in another activity and the first waits; a uMI has three to spare. Every method of the engine is unguarded for this. More ends with STACK_DEPTH.",
+  "In v0.6 to v0.9 a ring of C structs, any doubly linked list, could not be recorded: OBJC_NOT_RUN, Insufficient control stack space, or a segmentation fault of ooRexx. From v0.10 values that point on are followed for four pointers.",
+  "Threads: a uMI (dev37) has three activities beside the first and ends with SIGILL at the fourth. The interpreter counts them. A program in which more threads wait at once ends as THREADS_ROOM there; elsewhere there is no such limit.",
+  "From v0.31 tools/one_text.rex makes one class of the chain of 26 and leaves methods without EXPOSE as text until they are called first (resource ocLater, made by unknown). The text loads in 24 MiB, before in 54; ooRexx itself takes 14. tests/one_text.rex compares the text with the classes, program by program."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/OcRun.cls",
+   "sha256": "88326cb9410ab68797aaa661ec9715694fc779181cbd592a52708e7c9a519583"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/umi/objc_run.rex",
+   "sha256": "d24475776b65a7e551471f3acd0a9d8254343874efa4dbab9a797a6aaa7a93a5"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/tests/faults.rex",
+   "sha256": "76016f28001dcabb61b91eb1914ec2702788fd8a5551ee9715428b2aa2cde49f"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/tests/native.rex",
+   "sha256": "80d8e59535fb92efc856785172e9caa69a08bbb1ccb30f2de5310089eb351628"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/umi/objc_load.rex",
+   "sha256": "f1526b290360a2678eb223bb5fce2ee6fb7c117da43b811295a6c293250890f8"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.32/OcProject.cls",
+   "sha256": "5b3ceb6162ed57facae778e6a4409cec5a17b73a80aadd4777c393838a8ff765"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.recording",
+  "rexxmas-objc.tools"
+ ]
+}
