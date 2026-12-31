@@ -1,0 +1,43 @@
+#!/bin/sh
+# run_tests.sh [witness-file [dotnet-root]] - Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+# The .NET flavour stands beside oorexx_asm_machine and needs its src: the newest oorexx_asm_machine_v* beside this package,
+# or the folder that ASM_MACHINE_SRC names.
+# witness-file: opcode.def of the .NET runtime (github.com/dotnet/runtime, src/coreclr/inc/opcode.def).  It is not shipped.
+# dotnet-root: a folder with dotnet, ilasm and the shared framework of .NET (README.md says how to make one from NuGet).
+# Without them the comparisons with the witnesses are skipped and say so.  CIL_WITNESS_OPCODES and CIL_WITNESS_DOTNET name them too.
+cd "$(dirname "$0")" || exit 2
+if [ -z "$ASM_MACHINE_SRC" ]; then
+  A=$(ls -d ../oorexx_asm_machine_v* 2>/dev/null | sort -V | tail -1)
+  [ -n "$A" ] && ASM_MACHINE_SRC="$A/src"
+fi
+[ -f "$ASM_MACHINE_SRC/AsmMachineCore.cls" ] || { echo "FAILED: oorexx_asm_machine is not beside this package; set ASM_MACHINE_SRC to its src"; exit 2; }
+echo "0 oorexx_asm_machine from $ASM_MACHINE_SRC"
+REXX_PATH="$PWD/src:$ASM_MACHINE_SRC:$REXX_PATH"; export REXX_PATH
+W1="${1:-$CIL_WITNESS_OPCODES}"; W2="${2:-$CIL_WITNESS_DOTNET}"
+bad=0
+# the estate bans "+0" behind a value: it reads as a cast and is none.
+if grep -n "[A-Za-z0-9_)\]]+0\b" src/*.cls cil.rex; then echo "FAILED: +0 behind a value in the lines above"; bad=1; fi
+# CATCH and FINALLY are not in most installed ooRexx: the classes do without them.
+if grep -niE "^\s*(catch|finally)\b" src/*.cls cil.rex; then echo "FAILED: CATCH or FINALLY in the lines above"; bad=1; fi
+echo "1 the suite"; rexx tests/test_cil.rex || bad=1
+echo "1b compiled assemblies"; rexx tests/test_image.rex || bad=1
+S=$(ls -d ../oorexx_steel_cage_machines_v* 2>/dev/null | sort -V | tail -1)
+if [ -f "$S/src/PsShell.cls" ] && grep -q "class WinProgramDoor" "$S/src/PsShell.cls"; then
+  echo "1c plugged into a Windows machine of $S"; REXX_PATH="$REXX_PATH:$S/src" rexx tests/test_door.rex || bad=1
+else echo "1c SKIPPED: no oorexx_steel_cage_machines with a program door (0.1-dev25 or later) is beside this package"; fi
+echo "2 the published set against the table of the .NET runtime"; rexx tests/witness/opcodes.rex "$W1" || bad=1
+echo "3 the examples from the command line"
+[ "$(rexx cil.rex run examples/hello.il)" = "Hello from CIL" ] || { echo "FAILED: hello.il"; bad=1; }
+[ "$(rexx cil.rex run examples/factorial.il | tail -1)" = "20922789888000" ] || { echo "FAILED: factorial.il"; bad=1; }
+[ "$(rexx cil.rex run examples/shapes.il | head -2 | tail -1)" = "shape of 10" ] || { echo "FAILED: shapes.il"; bad=1; }
+[ "$(rexx cil.rex run examples/safe.il | tail -1)" = "nothing to do" ] || { echo "FAILED: safe.il"; bad=1; }
+[ "$(rexx cil.rex run examples/primes.il)" = "2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 " ] || { echo "FAILED: primes.il"; bad=1; }
+rexx cil.rex run examples/guess.il --input '50\n75\n62\n' | grep -q "3 guesses" || { echo "FAILED: guess.il"; bad=1; }
+rexx cil.rex run tests/assemblies/csharp2.dll --input 'tom\n' | cmp -s - tests/assemblies/csharp2.expected; [ $? = 0 ] || { echo "FAILED: csharp2.dll from the command line"; bad=1; }
+rexx cil.rex run tests/assemblies/csharp2.dll --input 'tom\n' > /dev/null; [ $? = 3 ] || { echo "FAILED: the exit code of csharp2.dll"; bad=1; }
+[ "$(rexx cil.rex run tests/assemblies/csharp3.dll -- a bb ccc | head -1)" = "arguments: 3" ] || { echo "FAILED: the arguments of csharp3.dll"; bad=1; }
+echo "4 the chip and the assembler against ilasm and the .NET runtime"
+if [ -n "$W2" ]; then T=$(mktemp -d); rexx tests/witness/real_dotnet.rex "$W2" "$T" 300 1 || bad=1; rm -rf "$T"
+else echo "SKIPPED: give the folder of dotnet and ilasm"; fi
+[ $bad = 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED"
+exit $bad

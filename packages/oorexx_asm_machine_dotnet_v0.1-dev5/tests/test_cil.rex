@@ -1,0 +1,367 @@
+/* test_cil.rex - what the .NET flavour must run, refuse and take back.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ * A program is written on one line, " / " between its lines.  body() puts instructions in a method Main that returns int32. */
+signal on syntax name broken
+.local~passed=0; .local~failed=0
+nl="0A"x
+
+/* ---- the published set ---- */
+set=.DotNetMachines~publishedSet
+call ok "219 instructions are published", set~instructions~items=219
+one=0; two=0
+do p over set~instructions
+  parse value p~forms[1]~encoding with code ":" .
+  if code~words=1 then one=one+1; else two=two+1
+end
+call ok "191 with one byte, 28 behind FE ("one","two")", one=191 & two=28
+/* every instruction: what the assembler writes, the chip reads again as the same instruction */
+cpu=.DotNetMachines~newCpu; wrong=""
+asm=.DotNetMachines~newAssembler(cpu); n=0
+do p over set~instructions
+  k=p~forms[1]~operandText
+  select
+    when k=="" then o=""
+    when k~left(6)=="target" then o="3"
+    when k=="switch" then o="(1, 2, 3)"
+    when k~pos("float32")>0 then o="(00 00 80 3F)"
+    when k~pos("float64")>0 then o="(18 2D 44 54 FB 21 09 40)"
+    when k~pos(":")>0 then o="5"
+    when k=="string" then o='"text"'
+    when k=="method" then o="void [mscorlib]System.Console::WriteLine()"
+    when k=="type" then o="int32"
+    when k=="field" then o="int32 Program::count"
+    otherwise o="-"
+  end
+  if o=="-" then iterate                        /* calli and ldtoken: the assembler does not write their operand yet */
+  n=n+1
+  signal on syntax name notAssembled
+  prog=asm~assemble(.array~of(".class Program {",".field int32 count",".method static void Main() cil managed {",".entrypoint",p~mnemonic o,"}","}"))
+  signal on syntax name broken
+  bytes=prog~segments[1]~data
+  mem2=.PagedMemory~new; c2=.DotNetMachines~newCpu; x=.AsmMachine~new(c2,mem2,.DotNetMachines~newEnvironment(c2))
+  mem2~map(8192,bytes~length,"rx","code"); mem2~poke(8192,bytes)
+  i=c2~decode(8192)
+  if i~mnemonic\==p~mnemonic | i~length\=bytes~length then wrong=wrong p~mnemonic
+end
+call ok "every instruction is written and read again as itself ("n" of 219)" wrong, wrong=="" & n=217
+
+/* ---- answers ---- */
+here=.context~package~name; here=here~left(here~lastPos("/"))
+do c over cases(here"answers.txt")
+  call gives c[3],c[1],c[2]
+end
+/* through a managed pointer */
+call gives "unaligned. 1 / volatile. / ldloca.s 0 / pop / ldc.i4.1 / ret",0,"int32 a",,"BAD_PREFIX"
+/* arrays */
+
+/* ---- programs with more than one method ---- */
+fact=".class Program { / .method static int64 Fact(int32 n) cil managed { / .maxstack 3 / ldarg.0 / ldc.i4.1 / bgt.s more / ldc.i4.1 / conv.i8 / ret / more: ldarg.0 / conv.i8 / ldarg.0 / ldc.i4.1 / sub / call int64 Program::Fact(int32) / mul / ret / } / .method static int32 Main() cil managed { / .entrypoint / ldc.i4.s 20 / call int64 Program::Fact(int32) / call void [mscorlib]System.Console::WriteLine(int64) / ldc.i4.0 / ret / } / }"
+m=built(fact); call ok "20! through a method that calls itself" m~environment~output, m~run=="RETURNED" & m~environment~output=="2432902008176640000"nl
+byref=".method static void Twice(int32& p) cil managed { / ldarg.0 / ldarg.0 / ldind.i4 / ldc.i4.2 / mul / stind.i4 / ret / } / .method static int32 Main() cil managed { / .entrypoint / .locals init (int32 a) / ldc.i4.s 21 / stloc.0 / ldloca.s a / call void Twice(int32&) / ldloc.0 / ret / }"
+m=built(byref); call ok "a method changes a local variable of its caller through a pointer", m~run=="RETURNED" & m~cpu~resultValue=42
+dangle=".method static int32& Bad() cil managed { / .locals init (int32 a) / ldloca.s a / ret / } / .method static int32 Main() cil managed { / .entrypoint / call int32& Bad() / ldind.i4 / ret / }"
+m=built(dangle); m~run; call ok "a pointer to a local variable of a method that has returned is refused" m~fault, m~status=="REFUSED" & m~fault~code=="DANGLING_POINTER"
+deep=".method static int32 Down(int32 n) cil managed { / ldarg.0 / brtrue.s more / ldc.i4.7 / ret / more: ldarg.0 / ldc.i4.1 / sub / TAIL call int32 Down(int32) / ret / } / .method static int32 Main() cil managed { / .entrypoint / ldc.i4 200 / call int32 Down(int32) / ret / }"
+m=built(deep~changestr("TAIL ","")); m~cpu~frameLimit=50; m~run
+call ok "more methods running than the limit is System.StackOverflowException" m~fault, m~status=="REFUSED" & m~fault~message~pos("System.StackOverflowException")>0
+m=built(deep~changestr("TAIL","tail. /")); m~cpu~frameLimit=50
+call ok "with tail. the frame of the caller goes first: 200 calls with a limit of 50", m~run=="RETURNED" & m~cpu~resultValue=7 & m~cpu~frames~items=0
+m=built(".method static int32 Main() cil managed { / .entrypoint / ldc.i4.1 / tail. / call int32 Main() / ldc.i4.1 / add / ret / }"); m~run
+call ok "tail. call that is not followed by ret is refused" m~fault, m~status=="REFUSED" & m~fault~code=="BAD_PREFIX"
+
+/* ---- classes and objects (dev4) ---- */
+cls=".class A { / .field int32 n / .field static int32 made / .method instance void .ctor(int32 n) cil managed { / ldarg.0 / call instance void [mscorlib]System.Object::.ctor() / ldarg.0 / ldarg.1 / stfld int32 A::n / ldsfld int32 A::made / ldc.i4.1 / add / stsfld int32 A::made / ret / } / .method virtual newslot instance int32 F() cil managed { / ldarg.0 / ldfld int32 A::n / ret / } / .method virtual newslot instance int32 G() cil managed { / ldc.i4.1 / ret / } / } / .class B extends A { / .method instance void .ctor(int32 n) cil managed { / ldarg.0 / ldarg.1 / call instance void A::.ctor(int32) / ret / } / .method virtual instance int32 F() cil managed { / ldarg.0 / ldfld int32 A::n / ldc.i4.s 100 / add / ret / } / .method virtual newslot instance int32 G() cil managed { / ldc.i4.2 / ret / } / } / .method static int32 Main() cil managed { / .entrypoint / .locals init (class A a) / BODY / }"
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void B::.ctor(int32) / stloc.0 / ldloc.0 / callvirt instance int32 A::F() / ret")); m~run
+call ok "callvirt takes the method of the class of the object: B::F through A::F" m~fault, m~status=="RETURNED" & m~cpu~resultValue=107
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void B::.ctor(int32) / call instance int32 A::F() / ret")); m~run
+call ok "call takes the method that is named: A::F on a B", m~status=="RETURNED" & m~cpu~resultValue=7
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void B::.ctor(int32) / callvirt instance int32 A::G() / ret")); m~run
+call ok "a method that says newslot does not take the place of the one above it: A::G on a B is 1", m~status=="RETURNED" & m~cpu~resultValue=1
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void B::.ctor(int32) / pop / ldc.i4.8 / newobj instance void A::.ctor(int32) / pop / ldsfld int32 A::made / ret")); m~run
+call ok "a static field counts the objects of the class and of the class below it", m~status=="RETURNED" & m~cpu~resultValue=2
+m=built(cls~changestr("BODY","ldloc.0 / ldfld int32 A::n / ret")); m~run
+call ok "a field of null is System.NullReferenceException" m~fault, m~status=="REFUSED" & m~fault~message~pos("System.NullReferenceException")>0
+m=built(cls~changestr("BODY","ldloc.0 / callvirt instance int32 A::F() / ret")); m~run
+call ok "callvirt on null is System.NullReferenceException", m~status=="REFUSED" & m~fault~message~pos("System.NullReferenceException")>0
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void A::.ctor(int32) / castclass B / pop / ldc.i4.0 / ret")); m~run
+call ok "castclass of an A to B is System.InvalidCastException" m~fault, m~status=="REFUSED" & m~fault~message~pos("System.InvalidCastException")>0
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void B::.ctor(int32) / isinst A / ldnull / cgt.un / ldc.i4.7 / newobj instance void A::.ctor(int32) / isinst B / ldnull / cgt.un / ldc.i4.s 10 / mul / add / ret")); m~run
+call ok "isinst: a B is an A, an A is no B", m~status=="RETURNED" & m~cpu~resultValue=1
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void A::.ctor(int32) / stloc.0 / ldloc.0 / ldflda int32 A::n / ldc.i4.s 55 / stind.i4 / ldloc.0 / ldfld int32 A::n / ret")); m~run
+call ok "a pointer to a field: a store through it is a store in the object", m~status=="RETURNED" & m~cpu~resultValue=55
+m=built(cls~changestr("BODY","ldc.i4.7 / newobj instance void A::.ctor(int32) / stloc.0 / ldloc.0 / ldc.i4.s 99 / stfld int32 A::n / ldloc.0 / ldfld int32 A::n / ret"))
+do 12; m~step; end; call ok "newobj ran the constructor: the object has its field", m~cpu~heap~count=1 & m~cpu~heap~field(1,"A::n","int32")~v=7 & m~cpu~heap~static("A::made","int32")~v=1
+do 4; m~step; end; call ok "stfld changes it", m~cpu~heap~field(1,"A::n","int32")~v=99
+m~back; call ok "and a step back gives the old value", m~cpu~heap~field(1,"A::n","int32")~v=7
+m~goTo(0); call ok "back to the start: no object, the static field is zero again", m~cpu~heap~count=0 & m~cpu~heap~static("A::made","int32")~v=0 & m~cpu~frames~items=1
+m~run; call ok "and the run from there is the same", m~status=="RETURNED" & m~cpu~resultValue=99
+ini='.class C { / .field static int32 v / .method static void .cctor() cil managed { / ldc.i4.s 41 / stsfld int32 C::v / ldstr "init " / call void [mscorlib]System.Console::Write(string) / ret / } / .method static int32 Get() cil managed { / ldsfld int32 C::v / ldc.i4.1 / add / ret / } / } / .method static int32 Main() cil managed { / .entrypoint / ldstr "main " / call void [mscorlib]System.Console::Write(string) / call int32 C::Get() / call int32 C::Get() / pop / ret / }'
+m=built(ini); m~run
+call ok "the initializer of a class runs once, before its first use and not before:" m~environment~output, m~status=="RETURNED" & m~cpu~resultValue=42 & m~environment~output=="main init "
+ts='.class T { / .method instance void .ctor() cil managed { / ldarg.0 / call instance void [mscorlib]System.Object::.ctor() / ret / } / .method virtual instance string ToString() cil managed { / ldstr "I am T" / ret / } / } / .class U { / .method instance void .ctor() cil managed { / ldarg.0 / call instance void [mscorlib]System.Object::.ctor() / ret / } / } / .method static int32 Main() cil managed { / .entrypoint / ldstr "<" / newobj instance void T::.ctor() / ldstr ">" / call string [mscorlib]System.String::Concat(object, object, object) / call void [mscorlib]System.Console::WriteLine(string) / newobj instance void U::.ctor() / call void [mscorlib]System.Console::WriteLine(object) / ldc.i4.s 12 / box int32 / callvirt instance string [mscorlib]System.Object::ToString() / call void [mscorlib]System.Console::WriteLine(string) / ldc.i4.0 / ret / }'
+m=built(ts); m~run
+call ok "an object of the program is asked for its ToString where the surroundings make a text of it:" m~environment~output~changestr(nl,"|"), m~status=="RETURNED" & m~environment~output=="<I am T>"nl"U"nl"12"nl
+m=built(ts); snaps=.array~new
+do 14; snaps~append(snapshot(m)); m~step; end
+same=.true
+do k=14 to 1 by -1; m~back; if snapshot(m)\==snaps[k] then same=.false; end
+call ok "the call that waited for ToString, taken back step by step: every state is what it was", same & m~cpu~at("PENDING")==.nil
+
+/* ---- exceptions (dev5) ---- */
+ex='.method static int32 Risky(int32 d) cil managed { / .locals init (int32 r) / .try / { / .try / { / ldc.i4.s 100 / ldarg.0 / div / stloc.0 / leave.s done / } / catch [mscorlib]System.DivideByZeroException / { / pop / ldc.i4.m1 / stloc.0 / leave.s done / } / } / finally / { / ldstr "f" / call void [mscorlib]System.Console::Write(string) / endfinally / } / done: ldloc.0 / ret / } / .method static int32 Main() cil managed { / .entrypoint / BODY / }'
+m=built(ex~changestr("BODY","ldc.i4.5 / call int32 Risky(int32) / ret")); m~run
+call ok "no exception: the try block is left by leave, and the finally block runs on the way", m~status=="RETURNED" & m~cpu~resultValue=20 & m~environment~output=="f"
+m=built(ex~changestr("BODY","ldc.i4.0 / call int32 Risky(int32) / ret")); m~run
+call ok "division by zero: the catch takes it, then the finally block runs" m~fault, m~status=="RETURNED" & m~cpu~resultValue=-1 & m~environment~output=="f"
+call ok "nothing is left over when the handler is done", m~cpu~at("HANDLING")==.nil & m~cpu~at("FIN")==.nil & m~cpu~at("UNWIND")==.nil & m~cpu~heap~count=2
+m=built(ex~changestr("BODY","ldc.i4.0 / call int32 Risky(int32) / ret")); snaps=.array~new
+do while m~status=="READY"; snaps~append(snapshot(m) (m~cpu~at("HANDLING")==.nil) (m~cpu~at("FIN")==.nil)); m~step; end
+n=snaps~items; same=.true
+do k=n to 1 by -1; m~back; if snapshot(m) (m~cpu~at("HANDLING")==.nil) (m~cpu~at("FIN")==.nil)\==snaps[k] then same=.false; end
+call ok "the throw, the catch and the finally block taken back step by step ("n" steps): every state is what it was", same & m~steps=0 & m~cpu~heap~count=0
+do 5; m~step; end
+call ok "the step that throws lands in the handler with the exception on the stack", m~cpu~at("SP")=1 & m~cpu~heap~describe(m~cpu~stackValues[1]~v)=="an object of System.DivideByZeroException" & m~cpu~at("HANDLING")~items=1
+m~back; call ok "one step back: the division has not happened, no exception exists", m~cpu~at("SP")=2 & m~cpu~heap~count=0 & m~cpu~at("HANDLING")==.nil
+up='.method static void Low() cil managed { / .try / { / ldstr "low" / newobj instance void [mscorlib]System.InvalidOperationException::.ctor(string) / throw / } / finally / { / ldstr "1" / call void [mscorlib]System.Console::Write(string) / endfinally / } / } / .method static void Mid() cil managed { / .try / { / call void Low() / leave.s e / } / fault / { / ldstr "2" / call void [mscorlib]System.Console::Write(string) / endfinally / } / e: ret / } / .method static int32 Main() cil managed { / .entrypoint / .try / { / call void Mid() / leave.s e / } / catch CATCH / { / callvirt instance string [mscorlib]System.Exception::get_Message() / call void [mscorlib]System.Console::Write(string) / leave.s e / } / e: ldc.i4.7 / ret / }'
+m=built(up~changestr("CATCH","[mscorlib]System.Exception")); m~run
+call ok "an exception goes up through two methods: their finally and fault blocks run, the innermost first, then the handler:" m~environment~output, m~status=="RETURNED" & m~environment~output=="12low" & m~cpu~frames~items=0
+m=built(up~changestr("CATCH","[mscorlib]System.ArgumentException")); m~run
+call ok "a handler for another class does not take it: it is unhandled, and no finally block has run" m~fault, m~status=="REFUSED" & m~fault~code=="UNHANDLED_EXCEPTION" & m~fault~message~pos("System.InvalidOperationException: low")>0 & m~environment~output==""
+m=built(up~changestr("CATCH","[mscorlib]System.SystemException")); m~run
+call ok "a handler for a class it comes from takes it", m~status=="RETURNED" & m~environment~output=="12low"
+
+/* ---- the surroundings ---- */
+m=built(main('ldstr "a\tb" / call void [mscorlib]System.Console::Write(string) / ldc.i4 -5 / call void [System.Console]System.Console::WriteLine(int32) / ldc.i4 -5 / call void [mscorlib]System.Console::WriteLine(uint32) / ldc.i4.1 / call void [mscorlib]System.Console::WriteLine(bool) / ldc.i4 0x20AC / call void [mscorlib]System.Console::WriteLine(char) / call void [mscorlib]System.Console::WriteLine() / ldc.i4.0 / ret'))
+call ok "the console writes text, numbers, bool and char", m~run=="RETURNED" & m~environment~output=="a"||"09"x||"b-5"nl"4294967291"nl"True"nl||"E282AC"x||nl||nl
+m=built(main('call string [mscorlib]System.Console::ReadLine() / call int32 [mscorlib]System.Int32::Parse(string) / call string [mscorlib]System.Console::ReadLine() / callvirt instance int32 [mscorlib]System.String::get_Length() / add / ret'),"40"nl"h"||"C3A9"x||nl)
+call ok "ReadLine, Int32.Parse and the Length of a text in UTF-16 units", m~run=="RETURNED" & m~cpu~resultValue=42
+m=built(main('ldstr "ab" / ldstr "cd" / call string [mscorlib]System.String::Concat(string, string) / call void [mscorlib]System.Console::WriteLine(string) / ldc.i4.0 / ret'))
+call ok "String.Concat", m~run=="RETURNED" & m~environment~output=="abcd"nl
+m=built(main('ldnull / callvirt instance int32 [mscorlib]System.String::get_Length() / ret')); m~run
+call ok "callvirt on null is System.NullReferenceException" m~fault, m~status=="REFUSED" & m~fault~message~pos("System.NullReferenceException")>0
+m=built(main('ldc.i4.3 / call void [mscorlib]System.Environment::Exit(int32) / ldc.i4.0 / ret'))
+call ok "Environment.Exit ends the process", m~run=="EXITED" & m~environment~exitCode=3
+m=built(main('ldc.i4.3 / call float64 [mscorlib]System.Math::Sqrt(float64) / pop / ldc.i4.0 / ret')); m~run
+call ok "a method of the base library that is not there is refused by its name" m~fault, m~status=="REFUSED" & m~fault~code=="NOT_MODELLED" & m~fault~message~pos("System.Math::Sqrt(float64)")>0
+
+/* ---- refused while it runs ---- */
+do c over cases(here"exceptions.txt")
+  call stops c[3],"UNHANDLED_EXCEPTION",c[1],c[2]
+end
+call stops "ldc.i4.1 / ldc.i4.s 32 / shl / ret","UNDEFINED_RESULT","unspecified"
+call stops "ldc.i4.1 / ldc.i4.m1 / shr / ret","UNDEFINED_RESULT"
+call stops "add / ret","STACK_UNDERFLOW"
+call stops "ldc.i4.1 / ldc.i4.1 / ldc.i4.1 / pop / pop / ret","STACK_OVERFLOW",".maxstack 2",,2
+call stops "ldc.i4.1 / ldc.i4.2 / ret","BAD_RETURN"
+call stops "ldloc.0 / ret","UNINITIALISED","never given a value","int32 a",,.false
+call stops "ldloc.1 / ret","BAD_VARIABLE_NUMBER",,"int32 a"
+call stops "ldc.i4.1 / conv.i8 / ldc.i4.1 / add / ret","BAD_STACK_TYPES","int64 meets only int64"
+call stops "ldnull / ldc.i4.1 / add / ret","BAD_STACK_TYPES"
+call stops "ldnull / stloc.0 / ldc.i4.0 / ret","BAD_STACK_TYPES","local variable 0 (a)","int32 a"
+call stops "ldc.i8 5 / stloc.0 / ldc.i4.0 / ret","BAD_STACK_TYPES",,"int32 a"
+call stops "ldc.i4.1 / ldc.i4.1 / br.s 1 / ldc.i4 7 / ret","BAD_BRANCH","middle of an instruction"
+call stops "ldc.i4.1 / br 4000 / ret","BAD_BRANCH","would leave"
+call stops "ldc.r8 (18 2D 44 54 FB 21 09 40) / pop / ldc.i4.0 / ret","NOT_MODELLED","floating point"
+call stops "ldnull / throw","UNHANDLED_EXCEPTION","System.NullReferenceException"
+call stops "ldc.i4.1 / box int32 / throw","NOT_MODELLED","no System.Exception"
+call stops "rethrow","BAD_RETHROW"
+call stops "endfinally","BAD_ENDFINALLY"
+call stops "ldc.i4.0 / endfilter","BAD_ENDFILTER"
+call stops "newobj instance void [mscorlib]System.Text.StringBuilder::.ctor() / pop / ldc.i4.0 / ret","NOT_MODELLED","System.Text.StringBuilder::.ctor()"
+call stops "ldc.i4.1 / box float64 / pop / ldc.i4.0 / ret","NOT_MODELLED","box of float64"
+call stops "ldc.i4.1 / box int32 / unbox int32 / pop / ldc.i4.0 / ret","NOT_MODELLED","unbox"
+call stops "volatile. / ldc.i4.1 / ret","BAD_PREFIX","volatile."
+call stops "volatile. / volatile. / ldc.i4.1 / ret","BAD_PREFIX","twice"
+call stops "ldloca.s 0 / ldind.i2 / ret","BAD_POINTER_TYPE",,"int32 a"
+call stops "ldloca.s 0 / ldind.i / ret","BAD_POINTER_TYPE",,"int64 a"
+call stops "ldc.i4.1 / ldind.i4 / ret","BAD_STACK_TYPES"
+call stops "ldc.i4.1 / conv.i / ldind.i4 / ret","NOT_MODELLED","unmanaged pointer"
+call stops "ldc.i4.3 / newarr int32 / ldc.i4.0 / ldelem.i2 / ret","BAD_ARRAY_TYPE"
+call stops "ldc.i4.3 / newarr int32 / ldc.i4.0 / ldnull / stelem.i4 / ldc.i4.0 / ret","BAD_STACK_TYPES"
+call stops 'ldstr "x" / ldc.i4.0 / ldelem.i4 / ret',"BAD_STACK_TYPES","needs an array"
+call stops "ldc.i4.3 / newarr float64 / pop / ldc.i4.0 / ret","NOT_MODELLED","an array of float64"
+call stops "again: br.s again","ENDLESS_LOOP"
+call stops "ldc.i4.1","FELL_OFF_METHOD"
+m=built(".method static int32 A() cil managed { / .entrypoint / ldc.i4.1 / } / .method static int32 B() cil managed { / ldc.i4.2 / ret / }"); m~run
+call ok "a method without ret does not run on into the method behind it" m~fault, m~status=="REFUSED" & m~fault~code=="FELL_OFF_METHOD"
+m=built(main("ldc.i4.1 / ldc.i4.0 / div / ret")); m~run
+call ok "a refusal names the line, the method and the place:" m~fault~line m~where(m~fault~address), m~fault~line=7 & m~fault~source=="div" & m~where(m~fault~address)~pos("Main+2")>0
+
+/* ---- refused on paper ---- */
+call no main("ldc.i4.1 / addd / ret"),"UNKNOWN_INSTRUCTION",6,"add"
+call no main("br.s nowhere / ret"),"UNKNOWN_LABEL",5
+call no main("ldloc x / ret"),"UNKNOWN_VARIABLE",5
+call no main("ldc.i4.s 200 / ret"),"OPERAND_RANGE",5
+call no main("ldc.i4 / ret"),"BAD_OPERAND",5
+call no main("ret 5"),"BAD_OPERAND",5
+call no main("ldc.r8 3.14 / pop / ret"),"NOT_MODELLED",5,"bytes"
+call no main("call int32 Other(int32) / ret"),"UNKNOWN_METHOD",5
+call no main('ldstr "open / ret'),"BAD_OPERAND",5
+call no main(".try / { / ret"),"BAD_SOURCE",0
+call no main("catch [mscorlib]System.Exception / { / pop / leave.s e / } / e: ldc.i4.0 / ret"),"BAD_SOURCE",9,"no .try block"
+call no main(".try a to b catch [mscorlib]System.Exception handler c to d / ret"),"NOT_MODELLED",5,"labels"
+call no main("filter / ret"),"NOT_MODELLED",5
+call no ".method static void Main() cil managed { / ret / }","NO_ENTRY_POINT",0
+call no ".method static void A() cil managed { / .entrypoint / ret / } / .method static void A() cil managed { / ret / }","DUPLICATE_METHOD",5
+call no ".method static void A() cil managed { / .entrypoint / ret","BAD_SOURCE",0
+far="br.s far"; do 130; far=far "/ nop"; end
+call no main(far "/ far: ldc.i4.0 / ret"),"BRANCH_TOO_FAR",5,"Use br"
+call no main("x: nop / x: ldc.i4.0 / ret"),"DUPLICATE_LABEL",6
+
+/* ---- the source as ilasm writes it ---- */
+il=.array~of(".assembly extern mscorlib","{","  .publickeytoken = (B7 7A 5C 56 19 34 E0 89 )","  .ver 4:0:0:0","}",".assembly demo","{","  .hash algorithm 0x00008004","  .ver 0:0:0:0","}",".module demo.exe","// MVID: {00000000-0000-0000-0000-000000000000}",".imagebase 0x00400000",".namespace Demo","{","  .class private auto ansi beforefieldinit Program","         extends [mscorlib]System.Object","  {","    .method private hidebysig static int32  Add(int32 a,","                                              int32 b) cil managed","    {","      // Code size       4 (0x4)","      .maxstack  8","      IL_0000:  ldarg.0","      IL_0001:  ldarg.1","      IL_0002:  add","      IL_0003:  ret","    } // end of method Program::Add","    .method private hidebysig static void  Main(string[] args) cil managed","    {","      .entrypoint","      .maxstack  2","      .locals init ([0] int32 V_0,","               [1] int32 total)","      IL_0000:  ldc.i4.s   40","      IL_0002:  ldc.i4.2","      IL_0003:  call       int32 Demo.Program::Add(int32,","                                                    int32)","      IL_0008:  stloc.1","      IL_0009:  ldloc      total","      IL_000d:  call       void [mscorlib]System.Console::WriteLine(int32)","      IL_0012:  ret","    } /* end of","         method Program::Main */","  } // end of class Demo.Program","}")
+m=.DotNetMachines~build(il)
+call ok "source in the layout of ildasm: blocks, a namespace, statements over several lines, comments" m~environment~output, m~run=="RETURNED" & m~environment~output=="42"nl
+call ok "a place is named by its method", m~where(m~program~entry+3)~pos("Demo.Program::Main+3")>0
+i=m~cpu~instructionAt(m~program~entry+3)
+call ok "an instruction is shown as ilasm writes it:" i~text, i~text=="call Demo.Program::Add(int32,int32)"
+
+/* ---- taken back ---- */
+m=built(fact); snaps=.array~new
+do 60; snaps~append(snapshot(m)); m~step; end
+same=.true
+do k=60 to 1 by -1; m~back; if snapshot(m)\==snaps[k] then same=.false; end
+call ok "60 steps into a method that calls itself, and back: every state is what it was", same & m~steps=0
+do 60; m~forward; end
+m~run
+call ok "forward again from the tape, and on to the end", m~status=="RETURNED" & m~environment~output=="2432902008176640000"nl
+m=built(main('ldstr "one" / call void [mscorlib]System.Console::WriteLine(string) / ldstr "two" / call void [mscorlib]System.Console::WriteLine(string) / ldc.i4.0 / ret'))
+m~step; call ok "ldstr makes an object", m~cpu~heap~count=1 & m~cpu~heap~describe(1)=='"one"'
+m~step; call ok "the call writes it", m~environment~output=="one"nl
+m~back; m~back
+call ok "back over the call and over ldstr: nothing was written and no object exists", m~environment~output=="" & m~cpu~heap~count=0 & m~cpu~at("SP")=0
+m~run; call ok "and the run is the same after it", m~environment~output=="one"nl"two"nl & m~cpu~heap~count=2
+m=built(main("ldc.i4.3 / newarr int32 / stloc.0 / ldloc.0 / ldc.i4.1 / ldc.i4.s 9 / stelem.i4 / ldloc.0 / ldc.i4.1 / ldelem.i4 / ret","int32[] a"))
+do 7; m~step; end
+call ok "an element of an array is stored", m~cpu~heap~element(1,1)~v=9
+m~back; call ok "and taken back", m~cpu~heap~element(1,1)~v=0
+m=built(main("ldloca.s 0 / volatile. / ldind.i4 / ret","int32 a"))
+m~step; m~step; call ok "a prefix waits for its instruction", m~cpu~at("PREFIX")=="volatile."
+m~step; call ok "and is gone when the instruction has run", m~cpu~at("PREFIX")==.nil
+m~back; call ok "a step back makes it wait again", m~cpu~at("PREFIX")=="volatile."
+m~back; call ok "and a second step back takes the prefix itself away", m~cpu~at("PREFIX")==.nil & m~cpu~at("SP")=1
+m=built(main("ldc.i4.1 / ldc.i4.0 / div / ret")); m~run; before=snapshot(m)
+call ok "an instruction that is refused has changed nothing", m~cpu~at("SP")=2 & m~steps=2
+m=built(byref); m~run(10)
+call ok "a store through a pointer is on the tape as a change of the caller's local variable", m~cpu~at("L.1.0")~v=42
+m~back; call ok "and goes back", m~cpu~at("L.1.0")~v=21
+m=built(fact); r1=m~sprint; o1=m~environment~output
+call ok "a sprint without the tape gives the same output as the steps", r1=="RETURNED" & o1=="2432902008176640000"nl
+
+/* ---- every class can say its version ---- */
+missing=""
+do pk over .context~package~importedPackages
+  missing=missing||without(pk)
+end
+call ok "every class answers module_version and module_lastChanged" missing, missing==""
+
+say .local~passed "passed," .local~failed "failed"
+exit .local~failed>0
+
+notAssembled:
+  co=condition("O"); f=faultFrom(co)
+  say "FAILED: the assembler does not write" p~mnemonic o":" f~string
+  exit 2
+broken:
+  co=condition("O"); f=faultFrom(co)
+  say "BROKEN" f~string f~hint "line" sigl
+  exit 2
+
+::requires "DotNetMachines.cls"
+::options digits 45
+::routine without
+  use arg pk
+  t=""
+  if pk~name~pos("oorexx_asm_machine_dotnet")=0 then return ""      /* the classes of this package; oorexx_asm_machine tests its own */
+  do c over pk~classes~allItems
+    if \c~hasMethod("MODULE_VERSION") | \c~hasMethod("MODULE_LASTCHANGED") then t=t c~id
+  end
+  do q over pk~importedPackages; t=t||without(q); end
+  return t
+::routine ok
+  use arg what,good
+  if good then .local~passed=.local~passed+1
+  else do; .local~failed=.local~failed+1; say "FAILED" what; end
+::routine cases                              /* a file of cases -> array of (first column, locals, instructions) */
+  use arg path
+  s=.stream~new(path); a=.array~new
+  if s~open("read")\="READY:" then do; say "BROKEN: cannot read" path; exit 2; end
+  do l over s~arrayin
+    if l="" | l~left(1)=="#" then iterate
+    parse var l one "|" two "|" three
+    a~append(.array~of(one~strip,two~strip,three~strip))
+  end
+  s~close
+  return a
+::routine linesOf
+  use arg t
+  a=.array~new
+  do while t\==""
+    parse var t l " / " t
+    a~append(l~strip)
+  end
+  return a
+::routine main                               /* instructions -> the source of a program whose Main returns int32 */
+  use arg body,locals="",maxstack=8,init=.true
+  t=".method static int32 Main() cil managed { / .entrypoint / .maxstack" maxstack
+  if locals\=="" then do
+    if init then t=t "/ .locals init ("locals")"
+    else t=t "/ .locals ("locals")"
+  end
+  else t=t "/ //"
+  return t "/" body "/ }"
+::routine built
+  use arg t,input=""
+  return .DotNetMachines~build(linesOf(t),input)
+::routine gives
+  use arg body,want,locals="",maxstack=8,code=""
+  signal on syntax
+  m=built(main(body,locals,maxstack))
+  how=m~run
+  if code\=="" then do
+    call ok body "is refused with" code": got" how m~fault, how=="REFUSED" & m~fault~code==code
+    return
+  end
+  got=m~cpu~resultValue
+  if how\=="RETURNED" then got=how m~fault
+  call ok body "gives" want", got" got, how=="RETURNED" & got==want
+  return
+syntax:
+  co=condition("O"); f=faultFrom(co)
+  call ok body "gives" want", got" f~string, .false
+  return
+::routine stops
+  use arg body,code,word="",locals="",maxstack=8,init=.true,why=""
+  signal on syntax
+  m=built(main(body,locals,maxstack,init))
+  how=m~run
+  text=""; got=how
+  if m~fault\==.nil then do; text=m~fault~message m~fault~hint; got=m~fault~string; end
+  call ok body "is refused with" code word why": got" got, how=="REFUSED" & m~fault~code==code & (word=="" | text~pos(word)>0)
+  return
+syntax:
+  co=condition("O"); f=faultFrom(co)
+  call ok body "is refused with" code", but the assembler said" f~string, .false
+  return
+::routine no
+  use arg t,code,line,word=""
+  signal on syntax
+  m=built(t)
+  call ok t "is refused on paper with" code": it was accepted", .false
+  return
+syntax:
+  co=condition("O"); f=faultFrom(co)
+  call ok t "is refused on paper with" code "line" line word": got" f~string "line" f~line f~hint, f~code==code & f~line=line & (word=="" | (f~message f~hint)~pos(word)>0)
+  return
+::routine snapshot                           /* everything a person can see of a machine, as one text */
+  use arg m
+  c=m~cpu; t=m~status c~at("PC") c~at("SP") "|"
+  do v over c~stackValues; t=t v~string","; end
+  t=t "|"
+  do f over c~frames
+    t=t f~method~name f~number f~returnPc":"
+    do k=0 to f~method~argTypes~items-1; a=c~at("A."f~number"."k); if a==.nil then t=t "-"; else t=t a~string; end
+    t=t";"
+    do k=0 to f~method~localTypes~items-1; a=c~at("L."f~number"."k); if a==.nil then t=t "-"; else t=t a~string; end
+  end
+  return t "|" c~heap~count "|" m~environment~output "|" c~at("PREFIX")

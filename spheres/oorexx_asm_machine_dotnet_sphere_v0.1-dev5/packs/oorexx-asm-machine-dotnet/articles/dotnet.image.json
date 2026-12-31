@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "dotnet.image",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev5",
+ "title": "A compiled assembly: how CilImage reads a .dll or .exe",
+ "section": "architecture",
+ "summary": "CilImage reads a PE file as ECMA-335 Partition II describes it and gives the same CilProgram as the assembler. The way in: the MS-DOS header, the PE signature, the COFF and optional header, the sections; data directory 14 is the CLI header, which names the metadata and the token of the entry point; the metadata root names the streams #~ #Strings #US #Blob #GUID; #~ holds the tables. The schema of all 38 tables of II.22 is in the class as text, and the width of every index is worked out from the numbers of rows. A method body has a tiny header (1 byte) or a fat one (12 bytes, with .maxstack and the token of the local variables). A method lies in memory at its relative virtual address, each in a segment of its own.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Offsets in the file are counted from 0 as the standard counts; u1, u2 and u4 add the 1 that ooRexx needs",
+  "A coded index comes back from cell() as table and row",
+  "A type this flavour has no name for begins with ? and is refused when a program uses it, not when the file is read",
+  "A file that is no PE file is NOT_AN_IMAGE, one without a CLI header NOT_MANAGED, one cut short or wrong inside BAD_IMAGE, a library NO_ENTRY_POINT",
+  "The exception clauses behind a method body are read over; nothing is run from them yet",
+  "The first values of an array are the bytes of a field (the FieldRVA table); ldtoken gives the handle and RuntimeHelpers.InitializeArray copies them"
+ ],
+ "procedure": [
+  "machine=.DotNetMachines~load('program.dll',input)",
+  "machine=.DotNetMachines~image(bytes)",
+  "image=.CilImage~new(bytes,name); program=image~read; say image~rows('06') image~runtimeVersion",
+  "image~cell('06',1,'Name'); image~text(index); image~blob(index)",
+  "rexx cil.rex list tests/assemblies/csharp2.dll",
+  "rexx tests/test_image.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilImage.cls",
+   "sha256": "f2cef1705b7d309041351acabe1db193ac429510ee06f9f65ec22bc29aabdcee",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/tests/test_image.rex",
+   "sha256": "8b708d8c9120491ab965c81f9002784cf258fa87fbbc6958c0f0e6ac72c1b208",
+   "claim": "33 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/tests/assemblies/README.md",
+   "sha256": "24125315563929bc9ca1c652af19bbc7e56ae692946848de0a7258a06c235110",
+   "claim": "where the 8 assemblies come from"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/tests/assemblies/csharp2.cs",
+   "sha256": "48c6f96ede94099ea577eb4f4054a36e70d33561680ee486f17d9ce1e010acde",
+   "claim": "a C# program that runs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilEnvironment.cls",
+   "sha256": "2ceff46892ea806fd0e8529769f60c3b5404e81c748a03feb7c7e56213f25e91",
+   "claim": "fillArray"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 suite checks, 52 checks on compiled assemblies and 17 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 8 assemblies of ilasm and 5 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}

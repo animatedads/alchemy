@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "dotnet.isa",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev5",
+ "title": "The published instruction set of CIL: isa/cil.isa",
+ "section": "architecture",
+ "summary": "All 219 instructions of ECMA-335 Partition III, 191 with one byte and 28 behind FE. A line says: operand | opcode bytes : stack before -> stack after. The assembler writes from it, the chip decodes from it. CilCpu~plan says which method does an instruction; one with no plan is refused as NOT_MODELLED. 188 are modelled in dev5.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Change an opcode or the kind of an operand in cil.isa, never in a class",
+  "An instruction is added by a line in CilCpu~plan and a method op_...",
+  "no. (FE 19) is in ECMA-335 III.2.2 and not in the .NET runtime",
+  "The alignment of unaligned. is an unsigned int8"
+ ],
+ "procedure": [
+  "rexx cil.rex isa",
+  "rexx cil.rex isa conv.ovf.u4.un",
+  "rexx cil.rex modelled",
+  "rexx tests/witness/opcodes.rex opcode.def"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/isa/cil.isa",
+   "sha256": "ca3350d813772217762bf0e91a0b3b497f63a2532c982a90a08a4b60ac281a7c",
+   "claim": "219 instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilCpu.cls",
+   "sha256": "27cb46abf2ef3e9e1d804154732dd775303206db16fa475336804c12c637f6c9",
+   "claim": "decode, plan"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "the comparison with opcode.def of dotnet/runtime"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 suite checks, 52 checks on compiled assemblies and 17 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 8 assemblies of ilasm and 5 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}

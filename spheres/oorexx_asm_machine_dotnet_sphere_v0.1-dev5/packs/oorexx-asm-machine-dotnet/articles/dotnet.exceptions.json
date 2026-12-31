@@ -1,0 +1,66 @@
+{
+ "kind": "article",
+ "id": "dotnet.exceptions",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev5",
+ "title": "Exceptions: throw, the search for a handler, finally blocks, and the tape",
+ "section": "architecture",
+ "summary": "A method has exception clauses (CilClause): catch with a class, filter with the place of its test, finally, fault; each with the range it protects and the range of its handler, the innermost first. CilImage reads them from the sections behind a method body (II.25.4.6), CilAssembler from .try blocks. A throw is handled in two passes (I.12.4.2). The first goes upward from the frame that threw and stops at the first clause that protects the place and takes the exception; a filter is asked by running it in its own frame while the frames above still exist. If no clause takes it, the run ends as UNHANDLED_EXCEPTION and no finally block runs, as on the .NET runtime. The second pass runs the finally and fault blocks between the throw and the handler, the innermost first, leaves the frames between, and gives the handler the exception on an empty stack. leave runs the finally blocks it goes out of. What the chip throws itself (division by zero, a null reference, an index, a cast, an overflow) is an object of the class of the base library with the Message of the runtime.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "The whole way of an exception is state: UNWIND, SEARCH, FIN, HANDLING. A step back from inside a handler is back before the throw",
+  "An instruction that throws ends by a condition that carries a CilThrown; execute takes it; a fault stays a fault",
+  "A frame knows the address of the instruction that called it; that address is asked against the try ranges of the caller",
+  "Every text of an exception was read from the output of the .NET runtime before it was written here",
+  "System.StackOverflowException cannot be caught, as on the runtime",
+  "ToString of an exception gives its class and its message; the runtime adds a stack trace, which is not written"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/safe.il",
+  "rexx cil.rex run tests/assemblies/csharp5.dll",
+  "m~program~entryMethod~clauses",
+  "m~cpu~at('HANDLING'); m~cpu~at('FIN'); m~cpu~at('UNWIND')",
+  "r=.DotNetMachines~runProgram(bytes); say r['exception']; say r['stderr']"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilCpu.cls",
+   "sha256": "27cb46abf2ef3e9e1d804154732dd775303206db16fa475336804c12c637f6c9",
+   "claim": "search, unwindTo, continueUnwind, continueLeave, op_throw, op_endfinally, op_endfilter"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilCore.cls",
+   "sha256": "7c92468ea878e435164ae23da3dc0e97f4eb13df4f422fdd648af3d40b4323ee",
+   "claim": "CilClause, cilBaseParent, cilDefaultMessage"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilImage.cls",
+   "sha256": "f2cef1705b7d309041351acabe1db193ac429510ee06f9f65ec22bc29aabdcee",
+   "claim": "clauses: the sections behind a method body"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilAssembler.cls",
+   "sha256": "a6ba22336d25fe6ec3adae44aeedf0d8955da06866c643dc18b5f62773287dec",
+   "claim": ".try blocks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/src/CilEnvironment.cls",
+   "sha256": "2ceff46892ea806fd0e8529769f60c3b5404e81c748a03feb7c7e56213f25e91",
+   "claim": "exceptionMember"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/examples/safe.il",
+   "sha256": "58fdaeff8957b0699d5a1afe31ececa8cbb16c2044109265ee82b0d0ad1382ea",
+   "claim": "exception blocks in source"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/tests/assemblies/csharp5.cs",
+   "sha256": "c548ddea334f3c67e061692f017c4429bc171756e85a9a2b0593017da3b124f6",
+   "claim": "18 exceptions, a filter, rethrow"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 suite checks, 52 checks on compiled assemblies and 17 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 8 assemblies of ilasm and 5 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}

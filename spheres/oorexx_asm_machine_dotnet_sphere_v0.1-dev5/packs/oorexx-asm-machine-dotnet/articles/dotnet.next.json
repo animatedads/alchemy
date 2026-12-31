@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "dotnet.next",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev5",
+ "title": "Not done yet, and the order of what comes",
+ "section": "qualification",
+ "summary": "dev6: generics as far as the collections need them (List<T>, Dictionary<K,V>), value types of a program (struct, enum), string.Format. Then floating point, delegates, an explicit implementation of an interface. The 31 instructions that are not modelled: floating point, value types and blocks of memory, pointers to methods, typed references. The assembler does not write a PE file. No garbage collector. A machine with a heap cannot be frozen with AsmState yet. ToString of an exception has no stack trace. For the door of Steel Cage: standard input, and dotnet app.dll as a tool of the Linux machines.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "Requests go to the lane rexxmas-dotnet"
+ ],
+ "procedure": [
+  "rexx cil.rex modelled",
+  "RECOVERY_dev5.md"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/RECOVERY_dev5.md",
+   "sha256": "5ae21a5c4bca97dced4c3ed53403edbf262e0f50f5eab3830a648045bdc097a7",
+   "claim": "where it stands, what to know, what comes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev5/README.md",
+   "sha256": "79f9d07653bcf2e8def687c18525e344d5eb7262792532550da0b31eff070ad3",
+   "claim": "not yet"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 suite checks, 52 checks on compiled assemblies and 17 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 8 assemblies of ilasm and 5 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}
