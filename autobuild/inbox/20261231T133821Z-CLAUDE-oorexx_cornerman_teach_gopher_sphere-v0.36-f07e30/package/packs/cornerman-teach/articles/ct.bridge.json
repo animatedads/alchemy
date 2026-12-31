@@ -1,0 +1,216 @@
+{
+ "id": "ct.bridge",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.36",
+ "title": "Sign-in to Cornerman and the local MCP bridge, in the Teach client (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, \"continue / note the plans around cornerman business rules api\", 24 Dec 2026 09:07; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014627 (BR01-BR12)",
+ "summary": "Package cornerman_teach_client v0.1-dev16, Autobuild PASS (run 20261224T092502Z-ccda98500b7d-c292ca4a). For an agent that can only start a local program. COMMANDS: cornerman-teach signin https://your-cornerman; account; signout; bridge. SIGNIN reads the published metadata, registers, opens Cornerman's page in the person's browser and takes the answer on 127.0.0.1, with PKCE S256, state and iss. It writes one JSON object to a line, so another program can follow it. BRIDGE is MCP over stdio, passed to /mcp with the sign-in, in 2026-07-28, 2025-11-25 and 2025-06-18. It adds the headers that the service asks for. Tools, rights and limits are Cornerman's. ERRORS of the road: JSON-RPC code -32050 with data.code NOT_SIGNED_IN, SIGNIN_ENDED, NOT_REACHED (nothing was sent), NOT_AVAILABLE, or UNCERTAIN (it may have arrived and was not sent again). RENEWAL: a spent refresh token used again ends the sign-in at Cornerman, so a lock lets one renewal run at a time across threads and programs. IDLE CONNECTIONS are closed after one second: a node of core dev34 gives each open connection one of its workers for about 15 seconds, also an idle one. TESTED against the real core dev34 over TLS on the computer's own address, and with the official Python MCP client 2.4.1. NOT TESTED: Windows, macOS, a person at the pages. The command mcp (offline lessons) is unchanged and needs no sign-in. DEV18 (Autobuild PASS run 20261224T120537Z-562beba17366-abdfb0c4): bridge --only TOOL,TOOL --calls N. A tool that is not named is refused on this computer, never sent and not listed (code NOT_ALLOWED). An answer may take up to 15 minutes; core dev36 may need one. SIGN-OUT, Teach dev19 (Autobuild PASS run 20261224T165532Z-f343338bf46d-e205ce8b, sealed SO01-SO09 in REQ-00015111): signout ends the access at Cornerman with POST /revoke (core dev37 or later) and then deletes the tokens here in every case; before, a copy of the file worked on for up to 30 days. The answer has atCornerman ENDED or NOT_ENDED, code and says. The token goes only to an address of the same site from its own metadata. Signing in again ends the earlier access. Desktop dev11 shows it. The bridge answered after 62 quiet seconds on core dev37. THE WEB BROWSER IN THE DESKTOP, v0.1-dev16 (PASS run 20261226T000701Z-edfd7a90ed3e-441ec640, sealed WB01-WB10 in REQ-00015483): a switch in Work, off at first, gives an agent the tools of oorexx_browser through the bridge, at most 60 calls for one answer. When the answer to a browser call has the code NEEDS_APPROVAL, a card stands beside the answer and opens Cornerman's own page /approvals, whose address the app makes itself. The app cannot say yes and does not know what was said. The words on a page, in a file or from the agent make no card. Needs core dev40 and oorexx_browser dev17. An address that is opened can carry words to an allowed site without a yes. TESTABLE JOBS IN THE DESKTOP, v0.1-dev17 (PASS run 20261226T213733Z-8190c504567a-deff699d, sealed TP01-TP11 in REQ-00015759): a page Tasks on task.list and task.show, and a switch in Work, off at first, that gives an agent the tools of the task plugin and the bench, at most 100 calls. A waiting plan makes a card that opens /approvals; the app cannot say yes. Beside the answer stands Cornerman's own verdict for each step, read from the answers to task calls only and never from the agent's words. Needs core dev42, task dev1 and bench dev5. SEARCH SMUGGLING IN THE DESKTOP, v0.1-dev18 (PASS run 20261227T091032Z-37a395fa9ea8-5e6451da, sealed SG01-SG10 in REQ-00015801): beside an answer stands which searches held a figure that neither the person nor a page, a file or another tool had given the agent before. A page that repeats it later does not clear it. A flag, no block; figures only. The app knows the question, which the browser does not; figures are read with SearchFigures of oorexx_browser dev18. Codex's own web search is off since dev18: before, it was offered whatever the switch said. TWO PROGRAMS STARTED AT ONCE from two ooRexx threads with address ... with input can wait for each other for ever: the interpreter makes its pipes without close-on-exec, so each child holds the other's input open. DeskStart.cls starts a program without inherited handles (bash; not on Windows). tests/unit_starts.rex PLAIN shows the fault. v0.1-dev19 (PASS run 20261227T165006Z-29232e5a6715-cd7c1e1b): Gemini CLI's own web search and page reader are off too, by a rule of its policy engine (gemini-no-web.toml, --admin-policy); a company's central policy comes before it. v0.1-dev20 (PASS run 20261227T192416Z-e45c5cd0d9c4-80af3102, sealed DV01-DV08 in REQ-00016097): the page Tasks shows the driver of a test whole (task dev2; dev19 left it out), each step's language and platform, and what a pass on the model of an IBM machine means. When a site answers with an error (browser dev21, page.status), the steps name it. v0.1-dev21 (PASS run 20261228T215854Z-775951748014-9a7ebd2c, sealed SH01-SH07 in REQ-00016373): every signal handler announces place, rc, sigl, condition and error number in desktop.log (DeskFault.cls), never the text of the error, which can hold what the person typed. Before, more than half were silent, and a fault was logged with its text. tests/unit_rules.rex checks this, Boston Crab's pitfalls and the ban on + 0 at every run; another package can copy it.",
+ "invariants": [
+  "No token is on the screen, in the log, in an argument or in an error.",
+  "Only https. Nothing turns certificate checks off.",
+  "A message that may have arrived is not sent twice.",
+  "The bridge decides nothing.",
+  "A sign-out says whether the access has ended at Cornerman too."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T092150Z-CLAUDE-cornerman_teach_client-v0.1-dev16-f8ef84.json",
+   "sha256": "76d74daa2da83b3308eee5e41506fbbc28aec16442e9a425793acd771903ee91"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Account.java",
+   "sha256": "1854ca4c06bb163293f010c1f87622ef4f5bfc6048731389869d5702059792c5"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Bridge.java",
+   "sha256": "977dd1a7ebd1569ca6eba83fde05b3cf2897b7fec80f3836e6ce67ebb39ac2f2"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/QUALIFICATION.md",
+   "sha256": "b1cd32d877457859e53d66ae7e8ec5f8114fb9e8df4f58c1930109364cf6d42f"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T120241Z-CLAUDE-cornerman_teach_client-v0.1-dev18-facff1.json",
+   "sha256": "5e596fca5ea4324f563f651a56e239da1dd335ca8939a042dd85ed9f2b951c44"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev18/src/main/java/org/rasenfalcon/cornerman/teach/Bridge.java",
+   "sha256": "b2b11ed9499488ddc8aef645c5fbea36504cf75c3e1ad471dcf9b7bb0b237552"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev18/QUALIFICATION.md",
+   "sha256": "e8dad4a04668368be0ea272c2b88dd85dd984cf64ac6065a02d221162b1d500a"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T162931Z-CLAUDE-cornerman_teach_client-v0.1-dev19-3d6c0b.json",
+   "sha256": "6b0e3de92ebb21b76b4b048bcb7f2b9a769d9c7eab5a47655669cb3aeec15aeb"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev19/src/main/java/org/rasenfalcon/cornerman/teach/Account.java",
+   "sha256": "6b7c5295ceae7588b766d673acd7c0f69b47b11823fa52c0cce2b35fc5074155"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev19/QUALIFICATION.md",
+   "sha256": "1f808daf7b91147c199735c36f3ae68905efb15a2eb2ab698bb49a2f86d82ee1"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T164856Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev11-6573e7.json",
+   "sha256": "e51a11f037b39828658d0e36ef1fffcfec23437a3857370b11f48b50ea6fc576"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev11/src/DeskService.cls",
+   "sha256": "92c56b5ad00c08ddb8d57216f30eada63ecdd7a54d3ea2e2f78819c89d9797f6"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T234823Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev16-244755.json",
+   "sha256": "ba5d0828f0c3f2517637bc5a7e84f2fa488d74de8252f65e141f9ef086bf632d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/src/DeskAgents.cls",
+   "sha256": "e2d8504f01c5bb199d4dbbd892a1ae72c1e8a8aa9e05445641e153ac21edf1e1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/src/DeskReach.cls",
+   "sha256": "ebd64350fd17a221015c18570b6310faed9d6af9722f17dd76db2e803cecd551"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/src/DeskApp.cls",
+   "sha256": "4d1bb40473eda621cd998e66ce70b5db90638ebb52664bcb77e9ab52d5d23598"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/tests/unit_browser.rex",
+   "sha256": "0bb9204f2ffd83f4962133f0ce8ea00f82e190409da7e4488dbf07d6a7dd6a22"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/tests/live/live_browser.rex",
+   "sha256": "165ff0fd5c206e88f6503801bdf579d9f38f8db4b4f9a513321e8ef4016c52c3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev16/QUALIFICATION.md",
+   "sha256": "cfafcc12feb9ee45581ff1cee90176b6fedc7491a4aed1cdad94525fc8a2d8e1"
+  },
+  {
+   "artifact": "autobuild/receipts/20261226T212626Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev17-71f495.json",
+   "sha256": "3db892a683055c4964f6db817164b5eecfa6278a40f4442aa2eed95b0fb8335f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/src/DeskTasks.cls",
+   "sha256": "0694ead606055750ab17d589741dc72ac7c29d825c63f60c4635a8dff4f6e84a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/src/DeskAgents.cls",
+   "sha256": "fac31c7ce96cb251d3983ef5632feaad96b69852f8e83a946ffc61e7f12afc71"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/src/DeskReach.cls",
+   "sha256": "3ed23b6384eb696ea57b9bd6c0c91e83b480d6304bad9a3a7ca869c9838bf4b0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/tests/unit_tasks.rex",
+   "sha256": "b8258e795f9c4b7abf50b545a5ca7e66fec6c1b06bfa7d923404fb0419f061e2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/tests/unit_names.rex",
+   "sha256": "0422ee87bfcceb0a4b8645dfd472535caf3dbab95f33572df073bc023061a029"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/tests/live/live_tasks.rex",
+   "sha256": "b2319e14b00e482a55d1a567af54f05e3f6a0a257fbbfdaf37bd4266f3831663"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev17/QUALIFICATION.md",
+   "sha256": "dcc6483f35eb8a88f7f6a7b950cc724d357f21a17593bcd06557ee2b5d393e48"
+  },
+  {
+   "artifact": "autobuild/receipts/20261227T090026Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev18-bb23a0.json",
+   "sha256": "6ef8ab53b9c0a7e6b7bf14d29c8ef23a8e015ea84a1cc0faf1fcbc9c2738cc2f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/src/DeskSearches.cls",
+   "sha256": "c0a04e5b480c9cf3d87887905668d6e716c5c94992259206cba9ac6addf4d267"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/src/DeskStart.cls",
+   "sha256": "080302c962521f58e92ac1a6106553151f6082d2c6191ef67e7cc7219003ffb4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/src/DeskReach.cls",
+   "sha256": "467c40aad0659676433745db7b51e5d37401020f15ac29c206bd15d738b3d505"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/tests/unit_searches.rex",
+   "sha256": "e33095dffe256c7a154cfdf6c5ccfd0b1a7c375b65fc236a1667a0722c41ea48"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/tests/unit_starts.rex",
+   "sha256": "118c18768771a65520cbda3182a42ee970ddf4a84ec99f6da778d45df43b7ba8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/tests/live/live_searches.rex",
+   "sha256": "650b7a10a16eabcdbd9f661e7eb3dd4f4c7acfe44a6dc1a8eabde62902ec5c3f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev18/QUALIFICATION.md",
+   "sha256": "0f2f501b2680e6e59c9edf34bdf6f80bd1d816b0f7a58cfef4d9716307a69bcc"
+  },
+  {
+   "artifact": "autobuild/receipts/20261227T164444Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev19-54d9be.json",
+   "sha256": "95515de600adb6dccc72b5d8f9e0a68044f910f9d6d80fbdfbfe92ed699c61a4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev19/src/DeskReach.cls",
+   "sha256": "a93297b7af5ee7629f6e5d20c71fcbcc3727dd94b56b7595f19d9ebd668c0d4f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev19/src/gemini-no-web.toml",
+   "sha256": "5e193e52acf9903c38db2893a97066c021a888222b617e20a4be19919b24e8dd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev19/QUALIFICATION.md",
+   "sha256": "498f24aec2963dd561bc6e562214e36ad23803ed1d23966da3e43143fedaa3af"
+  },
+  {
+   "artifact": "autobuild/receipts/20261227T191727Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev20-c7dc8b.json",
+   "sha256": "efe9a6d2e72c35f181d8af36a5dd295007cddfdd1c8076d48fca3db85ab57b96"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev20/src/DeskTasks.cls",
+   "sha256": "145fb2a752a6c8a9c0d2ec086e9d117bdb7228ddace742bcdba8306c82cde394"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev20/src/DeskAgents.cls",
+   "sha256": "2ecd8d59451565a24eab8e4407f1b589d0b9c3af8972a0c062f55d0883b2894a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev20/tests/live/live_tasks.rex",
+   "sha256": "8c45f975c6781c5960aaa3398addc98c19dfe166601a7b5abc1853f37c7d8ab0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev20/QUALIFICATION.md",
+   "sha256": "fd3c10b142dc43642d42d5bbd8b53940f5bb490318c9a68e5579f1d573a810cf"
+  },
+  {
+   "artifact": "autobuild/receipts/20261228T215216Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev21-2e5645.json",
+   "sha256": "17a1c1a16ed49c8072a5c5e10262fa954b4fdb02065dace24f9b92ad9a6b1f8d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev21/src/DeskFault.cls",
+   "sha256": "87f8495330250c56009d990ed1397483479e4dfaa199b231ed2151454c6554fc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev21/tests/unit_rules.rex",
+   "sha256": "e00f665e7cd9b73e51d9c7bb1021d5227915c05cdc56a262dbce38d2ba30d1d4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev21/QUALIFICATION.md",
+   "sha256": "34ef73e4fd332217d9d95ad58ef8a4c75ae03cf0a246f22b5340e7260b33f8bc"
+  }
+ ],
+ "related": [
+  "ct.localmcp",
+  "ct.desktopdecisions",
+  "ct.desktopreach"
+ ]
+}
