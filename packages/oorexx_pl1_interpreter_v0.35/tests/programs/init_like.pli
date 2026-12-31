@@ -1,0 +1,20 @@
+ /*# expect: REFUSE UNINITIALIZED */
+ /* LIKE takes the INITIAL lists too; in an array of structures a list of one value reaches the first element only */
+ C: PROCEDURE OPTIONS(MAIN);
+   DCL 1 PROTO, 2 ID FIXED BIN(15) INIT(9), 2 TAG CHAR(3) INIT('NEW'), 2 AMT(2) FIXED DEC(5,2) INIT(1.5, 2.5);
+   DCL 1 ONE LIKE PROTO;
+   DCL 1 MANY(2) LIKE PROTO;
+   DCL A FIXED DEC(5,2) INIT(10.25);
+   DCL B FIXED DEC(3) INIT(3);
+   DCL D FIXED DEC(7,4);
+   DCL E FIXED DEC(15,2);
+   DCL N FIXED BIN(31) INIT(7);
+   DCL X FLOAT DEC(6);
+   DCL T(4) FIXED DEC(5,2) INIT(1.10, (2)2.20, 3.30);
+   DCL PCT FIXED DEC(5,2);
+   DCL CNT FIXED BIN(15) INIT(0);
+   DCL TAB(0:3, -1:1) FIXED BIN(15) INIT((12)0);
+   DCL (I, J) FIXED BIN(15);
+   PUT SKIP LIST(ONE.ID, ONE.TAG, ONE.AMT(2));              /* 9 NEW 2.50 */
+   PUT SKIP LIST(MANY(1).ID, MANY(2).TAG, MANY(1).AMT(1), MANY(1).AMT(2), MANY(2).AMT(1)); /* 9 then unset? */
+ END C;
