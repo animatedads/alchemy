@@ -1,0 +1,2 @@
+ #include <bit>
+int main(){ unsigned x = 0b10110000u; std::cout << std::popcount(x) << std::countl_zero(x) << std::countr_zero(x) << std::has_single_bit(64u) << std::bit_ceil(100u) << std::bit_floor(100u) << std::bit_width(255u) << +std::rotl(std::uint8_t(0x81), 1) << +std::rotr(std::uint8_t(1), 1) << (std::endian::native == std::endian::little) << std::bit_cast<std::uint32_t>(1.0f) << '\n'; return 0; }

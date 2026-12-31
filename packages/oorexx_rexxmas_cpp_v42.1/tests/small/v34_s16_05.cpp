@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::pow(2,3)/16<<std::pow(2,0.5)<<std::sqrt(2)<<std::abs(-2.5)<<std::abs(-3)/2<<std::fabs(-3)/2<<std::floor(7/2)<<std::floor(-0.5)<<std::ceil(-0.5)<<std::round(-2.5)<<std::lround(2.5)/2<<std::trunc(2.9)<<std::fmod(-7,3)<<std::exp2(3)<<std::log2(8)<<std::log10(1000)<<std::cbrt(27); return 0; }

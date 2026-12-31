@@ -1,0 +1,1 @@
+int main(){ int a[3]={3,1,2}; std::ranges::sort(a); std::cout<<a[0]<<a[2]<<*std::ranges::min_element(a); std::map<int,int> m{{1,2},{3,4}}; std::cout<<std::ranges::count_if(m,[](const auto& p){return p.second>2;}); return 0; }

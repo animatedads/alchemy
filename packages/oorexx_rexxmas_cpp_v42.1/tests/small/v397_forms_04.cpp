@@ -1,0 +1,1 @@
+int main(){ int n = 0; auto add = [](int& t, int by){ t += by; }; auto b = std::bind(add, std::ref(n), 5); b(); b(); std::cout << n; std::string s = "a"; auto sr = std::ref(s); sr.get() += "b"; std::cout << s << sr.get().size(); return 0; }

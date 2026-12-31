@@ -1,0 +1,2 @@
+ 
+int main(){ std::vector<int> a{1,2,3},b{2,3,4},r; std::set_union(a.begin(),a.end(),b.begin(),b.end(),std::back_inserter(r)); std::set_intersection(a.begin(),a.end(),b.begin(),b.end(),std::back_inserter(r)); std::set_difference(a.begin(),a.end(),b.begin(),b.end(),std::back_inserter(r)); std::set_symmetric_difference(a.begin(),a.end(),b.begin(),b.end(),std::back_inserter(r)); std::merge(a.begin(),a.end(),b.begin(),b.end(),std::back_inserter(r)); for(int x:r) std::cout<<x; return 0; }

@@ -1,0 +1,2 @@
+ #include <cstring>
+int main(){ int grid[3][4] = {}; for (int i = 0; i < 3; ++i) for (int j = 0; j < 4; ++j) grid[i][j] = i * j; int sum = 0; for (auto& row : grid) for (int x : row) sum += x; int* p = &grid[1][0]; std::cout << sum << p[3] << sizeof(grid) / sizeof(grid[0]) << *(*(grid + 2) + 3) << '\n'; char buf[16]; std::snprintf(buf, sizeof buf, "%03d-%s", 7, "ok"); std::cout << buf << std::strlen(buf) << '\n'; return 0; }
