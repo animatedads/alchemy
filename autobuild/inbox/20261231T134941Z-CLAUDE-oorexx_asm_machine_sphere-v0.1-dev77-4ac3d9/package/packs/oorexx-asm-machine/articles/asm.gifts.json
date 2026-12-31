@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "asm.gifts",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev77",
+ "title": "ppc64: what a host gives a started process (random bytes, the time, the user); abort() and system()",
+ "section": "start",
+ "summary": "Since 0.1-dev58, asked for by the AS/400 platform (REQ-00016749). Code: Claude (Fable 5.2). Without a host every run is the same: getrandom and AT_RANDOM have fixed bytes, the clock is 21 June 1988, the user is 1000, the process 4242. A DOOR MAY ALSO ANSWER: random(count) -> bytes, count or fewer (getrandom; AT_RANDOM gets 16 of them if the door stands at the load); now -> array(seconds since 1970, nanoseconds) (clock_gettime); userId and processId (taken at the load). So that the door stands before the load: AsmMachines~machineFor(cpu, program, input, memory, tapeLimit, arguments, strings, door). A RUN STAYS REPEATABLE: what the door gave is kept in environment~given in the order of the asking, and how many were asked is state (GIVEN); a run that is stepped back and goes forward again gets the same answers and the door is not asked twice; a frozen machine carries them. The door itself is the host's and is not frozen: after a thaw the host sets environment~door again. SIGNALS: rt_sigaction and rt_sigprocmask keep what the program sets and tell it back (state SIG.n, SIGMASK). kill, tkill, tgkill to the program itself: with the default action the program ends with the status 128 + the signal (abort() gives 134, and what was written before stands); an ignored signal does nothing; a signal with a handler is refused by name. The mask is not asked: a blocked signal ends the program too. REFUSED BY NAME: fork, vfork, clone, execve, pipe, pipe2 (one process); system() and popen() end there.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A door may answer random(count), now, userId, processId; a door without them changes nothing",
+  "machineFor has an eighth argument, the door, so that it stands before the program is loaded",
+  "What the door gave is kept in order; GIVEN is state: stepping back and forward again asks nobody twice",
+  "abort() ends with the status 134; system() is refused by name (pipe2: one process)",
+  "rt_sigaction and rt_sigprocmask tell back what was set"
+ ],
+ "procedure": [
+  "rexx tests/test_host_gifts.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev77/src/AsmPlain.cls",
+   "sha256": "0a5172b87d2967cb9e522e1f6e59cc9cc199b97c6ba3935d704340a94634ce71",
+   "claim": "LinuxCalls: gift, hostHas, given; libraryCall: rt_sigaction, rt_sigprocmask, kill, tkill, tgkill, fork and its kin"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev77/src/AsmMachines.cls",
+   "sha256": "59f502b12733033cad51dbeb5e9a0c7c5f1c9210892828f584cf74f3bf04d749",
+   "claim": "machineFor: the door; the numbers of the new calls"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev77/tests/test_host_gifts.rex",
+   "sha256": "ce270fad475fd1b60df7f8c440706ee2323e14b1d04f70ebc32e5ee187a73337",
+   "claim": "15 checks with a program built from musl"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev77/tests/witness/pase_host.c",
+   "sha256": "c987b48d91d9ce1e424ebab934caedc2abb712fb7c5236859daa3c739e751dee",
+   "claim": "the source of that program"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
