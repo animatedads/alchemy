@@ -1,0 +1,8 @@
+#import <Foundation/Foundation.h>
+#include <stdio.h>
+#import <objc/runtime.h>
+#import <objc/message.h>
+@interface T : NSObject - (int)twice:(int)x; @end @implementation T - (int)twice:(int)x { return x * 2; } @end
+@interface F : NSObject @property (nonatomic, strong) id to; @end @implementation F - (id)forwardingTargetForSelector:(SEL)s { return s == @selector(uppercaseString) ? @"fwd" : nil; } - (NSMethodSignature *)methodSignatureForSelector:(SEL)s { return [super methodSignatureForSelector:s] ?: [_to methodSignatureForSelector:s]; } - (void)forwardInvocation:(NSInvocation *)v { int a; [v getArgument:&a atIndex:2]; a++; [v setArgument:&a atIndex:2]; [v invokeWithTarget:_to]; } @end
+static id dyn(id self, SEL _cmd) { return [NSString stringWithFormat:@"dyn %@", NSStringFromSelector(_cmd)]; } @interface D : NSObject @end @interface D (Late) - (NSString *)late; @end @implementation D + (BOOL)resolveInstanceMethod:(SEL)s { if (s == @selector(late)) { class_addMethod(self, s, (IMP)dyn, "@@:"); return YES; } return [super resolveInstanceMethod:s]; } @end
+int main(void) { @autoreleasepool { F *f = [F new]; f.to = [T new]; printf("%d\n", [(T *)f twice:4]); printf("%s\n", [[(id)f uppercaseString] UTF8String]); printf("%s\n", [[D new] late].UTF8String); int r = ((int (*)(id, SEL, int))objc_msgSend)(f.to, @selector(twice:), 21); printf("%d\n", r); IMP i = [f.to methodForSelector:@selector(twice:)]; printf("%d\n", ((int (*)(id, SEL, int))i)(f.to, @selector(twice:), 5)); SEL s = NSSelectorFromString(@"twice:"); printf("%d %s\n", [f.to respondsToSelector:s], sel_getName(s)); id u = [f.to performSelector:@selector(description)]; printf("%d\n", u != nil); printf("%s %s\n", object_getClassName(f), class_getName([f superclass])); } return 0; }

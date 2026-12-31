@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+@interface Animal:NSObject @property(copy) NSString*n; -(instancetype)initWithName:(NSString*)n; -(NSString*)sound; -(void)speak; @end
+@implementation Animal -(instancetype)initWithName:(NSString*)n{ self=[super init]; if(self) _n=[n copy]; return self; } -(instancetype)init{ return [self initWithName:@"?"]; } -(NSString*)sound{ [NSException raise:NSInternalInconsistencyException format:@"%@ must override %@",[self class],NSStringFromSelector(_cmd)]; return nil; } -(void)speak{ printf("%s says %s\n",self.n.UTF8String,[self sound].UTF8String); } @end
+@interface Dog:Animal @end @implementation Dog -(NSString*)sound{ return @"wuff"; } @end @interface Puppy:Dog @end @implementation Puppy -(NSString*)sound{ return [[super sound] stringByAppendingString:@"i"]; } @end
+int main(){ @autoreleasepool{ for(Class c in @[[Dog class],[Puppy class],[Animal class]]){ @try{ [[[c alloc] initWithName:NSStringFromClass(c)] speak]; }@catch(NSException*e){ printf("%s: %s\n",e.name.UTF8String,e.reason.UTF8String); } } [[Dog new] speak]; } return 0; }

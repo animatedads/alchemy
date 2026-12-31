@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+int main(int argc, const char *argv[]) { @autoreleasepool {
+NSArray *a=@[@{@"n":@"Ann",@"a":@30},@{@"n":@"Bob",@"a":@17},@{@"n":@"cat",@"a":@45}]; for(NSPredicate *q in @[[NSPredicate predicateWithFormat:@"a > 18"],[NSPredicate predicateWithFormat:@"n BEGINSWITH %@",@"B"],[NSPredicate predicateWithFormat:@"n CONTAINS[c] 'A' AND a < %d",40],[NSPredicate predicateWithFormat:@"NOT (a == 17) OR n == 'Bob'"],[NSPredicate predicateWithFormat:@"a IN %@",@[@17,@45]],[NSPredicate predicateWithFormat:@"%K >= %@",@"a",@30],[NSPredicate predicateWithFormat:@"n LIKE '?a*'"],[NSPredicate predicateWithFormat:@"a BETWEEN {17, 30}"]]) printf("%s\n",[[[[a filteredArrayUsingPredicate:q] valueForKey:@"n"] componentsJoinedByString:@","] UTF8String]); printf("%d\n",[[NSPredicate predicateWithFormat:@"SELF.length > 2"] evaluateWithObject:@"abc"]);
+} return 0; }

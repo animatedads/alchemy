@@ -1,0 +1,22 @@
+enumerator  . a | ~a 
+fast        2 ~a ~b . | 
+allObjects  . | ~a 
+deepcopy    ~a . ~a+ | 
+keysorted   12 ~a ~b . | 
+archive     ~c ~i . i | ~c ~i 
+block       . ~a . | 
+blockvar    ~a . | 
+blocks2     . ~a | 
+nestblock   . ~a | 
+async       ~a . | 
+each        . ~a | ~tmp ~tmp 
+map         p/q . | ~q ~p 
+collect     ~a . | ~b 
+cycle       ~b . ~a . | 
+chain       ~a ~b ~c . | 
+runtime     ~rt . | 
+string      ~a a . | 
+attr        . . . | ~a 
+value       ~a 1 . | 
+hashtable   ~a . | 
+dictenum    ~a . | ~new 

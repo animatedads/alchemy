@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#include <string.h>
+#include <stddef.h>
+typedef int(^Op)(int); static Op compose(Op f,Op g){ return ^(int x){ return g(f(x)); }; } static Op add(int n){ return ^(int x){ return x+n; }; }
+int main(){ @autoreleasepool{ Op o=compose(add(3),^(int x){ return x*x; }); printf("%d\n",o(2)); __block Op fact; __weak __block Op wf; fact=^int(int n){ return n<2?1:n*wf(n-1); }; wf=fact; printf("%d\n",fact(6)); NSMutableArray*fs=[NSMutableArray new]; for(int i=0;i<3;i++) [fs addObject:[^{ return i*10; } copy]]; int t=0; for(int(^b)(void) in fs) t+=b(); printf("%d\n",t); __block int c=0; void(^inc)(void)=^{ static int calls; c+=++calls; }; inc(); inc(); inc(); printf("%d\n",c); NSArray*s=[@[@3,@1,@2] sortedArrayUsingComparator:^NSComparisonResult(id a,id b){ return [b compare:a]; }]; printf("%s\n",[s componentsJoinedByString:@""].UTF8String); int(*fp)(const char*,...)=printf; fp("%s\n","fp"); int m[2][3]={{1,2,3},{4,5,6}}; int (*r)[3]=m; printf("%d %zu\n",r[1][2],sizeof m/sizeof m[0]); } return 0; }
