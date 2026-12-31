@@ -1,0 +1,7 @@
+/*# expect: REFUSE ARGUMENTS */
+/* the parameter is declared with other bounds than the array passed */
+P: PROC OPTIONS(MAIN);
+ DCL A(0:2) FIXED BIN INIT(1,2,3);
+ CALL F(A);
+ F: PROC(B); DCL B(3) FIXED BIN; PUT SKIP LIST(B(1)); END F;
+END P;

@@ -1,0 +1,8 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* operands must be single values (manual p. 9-4) */
+   DECLARE (A(3), B(3)) FIXED BINARY(15);
+   B = 2;
+   A = B + 1;
+ END P;
