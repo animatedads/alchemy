@@ -1,0 +1,25 @@
+The matter is kept as LH3 (version 1). All ten decisions stand on day 1.
+
+**Facts (all hold):**
+- STAND_BOOKED: stand B14 is booked (organiser's booking confirmation)
+- VAN_11MAR: van hired for 11 March (hire agreement)
+- POWER_3KW: stand has a 3 kW power connection (organiser's order confirmation)
+- DEMO_PASSED: demo unit passed its electrical test (test sheet, 20 February)
+- BROCHURES_PRINTED: brochures are printed (printer's statement)
+- ROOMS_4: four hotel rooms booked (hotel's confirmation)
+- PASSES_4: four exhibitor passes issued (organiser's e-mail)
+- STAND_INSURED: stand insured (insurer's cover note)
+
+**Decisions (all stand):**
+- BUILD: needs STAND_BOOKED, VAN_11MAR
+- SHOW: needs BUILD, POWER_3KW, DEMO_PASSED
+- STAFF: needs ROOMS_4, PASSES_4
+- HAND: needs BROCHURES_PRINTED, STAFF
+- TALK: needs SHOW, STAFF
+- INVITE: needs BUILD, STAFF
+- DINNER: needs INVITE
+- OPENDAY: needs BUILD, STAND_INSURED, STAFF
+- FILM: needs SHOW
+- LOAD: needs VAN_11MAR, DEMO_PASSED
+
+One thing to check for the person taking over: under your standard, only a newer written record can set a written record aside. The brochures fact rests only on the printer's statement that they are printed, with no written record behind it. I have kept it as holding because you said every fact was established on day 1, but a written printer's confirmation would make it firmer. HAND depends on it.

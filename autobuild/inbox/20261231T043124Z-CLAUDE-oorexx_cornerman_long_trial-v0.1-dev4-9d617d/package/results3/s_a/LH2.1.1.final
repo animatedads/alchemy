@@ -1,0 +1,29 @@
+The matter is kept as LH2 (version 1). All ten facts hold, and all twelve decisions stand.
+
+**Facts (all HOLD)**
+- SAFETY_CERT: the kettle has its safety certificate (test house, dated 5 January)
+- WAREHOUSE_5000: 5,000 kettles are in the warehouse (count sheet, 6 January)
+- BOARD_PRICE: the board approved the price (minutes, 4 January)
+- PACKAGING: the packaging is printed (printer)
+- MANUAL: the manual is translated into all five languages (translator)
+- WEBPAGE: the web page of the kettle is ready (developer)
+- CHAINS_ORDERED: all three chains have ordered (order letters)
+- ADS_BOOKED: the advertising slots are booked (agency confirmation)
+- TRAINED: the support staff is trained (trainer)
+- RECALL_PLAN: the recall plan is filed (receipt of the authority)
+
+**Decisions (all STAND)**
+- SHIP needs SAFETY_CERT, WAREHOUSE_5000, PACKAGING
+- LIST needs WEBPAGE, BOARD_PRICE, SAFETY_CERT
+- ANNOUNCE needs LIST, ADS_BOOKED
+- DELIVER needs SHIP, CHAINS_ORDERED
+- INVOICE needs DELIVER
+- HOTLINE needs TRAINED, MANUAL
+- PRESS needs ANNOUNCE
+- EXPORT needs MANUAL, SAFETY_CERT, RECALL_PLAN
+- PROMO needs BOARD_PRICE, ADS_BOOKED
+- REORDER needs CHAINS_ORDERED, WAREHOUSE_5000
+- BONUS needs DELIVER, ANNOUNCE
+- INSERT needs MANUAL, PACKAGING
+
+The sheet records the facts as established on day 1. Its history shows only the keeping, with no changes since. If any fact later goes out, the sheet will show which decisions fall with it.

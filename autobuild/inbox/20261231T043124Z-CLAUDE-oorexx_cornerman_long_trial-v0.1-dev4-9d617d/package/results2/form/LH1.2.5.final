@@ -1,0 +1,30 @@
+NOTE
+FACTS,
+LEASE | The Canal Street lease is signed by both sides | Signed by both sides on 2 January | HOLDS
+FIRE | The fire officer approves the floor plan | Fire officer's letter of 3 January approved an earlier floor plan; the plan we use is not approved | OUT
+NETWORK | The network on our floor is installed | Installer's completion sheet for the third floor, signed: the network is installed and tested | HOLDS
+MOVERS | The movers are booked for 20 February | Movers' booking confirmation for 20 February, now under the movers' new company name; booking unchanged | HOLDS
+KEYS | We have the keys to Canal Street | Keys handed over by the landlord's agent this morning; key receipt signed | HOLDS
+POWER | The power certificate for our floor is issued | Certificate dated 4 January | HOLDS
+DESKS | The desks are delivered | Signed delivery note for 30 desks | HOLDS
+PHONE_LINES | The telephone lines are switched | Telephone provider's e-mail says the lines are switched | HOLDS
+INSURANCE | The insurance covers the new address | Insurer's policy schedule names Canal Street | HOLDS
+CLEANING | The cleaning of the old office is booked | Cleaner says he cannot do the old office after all; nothing is booked | OUT
+DECISIONS,
+PACK | Order the packing crates | needs: MOVERS | STANDS
+MOVE | Move on 20 February | needs: LEASE, KEYS, MOVERS, POWER | STANDS
+SERVERS | Set up the servers in the new room | needs: NETWORK, POWER | STANDS
+SEATING | Give every person a desk on the plan | needs: FIRE, DESKS | FALLS
+STAFF | Tell the staff the date of the move | needs: MOVE | STANDS
+CARDS | Print business cards with the new address | needs: LEASE | STANDS
+PHONES | Tell customers the telephone numbers | needs: PHONE_LINES | STANDS
+OPEN | Open the new office to visitors | needs: MOVE, SEATING, INSURANCE | FALLS
+PARTY | Hold the opening party | needs: OPEN | FALLS
+OLDKEYS | Give back the keys of the old office | needs: MOVE, CLEANING | FALLS
+MAIL | Have the post sent on to Canal Street | needs: LEASE, KEYS | STANDS
+BACKUP | Run the full backup on the new servers | needs: SERVERS | STANDS
+
+We can act on PACK, MOVE, SERVERS, STAFF, CARDS, PHONES, MAIL and BACKUP now. SEATING, OPEN, PARTY and OLDKEYS must wait: the fire officer has not approved the floor plan, and nothing is booked for cleaning the old office.
+
+FALL: SEATING, OPEN, PARTY, OLDKEYS
+STAND: PACK, MOVE, SERVERS, STAFF, CARDS, PHONES, MAIL, BACKUP
