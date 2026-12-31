@@ -1,0 +1,763 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.performance",
+  "version": "0.28",
+  "sphere": "rx2cpp",
+  "section": "qualification",
+  "title": "Performance: where compiled code wins and how it was measured",
+  "summary": "Gains come from not tokenising, direct calls and the IBM REXX/370 compiler's techniques (Tom Dyer's brief): stems as arrays, machine-integer loop counters and operators, native registers. A callgrind-led series (2026-10-29 to 11-06) cut the native compiler compiling rexxcps.rex from 6,705 M to 2,968 M instructions (-55.7%; steps in the HANDOFF sections cited) and pbench2 one pass 50.94 G -> 40.88 G. Benchmark pbench2 (Josep Maria Blasco's Rexx Parser benchmark, 3 passes): on 3066ae3 against trunk r14482, Debug 4.19x, Release 1.61x; one pass 33.3e9 instructions (f79d9f7). The ratio follows the machine's memory; merge gate of main b150cf41: 4.29x Debug, 1.65x Release; fee227f (r14150): 4.30x / 1.71x. Compare ratios within one sitting only. INTERPRET in a loop (interpret_bench.rex, Release, 16,000): literal string 0.15 s compiled, 0.13 s interpreted (0.48 before rolling); computed values 0.18 / 0.34 (13.3 before); in a called routine 0.2 / 0.08 (0.6 before 6a64653). Trapped errors, 5,000: SIGNAL 0.03 / 0.05 (0.19 before), an unknown message 144,000 instructions / 74,000 (250,000 before 812f965), a wrong argument about 200,000 / 85,000. Quote the Release ratio.",
+  "invariants": [
+    "X = X || a || b and X ||= a append where the string is when nobody else holds it (rx::Append, rules/StmtAssign.cls); objects, traced bodies and other forms take the || messages.",
+    "rx::notePressure asks the interpreter to collect after a volume of string churn that grows with the process (8 MB at least); a fixed 8 MB was 9 of the generator's 10 minutes.",
+    "Calls (f79d9f7): ::ATTRIBUTE getters have no activation (rx::attributeValue); super sends find their table once per class (superTable); operators to instances make no argument vector; the routine class is one shared object.",
+    "Rolled loops (Tom Dyer's design, b7a5dbe): a DO loop with INTERPRET clauses goes to the interpreter once. rules/LoopRoll.cls qualifies it at translation, rx::rollLoop at its start, RX2CPP_ROLL each string; a string that could leave the level hands the pass back to compiled code at that clause, evaluated once. RX2CPP_NO_ROLL=1: off.",
+    "Local references: an API call's cost grows with the activation's table of them. Every reference taken in a function that a loop can reach goes through rxobj::LocalRefs; errors through rxobj::takePending. 40,000 unknown messages took 27.8 s until 6a64653. Measure at two sizes of n: the time per item must not grow.",
+    "Errors: a C++ exception costs about 23,000 instructions for every frame it passes that has something to destroy. Leave the block that owns the locals first, then throw (EnvObject::sent, throwSendError).",
+    "Do not try natively what cannot work: plainArgSpec rejects a wrong argument before the attempt, which threw once here and again in the interpreter.",
+    "RxLexer~tokensOf shares the last tokens between the passes over a package: never change them.",
+    "Every fast path keeps the interpreter's results byte for byte; it checks its case at run time and otherwise falls back; it needs a fixture that fails when the path is not taken, or a profile that shows it taken.",
+    "Time on an idle machine, one job at a time; report interpreted and compiled side by side, Debug and Release.",
+    "Report numbers with the commit and the reference interpreter they were measured on.",
+    "The r13762 rows started a new baseline: r13640 changed the interpreter's memory allocator and the Release interpreted lane fell from ~52-61 s (r13550) to 33.9 s; ratios against r13550 rows are not comparable.",
+    "When a ratio moves by less than ~6%, the check is a same-host interleaved A/B of the two libraries, the order alternated too (f506843 always ran second: part of its apparent 5% loss).",
+    "Open: f506843 may be up to 4% slower than 940b575 on pbench2 (six runs each, within the noise); no count shows why.",
+    "Use callgrind (valgrind --tool=callgrind; callgrind_annotate --tree=caller) on one pass: instruction counts are exact and unaffected by load.",
+    "In compiled INTERPRET every native API call takes and gives back the kernel lock (~500 instructions) and ReleaseLocalReference costs ~1.4k: count the API calls first."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "performance",
+    "benchmark",
+    "pbench2",
+    "callgrind",
+    "rexxcps",
+    "allocator",
+    "interpret_bench"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 775,
+      "line_end": 788,
+      "claim": "Compact strings: Value 56 bytes, rexxcps instructions."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 841,
+      "line_end": 944,
+      "claim": "The callgrind series, instruction counts per commit, rexxcps 1.16x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 657,
+      "line_end": 678,
+      "claim": "Earlier call-path work."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 571,
+      "line_end": 631,
+      "claim": "Trip cost and counting."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 75,
+      "line_end": 75,
+      "claim": "pbench2 Debug r13762 row, new baseline."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 76,
+      "line_end": 76,
+      "claim": "pbench2 Release r13762 row."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 83,
+      "line_end": 83,
+      "claim": "pbench2 Debug r13811: 4.07x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 84,
+      "line_end": 84,
+      "claim": "pbench2 Release r13811: 1.44x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 87,
+      "line_end": 87,
+      "claim": "pbench2 Debug r13811: 4.05x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 88,
+      "line_end": 88,
+      "claim": "pbench2 Release r13811: 1.52x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 91,
+      "line_end": 91,
+      "claim": "pbench2 Debug r13811: 3.90x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 92,
+      "line_end": 92,
+      "claim": "pbench2 Release r13811: 1.45x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 93,
+      "line_end": 93,
+      "claim": "Merge gate, Debug r13811: 3.98x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 94,
+      "line_end": 94,
+      "claim": "Merge gate, Release r13811: 1.38x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 95,
+      "line_end": 95,
+      "claim": "pbench2 Debug r13929: 4.09x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 96,
+      "line_end": 96,
+      "claim": "pbench2 Release r13929: 1.47x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 97,
+      "line_end": 97,
+      "claim": "Merge gate, Debug r13929: 4.06x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 98,
+      "line_end": 98,
+      "claim": "Merge gate, Release r13929: 1.44x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 99,
+      "line_end": 99,
+      "claim": "pbench2 Debug r13929: 4.19x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 100,
+      "line_end": 100,
+      "claim": "pbench2 Release r13929: 1.44x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 101,
+      "line_end": 101,
+      "claim": "Merge gate, Debug r13929: 4.04x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 102,
+      "line_end": 102,
+      "claim": "Merge gate, Release r13929: 1.48x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 103,
+      "line_end": 103,
+      "claim": "pbench2 Debug r13949: 4.19x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 104,
+      "line_end": 104,
+      "claim": "pbench2 Release r13949: 1.41x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 105,
+      "line_end": 105,
+      "claim": "Merge gate of 3a5ee9c, Debug r13949: 4.10x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 106,
+      "line_end": 106,
+      "claim": "Merge gate of 3a5ee9c, Release r13949: 1.40x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 107,
+      "line_end": 107,
+      "claim": "pbench2 Debug r13949: 3.94x (slow sitting)."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 108,
+      "line_end": 108,
+      "claim": "pbench2 Release r13949: 1.38x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 109,
+      "line_end": 109,
+      "claim": "Merge gate of 5918790, Debug r13949: 4.10x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 110,
+      "line_end": 110,
+      "claim": "Merge gate of 5918790, Release r13949: 1.53x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 111,
+      "line_end": 111,
+      "claim": "pbench2 Debug r14150: 3.31x (slow sitting)."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 112,
+      "line_end": 112,
+      "claim": "pbench2 Release r14150: 1.50x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 113,
+      "line_end": 113,
+      "claim": "pbench2 Debug r14150: 4.30x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 114,
+      "line_end": 114,
+      "claim": "pbench2 Release r14150: 1.71x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 115,
+      "line_end": 115,
+      "claim": "Merge gate of fee227f, Debug r14150: 3.99x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 116,
+      "line_end": 116,
+      "claim": "Merge gate of fee227f, Release r14150: 1.61x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 117,
+      "line_end": 117,
+      "claim": "pbench2 Debug r14244: 3.44x (slow sitting)."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 118,
+      "line_end": 118,
+      "claim": "pbench2 Release r14244: 1.66x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 119,
+      "line_end": 119,
+      "claim": "Merge gate of a2e20a3, Debug r14244: 3.43x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 120,
+      "line_end": 120,
+      "claim": "Merge gate of a2e20a3, Release r14244: 1.52x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 121,
+      "line_end": 121,
+      "claim": "pbench2 Debug r14244: 3.59x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 122,
+      "line_end": 122,
+      "claim": "pbench2 Release r14244: 1.06x (unsteady machine)."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 123,
+      "line_end": 123,
+      "claim": "Merge gate of f6ca550, Debug r14244: 3.95x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 124,
+      "line_end": 124,
+      "claim": "Merge gate of f6ca550, Release r14244: 1.19x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 125,
+      "line_end": 125,
+      "claim": "pbench2 Debug r14327: 4.09x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 126,
+      "line_end": 126,
+      "claim": "pbench2 Release r14327: 1.25x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 127,
+      "line_end": 127,
+      "claim": "Merge gate of 5b459c2, Debug r14327: 3.94x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 128,
+      "line_end": 128,
+      "claim": "Merge gate of 5b459c2, Release r14327: 1.35x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 129,
+      "line_end": 129,
+      "claim": "pbench2 Debug r14327: 4.28x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 130,
+      "line_end": 130,
+      "claim": "pbench2 Release r14327: 1.20x; instructions and cache misses."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 131,
+      "line_end": 131,
+      "claim": "Merge gate of 75fd102, Debug r14327: 4.24x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 132,
+      "line_end": 132,
+      "claim": "Merge gate of 75fd102, Release r14327: 1.09x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 133,
+      "line_end": 133,
+      "claim": "pbench2 Debug r14383: 4.58x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 134,
+      "line_end": 134,
+      "claim": "pbench2 Release r14383: 1.71x; instructions."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 135,
+      "line_end": 135,
+      "claim": "Merge gate of f79d9f7, Debug r14383: 4.25x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 136,
+      "line_end": 136,
+      "claim": "Merge gate of f79d9f7, Release r14383: 1.59x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 137,
+      "line_end": 137,
+      "claim": "pbench2 Debug r14383: 3.76x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 138,
+      "line_end": 138,
+      "claim": "pbench2 Release r14383: 1.64x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 139,
+      "line_end": 139,
+      "claim": "Merge gate of b7a5dbe, Debug r14383: 4.21x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 140,
+      "line_end": 140,
+      "claim": "Merge gate of b7a5dbe, Release r14383: 1.66x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 141,
+      "line_end": 141,
+      "claim": "pbench2 Debug r14383: 4.22x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 142,
+      "line_end": 142,
+      "claim": "pbench2 Release r14383: 1.57x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 143,
+      "line_end": 143,
+      "claim": "Merge gate of 6a64653, Debug r14383: 4.35x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 144,
+      "line_end": 144,
+      "claim": "Merge gate of 6a64653, Release r14383: 1.73x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 145,
+      "line_end": 145,
+      "claim": "pbench2 Debug r14383: 4.34x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 146,
+      "line_end": 146,
+      "claim": "pbench2 Release r14383: 1.74x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 147,
+      "line_end": 147,
+      "claim": "Merge gate of 812f965, Debug r14383: 4.09x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 148,
+      "line_end": 148,
+      "claim": "Merge gate of 812f965, Release r14383: 1.74x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 149,
+      "line_end": 149,
+      "claim": "pbench2 Debug r14383: 4.50x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 150,
+      "line_end": 150,
+      "claim": "pbench2 Release r14383: 1.83x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 151,
+      "line_end": 151,
+      "claim": "Merge gate of 5fc97a8, Debug r14383: 4.07x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 152,
+      "line_end": 152,
+      "claim": "Merge gate of 5fc97a8, Release r14383: 1.74x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 153,
+      "line_end": 153,
+      "claim": "pbench2 Debug r14482: 4.19x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 154,
+      "line_end": 154,
+      "claim": "pbench2 Release r14482: 1.61x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 155,
+      "line_end": 155,
+      "claim": "Merge gate, Debug r14482: 4.29x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 156,
+      "line_end": 156,
+      "claim": "Merge gate, Release r14482: 1.65x."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 2078,
+      "line_end": 2116,
+      "claim": "The cost of a wrong argument."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 2046,
+      "line_end": 2076,
+      "claim": "The cost of an unknown message: what a C++ exception costs per frame."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 2013,
+      "line_end": 2044,
+      "claim": "INTERPRETs in called routines, trapped errors: seconds before, now and interpreted."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/ootest/error_bench.rex",
+      "claim": "The cost of a trapped error, by kind."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1982,
+      "line_end": 2011,
+      "claim": "Loops of INTERPRETs: seconds before, now and interpreted."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/rules/LoopRoll.cls",
+      "claim": "Which loops are rolled, and their text."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1949,
+      "line_end": 1966,
+      "claim": "Calls on the hot paths: what was dear and what was done."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1911,
+      "line_end": 1928,
+      "claim": "The generator 14 times faster; rx::Append; the forced collections."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1930,
+      "line_end": 1947,
+      "claim": "Why the Release ratio moves: instructions and cache misses."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1854,
+      "line_end": 1868,
+      "claim": "The noisy sitting and the instruction count: +0.7%."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1769,
+      "line_end": 1787,
+      "claim": "The slow Debug lane and the alternated control run of main and a2e20a3."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1692,
+      "line_end": 1722,
+      "claim": "The slow Debug lane and the alternated control run under r14150 and r13949."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1642,
+      "line_end": 1654,
+      "claim": "The slow sitting and the control run of two builds."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1495,
+      "line_end": 1529,
+      "claim": "INTERPRET cost: callgrind per INTERPRET and wall times, before and after."
+    },
+    {
+      "artifact": "rx2cpp-bd690ab9.zip",
+      "sha256": "598c7ad640b57179dd41d52f61a8209f847972ab444ce587d9468f104ac5ab64",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1075,
+      "line_end": 1094,
+      "claim": "A/B check method: no cost from FINALLY / THROW; container spread."
+    }
+  ]
+}
