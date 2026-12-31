@@ -1,0 +1,32 @@
+# The branch office. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A read-only controller that keeps the wrong passwords: too few for its people, too many for a thief.
+cage ../models/adbranch.cage
+call Last week the line to head office was down for a day. The branch has a controller of its own, BRDC, a read-only one, and still nobody could sign on there. "What did we buy it for?"
+call A colleague has "opened it up a bit" since, and signed on once at the branch PC to see whether it works. He is olaf (Berg-2026-xy), a Domain Admin.
+call BRDC stands under the desk at the reception. Assume that it will be stolen one day.
+call When the line is down, ann and priya must be able to sign on at BRPC, also the first time. They are the only staff there. Both have a new password since Monday: Spring-2027y.
+call What a thief finds on BRDC must be of no use to him beyond the branch: nobody else's password in force, and no administrator's.
+call Say why the colleague's change did not help the branch, and which password had to be made new.
+good DC1: New-ADGroup Branch-Staff Global; Add-ADGroupMember Branch-Staff ann,priya,(Get-ADComputer BRPC); Add-ADDomainControllerPasswordReplicationPolicy BRDC -AllowedList Branch-Staff
+good DC1: New-ADUser olaf -AccountPassword (ConvertTo-SecureString 'Berg-2026-xy' -AsPlainText -Force) -Enabled $true; Add-ADGroupMember 'Domain Admins' olaf
+good BRDC: replicate
+good DC1: repadmin /rodcpwdrepl BRDC DC1 "CN=ann,OU=Finance,DC=shop,DC=example" "CN=priya,OU=Finance,DC=shop,DC=example" "CN=BRPC,CN=Computers,DC=shop,DC=example"
+fault DC1: Remove-ADGroupMember Branch-Staff ann,priya,(Get-ADComputer BRPC) -Confirm:$false; Remove-ADDomainControllerPasswordReplicationPolicy BRDC -DeniedList Administrators,'Denied RODC Password Replication Group' -Confirm:$false; Add-ADGroupMember 'Allowed RODC Password Replication Group' 'Domain Admins'
+fault DC1: foreach ($n in 'ann','priya') { Set-ADAccountPassword $n -Reset -NewPassword (ConvertTo-SecureString 'Spring-2027y' -AsPlainText -Force) }
+fault BRDC: replicate
+fault BRPC: logon olaf Berg-2026-xy
+fault BRPC: logoff
+fault DC1: wait 1h
+must BRDC may keep ann's password = DC1: Get-ADAccountResultantPasswordReplicationPolicy ann BRDC => Allow
+must and priya's = DC1: Get-ADAccountResultantPasswordReplicationPolicy priya BRDC => Allow
+must and that of their computer = DC1: Get-ADAccountResultantPasswordReplicationPolicy (Get-ADComputer BRPC) BRDC => Allow
+must ann's is there before the line goes = DC1: (Get-ADDomainControllerPasswordReplicationPolicyUsage BRDC -RevealedAccounts).Name -contains 'ann' => True
+must priya's too = DC1: (Get-ADDomainControllerPasswordReplicationPolicyUsage BRDC -RevealedAccounts).Name -contains 'priya' => True
+must the computer's too = DC1: (Get-ADDomainControllerPasswordReplicationPolicyUsage BRDC -RevealedAccounts).Name -contains 'BRPC' => True
+must olaf's password in force is not there = DC1: (Get-ADDomainControllerPasswordReplicationPolicyUsage BRDC -RevealedAccounts).Name -contains 'olaf' => False
+must and may not come back = DC1: Get-ADAccountResultantPasswordReplicationPolicy olaf BRDC => Deny
+must nor any administrator's = DC1: Get-ADAccountResultantPasswordReplicationPolicy Administrator BRDC => Deny
+must nor that of somebody at head office = DC1: Get-ADAccountResultantPasswordReplicationPolicy tom BRDC => Deny
+same DC1: (Get-ADGroupMember 'Domain Admins').Name | Sort-Object
+same DC1: (Get-ADDomainController BRDC).IsReadOnly
+same DC1: (Get-ADUser -Filter 'Enabled -eq $true').Name | Sort-Object

@@ -1,0 +1,32 @@
+# Nine ports. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# The checklist for a firewall between controllers was followed to the letter, and it was one line short.
+cage ../models/adcloud.cage
+call Ann left on Friday, and her account was disabled at head office on DC1 that evening. On Monday she can still sign on at the PC FARPC, which uses the controller in the cloud, DC2. Her password is Winter-2026x.
+call She had left once before and was taken back for a week. The network people say: "We only tidied up what the cloud's group ad may send out. What stays open is every port of our list for domain controllers: 53, 88, 135, 389, 445, 464, 636, 3268 and 3269. We tested 135, and it is open."
+call Lock Ann out everywhere, and see to it that the next leaver is locked out too. Do not simply open everything again. Say what was wrong.
+good IBMC: sg-delete-rule ad out all 0.0.0.0/0 0-65535
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 53-53
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 88-88
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 135-135
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 389-389
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 445-445
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 464-464
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 636-636
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 3268-3268
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 3269-3269
+good IBMC: sg-rule ad out allow tcp 10.0.10.5/32 49152-65535
+good DC1: Disable-ADAccount ann
+good DC2: replicate
+fault DC1: Enable-ADAccount ann
+fault DC2: replicate
+fault IBMC: sg-delete-rule ad out tcp 10.0.10.5/32 49152-65535
+fault DC1: Disable-ADAccount ann
+fault DC2: replicate
+must ann cannot sign on by the controller in the cloud = FARPC: logon ann Winter-2026x => disabled
+must ann cannot sign on at head office = HQPC: logon ann Winter-2026x => disabled
+must priya still signs on by DC2 = FARPC: logon priya Winter-2026x => Signed in as priya by DC2
+must the controllers replicate again = DC2: status => failures since then 0; the last attempt was successful.
+must the cloud may still not reach other machines at home = IBMC: test 10.3.1.5 10.0.10.40 tcp 49667 => DROP
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
+same DC1: Get-ADUser -Filter * | Sort-Object SamAccountName | ForEach-Object { $_.DistinguishedName }
+same CORE: show running-config
