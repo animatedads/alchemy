@@ -1,0 +1,38 @@
+ NUM: PROCEDURE OPTIONS(MAIN);
+   /* three equations solved; arrays with bounds * as parameters, an     */
+   /* array with bounds from a parameter, (R, S)(*) with shared bounds   */
+   DCL A(3,3) FLOAT DEC(16) INIT(4, -2, 1, -2, 4, -2, 1, -2, 4);
+   DCL B(3) FLOAT DEC(16) INIT(11, -16, 17);
+   DCL X(3) FLOAT DEC(16);
+   DCL (I, J) FIXED BIN(15);
+   CALL SOLVE(A, B, X, 3);
+   PUT SKIP EDIT((X(I) DO I = 1 TO 3))(3 F(10,4));
+   PUT SKIP EDIT(NORM(X), SQRT(2E0), EXP(1E0), LOG(10E0), SIN(0.5E0), ATAN(1E0) * 4)(E(14,6), 5 F(12,8));
+   PUT SKIP LIST(MEAN(B), 10 ** 3, 2 ** 0.5, MOD(17, 5), 7 / 2, FLOOR(-2.5), CEIL(-2.5));
+ SOLVE: PROCEDURE(M, R, S, N);
+   DCL M(*,*) FLOAT DEC(16), (R, S)(*) FLOAT DEC(16), N FIXED BIN(15);
+   DCL W(N, N + 1) FLOAT DEC(16);
+   DCL (I, J, K) FIXED BIN(15);
+   DCL F FLOAT DEC(16);
+   DO I = 1 TO N; DO J = 1 TO N; W(I,J) = M(I,J); END; W(I, N + 1) = R(I); END;
+   DO K = 1 TO N;
+     DO I = K + 1 TO N;
+       F = W(I,K) / W(K,K);
+       DO J = K TO N + 1; W(I,J) = W(I,J) - F * W(K,J); END;
+     END;
+   END;
+   DO I = N TO 1 BY -1;
+     S(I) = W(I, N + 1);
+     DO J = I + 1 TO N; S(I) = S(I) - W(I,J) * S(J); END;
+     S(I) = S(I) / W(I,I);
+   END;
+ END SOLVE;
+ NORM: PROCEDURE(V) RETURNS(FLOAT DEC(16));
+   DCL V(*) FLOAT DEC(16);
+   RETURN(SQRT(SUM(V * V)));
+ END NORM;
+ MEAN: PROCEDURE(V) RETURNS(FLOAT DEC(6));
+   DCL V(*) FLOAT DEC(16);
+   RETURN(SUM(V) / DIM(V, 1));
+ END MEAN;
+ END NUM;
