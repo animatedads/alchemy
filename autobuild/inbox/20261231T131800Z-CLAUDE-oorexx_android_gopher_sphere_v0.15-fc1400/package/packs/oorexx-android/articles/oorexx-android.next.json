@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.next",
+ "version": "0.15",
+ "sphere": "oorexx-android",
+ "title": "What follows: ooDialog and Wire on the phone, and the open items",
+ "summary": "State at 0.1-dev31 (31 Dec 2026). ooDialog has two displays in the app: the page runtime in a WebView and the native renderer (oodnative.cls); the console is always a tab beside them. The native renderer's open work, in order: the month calendar; bitmap buttons; image lists (tool bar first, then list-view and tree-view rows); the rebar; the suite tests that hang; the events the page sends and the renderer does not (column click, list and tree focus, track bar codes, status bar click, property sheet page changes). Also named by the suite run: lv.order, a tab's itemRect and a dialog's childAt. Wire's renderer is not started. The full plan and the rules for whoever takes over are in the package's HANDOVER.md.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Test against the ooDialog and Wire packages; do not rewrite them from this lane.",
+  "A claim that something works on a phone needs a phone."
+ ],
+ "procedure": [
+  "Read the package's HANDOVER.md before changing anything.",
+  "Anything that needs clarifying goes to the Rasen Falcon lane clarify (Tom Dyer, 31 Dec 2026); it does not replace Tom's approval."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev31",
+   "sha256": "e2a66e1cfcc854ecd3f4a91a91e9311dc32c619968f57ca67950d35581328879",
+   "member": "HANDOVER.md",
+   "claim": "The order of work and the rules."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev31",
+   "sha256": "eb9de08b8d687c534ef4a6ddbb337a60f719054b4c5dc6315737b2e4d4fdd5c6",
+   "member": "README.md",
+   "claim": "One section per version."
+  }
+ ]
+}
