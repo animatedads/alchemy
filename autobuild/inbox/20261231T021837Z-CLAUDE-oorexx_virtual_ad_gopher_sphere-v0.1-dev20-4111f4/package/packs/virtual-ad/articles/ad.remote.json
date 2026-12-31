@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "ad.remote",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev20",
+ "title": "PowerShell remoting under the rules of the domain",
+ "section": "use",
+ "summary": "Invoke-Command and Enter-PSSession between the machines of a domain, controllers too. The remoting is of lane steel-cage-machines; who may come in, and as whom, is decided here.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "In come members of Administrators and Remote Management Users of the target. A PC has local groups; a controller has those of the domain",
+  "The groups are those in the ticket: klist purge after a change of groups",
+  "The guest has nothing to show at a third machine. At a PC the AD cmdlets are such a second hop; at a controller they work with its own directory",
+  "Windows Server listens at first, Windows 11 does not",
+  "Use names, not addresses",
+  "whatif with remoting is not modelled: a rehearsal cannot undo what is done at another machine",
+  "Not modelled: -Credential, CredSSP, delegation, New-PSSession"
+ ],
+ "procedure": [
+  "BRPC: Enable-PSRemoting -Force, as an administrator",
+  "BRPC: Add-LocalGroupMember 'Remote Management Users' SHOP\\GG-Support",
+  "DC1: gpme 'Remote help' computer local-group 'Remote Management Users' GG-Support, and ... computer service WinRM automatic : the same for every PC",
+  "HQPC: Invoke-Command BRPC { hostname; whoami }",
+  "HQPC: Enter-PSSession DC1, and exit",
+  "sh bin/cage.sh matches/remote.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev20/src/AdRemote.cls",
+   "sha256": "1c941fe92c61e771242772b5d176174ff561376115f21b6ab4976b594bbdee01",
+   "claim": "AdLocal: the groups; AdRemoteGate: who comes in"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev20/src/VirtualAd.cls",
+   "sha256": "f690466287ac191486b385a17d1023fbba51c6d2cbd455976c7d5bb9a9207581",
+   "claim": "CageDcDoor: a controller as a seat and as a machine"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev20/tests/test_remote.rex",
+   "sha256": "56bf67a4c4e04f734ad1bfcd88ea600369a81e6a47060011c042ea23b969ad95",
+   "claim": "80 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev20/matches/remote.match",
+   "sha256": "24538cb12c88242c8d5ec8249ca48e7fe115372a02721d3fc8438d9fd3722dd8",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T013913Z-0dcfe7985408-ad17e955: 1318 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
