@@ -655,6 +655,71 @@ NOIOS    MVC   LBUF(N5L),N5
          B     OUT
 NOLOGGER MVC   LBUF(L'N6),N6
          B     OUT
+*  D J,name: is the job or the task there, and in which address
+*  space. From the table of the address spaces: the name of a job
+*  at X'AC' of its block, of a started task or a TSO user at X'B0'.
+DJOB     ST    R10,BACK
+         MVC   DJN,BLANKS
+         LA    R1,2(,R8)
+         LA    R2,DJN
+         LA    R0,8
+DJ1      CLI   0(R1),C' '
+         BNH   DJ2
+         CLI   0(R1),C','
+         BE    DJ2
+         MVC   0(1,R2),0(R1)
+         LA    R1,1(,R1)
+         LA    R2,1(,R2)
+         BCT   R0,DJ1
+DJ2      LA    R1,H115
+         BAL   R14,HEAD
+         BAL   R10,OUT
+         L     R2,16
+         L     R2,X'22C'(,R2)      the address spaces
+         L     R3,X'204'(,R2)
+         LA    R4,X'210'(,R2)
+         MVI   DJFOUND,0
+DJ3      TM    0(R4),X'80'         not in use
+         BO    DJ8
+         L     R5,0(,R4)
+         MVI   DJKIND,C'J'
+         L     R6,X'AC'(,R5)
+         LTR   R6,R6
+         BNZ   DJ4
+         MVI   DJKIND,C'S'
+         L     R6,X'B0'(,R5)
+         LTR   R6,R6
+         BZ    DJ8
+DJ4      CLC   0(8,R6),DJN
+         BNE   DJ8
+         MVC   LBUF+1(8),DJN
+         MVC   LBUF+11(1),DJKIND
+         MVC   LBUF+14(2),=C'A='
+         LH    R1,X'24'(,R5)       the number of the address space
+         LA    R15,4
+         LA    R14,LBUF+19
+DJ5      LR    R0,R1
+         N     R0,=F'15'
+         CH    R0,=H'9'
+         BH    DJ6
+         A     R0,=F'240'
+         B     DJ7
+DJ6      A     R0,=F'183'
+DJ7      STC   R0,0(,R14)
+         SRL   R1,4
+         BCTR  R14,0
+         BCT   R15,DJ5
+         BAL   R10,OUT
+         MVI   DJFOUND,1
+DJ8      LA    R4,4(,R4)
+         BCT   R3,DJ3
+         CLI   DJFOUND,0
+         BNE   DJ9
+         MVC   LBUF+1(8),DJN
+         MVC   LBUF+10(9),=C'NOT FOUND'
+         BAL   R10,OUT
+DJ9      L     R10,BACK
+         BR    R10
 *  D ASM: the page data sets, from the table of the paging supervisor
 *  (measured on the running system: lines of 64 bytes behind a head
 *  of 80, the kind at 8, not in use at 9, slots at 16, free slots at
@@ -750,7 +815,21 @@ HTRIMMED DS    0H
 HOPER    CR    R5,R7
          BNH   HEXIT
          LA    R8,0(R7,R6)         its operand
-         LA    R9,HTAB
+         CLC   0(2,R8),HJC         D J,name: one job, as on z/OS
+         BNE   HLOOK0              (D J,L is the list of this system)
+         LA    R15,0(R5,R6)
+         LA    R14,3(,R8)
+         CR    R14,R15
+         BH    HLOOK0
+         CLI   2(R8),C'L'
+         BNE   HMINE
+         CR    R14,R15
+         BNL   HLOOK0
+         CLI   0(R14),C' '
+         BE    HLOOK0
+         CLI   0(R14),C','
+         BNE   HMINE
+HLOOK0   LA    R9,HTAB
 HLOOK    CLI   0(R9),0
          BE    HEXIT
          SR    R1,R1
@@ -796,6 +875,7 @@ H100     DC    H'126'
 HD       DC    C'D '
 HDISP    DC    C'DISPLAY '
 HF       DC    C'F AOSZ,'
+HJC      DC    C'J,'
 HTAB     DC    AL1(7),CL8'IPLINFO',AL1(7),CL8'SYMBOLS'
          DC    AL1(4),CL8'JES2'
          DC    AL1(7),CL8'PARMLIB',AL1(4),CL8'PROG'
@@ -1005,10 +1085,15 @@ ATAB     DC    AL1(6),AL3(0),CL8'IPLINFO',A(IPLINFO)
          DC    AL1(5),AL3(0),CL8'LOGGER',A(NOLOGGER)
          DC    AL1(2),AL3(0),CL8'ASM',A(ASM)
          DC    AL1(1),AL3(0),CL8'JQ',A(JQ)
+         DC    AL1(1),AL3(0),CL8'J,',A(DJOB)
          DC    AL1(3),AL3(0),CL8'JES2',A(JES)
          DC    X'FF'
 MDAYS    DC    AL1(31,28,31,30,31,30,31,31,30,31,30,31)
 H200     DC    CL8'IEE200I',CL24'DISPLAY ASM'
+H115     DC    CL8'IEE115I',CL24'ACTIVITY'
+DJN      DC    CL8' '
+DJFOUND  DC    X'00'
+DJKIND   DC    C' '
 H254     DC    CL8'IEE254I',CL24'IPLINFO DISPLAY'
 H251     DC    CL8'IEE251I',CL24'PARMLIB DISPLAY'
 H450     DC    CL8'CSV450I',CL24'PROG,APF DISPLAY'

@@ -14,23 +14,23 @@ SAME     J TASKASM                                      | z/OS: C=0000 L=0000 G=
 SAME     T SUBMIT 'HERC01.TASK.CNTL(BR14)' ;; STATUS HE | z/OS: SUBMITTED && HERC01B     | here: JOB HERC01B(JOB00008) SUBMITTED
 SAME     T OUTPUT HERC01B PRINT(*)                      | z/OS: IEFBR14                  | here: J E S 2 J O B L O G
 SAME     O D T                                          | z/OS: IEE136I                  | here: 10.04.14 IEE136I LOCAL: TIME=10.04.14 DATE=2026.361 UTC: TIME=09.04.14
-SAME     O D A,L                                        | z/OS: JES2                     | here: 10.04.24 IEE102I 10.04.24 26.361 ACTIVITY 618
+SAME     O D A,L                                        | z/OS: JES2                     | here: 10.04.23 IEE102I 10.04.23 26.361 ACTIVITY 618
 SAME     O D U,DASD,ONLINE                              | z/OS: TK5RES                   | here: 10.04.35 IEE450I 10.04.35 UNIT STATUS 620
-MISSING  O D J,JES2                                     | z/OS: JES2                     | here: 10.04.44 IEE535I D INVALID PARAMETER
-DIFFERS  O D R,L                                        | z/OS: IEE112I || NO OUTSTANDIN | here: 10.04.56 IEE110I 10.04.56 PENDING REQUEST 624
+SAME     O D J,JES2                                     | z/OS: JES2                     | here: 10.04.43 STC 11 IEE115I 10.04.43 ACTIVITY
+DIFFERS  O D R,L                                        | z/OS: IEE112I || NO OUTSTANDIN | here: 10.04.55 IEE110I 10.04.55 PENDING REQUEST 626
 SAME     J TASKJOBS                                     | z/OS: S1=0000                  | here: S1=0000
-SAME     O D A,L                                        | z/OS: ASKJOB                   | here: 10.05.09 IEE102I 10.05.09 26.361 ACTIVITY 644
-SAME     O D R,L                                        | z/OS: ASKJOB WAITS             | here: 10.05.09 IEE110I 10.05.09 PENDING REQUEST 646
-SAME     O $DJ'HELDJOB'                                 | z/OS: $HASP890 && HELDJOB      | here: 10.05.12 STC 11 JOB00011 $HASP890 JOB(HELDJOB) STATUS=(AWAITING EXECUT
-SAME     O $AJ'HELDJOB'                                 | z/OS: HELDJOB                  | here: 10.05.21 JOB 11 $HASP000 HELDJOB RELEASED
-SAME     O C ASKJOB                                     | z/OS: IEE301I                  | here: 10.05.30 IEE301I ASKJOB CANCEL COMMAND ACCEPTED
-SAME     O $DJ'ASKJOB'                                  | z/OS: $HASP890 && ASKJOB       | here: 10.05.42 STC 11 JOB00010 $HASP890 JOB(ASKJOB) STATUS=(AWAITING OUTPUT)
-SAME     O $PJ'ASKJOB'                                  | z/OS: $HASP250                 | here: 10.05.51 JOB 10 $HASP000 ASKJOB PRT LOCAL PUN LOCAL PRIO 1 PURGE ANY
-SAME     O $D JOBQ                                      | z/OS: $HASP003 || $HASP890     | here: 10.06.05 STC 11 $HASP003 RC=(52),D - NO SELECTABLE ENTRIES FOUND MATCH
-SAME     O S DEALLOC                                    | z/OS: DEALLOC                  | here: 10.06.15 STC 30 $HASP100 DEALLOC ON STCINRDR
+SAME     O D A,L                                        | z/OS: ASKJOB                   | here: 10.05.07 IEE102I 10.05.07 26.361 ACTIVITY 646
+SAME     O D R,L                                        | z/OS: ASKJOB WAITS             | here: 10.05.08 IEE110I 10.05.08 PENDING REQUEST 648
+SAME     O $DJ'HELDJOB'                                 | z/OS: $HASP890 && HELDJOB      | here: 10.05.10 STC 11 JOB00011 $HASP890 JOB(HELDJOB) STATUS=(AWAITING EXECUT
+SAME     O $AJ'HELDJOB'                                 | z/OS: HELDJOB                  | here: 10.05.20 JOB 11 $HASP000 HELDJOB RELEASED
+SAME     O C ASKJOB                                     | z/OS: IEE301I                  | here: 10.05.29 IEE301I ASKJOB CANCEL COMMAND ACCEPTED
+SAME     O $DJ'ASKJOB'                                  | z/OS: $HASP890 && ASKJOB       | here: 10.05.40 STC 11 JOB00010 $HASP890 JOB(ASKJOB) STATUS=(AWAITING OUTPUT)
+SAME     O $PJ'ASKJOB'                                  | z/OS: $HASP250                 | here: 10.05.50 JOB 10 $HASP000 ASKJOB PRT LOCAL PUN LOCAL PRIO 1 PURGE ANY
+SAME     O $D JOBQ                                      | z/OS: $HASP003 || $HASP890     | here: 10.06.04 STC 11 $HASP003 RC=(52),D - NO SELECTABLE ENTRIES FOUND MATCH
+SAME     O S DEALLOC                                    | z/OS: DEALLOC                  | here: 10.06.13 STC 30 $HASP100 DEALLOC ON STCINRDR
 DIFFERS  O V 00D,OFFLINE                                | z/OS: IEE303I                  | here: 
-SAME     O V 00D,ONLINE                                 | z/OS: IEE302I                  | here: 10.06.35 IEE302I 00D ONLINE
-SAME     O D TS,L                                       | z/OS: HERC01                   | here: 10.06.47 IEE102I 10.06.47 26.361 ACTIVITY 700
+SAME     O V 00D,ONLINE                                 | z/OS: IEE302I                  | here: 10.06.33 IEE302I 00D ONLINE
+SAME     O D TS,L                                       | z/OS: HERC01                   | here: 10.06.45 IEE102I 10.06.45 26.361 ACTIVITY 702
 SAME     O SE 'HELLO FROM THE OPERATOR',USER=(HERC01)   | z/OS: -                        | here: 
 SAME     T LISTCAT LEVEL(HERC01)                        | z/OS: HERC01.TASK.CNTL         | here: HELLO FROM THE OPERATOR CN(03) LISTCAT LEVEL(HERC01)
 SAME     T SEND 'HELLO THERE' USER(HERC01)              | z/OS: HELLO THERE              | here: HELLO THERE HERC01
@@ -40,10 +40,10 @@ SAME     T DELETE TASK.CNTL ;; DELETE TASK.EXEC ;; DELE | z/OS: DELETED         
 
 JCL                  same   7   differs   0   missing   1
 clist                same   1   differs   0   missing   0
-console              same   3   differs   1   missing   1
+console              same   4   differs   1   missing   0
 jobs                 same   2   differs   0   missing   0
 library              same   3   differs   0   missing   0
 operator             same  12   differs   1   missing   0
 rexx                 same   3   differs   0   missing   0
 tso                  same   4   differs   0   missing   0
-z/OS at a 3270: 35 of 39 the same, 2 work with another answer, 2 missing
+z/OS at a 3270: 36 of 39 the same, 2 work with another answer, 1 missing
