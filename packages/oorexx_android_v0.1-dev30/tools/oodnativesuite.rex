@@ -1,0 +1,80 @@
+/* oodnativesuite.rex: ooDialog/WASM's suite against ooDialog's NATIVE renderer on the
+   stand-in.  For each test (a .rex with a .expect beside it) it runs tests/oodsteps.rex
+   in hosttest, takes the program's own lines and sets them against the .expect file.
+   A running line is printed for each test as it ends, so a run is never a black box;
+   the full record of every test is written to the log.
+   usage: rexx oodnativesuite.rex HOSTTEST LIBS FILES TREE LOG TEST.rex [TEST.rex ...]
+     HOSTTEST  the stand-in (out/x86_64/hosttest)      LIBS   its library folder
+     FILES     the app's files folder (rexx.img, the classes, oodsteps.rex)
+     TREE      the folder the test programs run in (their pictures and resources)
+     LOG       a file for the record
+   Answers: SAME (the lines are the .expect's), DIFFERENT, HUNG (40 s), NO EXPECT.
+   The last line: NATIVESUITE same N of M (different D, hung H); gaps named: ...
+   Exit code 0 always: this is a measure, not a gate.
+   Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).                                  */
+parse arg host libs files tree log tests
+if tests = "" then do
+  say "usage: rexx oodnativesuite.rex HOSTTEST LIBS FILES TREE LOG TEST.rex [TEST.rex ...]"
+  return 2
+end
+record = .stream~new(log)
+record~open("write replace")
+same = 0; different = 0; hung = 0; count = 0
+gaps = .table~new
+do test over tests~makeArray(" ")
+  if test == "" then iterate
+  count = count + 1
+  name = filespec("name", test)
+  expect = test~left(test~lastPos(".") - 1) || ".expect"
+  lines = .array~new
+  command = "cd" tree "&& OOD_RENDERER=native ANDROIDFAKE=1 LD_LIBRARY_PATH="libs "timeout 40" host files files"/oodsteps.rex --dir" tree "--arg" test "2>&1"
+  address system command with output using (lines)
+  code = rc
+  got = .array~new
+  steps = ""
+  do line over lines
+    if line~left(4) \== "OUT|" then iterate
+    line = line~substr(5)
+    if line~left(6) == "STEPS " then steps = line
+    else if line~pos("not made yet: ") > 0 then do
+      parse var line "not made yet: " gap "]"
+      if gaps[gap] == .nil then gaps[gap] = name
+    end
+    else if line~left(12) \== "STEP FAILED:" then got~append(line)
+  end
+  wanted = .array~new
+  if SysFileExists(expect) then do
+    stream = .stream~new(expect)
+    wanted = stream~arrayIn
+    stream~close
+  end
+  select
+    when code == 124 then do; verdict = "HUNG"; hung = hung + 1; end
+    when \SysFileExists(expect) then verdict = "NO EXPECT"
+    when got~makeString("L", "0a"x)~strip("T", "0a"x) == wanted~makeString("L", "0a"x)~strip("T", "0a"x) then do; verdict = "SAME"; same = same + 1; end
+    otherwise verdict = "DIFFERENT"; different = different + 1
+  end
+  say verdict~left(10) name~left(34) steps
+  record~lineout("====" verdict name steps)
+  if verdict \== "SAME" then do
+    record~lineout("-- got")
+    record~arrayOut(got)
+    record~lineout("-- wanted")
+    record~arrayOut(wanted)
+    do line over lines
+      if line~left(4) == "TRC|" | line~pos("STEP FAILED") > 0 | line~pos("not made yet") > 0 then record~lineout("   " line)
+    end
+  end
+end
+record~close
+named = ""
+do gap over gaps~allIndexes~sort
+  named = named || "; " || gap
+end
+say "NATIVESUITE same" same "of" count "(different" different || ", hung" hung || "); gaps named:" named~substr(3)
+return 0
+
+::routine module_version
+  return "0.1-dev30"
+::routine module_lastChanged
+  return "2026-12-31"
