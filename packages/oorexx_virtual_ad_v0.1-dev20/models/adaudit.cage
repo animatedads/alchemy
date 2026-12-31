@@ -1,0 +1,16 @@
+# Two sites, and one table for the security logs of both. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch    CORE
+vlan      10  HQ
+vlan      20  BRANCH
+router    EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses      AdCollector.cls
+uses      CageRinger.cls
+dc        DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 site HQ load ./people.ps1
+dc        DC2     10.0.20.5 vlan 20 port 2    shop.example site BRANCH
+ringer    DB      10.0.10.30 vlan 10 port 7
+collector LOG1    10.0.10.9 vlan 10 port 6    shop.example ringer 10.0.10.30 dns 10.0.10.5,10.0.20.5
+adpc      HQPC    10.0.10.50 vlan 10 port 3   shop.example dns 10.0.10.5,10.0.20.5
+adpc      BRPC    10.0.20.50 vlan 20 port 4   shop.example dns 10.0.20.5,10.0.10.5
+linux     WEB     10.0.10.40 vlan 10 port 5   Debian 12 with bash.
+# Ringer checks no passwords. So only the collector may come to its port
+at CORE: configure terminal; ip access-list extended AUDIT; permit tcp host 10.0.10.9 any eq 3306; deny tcp any any eq 3306; permit ip any any; exit; interface GigabitEthernet0/7; ip access-group AUDIT out; end
