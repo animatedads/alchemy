@@ -1,0 +1,47 @@
+{"tool": "try", "verb": "open", "value": "SHOP"}
+{"tool": "begin", "title": "Look up a customer", "goal": "You see the name, the balance and the credit limit of a customer."}
+{"tool": "step", "verb": "open", "value": "SHOP"}
+{"tool": "expect", "words": "Customer Maintenance"}
+{"tool": "step", "verb": "type", "label": "Customer number", "value": "1042"}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "Smith"}
+{"tool": "end"}
+{"tool": "begin", "title": "Change a credit limit", "goal": "The customer has the new limit, in whole pounds.", "needs": "Look up a customer"}
+{"tool": "step", "verb": "type", "label": "New limit", "value": "2000", "note": "Left empty, the limit stays as it is."}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "Kept"}
+{"tool": "expect", "words": "2000 whole pounds"}
+{"tool": "end"}
+{"tool": "begin", "title": "Change a name", "goal": "The customer has the new name.", "needs": "Look up a customer"}
+{"tool": "step", "verb": "type", "label": "Name", "value": "Lee"}
+{"tool": "undo"}
+{"tool": "step", "verb": "erase", "label": "Name"}
+{"tool": "step", "verb": "type", "label": "Name", "value": "Lee"}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "Kept"}
+{"tool": "expect", "words": "Name: Lee"}
+{"tool": "end"}
+{"tool": "begin", "title": "Add a customer", "goal": "A new customer is in the file."}
+{"tool": "step", "verb": "open", "value": "SHOP"}
+{"tool": "step", "verb": "type", "label": "Customer number", "value": "777"}
+{"tool": "step", "verb": "type", "label": "Name", "value": "Brown"}
+{"tool": "step", "verb": "type", "label": "New limit", "value": "15"}
+{"tool": "step", "verb": "press", "label": "PF6"}
+{"tool": "expect", "words": "A new customer"}
+{"tool": "end"}
+{"tool": "begin", "title": "Leave the program", "goal": "The screen is empty again."}
+{"tool": "step", "verb": "open", "value": "SHOP"}
+{"tool": "step", "verb": "press", "label": "PF3"}
+{"tool": "expect", "words": "SHOP has ended"}
+{"tool": "step", "verb": "press", "label": "Clear"}
+{"tool": "expect", "words": "(the screen is empty)"}
+{"tool": "end"}
+{"tool": "begin", "title": "Find out whether a number is free", "goal": "You know whether you can give this number to a new customer."}
+{"tool": "step", "verb": "open", "value": "SHOP"}
+{"tool": "step", "verb": "type", "label": "Customer number", "value": "42"}
+{"tool": "step", "verb": "press", "label": "Enter"}
+{"tool": "expect", "words": "There is no customer with this number"}
+{"tool": "end"}
+{"tool": "message", "words": "There is no customer with this number", "means": "Nobody in the file has this number.", "do": "You can give it to a new customer. When you looked for somebody, type the number again."}
+{"tool": "gaps"}
+{"tool": "check"}
