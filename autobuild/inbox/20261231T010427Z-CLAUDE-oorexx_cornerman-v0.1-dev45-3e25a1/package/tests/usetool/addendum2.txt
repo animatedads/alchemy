@@ -1,0 +1,8 @@
+Cornerman core v0.1-dev45: tools of another plugin that are used only when they are there.  Written before the code, 31 December 2026, 00:15 UTC.
+Architecture: Tom Dyer (31 December 2026, 00:13: "Correct. Continue" to the proposal: the core lets a plugin name tools that it uses only if they are there, so that one Ringside has a web site or a Steel Cage as its target).  Claude (Fable 5.2).
+Why: PT02 refuses a plugin when a plugin whose tool it names is not installed. That is right for a plugin that cannot work without the other, and wrong for a plugin with several possible targets.
+PT11 The manifest may also have requires.tools_optional, with the same form as requires.tools. A name that is in both lists, or twice, or the plugin's own, or no tool name, refuses the manifest with the reason; the two lists together name at most 20 tools.
+PT12 At load a name of requires.tools_optional refuses nothing: the plugin loads when the other plugin is not in the plugins.book, is placed in the core, or has no such tool. A plugin in its own MI may not have the list, as with requires.tools.
+PT13 context~tool for such a name: when the other plugin is loaded, in its own MI, and its tool asks no LLM, the call is as for a name of requires.tools, with every check of PT03 to PT08 and the 8 passes of PT10. Otherwise the answer is NONE with why NOT_THERE and the reason, and nothing leaves the core.
+PT14 context~hasTool(name) is true when a use of that tool could be carried now by these rules, for a name of either list; false for any other name. It carries nothing and asks nobody.
+PV24 The versions: ShCornerman, CmPluginManifest, CmPluginContext, CmPluginRegistry and CmAskDesk are 0.1-dev45; every other module keeps its version.

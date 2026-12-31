@@ -1,0 +1,97 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "judge",
+ "version": "0.1",
+ "title": "Test plugin <judge>",
+ "summary": "dev36 test fixture judge",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "JudgeSurface.cls",
+    "sha256": "3c9ce5fca49a579972d7f1221834a8bfb85131ada958e0864cfcec82fdc3622d"
+   }
+  ],
+  "main": "JudgeSurface.cls"
+ },
+ "surface": "JudgeSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev36"
+ },
+ "scopes": {
+  "judge.read": "READONLY",
+  "judge.use": "USER"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "log",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "tools": [
+  {
+   "name": "judge.askit",
+   "title": "askit",
+   "description": "Test tool askit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "additionalProperties": false
+   },
+   "method": "ASKIT",
+   "scope": "judge.read",
+   "effect": "READ",
+   "idempotent": true,
+   "asks": "LLM"
+  },
+  {
+   "name": "judge.silent",
+   "title": "silent",
+   "description": "Test tool silent.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SILENT",
+   "scope": "judge.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "name": "judge",
+   "path": "/api/judge/",
+   "method": [
+    "POST"
+   ],
+   "handler": "doorJudge",
+   "scope": "judge.use",
+   "effect": "WRITE",
+   "asks": "LLM"
+  }
+ ],
+ "meters": [
+  "judge.decisions"
+ ],
+ "events": [
+  "judge.done"
+ ]
+}

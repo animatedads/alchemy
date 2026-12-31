@@ -1,0 +1,67 @@
+# Cornerman v0.1-dev10: work routed to a competent service, in zone.
+# The first job end to end: transcription.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (7 Dec 2026 20:08: provider gateway for best routing,
+# in zone, and routing at all, not "I can't transcribe this because I don't
+# have the facility"; 8 Dec 11:2x: deployments are listed by Tom and narrowed
+# by company admins; the first job end to end is transcription, recorded
+# transport only; continue).
+# Kit: oorexx_cornerman_provider_gateway_v0.1-dev3 (ChatGPT): CmProviderCatalogue,
+# CmProviderRouter, CmProviderGrade, CmProviderProfileAssembler, CmAdapterCatalogue,
+# CmProviderIntentCompiler, CmProviderZoneGate, CmProviderJobState; the dev9
+# zonal doors (alchemy_secured_dispatch_v0.1-dev6, oorexx_access_roles_v0.1-dev3,
+# StorageZoning.cls as pinned by oorexx_memory_fabric_xtp_candidate8).
+# Expectations: Claude (Opus 5.5), 2026-12-08, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - the service book is <secrets>/services.book, signed with zone.key (one key
+#    for Tom's placements, no new key): one DEPLOYMENT line per qualified
+#    deployment (adapter, service, provider, model, family, revision, base URL,
+#    its four zone-book endpoints, tariff in micro-USD per unit, input bound,
+#    latency, language map, and a zone label for each of the eleven custody
+#    hops) and one EVIDENCE line per deployment (quality, samples, independent,
+#    evidence id, expiry). A deployment whose custody labels disagree with its
+#    endpoints' countries in the zone book is refused at load and logged.
+#  - company admins narrow on the admin console: a deployment turned off for the
+#    company is not offered to its members; they cannot add or widen one.
+#  - the user's key for the deployment's provider comes from the dev1 vault (one
+#    key per provider; its per-call and daily caps bound the quote). A registered
+#    key counts as the account; no synthetic probe is made in dev10.
+#  - the job's zone is the company's personal-data zone, else this node's zone.
+#  - audio is uploaded on the user channel by a one-use transfer ticket (dev7)
+#    and kept sealed; dev10 measures WAV only, so cost comes from the exact
+#    duration; other formats are refused with the reason.
+#  - the job record is durable in the tenant's state; SUBMITTING is written
+#    before any byte is sent; a restart finds it UNKNOWN_BILLING.
+#  - MCP tools: sleeperhold.service.open, .route, .run, .status; web actions:
+#    SERVICE.UPLOADTICKET and SERVICE.CONFIRM (sensitive, one-use ticket); admin
+#    methods SERVICES, SERVICEOFF, SERVICEON. CORNERMAN.USER.READONLY reaches
+#    service.status only.
+#  - the transcript goes back to the model in the run answer (bounded) and is
+#    kept sealed as the job's result; the result's zone policy is derived from
+#    the input's and never wider.
+#  - nothing is live: the recorded transport answers; no credential is probed.
+#
+# The book
+SV01 services.book is read with its MAC under zone.key; without it, or with a bad MAC, the four service tools answer SERVICE_BOOK_UNAVAILABLE and every earlier function still runs; a deployment whose custody labels disagree with its endpoints' countries is refused at load, logged with its id, and never offered
+SV02 the four service tools and the two web actions exist only as actions of the dev9 zonal configuration: the MCP door has no confirm, the web door has no run; CORNERMAN.USER.READONLY may call service.status and is refused METHOD_DENIED on open, route and run
+#
+# Open, upload, route
+SV03 service.open for TRANSCRIBE with language en-GB answers a job id, AWAITING_INPUT and the instruction that the user uploads the audio on the Cornerman site; an operation Cornerman cannot route answers UNSUPPORTED_OPERATION with the operations it can
+SV04 SERVICE.UPLOADTICKET mints a one-use ticket for the job; the upload is kept sealed; a WAV's duration is read exactly from its header; a file that is not WAV is refused UNSUPPORTED_FORMAT with the reason; a second upload after quoting is refused WRONG_STATE
+SV05 service.route for a UKEU tenant at the UKEU node with an OpenAI key registered: PROPOSED, the UKEU deployment, its grade band, cost in micro-USD from the exact duration times the tariff, latency, zone UKEU, a quote that expires in 15 minutes and USER_CONFIRMATION_REQUIRED; the US deployment is not offered and its reason is a ZONE hop
+SV06 with no key registered: NO_ELIGIBLE_ROUTE, each deployment's reason, and the remedy "register a key for <provider> on the Cornerman site"; never another tenant's registration; the answer does not say the work cannot be done when a remedy exists
+SV07 a company admin turns the UKEU deployment off: route answers NO_ELIGIBLE_ROUTE with reason COMPANY_OFF for its members only; turned on again it is offered; an id not in Tom's book is refused NOT_IN_BOOK; a member who is not an admin is refused
+SV08 a quote above the key's per-call cap is not offered (COST); the daily cap counts jobs already run or in flight that day
+#
+# Confirm and run
+SV09 SERVICE.CONFIRM with the sensitive-action ticket and the quote id confirms; a wrong quote id is refused QUOTE_MISMATCH; a quote older than 15 minutes is refused QUOTE_EXPIRED at confirm and at run; run before confirm is refused NOT_CONFIRMED
+SV10 run sends one POST to the deployment's base URL with /v1/audio/transcriptions: multipart with the deployment's model, the language mapped by the deployment (en-GB to en) and the uploaded audio bytes, the key as a bearer header; the key appears in no log line and no answer; the transcript comes back in the answer, is kept sealed, and the job is VERIFIED; a second run is refused ALREADY_RUN and sends nothing
+SV11 the run's zone evidence carries the leg to the deployment's endpoints; with the deployment's provider endpoint expired after confirming, run is refused ZONE_DENIED and sends nothing; inside the method CmProviderZoneGate checkIntent answers OK for the run that is sent
+SV12 a transport with no answer leaves the job UNKNOWN_BILLING; status says so; run is refused UNKNOWN_BILLING and sends nothing again
+SV13 a job found SUBMITTING when the service starts is set UNKNOWN_BILLING and the start is logged with the count
+SV14 the same tenant's run from an MCP client the zone file places in the US is refused ZONE_DENIED at the door (dev9) and sends nothing
+SV15 the transcript's zone policy is derived from the input's: the same countries, never wider (checkResult OK); the transcript and the audio are purged with the tenant
+#
+# The floor
+SV16 all 218 earlier sealed expectations still pass with the service routing in place

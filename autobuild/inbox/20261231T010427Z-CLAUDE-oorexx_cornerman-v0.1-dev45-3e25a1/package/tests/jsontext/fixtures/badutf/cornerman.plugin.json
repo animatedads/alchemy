@@ -1,0 +1,74 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "badutf",
+ "version": "0.1",
+ "title": "Test plugin badutf",
+ "summary": "dev26 test fixture badutf",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "BadutfSurface.cls",
+    "sha256": "bf1b28e6cea4045e3d8a56854484ebbb2f368ad3a1454661b12d3d5ef762955c"
+   }
+  ],
+  "main": "BadutfSurface.cls"
+ },
+ "surface": "BadutfSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "badutf.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "badutf.show",
+   "title": "Café   show",
+   "description": "Répond - texte ",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 400
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SHOW",
+   "scope": "badutf.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "badutf.give",
+   "title": "Give",
+   "description": "Give one answer.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GIVE",
+   "scope": "badutf.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

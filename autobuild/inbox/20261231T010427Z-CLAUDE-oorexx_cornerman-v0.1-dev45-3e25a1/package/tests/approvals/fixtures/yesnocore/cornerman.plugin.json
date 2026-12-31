@@ -1,0 +1,140 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "yesno",
+ "version": "0.1",
+ "title": "Test <plugin> yesno",
+ "summary": "dev40 test fixture",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "YesnoSurface.cls",
+    "sha256": "7c2ac87d350bea6c7236cbe443108ef8434d5e75be186efaecca748aed5053f5"
+   }
+  ],
+  "main": "YesnoSurface.cls"
+ },
+ "surface": "YesnoSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev40"
+ },
+ "scopes": {
+  "yesno.use": "USER",
+  "yesno.read": "READONLY"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "approvals": {
+  "scope": "yesno.use",
+  "list": "listWaiting",
+  "answer": "takeAnswer"
+ },
+ "tools": [
+  {
+   "name": "yesno.set",
+   "title": "set",
+   "description": "Test tool set.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SETTEXT",
+   "scope": "yesno.use",
+   "effect": "WRITE",
+   "idempotent": false,
+   "content": "UNTRUSTED"
+  },
+  {
+   "name": "yesno.get",
+   "title": "get",
+   "description": "Test tool get.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GETTEXT",
+   "scope": "yesno.use",
+   "effect": "WRITE",
+   "idempotent": false,
+   "content": "UNTRUSTED"
+  },
+  {
+   "name": "yesno.slow",
+   "title": "slow",
+   "description": "Test tool slow.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "seconds": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "seconds"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SLOW",
+   "scope": "yesno.use",
+   "effect": "WRITE",
+   "idempotent": false,
+   "content": "UNTRUSTED"
+  },
+  {
+   "name": "yesno.wants",
+   "title": "wants",
+   "description": "Test tool wants.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "additionalProperties": false
+   },
+   "method": "WANTS",
+   "scope": "yesno.use",
+   "effect": "WRITE",
+   "idempotent": false,
+   "content": "UNTRUSTED"
+  }
+ ],
+ "meters": [
+  "yesno.work"
+ ]
+}

@@ -1,0 +1,20 @@
+# Cornerman v0.1-dev24: the operator's tool checks and signs plugins.book.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (21 Dec 2026 15:11: plugins.book is signed with the same book key as zone.book).
+# Expectations: Claude (Opus 5.5), Cornerman chat, 2026-12-21.
+# Kit: CmBookTool (dev11, its rules unchanged: the key is read once, never printed; the loader the service
+# uses reads what was written; the live book is kept as .prev.<UTC stamp>; a refusal writes nothing),
+# CmPluginBook and CmPluginManifest (dev23). Every key and book in these tests is scratch.
+# Commands:
+#   rexx cornerman.rex book check plugins [--config FILE]
+#   rexx cornerman.rex book sign plugins DRAFT [--accept-refusals] [--config FILE]
+#   rexx cornerman.rex book draft plugins [--config FILE]
+#
+BP01 book check plugins on a sound book: exit 0; "book plugins OK digest <16 hex>" (the first 16 of CmPluginBook~digest); the plugin count; one line per plugin with id, version, default and whether its manifest on disk matches the book
+BP02 book check plugins on a book with one byte changed: exit 1; "book plugins REFUSED" with the loader's reason (plugins.book MAC does not verify); no line says OK
+BP03 book sign plugins DRAFT (no MAC line): exit 0; the written plugins.book loads in CmPluginBook with zone.key; its body is the draft's lines byte for byte; the earlier book is kept as plugins.book.prev.<UTC stamp> byte for byte; the output gives the old and the new digest and says a restart is needed
+BP04 a draft line whose manifest sha256 differs from the file in the plugins folder is refused MANIFEST_MISMATCH naming the id; a line whose folder holds no manifest is refused NO_MANIFEST; a manifest CmPluginManifest refuses is refused MANIFEST_REFUSED with its reason; each: exit 1, nothing written, the live book unchanged, no .new file; with --accept-refusals each is signed with a WARNING line of the same code
+BP05 a draft with a control character is refused DRAFT_CHARACTER with its line number; a draft the loader refuses (a plugin listed twice; an unknown line kind) is refused with the loader's reason; nothing written
+BP06 book draft plugins needs no key and writes nothing: it prints the header line and one PLUGIN line per folder under the plugins directory that holds a manifest, in id order, with the manifest's id, version and sha256, the folder name and default=ON; signing that output unchanged succeeds
+BP07 zone.key as BK13: a key readable by group or others is refused KEY_MODE for check and sign; after every command in this battery the key's hex appears in no output, no log line and no file the tool wrote but the MAC it makes; every command writes its lines to <logs>/cornerman-books.log
+BP08 a service started after the tool signed a book has each signed plugin AVAILABLE and its tools in the catalogue

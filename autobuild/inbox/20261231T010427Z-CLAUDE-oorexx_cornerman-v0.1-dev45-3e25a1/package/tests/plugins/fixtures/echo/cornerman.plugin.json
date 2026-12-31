@@ -1,0 +1,211 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "echo",
+ "version": "0.1",
+ "title": "Test plugin echo",
+ "summary": "dev23 test fixture echo",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "EchoSurface.cls",
+    "sha256": "28bdf153f86faac464c3c7e679068142d8b317aff2bbad3dcdf894a046b31fdc"
+   }
+  ],
+  "main": "EchoSurface.cls"
+ },
+ "surface": "EchoSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23",
+  "exports": [
+   {
+    "capability": "echo.notes@1",
+    "method": "NOTES"
+   }
+  ]
+ },
+ "scopes": {
+  "echo.read": "READONLY",
+  "echo.write": "USER"
+ },
+ "tools": [
+  {
+   "name": "echo.say",
+   "title": "Say",
+   "description": "Echo the text back.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "echo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "echo.put",
+   "title": "Put a note",
+   "description": "Store a note under a key.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "value": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "key",
+     "value"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUT",
+   "scope": "echo.write",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "echo.get",
+   "title": "Get a note",
+   "description": "Read a note by key.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GET",
+   "scope": "echo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "echo.wipe",
+   "title": "Wipe a note",
+   "description": "Remove a note.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "additionalProperties": false
+   },
+   "method": "WIPE",
+   "scope": "echo.write",
+   "effect": "DESTRUCTIVE",
+   "idempotent": true
+  },
+  {
+   "name": "echo.peek",
+   "title": "Peek",
+   "description": "Try stores it did not declare.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "PEEK",
+   "scope": "echo.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "echo.shell",
+   "title": "Shell",
+   "description": "Try a shell command.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "marker": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "marker"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SHELL",
+   "scope": "echo.write",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "echo.weird",
+   "title": "Weird",
+   "description": "Answer a code outside the core's list.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "WEIRD",
+   "scope": "echo.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "actions": [
+  {
+   "name": "echo.confirm",
+   "method": "CONFIRM",
+   "scope": "echo.write",
+   "ticket": true
+  }
+ ],
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "meters": [
+  {
+   "id": "echo.calls",
+   "unit": "call"
+  }
+ ],
+ "events": [
+  "echo.put"
+ ]
+}

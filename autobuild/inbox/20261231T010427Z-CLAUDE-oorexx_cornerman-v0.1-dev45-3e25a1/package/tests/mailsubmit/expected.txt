@@ -1,0 +1,26 @@
+Cornerman v0.1-dev28. Mail by SMTP submission (mail=SUBMIT).
+Architecture: Tom Dyer. Written by Claude (Fable 5.2), Cornerman chat, 22 Dec 2026, before the code.
+
+Words: "the stack" is packages/oorexx_smtp_secure_stack_v0.1-dev7.8 (ChatGPT). It is used and not changed.
+"The carrier" is the new class CmSubmitCarrier. It takes the place of the Queue Fabric carrier of dev18.
+The outbox, the draft file, the request and the reply are those of dev18 (RS01-RS11) and do not change.
+
+SB01 With mail=SUBMIT, submithost and submitca in the config, and mail.key and mail.crt in secrets, the mailer starts in mode REMOTE with the carrier. The status line holds "carrier=SUBMIT".
+SB02 mail=SUBMIT without submithost, or without submitca, or with a submitport that is not 1 to 65535, gives an UNAVAILABLE mailer with MAIL_SUBMIT_CONFIG. A submitca file that does not exist gives MAIL_SUBMIT_CA_MISSING. The service still starts. A sign-in mail is then refused MAIL_UNAVAILABLE.
+SB03 A mail goes through the stack's client (RxSockStartTlsSmtpRelayTransport) to the stack's server (SmtpWireServer) over STARTTLS. The server receives the envelope sender cornerman@rasenfalcon.com, the one recipient, and exactly the message bytes of the draft file. The request becomes ACCEPTED with code 250. send answers .true.
+SB04 The server certificate is checked against the submitca file only, and against the name submithost. For a server whose certificate comes from another CA, no mail is sent and the request stays QUEUED.
+SB05 For a server that does not offer STARTTLS, no mail is sent and the request stays QUEUED. Mail is never sent in clear.
+SB06 A final 5xx reply makes the request REFUSED with that code. send answers .false. It is not sent again.
+SB07 A 4xx reply, or no listener, leaves the request QUEUED. A later tick, after mailretry seconds, sends it again with the same request ID and digest. It then becomes ACCEPTED.
+SB08 The carrier computes the SHA-256 of the draft file. When it differs from the digest in the request, nothing is sent and the request becomes REFUSED with MAIL_DRAFT_MISMATCH.
+SB09 A request older than 900 seconds (the life of a sign-in link) is not sent. It becomes REFUSED with MAIL_STALE.
+SB10 A listening node ticks its mailer. A QUEUED request is sent again while the listener runs, with no new request from any person.
+SB11 The mail log lines of the carrier hold the draft ID, the request ID, the state and the code. They never hold the recipient address, the subject or the message text.
+SB12 selftest with mail=SUBMIT prints "selftest FAIL mail ..." when submithost, submitca, the CA file, mail.key or mail.crt is missing, and "selftest PASS mail" when all are there. It opens no socket.
+SB13 The command "rexx cornerman.rex mailcheck --config FILE" connects to submithost, does EHLO, STARTTLS with the certificate check, EHLO again, and QUIT. It sends no mail. It prints "mailcheck PASS" with the TLS protocol and exits 0, or "mailcheck FAIL CODE" and exits 1. It passes against the stack's server, fails for a wrong CA, and fails when nothing listens.
+SB14 tools/mi/MANIFEST.txt names the new config keys and the outbound connection to the mail server. The dev27 check ST11 still passes.
+
+Not in dev28 (limits, stated now):
+- No SMTP AUTH and no client certificate. The stack's client has neither. The message is S/MIME signed with mail.key, which is what the stack's own authority model checks.
+- The stack has no submission listener yet (its README says so). SB03 is tested against its MX-style server.
+- A send holds the service for the time of one SMTP dialogue (time limit submittimeout, default 15 s).

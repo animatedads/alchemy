@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "unprot",
+ "version": "0.1",
+ "title": "Test plugin unprot",
+ "summary": "dev23 test fixture unprot",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "UnprotSurface.cls",
+    "sha256": "535f006f94d5db797e4fd60798e8498b6bcdf0cce1ca48b1fe3b379ea5e14ea1"
+   }
+  ],
+  "main": "UnprotSurface.cls"
+ },
+ "surface": "UnprotSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "unprot.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "unprot.say",
+   "title": "Say",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "unprot.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "house",
+ "version": "0.1",
+ "title": "Test plugin house",
+ "summary": "dev43 test fixture <house>",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "HouseSurface.cls",
+    "sha256": "261e8d932678bf8c467b107458b25c27fbe90d9acbb617d8f3c2d08599fb0e04"
+   }
+  ],
+  "main": "HouseSurface.cls"
+ },
+ "surface": "HouseSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev43",
+  "uses": [
+   "third.word@1",
+   "house.round@1"
+  ],
+  "exports": [
+   {
+    "capability": "house.note@1",
+    "method": "NOTE"
+   },
+   {
+    "capability": "house.far@1",
+    "method": "FAR"
+   },
+   {
+    "capability": "house.boom@1",
+    "method": "BOOM"
+   },
+   {
+    "capability": "house.round@1",
+    "method": "ROUND"
+   }
+  ]
+ },
+ "scopes": {
+  "house.use": "USER",
+  "house.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "house.getit",
+   "title": "getit",
+   "description": "Test tool getit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "GETIT",
+   "scope": "house.use",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "meters": [
+  "house.work"
+ ]
+}
