@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-effects.faults",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "cornerman-effects",
+ "version": "0.1-dev8",
+ "title": "Faults of the models, now corrected",
+ "summary": "Found while the plugin was built, by a separate judge and by reading. Corrected in legal_effect_v0.15, reputation_effect_v0.3 and security_effect_v0.15.1, and the workarounds of dev2 were removed. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Models: ChatGPT.",
+ "invariants": [
+  "Legal Effect: a duty and a review together gave CONDITIONAL or REVIEW_REQUIRED, by the order of the rules. Now REVIEW_REQUIRED.",
+  "Legal Effect: a rule for a whole country, territory *, held in no part of it. Now it holds in each part.",
+  "Legal Effect: an effect that is misspelt was ADMISSIBLE. Now REVIEW_REQUIRED, except in a rule of type STATUS.",
+  "Reputation Effect stopped with an error on a joke about a competitor without a norm. Now it answers.",
+  "Security Effect v0.14: a finding that speaks for the customer could hold him back, an unknown one could lift a restriction, confidence was not read, and an unknown comparison meant does not apply.",
+  "Inside the Cornerman core SecurityEffect.cls gives v0.14. Require SecurityEffectV015.cls for the corrected one.",
+  "An action without a rule is still ADMISSIBLE or ALLOW in the models; the plugin says NO_RULE."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_effects_v0.1-dev8.zip",
+   "sha256": "aa390217a6661dd97f6e7524d0e7540b9f34656f95fd056f880998378a14eb9c"
+  }
+ ],
+ "related": [
+  "cornerman-effects.legal",
+  "cornerman-effects.reputation",
+  "cornerman-effects.limits"
+ ]
+}
