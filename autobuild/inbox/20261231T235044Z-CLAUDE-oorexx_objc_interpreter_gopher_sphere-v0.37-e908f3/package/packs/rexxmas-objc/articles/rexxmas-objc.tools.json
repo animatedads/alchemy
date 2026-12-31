@@ -1,0 +1,45 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.tools",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "Testing a program: stepping, history, dummies, faults",
+ "version": "0.37",
+ "summary": "A run is the same every time, so one run is written down as changes, and stepping back undoes them without running anything. A program under test can be given canned answers, a failing alloc or an exception out of nowhere, and every write can be asked about afterwards. The hook is told before each statement, message and write, and can stop the run. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/debug.rex FILE: s, b, g N, l N, e, v, w NAME, o, h N, p, n, q.",
+  "e~dummy(name, value ..) and e~dummyThrows(name, exception, reason): name is a C function or \"-[Class sel]\" or \"+[Class sel]\".",
+  "e~failAlloc = n; e~throwAt = n; e~stopAt = n gives outcome STOPPED and state.",
+  "e~keepLedger = .true: r[\"ledger\"] holds id, step, line, where, old, new of every write.",
+  "e~hook = object with before(kind, line, what); .false answered refuses with STOPPED.",
+  "A LEAK in a program that counts for itself names the lines where it was kept and let go.",
+  "e~failCall(name, k, value), e~raiseCall(name, k, exception, reason): the k-th call of that name alone. e~keepCalls lists what may fail.",
+  "e~input = text is standard input for the run; .OcSession has input too; the request for a uMI has a line INPUT."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.37/OcDebug.cls",
+   "sha256": "637d2c29cd6a0d7a2e3c06ab4dedc0b0cba9a06a96474bf66ab5acd2fe0eb127"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.37/bin/debug.rex",
+   "sha256": "12ce9b72c95780a227ac45b759b8f50ae41fe787d8a07b861064dd7280993c9a"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.37/tests/tools.rex",
+   "sha256": "6f48e2e9e3438dbd3d8a75a13c203036397c5aa84b79810a22d72f9844c64cc7"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.37/OcEngine.cls",
+   "sha256": "cdd0796744b0ef8ff7442fae33a5e8fc729158e05280c2c9a9501ac735bd581a"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside",
+  "rexxmas-objc.records",
+  "rexxmas-objc.recording",
+  "rexxmas-objc.umi"
+ ]
+}
