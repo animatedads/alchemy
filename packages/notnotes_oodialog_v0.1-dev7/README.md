@@ -1,0 +1,126 @@
+# notnotes_oodialog 0.1-dev7: notNotes
+
+A notes application: people make their own forms, views and rules, fill in documents, approve
+them, and replicate them between two nodes. One ooRexx program with ooDialog screens, laid out
+for a phone and for a desktop, packed as `notNotes.rxa`.
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.6) for 0.1-dev5 to dev7; Claude (Sonnet 5.6) for
+dev2 to dev4; Claude (Fable 5.2) for dev1. Written by Claude (Opus 5.6).
+Lane: notnotes-oodialog. Licence: CPL v1.0.
+
+Asked for by Tom Dyer, 31 Dec 2026: "make this a competent application, rather than a thin demo.
+It needs to allow the creation of document definitions, rules use, and show our estate features".
+
+## What it does
+
+- **Applications.** Three come with it: Service Sales Tracker, Purchase Requests, Site Visits.
+  Anybody who designs can make another.
+- **Design.** Forms with eight kinds of field (text, long text, number, date, yes or no, choice,
+  another document, worked out by a rule), views, and rules. A changed design is checked whole,
+  then put to work under the documents already there.
+- **Rules**, in the estate engine's FEEL profile. A rule checks a document before it is saved,
+  works out a field, or asks for an approval. It is checked while it is written, with what may
+  come next offered, and can be tried on a real document. "What the rules say" shows every rule
+  on a document, its answer and the values it read.
+- **Ask.** Type "requests over 1000", "refer build server to manager", "set quantity of desk
+  lamps to 8" or "what is waiting for approval". The Intention Service asks for what is missing
+  and wants a yes before a document is changed. "Replicate" and "print" are done at once.
+- **Approvals** name the person and the revision. A document changed after its approval waits
+  again. A person can be asked to decide, and finds it in "Referred to me".
+- **People.** Five things a person may do: read, write, approve, design, look after people.
+- **Journal.** Who did what and what it changed, each line hashed with the one before it.
+- **Out.** A document as PDF; a view as xlsx, ods or csv (in the folder `out`).
+- **Replication** between two nodes, both ways, with conflicts shown and nothing overwritten.
+
+## Whose work it stands on (all used unchanged; coding: ChatGPT unless said)
+
+| For | Package |
+|---|---|
+| Documents, views, replication, referrals | `alchemy_notnotes` |
+| People, sessions, roles, the guard | `oorexx_ldap_identity_v0.1-dev9`, `oorexx_rasenfalcon_auth_roles_v0.1-dev2`, `alchemy_objects_v0.8` |
+| Rules | `oorexx_business_rules_v0.1-dev13` |
+| Ask | `oorexx_intention_service` |
+| PDF, spreadsheets | `notnotes_mini_approval_app_v0.1-dev24` (its vendor/pdf and vendor/spreadsheet) |
+| Hashes | `oorexx_crypto_v0.8.6` |
+| Log | `oorexx_logging_v0.7`, `oorexx_logging_stream_target_v0.1` (Claude) |
+
+The spreadsheet writer calls the shell's `mkdir` and `zip`. A web page has neither and a phone
+is not known to have them, so `NotNotesWorkbook.cls` is a subclass that writes the archive in
+plain ooRexx.
+
+## Run it
+
+- **Phone:** open `notNotes.rxa` in the ooRexx app.
+- **Desktop, new in dev7:** the folder made by `tools/build_desktop.rex`; in it, `./notNotes`. It holds
+  ooRexx, BSF4ooRexx, ooDialog's Java/Swing renderer and notNotes; the person needs Java 21 (Linux,
+  64-bit Intel or AMD). Documents are kept in `notNotes-data` in the person's own folder. The folder
+  itself is not in this package: 27 MB, most of it other people's binaries.
+- With another ooDialog: unpack the archive, keeping its folders, and run
+  `rexx notNotes.rex [DATA_DIRECTORY]`. The desktop layout is used when the screen is 1000 or more wide.
+- The first start asks who looks after notNotes. Tick "Also add people for a demonstration" to
+  get FIELD, MANAGER and AUDITOR with the same password.
+- `NOTNOTES_DATA` names the data folder, `NOTNOTES_APP=PurchaseRequests` opens one application,
+  `NOTNOTES_LAYOUT=PHONE` or `WIDE` chooses the layout.
+
+A folder made by 0.1-dev5 opens: its documents, passwords and approvals are kept (tried by hand
+on native Linux).
+
+## Tested, 31 Dec 2026, on the shipped notNotes.rxa
+
+- Without a screen, on native Linux ooRexx 5.4.0 and on ooRexx/WASM 5.3.0: `t01_model` 61,
+  `t04_signin` 44, `t06_design` 51, `t07_desk` 24, `t10_ask` 29 checks, all passed.
+- On the screen, on ooDialog/WASM in headless Chromium: `t02_ui`, `t03_sites`, `t05_signin` and
+  `t08_studio` at a phone's size (412 by 800), `t09_wide` at a desktop's (1280 by 860), all passed.
+- The xlsx and ods archives were opened with Python's zipfile, and the xlsx with openpyxl.
+- Pitfall lint clean. `rxa.rex check`: good.
+
+- In real desktop windows: the same five screen tests, from the same step files, played by
+  `tests/DesktopPlayer.cls` with the system's own mouse and keys on the folder of
+  `tools/build_desktop.rex` (renderer 0.1-dev28, BSF4ooRexx 850, ooRexx 5.4.0, Java 21, a virtual
+  display with the openbox window manager), all passed. Without a window manager a click just after a
+  window opened was sometimes lost; the cause was not looked for.
+
+**Not tested: a phone, native views, Qt6, Windows, or a desktop somebody sits at.**
+
+## Known limits
+
+- It keeps honest people in their roles on one device. Whoever can read the app's files can read
+  the documents, replace the passwords, or make the journal again. An approval is a name, not a
+  signature.
+- The two nodes run in one program. Nothing goes over a network yet.
+- The design is one for both nodes; it is not replicated by itself.
+- A reference to another document, once made, cannot be changed: the core can add a link and not
+  replace one (REQ-00017539).
+- Rules compare numbers, dates, choices and yes or no. They cannot compare texts, because the
+  engine's profile binds numbers only.
+- Hashing is the pure ooRexx path. The estate's rule is the Foreign Runtime provider where there
+  is one; that is not done yet.
+- On Windows nobody can sign in: `RFAuthentication` reads `/dev/urandom`.
+- On the Java renderer a static text of two lines shows one, cut with dots, and a long line in a box
+  is not wrapped (reported). A few of notNotes' messages are cut by it.
+- The desktop window cannot be made larger yet.
+- In a spreadsheet, numbers are written as text.
+- On the Android app's native views a password may show as it is typed (REQ-00018173).
+
+## Files
+
+    src/notNotes.rex            the program
+    src/NotNotesDialogs.cls     main window, document, journal, sign-in
+    src/NotNotesStudio.cls      design of forms, views and rules; people; a new application
+    src/NotNotesScreen.cls      what the screens share
+    src/NotNotesAsk.cls         plain words, through the Intention Service
+    src/NotNotesSignIn.cls      people, passwords, the protected methods, the desk the screens use
+    src/NotNotesFrontEnd.cls    the workspace: nodes, files, edits, approvals, export; no screen
+    src/NotNotesDesign.cls      an application as data
+    src/NotNotesRules.cls       joins documents to the rules engine
+    src/NotNotesJournal.cls     the journal
+    src/NotNotesTemplates.cls   the three applications, and the shelf
+    src/NotNotesWorkbook.cls    spreadsheets without a shell
+    src/NotNotesLog.cls         console lines
+    src/notNotesDesktop.rex     dresses the desktop windows, then calls notNotes.rex
+    desktop/                    the starter and the README of the desktop folder
+    tools/build_rxa.rex         packs the archive
+    tools/build_desktop.rex     makes the desktop folder
+    tests/run_tests.rex         the tests, on the archive itself
+    tests/DesktopPlayer.cls     plays the screen steps in desktop windows
+    evidence/                   pictures of the screen tests' page

@@ -1,0 +1,53 @@
+/*----------------------------------------------------------------------------*/
+/* Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.                */
+/* Made available under the Common Public License v1.0.                       */
+/* Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).                        */
+/*----------------------------------------------------------------------------*/
+/* notNotesDesktop.rex: notNotes in the system's own windows, drawn by the    */
+/* Java/Swing renderer of ooDialog. It dresses the windows, then calls        */
+/* notNotes.rex, which knows nothing of it.                                   */
+/* usage: rexx notNotesDesktop.rex [DATA_DIRECTORY]                           */
+/* without it: NOTNOTES_DATA, else notNotes-data in the person's own folder.  */
+/* NOTNOTES_LOOK=system|nimbus|metal chooses the look; system is the default  */
+/* on Windows and macOS, nimbus elsewhere.                                    */
+use arg data = ""
+.NotNotesLook~new~wear(value("NOTNOTES_LOOK", , "ENVIRONMENT")~strip~lower)
+system = bsf.loadClass("java.lang.System")
+if data == "" & value("NOTNOTES_DATA", , "ENVIRONMENT") == "" then do
+  data = system~getProperty("user.home") || "/notNotes-data"
+  call SysMkDir data
+end
+if value("NOTNOTES_LAYOUT", , "ENVIRONMENT") == "" then call value "NOTNOTES_LAYOUT", "WIDE", "ENVIRONMENT"
+call "notNotes.rex" data
+return 0
+
+::class NotNotesLook public
+::method init
+  expose manager
+  manager = bsf.loadClass("javax.swing.UIManager")
+
+::method wear
+  expose manager
+  use strict arg wanted
+  system = bsf.loadClass("java.lang.System")
+  /* smooth letters; asked for before the first window                       */
+  system~setProperty("awt.useSystemAAFontSettings", "on")
+  system~setProperty("swing.aatext", "true")
+  os = system~getProperty("os.name")~lower
+  if wanted == "" then do
+    if os~startsWith("windows") | os~startsWith("mac") then wanted = "system"
+    else wanted = "nimbus"
+  end
+  signal on syntax name plain
+  select case wanted
+    when "system" then manager~setLookAndFeel(manager~getSystemLookAndFeelClassName)
+    when "nimbus" then manager~setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel")
+    otherwise nop
+  end
+  plain:
+  /* an ooDialog button is as wide as its designer said: no margin inside it */
+  none = .bsf~new("java.awt.Insets", 2, 2, 2, 2)
+  manager~put("Button.margin", none)
+  manager~put("Button.contentMargins", none)
+
+::requires "BSF.CLS"
