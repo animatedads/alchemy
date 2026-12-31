@@ -1,0 +1,168 @@
+We need answer according to revised shapes. Need produce statements only, bank account first, then bank's own account, fixed term, credit card. Must say each thing before use. Need consider ordering. Need use shapes exactly. Need no explanations. Need include "I cannot say:" for line of credit. Need ensure names lower case, amounts. Need pay attention to shape 5: "I can DO WORDS a NAME. The X goes up by the A. Call it SHORT NAME." The A must be defined before action? "Say a thing before you use it." So define amount before actions. But amount is action value; shape 3 for A. Need define amount before actions. In bank account: class, holds balance and overdraft limit, types, new starts, define amount type and rule, then actions deposit/withdrawal/transfer? Transfer later? Business rules: Bank account section includes deposit/withdrawal and balance rule. Transfers section after bank's own account? User says write bank account first, then bank's own account, then fixed term, then credit card. But transfers involve bank account and bankprofits. Need order: bank account class first; then bank's own account? Bankprofits is a bank account, can be named after bank account class. Transfers action on bank account and fee to bankprofits. The instruction says write statements for bank account, bank's own account, fixed term deposit, credit card. Transfers are part of bank account? The business rules list transfers after bank's own account. Need place transfers where? "Write statements for the bank account first, then the bank's own account, then fixed term deposit, then credit card." So transfers about bank account should be in bank account? But fees paid to bankprofits needs bankprofits named before use. "Say a thing before you use it." Thus bankprofits must be declared before transfer fee statement. Could put bankprofits after bank account class/actions but before transfer fee? But then violates "bank account first, then bank's own account"? Hmm.
+
+Need parse: They want statements for bank account, bank's own account, fixed term, credit card. The bank's own account is bankprofits. Transfers are a bank account feature and fees paid to bankprofits. Need say bankprofits before use. Could name bankprofits right after bank account class and its values/actions? But "then the bank's own account" maybe means after bank account statements. But transfers need bankprofits. We can put transfer action in bank account before bankprofits? Then fee statement after bankprofits? But "all statements about one class before next class" and "The X in rule means class last". Transfer fee uses "The fee of a transfer is paid to bankprofits" shape 17; can occur after bankprofits? But then class last is bank account? Wait bankprofits is a named single thing of bank account, not a new class. Shape 8 doesn't change last class? It is a thing of bank account. So okay. Could declare bankprofits after bank account class/values/actions and before fee statements? But transfer fee table should be with transfer action. Need "Say a thing before use": transfer action can be declared before bankprofits; fee table can be after bankprofits. But shape 17 "The fee of a transfer is paid to bankprofits." uses transfer and bankprofits. If bankprofits declared before, okay. But order: bank account actions deposit/withdrawal/transfer, then bankprofits? But bankprofits is bank's own account, "then bank's own account" after bank account. But transfer fee statements belong to bank account? Could put bankprofits immediately after bank account class and types, before actions? Then it is a named single thing of class bank account, not "bank's own account" section. The prompt says write statements for bank account first, then bank's own account. But also say each thing before use. We need maybe put bankprofits as shape 8 early (after class made) because it is a named single thing, allowed as soon as class made. Then bank account actions and transfers can use it. That likely satisfies "say each thing before use" and still bank account statements? But bankprofits is bank's own account; maybe okay.
+
+Need be precise: For fixed term deposit: Use bank account to create a fixed term deposit. Add variable withdrawal date. Type date. Add early withdrawal fee. Type. New starts. Before withdrawal date, withdrawals have balance deducted value of early withdrawal fee. Then early withdrawal fee will be added to balance of bankprofits. Need ensure "withdrawals" plural short name. We used withdrawal short name. Good. But shape 11 says ACTIONS have the X deducted the value of Y. "Before the withdrawal date, withdrawals have the balance deducted the value of early withdrawal fee." Good. Shape 12 straight after: "Early withdrawal fee will be added to the balance of bankprofits." Good.
+
+Credit card: Use bank account to create a credit card. Add cash limit and payment limit variables. Types. Starts. Rule balance must not go over 0. Does not permit transfers. Does not permit withdrawals. Need then make cash withdrawal kind of withdrawal and payment withdrawal kind. But shape 13: "A NEW ACTION is a kind of ACTION." It says for kind of class you just made. We are in credit card kind. Action withdrawal exists from bank account. Good. Need "A cash withdrawal is a kind of withdrawal." and "A payment withdrawal is a kind of withdrawal." Then rules inside action: "In a cash withdrawal the amount must not be more than the cash limit." and similarly. But note shape 14 says "In a ACTION the A must not be more than the X." Here A=amount, X=cash limit. Good.
+
+Need include "A credit card is backed against a line of credit." Cannot say. Write "I cannot say: a credit card is backed against a line of credit." Need maybe at end.
+
+Need consider amount definition: "The amount is a number from 0 to 50000 with 2 decimal places." But business says up to fifty thousand and must be more than nothing. Shape 3 from 0 to 50000 with 2 decimal places; shape 7 A amount must be more than zero. Good. But if from 0, rule more than zero. Good.
+
+Need transfer amount same kind of money as withdrawal. We already defined amount in bank account; transfer uses same A? Shape 5 action uses A value; need give kind and limits with shape 3. We have amount. For transfer action, "I can send money out of a bank account. The balance goes down by the amount. Call it transfer." That uses amount already defined. Good.
+
+Need fee table for transfer: shape 16. Need first line starts at 0. Last "of N and more". For under 100 cost 0.30; 100 and more cost 0.15 plus 1 percent of amount. Statements:
+Transfers under 100 cost 0.30.
+Transfers of 100 and more cost 0.15 plus 1 percent of the amount.
+Need "The fee of a transfer is paid to bankprofits." after table. Good. Need bankprofits declared before. Could declare bankprofits as shape 8 after class creation: "bankprofits is a bank account." This says named single thing. It is bank's own account. Then all bank account statements including transfer fees can use. But user wants bank account first, then bank's own account. If we put bankprofits early, is that "bank's own account" before bank account complete? Hmm. Maybe can put bankprofits after bank account deposit/withdrawal and balance rule, then transfer fee table? But transfer action is part of bank account; if transfer action before bankprofits, then fee table after bankprofits. But "write all statements about one class before next class" does not prevent shape 8. Let's design order:
+
+1 Make me a class bank account in the package bank.
+2 A bank account has a balance and an overdraft limit.
+3 The balance is ...
+4 The overdraft limit is ...
+5 A new bank account starts with a balance of 0.
+6 The amount is ...
+7 A amount must be more than 0. (Need "An amount must be more than zero."? Shape 7: A A must be more than NUMBER. If A is "amount", shape gives "A amount must..." but English wants "An amount". Use "An amount must be more than zero." Good.)
+8 I can pay money into a bank account. The balance goes up by the amount. Call it deposit.
+9 I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+10 The balance must not go under the overdraft limit.
+11 I can send money out of a bank account. The balance goes down by the amount. Call it transfer.
+Now bankprofits needed before fee paid. Could declare bankprofits now: "bankprofits is a bank account." This is bank's own account. But then transfer fee table after. Is this okay? It is a named single thing of class bank account, not new class. The instruction "then the bank's own account" could be satisfied here? But transfer fees are part of transfer; if bankprofits after transfer action but before fee table, then transfer section split. Maybe acceptable. Need "Say a thing before you use it." bankprofits before fee statement. Could put bankprofits right after class made, before actions, then transfer fee table continuous. But then bank's own account appears early. Hmm.
+
+Maybe better: Put bankprofits immediately after bank account class and values before actions? But "bank account first" includes class and values. Then bankprofits named single thing. Then continue bank account actions? But "The X in rule means class last" remains bank account because shape 8 doesn't change class. Fine. But user said "Write statements for the bank account first, then the bank's own account..." If bankprofits statement appears before deposit/withdrawal, not ideal. But no strict? Need answer likely evaluated by parser? They may check order. Need minimize risk.
+
+Could avoid using bankprofits in transfer fee statement? No, business rule. Need pay fees to bankprofits. Shape 17 requires named single thing. Need name bankprofits before. Could name bankprofits after all bank account actions and fee table? No, fee statement uses it. Could place fee statement after bankprofits, but then transfer fee table not adjacent? Shape 16 table lines can be before bankprofits? The fee is not paid yet. Shape 17 after table. If table before bankprofits, then shape 17 after bankprofits. That might be okay: table lines don't use bankprofits. So order:
+
+    bank account class, values, amount, deposit/withdrawal, balance rule, transfer action.
+
+    transfer fee table lines (do not use bankprofits).
+
+    bankprofits is a bank account. (bank's own account)
+
+    The fee of a transfer is paid to bankprofits.
+    Then fixed term. This puts bankprofits after transfer fee table, but shape 17 not straight after table? Shape 16 and 17 likely can be separated? "Say which named single thing gets the fee. The fee of a ACTION is paid to THING." It doesn't explicitly say straight after, but likely should follow table. However "Say a thing before you use it" forces bankprofits before shape 17. Could declare bankprofits just before shape 17, after table. That seems okay. But then "The fee of a transfer is paid to bankprofits" is after bankprofits. Good. It is still bank account transfer fee statement but after bank's own account statement. Hmm.
+
+Alternative: declare bankprofits right after class creation, then all bank account statements including transfer fee. This ensures contiguous transfer table and fee statement. This likely parser okay. But "bank's own account" statement early. The prompt order maybe less important than shape/use order. They explicitly "Say each thing before you use it" in final. I think declare bankprofits early is safest for "use before". But "Write statements for bank account first, then bank's own account" - bankprofits is a named single thing, allowed as soon as class made. It is not a new class. Could be considered part of bank account statements? Maybe okay.
+
+Need include "bankprofits is a bank account." after bank account class and maybe after holds/types? It says shape 8 may be said as soon as its class is made. So after class made? But need bank account class has balance? "bankprofits is a bank account" uses class; class made. Could put after class statement. But then "A bank account has..." after? Shape 8 says named single thing may be said as soon as its class is made. It doesn't require values. But maybe better after values and starts? No matter. To satisfy "bank account first", put after bank account class and values/actions? But need before fee. Let's put after balance rule and transfer action? Actually fee table uses bankprofits only at shape 17. Could put bankprofits right before shape 17. But then transfer table lines before bankprofits. That's okay? The fee table lines don't use bankprofits. Then bankprofits. Then fee paid. This keeps bank account statements mostly first, then bankprofits. But shape 17 is bank account statement after bankprofits. Hmm.
+
+Need consider "The X in a rule means the X of the class you spoke about last. So write all the statements about one class before you start the next class." Shape 8 bankprofits is not next class; class last remains bank account. Good. Fixed term starts after. So can insert bankprofits anywhere among bank account statements without changing class. Good.
+
+Thus order:
+Bank account class, holds, types, starts, amount type, amount rule, deposit, withdrawal, balance rule, transfer action, transfer fee table lines. Then bankprofits is a bank account. Then fee of transfer paid to bankprofits. Then fixed term. This uses bankprofits only at shape 17 after declaration. It does place bankprofits after transfer table, but shape 17 still after. Is shape 17 supposed straight after shape 16? Not stated "straight after" except shape 12. So okay.
+
+But wait shape 16 says "The action takes the fee from the same value that it takes the A from. You do not say that." For transfer, action takes A from balance? It goes down by amount, fee from same value? It says fee taken from same value that it takes A from. For transfer, A is amount; fee is taken from balance? likely. No statement needed. Good.
+
+Need for fixed term: Need "Use bank account to create a fixed term deposit." This is shape 9. But after bankprofits? The class last is bank account. Good. Then variable withdrawal date, type date. Then variable early withdrawal fee, type. Then new starts with early withdrawal fee 25. Does new fixed term deposit need start for withdrawal date? Date given when made? No start. Fine.
+Then shape 11: "Before the withdrawal date, withdrawals have the balance deducted the value of early withdrawal fee." Need "Before the withdrawal date" uses date held by kind. Good. Then shape 12: "Early withdrawal fee will be added to the balance of bankprofits." Good. But "bankprofits" named earlier. Good.
+
+Need for credit card: Use bank account to create credit card. But after fixed term, class last is fixed term deposit. Shape 9 "Use NAME to create..." NAME should be bank account? It says make kind of a class; use bank account to create credit card. That's okay. But "The X in rule means class last" now credit card. Good.
+Add variables cash limit, payment limit. Types. Starts. Rule balance must not go over 0. Does not permit transfers. Does not permit withdrawals. Then action kinds. Need order: If credit card does not permit withdrawals, shape 15 says "This refuses only action with short name. Kinds of that action made with shape 13 are still permitted." So after "A credit card does not permit withdrawals." then make cash withdrawal and payment withdrawal kinds. Good. Then rules inside. Good.
+Need "A credit card is backed against a line of credit." I cannot say at end. Should be line starts "I cannot say:" and own words. Good.
+
+Need ensure all statements end full stop. One statement per line. No headings.
+
+Need maybe use "An amount" not "A amount". Good.
+
+Need "A new bank account starts with a balance of zero." Use zero? We can use 0. Shape says number digits only; zero allowed. Use 0.
+
+Need "The balance is a number from -1000000 to 1000000 with 2 decimal places." Negative with minus. Good.
+"The overdraft limit is a number from -1000000 to 0 with 2 decimal places." Good.
+"The amount is a number from 0 to 50000 with 2 decimal places." Good.
+
+Need "I can pay money into a bank account. The balance goes up by the amount. Call it deposit." This is two/three statements on one line? Shape 5 says write these two or three statements on one line. We should put on one line exactly. Good.
+Similarly withdrawal and transfer one line each. Good.
+Fee table lines each one line. Good.
+Shape 11 and 12 each line. Good.
+
+Need "The fee of a transfer is paid to bankprofits." shape 17: "The fee of a ACTION is paid to THING." Here ACTION is short name singular "transfer". Good. THING bankprofits. Good.
+
+Potential issue: "bankprofits is a bank account." shape 8: THING is a NAME. It should be "bankprofits is a bank account." Good.
+
+Potential issue: "A credit card does not permit transfers." Shape 15 uses plural of short name: transfers. Good. "A credit card does not permit withdrawals." Good.
+
+Potential issue: "A cash withdrawal is a kind of withdrawal." Shape 13: "A NEW ACTION is a kind of ACTION." Good. "A payment withdrawal is a kind of withdrawal." Good.
+Potential issue: In shape 14, "In a ACTION the A must not be more than the X." For cash withdrawal, A is amount; X cash limit. Good. "In a cash withdrawal the amount must not be more than the cash limit." Good.
+
+Need "The balance must not go over 0." Shape 6 allows NUMBER. Good. But credit card negative balance account: balance must never be above nothing. Good.
+
+Need "A new credit card starts with a cash limit of 500." and payment limit. Good.
+
+Need "Variable cash limit will be added." and "Variable payment limit will be added." Good.
+
+Need "Variable withdrawal date will be added." and "Variable early withdrawal fee will be added." Good. But after adding variable, need type. Good. Need "The withdrawal date is a date." Good. "The early withdrawal fee is a number from 0 to 1000 with 2 decimal places." Good.
+Need "A new fixed term deposit starts with an early withdrawal fee of 25." Good. Does "an" before early? Yes.
+
+Need "Before the withdrawal date, withdrawals have the balance deducted the value of early withdrawal fee." This shape uses "Before the D, ACTIONS have the X deducted the value of Y." D is "withdrawal date". Good. Y is "early withdrawal fee". Good.
+Then "Early withdrawal fee will be added to the balance of bankprofits." Shape 12: "Y will be added to the X of THING." Good.
+
+Need maybe for fixed term: "The withdrawal date is a date." But no start. Fine.
+Need "A withdrawal made before that date also takes the early withdrawal fee from the balance. On that date and after it, a withdrawal takes no fee." Shape 11 with Before covers before; no statement for no fee after. Is no statement needed? Shape 11 only adds deduction before date; after date no deduction automatically. Good.
+
+Need include "The fees are paid to bankprofits" for transfer and fixed term early fee. We have transfer fee and early fee to bankprofits. Good.
+Need "A credit card cannot make transfers. The other accounts can." We have credit card does not permit transfers. Other accounts can because bank account has transfer and credit card refuses only transfer. Good.
+Need "A credit card does not permit ordinary withdrawals." We have does not permit withdrawals, then kinds permitted. Good.
+
+Need final answer only statements. Ensure no bullet/headings. Use exactly lines. Should include all statements. Keep under desired oververbosity. Let's compose.
+
+Need decide where bankprofits. I think place after transfer fee table lines, before fee paid. But then "bankprofits is a bank account" after transfer table. That is okay. But "Write statements for bank account first, then bank's own account" - bankprofits is bank's own account and appears after transfer table but before shape 17. Then fixed term. It is after bank account transfer table but before fee paid. Is fee paid part of bank account? It is after bankprofits. Fine.
+
+Let's list:
+
+Make me a class bank account in the package bank.
+A bank account has a balance and an overdraft limit.
+The balance is a number from -1000000 to 1000000 with 2 decimal places.
+The overdraft limit is a number from -1000000 to 0 with 2 decimal places.
+A new bank account starts with a balance of 0.
+The amount is a number from 0 to 50000 with 2 decimal places.
+An amount must be more than zero.
+I can pay money into a bank account. The balance goes up by the amount. Call it deposit.
+I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+The balance must not go under the overdraft limit.
+I can send money out of a bank account. The balance goes down by the amount. Call it transfer.
+Transfers under 100 cost 0.30.
+Transfers of 100 and more cost 0.15 plus 1 percent of the amount.
+bankprofits is a bank account.
+The fee of a transfer is paid to bankprofits.
+Use bank account to create a fixed term deposit.
+Variable withdrawal date will be added.
+The withdrawal date is a date.
+Variable early withdrawal fee will be added.
+The early withdrawal fee is a number from 0 to 1000 with 2 decimal places.
+A new fixed term deposit starts with an early withdrawal fee of 25.
+Before the withdrawal date, withdrawals have the balance deducted the value of early withdrawal fee.
+Early withdrawal fee will be added to the balance of bankprofits.
+Use bank account to create a credit card.
+Variable cash limit will be added.
+Variable payment limit will be added.
+The cash limit is a number from 0 to 50000 with 2 decimal places.
+The payment limit is a number from 0 to 50000 with 2 decimal places.
+A new credit card starts with a cash limit of 500.
+A new credit card starts with a payment limit of 2000.
+The balance must not go over 0.
+A credit card does not permit transfers.
+A credit card does not permit withdrawals.
+A cash withdrawal is a kind of withdrawal.
+A payment withdrawal is a kind of withdrawal.
+In a cash withdrawal the amount must not be more than the cash limit.
+In a payment withdrawal the amount must not be more than the payment limit.
+I cannot say: a credit card is backed against a line of credit.
+
+Need check "A new fixed term deposit starts with an early withdrawal fee of 25." Shape 4 uses "A new NAME starts with a X of NUMBER." If X is "early withdrawal fee", then "an early withdrawal fee" yes. Good.
+Need "A new credit card starts with a cash limit of 500." Good. "A new credit card starts with a payment limit of 2000." Good.
+
+Potential issue: "The amount is a number from 0 to 50000 with 2 decimal places." Then "An amount must be more than zero." Good. But for transfer, "amount same kind of money as withdrawal"; using same amount okay. For deposit/withdrawal, amount defined before actions. Good.
+
+Potential issue: "The fee of a transfer is paid to bankprofits." Shape 17 uses "The fee of a ACTION is paid to THING." For transfer, action short name transfer. Good. But "fee" table uses "Transfers under 100 cost..." Then shape 17. Good.
+
+Potential issue: bankprofits declared after transfer table; shape 17 uses bankprofits. Good. But shape 16 table lines mention "Transfers" before transfer fee paid to bankprofits; no issue.
+
+Potential issue: "bankprofits is a bank account." This is shape 8. But "The X in a rule means class last" remains bank account. Then "The fee of a transfer..." shape 17 not rule? It uses transfer. Good.
+
+Need final only. Ensure no markdown. Use plain lines. Good.
+Need maybe "Make me a class bank account" - class name may be several words. Good.
+
+Need not include "I cannot say" before? At end. Good.
+
+Let's final.

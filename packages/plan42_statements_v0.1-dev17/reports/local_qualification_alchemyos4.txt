@@ -1,0 +1,162 @@
+plan42_statements 0.1-dev17: local qualification, 31 Dec 2026
+Architecture: Tom Dyer. Coding and this run: Claude (Fable 5.2).
+Run with PLAN42_AS400=1; AlchemyOS4 = oorexx_as400_platform 0.1-dev42; Ringer = msqlshim 0.22-dev3 over nosqlserver 0.94-dev13; all used as they are.
+
+languages: python3,oorexx,java,c; AlchemyOS4: 1
+ok   progress log goes through oorexx_logging (ToolProgress, stream target)
+ok   the progress log is not on the output stream
+ok   PLAN42_QUIET=1: no progress lines
+ok   no literal trap in the source
+ok   bank: derived tests pass (4 test runs)
+ok   bank: RPG III passes on AlchemyOS4
+ok   bank: RPG III and DDS lines are within 80 columns (2 members)
+ok   bank2: derived tests pass (4 test runs)
+ok   bank2: RPG III passes on AlchemyOS4
+ok   bank2: RPG III and DDS lines are within 80 columns (2 members)
+ok   bank3: derived tests pass (8 test runs)
+ok   bank3: RPG III passes on AlchemyOS4
+ok   bank3: RPG III and DDS lines are within 80 columns (2 members)
+ok   bank4: derived tests pass (10 test runs)
+ok   bank4: RPG III passes on AlchemyOS4
+ok   bank4: RPG III and DDS lines are within 80 columns (2 members)
+ok   creditcard: derived tests pass (10 test runs)
+ok   creditcard: RPG III passes on AlchemyOS4
+ok   creditcard: RPG III and DDS lines are within 80 columns (2 members)
+ok   three_accounts: derived tests pass (12 test runs)
+ok   three_accounts: RPG III passes on AlchemyOS4
+ok   three_accounts: RPG III and DDS lines are within 80 columns (2 members)
+ok   fees: derived tests pass (10 test runs)
+ok   fees: RPG III passes on AlchemyOS4
+ok   fees: RPG III and DDS lines are within 80 columns (2 members)
+ok   dated: derived tests pass (10 test runs)
+ok   dated: RPG III passes on AlchemyOS4
+ok   dated: RPG III and DDS lines are within 80 columns (2 members)
+ok   term: derived tests pass (10 test runs)
+ok   term: RPG III passes on AlchemyOS4
+ok   term: RPG III and DDS lines are within 80 columns (2 members)
+ok   pot: derived tests pass (10 test runs)
+ok   pot: RPG III passes on AlchemyOS4
+ok   pot: RPG III and DDS lines are within 80 columns (4 members)
+ok   backed: derived tests pass (10 test runs)
+ok   backed: RPG III passes on AlchemyOS4
+ok   backed: RPG III and DDS lines are within 80 columns (2 members)
+ok   full: derived tests pass (10 test runs)
+ok   full: RPG III passes on AlchemyOS4
+ok   full: RPG III and DDS lines are within 80 columns (2 members)
+ok   computed: derived tests pass (6 test runs)
+ok   computed: RPG III passes on AlchemyOS4
+ok   computed: RPG III and DDS lines are within 80 columns (2 members)
+ok   screen: derived tests pass (6 test runs)
+ok   screen: RPG III passes on AlchemyOS4
+ok   screen: RPG III and DDS lines are within 80 columns (2 members)
+ok   cat_care: derived tests pass (8 test runs)
+ok   cat_care: RPG III passes on AlchemyOS4
+ok   cat_care: RPG III and DDS lines are within 80 columns (2 members)
+ok   i_love_cats: derived tests pass (3 test runs)
+ok   i_love_cats: RPG III passes on AlchemyOS4
+ok   i_love_cats: RPG III and DDS lines are within 80 columns (2 members)
+ok   prompt_cats_shapes: derived tests pass (11 test runs)
+ok   prompt_cats_shapes: RPG III passes on AlchemyOS4
+ok   prompt_cats_shapes: RPG III and DDS lines are within 80 columns (4 members)
+ok   shelter: derived tests pass (11 test runs)
+ok   shelter: RPG III passes on AlchemyOS4
+ok   shelter: RPG III and DDS lines are within 80 columns (4 members)
+ok   prompt_shelter_shapes: derived tests pass (9 test runs)
+ok   prompt_shelter_shapes: RPG III passes on AlchemyOS4
+ok   prompt_shelter_shapes: RPG III and DDS lines are within 80 columns (4 members)
+ok   shelter_visits: derived tests pass (14 test runs)
+ok   shelter_visits: RPG III passes on AlchemyOS4
+ok   shelter_visits: RPG III and DDS lines are within 80 columns (6 members)
+ok   prompt_shelter_visits_shapes: derived tests pass (11 test runs)
+ok   prompt_shelter_visits_shapes: RPG III passes on AlchemyOS4
+ok   prompt_shelter_visits_shapes: RPG III and DDS lines are within 80 columns (6 members)
+ok   thinking: derived tests pass (8 test runs)
+ok   thinking: RPG III passes on AlchemyOS4
+ok   thinking: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/gpt-5.6-luna: derived tests pass (12 test runs)
+ok   answers/gpt-5.6-luna: RPG III passes on AlchemyOS4
+ok   answers/gpt-5.6-luna: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/gemini: derived tests pass (10 test runs)
+ok   answers/gemini: RPG III passes on AlchemyOS4
+ok   answers/gemini: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/deepseek: derived tests pass (10 test runs)
+ok   answers/deepseek: RPG III passes on AlchemyOS4
+ok   answers/deepseek: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/second_run: derived tests pass (10 test runs)
+ok   answers/second_run: RPG III passes on AlchemyOS4
+ok   answers/second_run: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/gemini_cats: derived tests pass (3 test runs)
+ok   answers/gemini_cats: RPG III passes on AlchemyOS4
+ok   answers/gemini_cats: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/gpt-5.6-luna_cats: derived tests pass (3 test runs)
+ok   answers/gpt-5.6-luna_cats: RPG III passes on AlchemyOS4
+ok   answers/gpt-5.6-luna_cats: RPG III and DDS lines are within 80 columns (2 members)
+ok   answers/gemini_shelter: derived tests pass (11 test runs)
+ok   answers/gemini_shelter: RPG III passes on AlchemyOS4
+ok   answers/gemini_shelter: RPG III and DDS lines are within 80 columns (4 members)
+ok   answers/shelter_visits_answer_1: derived tests pass (14 test runs)
+ok   answers/shelter_visits_answer_1: RPG III passes on AlchemyOS4
+ok   answers/shelter_visits_answer_1: RPG III and DDS lines are within 80 columns (6 members)
+ok   full: the rules engine decides every case as the facts do
+ok   backed: the rules engine decides every case as the facts do
+ok   fees: the rules engine decides every case as the facts do
+ok   term: the rules engine decides every case as the facts do
+ok   full: 9 rules declarations are derived (9)
+ok   full: Objective-C passes on oorexx_objc_interpreter
+ok   computed: Objective-C passes on oorexx_objc_interpreter
+ok   pot: Objective-C passes on oorexx_objc_interpreter
+ok   answers/gemini: Objective-C passes on oorexx_objc_interpreter
+ok   full: Objective-C is derived
+ok   the Screen Designer's reader takes every derived display file (41 files)
+ok   a kept list gives a SQL table in python3 (and the same table for MySQL)
+ok   'The screen shows the list' gives a web page in python3
+ok   the same fact gives a file in oorexx
+ok   the same fact gives a physical file and a records program in RPG III
+ok   no line of the list's AS/400 sources is over 80 columns
+ok   the derived list passes the same steps on sqlite3 and on Ringer (MySQL's own protocol)
+ok   two 'I cannot say:' on one line are two points with numbers of their own (1: 2:)
+ok   remarks: one rule that can never refuse, three that repeat a limit (1 3)
+ok   'A visit belongs to a cat': a visit is added with the number of a cat that must be there
+ok   find, mark, and no removing a cat that still has visits
+ok   the picture for the second call names the class (it said 'a Directory' from dev7 to dev10)
+ok   every example sentence of docs/PROMPT_CAT_SHELTER_VISITS.md is read
+ok   a status that is one of three words: 7 derived tests pass in python3 and oorexx, and java says it is not derived there (7)
+ok   the derived test does each action and also sees it refused; an action is given a value inside its limits
+ok   every example sentence of docs/PROMPT_CAT_SHELTER_ADOPTION.md is read
+ok   Luna's one-line answer: 10 derived tests pass in python3 and oorexx, no question (10 0)
+ok   an action has its own rules and no other action's (five actions on one line were one action before dev14)
+ok   'Call it return' is return_ in python3; 'I can send a cat to a foster family' finds the cat inside the sentence
+ok   'A visit has ... a cat' and 'A visit belongs to a cat' are one thing: the visit is made from its own two values
+ok   Gemini's adoption answer: 10 derived tests pass in python3 and oorexx, no question (10 0)
+ok   Luna's answer against the brief: 15 of 16, and the one not met is the rule it left out (BRIEF: 15 of 16 checks met)
+ok   what follows is worked out for each of the three words of the state
+ok   Gemini's answer against the same brief: 16 of 16 (BRIEF: 16 of 16 checks met)
+ok   the second call shows the author what follows from the statements
+ok   ChatGPT's tool library: 15 derived tests pass in python3 and oorexx, no question (15 0)
+ok   ChatGPT's tool library against the brief: 23 of 23 (BRIEF: 23 of 23 checks met)
+ok   a second 'belongs to' is a point the author sees, and is not taken in silence
+ok   two 'is marked when' sentences both hold (the last one took the place of the first before dev16)
+ok   'A loan has a loan period': the value keeps its whole name
+ok   'In a record wear ...': an action is found by a short name of two words
+ok   ChatGPT's second tool library: 15 derived tests pass, no question, 23 of 23 (15 0 BRIEF: 23 of 23 checks met)
+ok   what follows tries every value of a small whole number: a third strike can be given when the count is 2
+ok   'Call the wear score Wear score from 0 to 10 on the screen': the words of a label are the author's, and no limit
+ok   the reference answer to the tool library: 15 derived tests pass and 23 of 23 checks (15 BRIEF: 23 of 23 checks met)
+ok   every example sentence of docs/PROMPT_I_LOVE_CATS.md is read
+ok   every example sentence of docs/PROMPT_CAT_SHELTER.md is read
+ok   the author's own message, the day it was added, and actions on a thing of the list are in the derived python3
+ok   and in the derived oorexx
+ok   a list with no order and no 'kept' gives two points to clarify
+ok   the replies 'newest first' and 'kept' are in the derived code
+ok   plan: state CLARIFY, clarify.txt written, nothing derived
+ok   plan: no code
+ok   execute with no reply is refused (rc 4)
+ok   all points replied and Yes: READY, code derived and tested
+ok   a reply that is no choice and no statement is not taken
+ok   all points replied, no Yes: CONFIRM, refused
+ok   Start over drops the replies before it
+ok   a statement as a reply is read into the plan
+ok   thinking of deepseek: 37 of 38 answer lines found word for word
+ok   thinking of second_run: 38 of 38 answer lines found word for word
+PASS plan42_statements: 155 checks
+rc=0
