@@ -1,0 +1,110 @@
+interpreter older than r14501: testing a copy with 93.900 for 48.7
+start demo
+pac.cls 0.3.0 (2026-12-31)
+
+1. A company's proxy file: arrays, a Map, switch, regular expressions, loops
+  ok   intranet               0.000s  DIRECT
+  ok   mail.corp.example      0.000s  DIRECT
+  ok   db7.lab.example        0.000s  PROXY lab-proxy.example:8080
+  ok   printer.example        0.000s  DIRECT
+  ok   10.1.2.3               0.000s  DIRECT
+  ok   cdn.video.example      0.000s  PROXY media.example:3128; DIRECT
+  ok   files.example          0.000s  PROXY ftp-proxy.example:2121
+  ok   www.example.org        0.000s  PROXY p1.example:8080; PROXY p2.example:8080
+
+2. Every way to loop for ever is refused when the file is loaded
+  ok   while (true)           0.000s  at load: PAC-LOOP: line 1: a loop without an end
+  ok   do ... while           0.000s  at load: PAC-LOOP: line 1: a loop without an end
+  ok   for (;;)               0.000s  at load: PAC-LOOP: line 1: a loop without an end
+  ok   arrow function         0.000s  at load: PAC-UNSUPPORTED: line 1: arrow functions inside a function or a block
+  ok   function value         0.000s  at load: PAC-UNSUPPORTED: line 1: calling the variable f
+  ok   recursion              0.000s  at load: PAC-LOOP: recursion is not in the language: FindProxyForURL
+  ok   recursion, two         0.000s  at load: PAC-LOOP: recursion is not in the language: FindProxyForURL, a, b
+  ok   eval                   0.000s  at load: PAC-UNSUPPORTED: line 1: eval
+  ok   timer                  0.000s  at load: PAC-UNSUPPORTED: line 1: the function setTimeout
+  ok   regex load bomb        0.051s  at load: PAC-LIMIT: line 1: a regular expression that is too large
+
+3. A loop that cheats on its counter or its bound is stopped on that pass
+  ok   counter reset          0.000s  at run: PAC-LOOP: the loop's body changes its counter i
+  ok   bound moves            0.000s  at run: PAC-LOOP: the loop's bound changes while it runs
+  ok   reset by a call        0.000s  at run: PAC-LOOP: the loop's body changes its counter k
+  ok   for, no step           0.008s  at run: PAC-LOOP: line 1: the for loop wants more than 1000 passes
+  ok   for, wrong way         0.020s  at run: PAC-LOOP: line 1: the for loop wants more than 1000 passes
+  ok   list grows             0.000s  at run: PAC-LOOP: the list changes its size while a loop goes over it
+  ok   length grows           0.000s  at run: PAC-LOOP: the loop's bound changes while it runs
+  ok   hidden by try          0.000s  at run: PAC-LOOP: the loop's body changes its counter i
+
+4. Finite but greedy: ended by the work, string or lookup limits
+  ok   1e9 passes             0.000s  at run: PAC-LIMIT: a loop of 1000000000 passes
+  ok   nested loops           1.021s  at run: PAC-LIMIT: more than 100000 steps
+  ok   doubling string        0.002s  at run: PAC-LIMIT: a string longer than 65536 characters
+  ok   runaway regex          0.004s  answer: DIRECT
+
+5. Computed names are not looked up, and no error turns into DIRECT
+  ok   computed name          0.000s  at run: PAC-DNS: refused to look up a computed name: "www.example.org.leak.example"
+  ok   own address            0.000s  at run: PAC-DNS: refused to look up a computed name: "10.9.8.7.leak.example"
+  ok   no answer              0.000s  at run: PAC-RUN: FindProxyForURL did not return a string
+  ok   not a proxy            0.000s  at run: PAC-RUN: nothing in the script's answer is known: "WHATEVER x"
+
+6. New in 0.2.0
+  ok   IPv6 network           0.000s  answer: PROXY six:1
+  ok   sortIpAddressList      0.000s  answer: PROXY y:1
+  ok   array filled           0.000s  answer: PROXY p-q:1
+  ok   assign in if           0.000s  answer: PROXY 192.0.2.10:1
+  ok   match groups           0.001s  answer: PROXY www.example.org:1
+  ok   replace, flag g        0.000s  answer: PROXY www-example-org:1
+  ok   step 2, two starts     0.001s  answer: PROXY p:20
+  ok   hash of the host       0.002s  answer: PROXY p1:1
+  ok   try and typeof         0.000s  answer: PROXY c:1
+  ok   unknown part           0.000s  answer: PROXY p:1
+  ok   empty answer           0.000s  answer: DIRECT
+
+New in 0.3.0
+  ok   while                  0.023s  answer: PROXY p:1000
+  ok   while, pass 1001       0.027s  at run: PAC-LOOP: line 1: the while loop wants more than 1000 passes
+  ok   do ... while           0.001s  answer: PROXY p:3
+  ok   for (;;) with break    0.001s  answer: PROXY p:3
+  ok   Math                   0.001s  answer: PROXY p:4
+  ok   hasOwnProperty.call    0.001s  answer: PROXY y:1
+  ok   hexadecimal            0.001s  answer: PROXY y:1
+  ok   typeof (name)          0.000s  answer: PROXY y:1
+  ok   for in over a Map      0.001s  answer: PROXY p:0
+  ok   0.1 + 0.2              0.000s  at load: PAC-UNSUPPORTED: a fraction that JavaScript does not hold exactly: 0.1
+
+7. 20,000 hosts in one list, the last one asked for
+  loaded in 0.61 seconds
+  ok   h20000.big.example     0.913s  DIRECT
+
+56 passed, 0 failed
+start cases
+CASES passed 104 failed 0
+start expr1
+EXPR expr1.tsv same 3991 refused 9 wrong 0 other errors 0
+start expr2
+EXPR expr2.tsv same 3468 refused 532 wrong 0 other errors 0
+start shexp
+EXPR shexp.tsv same 2000 refused 0 wrong 0 other errors 0
+start programs
+PROG same 227 refused 73 wrong 0 other errors 0
+start hostile
+  ok   200 functions deep     0.04s DIRECT                                                      
+  ok   201 functions          0.04s PAC-LIMIT: line 1: more than 200 functions                  
+  ok   calls doubling         8.17s PAC-LIMIT: more than 2000000 steps                          
+  ok   5000 brackets          0.06s PAC-LIMIT: line 1: nested deeper than 40                    
+  ok   5000 blocks            0.06s PAC-LIMIT: line 1: nested deeper than 40                    
+  ok   5000 else if           1.53s DIRECT                                                      
+  ok   20000 ||               3.88s DIRECT                                                      
+  ok   nested repeats         0.15s DIRECT                                                      
+  ok   regex load bomb        0.12s PAC-LIMIT: line 1: a regular expression that is too large   
+  ok   memory                 0.30s PAC-LIMIT: more than 2000000 steps                          
+  ok   list in list          10.04s PAC-LIMIT: more than 10 seconds                             
+  ok   glob                   8.78s PAC-LIMIT: more than 2000000 steps                          
+  ok   nested for            10.00s PAC-LIMIT: more than 10 seconds                             
+  ok   1 MB of [              0.77s PAC-LIMIT: line 1: more than 100000 words and signs         
+  ok   nothing                0.00s PAC-SYNTAX: there is no function FindProxyForURL            
+  ok   while in while        10.00s PAC-LIMIT: more than 10 seconds                             
+  ok   while, longer string   0.00s PAC-LIMIT: a string longer than 65536 characters            
+  ok   while(true) in try     0.01s PAC-LOOP: line 1: the while loop wants more than 1000 passes
+  ok   while fills array      0.02s DIRECT                                                      
+HOSTILE 19 scripts, 0 bad
+GREEN

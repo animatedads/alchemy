@@ -1,0 +1,4000 @@
+"\t + 00\n" << 0	0
+parseInt(" -.5.\n",0)	NaN
+"\r\n- f"|0	0
+((m="-aA.-".match(/(?:a){1,3}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/\d/.exec(".a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-aAa.A1A".match(/\D/g))?m.join("|"):"null")	-|a|A|a|.|A|A
+".a--AA".replace(/\d/gi,"$10")	.a--AA
+"bbAabb".replace("A","x")	bbxabb
+-2147483649 << 65535	-2147483648
+~256	-257
+10 * 17 | 1	171
+typeof ({a:1})	object
+typeof url	string
+"1.aA1.aa".charCodeAt(0)	49
+(m="")	
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +0e.5" < 15	false
+parseInt("\n-0b7\n")	0
+"\r\n+ . xx"|0	0
+((m="...".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((b))+?/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="abAaabab-".match(/(1){0,2}/g))?m.join("|"):"null")	|||||||||
+"A.b".replace(/(b|-)/gi,"$10")	A.b0
+"".replace("a","x")	
+256 ^ -1	-257
+~1	-2
+8 * 5 == 14	false
+typeof false	boolean
+typeof isInNetEx	function
+"1.aa".charCodeAt(0)	49
+(m=5)	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0b " & -15	0
+parseInt("\ne  ")	NaN
+" +05 "|0	5
+((m="A".match(/((?:.){2}|(?:$){1,3}A)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(\.|(-).)/.exec("ab.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|#2stringundefined
+((m="".match(/1/g))?m.join("|"):"null")	null
+"-ab.a".replace(/(?:a){2}/g,"$&$&")	-ab.a
+"aA.aA".replace("A","$1")	a$1.aA
+255 ^ 256	511
+~1	-2
+9 >> 8 & 10	0
+typeof false	boolean
+typeof url	string
+"-.aaab.a".charCodeAt(0)	45
+(m=true)	true
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -." - "5"	NaN
+parseInt("\t +0X")	NaN
+" + 0XA "|0	0
+((m="bababab".match(/^/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/A(\d|(1))/.exec("A-AA1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A1|1|#3stringundefined
+((m="Aa-b1.aa-".match(/((b)|$)/g))?m.join("|"):"null")	b|
+"1.aa.ab.abab".replace(/A/g,"$$")	1.aa.ab.abab
+"b.aAA".replace("a","$1")	b.$1AA
+1 >>> 2147483648	1
+~0	-1
+4 + 17 < 13	false
+typeof false	boolean
+typeof m	undefined
+".a11a.Aa".charCodeAt(0)	46
+(m="Ab.a1ab")	Ab.a1ab
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ 00f " < true	false
+parseInt("\n0x5f\n")	95
+" 0Xee0 "|0	3808
+((m=".".match(/(\.)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#0stringundefined
+((m=/(?:[^a])??/.exec("-ab1..aaa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="AabaAa.a".match(/\d/g))?m.join("|"):"null")	null
+"-1.a-.a".replace(/(((-)|(a|[^a])))/gi,"<$1>")	<-><1><.><a><-><.><a>
+"b".replace("a","x")	b
+2147483648 & 255	0
+~256	-257
+5 >> 1 - 7	0
+typeof ""	string
+typeof isInNet	function
+"b.1AA.a".charCodeAt(0)	98
+(m=-3)	-3
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 0b " - 0	NaN
+parseInt("\t - 01 ",10)	NaN
+"\r\n0X1 "|0	1
+((m=".aA.a".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/$/.exec("a1.b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#4undefinedundefined
+((m=".a-.a".match(/\D/g))?m.join("|"):"null")	.|a|-|.|a
+"".replace(/a/,"$10")	
+"1-aaaAabA".replace("-","x")	1xaaaAabA
+5 | 2147483648	-2147483643
+~1	-2
+2 * 16 < 7	false
+typeof 5	number
+typeof m	undefined
+"..a".charCodeAt(0)	46
+(m=0)	0
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n\n" < null	false
+parseInt("\t -0b7A ",16)	-2938
+"\t -0b\n"|0	0
+((m=".1.aab1a1".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\D/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-".match(/(a)/g))?m.join("|"):"null")	null
+"bAb.a-".replace(/[^a](.)+?(?:A)*?/gi,"")	a-
+"ab1ab".replace("","$1")	$1ab1ab
+-1 & 1	1
+~-1	0
+16 & 1 | 19	19
+typeof -3	number
+typeof isInNetEx	function
+"Aab-aba1a".charCodeAt(0)	65
+(m=false)	false
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +009" < -15	false
+parseInt("+ 0x")	NaN
+" + e0\n"|0	0
+((m="Aab1ba.aA.a".match(/(a)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m=/\d/.exec("aab.."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".ab.a1a".match(/(b)/g))?m.join("|"):"null")	b
+".bA.a".replace(/(\w)?/gi,"$2-$1")	$2-.$2-b$2-A$2-.$2-a$2-
+"".replace(".","<$&>")	
+1 >>> 65535	0
+~5	-6
+2 * 11 < 11	false
+typeof true	boolean
+typeof isInNetEx	function
+".aa.-.a1a".charCodeAt(0)	46
+(m=5)	5
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0X " << true	0
+parseInt("\r\n-0x1",0)	-1
+"\n0X"|0	0
+((m="-A-abbA".match(/(((-)|(A)))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-|-|-|#0stringstring
+((m=/b/.exec("Aab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m="-a1aa".match(/\./g))?m.join("|"):"null")	null
+"Aa-.-".replace(/b(($))/gi,"Z")	Aa-.-
+"".replace("b","$1")	
+255 | 0	255
+~2147483648	2147483647
+12 | 10 * 7	78
+typeof 0	number
+typeof m	undefined
+".abababb-ababa".charCodeAt(0)	46
+(m=0)	0
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0b5Ae\n" * -15	NaN
+parseInt(" +0X0\n")	0
+"+ 00f\n"|0	0
+((m="".match(/a/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/($)/.exec("-A."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#3stringundefined
+((m=".a".match(/[ab]/g))?m.join("|"):"null")	a
+"A.a.--AA".replace(/-/gi,"<$1>")	A.a.<$1><$1>AA
+"1bAA".replace("a","$1")	1bAA
+1 << 0	1
+~1	-2
+16 | 9 < 12	17
+typeof [1,2]	object
+typeof m	undefined
+"aaba".charCodeAt(0)	97
+(m=undefined)	undefined
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0b  " != 0	true
+parseInt("+.1e ")	NaN
+" + 0\n"|0	0
+((m="bab.aaA-A".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#3undefinedundefined
+((m=/(((\d))|\b1(a))/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="11aA.ba".match(/\./g))?m.join("|"):"null")	.
+"-ab".replace(/b/,"$$")	-a$
+"".replace("a","<$&>")	
+256 | 256	256
+~0	-1
+0 ^ 19 | 14	31
+typeof [1,2]	object
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m=true)	true
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0X9\n" * null	0
+parseInt("\n- e. ")	NaN
+"\r\n+ 0x 0\n"|0	0
+((m="..A11-.".match(/(((-)))*?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0undefinedundefined
+((m=/(((a){0,2}))/.exec("AAa.a-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0stringstring
+((m=".a.".match(/A/g))?m.join("|"):"null")	null
+"1-b".replace(/\w/g,"<$1>")	<$1>-<$1>
+"1.-1.a".replace(".","<$&>")	1<.>-1.a
+65535 >>> -1	0
+~65535	-65536
+10 << 15 + 4	5242880
+typeof "5"	string
+typeof m	undefined
+"aabA.a-a".charCodeAt(0)	97
+(m=5)	5
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +.11" < 5	true
+parseInt("\n-0X ",16)	NaN
+" +0X"|0	0
+((m="b".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=/b/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/((^)|\w)/g))?m.join("|"):"null")	
+"..".replace(/(b)/g,"$10")	..
+"aab.aa.a.".replace("","$1")	$1aab.aa.a.
+2147483648 >> 256	-2147483648
+~1	-2
+4 == 12 & 15	0
+typeof undefined	undefined
+typeof isInNet	function
+"1ababab.a".charCodeAt(0)	49
+(m=null)	null
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-00. e " != -1	true
+parseInt(" + .",10)	NaN
+"\n+ 000 e\n"|0	0
+((m="11ab.aab".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#3undefinedundefined
+((m=/1a/.exec(".a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="A".match(/b/g))?m.join("|"):"null")	null
+"".replace(/(\b)/gi,"Z")	
+"Aa.aaA".replace(".","$1")	Aa$1aaA
+255 ^ 3232235777	-1062731266
+~255	-256
+5 & 3 >> 5	0
+typeof ""	string
+typeof m	undefined
+".a.aAab.a".charCodeAt(0)	46
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0X57" >= null	false
+parseInt("\r\n-0b9ff ",16)	-47615
+"\r\n. "|0	0
+((m="1.a-1ab".match(/(A)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((?:(?:a)?)+)/.exec("A-A."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m="1.ab".match(/(a){1,}?/g))?m.join("|"):"null")	a
+"..a".replace(/(?:((?:1)+){1,}?)?/g,"$$")	$.$.$a$
+"-..a-Aa".replace("A","x")	-..a-xa
+2147483648 >>> 1	1073741824
+~4294967295	0
+7 >> 11 >> 0	0
+typeof 5	number
+typeof isInNet	function
+".a".charCodeAt(0)	46
+(m=undefined)	undefined
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + " & 5	0
+parseInt(" - 0b",16)	NaN
+"0bA 7\n"|0	0
+((m="1b1b1.a.1".match(/1((?:1)+)*/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|#0undefinedundefined
+((m=/\d(A)a/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="Aa".match(/(^|\D)/g))?m.join("|"):"null")	|a
+"-A".replace(/([ab])/g,"")	-A
+"-.".replace(".","x")	-x
+-2147483649 >>> 2147483648	2147483647
+~0	-1
+16 * 5 == 13	false
+typeof [1,2]	object
+typeof url	string
+"bAAa".charCodeAt(0)	98
+(m=true)	true
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0b19" & 1	0
+parseInt("\r\n0xA")	10
+"\n+ 00A\n"|0	0
+((m="1b".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/A/.exec("A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m="".match(/\w/g))?m.join("|"):"null")	null
+"1aba".replace(/(\.(A))??/,"$10")	01aba
+"A..a.a".replace("-","$$")	A..a.a
+4294967295 >>> 2147483648	4294967295
+~-7	6
+5 | 10 < 5	5
+typeof true	boolean
+typeof isInNet	function
+"A--1a".charCodeAt(0)	65
+(m=undefined)	undefined
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-001 \n" != 1	true
+parseInt("\t +")	NaN
+" - 007x5\n"|0	0
+((m="b.a1.a1b.a".match(/((\.)A)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b((?:[^a]){1,}?)/.exec("."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a-Aab".match(/(b|([ab]|b))/g))?m.join("|"):"null")	a|a|b
+"ba".replace(/A/,"")	ba
+".a1baab".replace("b","$1")	.a1$1aab
+256 >>> 3232235777	128
+~65535	-65536
+17 == 7 >> 13	false
+typeof ({a:1})	object
+typeof isInNetEx	function
+"-a".charCodeAt(0)	45
+(m=true)	true
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -0X9" << "5"	0
+parseInt("- 0\n")	NaN
+"\t -\n"|0	0
+((m="-".match(/(b){1,}?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/$/.exec("...ab-aba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#9undefinedundefined
+((m="-Aab.-a".match(/A/g))?m.join("|"):"null")	A
+"".replace(/\./,"$2-$1")	
+"aab..a.".replace("b","x")	aax..a.
+-2147483649 >>> 255	0
+~3232235777	1062731518
+1 * 0 + 12	12
+typeof 0	number
+typeof isInNetEx	function
+"AAabaabA..aa".charCodeAt(0)	65
+(m=0)	0
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0x  \n" & 16	0
+parseInt("+ 0X1")	NaN
+"\r\n-0Xee."|0	0
+((m="".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\bAb-/.exec("1Aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="bA.a-.a".match(/\d/g))?m.join("|"):"null")	null
+"A.1".replace(/(11)/g,"$&$&")	A.1
+"abb.aA.".replace("A","$$")	abb.a$.
+2147483648 & -2147483649	0
+~3232235777	1062731518
+7 == 17 + 18	false
+typeof ({a:1})	object
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m=undefined)	undefined
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+0x\n" * 16	NaN
+parseInt(" - 0b5f ")	NaN
+" + 0b9\n"|0	0
+((m="--abab.A".match(/-/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m=/((a))b/.exec("-.abbaba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ab|a|a#2stringstring
+((m="bb".match(/a/g))?m.join("|"):"null")	null
+"a".replace(/b/,"$&$&")	a
+"abb.aAab.a1ab".replace("a","<$&>")	<a>bb.aAab.a1ab
+256 ^ 65535	65279
+~4294967295	0
+3 < 12 + 6	true
+typeof undefined	undefined
+typeof url	string
+"A.AA.aa.a-a".charCodeAt(0)	65
+(m=-3)	-3
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -\n" != 1	true
+parseInt("\r\n00e9A",10)	0
+"+0x"|0	0
+((m="bAab".match(/\b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/((?:$)*?|[ab](1))/.exec("-.aba1bab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=".a.A.a..aA".match(/^/g))?m.join("|"):"null")	
+"b.a1ab.-.".replace(/./g,"$3")	$3$3$3$3$3$3$3$3$3
+".a-1b".replace(".","$1")	$1a-1b
+3232235777 & 4294967295	-1062731519
+~255	-256
+3 - 13 >> 18	-1
+typeof ({a:1})	object
+typeof zzz	undefined
+"b1aAbAa".charCodeAt(0)	98
+(m="")	
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0beA\n" < 5	false
+parseInt("\r\n.7x5")	NaN
+"\r\n+0Xx.5\n"|0	0
+((m="Aaba.abA.a.".match(/\D/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/([ab])/.exec("A-A.1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="--.".match(/[ab]/g))?m.join("|"):"null")	null
+".a.a.a".replace(/((-))??/g,"Z")	Z.ZaZ.ZaZ.ZaZ
+"aa.aA1-".replace("","$1")	$1aa.aA1-
+256 ^ 5	261
+~4294967295	0
+9 - 3 >> 15	0
+typeof ({a:1})	object
+typeof isInNetEx	function
+"1babb.aba".charCodeAt(0)	49
+(m=null)	null
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0f9  " << 5	0
+parseInt(" +0A9 ")	0
+"\r\n+0xx\n"|0	0
+((m="-A".match(/[ab]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(b)/.exec("a--.a1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="A".match(/(1\d|A)/g))?m.join("|"):"null")	A
+"1".replace(/./gi,"")	
+"abb1aA".replace("b","$$")	a$b1aA
+0 & 2147483648	0
+~-7	6
+9 == 1 >> 16	false
+typeof "abaA.ab-."	string
+typeof zzz	undefined
+"a1A.aa".charCodeAt(0)	97
+(m="-a.ab.a.a")	-a.ab.a.a
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0X55e" == true	false
+parseInt("\n+0X ",10)	0
+"\t - 00"|0	0
+((m="A.a.a".match(/\.(?:a)*/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.a#1undefinedundefined
+((m=/((a))/.exec("--A.aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a|a#4stringstring
+((m="ab".match(/(a)+/g))?m.join("|"):"null")	a
+"ab.a.b".replace(/./gi,"$&$&")	aabb..aa..bb
+"b.ab-".replace("b","$$")	$.ab-
+1 >> -7	0
+~-7	6
+8 * 2 < 18	true
+typeof true	boolean
+typeof isInNetEx	function
+"A.a.1Aa".charCodeAt(0)	65
+(m=null)	null
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" +0X\n" >= 1	false
+parseInt("\n- 0Xx\n",10)	NaN
+"\n-0x90e\n"|0	0
+((m="aabab.a".match(/((.))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a|a#0stringstring
+((m=/\w/.exec("ab11A..a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m="aa--baaA".match(/(-[ab]){0,2}/g))?m.join("|"):"null")	|||-b||||
+"--.".replace(/a/,"<$1>")	--.
+".a-.a-.".replace("","$1")	$1.a-.a-.
+256 >>> 4294967295	0
+~2147483648	2147483647
+10 == 16 & 17	0
+typeof false	boolean
+typeof url	string
+".abbba".charCodeAt(0)	46
+(m="")	
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+.x x " & 1	0
+parseInt(".",16)	NaN
+"\r\n-0Xx\n"|0	0
+((m="-Aabb.".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#3undefinedundefined
+((m=/\w/.exec("Abb-.."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m="bAa-.A".match(/\./g))?m.join("|"):"null")	.
+"abAa-ab".replace(/b/gi,"$10")	a$10Aa-a$10
+"..ab.ababAb".replace("","<$&>")	<>..ab.ababAb
+256 << 4294967295	0
+~-2147483649	-2147483648
+15 == 1 << 19	false
+typeof null	object
+typeof url	string
+"abbaaaba".charCodeAt(0)	97
+(m="5")	5
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0x" < 0	false
+parseInt("-.e\n")	NaN
+"\n- 0X1fx"|0	0
+((m="a1".match(/((-)|\d)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1|#1stringundefined
+((m=/a/.exec(".a-.a-b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=".b".match(/\.1/g))?m.join("|"):"null")	null
+"11.a--.aa-".replace(/\d/gi,"$2-$1")	$2-$1$2-$1.a--.aa-
+"b..a.aAAab".replace("A","<$&>")	b..a.a<A>Aab
+-2147483649 ^ -1	-2147483648
+~-7	6
+17 ^ 1 << 16	65553
+typeof true	boolean
+typeof m	undefined
+"a".charCodeAt(0)	97
+(m=0)	0
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -.1 " & true	0
+parseInt("\n001 ",16)	1
+"\t +0bA9"|0	0
+((m=".a-b1".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/$/.exec("...a1Aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#7undefinedundefined
+((m="-ab-baa-".match(/\./g))?m.join("|"):"null")	null
+"bb".replace(/(((A)|a))/g,"Z")	bb
+"abA1.aab".replace("a","$1")	$1bA1.aab
+-1 ^ 1	-2
+~4294967295	0
+6 < 8 + 9	true
+typeof true	boolean
+typeof isInNetEx	function
+"1.aa1-aba".charCodeAt(0)	49
+(m=5)	5
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t - 0X7" == "5"	false
+parseInt("\n+ 007x")	NaN
+"\t + .A"|0	0
+((m="aba1.a1-".match(/(-(-))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(-)/.exec("bab.aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-a.A".match(/\./g))?m.join("|"):"null")	.
+".a.a-ab1abab".replace(/ba/gi,"$&$&")	.a.a-ab1ababab
+"".replace("","<$&>")	<>
+65535 | 5	65535
+~3232235777	1062731518
+11 >> 17 & 0	0
+typeof "5"	string
+typeof url	string
+"-.a".charCodeAt(0)	45
+(m=false)	false
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 0bAA1 " << true	0
+parseInt("\t +0x7",0)	7
+" -7\n"|0	-7
+((m="A..-ababA".match(/(b)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#5stringundefined
+((m=/(?:1)*/.exec("b1.aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=".aa1".match(/\./g))?m.join("|"):"null")	.
+".a-.".replace(/A/gi,"")	.-.
+"1a".replace("b","$1")	1a
+-7 | 5	-3
+~4294967295	0
+7 << 6 < 13	false
+typeof "5"	string
+typeof isInNetEx	function
+"AA-.1aa".charCodeAt(0)	65
+(m=null)	null
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + ." != 0	true
+parseInt(".5\n")	NaN
+"+0x7.e\n"|0	0
+((m="ab1ab-".match(/\d/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#2undefinedundefined
+((m=/[ab]/.exec("A.a.-a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#2undefinedundefined
+((m=".ab--".match(/./g))?m.join("|"):"null")	.|a|b|-|-
+".aabab11AAab".replace(/(?:(b)){2}/gi,"$10")	.aabab11AAab
+"".replace("","$$")	$
+0 >>> 5	0
+~255	-256
+19 & 5 >> 11	0
+typeof ""	string
+typeof m	undefined
+"b1b.a.aa".charCodeAt(0)	98
+(m=[1,2])	1,2
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ .0" == 255	false
+parseInt("\n0 ",16)	0
+"\r\nx."|0	0
+((m="1b.".match(/((A\.|(-)))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(((?:a){1,3}))/.exec("abaa..ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a|a#0stringstring
+((m="1abab.a".match(/./g))?m.join("|"):"null")	1|a|b|a|b|.|a
+".a--aba-".replace(/./g,"$$")	$$$$$$$$
+"1aAaba.a".replace("A","$$")	1a$aba.a
+255 >> 3232235777	127
+~5	-6
+11 | 2 - 15	-5
+typeof "5"	string
+typeof url	string
+"a".charCodeAt(0)	97
+(m=5)	5
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n\n" * -1	0
+parseInt("\n.",10)	NaN
+"+.fx\n"|0	0
+((m="".match(/($)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=/(?:((A))){1,}?/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1".match(/b/g))?m.join("|"):"null")	null
+"b1Aab.a".replace(/b/gi,"$10")	$101Aa$10.a
+"ababa1ba".replace("","$1")	$1ababa1ba
+1 >> 255	0
+~256	-257
+5 * 12 & 15	12
+typeof "5"	string
+typeof isInNetEx	function
+".Aa".charCodeAt(0)	46
+(m="")	
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-0Xe15" >= 1	false
+parseInt("\t -. e0")	NaN
+"\n+ 0x.\n"|0	0
+((m="".match(/(b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec("ab-A-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#5undefinedundefined
+((m="-AabA-.1a".match(/(^|\d)/g))?m.join("|"):"null")	|1
+"".replace(/\./g,"")	
+"bbabab11".replace("b","$$")	$babab11
+65535 >>> 5	2047
+~3232235777	1062731518
+9 & 7 == 11	0
+typeof ".-"	string
+typeof isInNet	function
+"ab.a1A1a".charCodeAt(0)	97
+(m=true)	true
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-00f9. " - -15	NaN
+parseInt("\t 0x ")	NaN
+"\r\n.\n"|0	0
+((m="-".match(/^/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/-$/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/(((^){2}))/g))?m.join("|"):"null")	
+".ab".replace(/A/gi,"$3")	.$3b
+"1A.A.a1".replace("-","$$")	1A.A.a1
+1 >>> 65535	0
+~255	-256
+3 << 18 | 7	786439
+typeof false	boolean
+typeof url	string
+"b.aabAAaababa".charCodeAt(0)	98
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-0b" & true	0
+parseInt(".A5\n",16)	NaN
+" -.f\n"|0	0
+((m="ba-.".match(/((b)|\.)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b#0stringstring
+((m=/[^a]\b/.exec("aababb1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#6undefinedundefined
+((m=".a".match(/((?:(a)*){1,}?)*?/g))?m.join("|"):"null")	||
+"-".replace(/((?:(?:\.){1,3})*?)/gi,"$&$&")	-
+"A.a-".replace("A","$$")	$.a-
+3232235777 ^ 5	-1062731516
+~4294967295	0
+8 >> 14 | 7	7
+typeof 5	number
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m="")	
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+0b0e\n" >= 16	false
+parseInt("\n+0XA1x ")	161
+"\r\n+0xxe5\n"|0	0
+((m="bb..abb.a-".match(/a/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#4undefinedundefined
+((m=/((.))/.exec("-1aab."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-|-#0stringstring
+((m=".1b.a.a".match(/-/g))?m.join("|"):"null")	null
+"AA1abab".replace(/(?:^)?/,"")	AA1abab
+"A.a.a.1.a".replace("-","$1")	A.a.a.1.a
+-7 >>> 65535	1
+~-7	6
+12 == 9 << 13	false
+typeof "5"	string
+typeof m	undefined
+".aa".charCodeAt(0)	46
+(m=0)	0
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ 0X0A\n" - -1	NaN
+parseInt("\t 0A.e ")	0
+"\r\n-07"|0	-7
+((m="ab.A.a-.ab".match(/(?:\d){1,}?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(b)/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/a/g))?m.join("|"):"null")	null
+".aaAab1".replace(/\./g,"$&$&")	..aaAab1
+"--bb".replace("A","<$&>")	--bb
+255 >>> 256	255
+~1	-2
+18 | 16 << 14	262162
+typeof 0	number
+typeof url	string
+"b-a".charCodeAt(0)	98
+(m="-bab..")	-bab..
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+0X77\n" >= null	false
+parseInt("\n- 0Xx ",10)	NaN
+" ."|0	0
+((m="AaaA".match(/(a)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A#0stringundefined
+((m=/./.exec("ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m="".match(/([^a])/g))?m.join("|"):"null")	null
+".ab-.".replace(/./,"$10")	$10ab-.
+".aab..a".replace("1","$$")	.aab..a
+2147483648 >>> 4294967295	1
+~-1	0
+16 | 6 & 9	16
+typeof [1,2]	object
+typeof url	string
+".1aa".charCodeAt(0)	46
+(m=0)	0
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - . " & 16	0
+parseInt("\t -001.9",16)	-1
+"\r\n-0b \n"|0	0
+((m="ababA".match(/(?:\D)?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=/b(A)/.exec("--..aAb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".ab.a".match(/\d/g))?m.join("|"):"null")	null
+"abba1a.a-".replace(/((-)|$)/,"$10")	abba1a.a-0
+"1".replace("1","x")	x
+2147483648 | 3232235777	-1062731519
+~-7	6
+3 < 19 == 1	true
+typeof ""	string
+typeof url	string
+"aa".charCodeAt(0)	97
+(m=null)	null
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ 0b 9\n" < 5	false
+parseInt(" -A ")	NaN
+" -.5"|0	0
+((m="..".match(/(?:((\.|A))){2}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	..|.|.#0stringstring
+((m=/b/.exec("bab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=".-".match(/1/g))?m.join("|"):"null")	null
+"abab".replace(/(\.){2}/,"")	abab
+"-abaA".replace(".","$1")	-abaA
+5 & -2147483649	5
+~65535	-65536
+18 * 10 + 3	183
+typeof "5"	string
+typeof url	string
+"-a".charCodeAt(0)	45
+(m=-3)	-3
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-0b  " < -15	false
+parseInt("- 00eA ")	NaN
+"+0  e\n"|0	0
+((m="Aab".match(/(((\w){1,3}){2})/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	Aab|Aab|b|b#0stringstring
+((m=/a/.exec("abAab.a.abb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m="Aa".match(/\d/g))?m.join("|"):"null")	null
+"abA1".replace(/(^)/g,"$$")	$abA1
+"-1".replace("","x")	x-1
+3232235777 >>> 65535	1
+~-7	6
+3 ^ 3 << 11	6147
+typeof ""	string
+typeof m	undefined
+"b.ba".charCodeAt(0)	98
+(m="5")	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +0x " == -1	false
+parseInt("0X")	NaN
+"\r\n+ 0X "|0	0
+((m="-b.ab1ab-".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/((^1)|.)/.exec("bab.bAb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|#0stringundefined
+((m="".match(/-/g))?m.join("|"):"null")	null
+"ab.1.a-A-".replace(/\./,"")	ab1.a-A-
+".-.-1".replace("a","x")	.-.-1
+3232235777 & 255	1
+~2147483648	2147483647
+17 + 12 << 0	29
+typeof ".-ab.a"	string
+typeof zzz	undefined
+"A.a1a".charCodeAt(0)	65
+(m="")	
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-0Xf7A" != 0	true
+parseInt("\t + 09 ",16)	NaN
+"\n- 0x9 "|0	0
+((m=".a.a.abab1-1".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#6undefinedundefined
+((m=/((?:b){2}){1,}?/.exec("ab-1b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="ab--.ab-".match(/(?:((?:b)+?|(a)))?/g))?m.join("|"):"null")	a|b||||a|b||
+"".replace(/b/gi,"$3")	
+"bab1a..ab".replace("a","x")	bxb1a..ab
+4294967295 & -2147483649	2147483647
+~5	-6
+19 + 4 - 2	21
+typeof null	object
+typeof zzz	undefined
+"A1aba.aba".charCodeAt(0)	65
+(m="-.a-1")	-.a-1
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-0bx7x\n" * null	NaN
+parseInt("\n+ 0x5f\n",0)	NaN
+"+0x \n"|0	0
+((m=".a1.-..abb".match(/((\w)([ab]))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ab|ab|a|b#7stringstring
+((m=/b/.exec("aabA-a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m="ab".match(/[ab]/g))?m.join("|"):"null")	a|b
+"b-".replace(/\D/gi,"Z")	ZZ
+".a".replace("b","x")	.a
+2147483648 ^ 2147483648	0
+~0	-1
+2 | 3 < 5	3
+typeof ""	string
+typeof zzz	undefined
+".1aa".charCodeAt(0)	46
+(m=-3)	-3
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0Xxx. " - 15	NaN
+parseInt(" .",10)	NaN
+"\t + \n"|0	0
+((m="aAabAAb".match(/b1/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\w/.exec("A-.aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m="1.a-abab".match(/A/g))?m.join("|"):"null")	null
+"".replace(/b/g,"$10")	
+"1ab".replace("b","x")	1ax
+65535 ^ 65535	0
+~-2147483649	-2147483648
+19 + 18 < 1	false
+typeof [1,2]	object
+typeof m	undefined
+"ab11a".charCodeAt(0)	97
+(m=null)	null
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -0A0\n" == 15	false
+parseInt("\r\n0x1A ",10)	0
+" ."|0	0
+((m="abab-.a-".match(/.1b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:((.)|[^a])){2}/.exec("aA1b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	aA|A|A#0stringstring
+((m="b.a1.a".match(/\D/g))?m.join("|"):"null")	b|.|a|.|a
+"aabaaa.aaab".replace(/b/gi,"$2-$1")	aa$2-$1aaa.aaa$2-$1
+"-".replace(".","x")	-
+255 & 2147483648	0
+~255	-256
+3 == 6 - 3	true
+typeof null	object
+typeof isInNetEx	function
+"aba".charCodeAt(0)	97
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + . " & 255	0
+parseInt("-0x99 ",16)	-153
+" - 0x\n"|0	0
+((m=".".match(/./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(\.|(-)+?)/.exec("bA.--1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|#2stringundefined
+((m=".a-".match(/a/g))?m.join("|"):"null")	a
+".aA11-".replace(/(?:\.1)*((?:\b)??)/g,"Z")	Z.ZaZAZ1Z1Z-Z
+"1A-.-.b.a".replace("a","x")	1A-.-.b.x
+-7 | 1	-7
+~65535	-65536
+4 + 13 << 7	2176
+typeof ""	string
+typeof isInNet	function
+"1b.a".charCodeAt(0)	49
+(m=".1-")	.1-
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ 0X" >= null	false
+parseInt("\t 0X.59\n")	NaN
+"\t 0bf\n"|0	0
+((m=".1.aaab".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/./.exec("bA1b.ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m="ab.1ab.Aab".match(/A/g))?m.join("|"):"null")	A
+"bb11-.a.-".replace(/(.)+?/g,"")	
+"..aba1.".replace("1","$$")	..aba$.
+0 >>> 1	0
+~4294967295	0
+8 + 9 < 18	true
+typeof false	boolean
+typeof url	string
+"a".charCodeAt(0)	97
+(m=null)	null
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t .7x" != 15	true
+parseInt("\r\n-0 ",10)	0
+"\t 0x59"|0	89
+((m="11".match(/./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#0undefinedundefined
+((m=/b/.exec("-.a-b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#4undefinedundefined
+((m=".abAab1Aa".match(/\D((?:\b)+?){2}/g))?m.join("|"):"null")	.|a
+"-a".replace(/1/gi,"Z")	-a
+"b11.".replace(".","<$&>")	b11<.>
+65535 >>> 255	0
+~2147483648	2147483647
+8 >> 5 & 15	0
+typeof false	boolean
+typeof isInNetEx	function
+"ab1a".charCodeAt(0)	97
+(m=-3)	-3
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -0X9 x" - 0	NaN
+parseInt(" +0b01")	0
+"\n+.99"|0	0
+((m="aaa-".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:((\D))){1,}?/.exec(".A-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.#0stringstring
+((m="-1Aab-".match(/(\.|b)/g))?m.join("|"):"null")	b
+".A".replace(/\./g,"<$1>")	<$1>A
+"ababab1.-1.a".replace("a","<$&>")	<a>babab1.-1.a
+-1 << -7	-33554432
+~256	-257
+8 - 18 - 6	-16
+typeof 5	number
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 0x." < null	false
+parseInt("0x ",0)	NaN
+"\r\n- 0x "|0	0
+((m=".a..a-bbb-".match(/[^a]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(((.)|.))/.exec(".a-11.a.."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.|.#0stringstring
+((m="a".match(/(\.)*?/g))?m.join("|"):"null")	|
+"1Ab1".replace(/(((\w)))/gi,"Z")	ZZZZ
+"".replace("1","x")	
+0 & -2147483649	0
+~65535	-65536
+16 & 10 < 16	0
+typeof -3	number
+typeof isInNet	function
+"-1-11a".charCodeAt(0)	45
+(m=0)	0
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"0x0\n" >= 16	false
+parseInt("e ",0)	NaN
+"\r\n- 0XA\n"|0	0
+((m="b.aab-.aaab".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#2undefinedundefined
+((m=/./.exec("bba-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m="".match(/(\.)/g))?m.join("|"):"null")	null
+"ab.Abab".replace(/.[ab]/,"<$1>")	<$1>.Abab
+"".replace("1","x")	
+65535 & 65535	65535
+~0	-1
+7 >> 16 + 17	3
+typeof ({a:1})	object
+typeof url	string
+"baA.a..a".charCodeAt(0)	98
+(m=5)	5
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 005f7" - 1	NaN
+parseInt("\n0xf")	15
+" -0x\n"|0	0
+((m="aab1".match(/(b)*?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0undefinedundefined
+((m=/b/.exec("ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m="b--a.aA1-".match(/./g))?m.join("|"):"null")	b|-|-|a|.|a|A|1|-
+"1-1b".replace(/((a\.))/gi,"$$")	1-1b
+".aAa..a.-".replace("a","x")	.xAa..a.-
+256 << -1	0
+~255	-256
+13 ^ 0 - 9	-6
+typeof 5	number
+typeof zzz	undefined
+"ab.a1aba".charCodeAt(0)	97
+(m=undefined)	undefined
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0Xx" - -15	NaN
+parseInt("\n.")	NaN
+"009\n"|0	9
+((m=".aA1.".match(/[ab]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/$/.exec(".a-AA.b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#7undefinedundefined
+((m="ab".match(/(\D)/g))?m.join("|"):"null")	a|b
+"".replace(/-/g,"$$")	
+".abab".replace("b","$1")	.a$1ab
+-2147483649 >>> -7	63
+~2147483648	2147483647
+1 << 6 + 17	8388608
+typeof undefined	undefined
+typeof url	string
+"1b.a1-aba".charCodeAt(0)	49
+(m=5)	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+0x.5e " - true	NaN
+parseInt("\r\n- 0x ",0)	NaN
+"\n0 "|0	0
+((m=".a.aaaaab".match(/(?:b)??(1)(?:\b)+?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/^/.exec(".-..ab."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="-abAb1.".match(/(b-){1,}?/g))?m.join("|"):"null")	null
+"a.aAab1.".replace(/(a|-)-(?:a)??/g,"<$1>")	a.aAab1.
+".a.ab".replace("1","<$&>")	.a.ab
+0 | 1	1
+~1	-2
+6 ^ 17 >> 17	6
+typeof null	object
+typeof url	string
+"-1abaA.a".charCodeAt(0)	45
+(m=true)	true
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0X.." == -15	false
+parseInt("0X7\n")	7
+" +ef5 "|0	0
+((m="A.a.b".match(/((\.){0,2})/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=/a/.exec("b1--.a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#5undefinedundefined
+((m="a-.a-".match(/((b)[^a])/g))?m.join("|"):"null")	null
+"b".replace(/b/gi,"$$")	$
+".--1.A".replace("","x")	x.--1.A
+-1 & 5	5
+~255	-256
+17 * 7 == 9	false
+typeof false	boolean
+typeof url	string
+".aA--ababa".charCodeAt(0)	46
+(m=false)	false
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0X0f\n" != 16	true
+parseInt("\r\n- Af ",10)	NaN
+"\n- .fx. "|0	0
+((m="-a.ab-".match(/(1|(1|(1)*))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0stringstring
+((m=/\./.exec("aabA1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a1".match(/^/g))?m.join("|"):"null")	
+".a.-.-.aab".replace(/(-|((\d)))/g,"$2-$1")	.a.--.--.aab
+".b..aabab-ab".replace("A","$1")	.b..aabab-ab
+3232235777 | -7	-7
+~-1	0
+6 - 17 >> 6	-1
+typeof "5"	string
+typeof m	undefined
+".aba1b1aba".charCodeAt(0)	46
+(m=-3)	-3
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" +. 1f" * -1	NaN
+parseInt("\r\n+ .\n")	NaN
+"\t -0X"|0	0
+((m="b--".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-(-|(\d|[ab]))/.exec(".a-b1b.b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-b|b|b#2stringstring
+((m="1ab.a----.a".match(/(\.|b)/g))?m.join("|"):"null")	b|.|.
+"-11ab".replace(/(?:((A)+))+/gi,"$2-$1")	-11a-ab
+"ab-A.1".replace(".","$$")	ab-A$1
+5 & -1	5
+~255	-256
+12 + 3 | 17	31
+typeof ({a:1})	object
+typeof isInNet	function
+"AAbaa".charCodeAt(0)	65
+(m=0)	0
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n1.7 " * 0	0
+parseInt("\n-0x\n")	NaN
+" 009e1"|0	90
+((m="b-a1A1.a1".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#3undefinedundefined
+((m=/(\.)/.exec("A.-a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#1stringundefined
+((m=".aabab.a-".match(/((?:([ab]|a)){1,3})/g))?m.join("|"):"null")	aab|ab|a
+"b.aa1ab".replace(/((a|(^)))/g,"$3")	b.1b
+"ab.aA.ab.".replace("-","$$")	ab.aA.ab.
+4294967295 >> 255	-1
+~-1	0
+12 == 12 * 11	false
+typeof false	boolean
+typeof isInNetEx	function
+"...aaAaa".charCodeAt(0)	46
+(m=undefined)	undefined
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+0X0" != 1	true
+parseInt("\n-0b00x",10)	0
+" - 0\n"|0	0
+((m="bab1bb".match(/((1\.|-))?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m=/./.exec("-.aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m="-.".match(/a/g))?m.join("|"):"null")	null
+".-a.ab-ab".replace(/(b)/gi,"$3")	.-a.a$3-a$3
+".".replace("A","$1")	.
+-2147483649 << 1	-2
+~255	-256
+2 | 11 + 13	26
+typeof 5	number
+typeof url	string
+"..aA-aba".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ ." & -15	0
+parseInt("\t +.\n",10)	NaN
+"\n-00A \n"|0	0
+((m=".aaAbab1.a-".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/((A|a))/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="ab--".match(/-/g))?m.join("|"):"null")	-|-
+"Aababa".replace(/b/,"$3")	Aa$3aba
+"Aaba.".replace("","$1")	$1Aaba.
+256 | 0	256
+~3232235777	1062731518
+12 == 7 - 1	false
+typeof 5	number
+typeof url	string
+"-a".charCodeAt(0)	45
+(m=false)	false
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+.1 " == null	false
+parseInt("\n00 ")	0
+" 00\n"|0	0
+((m="a".match(/a/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=/-/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1A.-1b.a".match(/-/g))?m.join("|"):"null")	-
+"ab1A.a".replace(/b/g,"$10")	a$101A.a
+"a.a".replace("1","$$")	a.a
+3232235777 & 0	0
+~4294967295	0
+11 ^ 4 ^ 10	5
+typeof true	boolean
+typeof url	string
+"A.aabababa".charCodeAt(0)	65
+(m=false)	false
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 00e.." < -1	false
+parseInt(" - 0 ",16)	NaN
+"\t 0x "|0	0
+((m="-ab".match(/(a)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m=/(A)+?/.exec("aA-.aAa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A#1stringundefined
+((m="-b".match(/\.(?:b)??((\.)|A)/g))?m.join("|"):"null")	null
+".a.a".replace(/\d/g,"<$1>")	.a.a
+".aa".replace("1","x")	.aa
+-7 >>> 65535	1
+~-7	6
+5 | 16 - 2	15
+typeof "5"	string
+typeof zzz	undefined
+"A1AaAAaba".charCodeAt(0)	65
+(m=-3)	-3
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0Xx A " >= 255	false
+parseInt("00.\n")	0
+"\r\n+ .x1\n"|0	0
+((m="ab1ab1-a1a".match(/((?:A)?|.)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=/1/.exec("aabab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a-.A-aabA".match(/(?:([^a]))?/g))?m.join("|"):"null")	|-|.|A|-|||b|A|
+"ab.-bbA".replace(/(?:\b){1,}?/gi,"$10")	$10ab$10.-$10bbA$10
+"ababa".replace("-","$1")	ababa
+-2147483649 >> 255	0
+~1	-2
+7 ^ 9 < 14	6
+typeof [1,2]	object
+typeof zzz	undefined
+"abba.a".charCodeAt(0)	97
+(m=5)	5
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0b\n" * 15	NaN
+parseInt("\n-0b")	0
+" 00 "|0	0
+((m="A-.a.ab.1".match(/-/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#1undefinedundefined
+((m=/a/.exec("a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=".aa-baa".match(/$/g))?m.join("|"):"null")	
+"1".replace(/((?:(\.|b)){1,3}|[ab])/,"$3")	1
+"A".replace(".","x")	A
+255 << 5	8160
+~3232235777	1062731518
+18 | 18 << 14	294930
+typeof "5"	string
+typeof isInNetEx	function
+"Aa".charCodeAt(0)	65
+(m=true)	true
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + " & 255	0
+parseInt("\n- 0 ",0)	NaN
+"\t +0xAe\n"|0	0
+((m="a.ab-.".match(/((b))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b#3stringstring
+((m=/b/.exec("Aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m="-A1".match(/b/g))?m.join("|"):"null")	null
+"ab".replace(/a/gi,"$2-$1")	$2-$1b
+"b--b".replace("b","$1")	$1--b
+0 ^ 65535	65535
+~65535	-65536
+0 >> 7 - 17	0
+typeof true	boolean
+typeof zzz	undefined
+"..ab11a".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0X " != 255	true
+parseInt("\t -0   ")	0
+"\t +0X  "|0	0
+((m="-1Aab.aab-".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#1undefinedundefined
+((m=/a/.exec(".a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="a-Aab.aA.A".match(/\./g))?m.join("|"):"null")	.|.
+"A".replace(/-/gi,"Z")	A
+"".replace("","<$&>")	<>
+0 << 1	0
+~-2147483649	-2147483648
+17 >> 7 + 4	0
+typeof "5"	string
+typeof isInNet	function
+".aa1AabA..a".charCodeAt(0)	46
+(m=-3)	-3
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0b" == null	false
+parseInt(" +0x9e",16)	158
+"\r\n-. "|0	0
+((m="".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\d/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a".match(/((b)\.)/g))?m.join("|"):"null")	null
+"A".replace(/[^a]/,"$2-$1")	$2-$1
+"A1Aab.a-1b".replace("a","$$")	A1A$b.a-1b
+0 << -7	0
+~2147483648	2147483647
+8 >> 15 < 12	true
+typeof ""	string
+typeof isInNet	function
+"..a".charCodeAt(0)	46
+(m=null)	null
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ 0" >= "5"	false
+parseInt("\r\n- 0x. ")	NaN
+"\n-00 "|0	0
+((m="-".match(/A/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((?:(^))??)/.exec("b."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=".ab.a..".match(/A/g))?m.join("|"):"null")	null
+"ba-a1b".replace(/a/,"$2-$1")	b$2-$1-a1b
+"b.aab".replace("a","x")	b.xab
+-2147483649 | 4294967295	-1
+~5	-6
+0 | 5 + 4	9
+typeof [1,2]	object
+typeof zzz	undefined
+".aab1a".charCodeAt(0)	46
+(m=null)	null
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0b\n" * -15	NaN
+parseInt("")	NaN
+"+ 0b5 "|0	0
+((m="a.ba.1.a".match(/(1|1)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#5stringundefined
+((m=/(1)/.exec("a11ba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#1stringundefined
+((m="b.aab.".match(/a/g))?m.join("|"):"null")	a|a
+"1-.a.aA".replace(/$/gi,"$$")	1-.a.aA$
+"--b.a".replace("a","<$&>")	--b.<a>
+0 | 4294967295	-1
+~0	-1
+17 >> 11 - 5	0
+typeof "5"	string
+typeof zzz	undefined
+"aaaab..-.a".charCodeAt(0)	97
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t - 0XA " - 0	NaN
+parseInt("\n-0")	0
+"\r\n+ 0x \n"|0	0
+((m="1aab".match(/-/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\b/.exec("--bb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#2undefinedundefined
+((m=".a-11".match(/(1){1,}?\./g))?m.join("|"):"null")	null
+"b".replace(/A/,"$10")	b
+"Aabb.A.ab".replace("","x")	xAabb.A.ab
+5 ^ 256	261
+~1	-2
+1 << 14 << 8	4194304
+typeof 0	number
+typeof isInNet	function
+"aaba".charCodeAt(0)	97
+(m=".a")	.a
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ .7 " & "5"	0
+parseInt("\t - 0b5",10)	NaN
+"\n-0.e\n"|0	0
+((m="-1".match(/(($)|(a|a))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#2stringstring
+((m=/[ab]/.exec("A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="bAb...".match(/1/g))?m.join("|"):"null")	null
+"".replace(/((?:(1|\b))+|a)/,"$&$&")	
+"abAA1-..a".replace(".","<$&>")	abAA1-<.>.a
+-2147483649 << 65535	-2147483648
+~0	-1
+11 * 15 * 4	660
+typeof ""	string
+typeof isInNetEx	function
+"AAabAaA.a".charCodeAt(0)	65
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0x." & 5	0
+parseInt("\r\n- 0A.\n",16)	NaN
+"\n+ 0be \n"|0	0
+((m="1-AAb-".match(/(?:(1))*?b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|#4undefinedundefined
+((m=/-/.exec("b1.1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="ba.a1ab".match(/((^)??)(-)A/g))?m.join("|"):"null")	null
+"abab".replace(/\./,"<$1>")	abab
+"".replace("a","x")	
+256 >> 3232235777	128
+~1	-2
+8 & 13 >> 17	0
+typeof ""	string
+typeof m	undefined
+"Aa".charCodeAt(0)	65
+(m=5)	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\nx75 " >= 16	false
+parseInt("-00500 ",0)	-500
+" .1\n"|0	0
+((m="abAa..a-.a".match(/\.b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:b)??/.exec("Aab11baba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="a.aa.b--".match(/(a)/g))?m.join("|"):"null")	a|a|a
+"aab".replace(/A/,"")	aab
+"".replace("a","$$")	
+5 >>> 255	0
+~4294967295	0
+8 * 6 >> 9	0
+typeof 5	number
+typeof isInNet	function
+".aa".charCodeAt(0)	46
+(m=0)	0
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -05 " * -1	5
+parseInt("0XAA",10)	0
+"+.9 "|0	0
+((m="aab1A.ab".match(/(-)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\d/.exec("AAaA."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="Aaba1ba.".match(/(1)+?(^)\w/g))?m.join("|"):"null")	null
+".-ab-".replace(/\w/,"$2-$1")	.-$2-$1b-
+"aA--aab.".replace("-","$1")	aA$1-aab.
+256 >>> -2147483649	0
+~5	-6
+6 | 12 >> 8	6
+typeof "-11"	string
+typeof isInNetEx	function
+"-b-1-a".charCodeAt(0)	45
+(m=0)	0
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0 " != -15	true
+parseInt("+0",0)	0
+"\t 0X0"|0	0
+((m="AbA.-".match(/(A)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A#0stringundefined
+((m=/./.exec(".aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=".aA1-AA.aa".match(/a/g))?m.join("|"):"null")	a|a|a
+".A.a".replace(/[ab]/g,"")	.A.
+".aA1ab.aab".replace(".","$1")	$1aA1ab.aab
+4294967295 >>> 3232235777	2147483647
+~255	-256
+15 & 1 == 18	0
+typeof null	object
+typeof isInNet	function
+"A.a".charCodeAt(0)	65
+(m=[1,2])	1,2
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0XA\n" == -15	false
+parseInt("- 05e")	NaN
+"\r\n0xA97"|0	2711
+((m="abA".match(/[^a]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/(((1))?)/.exec("bab--A1ab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0stringundefined
+((m="-A1a.aab1".match(/(?:([^a]a))+/g))?m.join("|"):"null")	1a.a
+"a".replace(/-/gi,"$&$&")	a
+"1A1".replace("-","$1")	1A1
+255 >>> 5	7
+~65535	-65536
+6 * 9 + 19	73
+typeof ".a-abab"	string
+typeof isInNetEx	function
+"bbaAaba".charCodeAt(0)	98
+(m="")	
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0Xe\n" - true	13
+parseInt("+ 0X0 ",16)	NaN
+"\r\n005\n"|0	5
+((m="ab".match(/(1)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec(".a-Aabab--"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#5undefinedundefined
+((m="b".match(/(1)/g))?m.join("|"):"null")	null
+"aa.Aabab.-".replace(/./g,"$3")	$3$3$3$3$3$3$3$3$3$3
+".".replace("A","x")	.
+-7 >> -2147483649	-1
+~5	-6
+5 | 15 << 4	245
+typeof ({a:1})	object
+typeof zzz	undefined
+"bAbbA.aaba".charCodeAt(0)	98
+(m=null)	null
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0 " != -1	true
+parseInt("\r\n+ 0b1\n",0)	NaN
+"\t +0b1\n"|0	0
+((m="-".match(/\d/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/./.exec(".a.a-a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=".aaba".match(/a/g))?m.join("|"):"null")	a|a|a
+"bb.a.aA11.a".replace(/a/gi,"$3")	bb.$3.$3$311.$3
+"A.1.aAAa.a".replace("a","<$&>")	A.1.<a>AAa.a
+5 << 256	5
+~3232235777	1062731518
+15 << 10 ^ 12	15372
+typeof [1,2]	object
+typeof zzz	undefined
+"A..a.a.aab.a.aa".charCodeAt(0)	65
+(m="-")	-
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +  " * -15	NaN
+parseInt("\r\n+ 0XA7",10)	NaN
+"- 0X"|0	0
+((m="-AaAabA.a".match(/-/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m=/((?:(\.))?|(-)(.))/.exec("-1bb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||||#0stringundefined
+((m="a.abb".match(/(a|.)/g))?m.join("|"):"null")	a|.|a|b|b
+"".replace(/$/,"$&$&")	
+"Aaab.-b".replace("a","x")	Axab.-b
+0 | -7	-7
+~2147483648	2147483647
+0 | 9 + 0	9
+typeof -3	number
+typeof url	string
+"Aa.abb.a.a".charCodeAt(0)	65
+(m=undefined)	undefined
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t x19" >= 255	false
+parseInt(" -\n",10)	NaN
+" .1"|0	0
+((m="babb".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=/(A)/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="abaabAb".match(/([ab])/g))?m.join("|"):"null")	a|b|a|a|b|b
+"".replace(/b/g,"$&$&")	
+"ab.aab1".replace("b","<$&>")	a<b>.aab1
+65535 | -1	-1
+~0	-1
+7 + 8 * 5	47
+typeof true	boolean
+typeof isInNetEx	function
+"-A1A1a".charCodeAt(0)	45
+(m="")	
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0xx " - 15	NaN
+parseInt("\r\n0x\n",16)	NaN
+"\t + 0Xe9 "|0	0
+((m="".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/A/.exec("a.ab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="b-11..a.".match(/(((b))|((b|\D)|aA))/g))?m.join("|"):"null")	b|-|.|.|a|.
+"ab.aabAb.-".replace(/(\d|a)/,"<$1>")	<a>b.aabAb.-
+".a--.a".replace("a","$1")	.$1--.a
+3232235777 >> -7	-32
+~2147483648	2147483647
+6 + 15 + 18	39
+typeof "abb.ab."	string
+typeof zzz	undefined
+"1.bA.ba".charCodeAt(0)	49
+(m=[1,2])	1,2
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t .\n" & -1	0
+parseInt("\t 0x7ef ")	2031
+"- 0X5."|0	0
+((m="A.AA..a".match(/a/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/((\D|(^|b)))/.exec(".a.aAba.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.|#0stringstring
+((m="".match(/\w/g))?m.join("|"):"null")	null
+"".replace(/[ab]/gi,"$2-$1")	
+"1ab-.a-b".replace(".","$1")	1ab-$1a-b
+-2147483649 >> 1	1073741823
+~-1	0
+7 + 8 < 18	true
+typeof undefined	undefined
+typeof m	undefined
+"AabA1AA.a.a".charCodeAt(0)	65
+(m="")	
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -00A5\n" >= 5	false
+parseInt("\r\n+0X\n",10)	0
+" 0x9 "|0	9
+((m=".a.a.".match(/^/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/./.exec("ab1abbAAab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m="aa11Aa".match(/(b(a|$))/g))?m.join("|"):"null")	null
+"b1A".replace(/(-)/gi,"")	b1A
+"1.a.ab.aa".replace("1","$$")	$.a.ab.aa
+-7 >>> -1	1
+~256	-257
+3 == 2 | 3	3
+typeof "a--Aaa-"	string
+typeof isInNet	function
+"ba-a".charCodeAt(0)	98
+(m=-3)	-3
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 0x" * -1	NaN
+parseInt("\t - 00f9. ",0)	NaN
+"\r\n09ff "|0	0
+((m="".match(/(.)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/([^a])/.exec(".aba.bA."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#0stringundefined
+((m="ab.a.abb1-".match(/Ab/g))?m.join("|"):"null")	null
+"-aba".replace(/./g,"$3")	$3$3$3$3
+".aabA..abb".replace("1","<$&>")	.aabA..abb
+-1 >> 0	-1
+~-1	0
+4 ^ 2 == 13	4
+typeof "1Ab.a.."	string
+typeof m	undefined
+".1ab-Aabbaa".charCodeAt(0)	46
+(m=".a.A1")	.a.A1
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ 0b " < "5"	true
+parseInt("\t .e7. ",16)	NaN
+"\r\n- 0x010 "|0	0
+((m="-111ab".match(/((?:[^a]A){0,2}|[ab])/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=/(?:(b))??/.exec("1-abA.--b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0undefinedundefined
+((m="1-a1".match(/(?:1)*/g))?m.join("|"):"null")	1|||1|
+"-.baa".replace(/\d/,"$3")	-.baa
+"".replace("1","<$&>")	
+3232235777 >> 0	-1062731519
+~65535	-65536
+3 & 16 >> 17	0
+typeof null	object
+typeof isInNetEx	function
+".ab.b-ab11a".charCodeAt(0)	46
+(m="1")	1
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"A " < 5	false
+parseInt("\r\n-0X x5")	NaN
+"- 0b\n"|0	0
+((m="".match(/(?:(($)??)){0,2}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m=/a/.exec(".ab-.ababab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="AAbb.abb".match(/b/g))?m.join("|"):"null")	b|b|b|b
+"babbab1.ab".replace(/(a)/gi,"Z")	bZbbZb1.Zb
+"".replace("","x")	x
+256 << 255	0
+~2147483648	2147483647
+13 << 15 * 15	26
+typeof -3	number
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m="")	
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 00 .\n" != 5	true
+parseInt("\n00fA\n")	0
+"\t 0x"|0	0
+((m=".aaa1b-a".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/\b/.exec("1A.A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="b".match(/1/g))?m.join("|"):"null")	null
+"".replace(/b/,"")	
+"A-b.aabab.".replace("","$$")	$A-b.aabab.
+0 >> 5	0
+~255	-256
+3 & 6 & 1	0
+typeof "5"	string
+typeof isInNetEx	function
+".aab1-bba".charCodeAt(0)	46
+(m=-3)	-3
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" x5\n" - 1	NaN
+parseInt("\t +. ",16)	NaN
+"\t -0x7A"|0	0
+((m="b".match(/\.(\d)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(1)/.exec("ab.abb1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#6stringundefined
+((m="".match(/-/g))?m.join("|"):"null")	null
+"ababab.ab.A".replace(/((b\w|(\d)?)|((b)|b))/g,"<$1>")	<>a<ba><ba><>b<>.<>a<>b<>.<>A<>
+"-".replace(".","$$")	-
+255 >> 255	0
+~-1	0
+0 ^ 14 & 11	10
+typeof ""	string
+typeof m	undefined
+"a".charCodeAt(0)	97
+(m="5")	5
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+00\n" < 1	true
+parseInt(" 0X",10)	0
+" + 0XA5f\n"|0	0
+((m="-.A.ab...a".match(/((b|[^a])|\.)\d/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\w/.exec(".1.a-.aab.a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#1undefinedundefined
+((m=".a.ab-ab.a".match(/((?:(\b)){1,3}|-(a))/g))?m.join("|"):"null")	|||||||
+"abA1-.".replace(/\./,"<$1>")	abA1-<$1>
+"a.ab.a-.a-".replace("A","$$")	a.ab.a-.a-
+2147483648 >>> 4294967295	1
+~3232235777	1062731518
+9 * 6 == 19	false
+typeof -3	number
+typeof isInNet	function
+"1aa-..a.-a".charCodeAt(0)	49
+(m="5")	5
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" +009 " == -15	false
+parseInt("0X ",16)	NaN
+"\n-.A1\n"|0	0
+((m="ab-aababab".match(/(?:(([ab])*?)?){1,}?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a|a#0stringstring
+((m=/(((?:b){2}))/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".".match(/(a)/g))?m.join("|"):"null")	null
+".a".replace(/(((1)|b)|\Db-)/g,"Z")	.a
+"-ab.aa.1".replace(".","x")	-abxaa.1
+5 & 2147483648	0
+~65535	-65536
+9 * 12 * 10	1080
+typeof true	boolean
+typeof url	string
+"A-b-a".charCodeAt(0)	65
+(m=true)	true
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" +0x7 \n" == 16	false
+parseInt("+ 0f5 ",0)	NaN
+"\r\n-0X f "|0	0
+((m=".a".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\d/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-..-abab".match(/-/g))?m.join("|"):"null")	-|-
+"--AAaba.-".replace(/a(?:($|a))*?/gi,"")	--b.-
+"aba".replace("a","x")	xba
+2147483648 >> 65535	-1
+~255	-256
+0 < 13 | 11	11
+typeof "5"	string
+typeof isInNet	function
+"-aabbAaba".charCodeAt(0)	45
+(m=false)	false
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0x" - 1	NaN
+parseInt(" + 0b ")	NaN
+"\r\n-0b9"|0	0
+((m="".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec("ab.aa.aaa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a".match(/1/g))?m.join("|"):"null")	null
+"-b11abA".replace(/a/g,"$3")	-b11$3bA
+"ab.a".replace("1","x")	ab.a
+-7 >>> -2147483649	1
+~0	-1
+13 | 7 + 4	15
+typeof -3	number
+typeof isInNet	function
+"1.aabA.aabaa".charCodeAt(0)	49
+(m="")	
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0xx" == -15	false
+parseInt(" -00")	0
+"\t +9A5"|0	0
+((m="bb-bab-1".match(/(?:((-)|(?:1)??))*?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m=/a/.exec("b11-.aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#5undefinedundefined
+((m="a.a-bb-".match(/(?:.){0,2}/g))?m.join("|"):"null")	a.|a-|bb|-|
+"a-.aA.ab".replace(/((b\b))/,"")	a-.aA.a
+".1-babA".replace("","$1")	$1.1-babA
+256 >> 3232235777	128
+~65535	-65536
+8 + 0 == 17	false
+typeof undefined	undefined
+typeof m	undefined
+"bab.-ba".charCodeAt(0)	98
+(m=5)	5
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0X" >= -1	false
+parseInt(" - .",16)	NaN
+"\t -00A"|0	0
+((m=".aa-b".match(/\b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#1undefinedundefined
+((m=/((1){0,2}|(([ab]|a)|\d))/.exec("A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||||#0stringundefined
+((m="AabAaba.abA".match(/(a|a)a(?:b)*/g))?m.join("|"):"null")	null
+"11bbA.a.aA".replace(/(\.)*/,"$10")	011bbA.a.aA
+"A.a1--abA".replace("A","$1")	$1.a1--abA
+-2147483649 >>> -2147483649	0
+~3232235777	1062731518
+2 ^ 8 == 1	2
+typeof true	boolean
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m=false)	false
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 0 " < 5	false
+parseInt("\t -0Xf71 ",10)	0
+"-0xAx\n"|0	0
+((m=".A1.a".match(/[^a]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/[ab]/.exec(".aaA1aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="--A.a..a1".match(/$/g))?m.join("|"):"null")	
+"".replace(/(?:[ab]){2}/,"<$1>")	
+"".replace(".","<$&>")	
+65535 & -7	65529
+~256	-257
+7 - 0 | 18	23
+typeof null	object
+typeof isInNetEx	function
+".aba".charCodeAt(0)	46
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t - 0xx1. " >= 16	false
+parseInt("\n00751 ",0)	751
+"\t 0x.\n"|0	0
+((m="AabA-ab1".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m=/a/.exec(".aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="1..AA.b.a".match(/\./g))?m.join("|"):"null")	.|.|.|.
+"b1ab".replace(/b/,"$2-$1")	$2-$11ab
+"ab..aAA.".replace(".","<$&>")	ab<.>.aAA.
+0 >>> -1	0
+~-2147483649	-2147483648
+5 ^ 11 & 4	5
+typeof [1,2]	object
+typeof isInNetEx	function
+"1a".charCodeAt(0)	49
+(m=false)	false
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+x7" < -1	false
+parseInt("\n-0.5.")	0
+"\t + 00\n"|0	0
+((m="-abAbA".match(/^/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/1[^a]/.exec("b-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/(((a)))/g))?m.join("|"):"null")	null
+".b-".replace(/\w/g,"")	.-
+"abA.".replace("A","x")	abx.
+0 & 0	0
+~4294967295	0
+7 * 3 == 3	false
+typeof ""	string
+typeof isInNet	function
+"bA-a-ba".charCodeAt(0)	98
+(m=undefined)	undefined
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + ." - null	NaN
+parseInt("\r\n0be\n")	0
+" .5 "|0	0
+((m=".A.a".match(/(1)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec(".aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/a/g))?m.join("|"):"null")	null
+"ba.a".replace(/(\w)/,"$$")	$a.a
+"abab".replace("","$$")	$abab
+-7 ^ 256	-263
+~-2147483649	-2147483648
+3 + 8 ^ 11	0
+typeof [1,2]	object
+typeof zzz	undefined
+"a1.aabA1aba".charCodeAt(0)	97
+(m=false)	false
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n007A" * 1	NaN
+parseInt("\t e ",0)	NaN
+"-  09 "|0	0
+((m="ababa-A".match(/[^a](-|a)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ba|a#1stringundefined
+((m=/b/.exec("bA1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m="b".match(/1/g))?m.join("|"):"null")	null
+"aba.a1.abaab".replace(/b/g,"$10")	a$10a.a1.a$10aa$10
+".1.aa.a1.".replace("a","x")	.1.xa.a1.
+5 | 5	5
+~0	-1
+2 - 14 < 4	true
+typeof ""	string
+typeof isInNetEx	function
+"b.a.ab1.a-a".charCodeAt(0)	98
+(m="")	
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0Xe7" - 16	215
+parseInt("\r\n00 ",0)	0
+" 0bx50 "|0	0
+((m="11b1ab1".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a/.exec(".A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-..aaAab1".match(/(?:\d-(-)){1,3}/g))?m.join("|"):"null")	null
+"b.abA".replace(/-/,"$&$&")	b.abA
+"bba-ab-.a".replace("a","$$")	bb$-ab-.a
+2147483648 ^ 2147483648	0
+~255	-256
+10 & 0 * 5	0
+typeof null	object
+typeof zzz	undefined
+"11AbAababa".charCodeAt(0)	49
+(m=[1,2])	1,2
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+090 " << 1	180
+parseInt("\n.ef ")	NaN
+"0X55 "|0	85
+((m="A1".match(/b(.)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/($)/.exec("b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#1stringundefined
+((m=".-.A".match(/(-)((b|[ab])|(?:a)*?)/g))?m.join("|"):"null")	-
+"A.aa".replace(/((1))+/,"$3")	A.aa
+"ab".replace("a","$1")	$1b
+1 << 3232235777	2
+~2147483648	2147483647
+18 << 5 < 13	false
+typeof "5"	string
+typeof isInNetEx	function
+"aAa".charCodeAt(0)	97
+(m="...aab.")	...aab.
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0075 " << 0	75
+parseInt("-f ",10)	NaN
+"\t -0b\n"|0	0
+((m=".-a.1.aaab".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/./.exec("A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m="-.-ab.1".match(/./g))?m.join("|"):"null")	-|.|-|a|b|.|1
+"ab1A".replace(/(?:(\wA))+?/,"<$1>")	ab<1A>
+"Ab".replace("-","<$&>")	Ab
+256 & 0	0
+~3232235777	1062731518
+1 >> 18 * 3	0
+typeof -3	number
+typeof m	undefined
+".a--AAa".charCodeAt(0)	46
+(m="")	
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0x 9\n" * 16	NaN
+parseInt("\r\n+ 0x 7A")	NaN
+"\r\n+0X.7 \n"|0	0
+((m="AAababab.a-1".match(/-/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#10undefinedundefined
+((m=/(b)/.exec(".b1b.aaa-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#1stringundefined
+((m="-A.".match(/1/g))?m.join("|"):"null")	null
+"ab.a".replace(/\./g,"Z")	abZa
+"a.aabb.A-".replace(".","$$")	a$aabb.A-
+3232235777 ^ 5	-1062731516
+~5	-6
+6 & 11 ^ 8	10
+typeof false	boolean
+typeof m	undefined
+".a1b1-a".charCodeAt(0)	46
+(m=null)	null
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 0X15" - 16	NaN
+parseInt("\t 0X.f\n")	NaN
+"+.17A "|0	0
+((m="A1.ab.1".match(/((a-|.))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A|A#0stringstring
+((m=/(($))/.exec("b.a-abbb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#8stringstring
+((m="Aab.aAA-b".match(/1/g))?m.join("|"):"null")	null
+".a..ab".replace(/b/gi,"")	.a..a
+"A.aaa.a1ab.".replace("1","$$")	A.aaa.a$ab.
+2147483648 | 3232235777	-1062731519
+~5	-6
+14 ^ 0 << 9	14
+typeof ({a:1})	object
+typeof url	string
+"ba".charCodeAt(0)	98
+(m=undefined)	undefined
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-00e " >= true	false
+parseInt("\t 0")	0
+"\r\n0A\n"|0	0
+((m="".match(/.$/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:((?:b){1,}?)+){1,}?/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="ab".match(/\./g))?m.join("|"):"null")	null
+"-a".replace(/a/g,"Z")	-Z
+"a".replace("a","x")	x
+-1 ^ 1	-2
+~256	-257
+12 >> 4 * 11	0
+typeof ({a:1})	object
+typeof url	string
+"abaabb-a".charCodeAt(0)	97
+(m="ababb1-1.A")	ababb1-1.A
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n00e9\n" != null	true
+parseInt("\n+ 0b. ",0)	NaN
+"\r\n- 00\n"|0	0
+((m=".a--.a".match(/\./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(\.)/.exec("ba-ba-.."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#6stringundefined
+((m="A1".match(/-/g))?m.join("|"):"null")	null
+"a.aaab".replace(/a/gi,"$2-$1")	$2-$1.$2-$1$2-$1$2-$1b
+"".replace("-","x")	
+1 ^ 5	4
+~1	-2
+6 + 14 << 15	655360
+typeof ({a:1})	object
+typeof isInNet	function
+"aba".charCodeAt(0)	97
+(m=[1,2])	1,2
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- f\n" == -15	false
+parseInt("\t + 0x0x0\n")	NaN
+"\t + 0x9 "|0	0
+((m="abb-".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a".match(/(?:.)+/g))?m.join("|"):"null")	a
+"ab1abb1.aab".replace(/a/g,"$$")	$b1$bb1.$$b
+"ab-".replace("a","x")	xb-
+2147483648 >>> 4294967295	1
+~5	-6
+3 ^ 0 - 19	-18
+typeof -3	number
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m=undefined)	undefined
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0. " * 5	0
+parseInt("+09")	9
+"\n+ 000"|0	0
+((m=".a.a.aA1".match(/(b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/^/.exec(".aa.a-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="".match(/\./g))?m.join("|"):"null")	null
+"-A.b-1.a.".replace(/\w/g,"$10")	-$10.$10-$10.$10.
+"b..aAA1A.a".replace(".","$$")	b$.aAA1A.a
+65535 | -2147483649	2147483647
+~-7	6
+8 & 19 ^ 0	0
+typeof 5	number
+typeof isInNetEx	function
+"11bAa".charCodeAt(0)	49
+(m=false)	false
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- .\n" * 1	NaN
+parseInt("+ e7")	NaN
+" - 0b "|0	0
+((m="".match(/(.)+?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((?:[ab])*?\D)/.exec("abbAbb-Aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#0stringundefined
+((m="a.-a...b".match(/-/g))?m.join("|"):"null")	-
+"b1.aAab-.".replace(/$/,"")	b1.aAab-.
+"aba..ab".replace("b","$1")	a$1a..ab
+65535 >>> 256	65535
+~-7	6
+3 == 5 - 11	false
+typeof [1,2]	object
+typeof url	string
+".AabAaba".charCodeAt(0)	46
+(m="bb.a.-")	bb.a.-
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"00f70 " - true	NaN
+parseInt("\r\n+ 01",10)	NaN
+"\t -.95\n"|0	0
+((m="1".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a/.exec("a.ab-bab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=".aabAabab.ab".match(/(A|(b))/g))?m.join("|"):"null")	b|A|b|b|b
+".abA-abab".replace(/A/gi,"<$1>")	.<$1>b<$1>-<$1>b<$1>b
+"-.a-a-.a1.a".replace(".","x")	-xa-a-.a1.a
+1 >> 255	0
+~5	-6
+15 ^ 8 - 14	-11
+typeof false	boolean
+typeof zzz	undefined
+"b.a-abAa".charCodeAt(0)	98
+(m=[1,2])	1,2
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n1e " != null	true
+parseInt("\r\n+A0.",16)	160
+"\n+ 01\n"|0	0
+((m="ab.ab-Aa.aab".match(/A/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=/(((\D|1)|(A|A)))/.exec("b.A.a-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b|b|#0stringstring
+((m=".a-A-b1".match(/b/g))?m.join("|"):"null")	b
+".bb".replace(/a/,"Z")	.bb
+".ab".replace("a","$1")	.$1b
+4294967295 >>> -7	127
+~2147483648	2147483647
+8 & 5 | 9	9
+typeof ""	string
+typeof isInNetEx	function
+"a-aa.a".charCodeAt(0)	97
+(m=5)	5
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 0010 " & null	0
+parseInt("0xxx1",10)	0
+" \n"|0	0
+((m="A1ab".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#3undefinedundefined
+((m=/$/.exec("bababb1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#7undefinedundefined
+((m="-bA.1ab1-".match(/-a(\w)./g))?m.join("|"):"null")	null
+"".replace(/((.)?)/g,"")	
+"-".replace("A","$$")	-
+-7 & 256	256
+~4294967295	0
+8 < 17 & 8	0
+typeof 0	number
+typeof zzz	undefined
+"A1.aba".charCodeAt(0)	65
+(m=undefined)	undefined
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" ..\n" << -1	0
+parseInt("\r\n-xA7 ")	NaN
+"-00 \n"|0	0
+((m="".match(/(\w)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((a)|(\b))./.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-".match(/(a|-)/g))?m.join("|"):"null")	-
+"b-.AAa".replace(/-/gi,"$2-$1")	b$2-$1.AAa
+"--b-1b".replace("b","$$")	--$-1b
+-2147483649 & -1	2147483647
+~1	-2
+2 >> 17 | 11	11
+typeof undefined	undefined
+typeof zzz	undefined
+".a-aba".charCodeAt(0)	46
+(m=".1--")	.1--
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t - 0x7f\n" != true	true
+parseInt("\n009ff",16)	2559
+".51 \n"|0	0
+((m=".b.1".match(/(a|((a)))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(b|1$)/.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".aA.".match(/a/g))?m.join("|"):"null")	a
+"Aab-".replace(/b/,"$3")	Aa$3-
+"ba.aA-Ab.a".replace(".","$1")	ba$1aA-Ab.a
+65535 << 1	131070
+~256	-257
+19 + 4 == 18	false
+typeof 5	number
+typeof zzz	undefined
+"a.a.aa".charCodeAt(0)	97
+(m="5")	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" .7x7\n" - true	NaN
+parseInt("\r\n-0X",0)	NaN
+"+ "|0	0
+((m="1".match(/A/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a/.exec("-b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a-11bb.".match(/$/g))?m.join("|"):"null")	
+".a-1".replace(/\./g,"$$")	$a-1
+"b1aA.ab1.a".replace("a","<$&>")	b1<a>A.ab1.a
+255 >> 2147483648	255
+~0	-1
+12 << 7 >> 11	0
+typeof ({a:1})	object
+typeof isInNetEx	function
+"ab-a".charCodeAt(0)	97
+(m=".abAb1-")	.abAb1-
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0X." == -15	false
+parseInt(" -")	NaN
+"+ .e e "|0	0
+((m=".a.ab".match(/((1)){1,3}/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/./.exec("-1baAA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m="a.".match(/(.A|\D)/g))?m.join("|"):"null")	a|.
+"a.aa-.a.a".replace(/./g,"")	
+"-.1a1..a".replace("a","x")	-.1x1..a
+4294967295 << 1	-2
+~-2147483649	-2147483648
+10 | 4 ^ 1	15
+typeof true	boolean
+typeof isInNetEx	function
+".a".charCodeAt(0)	46
+(m=-3)	-3
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+00A7\n" == -1	false
+parseInt("\r\n00 ")	0
+"\r\n+ "|0	0
+((m="-aA.a-".match(/$/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#6undefinedundefined
+((m=/a/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a".match(/b/g))?m.join("|"):"null")	null
+"".replace(/A/,"$$")	
+"b.A.a".replace("a","<$&>")	b.A.<a>
+-7 >> 1	-4
+~0	-1
+11 | 0 & 10	11
+typeof ""	string
+typeof zzz	undefined
+"bAa".charCodeAt(0)	98
+(m="1b")	1b
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0 " << -1	0
+parseInt(" +0x.1\n")	NaN
+"\n+"|0	0
+((m="-a.aaA1-ab".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#5undefinedundefined
+((m=/(1b)/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-.".match(/1/g))?m.join("|"):"null")	null
+"1..a".replace(/./gi,"$2-$1")	$2-$1$2-$1$2-$1$2-$1
+"1.a1.aaba.a".replace("a","$1")	1.$11.aaba.a
+65535 >> -7	0
+~3232235777	1062731518
+2 << 2 * 18	32
+typeof [1,2]	object
+typeof isInNet	function
+"a".charCodeAt(0)	97
+(m=5)	5
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+0.f1 " & 15	0
+parseInt(" -0XeA")	-234
+"09 "|0	9
+((m="".match(/^/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/([^a])/.exec("a1..aa1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#1stringundefined
+((m="a.ab".match(/-/g))?m.join("|"):"null")	null
+"1.a".replace(/(\b)/,"")	1.a
+"A".replace("","<$&>")	<>A
+4294967295 ^ 2147483648	2147483647
+~255	-256
+14 - 3 * 16	-34
+typeof [1,2]	object
+typeof url	string
+"a-b1aa".charCodeAt(0)	97
+(m=null)	null
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0x" << 16	0
+parseInt("- 0X\n",0)	NaN
+" 07x1\n"|0	0
+((m=".ab.ba.a".match(/(1)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec(".a--..-ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="b".match(/(a|\d)(b)/g))?m.join("|"):"null")	null
+"aA.babbabA".replace(/-/gi,"")	aA.babbabA
+"bAbb1-.a.a".replace("b","$1")	$1Abb1-.a.a
+1 >>> 255	0
+~1	-2
+3 & 9 ^ 6	7
+typeof ""	string
+typeof zzz	undefined
+"1baba".charCodeAt(0)	49
+(m="-.-")	-.-
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ 0b\n" * 15	NaN
+parseInt("- 00e 1",16)	NaN
+"\r\n. "|0	0
+((m="...aAab".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#4undefinedundefined
+((m=/-/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1".match(/A/g))?m.join("|"):"null")	null
+"ab".replace(/\w/gi,"$&$&")	aabb
+"b".replace("1","$1")	b
+65535 ^ 65535	0
+~-7	6
+5 + 2 < 1	false
+typeof undefined	undefined
+typeof isInNet	function
+"ab--aA1aba".charCodeAt(0)	97
+(m=[1,2])	1,2
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"0x11x" & -1	0
+parseInt(" 0b",16)	11
+"\n-0b7.\n"|0	0
+((m="baab".match(/(-[ab](1))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m=".AA1aa".match(/\./g))?m.join("|"):"null")	.
+"1ab.aA--".replace(/b/,"")	1a.aA--
+"-abA".replace("a","<$&>")	-<a>bA
+4294967295 >>> 3232235777	2147483647
+~3232235777	1062731518
+9 >> 2 - 8	0
+typeof 0	number
+typeof isInNet	function
+"-..aba".charCodeAt(0)	45
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0 " * -15	0
+parseInt("-0x1e.\n")	-30
+"e "|0	0
+((m=".b.a.a".match(/^/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/[^a]/.exec("a.abab--a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#1undefinedundefined
+((m="ab.a1-1a.b".match(/((?:^){2})/g))?m.join("|"):"null")	
+"ab.abaaa".replace(/[ab]/,"$3")	$3b.abaaa
+"a.Abb.a1".replace(".","x")	axAbb.a1
+1 >> -2147483649	0
+~-1	0
+19 ^ 18 == 15	19
+typeof false	boolean
+typeof isInNetEx	function
+"1.bba".charCodeAt(0)	49
+(m="")	
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +.xAA" & true	0
+parseInt(" 0x59 ")	89
+"\n1A"|0	0
+((m="ab".match(/(1|b)./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec("Ab-a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#2undefinedundefined
+((m="-.a".match(/[^a]/g))?m.join("|"):"null")	-|.
+"ab.a".replace(/b/,"<$1>")	a<$1>.a
+"-1a.aa".replace("a","$1")	-1$1.aa
+256 << 2147483648	256
+~65535	-65536
+10 << 8 == 17	false
+typeof 0	number
+typeof m	undefined
+"AAAa".charCodeAt(0)	65
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0X9 " & 0	0
+parseInt("\t - 0bx.x ")	NaN
+"\n+."|0	0
+((m=".".match(/(.|1)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#0stringundefined
+((m=/[ab]/.exec("1b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m="aba--abA".match(/(?:(-|.))+/g))?m.join("|"):"null")	aba--abA
+"bb1Ab".replace(/(?:\b){0,2}/gi,"$10")	$10b$10b$101$10A$10b$10
+"-A1-Aa".replace("a","$1")	-A1-A$1
+256 | 2147483648	-2147483392
+~256	-257
+6 == 6 == 19	false
+typeof 0	number
+typeof isInNetEx	function
+"ababa".charCodeAt(0)	97
+(m=-3)	-3
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" +0beA9\n" < null	false
+parseInt(" + e",0)	NaN
+"\r\n- 0X x\n"|0	0
+((m="A-A1b.a".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#5undefinedundefined
+((m=/(1)/.exec("aabA.a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a".match(/((\b|[^a])){2}-/g))?m.join("|"):"null")	null
+"-A.Ab1ab".replace(/a/g,"$$")	-A.Ab1$b
+".a.aA".replace("-","$1")	.a.aA
+1 >> -7	0
+~-2147483649	-2147483648
+7 & 3 & 7	3
+typeof ({a:1})	object
+typeof m	undefined
+".aa".charCodeAt(0)	46
+(m=-3)	-3
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0x9" & -1	9
+parseInt(" 0b9fx\n")	0
+"\n0X  "|0	0
+((m="1aba.-AA.".match(/\b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/\./.exec(".a.abab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m="Abab.b-ab".match(/b/g))?m.join("|"):"null")	b|b|b|b
+"-ab".replace(/-/g,"$3")	$3ab
+".1a.aababa".replace("a","<$&>")	.1<a>.aababa
+3232235777 << 65535	-2147483648
+~2147483648	2147483647
+1 << 1 == 9	false
+typeof "5"	string
+typeof m	undefined
+"..ab1aa".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0x 51 " * 1	NaN
+parseInt(" +7 \n",10)	7
+"\n-0x7\n"|0	0
+((m="abab".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=/-/.exec("1."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-a.".match(/(.\D-|(A|(^)))/g))?m.join("|"):"null")	
+"1.--".replace(/\b/,"$$")	$1.--
+"1b".replace("-","x")	1b
+2147483648 >> 0	-2147483648
+~3232235777	1062731518
+13 & 2 - 10	8
+typeof ({a:1})	object
+typeof isInNetEx	function
+"1-.a.-abba".charCodeAt(0)	49
+(m=[1,2])	1,2
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0xeA\n" < true	false
+parseInt(" - 0b.0A",10)	NaN
+"0 "|0	0
+((m="".match(/./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec("aaba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".ab.a".match(/a/g))?m.join("|"):"null")	a|a
+"ab-A.a-1".replace(/1/,"$10")	ab-A.a-$10
+"a-".replace("A","$1")	a-
+4294967295 & -2147483649	2147483647
+~0	-1
+5 | 3 + 4	7
+typeof "5"	string
+typeof isInNet	function
+"ba".charCodeAt(0)	98
+(m=[1,2])	1,2
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + AA. " << 255	0
+parseInt("\n+0b5")	0
+"\t 00 "|0	0
+((m=".aababb".match(/(?:((b)|(a|[^a])))*?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0undefinedundefined
+((m=/((?:\.)??(A))*?/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m="-1a.-bA-".match(/b/g))?m.join("|"):"null")	b
+"b11Ab".replace(/-/g,"<$1>")	b11Ab
+"b".replace("","$$")	$b
+3232235777 & 255	1
+~4294967295	0
+16 - 7 < 14	true
+typeof null	object
+typeof url	string
+"A1--a.a.ba".charCodeAt(0)	65
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 00 9" == true	false
+parseInt(" + .51 ",10)	NaN
+"0.7\n"|0	0
+((m="b-.a.aA".match(/(b|Aba)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#0stringundefined
+((m=/((a))+/.exec("aab.a-11"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	aa|a|a#0stringstring
+((m="".match(/a/g))?m.join("|"):"null")	null
+"aA".replace(/\b/,"$&$&")	aA
+".ab".replace("A","$$")	.ab
+0 << 256	0
+~5	-6
+19 * 15 >> 3	35
+typeof [1,2]	object
+typeof m	undefined
+"ab.ab1bbAa".charCodeAt(0)	97
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0b75 " << 16	0
+parseInt(" +e\n",0)	NaN
+"- 0x"|0	0
+((m="".match(/((\.))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec("b1-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m="a1".match(/b((-){0,2}|(?:\.)*)/g))?m.join("|"):"null")	null
+"bA-1.a".replace(/1/gi,"")	bA-.a
+"aba".replace("b","x")	axa
+255 << 256	255
+~4294967295	0
+5 | 12 + 1	13
+typeof "5"	string
+typeof m	undefined
+".A.a1.aabaa".charCodeAt(0)	46
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 00f\n" < 15	false
+parseInt("\r\n.9 1 ",10)	NaN
+"\t -f.. "|0	0
+((m="abA.a1".match(/[^a]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/(\.|.)/.exec("A.11"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A#0stringundefined
+((m="b.ab.ababb".match(/b/g))?m.join("|"):"null")	b|b|b|b|b
+".aA.aA-b1".replace(/((A)A)/,"$&$&")	.aA.aA-b1
+".-.abab.".replace("1","$1")	.-.abab.
+4294967295 << -7	-33554432
+~256	-257
+14 | 11 & 18	14
+typeof [1,2]	object
+typeof m	undefined
+"aaa".charCodeAt(0)	97
+(m=true)	true
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0bf\n" != -15	true
+parseInt("\r\n- 0Xe ",16)	NaN
+" + 0 "|0	0
+((m="b".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=/(\.|a(1)+)/.exec("-abbA1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="bb-aabab".match(/(?:(\.|[^a]))*[^a]/g))?m.join("|"):"null")	bb-|b|b
+"...".replace(/\./,"$2-$1")	$2-$1..
+".a1abAb".replace("","$1")	$1.a1abAb
+256 & -7	256
+~5	-6
+4 - 15 * 3	-41
+typeof 0	number
+typeof url	string
+"a".charCodeAt(0)	97
+(m=-3)	-3
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0X5Ax\n" >= -15	false
+parseInt(".",10)	NaN
+"\t -0bf\n"|0	0
+((m="".match(/./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\d/.exec("aba-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1..bb".match(/A/g))?m.join("|"):"null")	null
+"bA.aa-.a1".replace(/-/,"$3")	bA.aa$3.a1
+"ab.aabAA".replace("","x")	xab.aabAA
+65535 ^ 2147483648	-2147418113
+~255	-256
+11 + 16 * 5	91
+typeof "5"	string
+typeof isInNet	function
+"a".charCodeAt(0)	97
+(m=-3)	-3
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+0X00 " & -15	0
+parseInt("005f\n",10)	5
+" + 0X f"|0	0
+((m=".a..a".match(/\.b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(([ab]|(\.|A)))/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="b.Aaba".match(/./g))?m.join("|"):"null")	b|.|A|a|b|a
+"abA-.abAA".replace(/((\w)|b)\w/g,"")	A-.
+"".replace("1","$1")	
+3232235777 >> 0	-1062731519
+~255	-256
+17 | 5 & 6	21
+typeof ""	string
+typeof isInNetEx	function
+".a-ab1a".charCodeAt(0)	46
+(m=true)	true
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n" - 255	-255
+parseInt("+00A  ")	0
+"\r\nfxx\n"|0	0
+((m="b-aAAab".match(/(?:\D){1,3}/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b-a#0undefinedundefined
+((m=/$/.exec("a-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#2undefinedundefined
+((m="--.a-".match(/\./g))?m.join("|"):"null")	.
+"ab-..a1.".replace(/(((^|\.)|\d))/gi,"$$")	$ab-$$a$$
+"abbA.aab".replace("a","x")	xbbA.aab
+-1 ^ 1	-2
+~3232235777	1062731518
+19 * 17 >> 10	0
+typeof -3	number
+typeof isInNetEx	function
+".a".charCodeAt(0)	46
+(m=undefined)	undefined
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +e " * 0	NaN
+parseInt(" +0",10)	0
+"\n+ ."|0	0
+((m="AbA".match(/(\b)^/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=/((?:\w){2}){1,}?/.exec("abab1-b.ba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ab|ab#0stringundefined
+((m="ab".match(/a/g))?m.join("|"):"null")	a
+"-a.A".replace(/(?:(-))*?$/,"Z")	-a.AZ
+".".replace(".","$1")	$1
+255 ^ 0	255
+~255	-256
+11 | 16 + 19	43
+typeof ({a:1})	object
+typeof zzz	undefined
+"ba-1ab.ab-a".charCodeAt(0)	98
+(m=false)	false
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0b.0" - "5"	NaN
+parseInt("\r\n+ 0XA")	NaN
+"\t +0Xef1"|0	0
+((m="".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\w/.exec(".a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="A..aab-b1".match(/(((1)|(b)))/g))?m.join("|"):"null")	b|b|1
+".a-abb-.A".replace(/((b)*|-)/,"$2-$1")	-.a-abb-.A
+"-".replace("1","x")	-
+65535 & 1	1
+~2147483648	2147483647
+10 - 4 >> 8	0
+typeof 5	number
+typeof isInNet	function
+"--.aa".charCodeAt(0)	45
+(m=[1,2])	1,2
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- A \n" < 16	false
+parseInt("\r\n- 0X\n")	NaN
+" A7."|0	0
+((m=".a.A.-1b".match(/^/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/A/.exec("Aab-bab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m="1.a.aa".match(/(\.(a))?/g))?m.join("|"):"null")	|.a|.a||
+"A".replace(/-(a[ab])/,"<$1>")	A
+"11-.aA.aa1".replace(".","$1")	11-$1aA.aa1
+1 >>> 0	1
+~-1	0
+0 + 9 + 0	9
+typeof null	object
+typeof zzz	undefined
+".a".charCodeAt(0)	46
+(m=-3)	-3
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n000e " != true	true
+parseInt(" ",16)	NaN
+"\t + 0b0.7 "|0	0
+((m="A.a1.ab.A-".match(/\./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#1undefinedundefined
+((m=/(([ab])*?|(a)+?)/.exec("-1.a-aA.aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|||#0stringundefined
+((m="bAa".match(/[ab]/g))?m.join("|"):"null")	b|a
+"abAa".replace(/((\.)(\D))/gi,"Z")	abAa
+"Aab".replace("b","x")	Aax
+4294967295 & 255	255
+~0	-1
+12 - 3 * 5	-3
+typeof "5"	string
+typeof isInNetEx	function
+"AAa".charCodeAt(0)	65
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n.. " < 0	false
+parseInt("\r\n-.7\n",10)	NaN
+" + 0be50 "|0	0
+((m="b.a.a".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(\.|(?:\.){1,3})/.exec("ab1.aaaba"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#3stringundefined
+((m="-A1.1ab.a".match(/-/g))?m.join("|"):"null")	-
+".ab-.a-A.-".replace(/(?:(\w)){2}/gi,"$$")	.$-.a-A.-
+".a11-A-".replace(".","$1")	$1a11-A-
+-1 ^ -7	6
+~256	-257
+8 < 15 == 1	true
+typeof ""	string
+typeof isInNetEx	function
+"a.aaa".charCodeAt(0)	97
+(m=true)	true
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+.7 " & -15	0
+parseInt("+01A ")	1
+" 0xAe\n"|0	174
+((m="ab".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(A)/.exec("b1..aa1Aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A|A#7stringundefined
+((m="ab".match(/b/g))?m.join("|"):"null")	b
+"".replace(/(.)*?/gi,"$3")	$3
+"1.-a-.11".replace("a","$$")	1.-$-.11
+5 & 1	1
+~1	-2
+6 < 4 == 9	false
+typeof [1,2]	object
+typeof isInNet	function
+".aAabab.aab1ba".charCodeAt(0)	46
+(m="")	
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0050x\n" < 15	false
+parseInt(" 00xfA ",0)	0
+" + 0x"|0	0
+((m=".aA--a".match(/\./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(b|b)/.exec("bab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#0stringundefined
+((m=".".match(/(\D)/g))?m.join("|"):"null")	.
+"".replace(/\D/gi,"$10")	
+"-ab.a.a.a.".replace("A","$$")	-ab.a.a.a.
+-2147483649 ^ 3232235777	-1084752130
+~3232235777	1062731518
+7 - 19 & 19	16
+typeof "A-ab.a"	string
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m=0)	0
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+00x " < "5"	true
+parseInt(" -0b1 5")	0
+" - .9x \n"|0	0
+((m=".a.aA".match(/(A)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m=/(1)/.exec("Aa.ab1ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#5stringundefined
+((m="".match(/((($|\b)))/g))?m.join("|"):"null")	
+".Aaab.a-ab1".replace(/\w/g,"<$1>")	.<$1><$1><$1><$1>.<$1>-<$1><$1><$1>
+"b.aab.a.aAA".replace("a","x")	b.xab.a.aAA
+1 & -2147483649	1
+~-2147483649	-2147483648
+10 - 0 | 14	14
+typeof -3	number
+typeof isInNet	function
+".aa".charCodeAt(0)	46
+(m=true)	true
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t e\n" - 16	NaN
+parseInt("\r\n-0")	0
+" 07f1 "|0	0
+((m="b1a".match(/(1b)(b)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:([ab]){1,}?)+?/.exec("b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#0stringundefined
+((m="aabAA-aaab".match(/^/g))?m.join("|"):"null")	
+"--.aab.a.a.a".replace(/($1)/gi,"")	--.aab.a.a.a
+"a.a".replace("a","$$")	$.a
+256 & 256	256
+~-7	6
+12 >> 3 ^ 16	17
+typeof 0	number
+typeof isInNetEx	function
+"abba".charCodeAt(0)	97
+(m=5)	5
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 00\n" - 16	NaN
+parseInt(" 0b . ")	0
+"\t - 97 "|0	0
+((m="bbab".match(/((A)|\.\.)A/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\d/.exec(".ababb1A."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#6undefinedundefined
+((m="ab.ab1".match(/(^1|(($|\.)|.))/g))?m.join("|"):"null")	a|b|.|a|b|1|
+"-AA".replace(/\d/g,"$3")	-AA
+"ab1".replace("-","<$&>")	ab1
+256 & 255	0
+~-1	0
+7 ^ 12 - 7	2
+typeof ".abA1.aa"	string
+typeof url	string
+".aA..a.aaba".charCodeAt(0)	46
+(m=-3)	-3
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0x. " != 16	true
+parseInt("+  ")	NaN
+"\n- 0x "|0	0
+((m=".a1.A".match(/(\w){0,2}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0undefinedundefined
+((m=/(((a|a)|(?:.)+))/.exec(".1b.a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.1b.a.a|.1b.a.a|.1b.a.a|#0stringstring
+((m="1".match(/b/g))?m.join("|"):"null")	null
+"A.a--.a".replace(/((\.)|b)(?:\b)??/g,"$$")	A$a--$a
+"-".replace("b","$1")	-
+65535 << 255	-2147483648
+~0	-1
+7 | 15 >> 6	7
+typeof ({a:1})	object
+typeof url	string
+"..b.a".charCodeAt(0)	46
+(m=5)	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ 7" >= 16	false
+parseInt("\r\n-.970 ")	NaN
+"\n0b9 "|0	0
+((m=".a.a.a1-".match(/((A){1,3}|1)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1|#6stringundefined
+((m=/-/.exec("ab.aab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#6undefinedundefined
+((m="a.a.a..ab1".match(/((1)|-)/g))?m.join("|"):"null")	1
+"1-1.aabb".replace(/b/,"$3")	1-1.aa$3b
+"".replace("-","$$")	
+1 ^ 4294967295	-2
+~0	-1
+3 * 9 * 7	189
+typeof ({a:1})	object
+typeof url	string
+"-aba".charCodeAt(0)	45
+(m=false)	false
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"00e " < 0	false
+parseInt("+.\n")	NaN
+"\t +0e "|0	0
+((m=".a".match(/b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="baAaa".match(/./g))?m.join("|"):"null")	b|a|A|a|a
+"baA".replace(/((b)|\b)/g,"$$")	$aA$
+".ab.a".replace(".","$1")	$1ab.a
+2147483648 & 1	0
+~-7	6
+12 * 7 < 10	false
+typeof undefined	undefined
+typeof url	string
+"a".charCodeAt(0)	97
+(m=5)	5
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-" != "5"	true
+parseInt("\r\n+A.1\n",0)	NaN
+"\t + 0x955 "|0	0
+((m="--b-b1".match(/A[^a]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(^|(A))/.exec("aba-a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m="1".match(/a/g))?m.join("|"):"null")	null
+"-aab1".replace(/((b))??/g,"$10")	0-0a0a0b010
+"b.a".replace(".","$1")	b$1a
+255 << 0	255
+~5	-6
+16 >> 7 >> 15	0
+typeof undefined	undefined
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m=0)	0
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +.e" >= "5"	false
+parseInt("\r\n0 57",16)	0
+"\t +0b "|0	0
+((m="aba1A-A".match(/(a)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#0stringundefined
+((m=/(A)*?/.exec("A1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0undefinedundefined
+((m="1.a".match(/[^a]/g))?m.join("|"):"null")	1|.
+"a.Aab.".replace(/[ab]/,"$10")	$10.Aab.
+"bA".replace("a","<$&>")	bA
+4294967295 << -1	-2147483648
+~-7	6
+9 & 13 >> 18	0
+typeof true	boolean
+typeof zzz	undefined
+"Aab1-.ab.ba".charCodeAt(0)	65
+(m="5")	5
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 0b" == null	false
+parseInt(" 0X\n")	NaN
+"\t +0f7"|0	0
+((m=".-11aba.a.".match(/./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(A)/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-b.a".match(/(((-)?))/g))?m.join("|"):"null")	-||||
+"".replace(/\./,"$2-$1")	
+"..AA".replace("A","<$&>")	..<A>A
+255 ^ 2147483648	-2147483393
+~1	-2
+0 + 19 == 12	false
+typeof true	boolean
+typeof m	undefined
+".1a.bb1a".charCodeAt(0)	46
+(m=0)	0
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0x " == 16	false
+parseInt("\n- 0Xe.\n")	NaN
+"\r\n\n"|0	0
+((m=".".match(/1/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a(\.)(a)/.exec("1-b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/1/g))?m.join("|"):"null")	null
+"b".replace(/(A[^a])+/,"$3")	b
+"A.ab.-".replace(".","$$")	A$ab.-
+1 >>> 1	0
+~255	-256
+3 < 11 * 2	true
+typeof 0	number
+typeof m	undefined
+".Aabb..aba".charCodeAt(0)	46
+(m=-3)	-3
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0b\n" == 1	false
+parseInt("\r\n- A\n")	NaN
+"-0xAf "|0	0
+((m="...".match(/./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/1/.exec("1-..a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#0undefinedundefined
+((m="Aab".match(/1/g))?m.join("|"):"null")	null
+".bA1.1".replace(/A/gi,"Z")	.bZ1.1
+".aA".replace("","x")	x.aA
+3232235777 >> 65535	-1
+~-1	0
+14 << 0 == 17	false
+typeof 0	number
+typeof url	string
+"ab..aa".charCodeAt(0)	97
+(m="5")	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -0x7x" * -1	NaN
+parseInt("\n- 01 ")	NaN
+"+0.e"|0	0
+((m="".match(/(^){2}/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=/\w/.exec("b1-Aab-1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m="A1Ab-".match(/b/g))?m.join("|"):"null")	b
+"..a1A.11".replace(/((.){0,2}|-)/g,"$&$&")	....a1a1A.A.1111
+"".replace("1","<$&>")	
+-1 & 65535	65535
+~-7	6
+19 | 4 << 3	51
+typeof 5	number
+typeof url	string
+".a.-.aa.aba".charCodeAt(0)	46
+(m="5")	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -0b55 " < 0	false
+parseInt("\r\n+ xf5\n",0)	NaN
+" +0xe"|0	0
+((m="ab.babab".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/(a)/.exec("Aa.AA.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m="a.a.ab--ab".match(/./g))?m.join("|"):"null")	a|.|a|.|a|b|-|-|a|b
+"A1b.1".replace(/(^|.)/gi,"Z")	ZAZZZZ
+"b1---".replace("b","$1")	$11---
+2147483648 | 1	-2147483647
+~3232235777	1062731518
+7 | 6 * 3	23
+typeof "AaA1AA"	string
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m=true)	true
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"0" * -1	0
+parseInt("+559\n")	559
+"\n\n"|0	0
+((m="".match(/1(-)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(A|b)a(a|(.))/.exec("aA.a.aab1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="aab".match(/b/g))?m.join("|"):"null")	b
+"b.b..a-A".replace(/(?:A)+/gi,"")	b.b..-
+"abA-.AA.a".replace("","<$&>")	<>abA-.AA.a
+255 << 2147483648	255
+~65535	-65536
+6 >> 14 + 5	0
+typeof undefined	undefined
+typeof zzz	undefined
+"1.ababAb11a".charCodeAt(0)	49
+(m=undefined)	undefined
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0" >= 1	false
+parseInt("\t -00e0\n")	0
+" +0. 7 "|0	0
+((m="ab.aababababb".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/(\D){1,}?(b)/.exec("b.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-ab..babab.a".match(/b/g))?m.join("|"):"null")	b|b|b|b
+"".replace(/1/g,"$10")	
+"ab.a-Aab.a".replace("1","$$")	ab.a-Aab.a
+-7 ^ 4294967295	6
+~1	-2
+3 * 14 * 7	294
+typeof null	object
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m=0)	0
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 00 " < 255	true
+parseInt("\r\n+0XA.0",0)	10
+"\t - 0x\n"|0	0
+((m="a.-babA1".match(/(\w)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#0stringundefined
+((m=/(a|\d)/.exec("bab.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m="Ab.a-1.1".match(/A/g))?m.join("|"):"null")	A
+"ab.a.aab".replace(/((\.|[^a]))/g,"$$")	a$$a$aa$
+"Aa-A.Aa.a".replace("b","x")	Aa-A.Aa.a
+3232235777 >> 1	-531365760
+~-7	6
+13 ^ 15 ^ 1	3
+typeof 0	number
+typeof isInNet	function
+"Aa.--ab.a-a".charCodeAt(0)	65
+(m="A1ab")	A1ab
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-0XA7e " & 15	0
+parseInt("\n0x ",16)	NaN
+"\t +00\n"|0	0
+((m="-1.".match(/((-|a)|A)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-|-#0stringstring
+((m=/(([ab]|a))/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="abAA-..a".match(/(((-)))/g))?m.join("|"):"null")	-
+"A1".replace(/(((-)))/gi,"$3")	A1
+"AaababababA.a".replace(".","$1")	AaababababA$1a
+-2147483649 & 2147483648	0
+~-2147483649	-2147483648
+16 == 3 & 12	0
+typeof ""	string
+typeof isInNet	function
+".abb.a1baa".charCodeAt(0)	46
+(m=true)	true
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-.5AA" == 5	false
+parseInt("\n+ 0X\n")	NaN
+"\t -7ee\n"|0	0
+((m="babb-a".match(/(((?:b)*?))+/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b#0stringstring
+((m=/(((.)){1,3})/.exec("."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.|.#0stringstring
+((m=".a".match(/(A){1,}?/g))?m.join("|"):"null")	null
+"b".replace(/(?:\b){1,3}/g,"$2-$1")	$2-$1b$2-$1
+"A-A1-b-".replace("b","$$")	A-A1-$-
+255 ^ 0	255
+~-1	0
+6 < 13 | 17	17
+typeof "a.bab.a.a-"	string
+typeof m	undefined
+"a-.aA1.a".charCodeAt(0)	97
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0bf71\n" >= 16	false
+parseInt("\n+0x")	NaN
+"\r\n- 00\n"|0	0
+((m="ab.a".match(/-/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/A/.exec("A..A--b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=".a.1.a".match(/1/g))?m.join("|"):"null")	1
+"AA.a1.abb".replace(/(a)/g,"Z")	AA.Z1.Zbb
+"abA1.a.bb".replace(".","$$")	abA1$a.bb
+65535 ^ 2147483648	-2147418113
+~3232235777	1062731518
+4 + 10 * 15	154
+typeof ({a:1})	object
+typeof zzz	undefined
+".aAababaa".charCodeAt(0)	46
+(m=5)	5
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- 00x " >= true	false
+parseInt(" + 0bff.\n",16)	NaN
+" +0\n"|0	0
+((m="".match(/((b))/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/[^a]/.exec("1aab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#0undefinedundefined
+((m="..ab.a1ab.".match(/\./g))?m.join("|"):"null")	.|.|.|.
+"A.aAb.b.a".replace(/((-)){2}/g,"$10")	A.aAb.b.a
+"a...1.aab".replace("-","$$")	a...1.aab
+4294967295 | 0	-1
+~-1	0
+4 ^ 14 & 6	2
+typeof true	boolean
+typeof isInNet	function
+"b-.aa".charCodeAt(0)	98
+(m=0)	0
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 00x9e" == "5"	false
+parseInt("\t + 00009",0)	NaN
+"\r\n0xA  "|0	10
+((m="".match(/1/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(1|-)/.exec("-ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-#0stringundefined
+((m="1a".match(/a/g))?m.join("|"):"null")	a
+"abba.a...".replace(/[^a]/,"$&$&")	abbba.a...
+"".replace(".","<$&>")	
+5 | 0	5
+~65535	-65536
+7 - 19 < 5	true
+typeof "5"	string
+typeof isInNet	function
+"-a".charCodeAt(0)	45
+(m=0)	0
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 0X 5  " < true	false
+parseInt("\n00\n",10)	0
+" 0X "|0	0
+((m="A-".match(/((?:($)??){2})/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=/((?:1)+(?:\d)+?|(\.))/.exec(".aA.aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.#0stringstring
+((m="ab.".match(/b/g))?m.join("|"):"null")	b
+"aabb.Ab".replace(/(?:((-)??))+/g,"$$")	$a$a$b$b$.$A$b$
+".ab11a".replace("a","<$&>")	.<a>b11a
+2147483648 & -2147483649	0
+~-2147483649	-2147483648
+5 >> 5 < 2	true
+typeof ""	string
+typeof isInNet	function
+"bbab.b1-aa".charCodeAt(0)	98
+(m=false)	false
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+  " != 5	true
+parseInt(" + 0A  ",16)	NaN
+"- 9 \n"|0	0
+((m=".".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:a)?/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="".match(/((^)+)/g))?m.join("|"):"null")	
+"A.b.".replace(/b/g,"$10")	A.$10.
+"1.aab".replace("b","x")	1.aax
+-2147483649 << -2147483649	-2147483648
+~0	-1
+10 + 12 ^ 18	4
+typeof null	object
+typeof isInNetEx	function
+".-1-.-ba".charCodeAt(0)	46
+(m=0)	0
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0x5. " >= -1	false
+parseInt("\n-f\n")	NaN
+"\n-  9 "|0	0
+((m="".match(/(\.)+?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(\.(\w))/.exec("ab-b.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.a|.a|a#4stringstring
+((m="1.A.aab".match(/\./g))?m.join("|"):"null")	.|.
+"abb.aA".replace(/(1)/,"")	abb.aA
+"a.a.".replace("-","<$&>")	a.a.
+-2147483649 >> 256	2147483647
+~4294967295	0
+6 == 6 + 13	false
+typeof "abAab1abab"	string
+typeof isInNet	function
+"-bA.aa".charCodeAt(0)	45
+(m=[1,2])	1,2
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -0Ax " & 1	0
+parseInt("\r\n-00905 ",0)	-905
+"- 0Xe5 "|0	0
+((m="1ab-abA.a".match(/\D/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/-\Db/.exec("1--a..a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="b.a-Aa1b".match(/A/g))?m.join("|"):"null")	A
+"A.1b".replace(/((A))/,"$3")	$3.1b
+"aa.A1".replace("-","<$&>")	aa.A1
+255 | 2147483648	-2147483393
+~4294967295	0
+19 - 12 << 19	3670016
+typeof false	boolean
+typeof zzz	undefined
+"b.a".charCodeAt(0)	98
+(m="5")	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -0bx" != null	true
+parseInt("+0bx5 ",16)	11
+"\t 0\n"|0	0
+((m="abab".match(/[^a]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#1undefinedundefined
+((m=/a/.exec("1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a.a-.1bA".match(/(?:([^a]))??/g))?m.join("|"):"null")	|||||||||
+".ab-ab".replace(/a/gi,"<$1>")	.<$1>b-<$1>b
+"-A-Aa".replace("1","x")	-A-Aa
+3232235777 & 2147483648	-2147483648
+~1	-2
+3 == 17 < 18	false
+typeof 5	number
+typeof isInNet	function
+"ab1a".charCodeAt(0)	97
+(m=0)	0
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + . " != 255	true
+parseInt("0x5")	5
+"- .Ax\n"|0	0
+((m=".a1.a11aAb".match(/(b)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#9stringundefined
+((m=/\w/.exec("-11b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#1undefinedundefined
+((m="1".match(/a/g))?m.join("|"):"null")	null
+"A1.a.aA..".replace(/((1))??\b/gi,"Z")	ZAZZ.ZaZ.ZaAZ..
+"".replace("A","$$")	
+255 & 4294967295	255
+~3232235777	1062731518
+7 & 15 ^ 5	2
+typeof undefined	undefined
+typeof isInNetEx	function
+"Aabab-1aa".charCodeAt(0)	65
+(m=null)	null
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0bA7" << 0	0
+parseInt("\r\n- 5",16)	NaN
+"\r\n-0b0 "|0	0
+((m="-1A1".match(/[^a]/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m=/(^|(a$|.))/.exec("a-Aba.a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=".ab".match(/((1b))/g))?m.join("|"):"null")	null
+".ab.".replace(/(a)/g,"$10")	.a0b.
+"".replace(".","x")	
+1 << 1	2
+~2147483648	2147483647
+10 >> 7 ^ 10	10
+typeof null	object
+typeof isInNetEx	function
+".a.aA.bAa.a".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"0x57x " == 1	false
+parseInt("\r\n ")	NaN
+"000"|0	0
+((m="-1-A".match(/(?:(?:[ab]){0,2}){0,2}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/(b(a))/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a-1A-abAa".match(/(a)/g))?m.join("|"):"null")	a|a|a
+"b-a.a.aa1ab".replace(/\./gi,"<$1>")	b-a<$1>a<$1>aa1ab
+"1AA11.".replace("-","<$&>")	1AA11.
+65535 & 3232235777	257
+~3232235777	1062731518
+19 + 14 - 14	19
+typeof false	boolean
+typeof m	undefined
+"-1.aa".charCodeAt(0)	45
+(m=[1,2])	1,2
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-0Xx " - 0	NaN
+parseInt("\t fxf\n",0)	NaN
+"\t 0Xf01"|0	3841
+((m="bAa-.a".match(/\d/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/(1)/g))?m.join("|"):"null")	null
+"".replace(/./g,"$2-$1")	
+"Aab1.a".replace(".","$1")	Aab1$1a
+65535 >> -1	0
+~5	-6
+12 ^ 7 ^ 1	10
+typeof ""	string
+typeof isInNetEx	function
+".abaa1a".charCodeAt(0)	46
+(m=-3)	-3
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-. " < -15	false
+parseInt("\t  \n")	NaN
+" -. "|0	0
+((m="a-".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec(".Ab-aaA."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m=".a".match(/(((a)))/g))?m.join("|"):"null")	a
+"11-ab".replace(/(?:(?:($)){0,2})+/gi,"$10")	01010-0a0b0
+".ababA.aA".replace("1","x")	.ababA.aA
+255 ^ 4294967295	-256
+~65535	-65536
+8 << 12 & 14	0
+typeof false	boolean
+typeof m	undefined
+"a1-.Ab1a".charCodeAt(0)	97
+(m=0)	0
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0059 " < null	false
+parseInt("+ .\n")	NaN
+"\t 0x x\n"|0	0
+((m="ab1111a1.".match(/-/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec("b--1b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#3undefinedundefined
+((m=".aabb11.a1".match(/\./g))?m.join("|"):"null")	.|.
+"b.11aa--".replace(/(.){1,}?/g,"$&$&")	bb..1111aaaa----
+"ab..aa1ba".replace("-","x")	ab..aa1ba
+256 ^ -2147483649	2147483391
+~-1	0
+15 < 8 == 17	false
+typeof "5"	string
+typeof url	string
+"A.aAaba".charCodeAt(0)	65
+(m=true)	true
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n." == true	false
+parseInt("-001A\n",10)	-1
+" -0x5"|0	0
+((m=".aA.aba".match(/(?:((A|b))*){1,3}/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m=/\w/.exec("ababa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#0undefinedundefined
+((m=".a-1AAA".match(/(.)*?/g))?m.join("|"):"null")	|||||||
+"..a1ab".replace(/-/gi,"<$1>")	..a1ab
+"ab--a".replace("","$1")	$1ab--a
+65535 | -7	-1
+~255	-256
+1 & 10 < 8	0
+typeof ""	string
+typeof url	string
+"-a".charCodeAt(0)	45
+(m=0)	0
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -0011\n" < true	true
+parseInt(".A\n")	NaN
+"+.xx"|0	0
+((m="-a1Ab.".match(/1\.(b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(((A)+))/.exec(".aba1bab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a".match(/(\d){0,2}/g))?m.join("|"):"null")	|
+"ababA".replace(/(A)/g,"$3")	abab$3
+"A".replace(".","x")	A
+255 << 65535	-2147483648
+~2147483648	2147483647
+17 & 10 << 13	0
+typeof null	object
+typeof m	undefined
+"-.abAa".charCodeAt(0)	45
+(m=true)	true
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0bxA " != 1	true
+parseInt(" - 0X",10)	NaN
+"\r\n- 0xA0 "|0	0
+((m=".A.a.1ab.-".match(/[^a]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/(b)*?/.exec("1-aA1aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0undefinedundefined
+((m=".-babab1-".match(/A/g))?m.join("|"):"null")	null
+".".replace(/1/,"")	.
+"b-".replace(".","$1")	b-
+255 << 255	-2147483648
+~2147483648	2147483647
+4 + 2 - 17	-11
+typeof ""	string
+typeof zzz	undefined
+"ab.b.aa".charCodeAt(0)	97
+(m=false)	false
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" ." == 16	false
+parseInt("\n0x ")	NaN
+"\r\n-.A9 "|0	0
+((m="Abb.A-".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/A/.exec("1...A.a11"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#4undefinedundefined
+((m="-b1".match(/\./g))?m.join("|"):"null")	null
+"aa.a".replace(/\./g,"$$")	aa$a
+"".replace("1","x")	
+256 | 3232235777	-1062731519
+~-7	6
+15 ^ 1 + 2	12
+typeof "5"	string
+typeof m	undefined
+"-.a.ba".charCodeAt(0)	45
+(m="5")	5
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0x0A9 " * "5"	NaN
+parseInt("- 0b0.f\n")	NaN
+"+ 00 "|0	0
+((m="..".match(/1/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(?:(b)){2}/.exec("b.A.-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="aA.abA.a".match(/(\.)/g))?m.join("|"):"null")	.|.
+"A11".replace(/a/gi,"$2-$1")	$2-$111
+"A".replace("A","<$&>")	<A>
+-2147483649 >> 255	0
+~1	-2
+17 == 2 << 8	false
+typeof ".aab1..A"	string
+typeof url	string
+".a11aa".charCodeAt(0)	46
+(m=0)	0
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0X5 " == 0	false
+parseInt("\n00",10)	0
+"\r\n- 009e\n"|0	0
+((m="b-ab11aba".match(/[ab]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=/((1)*?|a)/.exec("1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m="A".match(/(b)/g))?m.join("|"):"null")	null
+".a.a".replace(/(\w)/,"$10")	.a0.a
+"ab.bbA".replace("a","x")	xb.bbA
+-1 << 1	-2
+~-1	0
+10 - 14 << 0	-4
+typeof false	boolean
+typeof isInNetEx	function
+"-a".charCodeAt(0)	45
+(m="ab.aabb")	ab.aabb
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t -.5" < -15	false
+parseInt("-00x.f\n")	0
+"\t - .0xA"|0	0
+((m=".aba".match(/\D/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m=/-/.exec("1-..a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#1undefinedundefined
+((m=".a--b".match(/(((\D))|.)/g))?m.join("|"):"null")	.|a|-|-|b
+"..a..a".replace(/(-)((?:\.)??|\w)/gi,"$2-$1")	..a..a
+"a".replace("","<$&>")	<>a
+-7 & 4294967295	-7
+~5	-6
+2 ^ 3 & 13	3
+typeof false	boolean
+typeof isInNet	function
+"aba".charCodeAt(0)	97
+(m="")	
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" + 0xe" == 5	false
+parseInt("\r\n+0x0  ",10)	0
+"+0X7"|0	0
+((m="b-aa1Aaa".match(/((a|-)){0,2}$/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	aa|a|a#6stringstring
+((m=/(b)/.exec(".a1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/[ab]/g))?m.join("|"):"null")	null
+"1.a-abab".replace(/A/g,"$3")	1.a-abab
+"A-a1aAa".replace(".","x")	A-a1aAa
+255 >> -2147483649	0
+~5	-6
+1 == 1 >> 0	true
+typeof ""	string
+typeof isInNetEx	function
+"abbba".charCodeAt(0)	97
+(m="5")	5
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0b\n" >= -15	false
+parseInt("\n. ",10)	NaN
+" "|0	0
+((m=".a".match(/(b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(b)\w/.exec(".ab.ababa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ba|b#5stringundefined
+((m=".aA.".match(/1/g))?m.join("|"):"null")	null
+"a-ba".replace(/([^a])/,"$3")	a$3ba
+"a".replace(".","<$&>")	a
+-1 >> 1	-1
+~5	-6
+14 << 13 >> 11	56
+typeof false	boolean
+typeof m	undefined
+"ab--aa".charCodeAt(0)	97
+(m=-3)	-3
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" -0X1 " >= "5"	false
+parseInt("\t +.x1\n",16)	NaN
+"\r\n-09 "|0	-9
+((m="aabab".match(/\b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/-/.exec("..a.a.a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1ab".match(/./g))?m.join("|"):"null")	1|a|b
+"-abAbA".replace(/1/,"$2-$1")	-abAbA
+".1a.aA".replace("-","$$")	.1a.aA
+256 >> 5	8
+~-1	0
+10 == 4 | 19	19
+typeof ""	string
+typeof m	undefined
+"Aaba-ab-a1a".charCodeAt(0)	65
+(m=[1,2])	1,2
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- 00" & -1	0
+parseInt(" -0x00 \n")	0
+"\n-00 "|0	0
+((m="1.aaab".match(/A((a|\w)|\.)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	aa|a|a#2stringstring
+((m=/(((-|\.)|aa))/.exec("1."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.|.#1stringstring
+((m="ab".match(/\D/g))?m.join("|"):"null")	a|b
+"Ab1".replace(/(?:($))+?/g,"$2-$1")	Ab1$2-
+"b1A1bA".replace("-","<$&>")	b1A1bA
+65535 ^ 1	65534
+~-2147483649	-2147483648
+5 << 14 - 14	5
+typeof 5	number
+typeof url	string
+"a.A1a".charCodeAt(0)	97
+(m=true)	true
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 0b.x\n" == null	false
+parseInt("\t - exf ",10)	NaN
+"\n009A "|0	0
+((m="-.ab-b".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((.))/.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-|-#0stringstring
+((m=".ab-".match(/\d/g))?m.join("|"):"null")	null
+"A.ab1abA-".replace(/(-)/gi,"")	A.ab1abA
+".a.Aab.a".replace("a","$1")	.$1.Aab.a
+4294967295 & -1	-1
+~-2147483649	-2147483648
+14 * 3 >> 7	0
+typeof ""	string
+typeof isInNet	function
+"a".charCodeAt(0)	97
+(m=5)	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n " << null	0
+parseInt("\r\n0009 ",0)	9
+"\n- .0\n"|0	0
+((m="a.ab--.a1".match(/((?:b)+?)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b#3stringundefined
+((m=/((b)+?)b/.exec("bab.a--"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="a.abA".match(/b/g))?m.join("|"):"null")	b
+"ab-1.a.a".replace(/(1)+?/gi,"<$1>")	ab-<1>.a.a
+"".replace("A","$1")	
+255 ^ 2147483648	-2147483393
+~255	-256
+14 < 4 | 16	16
+typeof "ab-abab-aA"	string
+typeof isInNet	function
+"-.a-ab.1a".charCodeAt(0)	45
+(m=[1,2])	1,2
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 00" * true	0
+parseInt("\r\n-0bA ")	0
+"\n0x5.7 "|0	0
+((m="abb".match(/((--))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/1/.exec(".bab.b1ab1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#6undefinedundefined
+((m="".match(/A/g))?m.join("|"):"null")	null
+".ab.ab.".replace(/A/g,"$10")	.ab.ab.
+"b1abbab1-".replace("1","<$&>")	b<1>abbab1-
+-1 >>> 65535	1
+~4294967295	0
+19 >> 17 + 16	9
+typeof ({a:1})	object
+typeof isInNet	function
+"..a.a.a".charCodeAt(0)	46
+(m="5")	5
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 00\n" >= -1	false
+parseInt(" 0X ")	NaN
+"\n "|0	0
+((m=".a.a.ab".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/((^))/.exec(".A.a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringstring
+((m="1-aba".match(/(((.)|-))/g))?m.join("|"):"null")	1|-|a|b|a
+".ab-".replace(/(A)/,"Z")	.ab-
+"".replace("A","$1")	
+-1 ^ 4294967295	0
+~3232235777	1062731518
+4 ^ 8 | 7	15
+typeof undefined	undefined
+typeof isInNet	function
+".a".charCodeAt(0)	46
+(m=true)	true
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-00\n" == true	false
+parseInt("\r\n0X",0)	NaN
+"\t AA5\n"|0	0
+((m="-1-abaab.a".match(/a/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#3undefinedundefined
+((m=/b/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-.a1.aA-".match(/(b|(\D|a))/g))?m.join("|"):"null")	-|.|a|.|a|A|-
+"aab.a".replace(/\w((-))/gi,"<$1>")	aab.a
+"-..-abA".replace("-","$$")	$..-abA
+-1 >>> -2147483649	1
+~-2147483649	-2147483648
+18 | 16 >> 4	19
+typeof undefined	undefined
+typeof isInNetEx	function
+"babababab.a".charCodeAt(0)	98
+(m="5")	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n07\n" == 0	false
+parseInt("\n+ 0x",10)	NaN
+"\r\n- "|0	0
+((m="".match(/A((^)??)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec(".ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#2undefinedundefined
+((m="abab-Aab".match(/b/g))?m.join("|"):"null")	b|b|b
+"bbab-.aA".replace(/((a))/,"$$")	bb$b-.aA
+".a".replace("1","$$")	.a
+2147483648 >> 256	-2147483648
+~65535	-65536
+7 >> 12 == 14	false
+typeof -3	number
+typeof isInNetEx	function
+"-baba".charCodeAt(0)	45
+(m="")	
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +" < 5	false
+parseInt("- 0X 5A ")	NaN
+"\n0x"|0	0
+((m="A-ab..a".match(/A/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/((a))??/.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m="".match(/(.)/g))?m.join("|"):"null")	null
+"a-aa".replace(/b/g,"Z")	a-aa
+"-b1--a-".replace("-","$$")	$b1--a-
+-7 ^ 256	-263
+~256	-257
+7 << 11 == 10	false
+typeof -3	number
+typeof m	undefined
+"Aa".charCodeAt(0)	65
+(m=false)	false
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-e5x\n" * -1	NaN
+parseInt("0X1",10)	0
+"0e\n"|0	0
+((m="ab-.abaA.".match(/1/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/./.exec(".a--ababb-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#0undefinedundefined
+((m="a-.b.a".match(/(-)/g))?m.join("|"):"null")	-
+".".replace(/(?:((A|a)|.))?/,"$3")	$3
+"baaba-11b".replace("a","$$")	b$aba-11b
+-7 << 2147483648	-7
+~256	-257
+12 << 14 * 2	-1073741824
+typeof [1,2]	object
+typeof m	undefined
+"a.aaa".charCodeAt(0)	97
+(m=0)	0
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" 0b5e " << "5"	0
+parseInt("\t + 007\n")	NaN
+"0b5 "|0	0
+((m="-.--a.aA".match(/\D/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-#0undefinedundefined
+((m=/(?:1)?/.exec("b1..a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="-ab1aA".match(/((a)(\.)*)/g))?m.join("|"):"null")	a|a
+"".replace(/(A){1,}?/g,"$&$&")	
+"--ab-".replace("b","$$")	--a$-
+1 ^ -2147483649	2147483646
+~0	-1
+5 >> 8 << 8	0
+typeof 0	number
+typeof isInNetEx	function
+"ab-.b-baa".charCodeAt(0)	97
+(m="")	
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"-00911\n" & 15	1
+parseInt("\n-00x",10)	0
+"\t +0x5x"|0	0
+((m="A".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/(\d|(?:-){2})/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="A..aa-.a".match(/bb-/g))?m.join("|"):"null")	null
+"".replace(/1/g,"$2-$1")	
+"-A1.1".replace("A","$1")	-$11.1
+1 >>> 2147483648	1
+~-1	0
+12 & 4 - 16	4
+typeof "5"	string
+typeof m	undefined
+"a".charCodeAt(0)	97
+(m="")	
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 00 " != 0	false
+parseInt("+0x9")	9
+"\t 0b9 "|0	0
+((m="b".match(/([^a]|($|a)b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|#0stringundefined
+((m=/$/.exec("aab1A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#5undefinedundefined
+((m="--a".match(/b/g))?m.join("|"):"null")	null
+"".replace(/(?:(A)){1,}?\./g,"$2-$1")	
+"".replace(".","$1")	
+256 << 5	8192
+~-1	0
+8 >> 16 >> 2	0
+typeof [1,2]	object
+typeof zzz	undefined
+".Aa".charCodeAt(0)	46
+(m="")	
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 0b5f1\n" * "5"	NaN
+parseInt("\r\n-  ")	NaN
+"+ A"|0	0
+((m="-ab".match(/-\./))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/A((a)??)/.exec("baAab-aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A||#2stringundefined
+((m="a.a".match(/(?:(?:(?:a)*)*?)+?/g))?m.join("|"):"null")	|||
+"1--.a.-1".replace(/b/g,"$3")	1--.a.-1
+"-abaA.-b1".replace("a","<$&>")	-<a>baA.-b1
+65535 | -7	-1
+~4294967295	0
+19 >> 16 - 5	0
+typeof 5	number
+typeof url	string
+".a1a".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" - 0bf\n" & null	0
+parseInt("\t 0b775 ")	0
+" +.11f"|0	0
+((m="1-.aA".match(/(A|(1\w)*)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=/\b/.exec("Aa."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="AaA".match(/a/g))?m.join("|"):"null")	a
+"".replace(/a(a)/gi,"$&$&")	
+"-1".replace(".","$1")	-1
+65535 | 4294967295	-1
+~5	-6
+2 - 7 ^ 18	-23
+typeof ""	string
+typeof url	string
+"a.a".charCodeAt(0)	97
+(m=5)	5
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ 0X " - 255	NaN
+parseInt("\t 0107 ")	107
+"+ 1"|0	0
+((m="ab-a".match(/([ab])/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#0stringundefined
+((m=/(\D)/.exec(".1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#0stringundefined
+((m="1aba.aa.a.".match(/([ab])/g))?m.join("|"):"null")	a|b|a|a|a|a
+"ab-.a-.aa.a".replace(/\D/,"$2-$1")	$2-$1b-.a-.aa.a
+"1A.a".replace(".","<$&>")	1A<.>a
+255 << 4294967295	-2147483648
+~4294967295	0
+14 - 15 * 18	-256
+typeof true	boolean
+typeof m	undefined
+"a-.bAa.a".charCodeAt(0)	97
+(m=false)	false
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +0Xxee " - 255	NaN
+parseInt(" .",0)	NaN
+"\t 00fA "|0	0
+((m="-a.a.aa1".match(/((b){2})/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a/.exec(".ab-A."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="b1-".match(/a/g))?m.join("|"):"null")	null
+"b1".replace(/(A)/g,"Z")	b1
+"A1.abbA".replace("1","$$")	A$.abbA
+2147483648 >>> 0	2147483648
+~2147483648	2147483647
+5 >> 18 * 16	5
+typeof undefined	undefined
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m="")	
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\nA0e\n" == 5	false
+parseInt("\n.A7 ")	NaN
+"- 000. "|0	0
+((m=".-abb".match(/(((1)|(b)))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b||b#3stringstring
+((m=/((a.)?)/.exec("ab.aaa-a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	ab|ab|ab#0stringstring
+((m="A-b.aA1".match(/((\d)|\d)((a))/g))?m.join("|"):"null")	null
+"b".replace(/1/gi,"$2-$1")	b
+"".replace("a","<$&>")	
+3232235777 & 2147483648	-2147483648
+~65535	-65536
+18 ^ 11 == 15	18
+typeof -3	number
+typeof zzz	undefined
+"1A.a".charCodeAt(0)	49
+(m=5)	5
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n.\n" & 5	0
+parseInt("\t + 0be ",0)	NaN
+"\t -.0f "|0	0
+((m=".-ab".match(/(?:.)*?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/(\.)/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="AA.aaba".match(/b/g))?m.join("|"):"null")	b
+".ababb.a.bab".replace(/-((A)|(\w))/gi,"$$")	.ababb.a.bab
+"b..".replace(".","$1")	b$1.
+5 ^ -2147483649	2147483642
+~-2147483649	-2147483648
+9 | 16 < 1	9
+typeof [1,2]	object
+typeof isInNet	function
+"b.a.a".charCodeAt(0)	98
+(m=undefined)	undefined
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+ ." & 5	0
+parseInt("00 ",10)	0
+"\r\nfx"|0	0
+((m="b".match(/(a)+/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="A1.-.a.a11".match(/\./g))?m.join("|"):"null")	.|.|.
+"ba-A".replace(/a/,"$&$&")	baa-A
+"AabA".replace("b","<$&>")	Aa<b>A
+4294967295 ^ -2147483649	-2147483648
+~-1	0
+10 - 14 + 3	-1
+typeof ""	string
+typeof isInNet	function
+"-a".charCodeAt(0)	45
+(m=true)	true
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0bx0x " >= -15	false
+parseInt(" -0")	0
+"\t 0x59 "|0	89
+((m=".aabaab1A".match(/b(?:.1)?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#3undefinedundefined
+((m=/A/.exec("--abA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#4undefinedundefined
+((m="aA.a1".match(/(a|a)/g))?m.join("|"):"null")	a|a
+"a".replace(/./gi,"$10")	$10
+"".replace(".","<$&>")	
+256 | -7	-7
+~0	-1
+7 << 0 * 8	7
+typeof ""	string
+typeof m	undefined
+"A.a".charCodeAt(0)	65
+(m=null)	null
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t + 0b7ex" != 255	true
+parseInt("\t + 0b A\n",16)	NaN
+"\t -07A\n"|0	0
+((m="-abab".match(/(A)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(a)/.exec(".a.a1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#1stringundefined
+((m="aab".match(/A/g))?m.join("|"):"null")	null
+"aa1Aa.".replace(/(([^a]|(\b))|\b)/g,"$2-$1")	-aa1-1A-Aa.-.
+"abA".replace("A","x")	abx
+255 >> -7	0
+~5	-6
+1 * 17 << 10	17408
+typeof -3	number
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m="")	
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"A" != 15	true
+parseInt("\r\n-0A9 ",10)	0
+"\n..A"|0	0
+((m="1".match(/(?:1)*?/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/((?:(^)+)+){0,2}/.exec("-..a.a."))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0undefinedundefined
+((m=".a.aa1A".match(/A/g))?m.join("|"):"null")	A
+".1".replace(/(1|(\d))/,"$3")	.$3
+"A.abA1".replace(".","<$&>")	A<.>abA1
+-1 >> -7	-1
+~256	-257
+8 == 2 < 12	false
+typeof 5	number
+typeof m	undefined
+"Aa".charCodeAt(0)	65
+(m=[1,2])	1,2
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +77 " << 15	2523136
+parseInt("\n- 0.e\n")	NaN
+"\n-x9\n"|0	0
+((m="ba".match(/b/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#0undefinedundefined
+((m=/(a)bb/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="bAbA".match(/((?:1){2})/g))?m.join("|"):"null")	null
+"-".replace(/(?:\.)+?/,"$2-$1")	-
+"ababab...a".replace("","$$")	$ababab...a
+256 & 0	0
+~3232235777	1062731518
+14 ^ 9 >> 3	15
+typeof null	object
+typeof zzz	undefined
+"a".charCodeAt(0)	97
+(m=5)	5
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t - 05." & 16	0
+parseInt("\t + 0b095 ")	NaN
+"\r\n+00 "|0	0
+((m="A.a".match(/./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	A#0undefinedundefined
+((m=/a/.exec(".aA1a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=".A1.a1ab1".match(/((b))/g))?m.join("|"):"null")	b
+"-A---.a".replace(/a/gi,"$3")	-$3---.$3
+"A-1-ab".replace("-","<$&>")	A<->1-ab
+-7 & -1	-7
+~256	-257
+1 << 8 == 2	false
+typeof false	boolean
+typeof url	string
+"..abA1aba".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +ex " != 15	true
+parseInt("+ 0b7f.",16)	NaN
+"\n-0 "|0	0
+((m="aAa.b".match(/\b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/(-)/.exec("b.a-a1A"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	-|-#3stringundefined
+((m="a.a".match(/(1)+/g))?m.join("|"):"null")	null
+"Ab1".replace(/-/g,"$2-$1")	Ab1
+"".replace(".","$$")	
+65535 & 2147483648	0
+~2147483648	2147483647
+11 ^ 12 - 11	10
+typeof undefined	undefined
+typeof m	undefined
+"1b.-1a".charCodeAt(0)	49
+(m="")	
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"." * true	NaN
+parseInt(" - 0\n")	NaN
+"\r\n- 0f7e"|0	0
+((m="111".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(b|(\d|1))(?:[ab]){2}/.exec("1111b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="ab".match(/[ab]/g))?m.join("|"):"null")	a|b
+"ab".replace(/(((?:b)*?))/g,"")	ab
+"abb-".replace(".","$$")	abb-
+65535 & 1	1
+~0	-1
+14 < 11 >> 10	false
+typeof ""	string
+typeof m	undefined
+"A.a.a1A.aa".charCodeAt(0)	65
+(m=false)	false
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"00" << 15	0
+parseInt("\r\n-0be ")	0
+"\t +0b\n"|0	0
+((m="-".match(/(a|a)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/((([^a]))|((\w|b)))/.exec("a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a|||a|a#0stringundefined
+((m="1.a.bb.".match(/[ab]/g))?m.join("|"):"null")	a|b|b
+"".replace(/(^)/g,"$3")	$3
+"".replace("b","<$&>")	
+65535 << 65535	-2147483648
+~1	-2
+12 < 7 < 19	true
+typeof ""	string
+typeof zzz	undefined
+"a-abaaba".charCodeAt(0)	97
+(m="b1")	b1
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 51\n" - -15	NaN
+parseInt("\t ",10)	NaN
+"\n-0x"|0	0
+((m="ab.ab.ab.a1".match(/(A)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a|a#0stringundefined
+((m=/^1/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/^/g))?m.join("|"):"null")	
+"Aa".replace(/((A))/,"Z")	Za
+".aab".replace(".","$$")	$aab
+4294967295 >>> 4294967295	1
+~5	-6
+13 >> 14 == 1	false
+typeof 0	number
+typeof isInNetEx	function
+"-A.AaA.a".charCodeAt(0)	45
+(m=true)	true
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 0x5 " & "5"	5
+parseInt("\t - 0b9\n",0)	NaN
+"\n- 0X1  "|0	0
+((m=".a".match(/a/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/b/.exec("a-abbaabAab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#3undefinedundefined
+((m="1abAA".match(/((a))/g))?m.join("|"):"null")	a
+".aa-ba.a".replace(/(a)/gi,"<$1>")	.<a><a>-b<a>.<a>
+".11".replace("1","x")	.x1
+4294967295 << 3232235777	-2
+~2147483648	2147483647
+13 - 3 | 15	15
+typeof undefined	undefined
+typeof m	undefined
+"a.a.aa".charCodeAt(0)	97
+(m=null)	null
+((m=4)+(m+=2)+m++ + ++m)	24
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"+ 07x\n" != null	true
+parseInt("\t +.9.f")	NaN
+" - .5 \n"|0	0
+((m="11aab.aa".match(/(.|\b)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1|1#0stringundefined
+((m=/^/.exec("ab-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="..a.AA".match(/\./g))?m.join("|"):"null")	.|.|.
+"ab1AAb-a.".replace(/a/g,"$$")	$b1AAb-$.
+"ab.a.a".replace("1","$1")	ab.a.a
+255 >>> -2147483649	0
+~3232235777	1062731518
+16 | 7 == 2	16
+typeof -3	number
+typeof zzz	undefined
+"1Ab.aAaa".charCodeAt(0)	49
+(m=undefined)	undefined
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0X5 " - -1	6
+parseInt("\r\nA ",0)	NaN
+"\n+ 7\n"|0	0
+((m=".aa-ba.a".match(/(((?:\D){2}){2})/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.aa-|.aa-|a-#0stringstring
+((m=/\./.exec("-"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=".a.a1b".match(/((\.))/g))?m.join("|"):"null")	.|.
+".aA.1".replace(/1/,"$3")	.aA.$3
+"".replace("1","$1")	
+-2147483649 & 5	5
+~5	-6
+11 - 5 ^ 2	4
+typeof true	boolean
+typeof url	string
+"a..aA.aa".charCodeAt(0)	97
+(m="")	
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+" .f" < 1	false
+parseInt("\t +0x0 ",16)	0
+"\n-0b777 "|0	0
+((m=".".match(/(b|(1))1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/-/.exec("Aaa.bA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/((-|a)|(([ab]|A)))/g))?m.join("|"):"null")	null
+"ab.aA1..a1".replace(/1/gi,"Z")	ab.aAZ..aZ
+"abb1-".replace(".","$$")	abb1-
+65535 ^ 255	65280
+~256	-257
+3 + 16 - 10	9
+typeof "5"	string
+typeof isInNetEx	function
+"1a".charCodeAt(0)	49
+(m=5)	5
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t 00" - true	-1
+parseInt(" 0X1\n",10)	0
+" - \n"|0	0
+((m="b.a.a.a11".match(/(?:(?:^){2})+?/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m=/(^)/.exec("Aa1.11"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m=".aaa".match(/(.-|((?:-){1,3}))/g))?m.join("|"):"null")	null
+"ab.A.".replace(/(1)+a/,"")	ab.A.
+"abb..".replace("b","$1")	a$1b..
+-7 >>> -1	1
+~5	-6
+0 >> 17 >> 11	0
+typeof undefined	undefined
+typeof isInNetEx	function
+"a".charCodeAt(0)	97
+(m="5")	5
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 0e x" - 255	NaN
+parseInt("\r\n+00x.\n")	0
+" - . 0e "|0	0
+((m="11".match(/((\b)|\.)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringstring
+((m=/(^)/.exec("A-.aab.b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	|#0stringundefined
+((m="".match(/[ab]/g))?m.join("|"):"null")	null
+"a.ab".replace(/./gi,"Z")	ZZZZ
+"a-abb".replace("A","$1")	a-abb
+-2147483649 << 1	-2
+~4294967295	0
+16 | 19 < 16	16
+typeof false	boolean
+typeof url	string
+"b.aa".charCodeAt(0)	98
+(m=-3)	-3
+((m=1)+(m+=2)+m++ + ++m)	12
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n0xx9\n" * 255	NaN
+parseInt("\n+ 71\n",10)	NaN
+". "|0	0
+((m=".aab".match(/[ab]/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m=/1/.exec("-..a.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1ab.a".match(/[^a].(a)((\d)){2}/g))?m.join("|"):"null")	null
+"".replace(/1/g,"<$1>")	
+".a.a1a".replace("b","$1")	.a.a1a
+4294967295 & 1	1
+~255	-256
+15 + 16 | 11	31
+typeof 0	number
+typeof zzz	undefined
+".a1A-aa".charCodeAt(0)	46
+(m="")	
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"00" != -15	true
+parseInt(" + 0f\n",16)	NaN
+"\r\n-.. "|0	0
+((m=".a.Aab1.a".match(/-/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(1)/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="-.a.a.a-".match(/([ab]|(1b))/g))?m.join("|"):"null")	a|a|a
+"Aab.a.a".replace(/\./g,"$$")	Aab$a$a
+".aa".replace("","$1")	$1.aa
+65535 | 3232235777	-1062666241
+~2147483648	2147483647
+12 ^ 7 - 0	11
+typeof -3	number
+typeof m	undefined
+"a".charCodeAt(0)	97
+(m=undefined)	undefined
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ 0xe9" == 255	false
+parseInt("\t -00",10)	0
+"\n+\n"|0	0
+((m="b.a1A--a".match(/1/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	1#3undefinedundefined
+((m=/(-|b)/.exec(".aa"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="A1Aab1AaA".match(/1/g))?m.join("|"):"null")	1|1
+"A.abab.a.ab".replace(/((?:[^a]){1,}?|\.)/,"")	.abab.a.ab
+"".replace("b","x")	
+1 | -1	-1
+~-1	0
+1 | 13 ^ 11	7
+typeof ({a:1})	object
+typeof zzz	undefined
+"11a".charCodeAt(0)	49
+(m=[1,2])	1,2
+((m=0)+(m+=2)+m++ + ++m)	8
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\t +00\n" == 255	false
+parseInt("\r\n00 ",0)	0
+"\t -0X7.\n"|0	0
+((m="A--.aa1".match(/\./i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.#3undefinedundefined
+((m=/((-)|(b))/.exec("b"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b||b#0stringundefined
+((m="-AA".match(/(-)/g))?m.join("|"):"null")	-
+".A".replace(/(b){1,3}/g,"$10")	.A
+"-".replace("a","$1")	-
+255 ^ 3232235777	-1062731266
+~1	-2
+12 | 8 == 1	12
+typeof 5	number
+typeof url	string
+"-bA.a.a".charCodeAt(0)	45
+(m="5")	5
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n+ .e. " == 15	false
+parseInt("\t ..",16)	NaN
+"\t +.1.7 "|0	0
+((m="".match(/(a)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/(((1|b))|\d)/.exec(".-ab.abb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b|b|b|b#3stringstring
+((m=".a.a".match(/(?:A){1,3}/g))?m.join("|"):"null")	null
+"11b".replace(/(a)/gi,"$$")	11b
+"1aa.a1".replace("-","$1")	1aa.a1
+4294967295 << 65535	-2147483648
+~-1	0
+3 * 17 + 6	57
+typeof ({a:1})	object
+typeof m	undefined
+".aAa".charCodeAt(0)	46
+(m=[1,2])	1,2
+((m=6)+(m+=2)+m++ + ++m)	32
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n0 " << true	0
+parseInt("\n0xA 5 ",0)	10
+"\r\n-0X\n"|0	0
+((m=".a.a-.a.aAabab".match(/(A|\.)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.#0stringundefined
+((m=/(1){1,}?/.exec("...a-ab.a"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/1/g))?m.join("|"):"null")	null
+"b---.aa.".replace(/./gi,"$3")	$3$3$3$3$3$3$3$3
+"abb".replace("","$$")	$abb
+-7 << 256	-7
+~-1	0
+4 ^ 7 >> 14	4
+typeof null	object
+typeof m	undefined
+"1.aa".charCodeAt(0)	49
+(m=null)	null
+((m=3)+(m+=2)+m++ + ++m)	20
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n- 0x\n" >= 16	false
+parseInt("- .e\n",0)	NaN
+" -.e 0\n"|0	0
+((m=".abab.a.A".match(/((b)?)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	||#0stringundefined
+((m=/a/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="1b-1b1a1".match(/((A|-)|-(A|-))/g))?m.join("|"):"null")	-
+"a.-Abb".replace(/(b|a)/,"$$")	$.-Abb
+"aba-b-.a1.".replace(".","<$&>")	aba-b-<.>a1.
+65535 >>> -2147483649	0
+~5	-6
+13 | 2 < 4	13
+typeof -3	number
+typeof zzz	undefined
+"ababb.a".charCodeAt(0)	97
+(m=true)	true
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-." & 5	0
+parseInt("\n- 0xe",0)	NaN
+"0x0e "|0	14
+((m="-b.ab.aAab.".match(/(A)+?(a)(A)/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/a/.exec("baba1ab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	a#1undefinedundefined
+((m="11.".match(/(a)/g))?m.join("|"):"null")	null
+"".replace(/((A))+/,"$$")	
+"a.aab-.ab".replace("a","x")	x.aab-.ab
+4294967295 | 4294967295	-1
+~255	-256
+16 < 19 & 9	1
+typeof false	boolean
+typeof isInNetEx	function
+"abAababa".charCodeAt(0)	97
+(m="")	
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"- 009x" < 15	false
+parseInt("0\n",16)	0
+"\n- 9x"|0	0
+((m="".match(/(-|(-|(A)))/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec(".a.a-.aaA.aA"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="".match(/(\.)/g))?m.join("|"):"null")	null
+"bA".replace(/./,"<$1>")	<$1>A
+"-.".replace("","<$&>")	<>-.
+4294967295 >>> 2147483648	4294967295
+~1	-2
+19 & 12 & 11	0
+typeof [1,2]	object
+typeof zzz	undefined
+"1abA-a--.a".charCodeAt(0)	49
+(m=0)	0
+((m=8)+(m+=2)+m++ + ++m)	40
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n-0b\n" - null	NaN
+parseInt(" +007.5",0)	7
+" 0X"|0	0
+((m="aA1".match(/-/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/\b/.exec("b.a11.abb"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="-.a".match(/(-)/g))?m.join("|"):"null")	-
+"".replace(/a/gi,"<$1>")	
+"a.aab.aAAab1".replace("A","x")	a.aab.axAab1
+256 >> 2147483648	256
+~0	-1
+7 << 14 + 7	14680064
+typeof 0	number
+typeof zzz	undefined
+".a".charCodeAt(0)	46
+(m="")	
+((m=5)+(m+=2)+m++ + ++m)	28
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n+0xx1" - 16	NaN
+parseInt("+ ",16)	NaN
+" 0b7"|0	0
+((m=".aAab.a-.A".match(/(([^a]|(\.|a))|b)/i))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	.|.|.|#0stringstring
+((m=/(?:\.){0,2}/.exec("1ab1"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#0undefinedundefined
+((m="b1ab1b".match(/((($))|.-)/g))?m.join("|"):"null")	
+"11A1b-".replace(/((A))/,"Z")	11Z1b-
+"Aab.a1".replace("-","$$")	Aab.a1
+0 >>> -2147483649	0
+~0	-1
+15 * 18 & 10	10
+typeof "-a"	string
+typeof isInNetEx	function
+"b.ab1.aA-.aa".charCodeAt(0)	98
+(m=null)	null
+((m=7)+(m+=2)+m++ + ++m)	36
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\r\n- 00" - 16	NaN
+parseInt("- 0x977 ",10)	NaN
+"\r\n+ 00 "|0	0
+((m=".aAa".match(/\b/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	#1undefinedundefined
+((m=/(a)/.exec(""))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m="AAaab.a.b".match(/./g))?m.join("|"):"null")	A|A|a|a|b|.|a|.|b
+"Aa".replace(/a/gi,"")	
+"ab.AabA.a-".replace("1","<$&>")	ab.AabA.a-
+4294967295 ^ -2147483649	-2147483648
+~-2147483649	-2147483648
+16 >> 6 | 0	0
+typeof -3	number
+typeof isInNetEx	function
+"Aa.aa".charCodeAt(0)	65
+(m=false)	false
+((m=2)+(m+=2)+m++ + ++m)	16
+("a"+(m=[3,4]).push(5))+m.join()	a33,4,5
+"\n-\n" != true	true
+parseInt("\r\n+0bx\n",0)	0
+"\t + 05x1"|0	0
+((m="-1-.a.".match(/A/))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	null
+((m=/b/.exec("A---aabAab"))?m.join("|")+"#"+m.index+(typeof m[1])+(typeof m[2]):"null")	b#6undefinedundefined
