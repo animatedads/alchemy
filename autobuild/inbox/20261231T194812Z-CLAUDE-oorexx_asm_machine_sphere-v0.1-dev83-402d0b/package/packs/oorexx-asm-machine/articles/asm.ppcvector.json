@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "asm.ppcvector",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev83",
+ "title": "ppc64: the vector facility (132 instructions on V0 to V31)",
+ "section": "architecture",
+ "summary": "Since 0.1-dev70. Code: Claude (Fable 5.2). Asked for by the AS/400 platform (REQ-00017261): a C library built with the vector unit on uses these instructions from its start. Source: Power ISA 3.0 B, Book I chapter 6.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "132 instructions on V0 to V31 and VSCR (98 since 0.1-dev70, 34 more since 0.1-dev71): modulo and saturating arithmetic, carries, sums across a register, minimum, maximum, average, shifts and rotates, compares (with a dot: CR6), logic, merges, splats, VPERM, VSEL, VSLDOI, shifts of the whole register, multiplies, the multiply-sums, packs modulo and saturating, unpacks, the pixel forms, LVSL, LVSR, element loads and stores, MFVSCR, MTVSCR.",
+  "Refused by name: the four floating-point estimates in vector registers, VSX and everything of ISA 2.06 and later. Floating point in these registers: article asm.ppcvfloat.",
+  "A move keeps the mark of every byte; an instruction that computes gives an element that is not known where a byte of it was not. Nothing is refused for that.",
+  "VXOR and VANDC of a register with itself give zeros that are known.",
+  "VSL and VSR with shift counts that differ between the bytes are refused: undefined in the book of ISA 2.03.",
+  "VSCR starts with NJ = 1. An instruction that saturates sets SAT, and it stays; with bytes that are not known SAT is not known afterwards, and MFVSCR carries that mark.",
+  "Witness: tests/witness/vector_ppc.py runs random cases on the chip and on QEMU (MPC7400 through Unicorn) and compares V1, CR, VSCR and memory.",
+  "A C library built with clang's default for -mcpu=ppc64 runs: tests/witness/pase_vector.c prints the text of x86-64.",
+  "A vector instruction takes the general way of the chip and ends a burst of a sprint."
+ ],
+ "procedure": [
+  "Build a C program for powerpc64-linux-musl with -mcpu=ppc64; it needs no -altivec any more.",
+  "If the machine refuses a vector instruction by name (an estimate, VSX), build that file with -mcpu=ppc64-altivec, or ask the lane rexxmas-asm for it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/src/Ppc64Vector.cls",
+   "sha256": "ac0a9925c890a3fd4ca207fcc9ff18f9879feacc890fe0c4c1f94f0a4b435b3e",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/isa/ppc64.isa",
+   "sha256": "47c22754711ce62939c0598a34785a8f0fa97005d64baaa784c9df1aee8f46c4",
+   "claim": "their bits"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/tests/test_vector.rex",
+   "sha256": "4b68c1be57bc5d0882306a60315b2deeb3489087efbadbf5147bc36f7a3380cf",
+   "claim": "25 checks, 699 recorded answers of QEMU run on both ways"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/tests/witness/vector_ppc.py",
+   "sha256": "62078c7042c05bd520dbde14d7b53c1ed85a4fd86f17794332c56ac0323b2f8d",
+   "claim": "the witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/tests/witness/pase_vector.c",
+   "sha256": "2898efb1df618882b310675ac5781c39785af4b8e134d7f797bd6ce732f1e286",
+   "claim": "the C program"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
