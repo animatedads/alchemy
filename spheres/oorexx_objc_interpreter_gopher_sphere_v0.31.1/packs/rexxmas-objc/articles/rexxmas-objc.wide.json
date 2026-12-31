@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.wide",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Everyday methods, number formats and descriptions from v0.15",
+ "version": "0.31",
+ "summary": "v0.15 looks up every public name of gnustep-base's headers in the interpreter and adds about 300 methods, NSNumberFormatter with all its settings, and what objects say of themselves. The code is OcWide.cls. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Whole programs that showed the first fault: Muse (Muse Spark 1.3). Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "Methods in the headers of gnustep-base, of the classes that are here: 2,021 here, 666 not. Numbers behind enum names: 788. What is not here is refused by name.",
+  "An NSDate says 2026-12-26 16:00:00 +0000, always in GMT, seconds cut off. Up to v0.14 it said its address.",
+  "Classes that tell more of themselves on a Mac than here carry the note DESCRIPTION_SHORT.",
+  "NSNumberFormatter takes a value from what was set, then from the format, then from the style and the locale. Without a style 0.5 is .5, as on a Mac. Decimal style has at most 3 digits behind the point; gnustep-base has none.",
+  "Doubles are rounded by their shortest decimal, half to even: 2.675 with two digits is 2.68.",
+  "A list lent by mutableArrayValueForKey: or mutableSetValueForKey: is changed as a whole by a method that does several steps, and told once.",
+  "enumerateLinesUsingBlock: ends a line at LF, CR LF, CR, U+0085, U+2028 and U+2029. Up to v0.14 CR stayed on the line."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.31.1/OcWide.cls",
+   "sha256": "82bf1630df595a41d870760646e48b75a631e22d5b2fd585fade0f64a02cce33"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.31.1/OcMeasure.cls",
+   "sha256": "fd198b29b3f699581df25d7de1217fdef043fd3bcb2e9c6cd620f4cde1f7ed19"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.measure",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
