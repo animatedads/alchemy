@@ -1,0 +1,53 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.optionaltools",
+ "title": "For plugin authors: tools of another plugin that are used only when they are there (dev45)",
+ "summary": "Architecture Tom Dyer (31 Dec 2026, 00:13: one Ringside whose target is a web site or a Steel Cage; the core lets a plugin name tools that it uses only when they are there). Code Claude (Fable 5.2). Autobuild run 20261231T010540Z-062134afcd68-7edd44fd. Written before the code: tests/usetool/addendum2.txt, PT11 to PT14 and PV24. WHY: requires.tools refuses a plugin at load when a plugin whose tool it names is not installed (PT02). That is right for a plugin that cannot work without the other, and wrong for a plugin with several possible targets. THE MANIFEST: \"requires\": {\"core\": \">=0.1-dev45\", \"tools_optional\": [\"browser.fetch\", \"cage.type\"]}, with the same form as requires.tools; a name in both lists, or twice, or the plugin's own, refuses the manifest; the two lists together name at most 20 tools. AT LOAD a name of tools_optional refuses nothing: the plugin loads when the other plugin is not in the plugins.book, is placed in the core, or has no such tool. A plugin in its own MI may have neither list. IN USE: context~hasTool(name) is true when a use could be carried now (the other plugin is loaded and AVAILABLE, in its own MI, has the tool, and the tool asks no LLM); it carries nothing. context~tool(name, args, key) for a tool that is not there answers NONE with why NOT_THERE and the reason, and nothing leaves the core. For a tool that is there every rule of cornerman.usetool holds: the checks as for the person, the key, WAIT, the 8 passes, the meters. A plugin should say to its user which of its targets are there, by name. First user: oorexx_cornerman_ringside v0.1-dev2 (sphere cornerman-ringside). Not changed: requires.tools, uses and exports. Three planted faults; one was missed at first and gave PT14 its case of a plugin that is there without the tool.",
+ "invariants": [
+  "A tool that is used only when it is there never refuses the plugin that names it.",
+  "A use of a tool that is not there carries nothing and says why.",
+  "For a tool that is there, both lists have the same rules."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261231T010427Z-CLAUDE-oorexx_cornerman-v0.1-dev45-3e25a1.json",
+   "sha256": "0d55fcad885bc22187eda130e30ed6c9b39b6cdcb385a024fc1f11cffa41a175"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/CornermanPlugins.cls",
+   "sha256": "ec56d172fbbf57caa28523ac46192c9f500d9aa4736c1b1c3b49cadfcf402c92"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/CornermanAsk.cls",
+   "sha256": "6027d06db19561406f0366eea1b1c32bbdc186d27bd918f4951d80d9fa986cf3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/CornermanService.cls",
+   "sha256": "a87e4d871530f26bdf999c4cfb620b593dc5653d62ef8cb248de46411522ffe2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/tests/usetool/addendum2.txt",
+   "sha256": "82fea190e03b4843f3eb18fca71b7522bcb4595659e7ffa88ea359d80542174e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/tests/usetool/SEAL.sha256",
+   "sha256": "6eaec8e637b041a881676838c3e108eae39d86081e98f193a882c4b0ab491dfd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/tests/unit_usetool.rex",
+   "sha256": "02bcaa257f3d2edb5c4c687bd88beca215da72ebc6b16112f9b144368408cb96"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev45/README.md",
+   "sha256": "ee287850cdf69baeaaa5b9bc5ec6ce38bd6884ba28ea48d26f21807fc229a4ff"
+  }
+ ],
+ "related": [
+  "cornerman.usetool",
+  "cornerman.plugins",
+  "cornerman.start"
+ ]
+}

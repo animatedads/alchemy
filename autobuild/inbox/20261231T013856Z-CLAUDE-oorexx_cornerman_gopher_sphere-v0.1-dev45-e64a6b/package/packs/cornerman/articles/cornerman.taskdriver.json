@@ -1,0 +1,48 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.taskdriver",
+ "title": "Tasks: a driver for a test, a platform for a step, and RPG IV as a testable job (oorexx_cornerman_task v0.1-dev2)",
+ "summary": "Architecture Tom Dyer (27 Dec 2026: emulated environments that are safe for an LLM to make a mess of, without a risk for production). Plugin code Claude (Opus 5.6). RPG, CL and the Machine Interface Claude (Fable 5.2 and Opus 5.6), bench dev7 Claude (Opus 5.6), engine Task SLAM ChatGPT: all used unchanged. Autobuild run 20261227T172305Z-d9db58ce61cd-8653d787. Sealed before code in REQ-00016017, addendum REQ-00016029: TD01-TD11. DRIVER: a test may have driver, source text of 1 to 3500 characters that calls the program and shows what it did. An RPG program reads no typed input, it is called with parameters; so a CL program calls it. A C function is called by a driver with main. The driver is sealed with the plan and shown whole at /approvals; the agent cannot change it. For asm-ibm-cl, asm-ibm-rpg, asm-ibm-rpgle and asm-ibm-mi it stands in front of the program, because the first program of a source runs, and each program begins with its line /* CRTCLPGM: NAME */, /* CRTRPGPGM: NAME */ or /* CRTBNDRPG: NAME */. For c, cpp and objc it stands behind. Other engines take none. A line number in an answer is one of the text that was handed in, or says of the driver. PLATFORM: a step in c or cpp may be run as linux, ibmi, aix64 or aix32. FAILURE OF AN IBM PROGRAM: a message that nobody took (RPG0103), a machine exception that the bench names (MCH1211), or a field that never got a value. Behind a CL driver the answer has RPG9001, what the caller gets, and not the cause. What the translator does not have is no verdict, and the attempt goes on. FREE FORM RPG IV as a model writes it runs behind **FREE; the program interface is dcl-pi *n, a name in its place is refused. WHAT A PASS SAYS: right on our model, made from IBM's documents. 236 OpenRPG programs were compared with a real IBM i; display files, subfiles and GDDM were not. A TRIAL with a real LLM: oorexx_cornerman_task_trial v0.1-dev2 has an RPG job and a C++ job, each with ten held-back tests. Tom runs it; it has not been run with a real model yet.",
+ "invariants": [
+  "No tool changes a driver after the seal.",
+  "What our translator does not have is never a verdict."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261227T170028Z-CLAUDE-oorexx_cornerman_task-v0.1-dev2-80a55e.json",
+   "sha256": "8e981e3447919771791db0ebd33e4ff3f0576bdbc48073274f642b5fe0e0c998"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/plugin/task/TaskPlan.cls",
+   "sha256": "034011775cfe649db408d182eef0356f1703a0648c1e96f41bb6d8a3899206f2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/plugin/task/TaskJudge.cls",
+   "sha256": "bacaa6c2cd34b19ccf28c00582ed35da9791eebd0b2cc3bbbb08fcd48258ca65"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/tests/test_driver.rex",
+   "sha256": "d83138a3ffd22d70fe35c2db63301fe797d93d0bc03f42debec92bca9cd918d1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/tests/driver/expected.txt",
+   "sha256": "448a42dc815e1fa419bbd9049131e3d748fdf8dc49cfa82f4ba9e0979e2cbaf0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/tests/driver/addendum1.txt",
+   "sha256": "634cbc989d726c27773b4e9af4a8eb56ffe6ca7305e05e0e64af58c70c128684"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev2/README.md",
+   "sha256": "fbe907cb3f3d3256e4779310113201d132c9b8394bab763e2b873b49116e481d"
+  }
+ ],
+ "related": [
+  "cornerman.task",
+  "cornerman.usetool",
+  "cornerman.start"
+ ]
+}

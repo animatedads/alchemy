@@ -1,0 +1,80 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.approvals",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "A person says yes or no to what waits in a plugin: /approvals (dev40)",
+ "summary": "Architecture Tom Dyer (24 Dec 2026, 15:51: hostile text is the risk that remains). Wanted by the browser chat (REQ-00015105, REQ-00015311). Code Claude (Opus 5.6). Autobuild run 20261225T153546Z-0e2f0e11f5a1-ec33b1af. Sealed before code in REQ-00015417: YN01-YN18, PV19. FOR AN AUTHOR: the manifest has \"approvals\": {\"scope\": a scope for USER, \"list\": METHOD, \"answer\": METHOD}, two PROTECTED methods that no tool and no door has. list gets nothing, only reads, and answers {\"waiting\": [{\"id\",\"what\",\"address\",\"fields\":[{\"name\",\"value\"}],\"expires\"}]}. answer gets id and answer, yes or no, by toolArgs of ID.approval_answer, and gives {\"state\": SENT, DECLINED, GONE or FAILED, \"detail\"}. requires.core is >=0.1-dev40. ONCE: the core passes an answer once and gives the same outcome to the same button. After a restart only the plugin knows that an id is used, so it has to do it once as well. New content needs a new id. LIMITS FOR A THING: 200 fields, 4000 characters a value, 20 things, an expiry of at most 60 minutes ahead, an http or https address without a user name. Outside them it is shown and cannot be approved. THE PAGE: the plugin gives facts and the core draws. Markup is shown as text, characters that hide or turn text are shown by number, the host is taken from the address by the core. Only what this person was shown, unchanged, on a page of at most 15 minutes, can be answered. WHO CANNOT REACH IT: both methods are on the web door only; the policy of the MCP door does not have them; no program key opens them. A program that works in the person own signed-in web browser can press the button as the person can. TOOLS: a tool that answers with code NEEDS_APPROVAL gets the field cornerman/approvals from the core, with the address of the page. TIME: in a plugin own MI the list runs beside a tool call of the same person and has 15 seconds; so it must not wait for the work. A yes has the seconds of the link; without an outcome by then the page says that it may have gone out, and the button asks again without a second sending. RECORD: each answer is in the tenant journal as APPROVAL plugin yes or no, with the digest of what was shown. No log line has an address, a field or a value. It is never charged. LIMITS: tested with a test plugin in the core and in the plugin host as another process; not yet with the browser and not in an MI.",
+ "invariants": [
+  "A model cannot say yes.",
+  "Only what the person was shown can be approved.",
+  "An answer reaches the plugin once.",
+  "The core draws the page, never the plugin."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261225T153329Z-CLAUDE-cornerman-dev40-r2-9b47c0.json",
+   "sha256": "43977512b062ee1c9291e317fd383a13f4e159f0d5016d689098e25b8892e98b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanApprovals.cls",
+   "sha256": "06be43334005c24a0d2749869a3a69d946a017411502abcc6f40e9d3123f5ddc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanPlugins.cls",
+   "sha256": "cbb0c71fb0d34c72de54197c549feccd5dfa29ee249264fc4483ab07080597a3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanAuthority.cls",
+   "sha256": "102106be34c98cf19c5bf8a5f809d61e67cb102c69c60ea46e84c73659ebff91"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanHost.cls",
+   "sha256": "dc8bb36a865ce9b684be36f6f82d6924a91b4258bcf6965b5c29dcd314b0590c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanService.cls",
+   "sha256": "f34052c8e70bd6b4e56b8e76c6d83729c2bd218db6d92405c25bf1b1e44adb0a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanListener.cls",
+   "sha256": "fe1c7f51627b9cfc760fcefd8650f22553846275019e58614ea8027a98e67908"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/CornermanAsk.cls",
+   "sha256": "7c953854fbb1fccc2fffc8b7ad6fca9b5178104fb400c32c3037cec9fb15f599"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/tests/approvals/expected.txt",
+   "sha256": "efd37d46e12348be61de1d1e8a0a58b03ab67ed0ea01a3487f3a9eabf11ddf4c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/tests/approvals/SEAL.sha256",
+   "sha256": "e912b93d11cb2cc07d5d6ea75cc4338e49014a4af2f5bb54c0dee511a3b1f4e9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/tests/unit_approvals.rex",
+   "sha256": "4f6b2d123497c7c10fda10bbce15d3764e930fa0a6aa91841f747e685e4d23d2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/tests/approvals/fixtures/yesno/YesnoSurface.cls",
+   "sha256": "7c2ac87d350bea6c7236cbe443108ef8434d5e75be186efaecca748aed5053f5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/tests/approvals/fixtures/yesno/cornerman.plugin.json",
+   "sha256": "e3280e7473f30e627b0dd103ff4a6bdb21ca81e03f173f01ea33f5255d5073cb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev40/README.md",
+   "sha256": "290317099f3e23455dde62719a398ffff16fe0c0262d141920e9d1af3f9b1bae"
+  }
+ ],
+ "related": [
+  "cornerman.ownmi",
+  "cornerman.plugins",
+  "cornerman.programs",
+  "cornerman.claudesignin",
+  "cornerman.start"
+ ]
+}
