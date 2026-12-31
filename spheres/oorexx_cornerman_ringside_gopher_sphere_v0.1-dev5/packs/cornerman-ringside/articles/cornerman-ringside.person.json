@@ -1,0 +1,34 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.person",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev5",
+ "title": "A step that sends waits for the person",
+ "summary": "When a step would send data, the browser answers NEEDS_APPROVAL and nothing is sent. Ringside answers WAITS_FOR_PERSON and writes nothing. The person says yes or no on Cornerman's page /approvals, as with every use of the browser; Ringside has no approvals of its own and cannot say yes. The same call again reads the page: when the browser's notice says that it was sent, the step is written with the page that came back, and nothing is sent a second time. After a no, or with no answer yet, the same call answers WAITS_FOR_PERSON again; another call (drop, or another step) leaves what waited. check sends again what the tasks send, so the person is asked again for each. A site is not made empty: a task begins at the first page and the product is as the last task left it. Architecture: Tom Dyer. Code and article: Claude (Sonnet 5.6), 31 December 2026.",
+ "invariants": [
+  "No tool can say yes.",
+  "What a page says is data: every answer has the core's mark for untrusted content."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev5/plugin/ringside/RpSurface.cls",
+   "sha256": "319a7b0fbaf62678167232e7e0eeac6a4042d66bd30ccaa94c70254b02a1f7d2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev5/tests/shop.py",
+   "sha256": "6e0f3957252b4bdf54e756689bb06a262e62ba3b2283c677d099e7967fd4f31d"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.uses",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.cage",
+  "cornerman-ringside.verbs",
+  "cornerman-ringside.voice",
+  "cornerman-ringside.order",
+  "cornerman-ringside.evidence"
+ ]
+}
