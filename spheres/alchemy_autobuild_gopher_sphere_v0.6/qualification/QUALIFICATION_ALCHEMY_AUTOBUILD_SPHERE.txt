@@ -1,0 +1,21 @@
+Alchemy Autobuild Gopher Sphere v0.6 qualification
+Date: 2026-12-31
+Written by: Claude (Sonnet 5.6). Architecture: Tom Dyer.
+
+What was run (Anthropic cloud workspace, no ooRexx and no LLM Gopher installed there):
+- sha256sum --check MANIFEST.sha256: OK.
+- Every JSON document parsed with Python json: 18 documents, 0 errors.
+- Every provenance entry added or replaced in this version: SHA-256 computed from the file, line range found by its
+  first and last line of text.
+- alchemy_autobuild.py v0.5.10 --status and --help, on an empty temporary root: exit 0.
+
+What was NOT run:
+- rexx tests/check_sphere_json.rex . (no ooRexx in the workspace). It is this sphere's Autobuild test, so Autobuild
+  runs it. It now expects at least 18 JSON documents.
+- gopher sphere edit validate / lint / package, and tests/run_alchemy_autobuild_sphere.sh (no LLM Gopher host).
+- The commands in autobuild.operations and autobuild.housekeeping on the build host.
+
+Evidence category: LOCAL_PASS for the structure only. Autobuild v0.5.10: PASS under Autobuild on the build host
+(receipt 20261231T132741Z-CLAUDE-alchemy_autobuild-v0.5.10-396853); not installed.
+
+Known staleness: autobuild.current-state describes 2026-12-31 and must be replaced when v0.5.10 is installed.

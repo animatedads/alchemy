@@ -1,0 +1,49 @@
+{
+  "kind": "article",
+  "id": "autobuild.one-runner",
+  "version": "0.4",
+  "sphere": "alchemy-autobuild",
+  "title": "One runner for one root, and a checkout that puts itself right (v0.5.7)",
+  "summary": "From v0.5.7 a runner holds ~/alchemy-autobuild/runner.lock and works only when no other runner, of any version, works on the same root. When main in the service's checkout cannot be brought up to date and the reason lies in the checkout (commits that never reached GitHub, edits, another branch, a rebase that stopped, files in the way, an old index.lock), the runner keeps what it found under a tag stray-<time> or in ~/alchemy-autobuild/strays, makes main what GitHub has, and writes checkout-put-right to queue.log. A result that could not be pushed because GitHub was away is sent later; a commit that somebody else made there is never published.",
+  "invariants": [
+    "The checkout ~/alchemy-autobuild/repo belongs to the runner. Never commit, switch, merge, reset, stash or add a worktree there: v0.5.7 will move your work to a tag, and older versions stop.",
+    "Nothing found in the way is thrown away: git -C ~/alchemy-autobuild/repo tag -l 'stray-*' and ~/alchemy-autobuild/strays.",
+    "The runner does not repair anything when GitHub cannot be reached, or when a Git lock is younger than ten minutes.",
+    "--list-pending of v0.5.7 does not touch the checkout while a runner works; that of an older version does."
+  ],
+  "procedure": [
+    "python3 ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.7/alchemy_autobuild.py --config ~/alchemy-autobuild/config.json --status",
+    "grep checkout-put-right ~/alchemy-autobuild/queue.log",
+    "Repair by hand, for a version before v0.5.7, by Tom only: systemctl --user stop alchemy-autobuild; pkill -f alchemy_autobuild.py; git -C ~/alchemy-autobuild/repo tag stray-by-hand main; git -C ~/alchemy-autobuild/repo fetch origin +refs/heads/main:refs/remotes/origin/main; git -C ~/alchemy-autobuild/repo reset --hard origin/main; systemctl --user start alchemy-autobuild"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.7 tests (14 new, 7 of the installer, v0.5.6's 32 queue tests) in a cloud workspace on 2026-12-30; not run on the build host. The repair by hand was run there by Tom at 18:41 UTC and worked."
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "4489b0646089c33ee2bb9303f3724fd226bc158c558a6fd269de3d38fad0d76c",
+      "member": "packages/alchemy_autobuild_v0.5.7/alchemy_autobuild.py",
+      "line_start": 193,
+      "line_end": 202,
+      "claim": "Who may work."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "4489b0646089c33ee2bb9303f3724fd226bc158c558a6fd269de3d38fad0d76c",
+      "member": "packages/alchemy_autobuild_v0.5.7/alchemy_autobuild.py",
+      "line_start": 284,
+      "line_end": 288,
+      "claim": "What is put right."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "e2617606da4f413df4c01f9d629f56addce10b09991145c8c656d012708d340a",
+      "member": "packages/alchemy_autobuild_v0.5.7/tests/test_one_runner.py",
+      "line_start": 182,
+      "line_end": 198,
+      "claim": "29 Dec 2026 as a test."
+    }
+  ]
+}
