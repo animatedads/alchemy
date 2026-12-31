@@ -1,0 +1,7 @@
+# Script files of PowerShell on the Windows machines of a cage (v0.1-dev38). $CAGE_FILES is tests/cage/files of this package.
+switch   CORE
+vlan     10  SHOP
+router   EDGE    10.0.10.1 vlan 10 port 23
+uses     CageMachines.cls
+windows  OFFICE  10.0.10.50 vlan 10 port 4 Windows 11 with PowerShell 7.4. Folder C:\scripts from $CAGE_FILES/scripts.
+windows  FILESRV 10.0.10.51 vlan 10 port 5 Windows Server 2022 with Windows PowerShell 5.1. Folder C:\scripts from $CAGE_FILES/scripts.
