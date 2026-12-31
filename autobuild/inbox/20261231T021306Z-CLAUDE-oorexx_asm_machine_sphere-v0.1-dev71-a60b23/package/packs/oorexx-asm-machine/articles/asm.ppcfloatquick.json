@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "asm.ppcfloatquick",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev71",
+ "title": "ppc64: floating-point arithmetic on the short way of the chip",
+ "section": "architecture",
+ "summary": "Since 0.1-dev69. Code of the short arithmetic, floatPlan and floatQuick: Claude (Fable 5.2) in the chat that wrote the floating-point facility, as a patch (REQ-00017141, SHA-256 a05539e1...), put in unchanged. Followed inside a sprint, and checked here: Claude (Fable 5.2), lane rexxmas-asm.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "FADD FSUB FMUL FDIV in double and single precision, the fused forms in double, FCFID and FRSP, without Rc, go the short way of the chip.",
+  "Taken when every operand and every bit of FPSCR is known, NI and FEX are 0, operands and result are normal numbers, and XE is 0 if the result is inexact. Everything else takes the general way, which is unchanged.",
+  "The events are those of the general way, in its order: PC, FPSCR if it changes, the register, its marks.",
+  "A sprint goes on into such an instruction and behind it.",
+  "FCMPU, the conversions to a whole number, FSQRT, the fused forms in single precision and anything with Rc stay on the general way.",
+  "The short arithmetic works at 40 digits, the fused forms at 80: in a machine that keeps much alive, a setting of 160 digits costs time.",
+  "Measured in lane rexxmas-asm, a C program of 30,659 instructions with sin, exp, pow: sprint 1.44 s on 0.1-dev68, 0.94 s on 0.1-dev69, the same text."
+ ],
+ "procedure": [
+  "Nothing to do: machine~sprint and machine~run use it.",
+  "Set cpu~shortWay = .false to compare with the general way.",
+  "Set PowerFloat~short = 0 to turn the short arithmetic off."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev71/src/Ppc64Float.cls",
+   "sha256": "a99400c1b4676f0773d2bdb829f00a9bf2d5462828072a888e403712b919957a",
+   "claim": "shortly, floatPlan, floatQuick, quickRound"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev71/src/Ppc64.cls",
+   "sha256": "b9399fafd29c6803c8bd4b6097ef5f6301d26220368ebdf628c1adb954fa42b0",
+   "claim": "planned, quick, executeMany"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev71/tests/test_ppc_fpu.rex",
+   "sha256": "aeee66e806c95c17653164c389f18778573f9d1cb47417969268683dd368c905",
+   "claim": "85 checks; 33,600 results compared"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev71/tests/test_ppc_quick.rex",
+   "sha256": "f8fbeb4830c47d97f430fb2759c6a7fb697b324c8f93e07b5516b85b0b4a5d35",
+   "claim": "19 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
