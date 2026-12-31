@@ -1,0 +1,10 @@
+# A SQL Server lookalike among the Windows machines of a cage (v0.1-dev32). The server is mssqlshim (lane mssql-front).
+switch   CORE
+vlan     10  SHOP
+vlan     20  DATA
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     CageMachines.cls
+uses     CageMsSqlServer.cls
+mssql    SQL1    10.0.20.30 vlan 20 port 5
+windows  OFFICE  10.0.10.50 vlan 10 port 4
+linux    WEB     10.0.10.40 vlan 10 port 3
