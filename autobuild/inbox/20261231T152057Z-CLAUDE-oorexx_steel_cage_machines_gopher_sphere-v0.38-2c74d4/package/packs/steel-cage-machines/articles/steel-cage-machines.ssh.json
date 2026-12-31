@@ -1,0 +1,30 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.ssh",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "ssh from one machine to another, through the virtual network",
+ "summary": "ssh [-p port] [-l user] [user@]host [command] on a Linux machine first resolves the name through the card, then makes a TCP connection attempt to the port with host~tcpConnect, which sends a tcp-syn through the switch, the access lists, the router and NAT. Only when the answer is a syn-ack does anything run. With a command, the command runs in the world of the machine that the room finds at that address, as that user, and its output and exit status come back. Without a command the session moves to the other machine: CageSession keeps a stack, the prompt becomes the other machine's, and exit or logout comes back with 'Connection to ... closed.'. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "No answer: 'ssh: connect to host H port 22: Connection timed out', status 255. A cut cable, a wrong VLAN or an access list gives this.",
+  "The ssh service on the card is not active: 'Connection refused', status 255. host~setServiceStatus('ssh', 'inactive') does it.",
+  "The user is not known on the other machine: 'user@H: Permission denied (publickey,password).', status 255.",
+  "Keys and passwords are not modelled: a known user is let in. This is a limit to state to a user of the cage.",
+  "The address answers but is no machine of the room, or it is a Windows machine: 'ssh: not modelled here', status 126.",
+  "A file made inside the ssh session is in the other machine's world and not in the first one's (test checks 45 and 46).",
+  "From v0.1-dev3 the connection test is machine~tcpProbe(ip, port): OPEN, REFUSED or TIMEOUT. On a card of switch v3.5 it is a real handshake, opened and closed; on an older card, or against a target that knows only the word tcp-syn, it is host~tcpConnect."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev43.zip",
+   "sha256": "f84bc712dec5300233d1271b21c46dbb8cd994040ffa957bc799968a8f84a102"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.machine",
+  "steel-cage-machines.plan"
+ ],
+ "version": "0.38"
+}
