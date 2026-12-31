@@ -1,0 +1,2 @@
+ struct G { const char* n; G(const char* x) : n(x) { std::cout << "+" << n << ' '; } ~G() { std::cout << "-" << n << ' '; } }; void level3() { G g("3"); throw std::runtime_error("deep"); } void level2() { G a("2a"); try { level3(); } catch (const std::logic_error&) { std::cout << "no "; } G b("2b"); } void level1() { G g("1"); level2(); }
+int main(){ try { level1(); } catch (const std::exception& e) { std::cout << "caught " << e.what() << '\n'; } return 0; }

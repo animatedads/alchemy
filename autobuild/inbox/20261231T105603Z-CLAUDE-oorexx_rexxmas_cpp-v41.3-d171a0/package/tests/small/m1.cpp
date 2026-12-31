@@ -1,0 +1,1 @@
+int find(const std::vector<int>& v,int k){ int left=0,right=(int)v.size()-1; while(left<=right){ int mid=left+(right-left)/2; if(v[mid]==k) return mid; if(v[mid]<k) left=mid+1; else right=mid-1; } return -1; } int main(){ std::vector<int> v{1,3,5,7,9}; int fixed=3,hex=4,dec=5; std::cout<<find(v,7)<<find(v,4)<<fixed<<hex<<dec; return 0; }

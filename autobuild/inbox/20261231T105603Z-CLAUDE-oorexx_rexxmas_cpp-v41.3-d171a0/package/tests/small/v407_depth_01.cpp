@@ -1,0 +1,2 @@
+ struct A { virtual void f() { std::cout << "Af "; } void g() { std::cout << "Ag "; } virtual ~A() = default; }; struct B : A { void f() override { std::cout << "Bf "; } void g() { std::cout << "Bg "; } }; struct D : B { void f() final { std::cout << "Df "; } void g() { std::cout << "Dg "; } };
+int main(){ D d; d.f(); d.g(); B& b = d; b.f(); b.g(); b.B::f(); A* a = &d; a->f(); std::cout << sizeof(D) << '\n'; return 0; }

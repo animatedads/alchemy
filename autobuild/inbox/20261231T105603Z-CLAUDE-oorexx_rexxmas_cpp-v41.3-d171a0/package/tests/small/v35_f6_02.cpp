@@ -1,0 +1,1 @@
+int main(){ std::multiset<int> s{3,1,3,2}; s.insert(1); for(int x:s) std::cout<<x; std::cout<<s.count(3)<<*s.begin()<<*s.rbegin()<<*s.lower_bound(2); s.erase(s.find(3)); std::cout<<s.size()<<s.erase(1)<<s.size()<<(s.find(9)==s.end()); std::multiset<int> t=s; t.insert(0); std::cout<<s.size()<<(s<t)<<(s==t); return 0; }

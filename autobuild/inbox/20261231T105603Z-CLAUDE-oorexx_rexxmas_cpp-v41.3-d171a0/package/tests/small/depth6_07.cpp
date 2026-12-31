@@ -1,0 +1,2 @@
+ std::size_t codepoints(const std::string& s) { std::size_t n = 0; for (unsigned char c : s) if ((c & 0xC0) != 0x80) ++n; return n; }
+int main(){ std::string s = "caf\xc3\xa9 \xe2\x82\xac"; std::cout << s.size() << s.length() << (int)(unsigned char)s[3] << codepoints(s) << s.substr(0, 3) << '\n'; char raw[] = "a\0b"; std::string z(raw, 3); std::cout << z.size() << std::strlen(raw) << sizeof(raw) << (z == std::string("a\0b", 3)) << std::string("a\0b").size() << R"(x\n"y")" << '\n'; return 0; }
