@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.tsql",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev1",
+ "title": "The T-SQL that works",
+ "section": "use",
+ "summary": "The statements, functions and catalogue views that the dialect takes, as of 0.1-dev1. The measure is what SQL Server does; the expected answers are from Microsoft's documentation, not from a run on a SQL Server.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; not compared with a real SQL Server, no .NET program run (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Databases: CREATE DATABASE, DROP DATABASE, USE. Tables: CREATE TABLE, DROP TABLE [IF EXISTS], TRUNCATE TABLE. Names as [name], \"name\", dbo.name, database.dbo.name.",
+  "Types: INT, BIGINT, SMALLINT, TINYINT, BIT, DECIMAL/NUMERIC(p,s), MONEY, FLOAT, CHAR, VARCHAR, NCHAR, NVARCHAR (also MAX), TEXT, DATETIME, DATETIME2, DATE, TIME, UNIQUEIDENTIFIER. IDENTITY(seed, step), DEFAULT, NOT NULL, PRIMARY KEY, UNIQUE.",
+  "INSERT with many rows, DEFAULT VALUES, INSERT ... SELECT, OUTPUT INSERTED.column, SET IDENTITY_INSERT. A number of IDENTITY is never given twice, also after a refused row or a restart.",
+  "SELECT: TOP, DISTINCT, joins, WHERE, GROUP BY, HAVING, ORDER BY, OFFSET ... FETCH, UNION [ALL], IN and EXISTS with subqueries, CASE, IIF, SELECT without FROM, SELECT @v = column.",
+  "The columns of an answer have SQL Server's names and types: as written in CREATE TABLE, the name after AS (or 'Total * 2 Doubled', or 'Name = expression'), and no name for an expression.",
+  "Batches: statements parted by ; or by a line that begins with a statement word. DECLARE, SET @v, @@ROWCOUNT, @@IDENTITY, SCOPE_IDENTITY(), @@TRANCOUNT, SET NOCOUNT, PRINT, IF [NOT] EXISTS (...) statement, IF OBJECT_ID('t') IS [NOT] NULL statement, EXEC sp_executesql.",
+  "a + b joins two texts and adds two numbers. a / b of two whole numbers is a whole number. CAST to INT cuts, CAST to DECIMAL rounds.",
+  "Catalogue: INFORMATION_SCHEMA.TABLES, INFORMATION_SCHEMA.COLUMNS, sys.tables, sys.databases.",
+  "After a refused row (2627, 515, 2628, 8115, 245, 8134, 544) the batch goes on, as in SQL Server. After any other error it ends."
+ ],
+ "procedure": [
+  "rexx tests/test_dialect.rex    (135 checks)",
+  "The list of functions is in README.md."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev1/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}

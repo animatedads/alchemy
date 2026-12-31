@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.start",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev1",
+ "title": "Start here: a lookalike of Microsoft SQL Server on NoSQLServer",
+ "section": "start",
+ "summary": "mssqlshim lets a program written for Microsoft SQL Server talk to NoSQLServer: over SQL Server's protocol (TDS 7.4) and in its SQL (T-SQL). It is for tests and sealed networks, as Ringer (msqlshim) is for MySQL. Tom Dyer asked for it on 31 December 2026 for .NET programs, real and emulated. It is three things that can be used apart: a server on a socket, a client in ooRexx, and the T-SQL dialect without any wire.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; not compared with a real SQL Server, no .NET program run (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "It is not a product of Microsoft, and SELECT @@VERSION says so.",
+  "What it cannot do it refuses with error 50000 and a sentence that says what. Nothing is passed over in silence.",
+  "No .NET program was run against it yet. A third-party TDS client (python-tds) was. Read mssqlshim.limits before you rely on it.",
+  "NoSQLServer v0.94-dev18 is used and not changed. Each database is a folder of its file engine, read through its Db2 personality.",
+  "Requests go to lane mssql-front of the Rasen Falcon mailbox."
+ ],
+ "procedure": [
+  "REXX_PATH: packages/mssqlshim_v0.1-dev1/src, packages/nosqlserver_v0.94-dev18/src, alchemy_objects_v0.8/src, oorexx_crypto_v0.8.6/src, runtime_reference_v0.4/src, oorexx_foreign_runtime_v0.22.6/rexx",
+  "rexx mssql_server.rex DATABASE_ROOT [PORT [HOST]]",
+  "A real .NET program: read mssqlshim.connect. An emulated machine or the .NET chip: read mssqlshim.in-process and mssqlshim.client.",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev1/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
