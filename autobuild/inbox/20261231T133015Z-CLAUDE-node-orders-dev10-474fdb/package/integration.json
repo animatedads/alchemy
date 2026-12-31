@@ -1,0 +1,41 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_node_orders",
+    "version": "0.1-dev10",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "orders-on-a-stand-in-node",
+      "argv": [
+        "sh",
+        "tests/check.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "keys-and-order-i1-on-stand-in-nodes",
+      "argv": [
+        "sh",
+        "tests/check_i1.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_node_orders_v0.1-dev10"
+    }
+  },
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  }
+}
