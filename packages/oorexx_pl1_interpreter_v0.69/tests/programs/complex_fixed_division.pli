@@ -1,0 +1,6 @@
+/*# expect: REFUSE UNSUPPORTED */
+/* the precision of the steps of a fixed division is not given by the manual */
+P: PROC OPTIONS(MAIN);
+ DCL X COMPLEX FIXED INIT(1+2I);
+ PUT LIST(X / 2);
+END P;
