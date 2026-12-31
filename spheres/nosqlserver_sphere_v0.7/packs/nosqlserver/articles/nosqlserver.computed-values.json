@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.computed-values",
+ "sphere": "nosqlserver",
+ "version": "0.7",
+ "title": "Computed values in INSERT and UPDATE (dev14, dev15)",
+ "section": "v094",
+ "summary": "Up to dev13 only arithmetic and a subquery were computed in INSERT and UPDATE. Of every other expression the words were kept as the value, and the statement said SUCCESS: UPDATE P SET WIDE = WIDE || 'ES' stored the 12 characters WIDE || 'ES'. From dev14 a computed value is computed, and what cannot be computed is refused.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Computed: texts joined with ||, arithmetic, a subquery, a function call, and in UPDATE the name of a column of the table.",
+  "Written out, as before: a quoted text, a number, NULL, TRUE, FALSE, DEFAULT, ?, and a bare word that is no column.",
+  "What cannot be computed is SQLUNSUPPORTED and nothing is changed. A statement that stored a function name as a text without quotes must now quote it.",
+  "Functions for texts: CONCAT(a, b, ...), TRIM, LTRIM, RTRIM, LEFT(text, n), RIGHT(text, n), LENGTH, beside UPPER and the others that were there. A function registered by a package under one of these names is asked first.",
+  "A computed UPDATE on the file engine is one pass (dev15): each row gets what was computed from the row as it was. So SET A = B, B = A works, and SET N = N + 1 on keys 1, 2, 3 works. A failure in any row leaves the table as it was.",
+  "A computed UPDATE needs no primary key on the file engine. The writable SQLite engine changes only tables with a declared primary key, and says so.",
+  "Where other tables follow by a foreign key, and on the other engines, a computed UPDATE goes row by row."
+ ],
+ "procedure": [
+  "rexx tests/v094_computed_values.rex <folder> <file.sqlite>    (123 checks, file engine and SQLite)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev17/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev17."
+  }
+ ]
+}
