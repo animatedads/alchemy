@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "dotnet.witness",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev15",
+ "title": "The witnesses: the table of the runtime, ilasm, and the .NET runtime itself",
+ "section": "qualification",
+ "summary": "Three independent witnesses, none shipped. 1: opcode.def of dotnet/runtime for the name, opcode, kind of operand and stack use of all 219 instructions. 2 and 3: ilasm 8.0.0 and the .NET runtime 8.0.34, taken from NuGet without an installer. tests/witness/real_dotnet.rex runs every line of tests/answers.txt and tests/exceptions.txt and random operations on both, and looks for the bytes of every method in the file that ilasm writes. tests/answers.txt is shared: the suite and the runtime run the same lines, so the wanted numbers are checked against the real thing. From 0.1-dev2 the assemblies that ilasm writes there are also read by CilImage and run (part E), and tests/assemblies holds 17 assemblies that ilasm and the C# compiler wrote, with what the runtime printed. For the collections of 0.1-dev6 the runtime was asked first: the C# of csharp6.cs and csharp7.cs prints every exception text, the order of a dictionary after Remove, and which changes end a foreach. From 0.1-dev7 a part F: random operations on float32 and float64 given as bit patterns, so NaN, the infinities, both zeros and the denormals are among the operands; what is printed checks the arithmetic and the text of a float at once. It found two things that reading had not: of two shortest texts as near as each other the runtime writes the one with the even last digit, and ilasm writes the bytes of a signalling NaN after ldc.r4 as a quiet NaN. From 0.1-dev9 a part G: the special cases of Math and MathF must be the same to the bit, and for every other call it counts whether the runtime gives the correctly rounded float, the one beside it, or one further away (more than 4 away is a difference). There the runtime is not the judge of the last bit: a fourth witness, mpmath, is (tests/witness/math_reference.py made tests/math.txt). From 0.1-dev10 a part H: random operations on decimals given by their 96 bits, sign and scale; the text of a result has every digit of its scale, so one line checks value and scale. From 0.1-dev11 a part I: random dates by their ticks, with a double added in every unit, months and years, 12 formats, differences, and TimeSpan.From... and Total... to the bit. From 0.1-dev12 a part J: random operations on short random strings of a small alphabet. From 0.1-dev13 a part K: the facts of 45 types and random operations on 11 enums, as a C# program that the witness writes and compiles (it needs csc.dll and the reference assemblies: CIL_WITNESS_CSC, CIL_WITNESS_REF; without them it is skipped and says so). From 0.1-dev9 the random numbers of the witness come from a generator of its own, so one seed gives one run.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "A new instruction gets its lines in tests/answers.txt or tests/exceptions.txt",
+  "Without the witnesses the comparisons are skipped and say so; they never pass silently",
+  "The 4 bytes of a metadata token are not compared with ilasm: the assembler numbers strings 1, 2, 3 and ilasm by their place in the #US heap",
+  "Run the pitfall lint of Boston Crab before the first test run of changed code",
+  "A text or an order of the base library is written here only after the .NET runtime has printed it",
+  "For the last bit of a function of Math the witness is mpmath, not the runtime: the runtime gives what the C library of its machine gives"
+ ],
+ "procedure": [
+  "curl -o opcode.def https://raw.githubusercontent.com/dotnet/runtime/main/src/coreclr/inc/opcode.def",
+  "sh run_tests.sh opcode.def /path/to/dotnet-root",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 2",
+  "README.md: how to make the dotnet-root from NuGet",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 7     (parts C and F with another seed)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev15/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "witness 1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev15/tests/witness/real_dotnet.rex",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc",
+   "claim": "witnesses 2 and 3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev15/tests/answers.txt",
+   "sha256": "728be5c8fdad4bcc897faac567d08f20c73e03d11b30d2468e44d11e25f0f2b8",
+   "claim": "67 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev15/tests/exceptions.txt",
+   "sha256": "124828b604ee2e6d8af97abfc5d1883b36128d3e5d31d4df4baa4ab61b61bc80",
+   "claim": "16 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev15/run_tests.sh",
+   "sha256": "7b48e9b9819d9fbc362a63bdf9dede425a5ab79eddb20eb058a1aab141769ba7",
+   "claim": "all of it"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev15: 435 suite checks, 132 checks on compiled assemblies and 23 door checks pass with oorexx_asm_machine 0.1-dev76 and steel_cage_machines 0.1-dev37, the package alone under another name; witness seeds 301 to 304, 2500 random cases in each part, on .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1: 0 differences; 11 defects planted in the dev15 code, all caught; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
