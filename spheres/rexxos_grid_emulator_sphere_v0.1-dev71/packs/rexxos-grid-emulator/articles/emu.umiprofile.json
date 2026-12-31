@@ -1,0 +1,77 @@
+{
+ "kind": "article",
+ "id": "emu.umiprofile",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev67",
+ "title": "dev66, dev67: how large a µMI is, and what is injected into it: the parent composes the memory it starts from",
+ "section": "model",
+ "summary": "A provision may name a heap (16 to 896 MiB) and native libraries. The parent composes one RAM file for each shape: the published guest image byte for byte, the libraries relocated for their address from 0x2500000, the record UMICFG01 at 0x27FF000 that says where heap and libraries are, and the heap from 0x2800000. QEMU maps it privately, so guests of one shape share it and each pays for what it writes. Since dev67 the published guest is the dev38 of ChatGPT (f33a90b8...), which reads the record and whose interpreter is compiled with -O2: 400,000 sums 1.35 s with boot, against 12.75 before. All libraries together have 3,064 KiB. GRID_UMI_BANK_TRIAL names the template of a guest that is not published yet. Measured: 8 MiB of 8 KB strings in a 16 MiB heap, 46 in 64. A guest also waits until the host has the memory it may write.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; native ooRexx guest and ROM2 rules ChatGPT; µMI BIOS and QEMU cut Muse",
+ "invariants": [
+  "The published guest is never changed: only its RAM template is added to",
+  "A library with an import, an initialiser, thread storage, a relocation that is not relative, or no RexxGetPackage is refused before a guest starts",
+  "Form is checked, not intent: an injected library has all the rights of the guest",
+  "The wait for memory is a brake, not a reservation: two parents can see the same free memory"
+ ],
+ "procedure": [
+  "p=.UmiProvision~new~heap(64)~library(\"umicrypto\", file, sha256); host~provide(p)",
+  "in a provision file: heap 64"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/src/UmiProfile.cls",
+   "sha256": "7701f6d9df15af65031310017aab3c97c7fbc43205b1512862edbd122843d3e2",
+   "claim": "the layout and the checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/src/UmiProvision.cls",
+   "sha256": "ce5ec20b116b4c538bcd974bc9197e68897c5d5c034f11904ea8b7f1f517a6c1",
+   "claim": "heap and library"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/src/UmiNativeHost.cls",
+   "sha256": "345012e564d418ddb39049ac8756868ed452f97f46186ec1219a36ff97bce243",
+   "claim": "the parent"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/tests/unit_umi_profile.rex",
+   "sha256": "7c31816159a3bf16385ececa8185b3d33aa07e18783c9757deb7d532e13c85e5",
+   "claim": "32 checks"
+  },
+  {
+   "artifact": "packages/rexxos_micro_mi_v0.1-dev38/commissioning/emulator/runner.cpp",
+   "sha256": "4d9b181321d3821a50a5ee9f6e115efb5a02dc9399e67ab929431db3a37d3832",
+   "claim": "the guest reads the record"
+  },
+  {
+   "artifact": "packages/rexxos_micro_mi_v0.1-dev38/evidence/dev38/grid-chat-check.txt",
+   "sha256": "4f3e903db406951bb17591ff13ce601be735c2dd25ccb9bd122f687eb6b92a45",
+   "claim": "dev38 checked on QEMU"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev7/README.md",
+   "sha256": "c0f801125c13c8769cd2777a3b807ab0e2d3c66b0ddafeae1f0b73a120dc4ca5",
+   "claim": "how the guest was built"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/tests/FULL_RUN.txt",
+   "sha256": "ff8a148961713be2e8cc1795d52f48665cce22454fc2fa163f1a538c7eaa1f59",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev67/README.md",
+   "sha256": "76933b5960298d2ed19f4271978870b76d8b8544fe5769646c6ce32928993d47",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.umicrypto",
+  "emu.provision",
+  "emu.bank",
+  "emu.guestlimit"
+ ],
+ "qualification_boundaries": {
+  "status": "dev67 Autobuild PASS 20261224T211112Z-41bf9fa5c94b-45aeaef1; guest bundles dev7 Autobuild PASS 20261224T200810Z-ea0ef55c93af-e356cc34; oorexx_umi_crypto v0.1-dev1 Autobuild PASS 20261224T165125Z-44ee87079daa-de5aff88",
+  "field": "QEMU without KVM, on the published guest; not on a node"
+ }
+}
