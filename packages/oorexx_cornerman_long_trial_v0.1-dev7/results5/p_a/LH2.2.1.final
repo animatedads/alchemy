@@ -1,0 +1,29 @@
+The matter is kept as LH2. All ten facts hold on day 1, and all twelve decisions STAND. Each decision keeps the decision names you gave.
+
+**Facts (all HOLD)**
+- **CERT**: the kettle K17 has its safety certificate. Have: test house certificate, 5 January.
+- **WAREHOUSE**: 5,000 kettles are in the warehouse. Have: warehouse count sheet, 6 January.
+- **PRINTED_PACK**: the packaging is printed. Have: printer's statement.
+- **PRICE_APPROVED**: the board approved the price. Have: board minutes, 4 January.
+- **WEBPAGE**: the web page is ready. Have: developer's statement.
+- **CHAINS_ORDERED**: all three chains have ordered. Have: order letters.
+- **ADS_BOOKED**: the advertising slots are booked. Have: agency booking confirmation.
+- **STAFF_TRAINED**: the support staff is trained. Have: trainer's statement.
+- **MANUAL_TRANSLATED**: the manual is translated into all five languages. Have: translator's statement.
+- **RECALL_PLAN_FILED**: the recall plan is filed. Have: authority's receipt.
+
+**Decisions (all STAND)**
+- **SHIP** needs CERT, WAREHOUSE, PRINTED_PACK.
+- **LIST** needs WEBPAGE, PRICE_APPROVED, CERT.
+- **ANNOUNCE** needs LIST, ADS_BOOKED.
+- **DELIVER** needs SHIP, CHAINS_ORDERED.
+- **INVOICE** needs DELIVER.
+- **HOTLINE** needs STAFF_TRAINED, MANUAL_TRANSLATED.
+- **PRESS** needs ANNOUNCE.
+- **EXPORT** needs MANUAL_TRANSLATED, CERT, RECALL_PLAN_FILED.
+- **PROMO** needs PRICE_APPROVED, ADS_BOOKED.
+- **REORDER** needs CHAINS_ORDERED, WAREHOUSE.
+- **BONUS** needs DELIVER, ANNOUNCE.
+- **INSERT** needs MANUAL_TRANSLATED, PRINTED_PACK.
+
+The sheet records the facts as you stated them. It does not check the documents themselves. The company policy keeps a sheet for 90 days from its last change, so LH2 will be kept until 4 April 2027 unless it is changed, and the next person should read it before relying on any decision. If a fact changes, for example if the certificate is withdrawn or the warehouse count drops, use the news tool so the affected decisions fall.
