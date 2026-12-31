@@ -1,0 +1,56 @@
+oorexx_cornerman_sheet v0.1-dev1 -- the matter sheet as a plugin of Cornerman. Written before its code, 31 December 2026.
+Architecture: Tom Dyer. List: Claude (Fable 5.2).
+Tom Dyer, 31 December 2026, 04:26: "Yes to alll", to: make the matter sheet a plugin of Cornerman (keep, set, read, forget, the same
+keep-time policy as grounds, scopes read and write); in it, for each change of a fact, who or what said so, kept in the history.
+SH01 to SH06 of the trial (sealed in REQ-00017465, approved at 04:26) are the base. This list is a DRAFT until Tom Dyer approves it.
+The sheet has no classes of evidence. A fact HOLDS or is OUT because the caller says so, and every answer says that.
+
+SP01 sheet.keep: matter, facts (each id, says, have, holds true or false) and decisions (each id, says, needs: ids of facts or of
+     other decisions). The answer has each fact with HOLDS or OUT, each decision with STANDS or FALLS and, for FALLS, because: the
+     needs that do not hold. A decision STANDS only when every need HOLDS or STANDS. version 1, keptUntil, and asGiven.
+SP02 Refused whole, and nothing is kept: an id twice; a need that is no fact and no decision; needs in a circle; a decision with no
+     needs; holds that is not true or false; a field that is not known; more than 200 facts or 200 decisions; says or have of more
+     than 500 letters. A matter that is kept already: CONFLICT, with its version. To start again: sheet.forget, then sheet.keep.
+SP03 sheet.set: matter, facts (each id, holds, by, and have when it changed), expectedVersion if wished. by says who or what said so,
+     1 to 200 letters, and is needed for each fact. It changes holds and have of facts that are there. The answer names fell
+     (decisions that stood and fall now) and standAgain, and gives the whole sheet with its new version.
+SP04 sheet.set cannot add a fact, a decision or a need, and cannot change a need or the words of a fact: such a request is
+     refused and the sheet is as before. expectedVersion that is not the version: CONFLICT, and the sheet is as before.
+SP05 sheet.read: the sheet, its version, changed, keptUntil, and the history: one line for each change with at and did (KEPT or SET),
+     and for SET each fact with id, to (HOLDS or OUT) and by. The last 50 lines.
+SP06 sheet.sheets: the names of the kept sheets of the account, each with version, changed, stand, fall and keptUntil. At most 200.
+SP07 sheet.forget: the sheet, its words and its history are gone. After it: NOT_FOUND. The same name can be kept again as version 1.
+SP08 sheet.policy_put (keepDays 1 to 3,650, countFrom FIRST_KEPT or LAST_CHANGE) and sheet.policy, as in the grounds plugin. Without
+     a policy sheet.keep is refused with POLICY_NEEDED. After keptUntil a sheet is NOT_FOUND with the words that its keep time is
+     over, and every use of the plugin takes away all sheets whose time is over. A new policy holds for every sheet at once.
+SP09 What counts for the meter sheet.answers: one for each sheet.keep and sheet.set that was done. Nothing for read, sheets, forget,
+     policy, policy_put, words, or anything refused. Tom Dyer, 29 December 2026: "No charge for no decision".
+SP10 sheet.words: every field of a request and of an answer, the limits, and examples that can be sent as they are.
+SP11 One store does not see another. A body of more than 65,536 bytes, or that is not a JSON object, is refused.
+SC01 In the real core (oorexx_cornerman v0.1-dev44): the plugin loads, and the guard of the core refuses nothing of it.
+SC02 The tools are listed over MCP: sheet.keep, sheet.set, sheet.read, sheet.sheets, sheet.forget, sheet.policy, sheet.policy_put,
+     sheet.words.
+SC03 Before a policy is set sheet.keep answers POLICY_NEEDED. After sheet.policy_put: keep, set and read over MCP, with fell,
+     standAgain and by in the history.
+SC04 The same by program, over TLS: POST /api/sheet/read, /sheets, /policy, GET /api/sheet/words; POST /api/sheetwork/keep, /set,
+     /forget, /policy_put. Without a key 401; a wrong address 404; a wrong verb 405.
+SC05 An account that may only read cannot keep, set, forget or set the policy. Another company does not see the sheet.
+SC06 The meter counted one for each keep and set and nothing else. The log of the core has none of the words of a fact.
+
+APPROVED: SP01 to SP11 and SC01 to SC06, by Tom Dyer, 31 December 2026, 10:24 ("approved").
+v0.1-dev2, 31 December 2026: no rule and no code of the sheet changed. The approval and the result of round 5 of the long trial are
+written into the README and the sphere. The name sheet stays until Tom Dyer gives another.
+
+v0.1-dev3 -- written before its code, 31 December 2026 (REQ-00017859). Claude (Sonnet 5.6). Ruled by lane clarify, REQ-00017747,
+31 December 2026; Tom may change it. DRAFT until Tom Dyer approves it.
+NOT BUILT: SP19 and SC07. The core says hasTool only for a plugin that runs in its own MI, and grounds runs in the core, so the
+sentence could never appear. Asked of lane clarify, 31 December 2026. The two lines stay here as they were sealed.
+SP12 sheet.keep: a fact may have needsRecord, true or false; false when it is not given. Anything else is refused whole. Every answer shows needsRecord of each fact. holds true at keep is taken as given, also with needsRecord.
+SP13 sheet.set: a fact entry may have record, true or false; false when it is not given. Anything else is refused whole.
+SP14 A fact with needsRecord and holds true without record true: the whole request is refused, nothing changes. The words give the reason and what would be accepted: record true with by naming the record, or holds false. This also holds when the fact holds already, so that have cannot change on a word alone.
+SP15 holds false never needs a record. record true on a fact without needsRecord is taken and kept.
+SP16 The history keeps record, true or false, for each fact of a SET.
+SP17 A sheet kept before dev3 reads as needsRecord false, and its old history lines as they were.
+SP18 needsRecord cannot be changed after keep.
+SP19 NOT_FOUND because there is no sheet of that name (read, set, forget): when the core says that grounds.matter can be used, one sentence is added that a matter kept with grounds.keep is read with grounds.matter. Otherwise no other plugin is named. The status stays NOT_FOUND. Not added when the keep time is over.
+SC07 The plugin then requires core 0.1-dev45 or later (requires.tools_optional). Loads without grounds (no sentence) and with grounds (the sentence).
