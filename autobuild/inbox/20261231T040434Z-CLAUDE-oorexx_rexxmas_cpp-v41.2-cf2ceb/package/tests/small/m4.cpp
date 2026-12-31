@@ -1,0 +1,1 @@
+struct X{ enum K{ A, B }; static int f(K k){ return k==A?10:20; } int g() const { return B; } }; struct Y{ enum K{ B, A }; static int f(K k){ return k==A?30:40; } int g() const { return B; } }; int main(){ std::cout<<X::f(X::A)<<X::f(X::B)<<Y::f(Y::A)<<Y::f(Y::B)<<X().g()<<Y().g()<<X::K::B; return 0; }
