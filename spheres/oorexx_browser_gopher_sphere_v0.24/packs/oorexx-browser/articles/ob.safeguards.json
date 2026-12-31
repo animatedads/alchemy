@@ -1,0 +1,63 @@
+{
+ "id": "ob.safeguards",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.24",
+ "title": "What a page and a model cannot do",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Sites: only those in the rules file; none without one. Network: nothing off the public internet, whatever a name resolves to, redirects included; the address that was examined is the one connected to. Sending: a form or script that sends data is held; the model gets NEEDS_APPROVAL and an id, a person decides on Cornerman's approvals page (ob.ownmi) or with bin/approve.rex, no tool can approve, and a yes is for that page and exactly that data, once, for ten minutes. Password, card and code fields: nothing typed, nothing shown. Refs: STALE when the page or the element's words changed since they were read. Page scripts call only what a host class names in jsHostMethods, inside a time budget that a script cannot catch and a depth limit. Same-origin rules for scripts' requests. Invisible characters are taken out of page text. The log has verbs, hosts and outcomes, never page text or typed text.",
+ "invariants": [
+  "SAFETY, mended in dev26; do not use dev25 or older with effects ALLOW. A form guarded by onsubmit=\"return confirm(...)\", onsubmit=\"return false\", a button's onclick=\"return confirm(...)\" or form.onsubmit = function was SENT without the question: a handler's false did not cancel the event. With effects HOLD a person still saw the approval; with ALLOW the data went (found by the Ringside chat, REQ-00016965). From dev26 the five guards answer as Chrome does.",
+  "A page's question box (confirm, prompt) is answered no, because nobody is at the screen. The answer shows it under questions (kind, text, answer) with a notice that what it guards was not done. click and submit take yes_to: the question's exact text, for one question of that one action; other words get no. What the page then sends meets the same rules: NEEDS_APPROVAL, or REFUSED.",
+  "A form with no named field (Delete, Lend, Log out) is sent with nothing in it, under the same rules; to dev25 it was dropped without a word.",
+  "Forms from dev27 (coded by Claude, Sonnet 5.6) behave as the HTML standard says. submit presses the button pointed at, else the form's first button, so the button's click and its guard run; to dev26 the submit tool skipped them. Disabled controls and fieldsets refuse and are left out. A canceled click leaves a checkbox or radio as it was. A required field left empty stops the sending (novalidate and formnovalidate send). form= outside controls, formaction, formmethod, image and reset buttons, and a script's submit(), requestSubmit() and reset() work; what a script sends meets the same rules as any sending.",
+  "Kept different from a browser on purpose: a page does not send or empty a form while it loads, and a javascript: link is not run; a notice says so. Not checked: pattern, length and address form. The table of cases is in CHANGES.md under dev27.",
+  "An approval that was asked for and then left (session closed, another page read, a newer approval, back) refuses its old number and sends nothing (tests BS103).",
+  "A GET is taken as harmless. A site that changes something on a GET is not caught.",
+  "A worker has a memory limit, a time limit and an environment without the host's keys. On a server give the host users=N: without it the workers can read what the host can read.",
+  "Nobody can sign in with a password through it.",
+  "The browser does not try to pass a site's check for automated clients; it shows the site's message. Google's search results are such a case."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/src/SessionRules.cls",
+   "sha256": "cd99df7a60337781d5c48e529cc75a4bae6860c2b51b49215a16dbe38611ea74"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_web_transport_v0.1-dev10/src/WebPolicy.cls",
+   "sha256": "df89876c9237c12601d3ed7e5736e181920e90c7997aac33db12977a03e286da"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/rules/example.rules",
+   "sha256": "25578fe2f646296ea7f7bd2d778e3722189fcd07bf01b11a62b75a1a79ca814b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/bin/approve.rex",
+   "sha256": "3c5624122142e965d73651c1fa96f6b0e0e3ef2e8761143421c73dde0beac9b9"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "id": "ob.ownmi",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.24",
+ "title": "The browser as a Cornerman plugin in its own MI",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: the browser gets its own MI, and rendering and JavaScript a µMI. plugin_own_mi/ is the plugin for that, for oorexx_cornerman v0.1-dev40 or later (core, plugin host and link: Claude (Opus 5.6), Cornerman chat). A tool answers with the page itself; there is no ticket and no browser.result. The manifest marks page text as UNTRUSTED, so the core puts its own warning on it. Two programs run in the browser's MI: Cornerman's plugin host, which has the key of the link and never touches the web, and bin/host.rex ... umi, which has the web and no key. Between them are the plugin's stores orders and answers. The core sends the checked arguments and opaque ids, no address, token or key. Tested by tests/unit_own.rex, 18 checks, with core, both hosts and the µMIs as separate processes on one computer: a page in one call, a held form, two customers at once, a slow page that keeps nobody else waiting, nothing left in the stores, and the MI going away.",
+ "invariants": [
+  "Not on a node. Tom Dyer decides on the node, the addresses, the firewall, the sites and the signature.",
+  "LINK id=browser ... seconds=110 and LIMIT id=browser wait=100 give slow pages time. Without them a tool waits 55 seconds and the page can be read a little later with browser.read.",
+  "A person says yes or no on Cornerman's page /approvals (the page and its contract: Claude (Opus 5.6), Cornerman chat, dev40). The plugin gives what waits, with address and every field whole, through browser.approvals, and takes the answer through browser.approval_answer. No tool has these two methods.",
+  "The outcome is SENT, DECLINED, GONE (the page has changed, nothing was sent) or FAILED. A second press gives the first outcome and sends nothing, also after a restart of the plugin host. What waited is dropped when the account opens another page.",
+  "The list is read from the store, so it answers while a slow page loads.",
+  "plugin/ stays for cores before dev38: ob.cornerman."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/plugin_own_mi/CmBrowserSurface.cls",
+   "sha256": "cd6b8694606178526dc263a7d5643497c138c865c1c182c68a533618f0d9a07a"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/plugin_own_mi/cornerman.plugin.json",
+   "sha256": "ec434a8c2da994725c4e14a8eb65a74cfa9ac546efefe7e7f14c37523bf92011"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/tests/unit_own.rex",
+   "sha256": "84534ed895575e4bd8192f9b4519398ddff77d6c330deb6c9a558ed5f17fcfcd"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/tests/run_core.sh",
+   "sha256": "995dea6c8af0eb0b81bd52408536917c652235fa637b99066c356abd1c81554d"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/tools/mi/MANIFEST.txt",
+   "sha256": "4cd3a53fa7b9e88f9e28f8be1ffdd98fe22fb571f2bd0136d8adc038fc419f59"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev29/oorexx_cornerman_browser_v0.1-dev26/README.md",
+   "sha256": "241e03577cb130848504a81ceb72bdf6b91dc6a79e9d99f0cd0273cbcc612513"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
