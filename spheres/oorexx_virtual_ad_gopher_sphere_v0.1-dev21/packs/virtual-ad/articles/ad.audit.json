@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "ad.audit",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev21",
+ "title": "Who did that? The security log, and one table for all controllers in Ringer",
+ "section": "use",
+ "summary": "Each controller has a security log with the event numbers of Windows. A machine of kind collector fetches the logs of all controllers of a domain into Ringer, the MySQL front of NoSQLServer.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "A controller writes down what was done at it, and nothing of what it hears from its partners",
+  "4740 names the PC in Properties[1]",
+  "Readers are administrators and Event Log Readers; the collector's computer account stands there",
+  "Events and bookmark are one transaction: a broken line or a power cut loses nothing and doubles nothing. What the log had thrown away before stands in the table gaps",
+  "Ringer checks no passwords: let only the collector to port 3306, as models/adaudit.cage does",
+  "A collector looks after one domain",
+  "Not modelled: 4624 and 4625, logs of machines that are no controllers, audit policy, Windows Event Forwarding itself"
+ ],
+ "procedure": [
+  "DC1: Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740}",
+  "uses AdCollector.cls, uses CageRinger.cls",
+  "ringer DB 10.0.10.30 vlan 10 port 7",
+  "collector LOG1 10.0.10.9 vlan 10 port 6 shop.example ringer 10.0.10.30",
+  "LOG1: collect, LOG1: status",
+  "LOG1: sql SELECT time, dc, pc FROM events WHERE id = 4740 AND account = 'priya'",
+  "sh bin/cage.sh matches/nightshift.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev21/src/AdEvents.cls",
+   "sha256": "8989b0e4406c3f11908efdb015593a670931708983cac8c8c8ae28f6e4212dec",
+   "claim": "the log, the fields of each event, the cmdlets"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev21/src/AdCollector.cls",
+   "sha256": "8cc61d091aec17e078748a03dac4b30fcebfc5788aa18fbb4b309b6ccc851ecc",
+   "claim": "collect: one transaction for events and bookmark"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev21/models/adaudit.cage",
+   "sha256": "b47de02f8defabaa15b5b1680b2b41134dd472caeef843f2256cfe2c749c5d13",
+   "claim": "two sites, a collector, a database"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev21/tests/test_audit.rex",
+   "sha256": "8a7166cd0d805f5f2e13d0d42539cb42963965620e7b3105e15db17fcef1dd65",
+   "claim": "66 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev21/matches/nightshift.match",
+   "sha256": "355d48661f572da2c67af7e68389ce44cf56abf16bda4f4e76023f487d093322",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T025400Z-1bbd028f111d-f955f1df: 1365 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
