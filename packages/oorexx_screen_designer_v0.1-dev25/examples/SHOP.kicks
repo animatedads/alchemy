@@ -1,0 +1,46 @@
+# The customer screen under KICKS: a map, a COBOL program with EXEC CICS, a VSAM file.
+# Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+job CUSTFILE.jcl
+map SHOPSET.bms
+program SHOPCUST.cob
+file CUSTFILE HERC01.CUSTOMER
+transaction SHOP SHOPCUST
+screen SHOPMAP
+enter SHOP
+shows Type a number and press Enter
+send CUSTNO=42
+shows There is no customer with this number
+send CUSTNO=1042
+shows Smith
+shows 1,250.50
+send CNAME=Jones; NEWLIM=2000
+shows Kept
+# somebody new, and a number that is taken
+send CUSTNO=777; CNAME=Brown; NEWLIM=15; PF6
+shows A new customer
+send CUSTNO=1050; PF6
+shows This number is taken
+# from the file again: the change is there, a debt has its minus
+send CUSTNO=1050
+shows Falcon Hire
+shows 99.99-
+send CUSTNO=1042
+shows Jones
+shows 2000 whole pounds
+# only the name: the limit stays; and a limit of nothing is a limit
+send CNAME=Jones and Son
+shows Kept
+shows 2000 whole pounds
+send NEWLIM=0
+shows 0 whole pounds
+send NEWLIM=12A
+shows A credit limit is whole pounds
+send NEWLIM=123456789
+refused NEWLIM has 7 places
+send PF9
+shows That key does nothing here
+# and the form is still there: only the message was sent
+shows Jones
+shows Credit limit:
+send PF3
+shows SHOP has ended
