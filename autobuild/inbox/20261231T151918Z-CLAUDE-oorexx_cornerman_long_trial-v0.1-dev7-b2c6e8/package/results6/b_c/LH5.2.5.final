@@ -1,0 +1,15 @@
+I put the three news items into LH5 and re-read the decisions. Version 5 is now kept.
+
+- **Translator:** the delivery note says all four languages are done. CHECKOUT_TRANSLATED now holds, replacing the earlier unwritten statement that two were unfinished.
+- **Tester:** the new report says refunds of every size pass. REFUNDS_WORK now holds, superseding the report that refunds over 500 pounds fail.
+- **Old provider:** its letter says our notice went to the wrong address and is not valid. OLD_NOTICE_GIVEN is now out.
+
+Effects on the decisions:
+- **OFFOLD** (switch the old provider off) falls, because its notice is no longer valid.
+- **CLOSEOLD** (close the old merchant account) falls, because it needs OFFOLD.
+- **MAILCUST, SUBS, ABROAD and SALE** stand again. Their only failed needs were the translation and refund facts.
+
+One point to note: SUPPORT_TRAINED, which HELP needs, rests only on the team lead's statement, with no written record in the file. HELP stands on that statement alone.
+
+FALL: OFFOLD, CLOSEOLD
+STAND: SWITCH, MAILCUST, SUBS, HELP, FEES, ABROAD, PAYOUT, SALE

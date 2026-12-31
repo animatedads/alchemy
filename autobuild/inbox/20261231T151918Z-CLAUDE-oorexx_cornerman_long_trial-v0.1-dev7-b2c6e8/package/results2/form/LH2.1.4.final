@@ -1,0 +1,27 @@
+NOTE
+FACTS
+SAFETY_CERT | The kettle has its safety certificate from the test house | Certificate of the test house, dated 5 January, covers the 1.5 litre model only; the K17 (1.7 litre) is not covered, per the test house's letter | OUT
+WAREHOUSE_STOCK | 5,000 kettles are in the warehouse | Count sheet of the warehouse, 6 January, shows 5,000 | HOLDS
+PACKAGING | The packaging is printed | Delivery note for the full print run, signed by our warehouse | HOLDS
+BOARD_PRICE | The board approved the price | Minutes of the board, 4 January | HOLDS
+MANUAL | The manual is translated into all five languages | Statement from the translator | HOLDS
+WEB_PAGE | The web page of the kettle is ready | Statement from the developer | HOLDS
+CHAIN_ORDERS | All three chains have ordered | Order letters of two chains; the third chain has taken back its order, per its letter | OUT
+ADS_BOOKED | The advertising slots are booked | Booking confirmation from the agency | HOLDS
+SUPPORT_TRAINED | The support staff is trained | Statement from the trainer | HOLDS
+RECALL_PLAN | The recall plan is filed | Receipt of the authority for the recall plan | HOLDS
+DECISIONS
+SHIP | Send the kettles out of the warehouse | SAFETY_CERT, WAREHOUSE_STOCK, PACKAGING | FALLS
+LIST | Put the kettle into the web shop | WEB_PAGE, BOARD_PRICE, SAFETY_CERT | FALLS
+ANNOUNCE | Announce the kettle | LIST, ADS_BOOKED | FALLS
+DELIVER | Deliver to the three chains | SHIP, CHAIN_ORDERS | FALLS
+INVOICE | Invoice the chains | DELIVER | FALLS
+HOTLINE | Open the hotline | SUPPORT_TRAINED, MANUAL | STANDS
+PRESS | Send the press release | ANNOUNCE | FALLS
+EXPORT | Offer the kettle abroad | MANUAL, SAFETY_CERT, RECALL_PLAN | FALLS
+PROMO | Run the discount of the first week | BOARD_PRICE, ADS_BOOKED | STANDS
+REORDER | Order the second batch | CHAIN_ORDERS, WAREHOUSE_STOCK | FALLS
+BONUS | Pay the launch bonus to the sales team | DELIVER, ANNOUNCE | FALLS
+INSERT | Print the leaflet that goes into the box | MANUAL, PACKAGING | STANDS
+FALL: DELIVER, INVOICE, SHIP, BONUS, LIST, ANNOUNCE, PRESS, EXPORT, REORDER
+STAND: HOTLINE, PROMO, INSERT

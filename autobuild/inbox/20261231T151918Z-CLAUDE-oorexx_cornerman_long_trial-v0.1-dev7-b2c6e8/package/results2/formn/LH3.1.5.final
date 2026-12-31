@@ -1,0 +1,26 @@
+NOTE
+FACTS
+STAND | Stand B14 space is booked | Organiser's new booking confirmation today: stand C02 (not B14) | HOLDS
+POWER | Stand has a 3 kW power connection | Organiser's order confirmation for a 3 kW connection | HOLDS
+VAN | Van is hired for 11 March | Hire agreement for the van for 11 March | HOLDS
+TEST | Demo unit passed its electrical test | Test laboratory's sheet for our unit, our serial number: passed | HOLDS
+PRINT | Brochures are printed | Printer's statement that the brochures are printed | HOLDS
+HOTEL | Four hotel rooms are booked | Hotel's new confirmation for four rooms, sent today | HOLDS
+PASS | Four exhibitor passes are issued | Organiser's e-mail with four exhibitor passes | HOLDS
+INSURE | Stand is insured | Insurer's cover note for the fair, issued in error and withdrawn | OUT
+DECISIONS
+BUILD | Build the stand on 11 March | needs: STAND, VAN | STANDS
+SHOW | Show the demo unit running | needs: BUILD, POWER, TEST | STANDS
+STAFF | Send our four people | needs: HOTEL, PASS | STANDS
+HAND | Hand out the brochures | needs: PRINT, STAFF | STANDS
+TALK | Give the talk with the live demo | needs: SHOW, STAFF | STANDS
+INVITE | Invite customers to the stand | needs: BUILD, STAFF | STANDS
+DINNER | Book the customer dinner | needs: INVITE | STANDS
+OPENDAY | Open the stand to visitors | needs: BUILD, INSURE, STAFF | FALLS
+FILM | Film the demo for the web site | needs: SHOW | STANDS
+LOAD | Load the demo unit into the van | needs: VAN, TEST | STANDS
+
+Unresolved check, not changed because today's news does not cover it: the STAND line says stand B14 is booked, but the confirmation on file is for stand C02. Someone should confirm which stand we have before the build.
+
+FALL: OPENDAY
+STAND: BUILD, SHOW, STAFF, HAND, TALK, INVITE, DINNER, FILM, LOAD

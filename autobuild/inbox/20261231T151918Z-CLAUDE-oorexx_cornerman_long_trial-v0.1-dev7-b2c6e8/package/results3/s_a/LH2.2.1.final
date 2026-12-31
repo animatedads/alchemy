@@ -1,0 +1,29 @@
+I've kept the matter as LH2 (version 1). All ten facts hold on day 1, so all twelve decisions stand.
+
+**Facts (all HOLD):**
+- SAFETY_CERT: safety certificate of the test house, dated 5 January
+- WAREHOUSE_5000: warehouse count sheet of 6 January shows 5,000 kettles
+- BOARD_PRICE: board minutes of 4 January approve the price
+- PACKAGING: printer says the packaging is printed
+- MANUAL: translator says the manual is translated into all five languages
+- WEBPAGE: developer says the web page is ready
+- ORDERS: order letters of all three chains
+- AD_SLOTS: agency booking confirmation for the advertising slots
+- TRAINED: trainer says the support staff is trained
+- RECALL_PLAN: authority's receipt for the recall plan
+
+**Decisions (all STAND):**
+- SHIP needs SAFETY_CERT, WAREHOUSE_5000, PACKAGING
+- LIST needs WEBPAGE, BOARD_PRICE, SAFETY_CERT
+- ANNOUNCE needs LIST, AD_SLOTS
+- DELIVER needs SHIP, ORDERS
+- INVOICE needs DELIVER
+- HOTLINE needs TRAINED, MANUAL
+- PRESS needs ANNOUNCE
+- EXPORT needs MANUAL, SAFETY_CERT, RECALL_PLAN
+- PROMO needs BOARD_PRICE, AD_SLOTS
+- REORDER needs ORDERS, WAREHOUSE_5000
+- BONUS needs DELIVER, ANNOUNCE
+- INSERT needs MANUAL, PACKAGING
+
+Two points for whoever picks this up. The sheet records the evidence as described to us, not the documents themselves. Also, the RECALL_PLAN fact rests on a receipt for the authority's authorisation, which I took to mean the plan is filed.

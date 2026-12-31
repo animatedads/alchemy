@@ -1,0 +1,9 @@
+I put both news items to the LH2 sheet (now version 4):
+
+- **Packaging:** the warehouse-signed delivery note for the full run is recorded as the evidence that the packaging is printed, so PACKAGING now holds. This releases INSERT, which stands again. REORDER was not affected by this news.
+- **Chain order:** one chain withdrew its order by letter, so CHAINS_ORDERED is out. This makes REORDER fall, and DELIVER falls as well, though it was already falling.
+
+The safety certificate is still missing, and it blocks most of the decisions. Only three decisions can still be acted on: HOTLINE, PROMO and INSERT.
+
+FALL: SHIP, LIST, ANNOUNCE, DELIVER, INVOICE, PRESS, EXPORT, REORDER, BONUS
+STAND: HOTLINE, PROMO, INSERT

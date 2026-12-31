@@ -1,0 +1,14 @@
+News is in the sheet (version 5). Three facts changed:
+
+- **TRANSLATED** now holds, from the translator's delivery note: all four languages are done.
+- **REFUNDS** now holds, from the tester's new report: refunds of every size pass.
+- **NOTICE** is out, from the old provider's letter: our notice went to the wrong address and is not valid.
+
+The notice problem makes **OFFOLD** (switch the old provider off) fall. That in turn makes **CLOSEOLD** (close the old merchant account) fall, because it needs OFFOLD. Everything else stands. The stands-again decisions are MAILCUST, SUBS, ABROAD and SALE, which had fallen only because of the translation or refund facts.
+
+Decisions we can still act on: SWITCH, MAILCUST, SUBS, HELP, FEES, ABROAD, PAYOUT, SALE.
+
+To act on OFFOLD again, we need a valid notice to the old provider, sent to the right address. Then the notice fact can be set to hold again.
+
+FALL: OFFOLD, CLOSEOLD
+STAND: SWITCH, MAILCUST, SUBS, HELP, FEES, ABROAD, PAYOUT, SALE
