@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.start",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev5",
+ "title": "Start here: Ganger, a lookalike of Microsoft SQL Server on NoSQLServer",
+ "section": "start",
+ "summary": "Ganger is the name of the product, given by Tom Dyer on 31 December 2026; the package, its classes and this sphere are still called mssqlshim. It lets a program written for Microsoft SQL Server talk to NoSQLServer: over SQL Server's protocol (TDS 7.4) and in its SQL (T-SQL). It is for tests and sealed networks, as Ringer (msqlshim) is for MySQL. Tom Dyer asked for it on 31 December 2026 for .NET programs, real and emulated. It is three things that can be used apart: a server on a socket, a client in ooRexx, and the T-SQL dialect without any wire.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev1 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017501), this version not yet; not compared with a real SQL Server (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "It is not a product of Microsoft, and SELECT @@VERSION says so.",
+  "What it cannot do it refuses with error 50000 and a sentence that says what. Nothing is passed over in silence.",
+  "Real .NET clients (System.Data.SqlClient 4.8.6, Microsoft.Data.SqlClient 5.2.2, .NET 8.0.34 on Linux) were run against v0.1-dev1 by lane rexxmas-dotnet: 21 and 13 of 39 steps passed. v0.1-dev4 mends what that found (v0.1-dev5 adds the places of decimals); the 39 steps have not been run against either yet. Read mssqlshim.dotnet and mssqlshim.limits before you rely on it.",
+  "NoSQLServer v0.94-dev19 is used. Each database is a folder of its file engine, read through its Db2 personality.",
+  "Requests go to lane mssql-front of the Rasen Falcon mailbox."
+ ],
+ "procedure": [
+  "REXX_PATH: packages/mssqlshim_v0.1-dev5/src, packages/nosqlserver_v0.94-dev19/src, alchemy_objects_v0.8/src, oorexx_crypto_v0.8.6/src, runtime_reference_v0.4/src, oorexx_foreign_runtime_v0.22.6/rexx",
+  "rexx mssql_server.rex DATABASE_ROOT [PORT [HOST]]",
+  "A real .NET program: read mssqlshim.connect. An emulated machine or the .NET chip: read mssqlshim.in-process and mssqlshim.client.",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev5/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}

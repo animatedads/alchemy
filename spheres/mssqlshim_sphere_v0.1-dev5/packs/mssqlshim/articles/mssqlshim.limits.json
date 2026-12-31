@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.limits",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev5",
+ "title": "What differs from SQL Server, and what is not done",
+ "section": "qualification",
+ "summary": "Read this before you rely on a behaviour. The list is of 0.1-dev5.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev1 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017501), this version not yet; not compared with a real SQL Server (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "From v0.1-dev2 a and A are the same in =, <>, <, >, IN, LIKE and joins, as in SQL Server's usual collation, and blanks at the end do not count. But PRIMARY KEY and UNIQUE still tell Ann from ann; ORDER BY, DISTINCT and GROUP BY go by the characters; only A to Z are folded.",
+  "From v0.1-dev2 +, - and * work in a WHERE (WHERE Qty * Price > 100). In v0.1-dev1 they were refused. A database made by v0.1-dev1 keeps comparing by the characters: make its tables again.",
+  "Refused with error 50000: ALTER, MERGE, WITH (common table expressions), FOREIGN KEY, REFERENCES, CHECK, CREATE UNIQUE INDEX, temporary tables, table variables, stored procedures, SELECT INTO, EXCEPT, INTERSECT, ORDER BY after UNION, TOP PERCENT, TOP and OUTPUT in UPDATE and DELETE, UPDATE ... FROM, IF with ELSE or BEGIN ... END.",
+  "No TLS, no server cursors, no MARS, no bulk copy, no VARBINARY, no XML, no DATETIMEOFFSET columns.",
+  "From v0.1-dev4 a VARCHAR or CHAR goes over the wire as SQL Server sends it, one byte for a character in Windows-1252; a character outside it arrives as ?. Use NVARCHAR for such texts. MONEY goes as a decimal. FLOAT is kept as an exact decimal number.",
+  "From v0.1-dev4 a SELECT can read another database by its three-part name (Shop.dbo.Orders) when all its tables are of that one database. INSERT, UPDATE and DELETE into another database are refused.",
+  "From v0.1-dev4 a variable lives for one batch, as in SQL Server. In v0.1-dev1 to dev3 it lived on.",
+  "From v0.1-dev5 a decimal value has every place of its label (2.500000 under a scale of 6), and AVG of a decimal and a quotient of decimals have at least six places. The precision of a computed value is always 38 in its label; SQL Server works out a smaller one.",
+  "A date compared with a text is compared as a text in the form YYYY-MM-DD HH:MM:SS.fff.",
+  "A subquery that needs the outer row works in EXISTS and IN, not as a value in the select list.",
+  "No session reads while another has a transaction open.",
+  "Not run: the 39 .NET steps against this version; Windows; ODBC and JDBC drivers; Entity Framework (it uses MERGE and OUTPUT in ways that are refused here); a real SQL Server for comparison."
+ ],
+ "procedure": [
+  "The first check to make next: tests/witness/trial.cs (39 steps) against this version, on a machine that has a .NET runtime. Lane rexxmas-dotnet has been asked.",
+  "Report what differs in lane mssql-front, with the statement, what came, and what SQL Server gives."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev5/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
