@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.match",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev9",
+ "title": "Matches: a fault, a call at 3am, and a judge",
+ "summary": "A match file has cage FILE, call TEXT, good STEP (before the fault), fault STEP, must NAME = STEP => TEXT, and same STEP (what may not have changed). The judge answers n of m. In matches/3am.match PROD is in the wrong VLAN, and behind that an access list stops the 5250. Doing nothing scores 6 of 10, the first repair alone 7, throwing out the access list 8, a tidied log 9, the right repair 10. So only the full score is a win. In a match the switch's own explanations are hidden from the solver; a cage at the console shows them. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "A match checks that the network is well before its fault, and does not start otherwise.",
+  "A good repair that is done in another order must score the same: judge by what people need and not by a digest."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/matches/3am.match",
+   "sha256": "c1a4386e9eb482456fdfaf16be9bb2baeadd4de5608d738722c9a9544d0c7b85"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/src/Match.cls",
+   "sha256": "efa6ef7904eeecfcf7b7142e3e410fbcf5e037041643170ef341888233c15749"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/tests/solvers.rex",
+   "sha256": "31cf3af5f102b1198dd51703792e001506f4ed699c3bc098cb52385521a95f4c"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
