@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.exact-values",
+ "sphere": "nosqlserver",
+ "version": "0.8",
+ "title": "Exact numbers, texts as they went in, SQL words in a text (dev18)",
+ "section": "v094",
+ "summary": "Four faults that gave wrong data or a wrong refusal, found by lane mysql-front against a real MySQL 8.0.46 (REQ-00016815), and their repair in dev18. Two of them gave wrong data without an error.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Numbers are worked out with 40 digits (::options digits 40 in NoSQLServer.cls and the Db2 personality). With the nine digits of ooRexx, SUM over 99999999.99 gave 100000000, and 100000000000000.01 = 100000000000000.02 was true, so a DELETE with = could reach the wrong row.",
+  "A quotient that comes out even is kept whole (10 / 4 is 2.5). One that does not has nine significant digits as before (1 / 3 is 0.333333333), or two digits behind the point when it has more than seven before it. The routine is sqlQuotient.",
+  "A result that was rounded to nine digits is now exact: 12345.678 * 1000.5 is 12351851.839. No large number is shown with an exponent.",
+  "File engine: a table made by dev18 has escapes: true in table.yaml. It keeps a carriage return (0D) as ESC r, an escape character (1B) as two, and the text \\N as ESC 0 and the text. Before, reading by lines took the carriage return away, and \\N came back as NULL.",
+  "A table without the key is written and read exactly as before. So old tables are safe, and old tables still have the two faults.",
+  "A front that escapes these characters itself (Ringer does) still works on a new table: its escape character goes in as two and comes back as one.",
+  "JOIN, and (SELECT, inside a quoted text are data: WHERE NAME = 'a LEFT JOIN b' and WHERE NAME = 'NOT IN (SELECT 1)' work in SELECT, COUNT, UPDATE and DELETE.",
+  "New: WHERE ID = (SELECT MAX(ID) FROM V) in a plain SELECT. The subquery is worked out once. No row is NULL. More than one row or column is SQLPARSEERROR."
+ ],
+ "procedure": [
+  "rexx tests/v094_exact_values.rex <folder>   (96 checks)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev18/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  }
+ ]
+}
