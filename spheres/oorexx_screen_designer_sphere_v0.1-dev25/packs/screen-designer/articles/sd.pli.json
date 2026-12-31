@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "sd.pli",
+ "sphere": "screen-designer",
+ "version": "0.1-dev25",
+ "title": "PL/I members, on the interpreter and on MVS",
+ "section": "rpg",
+ "summary": "A .pli member is checked, run, stepped and tested in the view Programs by the estate's PL/I interpreter (oorexx_pl1_interpreter v0.62, lane rexxmas-pl1, PL/I (F) flavour, margins 2 to 72). Since 0.1-dev25 the setting \"What checks and runs programs\" = os3xx gives it to IBM's PL/I (F) compiler on AlchemyOS3xx instead, and Punch makes that deck (Decks.cls, procedures PL1LFC and PL1LFCLG). Os3Engine.cls reads the printout: messages IEMnnnnI under TERMINAL, SEVERE, ERRORS, WARNINGS, worst first, and IHEnnnI at run time; both name a statement, and the compiler's listing gives the line it begins on. A comment /*< text */ on its own line is a card of SYSIN for both. Both engines print PAY.pli and ORDERS.pli alike to the column.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A line is named only when every line of the listing is the next line of the member; else the statement number is said.",
+  "IBM's compiler converts an argument only when DCL NAME ENTRY(...) describes the parameter; the interpreter always converts. Declare the ENTRY, or a program right here goes wrong on MVS without a message.",
+  "The deck has capitals outside strings and comments: the (F) compiler takes no small letters there.",
+  "A member stands alone: no CALL to another member.",
+  "In the designer page the interpreter is missing until tools/plugins.rex of the designer lays it out."
+ ],
+ "procedure": [
+  "Add NAME pli with New, or a .pli document to the project.",
+  "Check, Run, Step (a line number, +1, -1, start), Test.",
+  "For MVS: AOS_HOME, AOS_VOLUMES, AOS_WORK or the settings, then choose os3xx."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/rpg/PliEngine.cls",
+   "sha256": "f7b651100478e4c65224d9882c5c3b2a8015640a4aa8a639304c089df85cc21b",
+   "claim": "the interpreter as an engine"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/rpg/PliLanguage.cls",
+   "sha256": "43cace3b2d3968317694b4cf5af5a8a06640981e0bb846be1684cdf744046438",
+   "claim": "the editor kit"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/rpg/Decks.cls",
+   "sha256": "86bd7581aa32fc0a810aca298f8f5b5428bf81082a1b029f504b0039c35cea4e",
+   "claim": "the deck"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/rpg/Os3Engine.cls",
+   "sha256": "ba44ecfeee226772352d7492ae5336f2b689cfee2323de79f798e487c54e7c5b",
+   "claim": "the reader of the printout"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/tests/t19_pli.rex",
+   "sha256": "e4f30549f2a4e2de3301206071d2bd547461ca6a8f6d2f3357195157fabcf6bc",
+   "claim": "61 checks with MVS, 55 without"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
