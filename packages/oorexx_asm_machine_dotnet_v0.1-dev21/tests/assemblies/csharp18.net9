@@ -1,0 +1,65 @@
+System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+System.Collections.Generic.List`1[System.Int32] System.Collections.Generic.Dictionary`2[System.String,System.Int32] System.Collections.Generic System.Collections.Generic.List`1[Lab.E] Dictionary`2 141 System.Collections.Generic.List`1[System.Int64]
+Type RuntimeType System.RuntimeType System.ValueType System.Object System.Object System.Object IShape True False True False True False True
+True False False True False True True Lab.E[] False
+True False False False True System.Int32 True System.SByte UInt64 Lab Lab.E Single System.UInt32 System.SByte UInt16 System.Int16 System.UInt64 System.ValueType System.Object
+None;A;B;Neg;2 B None,A,B,Neg B True False B A X,Top X,Low Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday
+Neg A, Neg A, B A, B A, B A 4 80 -128 -1 Neg A, B 3 B B 0 7 3 B
+True False False False 1 -1 0 1 -129 -199 30001 39999 1 -1 1 True True True True Two True One,Uno,Two True True True
+B 2 00000002      A|A     |B|BA 4000000000 EE6B2800 Top FFFFFFFED5FA0E00 -5000000000 9C40 01 Top Top Low -32768 65535 Top 5 aa aa aa Aa aa Friday 6
+False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 False:0 True:A False:0 False:0 
+Parse "A,": ArgumentException: Requested value 'A,' was not found.
+Parse ",A": ArgumentException: Requested value ',A' was not found.
+Parse "A B": ArgumentException: Requested value 'A B' was not found.
+Parse "1,2": ArgumentException: Requested value '1,2' was not found.
+Parse "A,2": ArgumentException: Requested value 'A,2' was not found.
+Parse " ": ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+Parse "0x1": ArgumentException: Requested value '0x1' was not found.
+Parse "1.0": ArgumentException: Requested value '1.0' was not found.
+Parse "１": ArgumentException: Requested value '１' was not found.
+Parse "": ArgumentException: Must specify valid information for parsing in the string. (Parameter 'value')
+Parse "a": ArgumentException: Requested value 'a' was not found.
+Parse " Zed ": ArgumentException: Requested value 'Zed ' was not found.
+Parse "-": ArgumentException: Requested value '-' was not found.
+Parse "+": ArgumentException: Requested value '+' was not found.
+A
+Parse "A,,B": ArgumentException: Requested value 'A,,B' was not found.
+Parse "１２": ArgumentException: Requested value '１２' was not found.
+HasFlag: ArgumentException: The argument type, 'Lab.F', is not the same as the enum type 'Lab.E'.
+HasFlag null: ArgumentNullException: Value cannot be null. (Parameter 'flag')
+CompareTo: ArgumentException: Object must be the same type as the enum. The type passed in was 'Lab.F'; the enum type was 'Lab.E'.
+CompareTo int: ArgumentException: Object must be the same type as the enum. The type passed in was 'System.Int32'; the enum type was 'Lab.E'.
+IsDefined long: ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.Int32'.
+IsDefined null: ArgumentNullException: Value cannot be null. (Parameter 'value')
+IsDefined other enum: ArgumentException: Object must be the same type as the enum. The type passed in was 'Lab.F'; the enum type was 'Lab.E'.
+IsDefined double: InvalidOperationException: Unknown enum type.
+IsDefined type null: ArgumentNullException: Value cannot be null. (Parameter 'enumType')
+IsDefined no enum: ArgumentException: Type provided must be an Enum. (Parameter 'enumType')
+GetNames int: ArgumentException: Type provided must be an Enum. (Parameter 'enumType')
+GetNames null: ArgumentNullException: Value cannot be null. (Parameter 'enumType')
+Parse type null: ArgumentNullException: Value cannot be null. (Parameter 'enumType')
+GetName text: ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+GetName null: ArgumentNullException: Value cannot be null. (Parameter 'value')
+GetUnderlyingType: ArgumentException: Type provided must be an Enum. (Parameter 'enumType')
+F 200: OverflowException: Value was either too large or too small for a signed byte.
+E big: OverflowException: Value was either too large or too small for an Int32.
+E bigger: OverflowException: Value was either too large or too small for an Int32.
+E low: OverflowException: Value was either too large or too small for an Int32.
+U8 -1: OverflowException: Value was either too large or too small for an unsigned byte.
+U8 256: OverflowException: Value was either too large or too small for an unsigned byte.
+I16: OverflowException: Value was either too large or too small for an Int16.
+U16: OverflowException: Value was either too large or too small for a UInt16.
+U32: OverflowException: Value was either too large or too small for a UInt32.
+U32 -1: OverflowException: Value was either too large or too small for a UInt32.
+I64: OverflowException: Value was either too large or too small for an Int64.
+U64: OverflowException: Value was either too large or too small for a UInt64.
+U64 -1: OverflowException: Value was either too large or too small for a UInt64.
+A,Zed: ArgumentException: Requested value 'A,Zed' was not found.
+null generic: ArgumentNullException: Value cannot be null. (Parameter 'value')
+lower: ArgumentException: Requested value 'b' was not found.
+spaces: ArgumentException: Requested value 'A , Zed  ' was not found.
+A
+A
+formats: FormatException: Format string can be only "G", "g", "X", "x", "F", "f", "D" or "d".
+null type: NullReferenceException: Object reference not set to an instance of an object.
+False 0 True 255 True Low True Top True X False 0
