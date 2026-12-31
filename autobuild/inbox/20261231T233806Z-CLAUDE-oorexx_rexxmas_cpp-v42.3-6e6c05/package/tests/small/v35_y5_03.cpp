@@ -1,0 +1,2 @@
+ struct Value; using Array=std::vector<Value>; struct Value{ std::variant<double,Array> v; }; Value mk(){ Array o; o.push_back(Value{1.5}); Value r; r.v=o; return r; }
+int main(){ Value a=mk(); Value d; d=std::move(a); std::cout<<std::get<Array>(d.v)[0].v.index(); std::map<int,int> m{{1,2}}; auto n=std::move(m); std::cout<<m.size()<<n.size(); std::set<int> s{1}; std::set<int> t; t=std::move(s); std::cout<<s.size()<<t.size(); std::vector<std::map<int,int>> v; v.push_back(std::move(n)); std::cout<<n.size()<<v[0][1]; return 0; }
