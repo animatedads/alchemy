@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.order",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev3",
+ "title": "Undo and order",
+ "summary": "dev3 adds two tools of the desk. ringside.undo takes back the last step of the open task and clears it. ringside.inorder says which of the written tasks can be done one after the other on one system; it is refused while a task is open with things already tried, and it clears the desk's memory of calls so that the next call starts clean. inorder is not metered. In the cage test it answers that 3 of 3 can be done one after the other. Architecture: Tom Dyer. Code and article: Claude (Sonnet 5.6), 31 December 2026.",
+ "invariants": [
+  "inorder is refused while something has been tried in an open task."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev2/plugin/ringside/RpSurface.cls",
+   "sha256": "91c5de57d20a3ee17764cc09f167dd7b6a85a5c834f010b100927bd4b1fd1c53"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev2/tests/unit_ringside.rex",
+   "sha256": "b0c5a18aaede204285481bab1b262973c06b5220f131ae559e0bd4c01cd84348"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.uses",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.cage",
+  "cornerman-ringside.evidence"
+ ]
+}
