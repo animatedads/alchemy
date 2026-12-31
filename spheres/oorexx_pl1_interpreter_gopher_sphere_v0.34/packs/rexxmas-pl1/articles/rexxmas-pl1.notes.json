@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.notes",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-pl1",
+ "title": "Refusals and notes: what the engine says that a compiler does not",
+ "version": "0.34",
+ "summary": "A refusal ends the run with a code, a line and words: the real program would have done something the language does not define, and to guess would be to lie. A note lets the run go on: what happened is legal PL/I, the machine does it without a word, and it is seldom what the writer meant. Notes are in r[\"notes\"], one for each code and line, with the number of times. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Refusals for storage: SUBSCRIPT (outside the bounds, SUBSCRIPTRANGE not enabled), STRING_RANGE (SUBSTR outside the string, STRINGRANGE not enabled), UNINITIALIZED (a variable used before it is given a value; e~strictInit = .false makes it zero or blanks with a note), USE_AFTER_FREE, NULL_POINTER, OVERLAY (a pointer used with a different layout).",
+  "Other refusals: UNDEFINED (a fault whose condition is disabled; an ON-unit that comes back to the point of a fault), STEP_LIMIT, DEPTH, GOTO (a label that cannot be reached), AMBIGUOUS, AGGREGATE, TYPE, ARGUMENTS, UNKNOWN, DECLARE, PICTURE, FORMAT, RECORD_LAYOUT, FLAVOUR (the chosen flavour has not got the statement), SYNTAX, UNSUPPORTED.",
+  "Notes for numbers: SIZE_LOST (digits lost or a binary number wrapped round), FRACTION_LOST ('1.5' + 1), DECIMAL_AS_BINARY (0.1 beside a binary operand), BIT_FROM_NUMBER (FLAG = 1), SIGN_LOST (a negative number in a picture without sign), PICTURE_POINT (a point without V), FIELD_TOO_SMALL.",
+  "Notes for names and calls: IMPLICIT_DECLARATION (a name that is not declared; a misspelt name does this too), SCALE_DEFAULTED (BINARY or DECIMAL without FIXED or FLOAT), DUMMY_ARGUMENT (a variable passed as a copy: what the procedure stores is lost), VALUE_DROPPED (a function called by CALL), RETURNS_MISSING, BUILTIN_NOT_DECLARED, NO_MAIN.",
+  "Notes for flow and storage: LEAVE_PLAIN_GROUP (LEAVE left a plain DO; END; and not the loop), STRING_CUT, RECORD_SHORT, NOT_FREED (storage allocated and never freed, said at the end), CONDITION_NO_UNIT, SNAP, INJECTED, PLIDUMP.",
+  "Outcome CONDITION is not a refusal: the program ended as the real one would, by a condition nobody handled. name is the first condition (ZERODIVIDE, ENDFILE:SYSIN), oncode its number, line where it was raised.",
+  "Outcome INTERNAL means the interpreter itself failed. It says the Rexx error, its line and the trace; it is a defect to report on lane rexxmas-pl1."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.34/src/PlEngine.cls",
+   "sha256": "262daac7818d4173d7241c6b55cbda6aaa8673bdcf67bcb8a70118a32a4feafb"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.34/src/PlArith.cls",
+   "sha256": "009b4f51a3ef36641bfe6de04670629db948ec8c69d17b6311191f2ebd1be0bd"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.34/src/PlStreamIO.cls",
+   "sha256": "64aeb0c0560078400dfce8ecae03b4f2c908329f686c1f91d69309b350f51802"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.34/tests/run_tests.rex",
+   "sha256": "2043dc55bcc155890e8c8a51750bfc716170a935366265769c16204cc66a7489"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.tools",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.conditions",
+  "rexxmas-pl1.limits"
+ ]
+}
