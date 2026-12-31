@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.voice",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev7",
+ "title": "Is it in our voice?",
+ "summary": "dev5 adds ringside.voice (book, brand, channel). It prints the book for people (MD), gives the text to brand.check of the plugin brand and returns Brand's answer as it is, marked as Brand's. Without Brand: PLUGIN_UNAVAILABLE with a sentence. The check is charged to Brand's meter. The printed manual carries the title and the reader, not the product name. A book over 20000 characters is checked in up to 5 parts, and the answer says how many characters were not checked. dev7 (Claude (Opus 5.6)) tested the parts with a stand-in for Brand and mended two things: a very long line could be cut inside a letter such as e with an accent, and a refusal now names its part. The parts are not tested with the real Brand plugin. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "Ringside adds nothing to Brand's findings and changes nothing in the book."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/plugin/ringside/RpSurface.cls",
+   "sha256": "ab4cdc6bb99762edfdc9482796e910ad40e861351e7da646dd460d2769189058"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/tests/cage_main.rex",
+   "sha256": "307cdb7ee35c13edff268998047494b9462600b325b43d8a280b7701ed60cf2e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/tests/unit_ringside.rex",
+   "sha256": "69b54ef7ac5d24cca695964811fc541908f76247948928be68bb4010e24e38b8"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.uses",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.cage",
+  "cornerman-ringside.verbs",
+  "cornerman-ringside.replay",
+  "cornerman-ringside.order",
+  "cornerman-ringside.evidence"
+ ]
+}

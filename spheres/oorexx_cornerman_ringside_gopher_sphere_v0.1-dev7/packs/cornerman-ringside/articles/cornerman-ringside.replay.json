@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.replay",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev7",
+ "title": "Two faults that dev6 mends",
+ "summary": "dev6, Claude (Opus 5.6). 1. One person with two books: the key of each context~tool call did not name the book, and the core makes the inner request id from tenant, account, plugin and key only. So a call for the second book was refused with CONFLICT, or was given the answer that the first book had got. The key is now BOOK/sN.M. 2. A use of the product that was refused in the middle of check or inorder was not kept among the answers. When the call went on after MORE, the next answer was taken for it: dev5 said 3 of 3 proven where one step had been refused. A refusal now keeps its place (RpTarget, methods refused and again). tests/replay.rex drives the desk alone with a product that refuses on demand: dev5 passes 12 of 16, dev6 16 of 16. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "Any plugin that uses context~tool must put into its key everything that makes two calls different, or the second gets the answer of the first.",
+  "The keys are new: a call that waited under dev5 asks its product again. Drop an open task before the change."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/plugin/ringside/RpSurface.cls",
+   "sha256": "ab4cdc6bb99762edfdc9482796e910ad40e861351e7da646dd460d2769189058"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/tests/replay.rex",
+   "sha256": "0bd503a5cc66dd2c95d9d6fb119583bdfbe6868625cbcd63db9591adf0511de6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev7/tests/expected.txt",
+   "sha256": "f966e6bae2d5c8cbe020ec6ef87e76695e5c6bf16d3d39d805e332fefc2b89a4"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.uses",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.cage",
+  "cornerman-ringside.verbs",
+  "cornerman-ringside.voice",
+  "cornerman-ringside.order",
+  "cornerman-ringside.evidence"
+ ]
+}
