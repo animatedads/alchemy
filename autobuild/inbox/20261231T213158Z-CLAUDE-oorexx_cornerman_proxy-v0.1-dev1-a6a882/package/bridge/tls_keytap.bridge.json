@@ -1,0 +1,5 @@
+{"schema":"oorexx.foreign/0.14",
+ "library":{"provider":"native","path":"../native/libtls_keytap.so","threading":"thread-safe","affinity":"none"},
+ "functions":{
+  "install":{"symbol":"keytap_install","return":"i32","args":[{"type":"pointer","object":"SSL_CTX"}]},
+  "take":{"symbol":"keytap_take","return":"i32","args":[{"type":"pointer","object":"SSL_CTX"},{"type":"pointer","direction":"out"},"i32"]}}}
