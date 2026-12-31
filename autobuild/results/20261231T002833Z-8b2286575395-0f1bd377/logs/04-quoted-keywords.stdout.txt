@@ -1,0 +1,11 @@
+PASS fetch-first literal stored: x FETCH FIRST 5 ROWS ONLY
+PASS optimize literal stored: x OPTIMIZE FOR 2 ROWS now
+PASS quoted IN compound search
+PASS quoted fetch search
+PASS real FETCH FIRST still limits: 2
+PASS real OPTIMIZE FOR stripped: 4
+PASS IN numeric list: 2
+PASS IN string list: 2
+PASS NOT IN list: 2
+PASS IN list compound with quoted keyword
+ALL PASS quoted-keywords
