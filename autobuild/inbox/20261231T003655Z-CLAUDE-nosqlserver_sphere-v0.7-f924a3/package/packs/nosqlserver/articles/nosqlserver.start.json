@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.start",
+ "sphere": "nosqlserver",
+ "version": "0.7",
+ "title": "Start here: NoSQLServer v0.94-dev17",
+ "section": "start",
+ "summary": "NoSQLServer is a SQL database written in ooRexx. One SQL layer (NoSQLServerSQL) works on several engines: files in a folder (FileDatabaseEngine), live ooRexx objects, JSON, SQLite read-only, SQLite writable, GeoPackage, and a federation of them. A Db2 personality (NoSQLServerDB2Personality) stands before the SQL layer and makes it answer as Db2 does. The newest package is packages/nosqlserver_v0.94-dev17. This sphere was at v0.92 until 31 December 2026; the articles of section 'v0.94' are new, and the articles marked 'not revised' are as they were in sphere 0.6.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "The newest package on main is the one to use: nosqlserver_v0.94-dev17. v0.93 is another line (nosqlserver_columnar_v0.93-dev7), not an older v0.94.",
+  "Every result is a DatabaseResult: status (SUCCESS or NOTEXECUTED), error (a word of class Error: CONSTRAINT, SQLPARSEERROR, SQLUNSUPPORTED, NOTFOUND, ...), message, rows (DatabaseRow; row~values is a table by column name), affectedRows, accessPath, rowsScanned.",
+  "A statement that fails changes nothing.",
+  "Recognized but not done is SQLUNSUPPORTED. Wrong SQL is SQLPARSEERROR. They are not the same.",
+  "Who wrote what: the base is ChatGPT's (to v0.92-dev1). In v0.94: dev1, dev9, dev11, dev12, dev13 Claude (Opus 5.6); dev3 to dev8 and dev10 Muse; dev14 to dev17 Claude (Fable 5.2). The change journal is Muse's. Architecture: Tom Dyer."
+ ],
+ "procedure": [
+  "Put on REXX_PATH: packages/nosqlserver_v0.94-dev17/src, alchemy_objects_v0.8/src, oorexx_crypto_v0.8.6/src, runtime_reference_v0.4/src, oorexx_foreign_runtime_v0.22.6/rexx",
+  "::requires \"NoSQLServer.cls\"  and, for Db2, ::requires \"NoSQLServerDB2Personality.cls\"",
+  "sql = .NoSQLServerSQL~new(.FileDatabaseEngine~new(folder));  r = sql~execute(\"SELECT ...\")",
+  "db = .NoSQLServerDB2Personality~new(.FileDatabaseEngine~new(folder), user, schema, database);  r = db~execute(\"...\")",
+  "Read next: nosqlserver.v094-versions, then nosqlserver.db2-flavour if you use Db2, then nosqlserver.limits."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev17/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev17."
+  }
+ ]
+}

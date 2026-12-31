@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.db2-flavour",
+ "sphere": "nosqlserver",
+ "version": "0.7",
+ "title": "The Db2 flavour: what NoSQLServerDB2Personality does",
+ "section": "v094",
+ "summary": "The Db2 personality takes Db2's spellings, keeps the lengths of columns, refuses what Db2 refuses, and gives SYSCAT and SYSIBM views. The measure is what Db2 does. Nothing was compared with a real Db2 or IBM i: where this article says 'as Db2', that is from IBM's books.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Types: SMALLINT, BIGINT, INT are INTEGER (no range is checked). NUMERIC and DEC are DECIMAL. CHAR VARYING is VARCHAR. TIMESTAMP is DATETIME. CLOB is TEXT.",
+  "VARCHAR(n): a text longer than n is refused: 'CONSTRAINT: Value too long for column NAME: 6 characters, and the column has 5' (SQLSTATE 22001 in Db2). Blanks at the end do not count; the text is cut to n.",
+  "CHAR(n): always n characters, filled with blanks. CHAR alone is CHAR(1). LENGTH is n. In an expression it has its blanks: A || '!' is 'ab   !'.",
+  "Comparing texts (dev15 to dev17): CHAR and VARCHAR compare without the blanks at their end, in =, <>, IN, column beside column, and joins. LIKE sees the blanks: C LIKE 'AB' does not find AB in CHAR(5); C LIKE 'AB%' does.",
+  "DECIMAL(p,s) (dev17): digits behind the point beyond s are cut, not rounded. More than p - s digits before the point: 'CONSTRAINT: Value out of range for column P: 1000, and the column is DECIMAL(5,2)' (SQLSTATE 22003). 1.5 is kept and shown as 1.50.",
+  "Special registers are values in every statement: USER, CURRENT USER, CURRENT_USER, SESSION_USER, SYSTEM_USER, CURRENT DATE, CURRENT TIME, CURRENT TIMESTAMP, CURRENT SCHEMA, CURRENT SERVER. So USER is not a column name here. 'USER' in quotes is the text.",
+  "VALUES is a statement (dev17): VALUES 1 / VALUES (1, 'A'), (2, 'B'). Columns are named 1, 2, ... SELECT ... FROM SYSIBM.SYSDUMMY1 works too.",
+  "The table says how it behaves: length, fixed, padded, precision and scale are in table.yaml. A table made before the version that added a key behaves as before. The plain SQL layer reads the keys but does not refuse or cut; set enforceLengths on it to get that.",
+  "Transactions: db~transaction gives RR (serializable snapshot). UR, CS and RS are SQLUNSUPPORTED, because the engine cannot do them faithfully. Identity columns are SQLUNSUPPORTED.",
+  "Names of constraints and indexes are in SYSCAT.INDEXES, SYSCAT.INDEXCOLUSE and the other catalog views; for SQLite they are kept in <database>.db2.yaml."
+ ],
+ "procedure": [
+  "db = .NoSQLServerDB2Personality~new(engine, \"ANN\", \"SHOP\", \"SHOP\")   -- user, current schema, database",
+  "r = db~execute(\"CREATE TABLE P (NAME CHAR(10), WIDE VARCHAR(30), N DEC(5,2) NOT NULL, PRIMARY KEY (N))\")",
+  "if r~status \\== .Error~SUCCESS then say r~error r~message"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev17/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev17."
+  }
+ ]
+}
