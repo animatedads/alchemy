@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project. All rights reserved.
+# Made available under the terms of the Common Public License v1.0
+# (CPLv1.0.txt; https://www.oorexx.org/license.html).
+# page steps: sha256 ccb4db807e00f42a205534575da6d080c1752d7ec5db3b626cd177544f79c099 (ooPaint v0.3.0: oodialog-wasm a34ec04 to 99933d4)
+# Qt dialect of oodialog-wasm tests/t42_oopaint.steps (ooPaint v0.3.0, oodialog-wasm a34ec04): the demo, a stroke, undo,
+# then File, Exit and "No" to saving.
+wait .ood-dlg >> text=Paint the demo
+sleep 9000
+expect checks ==> Tilt the canvas (watercolour runs)=false, Show the sketch=true
+shot t42_oopaint_demo
+mouse down .ood-dlg .ood-c >> nth=0 @ 60 300
+mouse move .ood-dlg .ood-c >> nth=0 @ 160 270
+mouse move .ood-dlg .ood-c >> nth=0 @ 260 320
+mouse move .ood-dlg .ood-c >> nth=0 @ 360 280
+mouse up .ood-dlg .ood-c >> nth=0 @ 440 300
+sleep 1500
+shot t42_oopaint_stroke
+click .ood-dlg >> text=Undo
+wait .ood-dlg >> text=/Undone: repainted \d+ commands/
+# v0.39.0: the status line goes to the log, so a run says how long the undo took (the ooPaint chat asked, REQ-00016929)
+expect statics Undone ==> /^Undone: repainted \d+ commands, \d+ marks, in [\d.]+ s\.$/
+shot t42_oopaint_undo
+click .ood-menubar >> text=File
+shot t42_oopaint_menu
+click .ood-menu >> text=Exit
+wait .ood-msgbox >> text=Save them first?
+click .ood-msgbox >> text="No"
