@@ -1,0 +1,51 @@
+ /*# note: SNAP */
+ /*# note: SIZE_LOST */
+ /*# note: CONDITION_NO_UNIT */
+ /* answers worked out by hand: the forms of DO, LEAVE and ITERATE with a label, SELECT, conditions */
+ LP: PROCEDURE OPTIONS(MAIN);
+   DCL (I, J, N, S) FIXED BIN(15);
+   DCL OUT CHAR(60) VARYING INIT('');
+   DO I = 1, 3, 5 TO 9 BY 2, 20 WHILE(I < 0), 30;
+     OUT = OUT || TRIM(CHAR(I)) || ' ';
+   END;
+   PUT SKIP LIST(OUT, I);                      /* 1 3 5 7 9 30   and I = 30 */
+   OUT = '';
+   DO I = 10 TO 1 BY -3; OUT = OUT || TRIM(CHAR(I)) || ' '; END;
+   PUT SKIP LIST(OUT, I);                      /* 10 7 4 1   I = -2 */
+   OUT = '';
+   DO I = 1 REPEAT I * 2 UNTIL(I >= 16); OUT = OUT || TRIM(CHAR(I)) || ' '; END;
+   PUT SKIP LIST(OUT, I);                      /* 1 2 4 8 16   I = 16 */
+   N = 0;
+   DO UNTIL(N >= 0); N = N + 1; END;
+   PUT SKIP LIST(N);                           /* 1 */
+   DO WHILE(N < 0); N = N + 1; END;
+   PUT SKIP LIST(N);                           /* 1 */
+   S = 0;
+ OUTER: DO I = 1 TO 5;
+     DO J = 1 TO 5;
+       IF J = 3 THEN ITERATE OUTER;
+       IF I = 4 THEN LEAVE OUTER;
+       S = S + I * J;
+     END;
+   END OUTER;
+   PUT SKIP LIST(S, I, J);                     /* (1+2)*(1+2+3) = 18, I = 4, J = 1 */
+   DO I = 1 TO 3;
+     SELECT(I);
+       WHEN(1, 3) PUT SKIP LIST('ODD', I);
+       OTHERWISE PUT SKIP LIST('EVEN', I);
+     END;
+   END;
+   BEGIN;
+     DCL A(N + 2) FIXED BIN(15);               /* N is 1: three elements */
+     A = 4;
+     PUT SKIP LIST(HBOUND(A, 1), SUM(A));      /* 3 12 */
+   END;
+   ON SIZE SNAP PUT SKIP LIST('SIZE SEEN');
+   (SIZE): BEGIN; DCL T FIXED DEC(2); T = 5; T = T * 30; END;
+   PUT SKIP LIST('AFTER');
+   REVERT SIZE;
+   ON ERROR BEGIN; PUT SKIP LIST('ERROR', ONCODE); GO TO X; END;
+   SIGNAL SIZE;
+ X: (NOSIZE): BEGIN; DCL T FIXED DEC(2) INIT(5); T = T * 30; PUT SKIP LIST('NOSIZE WENT ON'); END;
+   SIGNAL CONDITION(MINE);
+ END LP;

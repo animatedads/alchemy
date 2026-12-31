@@ -1,0 +1,41 @@
+ RF: PROCEDURE OPTIONS(MAIN);
+   /* REFER: a record whose length is written in the record. At ALLOCATE */
+   /* the sizes come from M and L and are put into N and LEN; when the   */
+   /* record is read again they come from N and LEN in the record, and   */
+   /* M and L (99 by then) are not looked at.                            */
+   DCL 1 REC BASED(P),
+         2 KIND  CHAR(1),
+         2 N     FIXED BINARY(15),
+         2 LEN   FIXED BINARY(15),
+         2 ITEM(M REFER(N)) CHAR(3),
+         2 TEXT  CHAR(L REFER(LEN));
+   DCL (P, Q) POINTER;
+   DCL (M, L, I) FIXED BINARY(15);
+   DCL OUT FILE RECORD OUTPUT;
+   DCL INF FILE RECORD INPUT;
+   DCL MORE BIT(1) INIT('1'B);
+   M = 2; L = 5;
+   ALLOCATE REC;
+   KIND = 'A'; ITEM(1) = 'ONE'; ITEM(2) = 'TWO'; TEXT = 'HELLO';
+   PUT SKIP LIST(REC.N, REC.LEN, HBOUND(ITEM, 1), LENGTH(TEXT), STORAGE(REC));
+   OPEN FILE(OUT) TITLE('WORK');
+   WRITE FILE(OUT) FROM(REC);
+   FREE REC;
+   M = 3; L = 2;
+   ALLOCATE REC;
+   KIND = 'B'; ITEM(1) = 'UNO'; ITEM(2) = 'DOS'; ITEM(3) = 'TRE'; TEXT = 'HI';
+   WRITE FILE(OUT) FROM(REC);
+   FREE REC;
+   CLOSE FILE(OUT);
+   M = 99; L = 99;
+   ON ENDFILE(INF) MORE = '0'B;
+   OPEN FILE(INF) TITLE('WORK');
+   READ FILE(INF) SET(Q);
+   DO WHILE(MORE);
+     PUT SKIP LIST(Q->KIND, Q->N, Q->LEN, Q->TEXT);
+     DO I = 1 TO Q->N;
+       PUT LIST(Q->ITEM(I));
+     END;
+     READ FILE(INF) SET(Q);
+   END;
+ END RF;
