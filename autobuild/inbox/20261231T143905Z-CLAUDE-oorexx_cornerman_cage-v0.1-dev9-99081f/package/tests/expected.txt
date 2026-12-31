@@ -1,0 +1,16 @@
+v0.1-dev6, 30 December 2026, 22:50 UTC. Claude (Fable 5.2). Written before the code of dev6 and put into the package only after it, because of a mistake in my command: the package had no file of expectations before. Steel Cage core v0.1-dev7 has the model line "user NAME MACHINE..." (found by the screen designer chat, REQ-00017055).
+B20 The tool user makes a user for people on machines of a kind that has users (its card says so with the word users): today the AS/400. Left out, "on" means every machine that can have one. The design's text has the line user NAME MACHINE..., after the pairs, and the text read again is the same design.
+B21 Refused: a name that is not 1 to 10 letters and digits beginning with a letter, a name that begins with Q (those are the system's), a machine of a kind without users, a machine that is not there.
+B22 When a machine gets another name the user follows it; when it is removed the user loses it, and a user on no machine is gone. remove takes a user away.
+B23 In a network that runs, a person signs on at a terminal as that user (the cage's password), and not with a name that is no user.
+
+v0.1-dev7, 31 December 2026, 12:55 UTC. Claude (Sonnet 5.6), after the handover of Claude (Fable 5.2). Written before the code.
+B24 Inside Cornerman, a call of cage.user over MCP makes the user, and cage.read gives a design text that holds the line "user CLERK9". cage.user with a name that begins with Q is refused with INVALID_ARGUMENT or REFUSED.
+B25 The builder runs on core v0.1-dev45. A newer pin of the machines or of Virtual AD is taken only if every suite passes with it.
+
+v0.1-dev8, 31 December 2026, 13:40 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer. A fault of dev7: machines v0.1-dev37 reads "Folder PATH from $NAME" and "Databases in $NAME" from the host's environment, and the builder let these words through, because they need no slash.
+B26 The words of a machine that a user gives (a model as text, place, change) are refused with INVALID_ARGUMENT when they hold "$", "Folder " or "Databases in", in any case of letters. Nothing of a host's folder or environment can be named in a design.
+
+v0.1-dev9, 31 December 2026, 14:35 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+B27 A card "mssql" places a Windows Server with Ganger (mssqlshim v0.1-dev8, machines v0.1-dev37, nosqlserver v0.94-dev19). The example "sqlshop" opens ready, starts, and sqlcmd on its Windows machine makes a database and a table, inserts a row and reads it back; sqlcmd on its Linux machine reads the same row. The Ringer example "till" still works on nosqlserver dev19.
+B28 The words a user gives are also refused when they hold "Library ": machines from v0.1-dev39 read "Library NAME from FOLDER." from the host.
