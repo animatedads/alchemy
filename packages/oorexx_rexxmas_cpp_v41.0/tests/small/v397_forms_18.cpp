@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{3,1,2}; std::sort(std::make_reverse_iterator(v.end()), std::make_reverse_iterator(v.begin())); for (int x : v) std::cout << x; std::list<int> l{1,2,3}; auto r = std::make_reverse_iterator(l.end()); std::cout << *r; return 0; }

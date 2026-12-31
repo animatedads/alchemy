@@ -1,0 +1,2 @@
+ 
+int main(){ int x{}; int y{5}; int z = {6}; int w(7); double d{}; std::string s{}; std::string t{"ab"}; std::string u(3, 'c'); std::string v{3, 'c'}; std::vector<int> a(3); std::vector<int> b{3}; std::vector<int> c(3, 1); std::vector<int> e{3, 1}; int* p{}; bool f{}; char ch{}; std::cout<<x<<y<<z<<w<<d<<s.size()<<t<<u<<v.size()<<a.size()<<b.size()<<c.size()<<e.size()<<(p == nullptr)<<f<<int(ch); return 0; }
