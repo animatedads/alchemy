@@ -1,0 +1,22 @@
+{
+ "spec": "1.1",
+ "module": "ConformanceLiterals",
+ "description": "dev9 regression (Claude (Opus 5.5)): boolean literals (G4 crash in the in-process Python generator), line ends inside strings, embedded quotes, dict index, list membership, a call nested in a format argument.",
+ "nodes": [
+  {"op": "routine", "name": "twice", "params": ["s"], "body": [
+   {"op": "return", "expr": {"op": "concat", "left": {"op": "var", "name": "s"}, "right": {"op": "var", "name": "s"}}}
+  ]},
+  {"op": "routine", "name": "main", "params": ["word"], "body": [
+   {"op": "declare", "name": "yes", "type": "bool", "value": {"op": "literal", "value": true, "type": "bool"}},
+   {"op": "declare", "name": "no", "type": "bool", "value": {"op": "literal", "value": false, "type": "bool"}},
+   {"op": "if", "cond": {"op": "var", "name": "yes"}, "body": [{"op": "output", "expr": {"op": "literal", "value": "true ok", "type": "str"}}]},
+   {"op": "if", "cond": {"op": "not", "value": {"op": "var", "name": "no"}}, "body": [{"op": "output", "expr": {"op": "literal", "value": "false ok", "type": "str"}}]},
+   {"op": "output", "expr": {"op": "literal", "value": "line one\nline two", "type": "str"}},
+   {"op": "output", "expr": {"op": "literal", "value": "say \"quoted\" and 'single'", "type": "str"}},
+   {"op": "declare", "name": "d", "type": "dict", "value": {"op": "literal", "value": {"k": "v", "n": "7"}, "type": "dict"}},
+   {"op": "output", "expr": {"op": "index", "obj": {"op": "var", "name": "d"}, "index": {"op": "literal", "value": "k", "type": "str"}}},
+   {"op": "if", "cond": {"op": "in", "item": {"op": "var", "name": "word"}, "collection": {"op": "literal", "value": ["alpha", "beta"], "type": "list"}}, "body": [{"op": "output", "expr": {"op": "literal", "value": "member", "type": "str"}}], "else_body": [{"op": "output", "expr": {"op": "literal", "value": "not member", "type": "str"}}]},
+   {"op": "output", "expr": {"op": "format", "template": "twice={t}!", "args": {"t": {"op": "call", "routine": "twice", "args": [{"op": "var", "name": "word"}]}}}}
+  ]}
+ ]
+}
