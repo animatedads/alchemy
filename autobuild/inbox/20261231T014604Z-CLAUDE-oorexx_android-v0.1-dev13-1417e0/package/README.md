@@ -1,0 +1,343 @@
+# oorexx_android 0.1-dev13
+
+ooRexx as a proper Android app: no Termux, built off the phone with the NDK.
+
+Architecture: Tom Dyer. Coding: Claude (Fable 5.2). Written by: Claude (Fable 5.2).
+Lane: oorexx-android. Licence: CPL v1.0.
+
+## 0.1-dev13: native paint measured on the phone; a combo's false event; leftovers cleared
+
+On Tom Dyer's phone, 31 Dec 2026 01:43 to 01:45, 0.1-dev12 (evidence/
+nativepaint-on-phone-20261231.jpg): nativepaint.rex. "ooRexx" written by finger in three
+colours; his words: "Silky smooth". The line: "TIMING 869 stroke pieces, 2265 points: 7.64 ms
+a piece in Rexx and across". So a touch event handled in Rexx, with its drawing sent across
+and awaited, costs 7.6 ms, under one screen frame (16.7 ms); when Rexx is busy Android
+gathers the points (2.6 a piece here) and none is lost. This is the measure wanted against
+ooPaint through the web view, which works and is not responsive enough. dev12's root.size
+fix is confirmed by the same run (the canvas and buttons were laid out before the tab was
+ever shown).
+
+The same console showed "combo said 1" during nativepaint: an event of nativekit.rex's combo,
+delivered to nativekit's handler. Two faults of mine:
+- A combo's false event. Android tells of a combo's selection at each layout; NativeViews
+  suppressed only the first telling. It now keeps the position the program knows and
+  reports only a change from it.
+- Leftovers. A program run from the console that is halted, or stops on an error, leaves
+  its views, their handlers and their waiting events to the next program in that console.
+  .Android~clear now also throws away the events that wait, and the samples call it when
+  they start as well as when they end.
+Compiled; the stand-in's checks pass as before (16 of 16, 6 of 6).
+
+## 0.1-dev12: the Native tab's size before it is shown
+
+On Tom Dyer's phone, 31 Dec 2026 01:41, 0.1-dev11: nativekit.rex stopped with "Error 98.900:
+Android: canvas.draw: the canvas has no size yet: place it first". Cause: root.size answered
+0 0, because the Native tab has no size until it has been shown once, and the sample laid
+every view out from that size (a width of minus 32 dp). nativepaint.rex had the same fault.
+The stand-in answers a fixed 800 x 1000 and so could not show it: layout is the part of
+Android the stand-in does not model. Fix: before the tab has a size, root.size answers with
+the size of the frame it will fill. Compiled; the phone is the test.
+
+## 0.1-dev11: .Android second slice: the common views, a canvas, touch, keys, box, file picker
+
+Direction (Tom Dyer, 31 Dec 2026): get .Android working properly next; an own keyboard with
+arrows or a mouse mode may be needed for ooDialog programs, after that. His report on dev9
+and dev10: the keyboard on the Dialogs tab "pops up and disappears occasionally"; the
+studio's file dialog opens but cannot be worked, "double click not registering".
+
+- Kinds of view now: label, button, edit, memo, check, radio, list, combo, progress, slider,
+  image, panel, scroll, canvas (java/.../NativeViews.java, CanvasView.java).
+- A canvas keeps its picture; a program sends only what is new (commands C W S X L P R F O E
+  T, see android.cls). savePicture writes a PNG; pixel reads one back.
+- Events: click, change, select, touch (down, move with every point Android gathered, up),
+  key. The Native tab's own: resize, after a rotation or the keyboard.
+- .Android~messageBox (one to three buttons, waits for the answer), .Android~pickFile
+  (Android's picker; the file is copied to the cache and its path is the answer),
+  showKeyboard, hideKeyboard, rootSize, rootColor, onRoot. Events of views that arrive
+  while a box or the picker waits are kept and delivered afterwards.
+- A selection or a check the program makes itself is not an event (no echo to chase).
+- samples: nativekit.rex (every kind, the box, the picker), nativepaint.rex (finger paint;
+  prints what a stroke piece cost), androidcheck.rex now 16 checks and a stroke timing.
+- The page bridge (assets/web/oodbridge.js, this lane's file): two taps on one spot within
+  450 ms make a dblclick when the web view sent none. ooDialog's page is not touched.
+
+### Tested for 0.1-dev11
+
+- On the stand-in (bionic, ANDROIDFAKE=1): ANDROIDCHECK 16 passed, 0 failed; ANDROIDEXTRA
+  (tests/androidextra.rex: box, picker, kept events, a refused operation) 6 passed, 0 failed;
+  nativekit.rex and nativepaint.rex build their screens and wait. The stand-in knows every
+  new operation by the same name.
+- audit_apk.rex: 254 checks, 0 failed (tests/audit-0.1-dev11.txt). Pitfall lint: clean.
+- Not run: all Java of this slice (about 450 lines: views, canvas, touch, dialog, picker)
+  and the dblclick shim. Compiled, in the APK; the phone is the test.
+- Not done: the keyboard that pops up and goes on the Dialogs tab (dev9's asking-back is
+  the likely cause of the popping; left as it is until the own keyboard is decided);
+  menus, tabs, tree and table views, images on buttons, fonts by name, drag and drop.
+
+## 0.1-dev10: two fingers magnify the Dialogs page
+
+On Tom Dyer's phone, 31 Dec 2026 01:21, 0.1-dev9 (evidence/studio-on-phone-20261231.jpg):
+OodStudio.rxa installed and ran. The ooDialog Designer's studio came up complete in portrait;
+a text and a push button were put on the form, one line of code was typed for the button's
+click, the flow chart of it was drawn, and the program was run ("MyDialog.rex ended (2)").
+His words: "It works ... I have been able to (with very precise movements) use a tiny screen
+to write a tiny bit of code". The page kept its keyboard-up height with the keyboard away,
+as dev9 intends. The studio's 962-unit window is drawn 411 wide, under half size: usable
+only with great care.
+
+- The Dialogs page takes the pinch: two fingers magnify and move it (the web view's own
+  zoom, no buttons shown). Compiled only; whether the page's own touch handling lets the
+  pinch through is for the phone to say.
+
+## 0.1-dev9: the keyboard stays on the Dialogs tab, and the page does not jump
+
+Requirement (Tom Dyer, 31 Dec 2026): on the Dialogs tab keep the keyboard on screen if
+possible, to stop things jumping. Cause of the jumping: a web view gives the keyboard a
+connection only while a text field of the page has the focus, so the keyboard went and came
+as the focus moved between a field and a button, and the window was resized each time.
+
+- java/.../OodWebView.java: with the setting on, the view is always something to type into
+  (keys arrive as key events when no field has the focus), and the keyboard is told not to
+  take the whole screen in landscape.
+- MainActivity: the keyboard is asked for when the Dialogs tab comes forward, and asked back
+  (once, not in a loop) when the page sends it away. The keyboard's height is learnt the
+  first time it shows, for portrait and for landscape, and kept; from then on the page has
+  the height the screen has with the keyboard up, whether the keyboard is up or not.
+- Menu: "Keep keyboard on Dialogs" (on at first, remembered) turns both off, for a big
+  dialog that wants the whole screen.
+- Limits: the first showing of the keyboard after installation still moves the page once
+  (its height is not known before); the Back key hides the keyboard until the page is
+  touched or the tab is shown again, and the page keeps its size meanwhile.
+- Tested: compiled, in the APK (audit 252 checks, 0 failed). Not run: Android's keyboard
+  cannot be run here; the phone is the test.
+
+## 0.1-dev8: .Android measured on a phone; the Rexx Parser; the designer as a test app
+
+On Tom Dyer's phone (Samsung SM-G715FN, Android 13, SDK 33), 31 Dec 2026, 0.1-dev7:
+nativehello.rex showed its views on the Native tab and counted 7 presses; SELFTEST 29 of 29,
+OODCHECK 6 of 6. androidcheck.rex twice: 9 of 10, then 10 of 10. The check that failed was
+wrong, not the app (see below). The timings:
+
+| | run 1 | run 2 |
+|---|---|---|
+| 1000 view operations in one crossing, queueing included | 130.5 ms (0.13 ms each) | 129.5 ms |
+| 200 crossings of one operation (.Android) | 0.60 ms each | 0.88 ms each |
+| 200 crossings to the web view (ooDialog's path today) | 3.63 ms each | 3.63 ms each |
+
+A crossing to native code costs a quarter to a sixth of a crossing to the web view, and an
+operation in a batch about a 28th. NativeViews.java is now run, not only compiled: device
+info, clipboard, text measure, label, button, edit, click and change events, the tab.
+
+- Fault in dev7's check, mine: it compared the time of 1000 batched operations with the time
+  of 200 single ones, two totals of different counts, so it passed or failed with the phone's
+  mood. It now compares the cost of one operation each way, and times the queueing in Rexx
+  apart from the crossing.
+- Fault since dev1: the app unpacked assets/rexx flat, so parser.cls was there without its
+  parser/ folder and could not load (Error 43.901). Found by running the ooDialog Designer.
+  Assets.java now unpacks folders; the APK carries parser/ (66 files).
+- samples/OodStudio.rxa: the ooDialog Designer's studio (oorexx_oodialog_designer v0.92:
+  src, layouts, data, examples, plugins, unchanged; 177 files, 0.9 MB) as a second, heavier
+  test application (Tom Dyer, 31 Dec 2026). Run here by native ooRexx on bionic behind the
+  page in Chromium: the studio's window came up complete, at 1000x700 and at the phone's
+  411x800 (scaled to the width). Not yet run on a phone.
+
+## 0.1-dev7: the .Android class and native views
+
+Decision (Tom Dyer, 31 Dec 2026): the .Android class first, then ooDialog's native renderer on
+it; fixed view primitives, not a reflective bridge to Java.
+
+- assets/rexx/android.cls: `.Android`. The device (info, locale, density, screen, toast,
+  title, clipboard, text measurement) and native views (label, button, edit, check, panel;
+  place, text, font, colour, enable, show, events as messages, pump and stop).
+- Batching is the design: an operation that needs no answer waits in a list, and the list
+  crosses to Android's main thread in one call, when an answer is needed, when events are
+  waited for, or on flush. Android allows view work only on that thread.
+- java/.../NativeViews.java does the operations by name on the main thread, one answer each;
+  a third tab, Native, holds the views and comes forward when a program makes its first one.
+  A program's views go when it ends.
+- native: routines AndroidBatch and AndroidEvent in the in-process package orxhost.
+- samples: nativehello.rex (a label, a field, two buttons) and androidcheck.rex (10 checks
+  without a finger, and TIMING lines: 1000 operations in one crossing, 200 crossings of one
+  operation, 200 crossings to the web view).
+
+### Tested for 0.1-dev7
+
+- androidcheck.rex against the stand-in in tests/hosttest (ANDROIDFAKE=1: the same operations
+  by name, kept in a table): ANDROIDCHECK 10 passed, 0 failed. This tests android.cls, the
+  wire and the routines. It does not test NativeViews.java, which has only been compiled:
+  Android's view classes cannot run here.
+- audit_apk.rex: 251 checks, 0 failed (tests/audit-0.1-dev7.txt). Pitfall lint: clean.
+- Not rerun for dev7: the ooDialog suite (js.cls and the bridge are unchanged from dev6).
+
+On Tom Dyer's phone, 31 Dec 2026, 0.1-dev6: ooPaint.rxa opened, installed and ran; "it works",
+and it is not responsive enough for painting.
+
+## 0.1-dev6: applications in one file (.rxa), and the suite at 115 of 117
+
+- **.rxa**: a Rexx application in one file, as a .jar is a Java one: a ZIP with
+  RXA-INF/MANIFEST (Name, Main, Arguments, Needs, Windows-Names). RXA.md is the format.
+  The app opens one ("Open script or app"), checks it, unpacks it into its own storage
+  (files/rexx/apps/NAME), and runs its Main as the main program with the application's
+  folder current. "Apps" lists the installed ones. tools/rxa.rex packs, lists, checks and
+  unpacks on a PC. samples/ooPaint.rxa is ooPaint 0.9.0 (animatedads/oorexx d824c8a6,
+  oodialog-wasm/demos/oopaint, its two files unchanged) packed with it.
+- Programs run in turn: an application is the main program, so the console ends, the
+  application runs, and the console comes back when it has ended.
+- winnames.cls: Windows file names on a POSIX file system (rc\calc.rc, any case), the rule
+  of ooDialog/WASM's site/oodfiles.js in ooRexx. An .rxa asks for it with Windows-Names: yes.
+- Host: a program that points .output, .error, .traceOutput or .input somewhere else now
+  keeps its lines (the host's exit took them; ooRexxTry collects its SAY lines that way).
+- Bridge: a page function added after the first call is found (the name list was kept).
+
+### Tested for 0.1-dev6
+
+- ooDialog/WASM's suite, native ooRexx behind headless Chromium 159: 115 passed, 2 failed,
+  of 117 (tests/oodsuite-native-0.1-dev6.txt). 0.1-dev5 had 110. The five gained:
+  t16_winnames and treeViewCustomDraw (winnames.cls), t45_dropfiles (the bridge fault),
+  ooRexxTry_run and fc08_watch (the redirection fault). The two left, t54_oopaint_sketch and
+  t55_oopaint_drop, wait for a status line that says "JavaScript kernels"; why the native
+  run does not show it is not confirmed.
+- ooPaint.rxa: packed, checked and unpacked with tools/rxa.rex; run as an application by
+  tests/hosttest (--dir, --arg demo) against the page: its window came up and the demo
+  picture was painted. A manifest with a bad Name and a Main outside the archive is refused.
+- audit_apk.rex: 247 checks, 0 failed (tests/audit-0.1-dev6.txt). Pitfall lint: clean.
+- Not tested: the Java side of .rxa (the ZIP reader, the Apps list, programs in turn) has
+  only been compiled; ooPaint on a phone; an .rxa with Windows-Names on a phone.
+- On the phone, dropped files cannot work yet: oodWeb.cls writes them to /drop, which an
+  Android app cannot make.
+
+On Tom Dyer's phone, 31 Dec 2026, 0.1-dev5: the Console and Dialogs tabs are independent;
+the console shows while a dialog is open on the other tab.
+
+## 0.1-dev5: ooDialog in the app
+
+- ooDialog runs in the app. The dialogs are drawn by ooDialog/WASM's own page runtime
+  (oodialog-web.js, carried inside its oodWeb.cls) in an Android WebView; the program and
+  ooDialog's classes run in the native interpreter. Nothing of ooDialog/WASM is changed:
+  oodialog/ holds its six files as they came (v0.43.2, animatedads/oorexx d824c8a6).
+- assets/rexx/js.cls supplies the four things oodWeb.cls uses of js.cls, as the Qt6
+  renderer's js.cls does, and forwards every renderer call to the page by name, so a call a
+  later oodWeb.cls adds needs nothing new here. assets/web/oodbridge.js is the page side.
+- native: three routines in an in-process package "orxhost" (AndroidWebEval, AndroidWebNext,
+  AndroidJsString), registered with the interpreter, so nothing is loaded by name.
+- Screen: tabs. Design rule (Tom Dyer, 30 Dec 2026): the console is always there; each
+  display is a tab beside it and none takes the screen from it. Tabs now: Console, Dialogs.
+- Menu: "ooDialog samples" (oodhello, controls, views, menu, oodcheck); Self-test also runs
+  oodcheck.rex, an ooDialog check that needs no finger.
+- 0.1-dev4 was the same without tabs (the page took the whole screen); it was not submitted.
+
+### Tested for 0.1-dev5
+
+With the Android x86_64 build on Android 9's C library, tests/hosttest as the app's host and
+headless Chromium 159 standing in for the WebView (tests/webbridge.py):
+
+- ooDialog/WASM's own suite, its tests, steps and expected output unchanged
+  (tests/run-oodsuite.sh, the groups of its tools/oodsuite.sh, printing left out):
+  110 passed, 7 failed, of 117.
+- The 7: t16_winnames (Windows file names: the page-side helper that adds them to the WASM
+  file system has no native counterpart yet); t45_dropfiles (dropPath and the other drop
+  calls are for the renderer to supply; not written); t54_oopaint_sketch, t55_oopaint_drop,
+  fc08_watch, treeViewCustomDraw, ooRexxTry_run: not investigated.
+- samples/oodhello.rex with its steps, samples/oodcheck.rex: pass.
+- audit_apk.rex: 244 checks, 0 failed (tests/audit-0.1-dev5.txt). Pitfall lint: clean.
+
+On Tom Dyer's phone, 30 Dec 2026:
+
+- 0.1-dev2: Open script ran hello.rex; prompts, font and the toast (ADDRESS ANDROID) worked;
+  Self-test: SELFTEST 29 passed, 0 failed.
+- 0.1-dev4: oodhello.rex and controls.rex showed their dialogs and their events came back;
+  oodcheck.rex: OODCHECK 6 passed, 0 failed.
+- Seen there: the date picker shows the US short date. The format is fixed in the page
+  runtime (SHORT: M/d/yyyy); raised with lane oodialog_wasm.
+
+Not tested: the tabs of 0.1-dev5 on a phone; views.rex and menu.rex on a phone; the WebView
+with a dialog larger than the screen; the soft keyboard over a dialog.
+
+## 0.1-dev3
+
+One correction to 0.1-dev2: selftest.rex failed on its second run on Linux, because Linux
+keeps a named semaphore after its last close and the test asked to create it again. It now
+opens and resets a name left behind. Android was not affected. 0.1-dev2 was submitted with
+that fault because the submit command did not stop when the test before it failed; the
+dev3 submit script stops on the first failure.
+
+## New in 0.1-dev2
+
+- Open a Rexx script: the menu's "Open script" picks a file anywhere on the phone, copies it
+  into the app (files/rexx/scripts) and has the console call it. "Scripts" lists the ones
+  already opened. A file manager's "open with" works for .rex files where the file manager
+  gives the name.
+- ADDRESS ANDROID: a command environment that reaches the app. Commands so far: toast TEXT,
+  title TEXT. An unknown command raises FAILURE. The reply text is in ANDROID.REPLY.
+- The console tells the app when the next line is its own prompt. A line the console takes
+  is echoed with ">", a line a program's PULL takes with "?", and the input hint changes.
+- Halt stops the running instruction or script and the console goes on. At the console's
+  prompt it says there is nothing to halt.
+- RESULT is kept from one console line to the next.
+- The output font is taken from Android's own monospace font files, because a phone's
+  font setting can replace Typeface.MONOSPACE.
+- Self-test in the menu: selftest.rex, 29 checks on the device, a pass count at the end.
+
+## What is here
+
+- `oorexx-android.patch`: 8 files changed against ooRexx trunk (GitHub mirror 934f38cb0864, 5.4.0).
+  - CMake: on Android the API server (queues, registrations, macrospace) is linked into
+    librexxapi and used in-process, with the loopback connection the WebAssembly build
+    already has. An app cannot start the rxapi daemon.
+  - CMake: the ncurses extension is skipped when curses is not found.
+  - SysRexxUtil: named semaphores kept in a table of the process (Android's C library has none).
+  - SysSemaphore: post, wait and reset on a closed semaphore do nothing. Found by the
+    test suite: Android's C library ends the process for a destroyed mutex, glibc does not.
+    This one is not Android-only and is a candidate upstream report.
+- `native/orxhost.cpp`: the host, without Java. SAY, trace and errors out and PULL in
+  through the RXSIO exit; HALT; the ADDRESS ANDROID environment.
+- `native/orxhost_jni.cpp`: the Java face. Natives registered by hand in JNI_OnLoad.
+- `java/`: RexxHost (interpreter on a 16 MB thread), Assets (unpack, build the image on
+  the device), MainActivity (an ordinary screen: action bar, scrolling text, input, Send).
+- `assets/rexx/console.rex`: the first program, a Rexx console.
+- `assets/rexx/selftest.rex`: the on-device self-test.
+- `samples/hello.rex`: a script to try Open script with.
+- `tools/`: configure-oorexx.sh, build-native.sh, build-apk.sh (no Gradle), audit_apk.rex.
+- `tests/hosttest.cpp`: the host driven without Java.
+
+## The startup image
+
+rexx.img is built on the device at first start, by ooRexx's own rexximage program shipped
+as lib/ABI/librexximage.so and run from the native library folder. No image is carried
+from one processor type to another.
+
+## Tested (30 Dec 2026)
+
+On x86_64, with the Android build running on Android 9's real C library and linker
+(taken from Google's API 28 system image), not on a phone:
+
+- ooRexx test suite: 26,770 tests, 109 failures. The Linux reference build beside it:
+  27,186 tests, 15 failures. 14 failures are common (the sandbox).
+- Of the 95 Android-only failures, about 90 are tests in which a second process shares
+  queues, registrations or macros through the rxapi daemon (ProcessInvocation 54,
+  ProcessRexxStart 20, rxqueue 8, rxsubcom 5, and single tests). That is the design here.
+  4 are socket tests, 1 expects .RexxInfo~platform to equal uname's name.
+- 19 test groups did not run: the framework does not know the platform name ANDROID.
+- hosttest: output and input through the exit, a Rexx-made thread, a syntax error, HALT,
+  a second run in one process, the image built in place.
+- audit_apk.rex on the APK: 230 checks, 0 failed (tests/audit-0.1-dev1.txt).
+
+## Tested for 0.1-dev2 (30 Dec 2026, x86_64 on Android 9's C library, not on a phone)
+
+- selftest.rex through the app's host: 29 passed, 0 failed (27 on the Linux reference,
+  where the two ADDRESS ANDROID checks are skipped).
+- console.rex through the host: a script called by full path, its PULL, its EXIT value in
+  RESULT on the next lines, a script with a syntax error (traceback shown, console goes on),
+  Halt in an endless loop (console goes on).
+- audit_apk.rex on the APK: 233 checks, 0 failed (tests/audit-0.1-dev3.txt).
+- Boston Crab pitfall lint on console.rex, selftest.rex and audit_apk.rex: clean.
+- Not run for dev2: the full ooRexx test suite (the interpreter is unchanged from dev1).
+- Not tested at all: the Java side of dev2 (file picker, Scripts list, "open with", the
+  font, the prompts). It compiles; only a handset can show the rest.
+
+## Not tested
+
+- Nothing has run on arm64, on a phone, or under ART. The APK has never been installed.
+- The screen has not been seen.
+- Running librexximage.so from the native library folder is allowed by Android's rules
+  as I know them; it has not been tried on a device.
