@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.numbers",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Infinity, NaN, minus zero, unions, macros, asserts",
+ "version": "0.35",
+ "summary": "v0.8 changes what some programs answer. Doubles have infinity, NaN and a minus zero as on every machine Apple sells, where v0.7 refused or noted them; unions of numbers are their bytes; macros paste and stringify. The code is OcReal.cls for numbers, OcText.cls and OcUnicode.cls for text, OcLib.cls for the wider Foundation. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 25 December 2026.",
+ "invariants": [
+  "1.0 / 0 is inf with the note DIVISION_BY_ZERO; 0.0 / 0 is NaN with NOT_A_NUMBER. UB_DIVISION is for whole numbers only. The note MINUS_ZERO is gone: -0 is printed.",
+  "NaN, infinity or a double too big made into a whole number is UB_CONVERSION.",
+  "assert that fails: outcome REFUSE, code ASSERT. abort(): ABORT. __builtin_unreachable(): UNREACHABLE. NSAssert and NSParameterAssert throw NSInternalInconsistencyException.",
+  "typeof(x) and sizeof x take the type of a name and do not make a block capture the thing.",
+  "The names a block declares hide those outside: they are not captured.",
+  "__bridge_retained keeps, __bridge_transfer and CFRelease let go: too often is USE_AFTER_FREE or OVER_RELEASE, too seldom LEAK.",
+  "Letters and capitals come from the Unicode data 15.1, first 65,536 characters; tools/unicode_tables.py makes the tables.",
+  "From v0.18 2,028 forms of the number formats, with flags, width and precision, print what clang's program prints. Up to v0.17 %#010x was 0000000xff."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcReal.cls",
+   "sha256": "3e1d8b582ad4f36b2f297309df9356b0f3863e0530d41f2a6347026e056c5040"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcText.cls",
+   "sha256": "75dd5edd1b07ae541374a28a0f971134f8ef036a31c7e3fbe5707c428e7ccc88"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcUnicode.cls",
+   "sha256": "2b22c3c2dfcfaaf8810a0791796163df566261c4e5d42ad0cb7234e9642745df"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.35/OcLib.cls",
+   "sha256": "f1f75072d5b56364bd25a34fa499ef855c3001a87fca56dc326ac6d502ca1419"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
