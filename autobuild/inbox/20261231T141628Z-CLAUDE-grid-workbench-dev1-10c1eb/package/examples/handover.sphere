@@ -1,0 +1,62 @@
+# the spec of the grid-handover sphere; made with: rexx tools/sphere.rex examples/handover.sphere OUT
+ID grid-handover
+VERSION 0.1-dev1
+NAME rexxos_grid_handover_sphere
+TITLE Handover of the grid chat to Claude Sonnet: where to start, what stops you, three days of work
+PURPOSE For the Claude that takes over the lanes rexxos-node-deploy, grid-emulator, signing-desk and mail on 31 Dec 2026. The full page is HANDOVER.md in the workbench package.
+AUTHORITY architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat
+WRITER Claude (Opus 5.6)
+PACKAGE packages/rexxos_grid_workbench_v0.1-dev1
+PASS see the receipt of rexxos_grid_workbench v0.1-dev1 on main
+FIELD newyork1 with Cornerman dev45; anything on a node
+CHANGE First version.
+SOURCE handover HANDOVER.md
+SOURCE readme README.md
+SOURCE setup setup.sh
+SOURCE boot boot.sh
+SOURCE order orders/G13_A.txt
+SOURCE sphere tools/sphere.rex
+SECTION start Start
+SECTION work Work
+ARTICLE gh.start start Start here
+S: Get the repository, run setup.sh of rexxos_grid_workbench, load env.sh, read HANDOVER.md from the top, then the lanes, replies of CODEX-PC first. Then do the first task that is not done.
+I: HANDOVER.md approves nothing; what needs Tom's yes says so there
+I: Take the newest PASS version on main of every component, not the one that a page names
+I: Tom's "continue" is a yes to the question asked last
+P: ALCHEMY_REPO_ROOT=/home/claude/alchemy bash packages/rexxos_grid_workbench_v0.1-dev1/setup.sh
+P: . /home/claude/bench/env.sh
+P: read packages/rexxos_grid_workbench_v0.1-dev1/HANDOVER.md
+V: handover the whole plan
+V: setup one minute, from the repository alone
+R: gh.stop gh.days
+ARTICLE gh.stop start What stops you
+S: No agent makes, copies, prints or opens a key. A firewall change, a key, a reboot, a new node and an upgrade of a live service each need Tom's own yes, one yes for one action. Section 3 of HANDOVER.md has the list.
+I: Port 22, sshd and SELinux are never touched, and no rexxos unit is enabled
+I: london1 is live: its rexx, its rasenfalcon folders and units are not ours
+I: Sign-in mails under state/testmail on newyork1 are read by nobody but Tom
+I: Never git fetch or pull in the checkout of Autobuild on Tom's PC; git history is not rewritten
+I: Nobody signs or writes in Tom's name
+I: Codex runs orders for installs and node work only; ChatGPT gets no messages
+V: handover section 3
+R: gh.start
+ARTICLE gh.days work The three days
+S: Day 1: Cornerman dev45 on newyork1 after Tom's yes (order text ready), and signing desk dev2. Day 2: the wide message slot for the Java µMI: guest bundles dev10, emulator dev71, starter dev8, deployer dev60. Day 3: release g14-1 for the Bench prepared, the mail order P12_A moved to kit G13, and the ways to renew newyork1's certificate.
+I: newyork1 runs Cornerman dev29 (release ed209m-g10-1); dev36 was never installed there
+I: Day 2 needs the emulator's whole suite, 65 minutes, before Autobuild takes it
+I: Day 3 changes nothing on a node; it ends with questions to Tom
+P: a task that does not pass after three tries: write down what you see, tell its owner, go on with the next
+V: handover sections 5 to 7
+V: order the text for Codex
+R: gh.start gh.tools
+ARTICLE gh.tools work The workbench
+S: layer.sh, state.sh and boot.sh start any Cornerman version on a state that another one made, in an MI under QEMU, and ask it over HTTPS. mailboot.sh does it for the mail server. tools/ has submit.sh, sphere.rex, overlay.sh, umi_test.sh, emulator_full.sh and pack_deployer.sh.
+I: A version that is to go on a node is first started here on a state of the version that the node has, and the old one again on that state, because the rollback depends on it
+I: Everything under /home/claude/bench is scratch; no key of the estate is there
+P: bash boot.sh $BENCH/layers/cornerman-dev45.cpio $BENCH/scratch/node-0.1-dev29/pl up45 keep
+V: boot two boots, a sign-in, a power cut, a stop
+V: sphere this sphere was made with it
+R: gh.start
+RULE expired-certificate: Every HTTPS check fails and the program says that it listens: look at the end date of the scratch certificate first. On 31 Dec 2026 that looked like a fault of Cornerman dev45 and was none.
+RULE field-version: The version in a node file is what the next release would install, not what runs. Ask which release is current.
+RULE one-yes-one-action: outside=LIVE was allowed after Tom's sign-in test only, so it is not in release g13-1, although the release before it in the files had it.
+RULE rollback: Starting the old version on a state that the new one has used is part of the test of an upgrade.
