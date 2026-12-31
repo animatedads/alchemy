@@ -1,0 +1,62 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> SQL1
+cage> True
+cage> 
+cage> 
+(2 rows affected)
+cage> id          customer             total     
+----------- -------------------- ----------
+          1 Ann                       12.50
+          2 Bob                        7.25
+
+(2 rows affected)
+cage> 
+(1 rows affected)
+cage> 
+id customer
+-- --------
+ 3 Cy
+ 2 Bob
+ 1 Ann
+
+cage> 22.75
+cage> Msg 515, Level 16, State 1, Server SQL1, Line 1
+Cannot insert the value NULL into column 'customer', table 'shop.dbo.orders'; column does not allow nulls. INSERT fails.
+exit code 1
+cage> 3
+
+(1 rows affected)
+cage> customer total
+-------- -----
+Ann 12.50
+Bob 7.25
+
+(2 rows affected)
+cage> Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) Ganger (mssqlshim 0.1-dev8) on NoSQLServer (a lookalike; not a product of Microsoft)
+cage> 
+(2 rows affected)
+id name region
+-- ---- ------
+1 Ann north
+
+(1 rows affected)
+cage> Msg 2714, Level 16, State 1, Server SQL1, Line 2
+There is already an object named 'customers' in the database.
+exit code 1
+cage> 
+cage> 
+cage> 
+cage> customer
+--------
+Ann
+
+(1 rows affected)
+cage> 
+cage> Fault link-down injected on SQL1-cable 
+cage> Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : TCP Provider: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Login timeout expired.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : A network-related or instance-specific error has occurred while establishing a connection to SQL Server. Server is not found or not accessible. Check if instance name is correct and if SQL Server is configured to allow remote connections. For more information see SQL Server Books Online..
+cage> All faults cleared on SQL1-cable
+cage> Cy
+cage> 
