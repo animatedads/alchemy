@@ -1,0 +1,11 @@
+# A company on two sites whose Windows machines run .NET programs. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch   CORE
+vlan     10  HQ
+vlan     20  BRANCH
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     AdDotNet.cls
+dc       DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 site HQ load ./people.ps1 Folder C:\tools from ./../programs.
+dc       DC2     10.0.20.5 vlan 20 port 2    shop.example site BRANCH
+adpc     HQPC    10.0.10.50 vlan 10 port 3   shop.example dns 10.0.10.5,10.0.20.5 Folder C:\tools from ./../programs.
+adpc     BRPC    10.0.20.50 vlan 20 port 4   shop.example dns 10.0.20.5,10.0.10.5 Folder C:\tools from ./../programs.
+linux    WEB     10.0.10.40 vlan 10 port 5
