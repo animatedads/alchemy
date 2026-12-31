@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.linuxdoor",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "The Linux network door: world~net",
+ "summary": "ShellWorld has a new attribute, net. It is .nil in every world that the decision engine builds, and then nothing changed: ping, ssh, ip and the others answer 'not modelled here; nothing was done', status 126, as in oorexx_slam_decision v0.24. A machine sets world~net to a LinuxNet. ShellCommands~run asks the door first: net~answers(name), then net~run(exec, argv, io). The door answers ping, ip, ss, dig, host, nslookup, ifconfig, route, hostname, ssh, curl and wget. The network part of each answer comes from Muse's clean-room BashSession methods (cmdPing, cmdIp, cmdDig, cmdSs, cmdCurl) and so from the switch. The door adds what a script needs: output on the right stream, and the exit status of the real tool. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Exit status: ping 0 when a reply came, 1 when none came, 2 when the name is unknown. curl 0, 6 (name), 7 (no connection), 22 (404). host and nslookup 1 for an unknown name.",
+  "ping stops at the statistics line. The card adds the switch's own reasoning after it (which hop dropped the frame); a real ping does not know that, and in a match it gives the answer away.",
+  "A form of a command that the door does not model (ip link set, curl https://, wget, ping -f) is refused as before: UnmodelledCommand, a note in world~notes, status 126.",
+  "curl records the effect ('network', url) in the world, as the v0.24 curl did. The #!REMOTE marker is printed only in a world without a card.",
+  "The door is the place for the next tools: the cloud command lines, mysql and db2."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39.zip",
+   "sha256": "b5c4593ab728b95cd6e01203eb934ef8bb522708939fef6086a1e4b83f977191"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39/docs/changes_from_slam_decision_v0.24.diff",
+   "sha256": "df18756d43e5509682e9edac01b8f9508e5d99bd9832a8dfa271b3876bc84a5d"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.ssh",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.decision"
+ ],
+ "version": "0.36"
+}

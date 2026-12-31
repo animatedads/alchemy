@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.decision",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "limits",
+ "title": "What the decision engine needs from the shell files",
+ "summary": "The shell files serve two users now: the machines of Steel Cage and the decision engine of oorexx_slam_decision (ShellSkill, PsSkill, PsLint and the question sets stay there). REQ-00016347 lists what the engine needs, and v0.1-dev1 keeps all of it: ShellExec~new(world)~run(command) returns out, err, status, effects and world; world~copy is a full independent copy and world~snapshot gives the same text for the same state; world~notes and world~stubsSucceed work as in v0.24; no clock, no random number and no network in an answer while the engine runs. The network is kept out by one rule: world~net and pc~net are .nil unless a machine sets them. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Check, done for v0.1-dev1: the changed files were put into a copy of oorexx_slam_decision v0.24 and its own tests run: test_powershell 47, test_honest 332, test_arrays 20, test_distros 34, test_mac 35, test_shell, test_shell_options 88. All pass.",
+  "The 2,112 shell questions (B 500, D 500, S 500, fresh_B 200, fresh_D 200, fresh_S 200, mac_dev 12): all right, no wrong, no hang-on, with SLAM_PKGDB and without.",
+  "world~copy carries the card (the copy and the original share it). The engine's worlds have none.",
+  "Until the engine takes these files, there are two copies of the shells. Rule: change them here only; send the decision lane what changed (docs/changes_from_slam_decision_v0.24.diff).",
+  "ooRexx refuses circular ::requires: the shell files require each other in one direction only. CageMachine.cls requires ShellExec.cls and PsShell.cls, never the reverse.",
+  "v0.1-dev2 changes what a bare PsShell prints for a custom object: a table or a list, where v0.24 raised 'not modelled'. Checked again with the changed files: the same tests and the 2,112 questions, all right; bin/ps_oracle.rex against real PowerShell 7.4.6: 54 agree, 0 differ."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39.zip",
+   "sha256": "b5c4593ab728b95cd6e01203eb934ef8bb522708939fef6086a1e4b83f977191"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39/docs/changes_from_slam_decision_v0.24.diff",
+   "sha256": "df18756d43e5509682e9edac01b8f9508e5d99bd9832a8dfa271b3876bc84a5d"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.notmodelled"
+ ],
+ "version": "0.36"
+}
