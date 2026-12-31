@@ -1,0 +1,65 @@
+{
+ "kind": "article",
+ "id": "whatsapp-archiver.start",
+ "version": "0.2",
+ "sphere": "whatsapp-archiver",
+ "title": "Start here: WhatsApp media to the SD card and back by date and time, as one .rxa",
+ "summary": "oorexx_whatsapp_archiver is Tom Dyer's two Termux bash scripts (archive_whatsapp.sh: every file of six WhatsApp media folders moved to /storage/CARD/WhatsApp_Archive/YYYYMMDD_HHMMSS/KIND/; retrieve_whatsapp.sh: files of a date range moved back) made an ooRexx application with an ooDialog front end, packed as WhatsAppArchiver.rxa. He asked for it on 31 Dec 2026: an ooRexx Android app, a nice UI, date and time ranges for both operations, as a working example ooDialog Android app. Lane: whatsapp-archiver (Claude). For the way the dialogs are built, read whatsapp-archiver.pattern. Two layers. WhatsAppArchive.cls has no screen in it: WaaSettings (mediaRoot, archiveRoot, the kinds of media as WaaFolder objects; load and save of a text file of media=, archive= and folder=PHONE PATH|ARCHIVE NAME|TITLE lines; findCard takes the first folder of /storage that is not emulated or self), WaaRange (two DateTime ends, both in the range; moment(date, 'hh:mm', seconds); presets All dates, Today, Last 7 days, Last 30 days, Older than 7 days, Older than 30 days), WaaItem (one file found), WaaObserver (progress and stopRequested, subclassed by whoever watches), WaaOutcome (moved, bytes, skipped, failed, stopped, problem, summary) and WhatsAppArchive (phoneState and archiveState say in words what stands in the way; scanPhone and scanArchive give the items of the wanted kinds in a range; archive and retrieve move them; freeBytes reads df -k; prune removes a run folder that holds no file). The archive keeps the scripts' layout, so their runs and this application's are one archive. New against the scripts: each run folder has WAA_INDEX.txt (kind, name, size, the file's time on the phone, tab-separated, a line a file) and retrieve goes by that time, because a card may not keep a file's time; a run without an index is read by file time at any depth. A move is copy, size check, time set, then removal of the original; if the original cannot be removed the copy is taken away again. A name already at the target is skipped and counted. Names that begin with a dot stay. WhatsAppArchiverDialogs.cls shows it with two UserDialogs made in the program, 220 dialog units wide: WaaMainDialog (a tab strip Archive and Retrieve, each with its own range; two date pickers each with an hh:mm entry field; the Range drop-down; a list-view of the kinds with check boxes and, after Preview, files and size per kind; a status line; a progress bar; Preview, the action button, Setup, Close; a line of free room) and WaaSetupDialog (the two folders, Find SD card, Allow file access, Save). Preview moves nothing; the action button then carries the count and a second press starts the move on its own thread (self~start), during which the button is Stop. What the Android app must allow: oorexx_android 0.1-dev30 declares INTERNET only, and an app that targets Android 11 or later needs MANAGE_EXTERNAL_STORAGE (All files access) to read Android/media/com.whatsapp and write the card's root; one uses-permission line in the app's manifest and the person's switch, no Java. Setup's Allow file access opens that screen with .Intent('android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION', 'package:com.rasenfalcon.oorexx'); intent.cls is loaded by name inside a SYNTAX trap, so the same program runs where there is no Android.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The engine never writes over a file and never leaves two copies: the original goes only after the copy's size is checked.",
+  "The time that counts for a file in the archive is the index's; the file's own time is the fallback for runs without an index.",
+  "The archive's layout is the bash scripts' (ROOT/YYYYMMDD_HHMMSS/KIND/file). Do not change it: old archives must stay readable.",
+  "Byte counts pass nine digits: a method that adds or compares them sets numeric digits 20.",
+  "The front end is plain ooDialog. The one Android call (.Intent for the settings screen) is asked for by name and its absence is said.",
+  "Select a combo box or tab entry by its place (selectIndex): ooDialog's native renderer for Android does not make ComboBox~select(text) as of oorexx_android 0.1-dev30.",
+  "A renderer may report a value the program set itself, later, through its event queue (the web renderer does). The dialog compares what the controls show with what it last set (rangeKey, kindsKey); a flag around the set is not enough.",
+  "The dialogs call noAutoDetection: ooDialog sets a dialog's data after initDialog and would empty the controls filled there."
+ ],
+ "procedure": [
+  "Build: rexx tools/build_rxa.rex RXA_TOOL WhatsAppArchiver.rxa (RXA_TOOL is oorexx_android's tools/rxa.rex).",
+  "On a phone: menu, Open script or app, choose WhatsAppArchiver.rxa; Setup, Allow file access, once the app's manifest has the permission.",
+  "On a desktop with an ooDialog: rexx src/WhatsAppArchiver.rex [SETTINGS_FILE].",
+  "Another kind of media: a folder= line in whatsapp_archiver.cfg (in the home folder; on Android the app's files folder).",
+  "Received media too: list all nine folder= lines of the README; any folder= line replaces the six defaults.",
+  "Another watcher of a move: subclass WaaObserver and give it to archive or retrieve."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "f801f0aff44aed17c1133692e03b2faef8f169d9dc25177562dd5f54a2f13af7",
+   "member": "README.md",
+   "claim": "What it is, what was tested, the limits."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "30f379a90f805eeee0e7a909067fbd08a8908b3f2b53ae1eff137a741ab74cae",
+   "member": "src/WhatsAppArchive.cls",
+   "claim": "The engine."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "0375529d4d43aca6799b4557d70abd5569156b34a027b7c02f0072db2f26adfe",
+   "member": "src/WhatsAppArchiverDialogs.cls",
+   "claim": "The dialogs."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "ac9e6f50cd25d6d4a33b98bb539bb2def71caa6090a4a6a296b0e0ac20a18ba8",
+   "member": "src/WhatsAppArchiver.rex",
+   "claim": "The program."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "80f67a6f69cc916a7e1bb3dd9f4e1fd290eb88880ae1091b21407279f18abd48",
+   "member": "tools/build_rxa.rex",
+   "claim": "The pack tool."
+  },
+  {
+   "artifact": "oorexx_whatsapp_archiver_v0.1-dev4",
+   "sha256": "5b6a42670f6ce418ee2df019d23371e4c7c9ebc5a6e9228ad255a674884b7000",
+   "member": "WhatsAppArchiver.rxa",
+   "claim": "The archive."
+  }
+ ]
+}
