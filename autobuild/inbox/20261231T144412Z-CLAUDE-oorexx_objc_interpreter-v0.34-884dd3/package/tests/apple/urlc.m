@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#include <math.h>
+int main(){ @autoreleasepool{ NSURLComponents*c=[NSURLComponents componentsWithString:@"https://ex.org/p?a=1&b=x%20y"]; for(NSURLQueryItem*i in c.queryItems) printf("%s=%s ",i.name.UTF8String,i.value.UTF8String); puts(""); c.path=@"/a b"; c.queryItems=@[[NSURLQueryItem queryItemWithName:@"q" value:@"1&2"],[NSURLQueryItem queryItemWithName:@"z" value:@"é"]]; puts(c.URL.absoluteString.UTF8String); NSURL*u=[NSURL URLWithString:@"http://h/a/b/c.txt"]; printf("%s %s %s\n",[u URLByDeletingLastPathComponent].absoluteString.UTF8String,[u URLByAppendingPathComponent:@"d e"].absoluteString.UTF8String,[u URLByDeletingPathExtension].absoluteString.UTF8String); puts([NSURL URLWithString:@"../x?q#f" relativeToURL:u].absoluteString.UTF8String); puts([NSURL URLWithString:@"//o.org/z" relativeToURL:u].absoluteString.UTF8String); printf("%d\n",[NSURL URLWithString:@""].host==nil); } return 0; }

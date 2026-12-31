@@ -1,0 +1,3 @@
+X(Red, 0xff0000)
+X(Green, 0x00ff00)
+X(Blue, 0x0000ff)

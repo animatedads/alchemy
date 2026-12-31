@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+int main(void) { @autoreleasepool { NSDateFormatter *f = [NSDateFormatter new]; f.locale = [NSLocale localeWithLocaleIdentifier:@"en_US"];
+ for (NSArray *a in @[f.monthSymbols, f.shortMonthSymbols, f.veryShortMonthSymbols, f.standaloneMonthSymbols, f.shortStandaloneMonthSymbols, f.veryShortStandaloneMonthSymbols, f.weekdaySymbols, f.shortWeekdaySymbols, f.veryShortWeekdaySymbols, f.standaloneWeekdaySymbols, f.shortStandaloneWeekdaySymbols, f.veryShortStandaloneWeekdaySymbols, f.eraSymbols, f.longEraSymbols, f.quarterSymbols, f.shortQuarterSymbols, f.standaloneQuarterSymbols, f.shortStandaloneQuarterSymbols]) printf("%s\n", [a componentsJoinedByString:@"/"].UTF8String); } return 0; }

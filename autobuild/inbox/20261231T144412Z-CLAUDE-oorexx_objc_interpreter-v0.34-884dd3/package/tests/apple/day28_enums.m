@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+NS_ENUM(NSInteger) { Low = -1, Mid, High = 40, Top }; enum : unsigned char { Small = 200, Bigger }; typedef NS_ENUM(NSUInteger, Kind) { KA, KB = 7 }; typedef NS_ENUM(int8_t, Tiny) { TA = -3, TB }; enum Plain { PA, PB }; enum { Big = 1LL << 40, One = 1 }; enum N { NA = -1, NB };
+typedef NS_OPTIONS(NSUInteger, Opt) { OA = 1 << 0, OAll = ~0UL };
+int main(void) { printf("%ld %ld %ld %zu %d %zu\n", (long)Low, (long)Mid, (long)Top, sizeof(Low), Bigger, sizeof Bigger); printf("%s %s %d\n", @encode(__typeof__(Low)), @encode(__typeof__(Bigger)), Low < 0);
+  printf("%zu %zu %zu %zu %zu %zu %zu\n", sizeof KA, sizeof(Kind), sizeof TA, sizeof(Tiny), sizeof PA, sizeof One, sizeof Big); printf("%s %s %s %s\n", @encode(Kind), @encode(Tiny), @encode(enum Plain), @encode(enum N));
+  printf("%d %d %d\n", KA - 1 > 0, TA - 1 > 0, PA - 1 > 0); __auto_type k = KB; k -= 8; printf("%d %lu\n", k > 0, (unsigned long)k); printf("%d %d\n", _Generic(KA, unsigned long: 1, unsigned: 2, int: 3, default: 4), _Generic(PA, int: 3, unsigned: 2, default: 4)); printf("%lx %d\n", (unsigned long)(OAll << 4), (OAll >> 63) == 1); NSNumber *n = @(OAll); printf("%s\n", [[n description] UTF8String]); return 0; }

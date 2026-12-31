@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+int main(void) { @autoreleasepool { printf("%#010x|%#-10x|%+05d|%08.3f|%#o|%#X\n", 255, 255, 7, -3.14159, 8, 255); NSString *s = @"\U0001F600\u00e9"; printf("%s %ld %s\n", [s stringByFoldingWithOptions:NSDiacriticInsensitiveSearch locale:nil].UTF8String, (long)[@"\u00e9\U0001F600" localizedCaseInsensitiveCompare:@"E\U0001F600"], [[NSString alloc] initWithData:[s dataUsingEncoding:NSASCIIStringEncoding allowLossyConversion:YES] encoding:1].UTF8String); 
+ NSData *d = [NSData dataWithBytes:"\xff\xfe" length:2]; printf("%d\n", [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding] == nil); id u = NSUnitLength.miles; printf("%s\n", [u symbol].UTF8String); } return 0; }
