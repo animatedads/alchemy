@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "aos.overlays",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev3",
+ "title": "The overlays",
+ "section": "use",
+ "summary": "Seven overlays go on in order: 10-logon, 20-services (HTTPD, FTPD), 30-rexx, 40-kicks, 50-sysplex, 60-zos (displays and ALLOCATE of z/OS) and 70-jcl (the JCL of z/OS, DFSORT).",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6), 31 December 2026",
+ "invariants": [
+  "Each overlay checks itself at every start",
+  "Overlays cannot be taken out one by one: delete layers and build.state and build again",
+  "40-kicks needs kicks-tso-v1r5m0.xmi, fetched from its author",
+  "The console and TSO still say TK5"
+ ],
+ "procedure": [
+  "sh aos.sh list VOLUMES WORK",
+  "sh aos.sh build VOLUMES WORK 10-logon 30-rexx",
+  "README, An overlay of your own"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev3/README.md",
+   "sha256": "01911b64d813702cd3bf1e7fcff17ccad2692e68aa003fcf821b1b7143f12d35",
+   "claim": "The overlays"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev3/overlays/60-zos/Overlay.cls",
+   "sha256": "ff9c3ebeb2edff315c26e87067c178350f1098359fe46da56e16d1ea83c407d9",
+   "claim": "60-zos"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}

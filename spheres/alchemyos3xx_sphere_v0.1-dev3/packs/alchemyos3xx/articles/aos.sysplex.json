@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "aos.sysplex",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev3",
+ "title": "Two systems as a sysplex",
+ "section": "use",
+ "summary": "aos.sh plex starts TK5R and TK5S with one JES2 spool, common disks and a coupling facility in ooRexx; aos.sh desk gives terminals and consoles, and pull and load of a system.",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6), 31 December 2026",
+ "invariants": [
+  "Run plex before desk",
+  "One JES2 spool spreads jobs: of 12 read in on TK5R, TK5S ran 4",
+  "With one system dead and clients asking without a pause, an HTTPD page can stand for 30 s: see the README",
+  "It is our own coupling facility, not that of IBM",
+  "A catalog and its volumes are shared together or not at all"
+ ],
+ "procedure": [
+  "sh aos.sh plex VOLUMES WORK",
+  "sh aos.sh desk VOLUMES WORK",
+  "sh tests/desk3270.sh VOLUMES WORK",
+  "F AOSXCF,GLOBAL at a console"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev3/README.md",
+   "sha256": "01911b64d813702cd3bf1e7fcff17ccad2692e68aa003fcf821b1b7143f12d35",
+   "claim": "50-sysplex"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev3/overlays/50-sysplex/Overlay.cls",
+   "sha256": "bdecd332ff5e0146c84f14bee0b2d5da27df935d1c18c3b6fbf0426e199850e8",
+   "claim": "50-sysplex"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}
