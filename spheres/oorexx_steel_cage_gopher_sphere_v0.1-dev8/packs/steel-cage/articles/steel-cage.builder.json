@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.builder",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev8",
+ "title": "The cage builder in Cornerman: a user for a clerk, and what it runs on (dev7)",
+ "summary": "Architecture Tom Dyer. Builder dev7 and this article: Claude (Sonnet 5.6), 31 December 2026. Autobuild PASS, run 20261231T125659Z-06a241c05263-e9f4c1a1. The builder is the Cornerman plugin with the tools cage.*. cage.user makes a user for people on machines whose card has the word users (today the AS/400); since dev7 this is tested over MCP inside Cornerman: after the call, cage.read gives a design text with the line user CLERK9, and a name that begins with Q is refused. The builder now runs on core v0.1-dev45, machines v0.1-dev37 and Virtual AD v0.1-dev25, and all its suites pass with them. Not there yet: a card for the mssql machine of machines v0.1-dev37, so a SQL Server cannot be placed from the builder.",
+ "invariants": [
+  "A name that begins with Q belongs to the system and is refused as a user.",
+  "A newer pin of the machines is taken only when every suite passes with it."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261231T125357Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev7-424606.json",
+   "sha256": "1a3984be13f3b7ac467be72d0cf1380acc387e2491b04dff649f0beac16ad9dd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/README.md",
+   "sha256": "cda011eac6384c4a2675714f75afdd43e3dff5d102536f011758398fffb579e8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/tests/expected.txt",
+   "sha256": "a4dad3e6a98410693311a4dca0614feab51f8c30b5b93998dc67ac8909e542fb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/bin/first.txt",
+   "sha256": "1418843bf4995b66f150a8d593f313ce53a99831d09a3d9361cd8648e3f9564a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/tests/cornerman.rex",
+   "sha256": "f06f2d339fa167dd8c6be74bd951bafdd9196dcdbc1138e57aa4d9913f6e9859"
+  }
+ ],
+ "related": [
+  "steel-cage.pair",
+  "steel-cage.llm",
+  "steel-cage.start"
+ ]
+}
