@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.oodialog",
+ "version": "0.26",
+ "sphere": "oorexx-android",
+ "title": "ooDialog in the app: the page runtime in a WebView, native ooRexx behind it",
+ "summary": "From 0.1-dev4 ooDialog programs run in the app. Nothing of ooDialog/WASM is changed: its six files (ooDialog.cls, oodWeb.cls, ooShapes.cls, oodPrint.cls, winsystm.cls, oodKdeIcons.txt; v0.43.2, animatedads/oorexx commit d824c8a6) are in the package's oodialog folder as they came and are unpacked beside the interpreter. oodWeb.cls asks js.cls for four things (.js~page[\"__ood\"], .js~undefined, .js~handler, .js~nextEvent) and, when the page has no runtime yet, hands its own copy of oodialog-web.js to page~js.invokeStrict(\"eval\", source). assets/rexx/js.cls supplies exactly that, as the Qt6 renderer's js.cls does on Linux, with one difference: the renderer here is the page runtime itself, in a WebView, so the renderer object forwards every message it does not know (UNKNOWN) to the page function of that name, whatever its case, and a call a later oodWeb.cls adds needs nothing new. Each call is one line of JavaScript, __oodAndroid.call(NAME,[arguments]), built in Rexx: strings through the native routine AndroidJsString (a JavaScript string literal; valid UTF-8 kept, stray bytes as Latin-1), a StringTable or Directory as an object, an array as an array, an omitted argument as undefined. The answer is text; an error in the page comes back as a 01 byte and its message and is raised as SYNTAX 98.900. assets/web/oodbridge.js is the page side: load (evaluates the runtime's source once), hook (the runtime's handler posts each event as one record, key kind id code extra with 1F between), call, kind (for typeof), dialogs. Events go to window.AndroidOod.event, a JavascriptInterface, into a queue in RexxHost; .js~nextEvent takes them with AndroidWebNext(ms). The three routines AndroidWebEval, AndroidWebNext and AndroidJsString are an in-process package named orxhost, registered with REGISTER_LIBRARY when the interpreter is created, so ::routine ... external \"LIBRARY orxhost ...\" loads nothing by name. In the app WebView.evaluateJavascript runs on the main thread and the Rexx thread waits for its answer; the main thread never waits for Rexx. The Dialogs tab comes forward when a dialog or message box is made or shown and says how many dialogs the page holds; the Console tab is always there. Tested (30 Dec 2026) with headless Chromium 159 standing in for the WebView (tests/webbridge.py: a TCP line protocol E hex-script, N ms, R, Q; tests/hosttest speaks it when ORXWEB_BRIDGE=PORT is set) and tests/oodtest_native.py, which plays ooDialog/WASM's own .steps and compares its .expect files: 115 of that lane's 117 suite tests pass with 0.1-dev6 (110 with 0.1-dev5). The five gained and their causes: t16_winnames and treeViewCustomDraw needed Windows file names (winnames.cls, see oorexx-android.rxa); t45_dropfiles failed on a fault of oodbridge.js, which kept its list of the runtime's function names and missed one added later; ooRexxTry_run and fc08_watch failed on a fault of the host, whose RXSIO exit took SAY and trace lines from a program that had pointed .output or .traceOutput elsewhere (the exit now steps aside when a monitor's destination is not the standard one). Not passing: t54_oopaint_sketch and t55_oopaint_drop, which wait for a status line that says JavaScript kernels; why the native run does not show it is not confirmed. Known and not done: on Android a file dropped on a dialog cannot be taken, because oodWeb.cls writes it under /drop, which an app cannot make. On Tom Dyer's phone (0.1-dev4): oodhello.rex and controls.rex showed their dialogs and their events came back; oodcheck.rex, which drives a dialog from a second Rexx thread, gave OODCHECK 6 passed, 0 failed. Seen on the phone: the date picker's short date is US month/day/year, which is fixed in the page runtime (DTP_STD SHORT) and has been raised with lane oodialog_wasm.",
+ "authority": "project-artifact",
+ "invariants": [
+  "oodialog/ is a copy: never edit it here. A change it needs is a request to lane oodialog_wasm; a newer release is taken whole.",
+  "js.cls offers only what oodWeb.cls uses. It is not a JavaScript bridge; a program that uses the real js.cls for anything else (ooPaint's sketch kernels may be one) will not find it here.",
+  "The tests expect the program's directory to be /home/rexx; oodtest_native.py empties its --work directory before each test.",
+  "In the test host one TCP connection serves every Rexx thread, so a wait for an event is made of short asks with the line free between; a long wait holding the line starved the other thread (found with t32_tabowner)."
+ ],
+ "procedure": [
+  "Start the suite: tests/run-oodsuite.sh OODIALOG_WASM_DIR HOSTTEST LIBS HOME ood.html, where HOME holds rexx.img, ooRexx's class files, the six ooDialog files and js.cls.",
+  "One test: python3 tests/oodtest_native.py --host HOSTTEST --libs LIBS --home HOME --page assets/web/ood.html [--tree DIR] test.rex",
+  "On a phone: menu, ooDialog samples, oodhello.rex; or Self-test, which ends with the OODCHECK line."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "00cc416fe7e61345d7f1ae45def1015d45c72eae3d03146c6d71aacb746f583b",
+   "member": "assets/rexx/js.cls",
+   "claim": "The four things and the forwarding renderer."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "3180696a73ebecc63459a54f0a9f0de2fa65e113db72c457cc0ad5addc8e8504",
+   "member": "assets/web/oodbridge.js",
+   "claim": "The page side."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "4decef7eb3552360faac05a810e50fb9d5713afb5d88c758fb0c4c827c400f5a",
+   "member": "native/orxhost.cpp",
+   "claim": "AndroidWebEval, AndroidWebNext, AndroidJsString and their registration."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "c2453e573b5e33051562136513da9d65f4d191c0aeaba6a6bc32943d1a489bd8",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "The WebView, webEval and the tabs."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "6dc74aa50fd6c578ff43a5c04bcf79a63f7bdc1e931cec4b7955d91fcb0227ac",
+   "member": "tests/webbridge.py",
+   "claim": "The browser stand-in."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "bfb6fced7b22a9fd23c269b6e46f1e0080afe29cd0c4ddf64c1a461ee79a7cb0",
+   "member": "tests/oodtest_native.py",
+   "claim": "The native runner of ooDialog/WASM's tests."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "050c187267641d103e62e3f0ea788029634e01a45ef083439e14f59717db073e",
+   "member": "tests/oodsuite-native-0.1-dev6.txt",
+   "claim": "The suite's group results."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "9daae4915b08a0f19953a15e1e91cfa210613ed1f39c33ae070c3d62314e1052",
+   "member": "evidence/handset-reports-20261230.txt",
+   "claim": "What the phone showed."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev46",
+   "sha256": "70df1fb06cab6a3cbbd3a14868eb239a7e65315c753a132854f784f0a17cf424",
+   "member": "oodialog/README.md",
+   "claim": "Where the ooDialog files came from."
+  }
+ ]
+}
