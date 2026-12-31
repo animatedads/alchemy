@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-cases.example",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-cases",
+ "version": "0.1-dev6",
+ "title": "One complaint from the first call to the last",
+ "summary": "cases.policy_put with the example COMPLAINTS, then open, attach, next, step, until the case stands in an end. Each call is JSON in request over MCP, or the body of the POST. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026; v0.1-dev6: Claude (Sonnet 5.6), 31 December 2026. Model: ChatGPT.",
+ "invariants": [
+  "cases.words gives both example policies; they can be sent as they are.",
+  "open: case, policy, kind, by, role, key.",
+  "next: case and role. It names each step, what it needs and what is missing.",
+  "step: case, by, role, do, key, and ifState with the state that the caller last saw.",
+  "A step that is not taken changes nothing. Attach what MISSING names and send the step again with a new key."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_cases_v0.1-dev6.zip",
+   "sha256": "3dbeceecdd26b6e3f371e6181339fe53c9bc8f9ce25fcfa163b684548c717ea2"
+  }
+ ],
+ "related": [
+  "cornerman-cases.policy",
+  "cornerman-cases.work"
+ ]
+}
