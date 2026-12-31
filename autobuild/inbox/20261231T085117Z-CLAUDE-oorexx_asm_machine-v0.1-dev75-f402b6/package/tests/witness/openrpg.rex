@@ -1,0 +1,94 @@
+/* openrpg.rex - the RPG IV translator against what a real IBM i printed.
+ *   rexx openrpg.rex FOLDER [PATTERN] [-v]
+ * FOLDER is a copy of https://github.com/danlong005/OpenRPG (MIT licence, Daniel Long).  Its file
+ * ibmi-execution-baseline.json holds, for each test program, the lines that IBM's own compiler and system showed
+ * for DSPLY on PUB400.  Every test with such a result is translated and run here, and the lines compared.
+ * PATTERN: a part of the names, for example fixed; all or nothing: every program.
+ * Nothing of that project is in this package: the folder is read where it lies.
+ * A program is counted as: same, differs, or refused (by the translator or the machine, with its code).
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2). */
+parse arg folder pattern flag
+if pattern=="-v" then do; flag="-v"; pattern=""; end
+if pattern=="all" then pattern=""
+s=.stream~new(folder"/ibmi-execution-baseline.json")
+if s~open("read")\="READY:" then do; say "there is no ibmi-execution-baseline.json in" folder; exit 2; end
+base=.json~new~fromJson(s~charin(1,s~chars)); s~close
+files=base["files"]; names=files~allIndexes~sort
+same=0; differs=0; refused=0; other=0; why=.directory~new; list=.array~new
+do name over names
+  if pattern\=="" then if name~pos(pattern)=0 then iterate
+  e=files[name]
+  if e["status"]\=="same" then do; other=other+1; iterate; end        /* IBM i itself ended in an error or a timeout */
+  want=.array~new
+  do l over e["output"]; want~append(l~strip("T")); end
+  t=.stream~new(folder"/tests/"name)
+  if t~open("read")\="READY:" then do; other=other+1; iterate; end
+  source=t~charin(1,t~chars); t~close
+  /* a program that this one calls by its name lies beside it: it is added behind, as a second program of the same source */
+  u=source~upper; p=1
+  do forever
+    p=u~pos("'",p); if p=0 then leave
+    q=u~pos("'",p+1); if q=0 then leave
+    w=u~substr(p+1,q-p-1); p=q+1
+    if w~length<2 | w~length>10 | w~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")>0 then iterate
+    if source~pos("CRTBNDRPG:" w)>0 then iterate
+    o=.stream~new(folder"/tests/"w".rpgle")
+    if o~open("read")=="READY:" then do; source=source||"0A"x"/* CRTBNDRPG:" w "*/"||"0A"x||o~charin(1,o~chars); o~close; end
+  end
+  got=run(source)
+  if got~isA(.String) then do
+    refused=refused+1; code=got~word(1); if \why~hasIndex(code) then why[code]=0; why[code]=why[code]+1
+    list~append(name~left(44) "refused" got~left(150))
+    iterate
+  end
+  first=0
+  do i=1 to max(want~items,got~items)
+    a=""; b=""
+    if i<=want~items then a=want[i]
+    if i<=got~items then b=got[i]
+    if \alike(a,b) then do; first=i; leave; end
+  end
+  if first=0 then do; same=same+1; if flag=="-v" then list~append(name~left(44) "same" want~items "lines"); end
+  else do
+    differs=differs+1
+    list~append(name~left(44) "DIFFERS at line" first": IBM i <"||a||">, here <"||b||">")
+  end
+end
+do l over list; say l; end
+say same+differs+refused "programs with a result from IBM i:" same "the same," differs "differ," refused "refused;" other "not compared (IBM i ended in an error, or the source is missing)"
+t=""
+do c over why~allIndexes~sort; t=t c why[c]","; end
+if t\=="" then say "refused by code:" t~strip("T",",")
+exit differs>0
+run: procedure
+  use arg source
+  signal on syntax name off
+  m=.AsmMachines~build("ibm-rpgle",source)
+  how=m~run(400000)
+  if how=="REFUSED" then return m~fault~code m~fault~message
+  if how=="STEP_LIMIT" then return "STEP_LIMIT after 400000 steps"
+  out=.array~new
+  do l over m~environment~output~makearray("0A"x)          /* this machine shows DSPLY as the job log does; the baseline holds the message alone */
+    if l~left(7)=="DSPLY  " then l=l~substr(8)
+    out~append(l~strip("T"))
+  end
+  return out
+off:
+  f=faultFrom(condition("O"))
+  return f~code f~message
+alike: procedure                              /* the baseline has U+FFFD where the capture met a byte it could not show: any one character fits there */
+  use arg want,got
+  if want==got then return .true
+  /* PUB400 shows its bytes in the German code page 273: X'D0' and X'C0', the last digit 0 of a zoned number with its sign,
+     are } and { in code page 37, and ü and ä there */
+  want=want~changestr("C3BC"x,"}")~changestr("C3A4"x,"{")~changestr("FC"x,"}")~changestr("E4"x,"{")
+  if want==got then return .true
+  mark="EFBFBD"x
+  if want~pos(mark)=0 then return .false
+  w=want~changestr(mark,"00"x)
+  if w~length\=got~length then return .false
+  do i=1 to w~length; if w~subchar(i)\=="00"x & w~subchar(i)\==got~subchar(i) then return .false; end
+  return .true
+::requires "AsmMachines.cls"
+::requires "json.cls"
+::options digits 45
