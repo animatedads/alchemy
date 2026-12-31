@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.differs",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "ringer",
+ "version": "0.1-dev2",
+ "title": "Where it is not MySQL",
+ "summary": "Texts are compared byte for byte (utf8mb4_bin), so a and A are different. Isolation is READ COMMITTED, and a transaction that has written nothing reads the live database. The database reckons with nine digits: a SUM of nine digits or more, and a comparison of a DECIMAL with a longer number, are refused with 1235; ORDER BY on such numbers is not caught. Loss of power is not tested: files are not forced to the disk. Each transaction copies the database once, so this is for tests and small databases. Keys other than PRIMARY and UNIQUE are read and not kept. The faults that lie in the database were reported in REQ-00016815. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Money in more than nine digits does not belong here yet."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev4/README.md",
+   "sha256": "7c03d88fd3e7bc653f2967614cce83ad4447529305a8dd8e681a52c57b02e361"
+  }
+ ],
+ "related": [
+  "ringer.start",
+  "ringer.move",
+  "ringer.sql",
+  "ringer.judge",
+  "ringer.cage"
+ ]
+}

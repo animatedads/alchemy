@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.sql",
+ "kind": "article",
+ "section": "use",
+ "sphere": "ringer",
+ "version": "0.1-dev2",
+ "title": "What it understands",
+ "summary": "Transactions with SAVEPOINT and autocommit=0; a transaction works in a copy and others see nothing until COMMIT; one writes at a time and a second waits up to innodb_lock_wait_timeout, then error 1205. AUTO_INCREMENT and LAST_INSERT_ID(), DEFAULT, CURRENT_TIMESTAMP, ON UPDATE, lengths, ranges, ENUM, UNSIGNED. Loading a mysqldump file with the real mysql client. CREATE and DROP DATABASE, USE. KILL and SHOW PROCESSLIST. Prepared statements. Errors have MySQL's own numbers. Refused with 1235: ALTER TABLE, INSERT ... SELECT, INSERT IGNORE, ON DUPLICATE KEY UPDATE, REPLACE, ORDER BY or LIMIT in UPDATE and DELETE, information_schema. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "What is not supported is refused with 1235 and never passed over in silence.",
+  "A row that was confirmed is there after a kill of the program."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev4/src/MySQLDialect.cls",
+   "sha256": "f6e31ad4c8cab452d2aa288dbaad40fd4d623384329f44067ef361d20eb4158c"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev4/src/MySQLHouse.cls",
+   "sha256": "cd92defc1e3db1a87ee9d54f8a33aebe46b295b046a68607b3e71832a7b482a9"
+  }
+ ],
+ "related": [
+  "ringer.start",
+  "ringer.move",
+  "ringer.differs",
+  "ringer.judge",
+  "ringer.cage"
+ ]
+}
