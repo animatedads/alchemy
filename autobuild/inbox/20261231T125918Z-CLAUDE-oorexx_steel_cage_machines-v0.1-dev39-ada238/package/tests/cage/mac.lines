@@ -1,0 +1,17 @@
+STUDIO: echo $SHELL; sw_vers -productName; pwd
+STUDIO: ping -c 1 10.0.10.40
+STUDIO: nc -z 10.0.10.40 22
+WEB: ssh user@10.0.10.60 "launchctl list | head -1; hostname"
+IBMC: create-instance NEW1 back 10.3.1.30 plant az-a vsi
+STUDIO: ssh user@10.3.1.30
+STUDIO: hostname
+STUDIO: exit
+STUDIO: ifconfig en0
+OFFICE: (Test-NetConnection 10.0.10.60 -Port 22).TcpTestSucceeded
+STUDIO: ip addr
+LEDGER: echo $0; oslevel -s; lssrc -s sshd
+LEDGER: ping -c 1 10.0.10.60
+STUDIO: ssh user@10.0.10.70 "uname -s; whoami"
+LEDGER: ssh user@10.3.1.30 hostname
+LEDGER: ip addr
+quit
