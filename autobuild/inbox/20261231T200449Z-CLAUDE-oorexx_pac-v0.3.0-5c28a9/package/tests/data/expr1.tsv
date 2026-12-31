@@ -1,0 +1,4000 @@
+/b/.test("a.a")	false
+"Aab.ab".search(/./)	0
+("-AabAb".match(/1/) ? "y" : "n")	n
+"-aA.-".slice(-1)	-
+"".includes(".a")	false
+"aAa.A1".endsWith(".a")	false
+"-AA1..".split("-").join("|")	|AA1..
+"bbAabb".replace("A","Z")	bbZabb
+"bbab1".charAt(0)	b
+undefined != true	true
+("abaaA-AA" && 16)	16
+!5	false
+"1A" >= "bab."	false
+22 * 8 - 0	176
+16 % 6	4
+shExpMatch(".a","?bAb.?b-Ab")	false
+dnsDomainIs(".aab1a1A","1A")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b")	true
+dnsDomainLevels(".aa")	1
+isInNet("221.215.107.124","79.93.205.188","255.0.0.0")	false
+convert_addr("244.108.133.166")	4100752806
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(14)	undefined
+new Set(["a",5]).has("0")	false
+"x"+true+16	xtrue16
+(false ? 1 : 2)	2
+String(undefined)	undefined
+/(b|b)/.test("aab.1.abab1")	true
+"-a-b11ab".search(/AbA/)	-1
+("1a-".match(/\d/) ? "y" : "n")	y
+"abababaab".slice(20,1)	
+"1".startsWith("A-")	false
+"a-b1.aa".endsWith(".a")	false
+"-".split("a").join("|")	-
+"1.aa.ab.abab".replace("a","Z")	1.Za.ab.abab
+".ab.a".charAt(0)	.
+"ab" != ""	true
+(true && 5)	5
+!true	false
+"" <= ""	true
+10 + 6 * 5	40
+11 % 7	4
+shExpMatch(".a.aA.a","-..a*bA.?.")	false
+dnsDomainIs("a","1..aaa-Aab")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("a.a.1b-")	false
+dnsDomainLevels(".a-")	1
+isInNet("223.38.133.11","243.241.56.47","0.0.0.0")	true
+convert_addr("123.17.73.231")	2064730599
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+"1ab.aab"+"Aa.1"	x1ab.aabAa.1
+(true ? 1 : 2)	1
+String(true)	true
+/b/i.test("a")	false
+"aAabA1-.".search(/(?:1)+((?:\.){0,2}|(?:a)?)/)	5
+("1-1.a1aa.".match(/\b([^a]|-)/) ? "y" : "n")	y
+"aababA1a".slice(-3)	A1a
+"ab".indexOf("ab")	0
+"1a1-A".endsWith(".a")	false
+"a.".split("-").join("|")	a.
+"Ab.a-".replace("b","Z")	AZ.a-
+"1.a".charAt(20)	
+5 === "-1"	false
+("b1." && 1)	1
+!""	true
+"abaab" >= "A"	true
+31 * 3 * 5	465
+69 % 2	1
+shExpMatch("A.bA.a.ab","a-1-.aA.?")	false
+dnsDomainIs("1.A.aab-.a",".a")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("1..a")	2
+isInNet("56.179.44.239","56.179.0.0","0.0.0.0")	true
+convert_addr("175.234.59.147")	2951363475
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(null)	false
+"x"+"5"+5	x55
+(16 ? 1 : 2)	1
+String(null)	null
+/A/.test(".abababb-abab")	false
+"A.aa".search(/1(?:-\DA)+?(1A|A)/)	-1
+("a1A1ab".match(/a/) ? "y" : "n")	y
+"-A.ab-".slice(1)	A.ab-
+"1-.A.a.".indexOf("AA",3)	-1
+"bAA.abab".endsWith("1-")	false
+"--1.ab.abb".split("-").join("|")	||1.ab.abb
+".aaab".replace("","Z")	Z.aaab
+"ab.a-.ab".charAt(0)	a
+null === ""	false
+("aab-1." && "1aA.b")	1aA.b
+!null	true
+"b-aA" >= "abb1-"	true
+28 + 0 + 2	30
+74 % 8	2
+shExpMatch("b.b-ab","1-bb-")	false
+dnsDomainIs("-11AbA.ab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1.aA")	false
+dnsDomainLevels("1-A..A11")	2
+isInNet("124.251.221.152","3.4.39.78","0.0.0.0")	true
+convert_addr("103.255.111.148")	1744793492
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("AbbA1")	false
+"x"+true+"0"	xtrue0
+(true ? 1 : 2)	1
+String(true)	true
+/./.test("b")	true
+"bababA.aa".search(/1/)	-1
+("abA.abA.".match(/(?:$){1,3}/) ? "y" : "n")	y
+"abbaab.aa.a".substr(-3)	a.a
+"a11-bab.a".indexOf("ab")	5
+".a1ababab".endsWith("aa")	false
+"-.a..abba".split("-").join("|")	|.a..abba
+".b.".replace("a","Z")	.b.
+".a11".charAt(1)	a
+true === 9	false
+(false || "-.a")	-.a
+!".a.aAab."	false
+"" < "Aab-."	true
+17 * 7 * 6	714
+77 % 9	5
+shExpMatch(".a-1A-.a","ab?b1.?-1*b-")	false
+dnsDomainIs("bb1A.a.","-A")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1.ab")	false
+dnsDomainLevels("A-a1ab")	0
+isInNet("67.147.184.39","67.147.0.0","255.255.255.0")	false
+convert_addr("8.65.59.154")	138492826
+[1,"a",null,"b"].indexOf("bba")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has("1.a.-ab")	false
+"x"+"ab.baab..a"+undefined	xab.baab..aundefined
+(13 ? 1 : 2)	1
+String(null)	null
+/1/i.test("a...aa.ab")	false
+".".search(/(?:(.|\b))*A1A/)	-1
+("".match(/\./) ? "y" : "n")	n
+".ab1-AA".slice(0,3)	.ab
+"-.".startsWith("ab",1)	false
+"".endsWith(".a")	false
+".b--1".split(".").join("|")	|b--1
+"1A.".replace("b","Z")	1A.
+"AA".charAt(3)	
+false == null	false
+(null && "5")	null
+!"5"	false
+"1aba" >= "aba-.ab"	false
+36 - 6 + 4	34
+12 % 5	2
+shExpMatch(".a.--",".b1")	false
+dnsDomainIs("..aaabbababA","bA")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels(".aA--")	1
+isInNet("37.108.67.61","98.5.119.41","255.0.0.0")	false
+convert_addr("181.146.151.7")	3046283015
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("")	false
+"x"+false+undefined	xfalseundefined
+("1.ab.a" ? 1 : 2)	1
+String("0")	0
+/(1|baab)/i.test("b-.")	false
+"bab.".search(/b(?:b^a)?\wa.(?:\.){0,2}(?:$)?/)	-1
+("A...a".match(/(?:a){2}/) ? "y" : "n")	n
+"-Aab.-a".substr(-3)	.-a
+"".includes("-1",1)	false
+"a..".endsWith("ba")	false
+"".split("-").join("|")	
+"-a..aba".replace("a","Z")	-Z..aba
+".a1".charAt(0)	.
+"0" == 4	false
+(true || null)	true
+!undefined	true
+"...aaA" >= "b.aA."	false
+39 + 7 * 6	81
+45 % 6	3
+shExpMatch("","")	true
+dnsDomainIs("-A---a","-a")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("---ab")	0
+isInNet("201.129.175.69","204.22.92.83","255.0.0.0")	false
+convert_addr("226.207.166.85")	3805259349
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("abbaba")	undefined
+new Set(["a",5]).has(null)	false
+"x"+""+undefined	xundefined
+(".aa.a-" ? 1 : 2)	1
+String("0")	0
+/1/i.test("")	false
+"A..aa.bb".search(/\./)	1
+("A".match(/$/) ? "y" : "n")	y
+"1Ab-a.A".substr(7,0)	
+".aba1".lastIndexOf("")	5
+".A.a..aA-a".endsWith("b.")	false
+".aab".split("a").join("|")	.||b
+".a-1b".replace(".","Z")	Za-1b
+"".charAt(20)	
+false != 0	false
+("0" || undefined)	0
+!false	true
+"." > "--."	true
+3 - 3 + 2	2
+13 % 5	3
+shExpMatch(".ab","aA")	false
+dnsDomainIs("aa.aA1-","ba.a.b.")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".aab.ab")	false
+dnsDomainLevels("-1bab")	0
+isInNet("81.131.198.87","220.45.168.115","255.255.255.0")	false
+convert_addr("255.216.241.85")	4292407637
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(0)	false
+"x"+"5"+null	x5null
+("abb1aA" ? 1 : 2)	1
+String("0")	0
+/(?:.)*/i.test("a1A.a")	true
+"-a.ab.a.a".search(/[a-c1]/)	1
+("".match(/(?:\d)+/) ? "y" : "n")	n
+"ab".substring(-3,0)	
+"baa".startsWith("-a")	false
+".aA.a".endsWith("b1")	false
+"ab-A.aab".split("-").join("|")	ab|A.aab
+"-A.aab".replace("a","Z")	-A.Zab
+"".charAt(7)	
+"Abab" != undefined	true
+(17 || "")	17
+!null	true
+"a.a1" < "a.aaA..1A"	true
+38 - 8 - 1	29
+53 % 4	1
+shExpMatch("ba",".")	false
+dnsDomainIs("Aab11A","1A")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a")	false
+dnsDomainLevels("--")	0
+isInNet("169.32.216.18","169.32.0.0","255.240.0.0")	true
+convert_addr("174.132.195.171")	2927936427
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("5")	false
+"x"+true+null	xtruenull
+(true ? 1 : 2)	1
+String("-Aabb.")	-Aabb.
+/(?:A){1,}/.test("b-...ab")	false
+"a-.Aab-a".search(/A/)	3
+("-".match(/\./) ? "y" : "n")	n
+"aab...ab.".substring(7)	b.
+"--".lastIndexOf("")	2
+"".endsWith(".a")	false
+".a.a".split("a").join("|")	.|.|
+"1ab".replace("","Z")	Z1ab
+"aababa".charAt(7)	
+5 === "0"	false
+(".a-AAa1.a" && true)	true
+!true	false
+"-..a." < "b..a.aAAab"	true
+34 + 5 * 7	69
+71 % 6	5
+shExpMatch("-","*bAA")	false
+dnsDomainIs("b1aabbab1","-A.ab.a")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1ab1bab-")	true
+dnsDomainLevels(".bab-.a.ab")	3
+isInNet("221.109.64.135","221.109.0.0","0.0.0.0")	true
+convert_addr("129.198.126.253")	2177269501
+[1,"a",null,"b"].indexOf(".a.a-b1a")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(null)	false
+"x"+true+undefined	xtrueundefined
+(true ? 1 : 2)	1
+String("AAA1A")	AAA1A
+/[a-c1]b[^a]/.test("1a-")	false
+"Aabb".search(/($|[ab])/)	1
+("-.ab".match(/\w\b\B\./) ? "y" : "n")	n
+"".substr(-1,3)	
+"a-".includes("1b")	false
+"aab1-a.".endsWith("A-")	false
+"abab-abbab-1".split(".").join("|")	abab-abbab-1
+"".replace("","Z")	Z
+"A.a.a..abb".charAt(3)	.
+"0" === 0	false
+(13 && "1")	1
+!false	true
+".a-." < "b1ab1a"	true
+15 * 8 + 6	126
+55 % 4	3
+shExpMatch(".a1A-1abA","bbb")	false
+dnsDomainIs("bA1-AA-","A-")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("aaba")	true
+dnsDomainLevels("b-ab..aAa")	2
+isInNet("210.201.146.119","210.201.0.0","255.255.0.0")	true
+convert_addr("121.141.69.137")	2039301513
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(10)	false
+"x"+true+"0"	xtrue0
+(0 ? 1 : 2)	2
+String(9)	9
+/\b/i.test("b1b.bb")	true
+".AaAab-.ab".search(/b/)	5
+("".match(/a/) ? "y" : "n")	n
+"-1ab".substr(-3,1)	1
+"-1abab".startsWith("a.")	false
+"b".endsWith("")	true
+".".split(".").join("|")	|
+"aAaba.a".replace("A","Z")	aZaba.a
+"-A.a.a.aa".charAt(0)	-
+undefined != null	false
+("5" && null)	null
+!null	true
+"ab.aa" <= "abb"	true
+16 + 2 - 2	16
+80 % 1	0
+shExpMatch("baba","1A-1.*")	false
+dnsDomainIs("a.aabab.a.","")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".aab-.a")	false
+dnsDomainLevels("a")	0
+isInNet("147.116.147.167","147.116.0.0","255.0.0.0")	true
+convert_addr("197.207.119.58")	3318708026
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+true+""	xtrue
+(5 ? 1 : 2)	1
+String("ab.a1")	ab.a1
+/../.test(".a.--")	true
+"aabbab".search(/b/)	2
+("b.b".match(/(?:(A|a)){2}/) ? "y" : "n")	n
+"".slice(3)	
+"ababba.aab".includes(".a")	true
+"A-".endsWith("")	true
+"1A.A.a1".split("a").join("|")	1A.A.|1
+"bAabbb".replace("a","Z")	bAZbbb
+".a-ab.a".charAt(7)	
+"a-.aab" !== 0	true
+("0" && "aabaababb1b")	aabaababb1b
+!null	true
+"11b" >= "--abAabA.a"	true
+6 - 7 + 2	1
+58 % 8	2
+shExpMatch("a1.-.a.a-","abab.bA*.")	false
+dnsDomainIs("A","A")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".abA-.-")	false
+dnsDomainLevels(".a")	1
+isInNet("37.161.35.67","240.234.217.73","255.240.0.0")	false
+convert_addr("181.160.87.8")	3047184136
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has(true)	false
+"x"+undefined+undefined	xundefinedundefined
+("5" ? 1 : 2)	1
+String("0")	0
+/A/.test(".a")	false
+"Aaab-1.a".search(/[ab]/)	1
+("..1bab-1".match(/((\B|.)|(?:1)*b[a-c1]\Db)/) ? "y" : "n")	y
+".aa".substring(2)	a
+".aaAab1".indexOf("ab")	4
+".-a.11".endsWith("a-")	false
+"abbbAab".split("-").join("|")	abbbAab
+"-1-bab".replace(".","Z")	-1-bab
+"abab".charAt(1)	b
+"Aa.a" === 5	false
+("" || 0)	0
+!5	false
+"abbaAab-" >= "a.Ab."	true
+48 * 7 + 3	339
+54 % 3	0
+shExpMatch("b1b.ababA","b.a.a-A-.?.*")	false
+dnsDomainIs("-..aAbb.ab","ab")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("a")	true
+dnsDomainLevels("ba1a")	0
+isInNet("223.116.61.79","47.234.139.227","255.0.0.0")	false
+convert_addr("188.21.249.77")	3155556685
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(null)	false
+"x"+11+"5"	x115
+(5 ? 1 : 2)	1
+String(8)	8
+/[ab]/.test("bbab-a.b1")	true
+"-abaA".search(/[^a][^a]\.1\w\.[ab].a(?:\.){1,}/)	-1
+("-".match(/[ab](?:1){1,}(b|A)bb/) ? "y" : "n")	n
+"".substr(-3)	
+"".includes("..")	false
+"abab".endsWith("Aa")	false
+"ba1aA".split("-").join("|")	ba1aA
+".-1ab-".replace("A","Z")	.-1ab-
+"bb".charAt(1)	b
+"" !== "0"	true
+("" && null)	
+!13	false
+"" < "a.a"	true
+47 - 3 * 2	41
+5 % 7	5
+shExpMatch("1ab-b.ab1ab","?-..*?b-")	false
+dnsDomainIs(".aabbbab.","b.")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("abAb.ab.1.")	false
+dnsDomainLevels("-A-Aab1")	0
+isInNet("109.157.67.108","109.157.0.0","255.0.0.0")	true
+convert_addr("205.133.72.98")	3448064098
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("AbA")	undefined
+new Set(["a",5]).has(true)	false
+"x"+"-.aabb"+true	x-.aabbtrue
+("1..a" ? 1 : 2)	1
+String(0)	0
+/b/i.test("ab--.ab-")	true
+".".search(/b/)	-1
+("-.abab.a.a".match(/a/) ? "y" : "n")	y
+"-.".slice(3,7)	
+"a..ab1a".indexOf(".a",1)	2
+"A".endsWith("")	true
+"".split(".").join("|")	
+".11b-".replace("-","Z")	.11bZ
+"--.a".charAt(2)	.
+true == ""	false
+("5" && false)	false
+!".Aab.a"	false
+".aa-" < "abab.aab."	true
+35 * 3 * 8	840
+52 % 6	4
+shExpMatch("abaab.a","-.a?b-.11-")	false
+dnsDomainIs(".aba","ba")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".11")	false
+dnsDomainLevels("-.aaAab")	1
+isInNet("210.122.145.2","210.122.0.0","255.240.0.0")	true
+convert_addr("118.123.161.53")	1987813685
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(5)	true
+"x"+0+5	x05
+("" ? 1 : 2)	2
+String(9)	9
+/b/.test("---.aab")	true
+"".search(/(?:(?:1-){0,2}){0,2}/)	0
+(".a.a.aaA1b".match(/\B/) ? "y" : "n")	y
+"1.a.a.a.aa".substring(-3)	1.a.a.a.aa
+".aa".includes("A1")	false
+"A.".endsWith("A.")	true
+".abA.".split("a").join("|")	.|bA.
+"-.aa".replace("a","Z")	-.Za
+"ab".charAt(-1)	
+true != undefined	true
+("" || 4)	4
+!0	true
+"-ab.aAa." > "a-.aa"	false
+15 - 4 - 1	10
+0 % 7	0
+shExpMatch("","A?b.b1b")	false
+dnsDomainIs("A11aba","b.a-ab.a.-.")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("1b.")	false
+dnsDomainLevels(".1-")	1
+isInNet("180.216.26.195","180.216.0.0","255.255.0.0")	true
+convert_addr("79.131.102.7")	1334011399
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("5")	false
+"x"+""+null	xnull
+("..aba1." ? 1 : 2)	1
+String(null)	null
+/^/.test("aba.1.a.")	true
+"ab..a.a.-b".search(/a(^|a)(\d|\d)[^a]/)	-1
+("-11".match(/(b|\w)(1|b)^^[ab]-/) ? "y" : "n")	n
+"11ababb1a-".substr(1,1)	1
+"ab1".lastIndexOf("A.")	-1
+".a".endsWith("-A")	false
+"..-b.a.".split("-").join("|")	..|b.a.
+".abab1.A-".replace("-","Z")	.abab1.AZ
+".Aab.aabAa".charAt(3)	b
+"5" != "5"	false
+("-ab" && true)	true
+!0	true
+"ab1.-1.a.ab" <= "A"	false
+35 + 8 + 1	44
+28 % 2	0
+shExpMatch(".-.a.a-","b")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("11a")	true
+dnsDomainLevels("-A")	0
+isInNet("254.109.89.223","254.109.0.0","255.0.0.0")	true
+convert_addr("196.66.22.255")	3292665599
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("")	false
+"x"+""+""	x
+("5" ? 1 : 2)	1
+String(14)	14
+/a(?:-){1,}ab\D/.test("abaabb..a")	false
+"b.aab-.aaab".search(/a/)	2
+("-.bbba".match(/(b|\.)((a|[ab])|\w)/) ? "y" : "n")	y
+".aab".substring(-1)	.aab
+"1.".startsWith("-")	false
+"".endsWith("")	true
+"-abb.abab".split("a").join("|")	-|bb.|b|b
+"b1babba".replace(".","Z")	b1babba
+"b1.-a-.A".charAt(2)	.
+"-1a1Ab1" === false	false
+("a.aA1" && true)	true
+!null	true
+"" <= "baa11Aa"	true
+15 + 4 * 6	39
+63 % 4	3
+shExpMatch("Abaabab-.","A?A.b")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("b")	true
+dnsDomainLevels("-")	0
+isInNet("44.32.229.248","44.32.0.0","255.255.255.0")	false
+convert_addr("42.4.3.59")	704906043
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has("0")	false
+"x"+""+0	x0
+(0 ? 1 : 2)	2
+String("")	
+/-A/.test("AA.1ab")	false
+"..b.1AA".search(/(?:1[ab]){0,2}b[a-c1]bb/)	-1
+("a-aA.b1a".match(/(a|\w)(b[ab]a|-\B\D)/) ? "y" : "n")	n
+"b.a.ab.a1aa".substring(3,-3)	b.a
+"-.ab1".includes("bb")	false
+"Aa-b1-1".endsWith("")	true
+"A.aA.b-".split("a").join("|")	A.|A.b-
+"aaaba".replace("1","Z")	aaaba
+".abAb".charAt(2)	b
+"5" !== null	true
+("0" && "0")	0
+!true	false
+".b.abab" >= "--ababa.1"	true
+20 * 4 + 4	84
+49 % 2	1
+shExpMatch("b-A.bbb","a-a*bA")	false
+dnsDomainIs("aba.ab","ab")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("-")	true
+dnsDomainLevels("")	0
+isInNet("104.99.64.1","219.157.43.79","255.0.0.0")	false
+convert_addr("141.237.232.114")	2381178994
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(11)	false
+"x"+12+true	x12true
+(undefined ? 1 : 2)	2
+String("0")	0
+/-/.test("aaab")	false
+".-".search(/\w/)	-1
+("".match(/(?:b){2}/) ? "y" : "n")	n
+"aba1.a".slice(-1)	a
+"Aab..a-b1".lastIndexOf("bb")	-1
+"-.a.aaa.a.".endsWith("-1")	false
+".a".split("a").join("|")	.|
+"".replace("-","Z")	
+"-A.".charAt(3)	
+"5" !== true	true
+(16 || null)	16
+!8	false
+"aA" > ""	true
+49 + 0 * 4	49
+60 % 3	0
+shExpMatch("1",".?a1-ab-")	false
+dnsDomainIs("..aabab.a--.","-.")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("-a-abAb.")	false
+dnsDomainLevels("a1")	0
+isInNet("70.60.91.44","70.60.0.0","255.240.0.0")	true
+convert_addr("189.236.225.175")	3186418095
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has(13)	false
+"x"+"-."+undefined	x-.undefined
+(true ? 1 : 2)	1
+String("0")	0
+/[a-c1]/i.test("ab-..aA")	true
+".-a.ab-ab".search(/b(b|(\.|\.))1/)	-1
+("".match(/(?:\.)+/) ? "y" : "n")	n
+"-1-1".substr(-1,20)	1
+".aA-abb.a".includes("-b",1)	false
+"-1.a".endsWith("a1")	false
+"-ab-".split("a").join("|")	-|b-
+"Ab".replace("1","Z")	Ab
+"AabAab..".charAt(0)	A
+"5" === undefined	false
+(5 || "1")	5
+!5	false
+"" >= "1b"	false
+1 + 5 - 5	1
+5 % 3	2
+shExpMatch("Aa.ab","a.*")	false
+dnsDomainIs("AA1abbb.",".a.ab-abA")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("ab.aabAabA")	false
+dnsDomainLevels("abababA.ab")	1
+isInNet("67.87.96.102","67.87.0.0","0.0.0.0")	true
+convert_addr("238.205.122.179")	4006443699
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(8)	false
+"x"+"0"+null	x0null
+("0" ? 1 : 2)	1
+String(0)	0
+/\./i.test("A1AaAAab")	false
+"ab".search(/(A|-a-b)/)	-1
+("".match(/1/) ? "y" : "n")	n
+"".slice(2,1)	
+"AA".indexOf("ab")	-1
+"".endsWith("-")	false
+"1a1b.aaA".split(".").join("|")	1a1b|aaA
+"b--.-a".replace("a","Z")	b--.-Z
+"aabA.1-b".charAt(-1)	
+false === "5"	false
+(false && 12)	false
+!null	true
+"" > "bAA.."	false
+46 * 3 * 7	966
+80 % 2	0
+shExpMatch("","")	true
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("a-abA-")	true
+dnsDomainLevels(".ab.")	2
+isInNet("61.164.243.40","86.124.216.63","255.240.0.0")	false
+convert_addr("151.192.68.217")	2545960153
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(true)	false
+"x"+""+0	x0
+(false ? 1 : 2)	2
+String("")	
+/a/.test("1-b")	false
+"--b".search(/\w/)	2
+("1".match(/\w/) ? "y" : "n")	y
+"abAa.a.".substring(3,2)	A
+"..abbaab".includes("..")	true
+"-abAb-.ab".endsWith("-a")	false
+".a".split("-").join("|")	.a
+"".replace("a","Z")	
+"b11.a".charAt(-1)	
+true === 0	false
+("A" || "0")	A
+!"0"	false
+"" <= "aAaababaA"	true
+2 + 3 - 0	5
+80 % 4	0
+shExpMatch("aa-ba11.a",".?")	false
+dnsDomainIs(".aabaA","A")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("a-")	true
+dnsDomainLevels("A1Aab.a-1b")	1
+isInNet("254.152.179.45","171.206.68.64","255.240.0.0")	false
+convert_addr("215.158.148.130")	3617494146
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("")	false
+"x"+null+false	xnullfalse
+(false ? 1 : 2)	2
+String("5")	5
+/((\.|a)|-)\d1/i.test("b1.")	false
+"abA-aaab".search(/[ab]/)	0
+("-aab-.a".match(/(a|b)/) ? "y" : "n")	y
+"1-abaa".substring(-1)	1-abaa
+"1.abab".includes("",20)	true
+"1ba11".endsWith("a-")	false
+"-.1".split("a").join("|")	-.1
+".aA-.a-".replace(".","Z")	ZaA-.a-
+"--1.a".charAt(-1)	
+".bbabb" == "5"	false
+(18 && null)	null
+!5	false
+".a-11" < "-.a1bA"	false
+28 - 2 * 5	18
+84 % 7	0
+shExpMatch("Aabb.A.ab","")	false
+dnsDomainIs(".a-111.a","-ab.1.aabab")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("ab.a.aaAa.")	false
+dnsDomainLevels("1.a1ab.a1ab")	2
+isInNet("254.225.27.3","13.224.76.82","255.255.0.0")	false
+convert_addr("144.153.90.124")	2425969276
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("")	false
+"x"+undefined+"0"	xundefined0
+(0 ? 1 : 2)	2
+String(2)	2
+/A/.test(".1.b")	false
+".a".search(/(?:[ab]){0,2}/)	0
+("abb1A-ab".match(/\./) ? "y" : "n")	n
+"a".substring(7,2)	
+"a.a1.aab".indexOf("ab")	6
+"--..ab".endsWith("ba")	false
+"a-ab1bb1".split("-").join("|")	a|ab1bb1
+".ba.a1ab".replace(".","Z")	Zba.a1ab
+"Ab".charAt(7)	
+null === false	false
+(0 && "")	0
+!false	true
+"ab1.a" > "-a-Aab11"	true
+7 * 7 - 4	45
+83 % 8	3
+shExpMatch("b--","A")	false
+dnsDomainIs("","aba")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("")	true
+dnsDomainLevels("ab.aab.aab")	2
+isInNet("93.68.19.109","93.68.0.0","255.240.0.0")	true
+convert_addr("124.115.48.210")	2087923922
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("1A.a")	undefined
+new Set(["a",5]).has(false)	false
+"x"+".bb1"+null	x.bb1null
+(undefined ? 1 : 2)	2
+String("")	
+/-/.test("A-.-ab")	true
+"".search(/A/)	-1
+("".match(/\./) ? "y" : "n")	n
+"A--aab.ab".substr(20)	
+"-aba1".includes(".1",2)	false
+"1aab1-".endsWith("-1")	false
+"bb1.b-bA".split(".").join("|")	bb1|b-bA
+"".replace(".","Z")	
+"b".charAt(0)	b
+0 != "5"	true
+(false || "1abab1ab.a")	1abab1ab.a
+!""	true
+".aa" >= "b1Aabb---"	false
+49 - 0 * 0	49
+35 % 5	0
+shExpMatch("b","---")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("Aaba1a-Aab")	true
+dnsDomainLevels("b.bb1A.aa")	2
+isInNet("14.207.128.207","186.71.49.200","255.240.0.0")	false
+convert_addr("109.232.15.7")	1843924743
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("-A1a.aab1")	undefined
+new Set(["a",5]).has("5")	false
+"x"+false+undefined	xfalseundefined
+(false ? 1 : 2)	2
+String(false)	false
+/b/i.test("bA1.a.1A")	true
+"Aab".search(/(\D|Ab\d)/)	0
+(".b11ab".match(/A(?:[^a])+-[^a]/) ? "y" : "n")	n
+"aa.Aabab.-".substring(20,20)	
+".".startsWith("AA")	false
+"a-.Aabb".endsWith("")	true
+"ab".split("a").join("|")	|b
+"".replace("","Z")	Z
+"aa".charAt(-1)	
+"." == "-Ab.b."	false
+(13 && "0")	0
+!"0"	false
+".1.aAA" < "babab"	true
+20 * 3 + 5	65
+41 % 4	1
+shExpMatch("abA-","1")	false
+dnsDomainIs("bab",".a.a.aab.a.a")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("a1")	true
+dnsDomainLevels("1")	0
+isInNet("92.184.22.68","67.227.184.94","255.255.0.0")	false
+convert_addr("31.80.158.251")	525377275
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("")	false
+"x"+".a.aa.a"+"5"	x.a.aa.a5
+(true ? 1 : 2)	1
+String(4)	4
+/b/.test("")	false
+"A1b".search(/b/)	2
+("".match(/\.a/) ? "y" : "n")	n
+"".slice(20)	
+"ab-A-ab.a-1".indexOf("",-1)	0
+"bab.ab-aa".endsWith("a")	true
+"abaabAb".split("a").join("|")	|b||bAb
+"a".replace("","Z")	Za
+".a".charAt(20)	
+5 === ""	false
+(false || "A1-A1b-.")	A1-A1b-.
+!"0"	false
+"bab11bA-" >= "1.bab"	true
+31 * 4 + 8	132
+31 % 1	0
+shExpMatch("b-11..a.","1.")	false
+dnsDomainIs(".1ba.aab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("-.aA")	false
+dnsDomainLevels("ab.aabAb.-")	2
+isInNet("131.131.103.104","157.161.61.151","255.240.0.0")	false
+convert_addr("148.199.118.166")	2496100006
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has(false)	false
+"x"+true+"aAaa"	xtrueaAaa
+("0" ? 1 : 2)	1
+String(null)	null
+/(?:\B)*?/.test("")	true
+"ab".search(/(a1b(\.|$)|\d(?:A)+?a)/)	-1
+("A-A.a-.a1".match(/\b/) ? "y" : "n")	y
+"-1AabA".substring(0)	-1AabA
+".".indexOf("b.")	-1
+"".endsWith("b.")	false
+"-abA".split("-").join("|")	|abA
+"".replace(".","Z")	
+"A-1.A1".charAt(-3)	
+"" === "5"	false
+("11Aab-" && "0")	0
+!undefined	true
+"Ab..aab" <= "Aa--"	false
+24 - 2 * 6	12
+21 % 4	1
+shExpMatch("a-.a-a..1","1")	false
+dnsDomainIs("a","a")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1")	true
+dnsDomainLevels("-")	0
+isInNet("71.12.233.36","71.12.0.0","255.240.0.0")	true
+convert_addr("153.154.235.35")	2577066787
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+"0"+true	x0true
+(null ? 1 : 2)	2
+String(0)	0
+/\./.test("A")	false
+"--".search(/\B/)	0
+("ab.ab1b".match(/b/) ? "y" : "n")	y
+"".substr(3)	
+"a-111abb".startsWith("a-")	true
+"b".endsWith("b")	true
+".AA.".split("a").join("|")	.AA.
+"1-abA.--b".replace("1","Z")	Z-abA.--b
+".a-.aa--".charAt(1)	a
+".aab.a1" == false	false
+(false && "5")	false
+!undefined	true
+"" < "-"	true
+39 + 2 + 8	49
+75 % 5	0
+shExpMatch("a-1-","A")	false
+dnsDomainIs("ab.a.ab-.abab","AAbb.abb")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("1babb")	true
+dnsDomainLevels("1.aba--.a")	2
+isInNet("158.43.35.225","158.43.0.0","255.255.255.0")	false
+convert_addr("236.109.137.55")	3966601527
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has("5")	false
+"x"+""+5	x5
+("" ? 1 : 2)	2
+String("5")	5
+/b/.test(".1b")	true
+"".search(/(?:\BbA)*?/)	0
+(".a11aA".match(/(b|.(?:-)*)/) ? "y" : "n")	y
+"abab-".slice(0,20)	abab-
+"AaA".indexOf("-a")	-1
+"b".endsWith("")	true
+"1AAab--ba".split("a").join("|")	1AA|b--b|
+".".replace(".","Z")	Z
+".ab.abb1".charAt(3)	.
+undefined !== ""	true
+(false && false)	false
+!true	false
+".ab-aa." >= ""	true
+39 - 1 * 0	39
+89 % 8	1
+shExpMatch("A-.A.",".Ab...-")	false
+dnsDomainIs("11ab-.","")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("..a")	false
+dnsDomainLevels(".a")	1
+isInNet("83.235.45.102","83.235.0.0","255.0.0.0")	true
+convert_addr("80.53.149.38")	1345688870
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(9)	undefined
+new Set(["a",5]).has("A1b")	false
+"x"+""+"0"	x0
+(16 ? 1 : 2)	1
+String("--.a.")	--.a.
+/\b-\.[a-c1]a\../i.test("ba.aAA-1")	false
+"a".search(/-/)	-1
+("A.".match(/(\bAA|1)/) ? "y" : "n")	n
+"b".substr(1,7)	
+"a".indexOf("a")	0
+"b".endsWith("b.")	false
+"a".split("a").join("|")	|
+"11-ab.a.a1b".replace(".","Z")	11-abZa.a1b
+"1ba.b1b-".charAt(-3)	
+true === "0"	false
+(9 || "-.a1abA")	9
+!false	true
+".aab.a.a-abba" > "b.A.a.aa"	false
+37 * 5 - 4	181
+32 % 1	0
+shExpMatch("..ab","-AA?b*")	false
+dnsDomainIs("aa11b..-","11")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("a1aaab.a")	false
+dnsDomainLevels(".aaab--")	1
+isInNet("2.213.226.87","2.213.0.0","0.0.0.0")	true
+convert_addr("156.102.50.44")	2623943212
+[1,"a",null,"b"].indexOf("ab.-aabbA")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(5)	true
+"x"+5+"5"	x55
+(undefined ? 1 : 2)	2
+String("")	
+/(-|(b|\b)ba[ab])/.test("-111b")	true
+".b.AA1".search(/b/)	1
+("b".match(/1(a-b|(?:A){1,3})/) ? "y" : "n")	n
+"1abAb".substr(3)	Ab
+"a".indexOf(".a",3)	-1
+"a-.aA.ab".endsWith("ab")	true
+".a1b.1".split("-").join("|")	.a1b.1
+"abAAAb-".replace("A","Z")	abZAAb-
+"-b1-".charAt(0)	-
+"1.ba" == ""	false
+(18 || "0")	18
+!""	true
+"bA" < ".a.aabAabA"	false
+22 + 4 + 0	26
+55 % 6	1
+shExpMatch("bAA-.A","A1.*?b1ab11")	false
+dnsDomainIs(".a",".a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("a")	true
+dnsDomainLevels("-Abab")	0
+isInNet("56.2.199.117","28.134.234.254","255.255.255.0")	false
+convert_addr("250.137.193.209")	4203332049
+[1,"a",null,"b"].indexOf(10)	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has(false)	false
+"x"+null+false	xnullfalse
+("0" ? 1 : 2)	1
+String("0")	0
+/(?:1){1,}/i.test("")	false
+".aaab.a.a".search(/\./)	0
+("abb.a1-a".match(/1/) ? "y" : "n")	y
+".".slice(1)	
+"a-".startsWith("ab",-3)	false
+".a.A.".endsWith("ab")	false
+"1A-".split("-").join("|")	1A|
+"111".replace("A","Z")	111
+"A".charAt(3)	
+false === 0	false
+(".Aa" || 14)	.Aa
+!null	true
+".a.a-1b.a-" <= ""	false
+40 + 1 * 3	43
+85 % 7	1
+shExpMatch("","ab")	false
+dnsDomainIs("bab.a.a.aA","-A.aa")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("11ab1.a-")	false
+dnsDomainLevels("-abAbA")	0
+isInNet("102.14.216.58","91.149.79.40","255.255.0.0")	false
+convert_addr("172.77.219.174")	2890783662
+[1,"a",null,"b"].indexOf(13)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("abA.")	undefined
+new Set(["a",5]).has("-..ab..a")	false
+"x"+null+undefined	xnullundefined
+(false ? 1 : 2)	2
+String(9)	9
+/(\.|\D)(?:\w){1,}/i.test("1.AababA1")	true
+"ab1.--".search(/b(?:(?:\.){0,2}){1,3}/)	1
+("-1Aa".match(/(\b|(?:\.)*)/) ? "y" : "n")	y
+"-".slice(3)	
+"".lastIndexOf(".a")	-1
+"1-b.Ab".endsWith("a.")	false
+"".split("-").join("|")	
+"a.--aAb".replace("b","Z")	a.--aAZ
+"b".charAt(2)	
+0 !== false	true
+("0" || false)	0
+!undefined	true
+"" > "ab.aaabab"	false
+41 + 8 - 0	49
+15 % 5	0
+shExpMatch("11b1ab1","")	false
+dnsDomainIs("aA",".A")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("..aaAab11.a")	false
+dnsDomainLevels("Aab")	0
+isInNet("69.75.167.38","69.75.0.0","255.255.255.0")	false
+convert_addr("92.41.177.143")	1546236303
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(12)	undefined
+new Set(["a",5]).has(null)	false
+"x"+"ab1.a"+"abba-.a-"	xab1.aabba-.a-
+(false ? 1 : 2)	2
+String(true)	true
+/[ab]/.test(".1b.ab")	true
+".aab".search(/\B/)	0
+("".match(/(?:b([^a]|$))*?/) ? "y" : "n")	y
+".1.ab.a1ab".substr(-3)	1ab
+"1.aAbba".lastIndexOf("-.")	-1
+"1aAab...aab".endsWith("--")	false
+"".split("a").join("|")	
+"1abab.aA-1-".replace("-","Z")	1abab.aAZ1-
+"Aa1ab.".charAt(2)	1
+"5" != undefined	true
+(false || "abAb.A")	abAb.A
+!"0"	false
+"..a--AA." <= "1abb1.a1ab"	true
+17 * 0 - 7	-7
+88 % 7	4
+shExpMatch(".a1a-","abb.*.?.a-")	false
+dnsDomainIs("ab.a.ab.a.a","Aababab.a-1a")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a")	false
+dnsDomainLevels("aA.b1b.a")	2
+isInNet("128.56.28.11","178.171.246.161","255.255.255.0")	false
+convert_addr("104.1.63.2")	1744912130
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has("5")	false
+"x"+"5"+undefined	x5undefined
+(5 ? 1 : 2)	1
+String(null)	null
+/$/i.test("A.aababab")	true
+"".search(/-b(?:(?:1)+){1,3}/)	-1
+("abbb".match(/(?:b(a|\.)\d){0,2}/) ? "y" : "n")	y
+".abb".substr(1,1)	a
+".aaa.a1".includes("a1")	true
+"bb-.a..ab".endsWith("-b")	false
+"..b11abab".split(".").join("|")	||b11abab
+"".replace("A","Z")	
+"A.11".charAt(-1)	
+true === null	false
+(true || "....a1ab1")	true
+!"A"	false
+"a.a" < ".A"	false
+5 + 5 * 5	30
+66 % 8	2
+shExpMatch("","*babb1-1.A")	false
+dnsDomainIs(".ab",".aab.aa")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("bA")	true
+dnsDomainLevels("A-ab-ab.")	1
+isInNet("255.212.92.47","255.212.0.0","0.0.0.0")	true
+convert_addr("128.82.120.178")	2152888498
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("1.-ab-.a1-")	undefined
+new Set(["a",5]).has(0)	false
+"x"+null+"5"	xnull5
+(false ? 1 : 2)	2
+String(5)	5
+/(b|b.[a-c1]\D\w)/i.test("ab-")	true
+"a.a1.bA1a".search(/(\B\wb|A)[^a]^bbba$b(?:a){1,}/)	-1
+("b".match(/^/) ? "y" : "n")	y
+"abb.a1ba".substring(20,-3)	abb.a1ba
+"".includes("b.")	false
+"-.a".endsWith("a-")	false
+".a.bab.ababb".split("-").join("|")	.a.bab.ababb
+"AA1A".replace(".","Z")	AA1A
+"".charAt(-3)	
+"b1" === "0"	false
+(0 || 0)	0
+!undefined	true
+"A" > "-AaAa"	true
+45 - 5 - 0	40
+53 % 8	5
+shExpMatch(".aabb1.a","?b-.-1b1")	false
+dnsDomainIs("a","a")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("abb.a")	false
+dnsDomainLevels(".a.")	2
+isInNet("100.62.26.235","100.62.0.0","0.0.0.0")	true
+convert_addr("107.53.21.125")	1798641021
+[1,"a",null,"b"].indexOf(7)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("0")	false
+"x"+false+5	xfalse5
+("5" ? 1 : 2)	1
+String("")	
+/\./i.test("-a..aaa1")	true
+"".search(/(?:-\w[ab]\d^a){0,2}/)	0
+("A.a.a-".match(/a/) ? "y" : "n")	y
+".a-ab".substring(2,-1)	.a
+"b1b.1b".includes("")	true
+"bab1a".endsWith("aa")	false
+"a.aab-A".split("a").join("|")	|.||b-A
+".a.".replace("b","Z")	.a.
+"-.aab".charAt(1)	.
+5 != undefined	true
+("" && null)	
+!"0"	false
+"-a" < "A"	true
+29 + 5 * 8	69
+55 % 5	0
+shExpMatch("ababba","-.-.Ab")	false
+dnsDomainIs("b","b")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("bAA1ab")	true
+dnsDomainLevels(".-abb")	1
+isInNet("111.233.54.86","111.233.0.0","0.0.0.0")	true
+convert_addr("236.124.233.50")	3967609138
+[1,"a",null,"b"].indexOf("1ab1")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("")	false
+"x"+"1b.abaab."+null	x1b.abaab.null
+(".ab.abAa-" ? 1 : 2)	1
+String("0")	0
+/a/i.test("1A")	true
+"1".search(/[a-c1]\d/)	-1
+("A---b-".match(/\w/) ? "y" : "n")	y
+"ab-.A".substr(-3)	-.A
+"--".includes("-")	true
+"1b1b".endsWith("bA")	false
+"A.a.".split("a").join("|")	A.|.
+".A.ab-11.a".replace(".","Z")	ZA.ab-11.a
+".1--".charAt(-3)	
+false !== undefined	true
+(undefined || true)	true
+!0	true
+"-" >= "ba.aA-Ab.a"	false
+33 * 7 * 8	1848
+40 % 7	5
+shExpMatch("b.aaa.aab-",".*.??.*.a.a")	false
+dnsDomainIs("ab.aa.a.aab","ab")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("--a--1.")	false
+dnsDomainLevels("..-b-1-A")	2
+isInNet("31.244.111.67","201.0.96.116","255.255.0.0")	false
+convert_addr("53.129.1.115")	897646963
+[1,"a",null,"b"].indexOf("bb.a-1-")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("1.a-ababb")	undefined
+new Set(["a",5]).has(0)	false
+"x"+"1-aab"+null	x1-aabnull
+("0" ? 1 : 2)	1
+String("-1baAA")	-1baAA
+/a/.test("..a")	true
+"a.aa-.a.a".search(/a/)	0
+("1".match(/(?:1){1,3}/) ? "y" : "n")	y
+"1..aab".slice(1,1)	
+"baba-".indexOf("ab")	1
+"A.-.A.1".endsWith("")	true
+"".split(".").join("|")	
+"".replace("","Z")	Z
+"aaA.ab".charAt(-3)	
+undefined == ".a.a"	false
+("0" && false)	false
+!"5"	false
+"bA.aab1" <= "1.A."	false
+15 * 0 - 5	-5
+28 % 2	0
+shExpMatch("ab.",".*1b")	false
+dnsDomainIs(".a1","..a.a1")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("ab-ab..a")	false
+dnsDomainLevels("..a-")	2
+isInNet("231.236.48.7","146.77.132.86","255.0.0.0")	false
+convert_addr("58.110.6.124")	980289148
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has("5")	false
+"x"+5+null	x5null
+(null ? 1 : 2)	2
+String(null)	null
+/1/i.test("a")	false
+"A1bAa-.a".search(/\./)	6
+("..aAaA".match(/\./) ? "y" : "n")	y
+".ab".slice(-3)	.ab
+"a-b1a".startsWith("bb")	false
+".".endsWith("aA")	false
+"-.aba.a".split("-").join("|")	|.aba.a
+"A".replace(".","Z")	A
+".a11ab.aA".charAt(20)	
+false === true	false
+("" && "abAabab..")	
+!false	true
+".aa." >= "b"	false
+28 + 5 + 1	34
+63 % 4	3
+shExpMatch("","")	true
+dnsDomainIs("...aAab","--1abA1AA")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("-aA.ba1")	1
+isInNet("53.178.138.202","226.93.82.78","255.240.0.0")	false
+convert_addr("201.48.65.32")	3375382816
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(null)	false
+"x"+"aba"+""	xaba
+(undefined ? 1 : 2)	2
+String(undefined)	undefined
+/(b|\d--)/i.test("ab.a")	true
+".ababAA-".search(/[a-c1]/)	1
+("-1aAAaa".match(/(?:b){2}/) ? "y" : "n")	n
+"1-a".slice(0,1)	1
+"a.a..aAb.a".lastIndexOf(".a")	8
+"ab".endsWith("ab")	true
+"a.abab--a".split("-").join("|")	a.abab||a
+".a".replace("-","Z")	.a
+"ab.A".charAt(7)	
+false !== 17	true
+("ab1.bb" && "")	
+!10	false
+"-.a" > "b1ba"	false
+25 + 8 - 2	31
+17 % 5	2
+shExpMatch("b-a","-.a")	false
+dnsDomainIs("-ab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("abbA-")	true
+dnsDomainLevels("a")	0
+isInNet("175.16.121.192","175.16.0.0","255.240.0.0")	true
+convert_addr("218.135.169.55")	3666323767
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("")	false
+"x"+"0"+"5"	x05
+("abA.a.ab" ? 1 : 2)	1
+String("")	
+/(\.a[a-c1]|.)a/.test("a.-.")	false
+"1".search(/A/)	-1
+("ab.a".match(/b/) ? "y" : "n")	y
+".a.".slice(-1)	.
+"-ababAababab".includes("bA")	true
+"..a".endsWith("")	true
+"b.11.".split(".").join("|")	b|11|
+".a".replace(".","Z")	Za
+"A1b.aa-".charAt(-1)	
+0 != "ab1.a-A."	true
+("b.a.a" || 0)	b.a.a
+!5	false
+"" < "-A"	true
+39 * 2 - 8	70
+49 % 2	1
+shExpMatch(".aaab.a.a1A",".a.*ba1.*")	false
+dnsDomainIs("1","aba.-AA")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("bA")	0
+isInNet("150.184.167.155","193.70.157.2","255.255.255.0")	false
+convert_addr("118.179.145.252")	1991479804
+[1,"a",null,"b"].indexOf("-abab-ab")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("b1a..A-b")	undefined
+new Set(["a",5]).has(null)	false
+"x"+"Aaa.A-.-"+"a"	xAaa.A-.-a
+(2 ? 1 : 2)	1
+String(true)	true
+/b\w.(b|[ab])a/.test(".--abab.A")	false
+"".search(/A((^|1)|(?:b)?)/)	-1
+("ab.a.-b".match(/\.-ab[a-c1](A|b)/) ? "y" : "n")	n
+"ab.a.A.aAA1".slice(0,1)	a
+"1b1.a".startsWith("Aa")	false
+".-aaba-".endsWith("ab")	false
+"-1-1aab".split("-").join("|")	|1|1aab
+"".replace("","Z")	Z
+"A.ab.a1-".charAt(7)	-
+".A-Aababab" === ".aaba-.aba"	false
+("" && 15)	
+!false	true
+".Aab.a.aabA" < "ba-"	true
+18 + 8 * 1	26
+48 % 8	0
+shExpMatch("b","-A11b")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("a")	true
+dnsDomainLevels("-b1babb.a")	1
+isInNet("248.51.184.195","248.51.0.0","255.240.0.0")	true
+convert_addr("46.237.19.224")	787289056
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("0")	false
+"x"+"5"+undefined	x5undefined
+("" ? 1 : 2)	2
+String("-..a.a-")	-..a.a-
+/1A(?:b)*?1/i.test("1bab-.aA.")	false
+"-a1.a".search(/([ab]|(?:A)+)[^a][a-c1]/)	-1
+(".a.a-".match(/(\b|(?:a){0,2})/) ? "y" : "n")	y
+"".substr(7)	
+"A.bb1-A".lastIndexOf(".a")	-1
+"A-1.a".endsWith("..")	false
+"".split(".").join("|")	
+"..ab.a".replace("b","Z")	..aZ.a
+"-ab".charAt(3)	
+"0" === ""	false
+(0 || "5")	5
+!false	true
+"-A" >= "1-b.ab.abab"	false
+35 + 1 - 2	34
+80 % 6	2
+shExpMatch("-b1a--1a","AAA..-")	false
+dnsDomainIs("b","1")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("abab.a.a")	false
+dnsDomainLevels("")	0
+isInNet("81.242.226.95","81.242.0.0","0.0.0.0")	true
+convert_addr("80.166.133.188")	1353090492
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has("5")	false
+"x"+false+"5"	xfalse5
+(0 ? 1 : 2)	2
+String(false)	false
+/\D/.test(".aab....")	true
+"a".search(/A/)	-1
+("1".match(/((?:Aa){1,}|a)/) ? "y" : "n")	n
+".a".slice(20)	
+"a.aa1".startsWith("ab")	false
+"AA1.".endsWith(".a")	false
+"".split(".").join("|")	
+".a-1.aAbb".replace(".","Z")	Za-1.aAbb
+"-.a.a11ab".charAt(2)	a
+"" != 5	true
+("5" || null)	5
+!0	true
+"ba.aabab1" >= "a"	true
+15 - 0 - 1	14
+9 % 4	1
+shExpMatch(".","AAaa")	false
+dnsDomainIs("1bab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("ababAab")	true
+dnsDomainLevels(".Aaba.aaba")	2
+isInNet("238.42.44.99","74.210.196.225","255.0.0.0")	false
+convert_addr("156.50.247.231")	2620585959
+[1,"a",null,"b"].indexOf("-b1b-1a.a")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("1")	undefined
+new Set(["a",5]).has(0)	false
+"x"+"5"+undefined	x5undefined
+(null ? 1 : 2)	2
+String(false)	false
+/(?:\.){1,}a\B/.test("aabab-..a1")	true
+"1..aab-".search(/(?:$){1,3}/)	7
+(".aabbA.aab1".match(/\./) ? "y" : "n")	y
+"Aab.b.ab-".substr(1,7)	ab.b.ab
+".aab1.a".startsWith("aa")	false
+"".endsWith(".a")	false
+"b-A.a1".split("a").join("|")	b-A.|1
+"a.ab.aba.a.".replace("b","Z")	a.aZ.aba.a.
+"aAA.1A".charAt(20)	
+"5" != ""	true
+(".aa1ab" || false)	.aa1ab
+!""	true
+"--" <= ".aba"	true
+28 - 0 * 6	28
+27 % 7	6
+shExpMatch("b",".1A.a.")	false
+dnsDomainIs(".a.aa","aa")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("..a.bab")	false
+dnsDomainLevels(".a")	1
+isInNet("223.178.147.63","44.137.117.24","255.255.0.0")	false
+convert_addr("35.93.229.32")	593356064
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has("5")	false
+"x"+0+""	x0
+(0 ? 1 : 2)	2
+String(false)	false
+/A/i.test("1b-A..a")	true
+"bAab-bab-.".search(/\b\.(\.|\B)\D/)	-1
+("A".match(/\./) ? "y" : "n")	n
+"abaa.aa".substr(0,20)	abaa.aa
+"1-.aA.aa1".startsWith("Aa",3)	false
+"b.".endsWith("")	true
+"aa".split("-").join("|")	aa
+"-a--A.a".replace(".","Z")	-a--AZa
+"-ab..a-.ab".charAt(2)	b
+"" == false	true
+(6 || undefined)	6
+!0	true
+"." > "A-a"	false
+30 - 4 + 1	27
+84 % 8	4
+shExpMatch("","A1*b")	false
+dnsDomainIs("-.a.abbaba","ba")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("ab.aab1A.a1A")	2
+isInNet("22.5.79.99","22.5.0.0","255.255.0.0")	true
+convert_addr("71.109.90.252")	1198349052
+[1,"a",null,"b"].indexOf("abbab1.A")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(".aabab.aab")	false
+"x"+15+""	x15
+(10 ? 1 : 2)	1
+String(0)	0
+/(?:1){2}/.test("aaAAbb.a")	false
+"a".search(/^/)	0
+("-.-abab-".match(/b/) ? "y" : "n")	y
+"".substr(1)	
+"-.abab.a.ab".includes("1b")	false
+"Aa.aba.ab".endsWith("ab")	true
+"".split("-").join("|")	
+".-a-.11.a".replace("a","Z")	.-Z-.11.a
+"".charAt(2)	
+"5" !== 5	true
+("" && "")	
+!false	true
+"aa-ab" >= "ab-A"	false
+9 - 2 - 0	7
+56 % 5	1
+shExpMatch(".1.a","?b.a-ab.*.?.*.")	false
+dnsDomainIs("1-bb-...","..")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a.aA")	false
+dnsDomainLevels("ab.aaa..A")	3
+isInNet("72.92.155.122","152.181.35.101","255.0.0.0")	false
+convert_addr("236.74.223.215")	3964329943
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(2)	undefined
+new Set(["a",5]).has(5)	true
+"x"+false+""	xfalse
+(true ? 1 : 2)	1
+String(9)	9
+/((?:A){2}|a)/.test("Aab")	true
+".a-A".search(/-a/)	-1
+("Aa.a11-".match(/./) ? "y" : "n")	y
+"ab.aa".substring(1,2)	b
+"".indexOf("b-",-3)	-1
+"aba".endsWith(".a")	false
+".1ba".split(".").join("|")	|1ba
+".a.a-b".replace("a","Z")	.Z.a-b
+"A.--".charAt(20)	
+5 != ""	true
+(null || null)	null
+!0	true
+"a" < "ab."	true
+43 - 3 + 6	46
+42 % 3	0
+shExpMatch("ababa-.aa","-**b.a1.1.?")	false
+dnsDomainIs(".1ab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1-abAa1")	true
+dnsDomainLevels("b-")	0
+isInNet("203.245.32.109","99.252.138.2","0.0.0.0")	true
+convert_addr("139.136.7.77")	2340947789
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has("")	false
+"x"+null+true	xnulltrue
+(undefined ? 1 : 2)	2
+String("1")	1
+/(\d|($|(?:b)*))/.test("1b.a-aA1")	true
+"-".search(/((?:[ab])*|\d)/)	0
+("".match(/\.\.-/) ? "y" : "n")	n
+".a".substr(7,7)	
+"ab1.".startsWith("..")	false
+".aab1.b.1b".endsWith(".a")	false
+"aA-.a.a".split("-").join("|")	aA|.a.a
+"b--Aab.1.".replace(".","Z")	b--AabZ1.
+"abababab".charAt(-1)	
+true !== 5	true
+(5 && "-")	-
+!false	true
+"" > "-"	false
+8 - 7 + 7	8
+66 % 2	0
+shExpMatch(".ab.abAA",".a.*1?b-A")	false
+dnsDomainIs("b.ab.aa-",".a1-baAaa")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("")	true
+dnsDomainLevels("baA")	0
+isInNet("47.57.0.9","218.116.195.172","255.255.255.0")	false
+convert_addr("25.199.7.255")	432474111
+[1,"a",null,"b"].indexOf("bAa-.a-")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("-1")	undefined
+new Set(["a",5]).has("a")	true
+"x"+"1abAab--b-"+".a-.a1ab1a"	x1abAab--b-.a-.a1ab1a
+("" ? 1 : 2)	2
+String(false)	false
+/a/.test("b.a")	true
+".Aa.".search(/\./)	0
+("-.-".match(/(.|\.)/) ? "y" : "n")	y
+"".slice(20)	
+"".includes("..",0)	false
+"...ab-.".endsWith("AA")	false
+".a".split(".").join("|")	|a
+"a1aaba1".replace("-","Z")	a1aaba1
+"".charAt(2)	
+false !== 1	true
+(undefined || "1-.ab.b")	1-.ab.b
+!true	false
+"AA..ab" >= ""	true
+11 - 3 - 5	3
+9 % 4	1
+shExpMatch(".aaAb","-b.a")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("A11AA--.")	1
+isInNet("211.50.58.221","32.28.188.80","0.0.0.0")	true
+convert_addr("29.200.52.19")	499659795
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has(5)	true
+"x"+""+"aaba."	xaaba.
+("AabAabAabab1" ? 1 : 2)	1
+String(true)	true
+/([^a]|-)/i.test(".")	true
+"-".search(/\./)	-1
+("aab".match(/([^a]|\D)/) ? "y" : "n")	y
+"abb.".substr(0)	abb.
+".".startsWith("b.")	false
+"".endsWith(".a")	false
+"1".split("a").join("|")	1
+"A-".replace("","Z")	ZA-
+"--".charAt(0)	-
+"" !== "0"	true
+("" || 0)	0
+!""	true
+"1a.a-.aab.a" <= "AA-ab."	true
+17 + 7 - 0	24
+58 % 3	1
+shExpMatch("babb..","?bb*a-1-")	false
+dnsDomainIs(".aab1","ab-1AA1A")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b..a..a")	false
+dnsDomainLevels("A.111b")	1
+isInNet("202.237.144.47","201.230.202.240","255.240.0.0")	false
+convert_addr("205.235.143.105")	3454766953
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(false)	false
+"x"+""+null	xnull
+(true ? 1 : 2)	1
+String("a.AA.aAa.a")	a.AA.aAa.a
+/(b(?:\B){2}[a-c1]\w|(1|Ab))/i.test("a1b..AA")	true
+".bAaA1AA".search(/[ab]/)	1
+("".match(/\b11[^a](?:\d){0,2}/) ? "y" : "n")	n
+"Aa".substring(1,2)	a
+"-ab.".startsWith("")	true
+"Aabab-A".endsWith("a-")	false
+"ab1ab".split("-").join("|")	ab1ab
+"".replace("a","Z")	
+"a.aba".charAt(-1)	
+false === 11	false
+(0 && 10)	0
+!"5"	false
+"1.ababAb11" >= ".aA"	true
+14 * 8 - 2	110
+31 % 7	3
+shExpMatch(".ab.-aab","A.*.11-")	false
+dnsDomainIs("a.","a.")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".aababababbA.")	false
+dnsDomainLevels("ab.a.")	2
+isInNet("137.115.177.154","137.115.0.0","255.255.0.0")	true
+convert_addr("169.163.64.119")	2846048375
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has("5")	false
+"x"+undefined+undefined	xundefinedundefined
+(2 ? 1 : 2)	1
+String(true)	true
+/1/.test("a-.-.aab")	false
+".aabAa.-".search(/(?:a){0,2}/)	0
+("1A.a".match(/\./) ? "y" : "n")	y
+"1.-bab.a".substr(0,20)	1.-bab.a
+"".lastIndexOf("1a")	-1
+"".endsWith(".")	false
+"ab.a1a.a".split("a").join("|")	|b.|1|.|
+"-A.Aa.a".replace("b","Z")	-A.Aa.a
+".aabbA1A.a-".charAt(3)	b
+false === 5	false
+("0" || true)	0
+!undefined	true
+"" <= "..a.aabA"	true
+16 - 5 * 1	11
+80 % 1	0
+shExpMatch(".a.a-A.-.aab","1A?1")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".a.1.a-")	false
+dnsDomainLevels(".abb.a1ba")	2
+isInNet("56.105.136.189","16.94.92.247","255.240.0.0")	false
+convert_addr("87.196.102.247")	1472489207
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("0")	false
+"x"+false+false	xfalsefalse
+("5" ? 1 : 2)	1
+String("-1.aa")	-1.aa
+/a/.test(".a")	true
+"1.1".search(/1/)	0
+("baba-".match(/(A|1)/) ? "y" : "n")	n
+".ab.ab11".substr(2,-3)	
+"a1-b".indexOf(".a")	-1
+"..A-".endsWith("")	true
+"".split("a").join("|")	
+"".replace("1","Z")	
+".abb.a".charAt(1)	a
+true !== "5"	true
+(true || false)	true
+!false	true
+"baab." > "-..a.a-1"	true
+7 + 5 + 8	20
+46 % 9	1
+shExpMatch("..ab.a1ab.","A1A.*Ab.")	false
+dnsDomainIs("bab1-b..aab","")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".1.aabab--")	false
+dnsDomainLevels(".a.aabaA")	2
+isInNet("142.119.254.187","142.119.0.0","255.255.255.0")	false
+convert_addr("154.23.101.241")	2585224689
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has("0")	false
+"x"+undefined+""	xundefined
+("0" ? 1 : 2)	1
+String(10)	10
+/1/.test(".")	false
+"..abA.".search(/\D\.abab(A$|.\.b)/)	-1
+("b.b.a".match(/-/) ? "y" : "n")	n
+"-aa.aA".substring(0,-3)	
+".-.1a".includes(".A")	false
+".ab--".endsWith("A.")	false
+".ab.ab11a".split(".").join("|")	|ab|ab11a
+"1..a".replace("b","Z")	1..a
+"".charAt(-1)	
+false === "5"	false
+(".a.bb" && false)	false
+!""	true
+"ab" <= ".a"	false
+1 + 0 + 0	1
+29 % 6	5
+shExpMatch("aa.a.a",".")	false
+dnsDomainIs(".A.a-abA","bA")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("b")	true
+dnsDomainLevels(".ab1")	1
+isInNet("33.212.206.184","136.218.199.168","255.255.255.0")	false
+convert_addr("85.91.100.173")	1432052909
+[1,"a",null,"b"].indexOf(".-b-ab.")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(false)	false
+"x"+null+""	xnull
+(undefined ? 1 : 2)	2
+String(5)	5
+/./i.test("--b-aba")	true
+"1abAb.ab.a".search(/(\.|\.)b\.b1\.$-/)	-1
+(".a.--..a.ab".match(/\w/) ? "y" : "n")	y
+".-A.".substr(0,0)	
+"-aAaba--.a".lastIndexOf("-a",2)	0
+"".endsWith("")	true
+".a.ab".split(".").join("|")	|a|ab
+"A1--".replace(".","Z")	A1--
+".a-Aa".charAt(3)	A
+".a" != false	true
+("5" && null)	null
+!null	true
+"" <= ".a"	true
+47 - 1 + 3	49
+77 % 5	2
+shExpMatch("babababb.ab","?b?b1-.")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("")	true
+dnsDomainLevels("b")	0
+isInNet("53.68.53.177","139.91.102.148","255.255.255.0")	false
+convert_addr("84.64.58.153")	1413495449
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("11a.1Aab")	false
+"x"+""+5	x5
+(5 ? 1 : 2)	1
+String(true)	true
+/(?:(?:-)*?)+?/i.test("abba.1.AA")	true
+"aaabAA".search(/[a-c1]/)	0
+("b.aabb--.a.".match(/(1|(?:\d)+([a-c1]|A))/) ? "y" : "n")	n
+"ab-1a.ab".substring(3)	1a.ab
+"-.a.aab.ab".lastIndexOf(".1")	-1
+"A...a".endsWith("b1")	false
+"A--1A".split(".").join("|")	A--1A
+".aa1a".replace("b","Z")	.aa1a
+"".charAt(-3)	
+5 == 0	false
+("a" || true)	a
+!0	true
+"-a.a" < "ab.a.aA.bA"	true
+18 + 5 * 7	53
+17 % 6	5
+shExpMatch("ababa.","?b")	false
+dnsDomainIs("a","a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("b-ab1.aa")	false
+dnsDomainLevels("b..a.-")	3
+isInNet("37.92.178.71","37.92.0.0","255.255.255.0")	false
+convert_addr("75.203.192.49")	1271644209
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(5)	true
+"x"+8+0	x80
+("5" ? 1 : 2)	1
+String("")	
+/a/i.test("a.")	true
+"aba".search(/a/)	0
+(".ab-.aAabA".match(/[^a](\.|(\.|[a-c1]))/) ? "y" : "n")	y
+"b.a1-.".substr(2)	a1-.
+"ab1.a.a.aabab".includes(".a",2)	true
+".abaa1".endsWith("A.")	false
+"---b1".split(".").join("|")	---b1
+"A1.aabAb".replace("A","Z")	Z1.aabAb
+"AA-".charAt(7)	
+"" != "0"	true
+("0" || false)	0
+!12	false
+"1a.aa1" < "-.Ab1-1b"	false
+33 * 1 - 6	27
+48 % 7	6
+shExpMatch(".AAabab1.a","A..A.*A.?")	false
+dnsDomainIs("ab1111a1.","1.")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b--1b")	true
+dnsDomainLevels(".aabb11.a1")	2
+isInNet("238.86.65.177","238.86.0.0","255.255.255.0")	false
+convert_addr("181.160.88.4")	3047184388
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+undefined+15	xundefined15
+(5 ? 1 : 2)	1
+String(".aA.aba")	.aA.aba
+/(1|\.[a-c1]-)(?:$-\.){1,3}1\B/i.test("bab")	false
+"--a-Aab".search(/^/)	0
+("1.aaba-1A".match(/b/) ? "y" : "n")	y
+".aa.a".substring(7)	
+".1a-b".includes("aa",7)	false
+"A.-b.".endsWith("-.")	false
+"bAb".split("-").join("|")	bAb
+".-a1Ab".replace("a","Z")	.-Z1Ab
+"b1-bb".charAt(-3)	
+undefined != 0	true
+(0 || ".A-1.aA.a")	.A-1.aA.a
+!0	true
+".aAab1.a" <= ""	false
+29 + 7 + 2	38
+36 % 5	1
+shExpMatch("a-ab1-1.a.a",".A-.A")	false
+dnsDomainIs(".1ab.-1.a",".a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a.a-.1")	false
+dnsDomainLevels("aA1aA")	0
+isInNet("8.195.76.113","126.109.180.254","255.255.0.0")	false
+convert_addr("190.211.159.213")	3201540053
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(5)	true
+"x"+undefined+"5"	xundefined5
+(1 ? 1 : 2)	1
+String(null)	null
+/(?:\d)+?/i.test("abbaa.a")	false
+"".search(/\./)	-1
+("ab1".match(/-1A1-.A\b/) ? "y" : "n")	n
+".b1.baA".substr(7)	
+"1bb.".indexOf("1a")	-1
+"".endsWith("A")	false
+".ab-1A.a".split(".").join("|")	|ab-1A|a
+"aba1-..-.".replace(".","Z")	aba1-Z.-.
+"a.a".charAt(-1)	
+"5" === "5"	true
+(false || 5)	5
+!undefined	true
+".a11a" < "A-aab"	true
+32 + 8 * 8	96
+84 % 6	0
+shExpMatch("b.-a","bb.a1*bA")	false
+dnsDomainIs(".aabb.","b.")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("-ab11ab")	true
+dnsDomainLevels("")	0
+isInNet("141.124.7.247","141.124.0.0","255.255.255.0")	false
+convert_addr("137.47.122.18")	2301590034
+[1,"a",null,"b"].indexOf(".1b")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(true)	false
+"x"+".a.a."+"0"	x.a.a.0
+("1aab-" ? 1 : 2)	1
+String(5)	5
+/1$/.test("bb..aA")	false
+"1a.a".search(/./)	0
+(".aa".match(/a/) ? "y" : "n")	y
+"..a".substring(-1)	..a
+"".lastIndexOf("1-")	-1
+"aba.1b.".endsWith("aa")	false
+".".split(".").join("|")	|
+"ab1Ab.a".replace("","Z")	Zab1Ab.a
+"-.1A".charAt(7)	
+"-abb-bab." == 5	false
+("1ab.A" && undefined)	undefined
+!""	true
+".-1-.A" >= "1"	false
+20 - 6 - 1	13
+60 % 4	0
+shExpMatch("",".?1Aa")	false
+dnsDomainIs("-1","-1")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("aAab.-")	false
+dnsDomainLevels("--1.a")	1
+isInNet("35.88.238.44","187.108.0.31","255.0.0.0")	false
+convert_addr("199.186.17.51")	3350860083
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(true)	false
+"x"+"0"+"0"	x00
+(0 ? 1 : 2)	2
+String("5")	5
+/^/i.test("aabab")	true
+"-.aa".search(/A/)	-1
+(".a.a.a..a1ab-".match(/((A|(?:[ab])*)|\w)/) ? "y" : "n")	y
+"-".substring(3)	
+"A--1A".includes("b.")	false
+".Aab1".endsWith("ab")	false
+"Aaba-ab-a1".split(".").join("|")	Aaba-ab-a1
+"b.aA1-.aab1".replace("a","Z")	b.ZA1-.aab1
+"".charAt(7)	
+true == 13	false
+("a1A.1b" || true)	a1A.1b
+!""	true
+".ab1A1" > "--.aaA"	true
+44 - 0 - 7	37
+4 % 7	4
+shExpMatch("ab",".")	false
+dnsDomainIs("-ba.A1ab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("abab1abA.aAab")	false
+dnsDomainLevels("aba")	0
+isInNet("8.85.242.134","8.85.0.0","255.255.0.0")	true
+convert_addr("80.225.105.212")	1356949972
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has(5)	true
+"x"+""+"0"	x0
+(7 ? 1 : 2)	1
+String("..aa1b")	..aa1b
+/[^a]^$\.\wa(?:(?:.)+?)*?-/i.test("-.a11.1A")	false
+".".search(/(?:A){1,3}/)	-1
+("..a.aa".match(/(?:(bA|^))*/) ? "y" : "n")	y
+"AA".substr(2)	
+"1.a.a".lastIndexOf("1",20)	0
+"bab1AabbA1".endsWith("")	true
+"-AaaA".split("-").join("|")	|AaaA
+"A-Aab".replace("a","Z")	A-AZb
+".a-".charAt(7)	
+0 == ""	true
+(5 || "0")	5
+!null	true
+"b.ab" >= "-abab1b"	true
+37 + 2 - 4	35
+80 % 3	2
+shExpMatch("a-ab.A.a.a.","**ab.1")	false
+dnsDomainIs(".a.a.a",".a")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("Aa-1-aab.")	false
+dnsDomainLevels("a")	0
+isInNet("214.36.80.151","214.36.0.0","255.255.255.0")	false
+convert_addr("107.217.176.110")	1809428590
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+undefined+2	xundefined2
+("5" ? 1 : 2)	1
+String(undefined)	undefined
+/[^a][a-c1]bA\.\d-(?:b){0,2}/i.test("1-aba")	false
+"b.aAAbAb".search(/a/)	2
+("".match(/(-|A)/) ? "y" : "n")	n
+".a1".slice(-1,20)	1
+".aaab".startsWith(".a")	true
+"".endsWith(".-")	false
+".-abA.a-.ab".split("-").join("|")	.|abA.a|.ab
+".bbA-a.-".replace(".","Z")	ZbbA-a.-
+"b-babab".charAt(7)	
+"" === ""	true
+(19 || "ab")	19
+!"abab-Aab"	false
+"" <= "a.a"	true
+34 * 1 * 7	238
+37 % 4	1
+shExpMatch("ba-.baA","ab.?.*a.")	false
+dnsDomainIs("aab-babAAab",".a1a.aa")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("-aAA.aa1A")	false
+dnsDomainLevels(".a.ab")	2
+isInNet("16.71.39.194","70.147.111.154","255.255.255.0")	false
+convert_addr("155.41.42.25")	2603166233
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has(5)	true
+"x"+"0"+false	x0false
+(13 ? 1 : 2)	1
+String(false)	false
+/\b/.test("abb")	true
+"Aa-.b.".search(/([^a]bbA\B\D1|(\bAb|[^a]\.\.))/)	-1
+("abb".match(/(?:\D)*?(?:b)*?(.|[a-c1])\dab[^a]b[^a]/) ? "y" : "n")	n
+"ab11.aA".substr(1)	b11.aA
+"aba".indexOf("a")	0
+"1.a1.-.-".endsWith("a")	false
+"Abb-.a".split(".").join("|")	Abb-|a
+".a".replace("","Z")	Z.a
+"b1..a".charAt(1)	1
+"ab1aAb" == false	false
+(5 && false)	false
+!"5"	false
+"a" >= "1b.ab"	true
+17 + 6 - 4	19
+38 % 6	2
+shExpMatch("1.A1","bA--1A.")	false
+dnsDomainIs("A1aab-.","-.")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("aabA..a1")	false
+dnsDomainLevels("1ab.a11")	1
+isInNet("98.90.43.71","84.239.252.236","255.255.255.0")	false
+convert_addr("105.47.55.112")	1764702064
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("Aa1-11ab-")	undefined
+new Set(["a",5]).has("aA")	false
+"x"+"-.A.a-"+true	x-.A.a-true
+("" ? 1 : 2)	2
+String(true)	true
+/(1|b)/.test("b.a.a.a.a")	true
+"ab1A".search(/[^a]/)	1
+("a.".match(/^/) ? "y" : "n")	y
+"..a.a.aA.aaba".substr(2,2)	a.
+"1aab1".startsWith("Aa",-1)	false
+"-.a".endsWith("ba")	false
+"aA11ab.a".split(".").join("|")	aA11ab|a
+"b..aab1ab-.a".replace("A","Z")	b..aab1ab-.a
+"".charAt(-3)	
+14 === "-AbAbAa"	false
+(null || false)	false
+!5	false
+"AaaabbA." >= "-.ab"	true
+17 - 1 * 8	9
+29 % 8	5
+shExpMatch("a-bA",".")	false
+dnsDomainIs(".a","11")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a-.b")	false
+dnsDomainLevels("aA.aabab")	1
+isInNet("55.216.179.127","196.79.157.5","0.0.0.0")	true
+convert_addr("7.66.101.238")	121791982
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("5")	false
+"x"+false+0	xfalse0
+(0 ? 1 : 2)	2
+String("")	
+/b/.test("Ab")	true
+"Ab1".search(/(?:1){2}/)	-1
+("-a-.aab-.".match(/1(\.1b|1)/) ? "y" : "n")	n
+"".substr(2)	
+"b-.a".indexOf("a.",3)	-1
+"-A1".endsWith(".a")	false
+"..Ab.ab".split("a").join("|")	..Ab.|b
+"-ab1.a.aA-".replace("b","Z")	-aZ1.a.aA-
+"a.b.a".charAt(0)	a
+"5" !== 5	true
+("" || 0)	0
+!10	false
+"a.a-b.aA" < "a.ab.aAb"	true
+43 * 7 + 5	306
+3 % 4	3
+shExpMatch("","")	true
+dnsDomainIs(".","-1.a1ba.aa")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".bab.a")	false
+dnsDomainLevels("a.aa")	1
+isInNet("174.194.169.218","104.227.204.94","255.255.255.0")	false
+convert_addr("94.233.237.38")	1592388902
+[1,"a",null,"b"].indexOf(15)	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has(0)	false
+"x"+0+0	x00
+("0" ? 1 : 2)	1
+String("b1A..aa.a")	b1A..aa.a
+/a/.test("aba")	true
+".aa1a..a.a".search(/(\D\.|[^a])/)	0
+("ab1..ab".match(/(b|$)AA/) ? "y" : "n")	n
+"ab".slice(-3)	ab
+".ababb.a.bab".includes("b1")	false
+".a.".endsWith("b.")	false
+".a1.A.a-".split("a").join("|")	.|1.A.|-
+"-11".replace("A","Z")	-11
+"a".charAt(1)	
+"1.ab.a." == undefined	false
+("5" && "a1-b.-b")	a1-b.-b
+!null	true
+"-bba" < "1a"	true
+45 - 3 * 7	24
+38 % 8	6
+shExpMatch(".aA1a",".-")	false
+dnsDomainIs("AbAab","ab")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".A.aab1--.a")	false
+dnsDomainLevels("ab1")	0
+isInNet("17.201.59.79","17.201.0.0","0.0.0.0")	true
+convert_addr("220.227.3.169")	3705865129
+[1,"a",null,"b"].indexOf(18)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(false)	false
+"x"+true+undefined	xtrueundefined
+(false ? 1 : 2)	2
+String(null)	null
+/b/i.test("A-A")	false
+"bA-babA".search(/\./)	-1
+("-a-..a1ab".match(/([^a]|(\b|(?:a)?))/) ? "y" : "n")	y
+".aab.a.a".substr(7)	a
+"AAaba".indexOf("Aa")	1
+"A".endsWith("ab")	false
+"abA".split("a").join("|")	|bA
+"1..".replace("a","Z")	1..
+".abb".charAt(20)	
+5 == ".a-A-"	false
+("" || 5)	5
+!true	false
+"" >= "-.a"	false
+27 - 0 - 8	19
+62 % 3	2
+shExpMatch("1babbb1","-.a?bA.?bA")	false
+dnsDomainIs("-ababab1a.","-b-.bA1A")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("ab")	true
+dnsDomainLevels(".abA1a")	1
+isInNet("239.24.239.233","217.6.116.119","255.255.255.0")	false
+convert_addr("22.28.107.207")	370961359
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has(null)	false
+"x"+undefined+5	xundefined5
+(undefined ? 1 : 2)	2
+String(10)	10
+/b[^a]/i.test("-.a--1A")	false
+".-abA.aab1b".search(/(?:[^a])*?/)	0
+("1ab.A".match(/(?:(1|\B)b){1,}/) ? "y" : "n")	y
+"".substring(2)	
+".a.A.a.a.aA-".lastIndexOf("ab")	-1
+"abaA1b".endsWith("-b")	false
+"..abA1ab".split("-").join("|")	..abA1ab
+"1".replace("-","Z")	1
+".".charAt(-1)	
+true != false	true
+("5" && false)	false
+!false	true
+"" > "1ab"	false
+16 * 2 - 6	26
+42 % 7	0
+shExpMatch("-a.","-b.b1")	false
+dnsDomainIs(".-1.abbA","bA")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("..a")	false
+dnsDomainLevels("-a-")	0
+isInNet("252.136.156.11","104.144.225.218","255.0.0.0")	false
+convert_addr("15.106.114.29")	258634269
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("abA")	false
+"x"+0+0	x00
+("a.a.a" ? 1 : 2)	1
+String(undefined)	undefined
+/1(?:\b)+(?:(\B|a))+?/i.test("bbbab")	false
+"".search(/(?:$\.(?:-)+){1,}/)	-1
+("b.b-b-ab".match(/\./) ? "y" : "n")	y
+".aabb.aab.".substring(2)	abb.aab.
+"ab1-a.aab".startsWith("-A",1)	false
+"a-abaab".endsWith("b1")	false
+"-bab".split("-").join("|")	|bab
+"aaa1".replace("A","Z")	aaa1
+"1baab11".charAt(20)	
+12 != undefined	true
+("baa.a" && "1.a1..a1.A")	1.a1..a1.A
+!false	true
+".1bAaba" >= "bb1"	false
+49 - 1 - 7	41
+54 % 8	6
+shExpMatch("bAa","a")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".a")	false
+dnsDomainLevels("b")	0
+isInNet("72.165.21.171","236.102.129.120","255.0.0.0")	false
+convert_addr("234.222.43.149")	3940428693
+[1,"a",null,"b"].indexOf("AAabab---.a")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+true+false	xtruefalse
+(true ? 1 : 2)	1
+String("ab.aabab-")	ab.aabab-
+/[a-c1]/.test("")	false
+"1".search(/a/)	-1
+("a-A-".match(/a/) ? "y" : "n")	y
+"A..a.AAA-".slice(7,0)	
+"b-a".startsWith("ab")	false
+"bab.a.aab1".endsWith("Ab")	false
+"1.a".split(".").join("|")	1|a
+".1ab1..1ab".replace("A","Z")	.1ab1..1ab
+"A".charAt(2)	
+0 != false	false
+(5 && 0)	0
+!3	false
+"1bb" >= ".a11."	true
+48 + 6 - 6	48
+87 % 7	3
+shExpMatch("","..*b*A.")	false
+dnsDomainIs("Aa-",".aA.ab")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b-a.a.b")	false
+dnsDomainLevels(".a1A-Aaab")	1
+isInNet("215.167.209.228","209.221.190.201","255.0.0.0")	false
+convert_addr("36.9.175.51")	604614451
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(true)	false
+"x"+"Aab"+"0"	xAab0
+(0 ? 1 : 2)	2
+String("-1-A1")	-1-A1
+/\d/.test(".1bab.a-ba")	true
+"-.aabb".search(/a/)	2
+("".match(/(?:.)+?/) ? "y" : "n")	n
+"b1A-.a.aba".slice(7)	aba
+"a1.1".lastIndexOf(".a")	-1
+"1aA".endsWith("bb")	false
+"-".split("-").join("|")	|
+".".replace("","Z")	Z.
+".A.-.a-.b".charAt(-1)	
+4 != ""	true
+(undefined || "--..a1.a.")	--..a1.a.
+!0	true
+"." < ".A-.aab."	true
+49 + 0 - 3	46
+48 % 5	3
+shExpMatch("ab1aaaba","?bbAA*")	false
+dnsDomainIs("b.--.a-",".")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("b.a")	1
+isInNet("38.127.131.172","97.82.79.57","0.0.0.0")	true
+convert_addr("76.68.239.219")	1279586267
+[1,"a",null,"b"].indexOf("A..a")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(19)	undefined
+new Set(["a",5]).has(null)	false
+"x"+true+null	xtruenull
+("5" ? 1 : 2)	1
+String(".a.a..")	.a.a..
+/(?:(\B|b))*/.test("")	true
+"1.a-".search(/a/)	2
+("a.a".match(/A/) ? "y" : "n")	n
+"A".slice(-1,0)	
+"b".indexOf("a.")	-1
+"1bab.a.-.a".endsWith(".a")	true
+".A.1".split(".").join("|")	|A|1
+"abAab.a.aaa".replace(".","Z")	abAabZa.aaa
+".aa".charAt(3)	
+"-a" == 16	false
+("" || "0")	0
+!"5"	false
+"aa.a-...-" > ".aa"	true
+30 * 2 * 8	480
+67 % 3	1
+shExpMatch("Aab1-",".?b?b.*.?b")	false
+dnsDomainIs("1AAA1ab1b","a.a.")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("abA1a")	true
+dnsDomainLevels("a.a.a")	2
+isInNet("169.211.165.11","169.211.0.0","0.0.0.0")	true
+convert_addr("53.34.169.186")	891464122
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(18)	false
+"x"+"0"+""	x0
+(false ? 1 : 2)	2
+String("1ab-ab")	1ab-ab
+/1/i.test("aab.baAa")	false
+"1".search(/(\.|a)b(\B|b[a-c1]\.)/)	-1
+("A.".match(/^/) ? "y" : "n")	y
+"A".substr(-3,-3)	
+".b1.aab.".lastIndexOf(".1")	-1
+"-bba".endsWith("b")	false
+"1.a.a.a1.a".split(".").join("|")	1|a|a|a1|a
+"-ab.ab".replace("1","Z")	-ab.ab
+"AAab.11bab".charAt(1)	A
+"1a-1b" != 5	true
+("1-.a-" || undefined)	1-.a-
+!null	true
+".a" < ".aAab"	true
+6 + 2 * 6	18
+4 % 9	4
+shExpMatch("","*..*-...*-")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b---.aa.")	false
+dnsDomainLevels(".a.ababb-b")	2
+isInNet("70.59.109.94","124.27.55.166","0.0.0.0")	true
+convert_addr("254.77.219.138")	4266515338
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has("5")	false
+"x"+0+undefined	x0undefined
+("0" ? 1 : 2)	1
+String(0)	0
+/a/i.test("aba-b-.a1.")	true
+"..a1ab-a".search(/b\wa\b/)	-1
+("a.aaab".match(/[a-c1](^.|\.)\./) ? "y" : "n")	n
+"AAabba".slice(2)	abba
+"abb".indexOf("1a",1)	-1
+"1--b.ab".endsWith("A")	false
+".ab1A-ab.a".split(".").join("|")	|ab1A-ab|a
+"".replace("b","Z")	
+"-.aababb".charAt(7)	b
+"" === 3	false
+("" && true)	
+!""	true
+"ab.aabA" <= "1.a.a.a.aa"	false
+23 - 3 - 7	13
+0 % 1	0
+shExpMatch("abAaA---","ab-**A")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("bA.aaa")	false
+dnsDomainLevels("-1")	0
+isInNet("141.81.79.247","175.128.250.31","255.255.0.0")	false
+convert_addr("218.250.178.154")	3673862810
+[1,"a",null,"b"].indexOf(".a")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("0")	false
+"x"+5+undefined	x5undefined
+(5 ? 1 : 2)	1
+String("abb")	abb
+/A(A|\B)\.^ba/i.test("")	false
+"".search(/\b[^a]\./)	-1
+(".aabA.a-aba".match(/\b/) ? "y" : "n")	y
+".a..ab..1A".substr(0,1)	.
+"".startsWith("1A")	false
+"1ababa-ab".endsWith("1A")	false
+".A...".split("-").join("|")	.A...
+"-AAaab.".replace("b","Z")	-AAaaZ.
+"A1ab1bb1".charAt(7)	1
+".a1-1--bb" === "b-ab.A-"	false
+("5" || false)	5
+!"a.-.1-bA"	false
+"bb1.a" >= ".aAa"	true
+14 * 7 + 6	104
+72 % 1	0
+shExpMatch("AAaab.a.b","--")	false
+dnsDomainIs("aab111","11")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("AabA")	true
+dnsDomainLevels("-.1a.-a")	2
+isInNet("104.166.237.164","104.166.0.0","255.255.0.0")	true
+convert_addr("161.245.188.11")	2717236235
+[1,"a",null,"b"].indexOf("a-.")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(0)	false
+"x"+"5"+0	x50
+(0 ? 1 : 2)	2
+String(5)	5
+/\./.test("1a1ab.A")	true
+"1-ba".search(/b/)	2
+("bababa".match(/a/) ? "y" : "n")	y
+"a".substr(-3)	a
+".a-b.a.".includes(".A")	false
+"-.".endsWith("..")	false
+"..aa-AA.".split("a").join("|")	..||-AA.
+"AaAa".replace("a","Z")	AZAa
+"-1.aAaa.a".charAt(0)	-
+0 !== "b"	true
+(19 || 4)	19
+!undefined	true
+"A.-" < "A-a-"	false
+29 - 7 * 8	-27
+20 % 9	2
+shExpMatch(".aAab",".*A1.*.")	false
+dnsDomainIs("",".a1.A-.aAA")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("..-1Ab.")	false
+dnsDomainLevels("bb")	0
+isInNet("183.46.107.145","133.91.226.64","255.255.0.0")	false
+convert_addr("19.224.180.211")	333493459
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has("0")	false
+"x"+""+".a1.a1.baA"	x.a1.a1.baA
+("" ? 1 : 2)	2
+String("aa-b")	aa-b
+/-/.test("abba.aba1")	false
+"A11.a".search(/A/)	0
+("b..1Ab".match(/\b/) ? "y" : "n")	y
+".a".substring(20)	
+"b".lastIndexOf("-",1)	-1
+"b.a-A-abA-".endsWith("-b")	false
+"a1.aa-1".split("-").join("|")	a1.aa|1
+"1b.a1A1..".replace("a","Z")	1b.Z1A1..
+"".charAt(-3)	
+"5" !== 0	true
+(".a.aaAaA" || "1Aab")	.a.aaAaA
+!4	false
+"abA.-1.a.a1" > "A.aa1"	true
+22 + 1 + 7	30
+34 % 8	2
+shExpMatch(".-abA1","-")	false
+dnsDomainIs("1.aA1ab.aab",".b.a1")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1.a.a1aA")	false
+dnsDomainLevels("bab")	0
+isInNet("113.158.140.176","113.158.0.0","0.0.0.0")	true
+convert_addr("105.6.212.160")	1762055328
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("-AabbbAb.")	false
+"x"+""+false	xfalse
+(null ? 1 : 2)	2
+String("")	
+/(?:bb)*/.test("b-1-1")	true
+"A.".search(/b/)	-1
+("A-abb".match(/$/) ? "y" : "n")	y
+"a.a-.abbb1".substr(-1)	1
+".".lastIndexOf("b.")	-1
+"1b".endsWith("ab")	false
+"b1ab1.a1a.".split("a").join("|")	b1|b1.|1|.
+"1-1-..".replace("A","Z")	1-1-..
+"..aabb.aabab".charAt(-1)	
+0 == 0	true
+(5 || 5)	5
+!""	true
+"a-" < "-..--.a.a"	false
+11 + 5 + 8	24
+72 % 4	0
+shExpMatch("-a",".")	false
+dnsDomainIs("1.a.aba1..","a.a.aA.a.a.a.a")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("-.ab.a.a-")	false
+dnsDomainLevels("A.a")	1
+isInNet("199.224.169.91","142.72.84.140","255.240.0.0")	false
+convert_addr("237.81.77.69")	3981528389
+[1,"a",null,"b"].indexOf(4)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has(0)	false
+"x"+""+"5"	x5
+("abbA-." ? 1 : 2)	1
+String(true)	true
+/-/.test("ab.A")	false
+"11.1A".search(/(A|(a|bbA))/)	4
+("ab.aab".match(/\.$^-b(?:[^a]b){1,}/) ? "y" : "n")	n
+"b".substring(1,3)	
+"-".startsWith("",0)	true
+"1aba".endsWith("bb")	false
+"-a".split(".").join("|")	-a
+"b".replace(".","Z")	b
+"a.A..ab1".charAt(-1)	
+undefined === "0"	false
+(5 && 5)	5
+!"0"	false
+"-aA" >= ".a.a.a.b..ab"	false
+29 * 6 + 7	181
+22 % 5	2
+shExpMatch("-1","b-")	false
+dnsDomainIs("abab.1-.ab","ab")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("ab.aab.a.a")	false
+dnsDomainLevels("Abb-b-b.")	1
+isInNet("241.172.224.47","46.115.237.34","255.255.0.0")	false
+convert_addr("102.132.188.164")	1719975076
+[1,"a",null,"b"].indexOf(3)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has(19)	false
+"x"+"..aa1."+""	x..aa1.
+(5 ? 1 : 2)	1
+String(false)	false
+/A-A\B(A|1)A/i.test("a1bb-bb")	false
+"1.1..a.aAa".search(/\w/)	0
+("".match(/A/) ? "y" : "n")	n
+"abba-1".substr(1,-3)	
+"b.a-".includes("b.")	true
+".aA".endsWith("A.")	false
+"ba-".split("-").join("|")	ba|
+"Ab1ab1".replace(".","Z")	Ab1ab1
+".a.A".charAt(7)	
+7 === "0"	false
+(5 && false)	false
+!""	true
+"-b" >= ".a.ab..a"	false
+11 - 6 * 0	11
+60 % 4	0
+shExpMatch("baA.a..ab","*bb?bA?b*b")	false
+dnsDomainIs("abAA.1",".1")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("-aA")	true
+dnsDomainLevels(".a1aba")	1
+isInNet("195.237.110.170","195.237.0.0","255.255.0.0")	true
+convert_addr("14.144.158.203")	244358859
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(16)	undefined
+new Set(["a",5]).has(5)	true
+"x"+5+".A.Aa"	x5.A.Aa
+(".b" ? 1 : 2)	1
+String("0")	0
+/(b|(?:b)?)/i.test(".b")	true
+"".search(/^/)	0
+("".match(/b/) ? "y" : "n")	n
+"abaa.a-".substr(7,1)	
+"b-".startsWith("1.")	false
+"1bbb11-".endsWith("1")	false
+"1.11b-b".split(".").join("|")	1|11b-b
+"ab".replace("A","Z")	ab
+"1.aA-ab-.".charAt(2)	a
+"" != null	true
+("0" && 0)	0
+!"aabab"	false
+".a.abbA" >= ""	true
+6 * 2 * 7	84
+19 % 5	4
+shExpMatch("1aba--1","*bA-b")	false
+dnsDomainIs("a-..a.ab1","b1")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("---.abA")	false
+dnsDomainLevels("babab")	0
+isInNet("102.42.133.218","89.162.204.170","255.240.0.0")	false
+convert_addr("90.152.186.241")	1519958769
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(null)	false
+"x"+false+"0"	xfalse0
+("A" ? 1 : 2)	1
+String(null)	null
+/\./i.test(".")	true
+".b".search(/((\D|-)|[^a])/)	0
+("ab".match(/b/) ? "y" : "n")	y
+"".substring(2,3)	
+"".indexOf(".a",0)	-1
+".a.a-.a".endsWith("1A")	false
+"abAabbbb-".split("-").join("|")	abAabbbb|
+"Aab.a.aaa".replace("a","Z")	AZb.a.aaa
+"abab.-abAb".charAt(2)	a
+".baA" === true	false
+(false && null)	false
+!false	true
+"" < ""	false
+32 - 4 * 0	32
+14 % 2	0
+shExpMatch("b1-A",".")	false
+dnsDomainIs("--bab-A11","11")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("b")	true
+dnsDomainLevels("-1-")	0
+isInNet("51.217.87.167","51.217.0.0","255.0.0.0")	true
+convert_addr("87.28.21.72")	1461458248
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("1abb.a-Aaab")	undefined
+new Set(["a",5]).has("5")	false
+"x"+undefined+"0"	xundefined0
+("" ? 1 : 2)	2
+String("")	
+/1/i.test(".bba")	false
+"abaa1Aa".search(/(?:\.)+?(\.|^)(?:b){1,}-/)	-1
+("A..a".match(/[^a]/) ? "y" : "n")	y
+"ab".slice(2,20)	
+"".includes("1-",0)	false
+"".endsWith("")	true
+"aba.aa.a".split("-").join("|")	aba.aa.a
+"bb.a1.Aab-".replace("a","Z")	bb.Z1.Aab-
+"A.a.".charAt(20)	
+0 == 5	false
+(5 || false)	5
+!true	false
+"ab1.A1" > ""	true
+21 - 2 - 0	19
+44 % 8	4
+shExpMatch("A.","b1*b")	false
+dnsDomainIs("","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("1A")	true
+dnsDomainLevels("-.Aabbaab")	1
+isInNet("54.126.17.14","18.205.183.163","0.0.0.0")	true
+convert_addr("10.237.76.184")	183323832
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(false)	false
+"x"+"0"+null	x0null
+("0" ? 1 : 2)	1
+String(5)	5
+/((?:(?:1){0,2}){2}|b)/i.test("")	true
+"".search(/A(?:(A|a)){1,}/)	-1
+(".a.aAab".match(/(1|(?:[^a])+)/) ? "y" : "n")	y
+"-1ba".substr(-3,3)	1ba
+".aA..a.a-.ab".includes("ab")	true
+".aAab".endsWith("a1")	false
+"".split("-").join("|")	
+".a".replace(".","Z")	Za
+"aab-.a".charAt(3)	-
+".ab-..a" === ""	false
+(0 && 0)	0
+!"abA"	false
+"ab" <= "b"	true
+47 - 5 + 8	50
+55 % 9	1
+shExpMatch(".aab.1-1","")	false
+dnsDomainIs("a..ababAab","ab")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("-b.-A1b")	false
+dnsDomainLevels("")	0
+isInNet("222.17.79.23","222.17.0.0","255.0.0.0")	true
+convert_addr("119.63.107.136")	2000645000
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has(null)	false
+"x"+".aab-"+0	x.aab-0
+(9 ? 1 : 2)	1
+String(16)	16
+/A/i.test(".1b1abA.-")	true
+"ab--".search(/(1\b([^a]|.)|\.)/)	-1
+("a1-.aAb-".match(/(?:b){1,3}^/) ? "y" : "n")	n
+".a.-.aa.ab".substr(3,7)	-.aa.ab
+"aA-1".includes("ab")	false
+"ab111a..".endsWith("1a")	false
+"-ba-baba-".split("a").join("|")	-b|-b|b|-
+"---b.aab".replace("-","Z")	Z--b.aab
+"1-ab.aA..".charAt(20)	
+null != undefined	false
+(5 && "11a1-.")	11a1-.
+!true	false
+"ba.-a" >= "babaa-"	false
+5 - 0 - 1	4
+11 % 6	5
+shExpMatch("Aa","Ab1")	false
+dnsDomainIs("abb.abbA","bA")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("ab-")	true
+dnsDomainLevels("-.aababaA")	1
+isInNet("205.139.204.142","205.139.0.0","255.255.255.0")	false
+convert_addr("161.13.100.66")	2702009410
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has("1")	false
+"x"+"5"+null	x5null
+(true ? 1 : 2)	1
+String(7)	7
+/\./.test("1b.A")	true
+"A.aA".search(/b1A-b/)	-1
+("-.1bA1-".match(/\D/) ? "y" : "n")	y
+"A.ab-1Aa.".substr(20,0)	
+"-Ab.1".startsWith(".a",3)	false
+"Aab".endsWith(".1")	false
+".aa.a.a".split(".").join("|")	|aa|a|a
+"a.aA".replace(".","Z")	aZaA
+"ab".charAt(-1)	
+"" === true	false
+(5 && 2)	2
+!undefined	true
+"" <= "1.ab.a"	true
+14 - 2 * 8	-2
+66 % 2	0
+shExpMatch("Ab.a-1babA","babA.*.??-.")	false
+dnsDomainIs("bb1.a",".a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".1abb.a.a.a")	false
+dnsDomainLevels("")	0
+isInNet("208.19.20.139","215.8.248.130","255.240.0.0")	false
+convert_addr("179.132.249.212")	3011836372
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(2)	undefined
+new Set(["a",5]).has(5)	true
+"x"+""+"0"	x0
+(true ? 1 : 2)	1
+String(0)	0
+/aa\.^/.test("")	false
+".aAa".search(/\D/)	0
+("-A.a1a".match(/a/) ? "y" : "n")	y
+"-bbA--".substr(0)	-bbA--
+".ababbab".includes("bA")	false
+".a1".endsWith("1.")	false
+".a".split(".").join("|")	|a
+"ab-ab1ab-".replace(".","Z")	ab-ab1ab-
+"a1b-bA-b".charAt(-3)	
+true !== "0"	true
+(0 && 0)	0
+!0	true
+"ab11.b" <= "1.ab"	false
+15 - 0 + 5	20
+61 % 2	1
+shExpMatch(".aaaA.aab.-","A.*b.Ab-")	false
+dnsDomainIs("babaa.1",".1")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1b1....a")	false
+dnsDomainLevels("AabA-.abA.")	2
+isInNet("23.139.235.180","86.146.122.157","255.255.0.0")	false
+convert_addr("219.181.158.118")	3686112886
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has("5")	false
+"x"+5+"5"	x55
+(undefined ? 1 : 2)	2
+String(".a1bab.a1-")	.a1bab.a1-
+/a/.test("A.ababbab.ab")	true
+"...aab-abab".search(/b/)	5
+(".a".match(/-/) ? "y" : "n")	n
+"Aaab".substring(1,-3)	A
+"11abab".startsWith("Ab")	false
+"ab-1-baaa".endsWith(".a")	false
+"1b--aAbb".split("-").join("|")	1b||aAbb
+".1baA".replace("b","Z")	.1ZaA
+"a.bAA1".charAt(7)	
+"-..a-1" == "5"	false
+(".Aab1-" && true)	true
+!"aab..Ab.ab"	false
+"Abb" > ".aA.1"	true
+35 * 5 - 7	168
+46 % 6	4
+shExpMatch("ababAab.1","")	false
+dnsDomainIs(".a","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("ab..1.b")	3
+isInNet("141.216.1.20","150.61.114.93","255.255.0.0")	false
+convert_addr("194.4.57.12")	3255056652
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has("1-")	false
+"x"+".-1aaab"+""	x.-1aaab
+(false ? 1 : 2)	2
+String(true)	true
+/^/i.test("1aa1ab1")	true
+".a1.a".search(/[ab]/)	1
+("".match(/$/) ? "y" : "n")	y
+"A.b".substr(2,7)	b
+".a.--b".lastIndexOf("A",-1)	-1
+"a1ab.aA1".endsWith("b-")	false
+"".split("-").join("|")	
+"b--.-..".replace("b","Z")	Z--.-..
+"Aa11.aa.a".charAt(3)	1
+false !== 19	true
+(false || 0)	0
+!5	false
+"a.ab.aa.a-A" > ".a.ab1bbb"	true
+45 * 1 * 8	360
+56 % 6	2
+shExpMatch("a--ba","*b.?")	false
+dnsDomainIs("b--.a","--.a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".abAA.a")	false
+dnsDomainLevels("-")	0
+isInNet("61.17.161.236","61.17.0.0","0.0.0.0")	true
+convert_addr("22.75.171.75")	374057803
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("ab.-a-.-A")	false
+"x"+null+""	xnull
+("0" ? 1 : 2)	1
+String(null)	null
+/./.test("Aab.a.aa.a")	true
+"-ab1.aA.1.a".search(/b/)	2
+(".a-.a.a.b".match(/((a|a)|.)/) ? "y" : "n")	y
+"1A.aAbab".slice(-3)	bab
+"bababa.a.a.".lastIndexOf("Aa",-1)	-1
+"ba1A".endsWith(".1")	false
+"bAA.--".split("-").join("|")	bAA.||
+"bb1aba-b".replace("a","Z")	bb1Zba-b
+"b".charAt(-3)	
+null != "ab"	true
+("abbaA.." && null)	null
+!null	true
+"a.a" < ".ab"	false
+10 * 0 * 8	0
+43 % 2	1
+shExpMatch(".1-.A","A")	false
+dnsDomainIs("1a1-","..a.a1a.ab")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("aA.ab1.a.")	false
+dnsDomainLevels("1abA.")	1
+isInNet("154.196.56.119","135.131.250.96","255.240.0.0")	false
+convert_addr("195.177.193.104")	3283206504
+[1,"a",null,"b"].indexOf("-ab-1")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has("AababAab")	false
+"x"+5+"5"	x55
+("Ab1aa-ab" ? 1 : 2)	1
+String("A1b-aaab.")	A1b-aaab.
+/$/.test("")	true
+".".search(/a/)	-1
+("11abb".match(/a/) ? "y" : "n")	y
+"b".substring(0,7)	b
+"-abA.aab.A".indexOf("bb")	-1
+"".endsWith("-a")	false
+"abb.".split("-").join("|")	abb.
+"ab..1b.a.a.".replace("1","Z")	ab..Zb.a.a.
+".aA-1A.A.a".charAt(2)	A
+null == ""	false
+("" || 5)	5
+!true	false
+"AAaaA-" >= ""	true
+29 * 7 * 0	0
+42 % 5	2
+shExpMatch("-Aab-","A-")	false
+dnsDomainIs("a","a")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("1ab.-")	false
+dnsDomainLevels("1")	0
+isInNet("65.116.224.250","65.116.0.0","255.0.0.0")	true
+convert_addr("130.242.101.244")	2196923892
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(null)	false
+"x"+true+""	xtrue
+(true ? 1 : 2)	1
+String(false)	false
+/\./.test("-..")	true
+"-b1a".search(/(?:([^a]|\b$))?/)	0
+("abA".match(/A/) ? "y" : "n")	y
+"".substring(1,20)	
+"-1ab1.a.".lastIndexOf("")	8
+"".endsWith("ab")	false
+"1a.A.".split("a").join("|")	1|.A.
+"..a.a1a1".replace("","Z")	Z..a.a1a1
+"ab-".charAt(2)	-
+0 === 15	false
+(undefined && 0)	undefined
+!"0"	false
+".abb.a" >= ".aba."	true
+32 + 7 * 6	74
+36 % 6	0
+shExpMatch("aA1.","")	false
+dnsDomainIs("a.a111-","-1-A.")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".aa.aA-")	false
+dnsDomainLevels("Aa1.a.a")	2
+isInNet("3.189.97.55","191.65.70.52","255.255.255.0")	false
+convert_addr("108.228.241.252")	1826943484
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("0")	false
+"x"+10+"0"	x100
+("5" ? 1 : 2)	1
+String(5)	5
+/\B/.test("ab.a.ab")	true
+"AaA.aa--A".search(/\w/)	0
+("aba".match(/b/) ? "y" : "n")	y
+"".substr(1,3)	
+"A1.aAaaab".indexOf("1A")	-1
+"A".endsWith("-1")	false
+".b".split("-").join("|")	.b
+".a".replace("-","Z")	.a
+"1.aab-.aa".charAt(1)	.
+"" !== null	true
+(0 && "5")	0
+!true	false
+".1.a.." > ".aA"	false
+0 + 0 + 6	6
+61 % 4	1
+shExpMatch(".ab.babbA",".")	false
+dnsDomainIs(".",".")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".aab11-1")	false
+dnsDomainLevels("1.a.a")	2
+isInNet("6.49.236.86","6.49.0.0","0.0.0.0")	true
+convert_addr("17.140.227.243")	294446067
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(0)	false
+"x"+true+null	xtruenull
+("aba" ? 1 : 2)	1
+String("0")	0
+/-/.test(".a.ab.b-A")	true
+"A.aA.ab..".search(/(\w|1)/)	0
+("1ab-".match(/-/) ? "y" : "n")	y
+"1.ab..aab1".slice(20)	
+"1Aab-".includes("ab")	true
+".1..a-".endsWith(".A")	false
+"Aa".split(".").join("|")	Aa
+"ab.a.ab1A".replace("1","Z")	ab.a.abZA
+"-aAa".charAt(3)	a
+"" == false	true
+(false || ".ab")	.ab
+!"ab11.ab.A"	false
+"ab-" < ""	false
+42 - 3 * 2	36
+10 % 4	2
+shExpMatch(".-1a.1ab","?b-b")	false
+dnsDomainIs("A.ab.a1ab",".a-.a-")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("1b1-b1-A")	true
+dnsDomainLevels("")	0
+isInNet("239.220.63.215","239.220.0.0","255.240.0.0")	true
+convert_addr("114.180.148.58")	1924437050
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(5)	true
+"x"+""+17	x17
+(null ? 1 : 2)	2
+String("0")	0
+/[ab]([a-c1]|1)/.test("")	false
+"Aa.A..".search(/((A1[a-c1]|(a|[^a]))|b)/)	0
+("1.aAAab".match(/1/) ? "y" : "n")	y
+"-aab.Ababab".slice(2)	ab.Ababab
+"1b.-..".startsWith("AA")	false
+"ba-b.aabab".endsWith(".-")	false
+"abA1ab.a.a".split("-").join("|")	abA1ab.a.a
+"1".replace("A","Z")	1
+"-11-".charAt(-1)	
+false != "0"	false
+(true && ".A-1.")	.A-1.
+!"5"	false
+"a1-.b-A" <= "Aab.ab"	false
+37 - 7 - 2	28
+84 % 8	4
+shExpMatch("ab.a-a1-A.","AAb")	false
+dnsDomainIs("1","AA.a-.aa.")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("..a")	false
+dnsDomainLevels("")	0
+isInNet("180.135.139.244","83.27.212.252","0.0.0.0")	true
+convert_addr("49.253.110.208")	838692560
+[1,"a",null,"b"].indexOf("b.ababa")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has("0")	false
+"x"+0+undefined	x0undefined
+("b--" ? 1 : 2)	1
+String(null)	null
+/\./i.test("--.aab-")	true
+"1".search(/(?:a)+/)	-1
+(".11.a.a".match(/a/) ? "y" : "n")	y
+"aba-..--.".substring(0)	aba-..--.
+"".includes("ab")	false
+"b11aaA".endsWith("-.")	false
+"A.1b".split(".").join("|")	A|1b
+"ab.".replace("A","Z")	ab.
+"AAb-.ab".charAt(20)	
+"abaa" != "aaa.a.a"	true
+("ab.A" || false)	ab.A
+!7	false
+"ab" >= "aabab-.a"	true
+44 * 5 + 1	221
+85 % 9	4
+shExpMatch("..a.b1",".a?b1?1..")	false
+dnsDomainIs("abab","ab")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("1ab")	true
+dnsDomainLevels("11.aAba.")	2
+isInNet("100.156.103.223","100.156.0.0","255.240.0.0")	true
+convert_addr("245.193.197.146")	4123116946
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("")	false
+"x"+"0"+false	x0false
+("5" ? 1 : 2)	1
+String(null)	null
+/(A|\.(\b|\.))/.test("A.a.a-")	true
+"a.--.aab-".search(/b/)	7
+("b-".match(/a/) ? "y" : "n")	n
+"b.a".substr(1)	.a
+".a.ba1".includes("ab")	false
+"-b.aaabb".endsWith("ab")	false
+".aAA.a".split("a").join("|")	.|AA.|
+"".replace("a","Z")	
+"a".charAt(20)	
+5 !== true	true
+(0 || "")	
+!"bb"	false
+"ab1--A-1" > "AAAb"	true
+30 + 1 * 8	38
+18 % 9	0
+shExpMatch("a",".*")	false
+dnsDomainIs("1-A","-A")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("Aa")	true
+dnsDomainLevels("1..a")	2
+isInNet("52.209.111.138","63.90.148.31","255.255.255.0")	false
+convert_addr("179.70.160.186")	3007750330
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("abAAa.a")	false
+"x"+"5"+6	x56
+(true ? 1 : 2)	1
+String("5")	5
+/-/i.test(".a1A")	false
+".a.a-ba".search(/b/)	5
+("b1".match(/\B/) ? "y" : "n")	y
+"b.".substring(-1)	b.
+".a..a1Aa".includes("ba")	false
+"".endsWith(".a")	false
+"-AbA..".split("-").join("|")	|AbA..
+".ab1-b".replace("","Z")	Z.ab1-b
+"aabA.ab1ab".charAt(-3)	
+"5" === true	false
+("-" && 19)	19
+!5	false
+"-11.bA1" < ".a-"	true
+18 - 2 + 4	20
+34 % 4	2
+shExpMatch("ab.ab-a..",".??b.?b-1abab")	false
+dnsDomainIs(".aa1.ab",".a1")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("a.1")	false
+dnsDomainLevels("-1abAAb.A")	1
+isInNet("47.126.125.154","69.150.57.63","255.0.0.0")	false
+convert_addr("197.142.177.148")	3314463124
+[1,"a",null,"b"].indexOf("a.aabAab-.a")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has("5")	false
+"x"+true+"a.aAa"	xtruea.aAa
+(null ? 1 : 2)	2
+String(false)	false
+/b/i.test("")	false
+"-".search(/.\.[a-c1]1/)	-1
+(".1-.1.a.a".match(/\b/) ? "y" : "n")	y
+".ab".substring(0,-3)	
+"1.aab".includes(".")	true
+"ba".endsWith("b-")	false
+"b".split("a").join("|")	b
+".a-..ab".replace("1","Z")	.a-..ab
+".".charAt(3)	
+"" == "5"	false
+("" || undefined)	undefined
+!"..a.aA-.aab1"	false
+".a.a" > ".a.ab.a."	false
+15 * 8 + 6	126
+67 % 6	1
+shExpMatch("aba1a.A-","-b..a.*ab")	false
+dnsDomainIs("aaababa","ba")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".a")	false
+dnsDomainLevels("ab-1-abb.a-")	1
+isInNet("69.131.247.9","69.131.0.0","255.255.255.0")	false
+convert_addr("215.129.12.197")	3615558853
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(".a-")	undefined
+new Set(["a",5]).has("b.A")	false
+"x"+""+0	x0
+(0 ? 1 : 2)	2
+String(18)	18
+/A/.test("bab1a1-")	false
+"ab.a.baabA".search(/b/)	1
+("a-bAa".match(/A/) ? "y" : "n")	y
+"ab.11a".substr(1)	b.11a
+"A.-.a".includes("bb")	false
+"".endsWith("A-")	false
+"..".split("a").join("|")	..
+"abA-babA".replace("A","Z")	abZ-babA
+"Ab1AabbA.".charAt(7)	A
+"" != undefined	true
+(false || "")	
+!null	true
+".a.bA." >= "ab-a1"	false
+19 + 7 * 6	61
+29 % 1	0
+shExpMatch("abAA","b.")	false
+dnsDomainIs("Aabab.a.","a.")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("aba")	true
+dnsDomainLevels(".a-1")	1
+isInNet("90.63.7.209","106.208.54.135","255.255.0.0")	false
+convert_addr("18.197.104.135")	314927239
+[1,"a",null,"b"].indexOf("Aab")	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(8)	false
+"x"+"5"+true	x5true
+("" ? 1 : 2)	2
+String(6)	6
+/a/i.test("A-")	true
+"bA1aaa.ab".search(/(?:-(A|\b)[ab]){0,2}/)	0
+("abAA.a".match(/(b|(?:a){1,3}(?:a)+A)/) ? "y" : "n")	y
+"ab.abbabb".slice(2)	.abbabb
+".aaab1..ab".lastIndexOf("1A")	-1
+"abbb.a".endsWith("ab")	false
+"abaAab".split("a").join("|")	|b|A|b
+"ab.aabb.abab".replace(".","Z")	abZaabb.abab
+"-..ab1ab".charAt(2)	.
+"0" != 0	false
+("" || "5")	5
+!"a--1.AAab"	false
+".a.aab-1" >= "1.a.a1..a"	false
+15 - 7 * 8	-41
+61 % 3	1
+shExpMatch("1a-1","?1.a.?A")	false
+dnsDomainIs("Abbb1.a",".a")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("ab.aAab1b")	false
+dnsDomainLevels("1.1Aab1.a")	2
+isInNet("232.37.12.160","232.37.0.0","255.255.255.0")	false
+convert_addr("62.41.214.238")	1042929390
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("AA.a...ab")	false
+"x"+0+undefined	x0undefined
+(5 ? 1 : 2)	1
+String("5")	5
+/[ab]/i.test("")	false
+"ab1".search(/(\b|(b|$)(-|1))/)	0
+("...a-ab.a.a1".match(/a/) ? "y" : "n")	y
+"bab.aA..abA".substring(20,0)	bab.aA..abA
+"bA".startsWith("..",-3)	false
+"--..A1Ab".endsWith(".a")	false
+"ab.a1".split("a").join("|")	|b.|1
+"b".replace("-","Z")	b
+"a".charAt(20)	
+"5" === true	false
+("5" || true)	5
+!5	false
+".abAab" >= ""	true
+27 + 8 * 3	51
+62 % 2	0
+shExpMatch("abab1bab.","1.*ab")	false
+dnsDomainIs(".Aab-ab","ab")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".Aaab1abab-")	false
+dnsDomainLevels("A.aba")	1
+isInNet("71.16.160.44","71.16.0.0","255.255.0.0")	true
+convert_addr("86.129.248.138")	1451358346
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(false)	false
+"x"+"0"+"a11"	x0a11
+("-.1" ? 1 : 2)	1
+String(5)	5
+/AA(.|\b)ba/i.test("")	false
+"-b-".search(/(\.a(1|1)|$)/)	3
+("".match(/((\B|-A)|[a-c1])/) ? "y" : "n")	y
+"b".slice(-1,1)	b
+"a1b.aab".startsWith("1b")	false
+".".endsWith("b1")	false
+"11.babbab".split("-").join("|")	11.babbab
+".a1Aabab".replace(".","Z")	Za1Aabab
+"ba.a.1A.".charAt(3)	a
+11 === false	false
+(".abb" && "--Ab.aababab")	--Ab.aababab
+!null	true
+".1.a.a.a" <= "ba.aab"	true
+5 + 5 + 3	13
+13 % 7	6
+shExpMatch("Ab","1ab")	false
+dnsDomainIs("1-1abAAAab","-1abb")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("b.A--.a.a")	3
+isInNet("219.52.103.179","219.52.0.0","255.255.255.0")	false
+convert_addr("132.206.124.110")	2228124782
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has("")	false
+"x"+true+undefined	xtrueundefined
+(5 ? 1 : 2)	1
+String(0)	0
+/A11\d/i.test("ab")	false
+"AAAb.ab1".search(/A/)	0
+(".".match(/((?:b){0,2}|(?:\.)?)b/) ? "y" : "n")	n
+".aa-1A".substring(20,0)	.aa-1A
+".abab.b.ab-".indexOf("ab",2)	3
+".-b1..b".endsWith("ab")	false
+".a.abb".split("a").join("|")	.|.|bb
+".aa.ab.bA.".replace("-","Z")	.aa.ab.bA.
+"--b.Aa1".charAt(1)	-
+6 === "-"	false
+(5 || "a111Aab")	5
+!"--1..."	false
+"bA1a-" > "Aba-"	true
+25 * 5 - 3	122
+44 % 2	0
+shExpMatch("1-.ab.a","-")	false
+dnsDomainIs(".aa.ab..a","1Ab-A.a")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".1.")	false
+dnsDomainLevels("Aa")	0
+isInNet("2.85.28.240","20.28.100.205","255.0.0.0")	false
+convert_addr("38.160.3.228")	648020964
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has(true)	false
+"x"+5+undefined	x5undefined
+(0 ? 1 : 2)	2
+String(5)	5
+/(?:a)?/i.test("")	true
+"a--".search(/A/)	-1
+("1.".match(/\./) ? "y" : "n")	y
+"AbAababab.ab".substring(-3)	AbAababab.ab
+"-.1.aA.a".includes("A")	true
+"-..A".endsWith("b-")	false
+"b1.ab".split("-").join("|")	b1.ab
+"A-.a-1abb".replace(".","Z")	A-Za-1abb
+"A1".charAt(-3)	
+false == ""	true
+("AAaA.a." && "5")	5
+!null	true
+"a" > "aAbaa"	false
+16 - 6 + 0	10
+59 % 5	4
+shExpMatch("Aa.aa1-b","1*b")	false
+dnsDomainIs("b-","b-")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("ab-")	true
+dnsDomainLevels("b.1..a-A-")	3
+isInNet("23.80.107.160","23.80.0.0","255.255.0.0")	true
+convert_addr("152.18.236.73")	2551376969
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has(".-A.a-")	false
+"x"+undefined+undefined	xundefinedundefined
+(5 ? 1 : 2)	1
+String(5)	5
+/1/.test("")	false
+"ba-b".search(/(A|b)/)	0
+(".a.a1abA..a-".match(/\b/) ? "y" : "n")	y
+"aAA1b-.".substr(-1,3)	.
+"ab1-A".includes(".a")	false
+"a".endsWith("a.")	false
+".a-.a.aA".split("-").join("|")	.a|.a.aA
+"A--abA".replace("b","Z")	A--aZA
+"Ab1".charAt(7)	
+16 !== "5"	true
+("" && "5")	
+!3	false
+"bb.a.a" < "."	false
+10 - 5 - 6	-1
+23 % 4	3
+shExpMatch("-b.aab","-*bA1?*b1.")	false
+dnsDomainIs(".a1bb","-b1.")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("1ababa")	true
+dnsDomainLevels("babab1.ab")	1
+isInNet("20.220.78.7","20.220.0.0","0.0.0.0")	true
+convert_addr("44.61.130.167")	742228647
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has("AA")	false
+"x"+null+"5"	xnull5
+(5 ? 1 : 2)	1
+String(true)	true
+/a/.test("bb")	false
+"a1-A".search(/(1|^)/)	0
+("--1abaabab".match(/-/) ? "y" : "n")	y
+"a.a.".substr(1)	.a.
+"".startsWith("-a")	false
+".AAbba".endsWith("A.")	false
+"a1b-.".split("-").join("|")	a1b|.
+"b.abb..a".replace("a","Z")	b.Zbb..a
+"1".charAt(2)	
+0 === null	false
+("5" || "-.a-.A.a")	5
+!"0"	false
+"AAababbb" < "A11a1abA."	false
+6 + 5 - 5	6
+29 % 8	5
+shExpMatch("","A1Abb.1")	false
+dnsDomainIs("ab.aA1","A1")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("b.a.a")	false
+dnsDomainLevels("-")	0
+isInNet("214.22.10.70","214.22.0.0","255.240.0.0")	true
+convert_addr("229.101.28.238")	3848609006
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has("5")	false
+"x"+null+0	xnull0
+("0" ? 1 : 2)	1
+String(0)	0
+/a/i.test("Aab1-A.1")	true
+"".search(/(?:\D){2}/)	-1
+(".a.a-ab.b".match(/1[ab]^\Ba[ab]/) ? "y" : "n")	n
+"A11..aA1.a".slice(-3)	1.a
+"".startsWith("..")	false
+"".endsWith("a")	false
+"A.a.a".split("a").join("|")	A.|.|
+"-..abbb".replace("1","Z")	-..abbb
+".ab-".charAt(20)	
+"A--" !== "5"	true
+(5 && 5)	5
+!"5"	false
+"baA.-ab" > "a1A"	true
+36 + 1 - 2	35
+27 % 6	3
+shExpMatch("a.ab.a","")	false
+dnsDomainIs("-.a1abababb","bb")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName(".ab.aab")	false
+dnsDomainLevels("b")	0
+isInNet("27.126.154.202","27.126.0.0","0.0.0.0")	true
+convert_addr("181.57.190.80")	3040460368
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has("5")	false
+"x"+0+undefined	x0undefined
+(null ? 1 : 2)	2
+String(5)	5
+/b/.test("-b")	true
+"abbbaab".search(/-\.$[a-c1]-(?:[a-c1])*?/)	-1
+("1a1--.".match(/b/) ? "y" : "n")	n
+"aAAab".substring(1)	AAab
+".a".indexOf("a1")	-1
+"".endsWith("ba")	false
+"b1Aab-".split(".").join("|")	b1Aab-
+"1.a..1".replace("-","Z")	1.a..1
+"-b.a1babab.a".charAt(-1)	
+"-.AA1-b" == ""	false
+("0" || 8)	0
+!null	true
+".a1." <= "A.1..a.."	true
+14 - 7 * 8	-42
+49 % 9	4
+shExpMatch("b-.a","*.?.?.*b")	false
+dnsDomainIs("ba..a",".a")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("aab")	true
+dnsDomainLevels("1-.")	1
+isInNet("147.35.246.174","112.80.196.31","0.0.0.0")	true
+convert_addr("79.126.177.33")	1333702945
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has(true)	false
+"x"+"ababb"+"5"	xababb5
+(".1-" ? 1 : 2)	1
+String(false)	false
+/$\b./.test("b-")	false
+"".search(/(?:b)+?1b([ab]|\D)[ab]/)	-1
+("aab".match(/^/) ? "y" : "n")	y
+"1..a-A".substring(20,20)	
+".a1a1.b-b".includes("1a")	true
+"1.ab".endsWith("1A")	false
+".aAaa".split("-").join("|")	.aAaa
+"b-1b1ab".replace("A","Z")	b-1b1ab
+"b".charAt(-1)	
+15 === 10	false
+(13 || "5")	13
+!true	false
+"Ab1b1a" >= "a"	false
+15 + 2 * 4	23
+64 % 9	1
+shExpMatch("aa1.aAaba1","aa")	false
+dnsDomainIs("aA.A1.1",".1")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("")	true
+dnsDomainLevels("aAb.ab")	1
+isInNet("8.99.38.197","8.99.0.0","255.255.0.0")	true
+convert_addr("7.80.216.61")	122738749
+[1,"a",null,"b"].indexOf(null)	2
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("5")	false
+"x"+true+"5"	xtrue5
+(false ? 1 : 2)	2
+String(true)	true
+/a\b/i.test(".A..a")	true
+"Ab-11".search(/(\d|a)/)	3
+("ab".match(/1/) ? "y" : "n")	n
+"--".slice(1)	-
+".aab...1".lastIndexOf("bb",3)	-1
+"A.a1A-".endsWith("ab")	false
+".a1b".split("-").join("|")	.a1b
+"b".replace("b","Z")	Z
+"-ab.ababb.".charAt(2)	b
+0 !== undefined	true
+("0" && false)	false
+!2	false
+"" >= "A1a1.a"	false
+18 - 7 * 3	-3
+81 % 5	1
+shExpMatch(".aabb.b","*b.??.*ab1")	false
+dnsDomainIs("a-bb","bb")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("Abab.")	false
+dnsDomainLevels("aababA.aA")	1
+isInNet("171.178.21.12","171.178.0.0","0.0.0.0")	true
+convert_addr("223.20.40.121")	3742640249
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(null)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+"AAb"+5	xAAb5
+(".1b-A1b" ? 1 : 2)	1
+String("0")	0
+/A/.test(".ab")	false
+"".search(/\D/)	-1
+(".baba.a".match(/(?:(?:b^\B)*)?/) ? "y" : "n")	y
+"b".substring(7,-1)	b
+"A-.-.a--".indexOf("aa")	-1
+".aA.a.a1".endsWith("ab")	false
+"-".split("-").join("|")	|
+"b.a.aAabbabA".replace("-","Z")	b.a.aAabbabA
+"A".charAt(20)	
+false !== ".abab..ab.A"	true
+("" && 0)	
+!"0"	false
+"a.a1.ab" < ".aa-"	false
+23 * 0 + 2	2
+1 % 7	1
+shExpMatch("-b.aaabba.a","")	false
+dnsDomainIs("b","b")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("abab.a")	false
+dnsDomainLevels("1A-bab")	0
+isInNet("14.197.24.240","14.197.0.0","255.240.0.0")	true
+convert_addr("184.217.45.191")	3101240767
+[1,"a",null,"b"].indexOf("")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("5")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+"1-a.aa"+"5"	x1-a.aa5
+(".a-b-.ab.A" ? 1 : 2)	1
+String("0")	0
+/./i.test("..a")	true
+"abaAab".search(/[^a]/)	1
+(".a.aabb-b.a1".match(/\./) ? "y" : "n")	y
+"".substring(7,-1)	
+".a".lastIndexOf("A",-1)	-1
+"b.aab.aabab-".endsWith("ab")	false
+".A.a".split(".").join("|")	|A|a
+"".replace("1","Z")	
+"aab.ab".charAt(3)	.
+".a" == ""	false
+(5 && "a1aA.a-")	a1aA.a-
+!0	true
+"" > ".aa."	false
+23 + 8 - 7	24
+46 % 3	1
+shExpMatch("aab","")	false
+dnsDomainIs("...aaa","b.A1")	false
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("-11b--ab-")	true
+dnsDomainLevels("bbb")	0
+isInNet("22.123.92.24","22.123.0.0","255.255.255.0")	false
+convert_addr("104.144.194.240")	1754317552
+[1,"a",null,"b"].indexOf(0)	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("0")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+0+false	x0false
+(0 ? 1 : 2)	2
+String(9)	9
+/(A|1)/i.test(".aaaA-.")	true
+"abaaa".search(/\d/)	-1
+(".a-.aAA".match(/(?:-)?1-/) ? "y" : "n")	n
+"1ab-abA-.".substr(3)	-abA-.
+".Aab-.a.ab".includes("",3)	true
+".a--".endsWith(".1")	false
+".1-".split("-").join("|")	.1|
+"1.".replace("A","Z")	1.
+".aa1.aabA".charAt(2)	a
+16 == "A.-bab.aA"	false
+("1A.11b" && undefined)	undefined
+!0	true
+"1AAb-ab" >= ".a1a-"	true
+29 - 3 * 4	17
+79 % 8	7
+shExpMatch("A-","A.A")	false
+dnsDomainIs(".a.b--","--")	true
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".-bbb-ab")	false
+dnsDomainLevels("b")	0
+isInNet("117.47.79.211","117.47.0.0","255.255.255.0")	false
+convert_addr("50.23.125.255")	840400383
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("abaa")	undefined
+new Set(["a",5]).has("")	false
+"x"+"a11Aab"+"0"	xa11Aab0
+(12 ? 1 : 2)	1
+String("")	
+/b/i.test("")	false
+"aab.1bb-a".search(/([ab]$b\d|1)/)	4
+("-ab.aa".match(/1aa^a(A|[a-c1])1/) ? "y" : "n")	n
+"a-".substr(-1)	-
+"-1AbA".lastIndexOf("b1",-1)	-1
+".a".endsWith(".a")	true
+"-b-a.Ab-".split("-").join("|")	|b|a.Ab|
+".a.b.ab".replace("1","Z")	.a.b.ab
+"1b.".charAt(-3)	
+5 == false	false
+(undefined || 0)	0
+!""	true
+"A-ab" >= "aA.ab"	false
+42 * 8 + 1	337
+65 % 7	2
+shExpMatch("aba..a..a-A",".?b")	false
+dnsDomainIs("a1b-Aab","ab")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("b")	true
+dnsDomainLevels("--aab")	0
+isInNet("83.47.28.219","43.240.163.11","0.0.0.0")	true
+convert_addr("113.13.13.192")	1896680896
+[1,"a",null,"b"].indexOf("--a.ab1-")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+"0"+"5"	x05
+("" ? 1 : 2)	2
+String(false)	false
+/-/i.test(".a")	false
+"-.a.abb1".search(/-/)	0
+(".".match(/a/) ? "y" : "n")	n
+"b.b.a.a-".substr(1)	.b.a.a-
+"AAabA-".includes("ab")	true
+".a1Abab.ab".endsWith("11")	false
+"ab.a-bAab.a1".split("-").join("|")	ab.a|bAab.a1
+"".replace("1","Z")	
+"b.ab.".charAt(1)	.
+"1a." === "5"	false
+(0 && 0)	0
+!null	true
+"b-a-A.a" >= ".1."	true
+47 + 7 - 3	51
+68 % 2	0
+shExpMatch(".a-b--11.a",".?b-?b.A")	false
+dnsDomainIs("a-.ab.a","ab")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName(".a")	false
+dnsDomainLevels("..Aa")	2
+isInNet("48.66.162.130","48.66.0.0","255.240.0.0")	true
+convert_addr("60.98.205.49")	1013108017
+[1,"a",null,"b"].indexOf("0")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(17)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+false+null	xfalsenull
+(null ? 1 : 2)	2
+String("0")	0
+/((A|a)|1)(a|-[ab]-)/i.test("1..aAaab")	true
+"a.a".search(/(.|-)(-|(?:A){1,3})(b|a)/)	-1
+(".abA1b.a".match(/(?:b)*?/) ? "y" : "n")	y
+"ab".substr(-1,-1)	
+".".startsWith("-",20)	false
+".".endsWith("b-")	false
+"..a".split("a").join("|")	..|
+"bab1a".replace("-","Z")	bab1a
+"b".charAt(1)	
+undefined == "0"	false
+("aabb1.." || 15)	aabb1..
+!"5"	false
+"" <= "aa-.a"	true
+42 - 3 * 4	30
+70 % 2	0
+shExpMatch("-1","a")	false
+dnsDomainIs("--babb-","")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("-ab-a")	true
+dnsDomainLevels("abaaba1.aabab")	1
+isInNet("114.225.228.163","216.65.208.208","0.0.0.0")	true
+convert_addr("117.249.31.65")	1979260737
+[1,"a",null,"b"].indexOf("-A-")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(undefined)	undefined
+new Set(["a",5]).has("A.b-a")	false
+"x"+true+"0"	xtrue0
+(17 ? 1 : 2)	1
+String("")	
+/\D/.test("..abbbb")	true
+".-Aa1.aa".search(/A/)	2
+(".bb-.aaa1".match(/\.Aa/) ? "y" : "n")	n
+"a-".substr(3,-1)	
+"".indexOf("")	0
+"b".endsWith("a.")	false
+".aA1-a.bab".split("a").join("|")	.|A1-|.b|b
+".aA.abA.".replace("a","Z")	.ZA.abA.
+"aba".charAt(1)	b
+9 === 5	false
+("5" || 0)	5
+!null	true
+"1.a-a." < "-.bA"	false
+13 * 8 + 0	104
+51 % 9	6
+shExpMatch("A1-.aab.1A",".b")	false
+dnsDomainIs("-bA.aa.a",".a")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("aabA.aA")	false
+dnsDomainLevels("A")	0
+isInNet("6.107.146.252","6.107.0.0","255.255.0.0")	true
+convert_addr("103.220.93.182")	1742495158
+[1,"a",null,"b"].indexOf(true)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+5+false	x5false
+(0 ? 1 : 2)	2
+String(0)	0
+/-/.test("ab1ab")	false
+"1aAa".search(/A/)	2
+("...a".match(/\./) ? "y" : "n")	y
+".bb".substr(7,3)	
+"abb".lastIndexOf(".")	-1
+"".endsWith("1A")	false
+"".split("a").join("|")	
+"-aa".replace("a","Z")	-Za
+"-".charAt(7)	
+5 !== null	true
+(true && "1-ab.a1")	1-ab.a1
+!""	true
+"" < ".a"	true
+16 - 4 * 5	-4
+73 % 6	1
+shExpMatch(".aAA-a-1A","?b-.1b.?--")	false
+dnsDomainIs("1","ab.a.--Ab.a")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("ababA")	true
+dnsDomainLevels(".a.A")	2
+isInNet("32.183.13.58","32.183.0.0","255.255.255.0")	false
+convert_addr("68.170.181.106")	1152038250
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has("0")	false
+"x"+5+0	x50
+(true ? 1 : 2)	1
+String("0")	0
+/(\B|((?:\.)*?|b))/.test("AA1")	true
+"".search(/(?:a)+?/)	-1
+("1".match(/^(?:(?:-)+){1,3}(bA\w|1)/) ? "y" : "n")	n
+"bab".slice(1,1)	
+"ba.ab".includes(".a")	true
+"-a".endsWith("-.")	false
+".a.A.-".split("a").join("|")	.|.A.-
+".bA".replace("a","Z")	.bA
+".a1.a1--ab".charAt(7)	-
+0 != ".a"	true
+("abba.1.a" || false)	abba.1.a
+!null	true
+"b.1aab.a" >= "b1abA-"	false
+34 + 1 + 1	36
+57 % 8	1
+shExpMatch("a.a.aab1a","b.*")	false
+dnsDomainIs("1b","1b")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("aab1.aAab-.")	false
+dnsDomainLevels("ab.ab.")	2
+isInNet("242.189.10.199","242.189.0.0","255.255.0.0")	true
+convert_addr("249.172.100.247")	4188824823
+[1,"a",null,"b"].indexOf(false)	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get("-.a1ab")	undefined
+new Set(["a",5]).has(null)	false
+"x"+10+true	x10true
+(true ? 1 : 2)	1
+String(undefined)	undefined
+/(a|(1.|\Bb))/i.test("11")	true
+"a-.a-a".search(/(a|(1-|(?:\d){0,2}))/)	0
+("".match(/a/) ? "y" : "n")	n
+"-.ab".substring(1)	.ab
+"ab".lastIndexOf("",-3)	0
+"abA-AAab".endsWith(".-")	false
+"".split("-").join("|")	
+"abb1A1-AA".replace("A","Z")	abb1Z1-AA
+"aab".charAt(1)	a
+11 === false	false
+("" || false)	false
+!"5"	false
+"a.aab.a" <= "-."	false
+43 * 1 * 8	344
+86 % 1	0
+shExpMatch("AAaAa","b.*-AAb")	false
+dnsDomainIs("","bab")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName(".ab..a..a1")	false
+dnsDomainLevels("..1AAab")	2
+isInNet("242.90.189.82","81.38.101.103","255.255.0.0")	false
+convert_addr("250.81.236.60")	4199672892
+[1,"a",null,"b"].indexOf("-..ab-")	-1
+({a:1,"b":2})["c"]	undefined
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("")	undefined
+new Set(["a",5]).has("")	false
+"x"+undefined+false	xundefinedfalse
+("" ? 1 : 2)	2
+String(5)	5
+/[a-c1]AA/.test("a-.a.a")	false
+"b..A".search(/\DAb/)	-1
+("ab11bbb1".match(/1/) ? "y" : "n")	y
+"babab..aAab".substring(20,-1)	babab..aAab
+".aA-.a1a".startsWith("-",-1)	false
+"-1Ab-a".endsWith("ab")	false
+"1b.aA".split("a").join("|")	1b.|A
+"-.A".replace("a","Z")	-.A
+".1a.A".charAt(20)	
+false === "ab-Aa.A"	false
+(true && "b")	b
+!""	true
+"a" > "abab"	false
+25 + 8 - 2	31
+25 % 4	1
+shExpMatch("b.--","")	false
+dnsDomainIs("aaA.a","-")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("-.aA.b.a.a")	false
+dnsDomainLevels("-.a1.a.a1A")	3
+isInNet("159.117.190.4","130.112.180.91","255.0.0.0")	false
+convert_addr("25.207.223.6")	433053446
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(true)	undefined
+new Set(["a",5]).has(".a1-")	false
+"x"+false+"1abb.ab"	xfalse1abb.ab
+(2 ? 1 : 2)	1
+String(null)	null
+/((a\.\B|(\B|b))|\w)/i.test("")	true
+"ab.b-a".search(/a/)	0
+("bab1".match(/(-1b|(?:(?:A){1,})*?)/) ? "y" : "n")	y
+"b.abA..a".substring(2,-1)	b.
+"ab.a-a".includes("ab")	true
+".a".endsWith("ba")	false
+".a-.a".split("-").join("|")	.a|.a
+"-b1A".replace("A","Z")	-b1Z
+".ab.abb-a".charAt(-1)	
+5 === 0	false
+(5 && false)	false
+!1	false
+"..ab" > "A.a"	false
+24 + 0 - 4	20
+72 % 6	0
+shExpMatch("A","-A-bA")	false
+dnsDomainIs("","a1")	false
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("b-.bAAabab")	1
+isInNet("114.215.0.132","114.215.0.0","255.255.0.0")	true
+convert_addr("89.126.87.192")	1501452224
+[1,"a",null,"b"].indexOf("aabbAb-.ab")	-1
+({a:1,"b":2})["c"]	undefined
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(5)	undefined
+new Set(["a",5]).has(null)	false
+"x"+5+null	x5null
+(undefined ? 1 : 2)	2
+String(undefined)	undefined
+/b/.test("b1.abab")	true
+"1.b.a.a.b".search(/\./)	1
+(".bAb".match(/(?:-)+?\w(b|\.)/) ? "y" : "n")	n
+"-A.a".substring(1)	A.a
+"abaA.a.a".includes(".a")	true
+"-1ababa-.a".endsWith("b.")	false
+".a1aba".split("-").join("|")	.a1aba
+".-".replace(".","Z")	Z-
+"".charAt(20)	
+"a-.a" !== 0	true
+("" || "bA")	bA
+!5	false
+"" >= "-1"	false
+29 - 7 * 5	-6
+29 % 1	0
+shExpMatch("A.a.a-","-A.--")	false
+dnsDomainIs(".a111.a","bab")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("1.aabb.1--")	false
+dnsDomainLevels("aa")	0
+isInNet("2.201.151.112","2.201.0.0","255.255.255.0")	false
+convert_addr("33.167.249.8")	564656392
+[1,"a",null,"b"].indexOf("a.aA.b1")	-1
+({a:1,"b":2})["b"]	2
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(true)	false
+"x"+"5"+""	x5
+(false ? 1 : 2)	2
+String("bA-1-ab")	bA-1-ab
+/b\B(?:(b|^)){2}/.test("aA")	false
+"1ab".search(/[^a]/)	0
+("-.b.b".match(/((?:b)*|(\.|(?:a)+?))/) ? "y" : "n")	y
+"A1a".slice(20)	
+".aa1".lastIndexOf("-.",0)	-1
+".1ab.aa.a".endsWith("")	true
+"abA1.ab.A".split("-").join("|")	abA1.ab.A
+"ab.aa--ab1".replace("1","Z")	ab.aa--abZ
+"AA".charAt(-3)	
+13 === 0	false
+("ab.aa" && null)	null
+!""	true
+"-" <= "b"	true
+15 * 4 + 6	66
+43 % 5	3
+shExpMatch("","--")	false
+dnsDomainIs("1.a",".a")	true
+localHostOrDomainIs("www.a.b","www.a.b")	true
+isPlainHostName("b..a")	false
+dnsDomainLevels("")	0
+isInNet("43.183.214.109","43.183.0.0","255.255.0.0")	true
+convert_addr("33.49.131.118")	556893046
+[1,"a",null,"b"].indexOf(undefined)	-1
+({a:1,"b":2})["a"]	1
+("c" in {a:1})	false
+new Map([["a",1],[1,"n"]]).get(false)	undefined
+new Set(["a",5]).has(16)	false
+"x"+0+"0"	x00
+(0 ? 1 : 2)	2
+String(false)	false
+/a/.test("")	false
+"A1".search(/-/)	-1
+(".ab.a1b-".match(/a/) ? "y" : "n")	y
+".bbAababab.a".slice(1,0)	
+"A1a1-".includes("A")	true
+"".endsWith("Aa")	false
+"Abab.aaA".split("-").join("|")	Abab.aaA
+"".replace("a","Z")	
+"ab.a.a1abab.a".charAt(0)	a
+true == undefined	false
+("0" && "1-a")	1-a
+!"0"	false
+".ab.-A.ab" <= "1.-bAa"	true
+32 - 3 + 3	32
+29 % 1	0
+shExpMatch(".aababA-aA","bA-b.?")	false
+dnsDomainIs("A1Aa1ab1.a",".aAa.-.a")	false
+localHostOrDomainIs("x","www.a.b")	false
+isPlainHostName("ab--..a")	false
+dnsDomainLevels("bab.a.a")	2
+isInNet("191.39.241.188","191.39.0.0","255.255.255.0")	false
+convert_addr("5.152.200.229")	93898981
+[1,"a",null,"b"].indexOf("5")	-1
+({a:1,"b":2})["b"]	2
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get(0)	undefined
+new Set(["a",5]).has(7)	false
+"x"+""+null	xnull
+("" ? 1 : 2)	2
+String(null)	null
+/\./i.test("aba1abbb1")	false
+"111aabbbb".search(/a/)	3
+("A..aab".match(/\.-bb([a-c1]|\d)(\B|-)/) ? "y" : "n")	n
+"1a.a".substr(0)	1a.a
+"1Aabab..a".lastIndexOf("AA")	-1
+"aba1-ba.a.".endsWith("bA")	false
+"bbab1-b".split("a").join("|")	bb|b1-b
+"--1".replace("A","Z")	--1
+".Aa..A".charAt(1)	A
+"5" === undefined	false
+(0 || true)	true
+!"5"	false
+"ab.A.a.a" >= "-ab"	true
+43 - 1 + 5	47
+51 % 4	3
+shExpMatch("aA.1","*.")	false
+dnsDomainIs("ba.a.aa","aa")	true
+localHostOrDomainIs("www","www.a.b")	true
+isPlainHostName("")	true
+dnsDomainLevels("aA")	0
+isInNet("65.211.176.99","0.122.138.168","0.0.0.0")	true
+convert_addr("248.133.123.190")	4169497534
+[1,"a",null,"b"].indexOf(5)	-1
+({a:1,"b":2})["a"]	1
+("a" in {a:1})	true
+new Map([["a",1],[1,"n"]]).get("a11A")	undefined
+new Set(["a",5]).has(undefined)	false
+"x"+true+0	xtrue0
+(null ? 1 : 2)	2
+String(undefined)	undefined
+/(A|((\.|1)|a))/.test(".abAab1-1")	true
+"-A".search(/1/)	-1
+("A-a.-".match(/-/) ? "y" : "n")	y
+".A".substr(-3)	.A
+".a1".lastIndexOf("Ab",3)	-1
+"bA.a-".endsWith(".A")	false
+"ab1.a".split("a").join("|")	|b1.|
+"a11-ba.".replace("a","Z")	Z11-ba.
+"1b11aa.ab".charAt(7)	a
+"A" === undefined	false
