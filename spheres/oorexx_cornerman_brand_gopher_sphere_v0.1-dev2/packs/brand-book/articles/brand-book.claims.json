@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "brand-book.claims",
+ "kind": "article",
+ "section": "use",
+ "sphere": "brand-book",
+ "version": "0.1-dev2",
+ "title": "Claims, and who approves",
+ "summary": "A claim has a text, evidence, an optional last day, optional places (countries such as GB, channels such as web) and marks: the few words by which a text is known to say it. brand.claim proposes or changes one, and it is then a DRAFT. Only a person approves: in Cornerman on the page /approvals (the plugin's approvals calls, kind DECIDE), on one's own computer with the button on the page. No tool approves, and a book that is brought in with brand.open and says APPROVED is not believed. An approval is for the exact text, places, day and marks; change one and it is a DRAFT again. Anybody who may write may withdraw, at once; a withdrawn claim needs a new yes. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), dev2 by Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "No tool that an LLM can call approves a claim.",
+  "An approval holds for the exact text, places, day and marks."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/src/BrandBook.cls",
+   "sha256": "5321ec397f010cdb3b35730ad7da649325d136cd7066e8ba1f0669ac23e46d0c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/plugin/brand/BrandSurface.cls",
+   "sha256": "f65478687847963deb29eb40809e6df9111ca7f9d562544d5d9e54bf66c41b67"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/tests/book.rex",
+   "sha256": "4fc3cac6e2744381bb7573129043fd5807e2aacbb11cd0d4fdd559a55a79725a"
+  }
+ ],
+ "related": [
+  "brand-book.start",
+  "brand-book.layers",
+  "brand-book.brief",
+  "brand-book.check",
+  "brand-book.effect",
+  "brand-book.before",
+  "brand-book.evidence"
+ ]
+}

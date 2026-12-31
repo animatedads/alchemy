@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "brand-book.layers",
+ "kind": "article",
+ "section": "start",
+ "sphere": "brand-book",
+ "version": "0.1-dev2",
+ "title": "Four layers, each on the one before",
+ "summary": "1 the book, src/BrandBook.cls: the rules, no file and no network. 2 the API, src/BrandService.cls: 14 tools as data in the class BrandTools (name, effect, title, arguments), and call(request) to reply; a refusal has a code and a sentence. 3 Cornerman, plugin/brand: the same tools over MCP and the web door, in the plugin's own MI, with the meters brand.briefs and brand.checks. 4 the page, plugin/brand/brand.html: all that a person sees comes from the tools that an LLM calls. The manifest is made from BrandTools by tools/make_manifest.rex, and a test fails when they differ. To add a tool, add its line in BrandTools and a method do_NAME, then make the manifest again. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), dev2 by Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "What a tool takes is said in one place: BrandTools.",
+  "The core names the tenant; a caller never does."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/src/BrandService.cls",
+   "sha256": "1c7f79b0dbf80a2040419b51c3e6a936e8ce85d094d015a2ad2913a510e7b8c9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/tools/make_manifest.rex",
+   "sha256": "92b3d56e93d45f0a954cb58a929fdd4c5fa03fa7acaa4a219b9af9cd6ecbe50d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/plugin/brand/BrandSurface.cls",
+   "sha256": "f65478687847963deb29eb40809e6df9111ca7f9d562544d5d9e54bf66c41b67"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_brand_v0.1-dev2/plugin/brand/brand.js",
+   "sha256": "8a17675547c3db4466a8d9e77496136803403ac4ad54c1f6f42b67911c6c7e90"
+  }
+ ],
+ "related": [
+  "brand-book.start",
+  "brand-book.claims",
+  "brand-book.brief",
+  "brand-book.check",
+  "brand-book.effect",
+  "brand-book.before",
+  "brand-book.evidence"
+ ]
+}
