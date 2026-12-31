@@ -1,0 +1,460 @@
+{
+ "id": "free-coder.gaps",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "use",
+ "version": "0.6",
+ "title": "The 111 Rosetta tasks with no valid Plan42 spec, sorted (dev32, 31 Dec 2026)",
+ "authority": "architecture and every decision Tom Dyer (17-24 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "Claude (Sonnet 5.6) re-checked all 3,756 stored specs with Plan42 dev32: no result changed from dev27, so 1,647 of 1,758 tasks have a valid spec and 111 have none. Of the 111: 11 need a network or sound by the task's own nature (outside the basement rule); 91 have at least one run naming an op or capability Plan42 does not have; 9 show no missing name, only the model's own faults or no readable JSON. In 66 of the 91 some run fails on file capabilities alone. preferred.file.stream_lines is named in 61 of them. Task lists are in the three fields below.",
+ "outside_basement": {
+  "Active-Directory-Search-for-a-user": "network",
+  "Audio-alarm": "sound",
+  "DNS-query": "network",
+  "Echo-server": "network",
+  "FTP": "network",
+  "HTTPS": "network",
+  "HTTPS-Client-authenticated": "network",
+  "MAC-vendor-lookup": "network",
+  "Rosetta-Code-Find-unimplemented-tasks": "network",
+  "Rosetta-Code-Tasks-without-examples": "network",
+  "Sockets": "network"
+ },
+ "missing_from_plan42": {
+  "console + maths": {
+   "24-game": [
+    "expr.evaluate_infix",
+    "expr.uses_exactly_digits",
+    "input.read_line",
+    "preferred.math.eval_arith",
+    "preferred.math.random_int",
+    "preferred.ui.prompt",
+    "random.digit_1_to_9"
+   ]
+  },
+  "files": {
+   "ABC-incremental-counts": [
+    "preferred.file.stream_lines"
+   ],
+   "ABC-words": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "Alternade-words": [
+    "preferred.file.stream_lines"
+   ],
+   "Anadromes": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines",
+    "preferred.string.reverse_text"
+   ],
+   "Anagrams": [
+    "preferred.file.read_lines_url",
+    "preferred.file.stream_lines",
+    "preferred.string.sort_chars"
+   ],
+   "Change-e-letters-to-i-in-words": [
+    "preferred.file.stream_lines"
+   ],
+   "Changeable-words": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "Check-that-file-exists": [
+    "preferred.file.exists",
+    "preferred.file.stream_lines"
+   ],
+   "Chronological-order": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-Simple-file-inclusion-pre-processor": [
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-Verifying-syntax": [
+    "preferred.file.read_tokens",
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-code-generator": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-lexical-analyzer": [
+    "preferred.file.read_all",
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-syntax-analyzer": [
+    "preferred.file.stream_lines"
+   ],
+   "Compiler-virtual-machine-interpreter": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines",
+    "preferred.string.chr"
+   ],
+   "Copy-stdin-to-stdout": [
+    "preferred.file.stream_lines"
+   ],
+   "Distance-and-Bearing": [
+    "preferred.file.stream_lines"
+   ],
+   "File-input-output": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines",
+    "preferred.file.write_text",
+    "preferred.file.write_tsv"
+   ],
+   "File-size": [
+    "preferred.file.size",
+    "preferred.file.stream_lines"
+   ],
+   "Find-words-which-contain-all-the-vowels": [
+    "preferred.file.stream_lines"
+   ],
+   "Find-words-which-contain-the-most-consonants": [
+    "preferred.file.stream_lines"
+   ],
+   "Find-words-which-contains-more-than-3-e-vowels": [
+    "preferred.file.stream_lines"
+   ],
+   "Find-words-whose-first-and-last-three-letters-are-equal": [
+    "preferred.file.stream_lines"
+   ],
+   "Find-words-with-alternating-vowels-and-consonants": [
+    "preferred.file.stream_lines"
+   ],
+   "Globally-replace-text-in-several-files": [
+    "file.read_all",
+    "file.write_all",
+    "preferred.file.read_text",
+    "preferred.file.write_text"
+   ],
+   "Hex-words": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "I-before-E-except-after-C": [
+    "preferred.file.stream_lines"
+   ],
+   "Input-Output-for-pairs-of-numbers": [
+    "preferred.file.read_line",
+    "preferred.file.stream_lines"
+   ],
+   "Input-loop": [
+    "preferred.file.stream_lines"
+   ],
+   "Isograms-and-heterograms": [
+    "preferred.file.stream_lines"
+   ],
+   "Kernighans-large-earthquake-problem": [
+    "preferred.file.stream_lines"
+   ],
+   "Letter-frequency": [
+    "preferred.file.stream_lines"
+   ],
+   "Linux-CPU-utilization": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines",
+    "preferred.ui.sleep"
+   ],
+   "Make-directory-path": [
+    "preferred.file.make_directory_path",
+    "preferred.fs.mkdir_if_missing"
+   ],
+   "Menu": [
+    "p42.stdin.read_line",
+    "preferred.file.read_line"
+   ],
+   "Odd-words": [
+    "preferred.file.stream_lines"
+   ],
+   "Ordered-words": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "Prime-words": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines"
+   ],
+   "Random-sentence-from-book": [
+    "preferred.dict.append_count",
+    "preferred.file.read_url",
+    "preferred.file.stream_lines",
+    "preferred.random.weighted_choice",
+    "preferred.string.join_tidy",
+    "preferred.string.replace_chars",
+    "preferred.string.surround_chars"
+   ],
+   "Read-a-file-character-by-character-UTF8": [
+    "preferred.file.close",
+    "preferred.file.open_utf8_read",
+    "preferred.file.read_char_utf8",
+    "preferred.file.stream_lines"
+   ],
+   "Read-a-file-line-by-line": [
+    "preferred.file.stream_lines"
+   ],
+   "Read-a-specific-line-from-a-file": [
+    "preferred.file.stream_lines"
+   ],
+   "Read-entire-file": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines"
+   ],
+   "Remove-lines-from-a-file": [
+    "preferred.file.read_lines",
+    "preferred.file.stream_lines",
+    "preferred.file.write_lines"
+   ],
+   "Rename-a-file": [
+    "fs.rename",
+    "os.rename",
+    "preferred.file.rename"
+   ],
+   "Search-in-paragraphs-text": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines",
+    "preferred.string.split_paragraphs"
+   ],
+   "Semordnilap": [
+    "preferred.file.read_text",
+    "preferred.file.stream_lines"
+   ],
+   "Simple-database": [
+    "preferred.data.json_dump",
+    "preferred.data.json_parse",
+    "preferred.file.read_text",
+    "preferred.file.write_text",
+    "preferred.file.write_tsv",
+    "preferred.sys.argv"
+   ],
+   "Simulated-optics-experiment-Data-analysis": [
+    "preferred.file.stream_lines",
+    "preferred.math.sqrt"
+   ],
+   "Synchronous-concurrency": [
+    "preferred.file.stream_lines"
+   ],
+   "Teacup-rim-text": [
+    "preferred.file.stream_lines"
+   ],
+   "Text-completion": [
+    "preferred.file.stream_lines"
+   ],
+   "Text-processing-1": [
+    "preferred.file.stream_lines"
+   ],
+   "Text-processing-2": [
+    "preferred.file.stream_lines"
+   ],
+   "Text-processing-Max-licenses-in-use": [
+    "preferred.file.stream_lines"
+   ],
+   "Textonyms": [
+    "preferred.file.stream_lines"
+   ],
+   "Truncate-a-file": [
+    "file.size",
+    "file.truncate",
+    "preferred.file.exists",
+    "preferred.file.size",
+    "preferred.file.stream_lines"
+   ],
+   "Walk-a-directory-Non-recursively": [
+    "os.list_directory",
+    "preferred.file.is_regular_file",
+    "preferred.file.list_directory",
+    "preferred.string.glob_match"
+   ],
+   "WiktionaryDumps-to-words": [
+    "preferred.file.stream_lines"
+   ],
+   "Word-ladder": [
+    "preferred.file.read_lines_into",
+    "preferred.file.stream_lines"
+   ],
+   "Word-search": [
+    "preferred.file.stream_lines"
+   ],
+   "Word-wheel": [
+    "preferred.file.stream_lines"
+   ],
+   "Words-containing-the-substring": [
+    "preferred.file.read_url",
+    "preferred.file.stream_lines",
+    "preferred.string.strip"
+   ],
+   "Words-from-neighbour-ones": [
+    "preferred.file.stream_lines"
+   ],
+   "Write-entire-file": [
+    "preferred.file.write_text",
+    "preferred.file.write_tsv"
+   ],
+   "Write-float-arrays-to-a-text-file": [
+    "preferred.file.write_tsv"
+   ]
+  },
+  "maths + time": {
+   "Active-object": [
+    "preferred.clock.now",
+    "preferred.clock.sleep",
+    "preferred.math.sin"
+   ]
+  },
+  "strings, data, lists": {
+   "Anagrams-Deranged-anagrams": [
+    "preferred.file.stream_lines",
+    "preferred.string.sorted_chars"
+   ],
+   "Bitmap-Bresenhams-line-algorithm": [
+    "preferred.list.join"
+   ],
+   "JSON": [
+    "json.dumps",
+    "preferred.data.json_dump",
+    "preferred.data.jsonl_parse"
+   ],
+   "SHA-256-Merkle-tree": [
+    "preferred.data.sha256_raw",
+    "preferred.data.to_hex",
+    "preferred.file.read_bytes",
+    "preferred.string.hex",
+    "preferred.string.sha256"
+   ],
+   "String-length": [
+    "preferred.string.utf16_byte_length",
+    "preferred.string.utf8_byte_length",
+    "text.utf8_byte_length"
+   ],
+   "Vidir": [
+    "preferred.file.read_lines",
+    "preferred.file.rename",
+    "preferred.file.write_tsv",
+    "preferred.list.keys",
+    "preferred.ui.wait_enter"
+   ]
+  },
+  "maths": {
+   "Animate-a-pendulum": [
+    "preferred.math.sin"
+   ],
+   "Loops-Break": [
+    "preferred.math.random_int",
+    "random.randint_0_19"
+   ],
+   "Minkowski-question-mark-function": [
+    "preferred.math.floor"
+   ],
+   "Numerical-integration-Adaptive-Simpsons-method": [
+    "preferred.math.sin"
+   ],
+   "Numerical-integration-Tanh-Sinh-Quadrature": [
+    "math.cosh",
+    "math.exp",
+    "math.sinh",
+    "math.tanh",
+    "preferred.math.cosh",
+    "preferred.math.sinh",
+    "preferred.math.tanh"
+   ],
+   "One-of-n-lines-in-a-file": [
+    "preferred.math.random_uniform",
+    "preferred.random.uniform",
+    "random_uniform"
+   ],
+   "Percolation-Mean-run-density": [
+    "preferred.math.random"
+   ],
+   "Pseudo-random-numbers-PCG32": [
+    "floor"
+   ],
+   "Steffensens-method": [
+    "abs"
+   ]
+  },
+  "no run fails on missing names alone": {
+   "Bitcoin-public-point-to-address": [
+    "preferred.data.bytes_to_int",
+    "preferred.data.hex_to_int",
+    "preferred.data.int_to_bytes"
+   ],
+   "Process-SMIL-directives-in-XML-data": [
+    "preferred.file.stream_lines"
+   ]
+  },
+  "console": {
+   "Guess-the-number": [
+    "input.read_line",
+    "preferred.ui.read_int",
+    "random.int_between"
+   ],
+   "Keyboard-input-Obtain-a-Y-or-N-response": [
+    "keyboard.flush",
+    "keyboard.read_key",
+    "preferred.keyboard.read_key"
+   ],
+   "Terminal-control-Restricted-width-positional-input-No-wrapping": [
+    "preferred.ui.clear_screen",
+    "preferred.ui.erase_char",
+    "preferred.ui.move_cursor",
+    "preferred.ui.read_key",
+    "terminal.read_line"
+   ],
+   "Terminal-control-Restricted-width-positional-input-With-wrapping": [
+    "preferred.ui.cursor_move",
+    "preferred.ui.read_key",
+    "terminal.read_key",
+    "terminal.read_line_at"
+   ]
+  },
+  "console + strings, data, lists": {
+   "Remote-agent-Agent-logic": [
+    "preferred.data.jsonl_parse",
+    "preferred.ui.progress"
+   ]
+  },
+  "files + other": {
+   "Take-notes-on-the-command-line": [
+    "cli.get_arguments",
+    "file.append_text",
+    "preferred.file.append_text",
+    "preferred.file.exists",
+    "preferred.file.read_text",
+    "preferred.file.stream_lines",
+    "preferred.sys.argv",
+    "time.current_datetime_text"
+   ]
+  }
+ },
+ "other": [
+  "Calmo-numbers",
+  "Chaocipher",
+  "Color-Difference-CIE-E2000",
+  "Golden-ratio-Convergence",
+  "Largest-int-from-concatenated-ints",
+  "Modified-random-distribution",
+  "Numerical-integration",
+  "Unescape-a-string",
+  "Zebra-puzzle"
+ ],
+ "method": "tools/gapclass.py, run over the four run folders after revalidate on dev32",
+ "invariants": [
+  "A missing name is taken from the plan42c validate output, not guessed.",
+  "Registering a capability does not prove a stored spec becomes valid: revalidate to find out."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_freecoder_rosetta_v0.1-dev7/README.md",
+   "sha256": "fdddfe3e2bac33dbc6a089b88a79e4fe002d709359b77369285beb1880573f99"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/22-article-plan42.preferred-registry.json",
+   "sha256": "b4c5e01e688139f1ad76491aca9b46d4eb0513c6a37440456afd018cc10593ad"
+  }
+ ],
+ "related": [
+  "free-coder.rosetta",
+  "free-coder.basement",
+  "free-coder.handover"
+ ]
+}
