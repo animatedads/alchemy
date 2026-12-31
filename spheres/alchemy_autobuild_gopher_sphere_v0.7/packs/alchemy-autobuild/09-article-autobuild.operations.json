@@ -1,0 +1,43 @@
+{
+  "kind": "article",
+  "id": "autobuild.operations",
+  "version": "0.6",
+  "sphere": "alchemy-autobuild",
+  "title": "Operating the service on the build host",
+  "summary": "The service is the user systemd unit alchemy-autobuild.service. To see what it runs, ask bootstrap.sh --check of the version you expect. --status prints the runner state, recent intake and queue lines, and from v0.5.10 a summary of each slot, the number waiting, what is held and why, and the last error. --list-pending fetches and lists the Git submissions that would run, without running them. The config keys git_intake (false pauses the Git inbox) and held_back are Tom's. Every queue.log line is also in the journal.",
+  "invariants": [
+    "Never delete receipts, results or inbox entries to make a submission run again.",
+    "The service runs only while Tom is logged in unless lingering is enabled (loginctl show-user shows Linger=).",
+    "A restart cuts off the builds in the slots; they have no receipt and run again by themselves.",
+    "--status reads files only and is safe at any time. Do not run a second runner, or --once, on the root of the running service.",
+    "Nobody but the Autobuild service works in ~/alchemy-autobuild/repo."
+  ],
+  "procedure": [
+    "systemctl --user status alchemy-autobuild.service --no-pager",
+    "python3 ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py --config ~/alchemy-autobuild/config.json --status",
+    "journalctl --user -u alchemy-autobuild -f",
+    "tail -n 20 ~/alchemy-autobuild/queue.log"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 196,
+      "line_end": 218,
+      "claim": "The --status summary."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "2e2de7118684c68d33561e1e4bc3fab000d7e82b9ab7600d9a8e8fe724357ad7",
+      "member": "packages/alchemy_autobuild_v0.5.1/alchemy_autobuild.py",
+      "line_start": 28,
+      "line_end": 29,
+      "claim": "--list-pending runs nothing."
+    }
+  ],
+  "evidence": {
+    "category": "HOST_PASS",
+    "scope": "v0.5.10 passed its own tests under Autobuild on the build host (receipt 20261231T132741Z-CLAUDE-alchemy_autobuild-v0.5.10-396853, PASS, 31 Dec 13:51 UTC). A first run in a slot failed (not-yet, 13:44) and the deciding run passed; the cause of the first failure is not known. Not installed, not FIELD_PASS"
+  }
+}

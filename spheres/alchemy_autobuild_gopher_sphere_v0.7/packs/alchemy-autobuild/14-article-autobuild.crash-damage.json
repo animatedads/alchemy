@@ -1,0 +1,84 @@
+{
+  "kind": "article",
+  "id": "autobuild.crash-damage",
+  "version": "0.5",
+  "sphere": "alchemy-autobuild",
+  "title": "v0.5.8: a checkout that a crash of the machine has damaged mends itself",
+  "summary": "When the build host goes down in the middle of a write, files that Git had just made can come back empty. One empty ref file is enough: every git fetch then ends with exit status 1 (bad object refs/...; did not send all necessary objects) and nothing is built. From v0.5.8 the runner looks at its own checkout when it starts and whenever main cannot be brought up to date, and mends: a ref file that is empty or is not a ref (removed; a branch is put back from its own log, the next fetch writes a remote branch again), a ref to an object that is not there, HEAD, config, an index that Git cannot read, and object files with nothing in them. What was in a damaged file is kept in <root>/strays/<time>/ and queue.log says checkout-put-right. Trouble that lasts 30 minutes and cannot be mended ends with the checkout put aside as <root>/repo.broken-<time> and cloned again (checkout-made-new), only when GitHub answers, no slot is building, the disk has room, and not twice in 24 hours. Every line of queue.log is also printed (console or journal), and a build that was cut off is named at the next start (found-interrupted).",
+  "invariants": [
+    "A git fetch that ends with exit status 1 is not the network. The network, or a refused key, ends with 128. Status 1 means that Git could not use something in the checkout or could not write a ref: read what Git said.",
+    "An empty file under its real name in .git/refs or .git/objects is never one that Git is still writing: Git writes under another name and renames. It can be removed.",
+    "A build that was in a slot when the machine went down has no receipt. It runs again by itself; nobody has to submit it again.",
+    "repo.broken-<time> and strays/<time> are never removed by the runner. Tom removes them when he has looked.",
+    "The last resort is off with \"reclone_after_minutes\": 0 in config.json.",
+    "Nobody but the Autobuild service works in ~/alchemy-autobuild/repo. The repair by hand below removes empty files only and runs no git command there."
+  ],
+  "procedure": [
+    "Repair by hand, for a service older than v0.5.8. First see what is empty: find ~/alchemy-autobuild/repo/.git/refs -type f -empty",
+    "Then remove it: find ~/alchemy-autobuild/repo/.git/refs -type f -empty -delete",
+    "No restart is needed: the runner fetches again within seconds. Look: tail -n 5 ~/alchemy-autobuild/queue.log",
+    "With v0.5.8, to watch the queue: journalctl --user -u alchemy-autobuild -f"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.8 tests (19 of its own, the installer's 7, v0.5.7's 14 and v0.5.6's 32, all run against v0.5.8) in a cloud workspace on 2026-12-31; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 12,
+      "line_end": 19,
+      "claim": "What is mended."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 20,
+      "line_end": 22,
+      "claim": "The new clone and its four conditions."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 162,
+      "line_end": 236,
+      "claim": "How the checkout is looked at and mended."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 266,
+      "line_end": 301,
+      "claim": "When the checkout is made new."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "bda85493da636d48defc19b180a500e97d2de2fd4f612d45666ad4a61b383cf5",
+      "member": "packages/alchemy_autobuild_v0.5.8/tests/test_mend.py",
+      "line_start": 60,
+      "line_end": 76,
+      "claim": "The damage of 31 Dec: fetch answers 1; the runner mends it and builds."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "bda85493da636d48defc19b180a500e97d2de2fd4f612d45666ad4a61b383cf5",
+      "member": "packages/alchemy_autobuild_v0.5.8/tests/test_mend.py",
+      "line_start": 206,
+      "line_end": 227,
+      "claim": "The last resort, once a day."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "bda85493da636d48defc19b180a500e97d2de2fd4f612d45666ad4a61b383cf5",
+      "member": "packages/alchemy_autobuild_v0.5.8/tests/test_mend.py",
+      "line_start": 172,
+      "line_end": 185,
+      "claim": "Found at the start, before any fetch."
+    }
+  ]
+}
