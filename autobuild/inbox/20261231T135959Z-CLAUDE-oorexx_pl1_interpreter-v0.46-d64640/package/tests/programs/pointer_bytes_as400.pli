@@ -1,0 +1,18 @@
+ /*# flavour: as400 */
+ PA: PROCEDURE OPTIONS(MAIN);
+   /* manual figure 5-1, p. 5-10: a POINTER is 16 bytes on a boundary of   */
+   /* 16 bytes. The content of the 16 bytes is made up by the interpreter. */
+   DCL 1 S1, 2 C CHAR(1), 2 P1 POINTER;
+   DCL 1 S2, 2 P1 POINTER, 2 C CHAR(1), 2 P2 POINTER;
+   DCL 1 S3 UNALIGNED, 2 C CHAR(1), 2 P1 POINTER, 2 N BINARY FIXED(15);
+   DCL X BINARY FIXED(15);
+   DCL Q POINTER;
+   DCL IMAGE CHAR(48) BASED(Q);
+   X = 7;
+   S2.P1 = ADDR(X); S2.C = 'Z'; S2.P2 = NULL();
+   Q = ADDR(S2);
+   PUT SKIP EDIT('S1', STORAGE(S1), ' S2', STORAGE(S2), ' S3', STORAGE(S3))(A, F(3));
+   PUT SKIP EDIT(UNSPEC(SUBSTR(IMAGE, 13, 5)))(B(40));
+   PUT SKIP EDIT(SUBSTR(IMAGE, 17, 1))(A);
+   IF S2.P2 = NULL() THEN PUT SKIP EDIT('P2 IS NULL')(A);
+ END PA;
