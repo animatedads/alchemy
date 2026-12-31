@@ -1,0 +1,16 @@
+oorexx_cornerman_rules v0.1-dev19 -- expectations, written before the code.
+Architecture and ruling: Tom Dyer, 24 December 2026, 21:20: a receipt also when nothing was decided. Text: Claude (Opus 5.6). DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev18 stay in force (expected_dev1.txt to expected_dev18.txt).
+A short receipt for long keeping is NOT built: Tom Dyer has not decided on it.
+
+ND01 For an endpoint whose data are about people, each call in dev, live or prod that ends without a decision (CLARIFY, QUESTIONS, INVALID, GAP,
+     CONFLICT, RULE_ERROR) has a sealed receipt: endpoint, stage, release, digest, day, time, status, and the names of what was missing, not
+     allowed, not answered, not covered or in conflict. So has a chain that could not check or was given something not allowed.
+ND02 It holds nothing that the caller sent: no value, no name that the endpoint does not know, no reply of an LLM or an API. A mark in each of these
+     places does not come out in it. No notice comes with it, because nothing was decided.
+ND03 It says in one sentence that nothing was decided and why. It is never taken for a decision: it has no result.
+ND04 rules.receipt_check tells a true one from a changed one, says that there is nothing to decide again, and asks no LLM.
+ND05 rules.review_open takes it: somebody who was held up can ask for a person. The review says that nothing had been decided.
+ND06 It comes at /api/decide in the body, at the gateway as the receipt of a decision does, and in the Python file as e.receipt. The library keeps none.
+ND07 No receipt for an endpoint that is not about people, for a try, for a branch or a release by number, while a question is out (WAITING), and for
+     JSON that cannot be read. Decisions and their receipts are as in dev18.

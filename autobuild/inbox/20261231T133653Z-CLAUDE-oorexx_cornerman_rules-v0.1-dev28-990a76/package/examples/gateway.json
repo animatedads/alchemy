@@ -1,0 +1,79 @@
+{
+ "endpoint": "SourceControlLocation",
+ "title": "Where is our source code?",
+ "parameters": [
+  {
+   "name": "repo",
+   "type": "STRING",
+   "required": true
+  }
+ ],
+ "groups": [
+  "source-control"
+ ],
+ "returns": [
+  {
+   "name": "code",
+   "type": "STRING",
+   "values": [
+    "git",
+    "sourceforge"
+   ]
+  }
+ ],
+ "lookups": {
+  "project": {
+   "from": {
+    "kind": "NOTED",
+    "maxAgeDays": 7
+   },
+   "gives": {
+    "state": {
+     "answer": "CHOICE",
+     "values": [
+      "planned",
+      "running",
+      "ready",
+      "done"
+     ],
+     "ifNoAnswer": "running"
+    },
+    "blockers": {
+     "answer": "YESNO",
+     "ifNoAnswer": true
+    }
+   }
+  }
+ },
+ "gateway": {
+  "read": {
+   "repo": "path.1"
+  },
+  "by": "code",
+  "do": {
+   "git": {
+    "action": "PASS",
+    "target": "git"
+   },
+   "sourceforge": {
+    "action": "REDIRECT",
+    "target": "sf"
+   }
+  },
+  "targets": {
+   "git": {
+    "url": {
+     "dev": "https://dev.git.example.org/api",
+     "live": "https://live.git.example.org/api",
+     "prod": "https://git.example.org/api"
+    },
+    "rest": true,
+    "query": true,
+    "credential": "git-key"
+   },
+   "sf": {
+    "url": "https://sourceforge.example.org/p/{repo}"
+   }
+  }
+ }
+}
