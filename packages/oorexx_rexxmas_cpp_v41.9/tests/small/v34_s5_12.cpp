@@ -1,0 +1,1 @@
+int main(){ struct P{ int x; int dbl() const { return x*2; } }; enum class K{A,B=5}; P p{4}; std::cout<<p.dbl()<<static_cast<int>(K::B); struct Q:P{ int y=1; }; Q q; q.x=2; std::cout<<q.dbl()+q.y; std::vector<P> v{{1},{2}}; std::cout<<v[1].dbl(); return 0; }

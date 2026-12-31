@@ -1,0 +1,2 @@
+ #include <sstream>
+int main(){ std::string csv = "name,age\nann,30\nbob,25\n"; std::istringstream in(csv); std::string line; std::getline(in, line); int total = 0; std::vector<std::string> names; while (std::getline(in, line)) { auto c = line.find(','); names.push_back(line.substr(0, c)); total += std::stoi(line.substr(c + 1)); } std::ostringstream out; out << std::left; for (auto& n : names) out << std::setw(5) << n << '|'; out << std::right << std::setw(4) << total / (double)names.size(); std::cout << out.str() << out.str().size() << '\n'; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::unordered_map<char,int> m; for(char c:std::string("hello world")) m[c]++; for(auto& p:m) std::cout<<p.first<<p.second; m.clear(); m['z']=1; std::cout<<m.size()<<m.bucket_count(); return 0; }

@@ -1,0 +1,1 @@
+int main(){ int x = 1, y = 2; std::pair<std::reference_wrapper<int>, int> p{x, 3}; p.first.get() = 8; std::cout << x; std::map<int, std::reference_wrapper<int>> m; m.emplace(1, y); m.at(1).get() = 5; std::cout << y; return 0; }

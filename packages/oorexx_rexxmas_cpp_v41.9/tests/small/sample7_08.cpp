@@ -1,0 +1,1 @@
+int main(){ { std::ofstream o("t3.txt"); o << "0123456789"; } std::fstream f("t3.txt", std::ios::in | std::ios::out); f.seekp(3); f << "XY"; f.seekg(0); std::string s; f >> s; std::cout << s; f.clear(); f.seekg(-2, std::ios::end); char c; f.get(c); std::cout << c << f.tellg(); return 0; }

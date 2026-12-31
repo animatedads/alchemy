@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ { std::ofstream o("s7_b.txt"); o << "5 6\n7\n"; } std::fstream f("s7_b.txt"); int a, b, c; f >> a >> b >> c; std::cout << a * b + c << f.is_open() << f.good(); f.clear(); f.seekp(0, std::ios::end); f << 8 << std::endl; f.seekg(0); int sum = 0, x; while (f >> x) sum += x; std::cout << sum << f.eof() << '\n'; f.close(); std::fstream g("s7_nope.txt"); std::cout << g.is_open() << (bool)g << '\n'; std::remove("s7_b.txt"); return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::midpoint(1,4)<<std::midpoint(4,1)<<std::midpoint(-3,2)<<std::midpoint(1.5f,2.0f)<<std::midpoint(2147483647,2147483645); int a[5]={1,2,3,4,5}; std::cout<<*std::midpoint(a,a+4); return 0; }

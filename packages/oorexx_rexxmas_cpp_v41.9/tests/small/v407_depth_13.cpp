@@ -1,0 +1,2 @@
+ #include <string>
+int main(){ std::string s = "abc"; s += 'd'; s += "ef"; s.append(2, 'g').append("hij", 2); s.insert(1, "XY").erase(0, 1); s.replace(0, 2, "__").push_back('!'); s.pop_back(); std::cout << s << s.size(); s.resize(3); s.resize(5, '-'); std::cout << s; s.clear(); std::cout << s.empty() << (std::string("b") > "a") << (std::string("abc") < "abd") << std::string(3, 'z') + "y" + 'x' << '\n'; return 0; }
