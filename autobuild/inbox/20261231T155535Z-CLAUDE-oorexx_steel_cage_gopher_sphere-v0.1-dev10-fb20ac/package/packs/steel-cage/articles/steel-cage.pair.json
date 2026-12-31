@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.pair",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev10",
+ "title": "Two AlchemyOS4 that stand in for each other",
+ "summary": "models/pair.cage: NODEA and NODEB, each at its own switch, are the PowerHA cluster SHOPCLU. The library SHOPHA is on the mirrored disk, and 10.0.10.10 goes with the primary system, so a clerk who connects there does not notice who answers. NODEA: CHGCRGPRI SHOPCLU SHOPCRG is a switchover. power off NODEA is worse: NODEB says PARTITION and does nothing, for it cannot know whether NODEA is dead or only the cable. A person decides: NODEB: CHGCLUNODE SHOPCLU NODEA *CHGSTS, then VRYCFG IASP1 *DEV *ON and STRTCPIFC '10.0.10.10'. They hear each other over the cables only, so cut LEFT-RIGHT is a real partition. A class of another package can be a pair too: one method, pairWith(other, address, words); a pair may refuse an address, as two domain controllers do. Since dev6 (AlchemyOS4 v0.1-dev52) a system that lost its power comes back: power on NODEA, it shows itself INACTIVE, STRCLUNOD SHOPCLU NODEA starts its node, and the shop cannot go home (ALC0378) before CHGASPSSN SSN(SHOPSSN) OPTION(*RESUME) has made the copy again. Since dev7 the model has a clerk's user: the line user CLERK1 NODEA NODEB makes an ordinary user (*USER) on both systems, whose password the host keeps. The clerk signs on as CLERK1 at 10.0.10.10, may put a part into stock and may not make a user; nobody signs on with a name that is no user. A kind of machine that wants users for people has the method cageUser(name); it is not called addUser, because the Cisco switch has a method of that name for another thing. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "Never bring up the second node by itself: two that both think they are primary write two truths.",
+  "A manual for clerks signs on as CLERK1, never as QSECOFR."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/models/pair.cage",
+   "sha256": "cc144c154704dcc4f84628fc9b621ddfa17a6d069eee5da2b47326ba7cca6d7d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/tests/pair.rex",
+   "sha256": "4baf8c23a50fbbc86a56d0242a2baf600b01aa84bcbd0f23c96d8bfb9ffeca68"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/src/Os4.cls",
+   "sha256": "743578d1a9a7f2c5d16cb7051991663c3a48b90a2960beb93087bbce7e02787d"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
