@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.inside",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-pl1",
+ "title": "How it is built",
+ "version": "0.43",
+ "summary": "Seven files of ooRexx, about 5700 lines. The parser makes a tree of directories; the engine walks it. A value is a PlVal, a Rexx number or string together with its PL/I type, and every operation goes through the type, at 80 digits. Storage is made of objects, one for each variable, so a pointer is a reference to such an object and can never reach beyond it. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "src/PlParser.cls: PlLexer and PlParser. src/PlRuntime.cls: PlType, PlVal, PlVar, PlArray, PlStruct, PlEntry, PlLabel, PlBased, PlCtl, PlFile, PlJump, PlFrame, PlPic, PlOutStream, PlInStream. src/PlArith.cls, src/PlStreamIO.cls, src/PlBuiltins.cls: mixin classes of the engine. src/PlEngine.cls: PlEngine. src/PlDialect.cls: the flavours.",
+  "A block activation is a PlFrame with its variables, its static parent (where the block is written), its caller, its ON-units and its enabled conditions. A name is looked up along the static parents; an ON-unit along the callers.",
+  "Every statement runs through step, which counts it, tells the listener, runs injections and then sends the message X and the kind of the statement (XASSIGN, XIF, XLOOP). A statement answers .nil, or a PlJump: GOTO, LEAVE, ITERATE or RETURN, which travels up through the statement lists until a list or a loop takes it.",
+  "A jump out of an ON-unit or out of a function in the middle of an expression cannot travel as an answer. It is kept in pending and a Rexx syntax condition 98.900 with the tag PLJUMP is raised; the guard in step of the nearest statement turns it back into an ordinary PlJump. Refusals travel the same way with the tag PLREFUSE and the end of the program with PLEND, and those are caught only in run. No CATCH is used.",
+  "A fixed-point number is a Rexx number that is always cut to its scale: decimal by TRUNC, binary by multiplying with 2**q. The greatest magnitude of each type is worked out once and kept in the type.",
+  "Record bytes are made only at READ and WRITE (serialize, deserialize). A field whose bytes are no value keeps the bytes in hex in its bad attribute until it is used.",
+  "Every class answers module_version (0.43) and module_lastChanged. The directories of the tree are read with messages (node~kind), so no field is named after a method of Directory (entry, items, index, init).",
+  "Traps met while writing it, for the next writer: \"'\"x\"'\" is a hexadecimal literal in ooRexx and b[1]\":\"b[2] a binary one, join with ||; the format method leaves the exponent off when it is zero; ooRexx has no version() function, ask .RexxInfo~version."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.43/src/PlEngine.cls",
+   "sha256": "8003934d0a24defb6b3d2fb20b46684fb31c524d80c2678aec6a9f12873dc729"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.43/src/PlRuntime.cls",
+   "sha256": "10033a5cf57a52336f4cd78100eee50f1644f166df5a5f3df02f464f7140a39f"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.43/src/PlParser.cls",
+   "sha256": "8f50de7a9fc6a0bff7b806113c9777cee8adb91fdc14ba5a56abf1922b1f762a"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.43/src/PlArith.cls",
+   "sha256": "16fd6ca87aeaebe2c1ed441a3749c7326ebcb10bf891127a04ecea1a11e600b6"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.tools",
+  "rexxmas-pl1.limits"
+ ]
+}
