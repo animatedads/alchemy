@@ -1,0 +1,2 @@
+ enum Color { Red, Green, Blue }; enum class Sc { x, y };
+int main(){ auto t = Red + Blue; auto u = +Green; auto v = Red | Blue; std::cout << t << u << v << std::is_same_v<decltype(t), int> << std::is_same_v<decltype(u), int> << std::is_same_v<decltype(v), int> << std::is_same_v<decltype(Red), Color>; Color m = std::max(Red, Blue); std::cout << m << std::min(Green, Blue) << (Sc::x == Sc::x) << (Sc::x < Sc::y) << (Sc::y != Sc::x) << int(Sc::y); return 0; }

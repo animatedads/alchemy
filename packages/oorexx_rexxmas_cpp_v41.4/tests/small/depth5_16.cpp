@@ -1,0 +1,2 @@
+ #include <tuple>
+int main(){ auto t = std::make_tuple(1, std::string("two"), 3.5); auto [a, b, c] = t; std::get<0>(t) = 10; auto u = std::tuple_cat(t, std::make_tuple('x')); int sum = std::apply([](int i, const std::string& s, double d) { return i + (int)s.size() + (int)d; }, t); std::tuple<int, int> p{1, 2}, q{1, 3}; int x, y; std::tie(x, y) = q; std::cout << a << b << c << std::get<3>(u) << std::tuple_size<decltype(u)>::value << sum << (p < q) << x + y << std::get<std::string>(t) << '\n'; return 0; }

@@ -1,0 +1,1 @@
+class Big{ std::string d; public: Big(std::string s):d(s){} std::string str() const { return d; } }; int main(){ Big a("0"),b("1"); for(int i=0;i<3;i++){ Big c(a.str()+b.str()); a=b; b=c; } std::cout<<a.str()<<" "<<b.str(); return 0; }

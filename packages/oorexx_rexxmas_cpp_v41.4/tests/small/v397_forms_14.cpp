@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("3 1 2"); std::vector<int> v; std::copy(std::istream_iterator<int>(in), std::istream_iterator<int>(), std::back_inserter(v)); std::sort(v.begin(), v.end()); std::copy(v.begin(), v.end(), std::ostream_iterator<int>(std::cout, " ")); return 0; }
