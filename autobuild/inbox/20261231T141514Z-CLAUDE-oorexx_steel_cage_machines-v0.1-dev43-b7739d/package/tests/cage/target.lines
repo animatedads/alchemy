@@ -1,0 +1,18 @@
+IBMC: create-instance NEW1 back 10.3.1.30 plant az-a vsi
+WEB: ssh user@10.3.1.30 "hostname; whoami"
+WEB: ssh user@10.3.1.30
+WEB: echo made on the new server > here.txt; cat here.txt
+WEB: exit
+WEB: mysql -h 10.0.20.20 -e "create table parts (id integer, name varchar(20)); insert into parts values (1, 'bolt'); insert into parts values (2, 'nut')"
+WEB: mysql -h 10.0.20.20 -t -e "select * from parts order by id"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -Q "create database shop"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -W -Q "create table orders (id int identity primary key, customer nvarchar(20)); insert into orders (customer) values ('Ann'); select id, customer from orders"
+WEB: printf '[SHOP]\nDriver = IBM i Access ODBC Driver\nSystem = 10.0.20.40\n' > ~/.odbc.ini
+WEB: echo "select * from shop.stock" | isql -b SHOP QSECOFR LABONLY
+WEB: echo "update shop.stock set onhand = 39 where item = 'WIDGET'" | isql -b SHOP QSECOFR LABONLY
+OS4: RUNSQL SQL('select item, onhand from shop.stock where item = ''WIDGET''')
+cut OS4
+WEB: echo "select * from shop.stock" | isql -b SHOP QSECOFR LABONLY
+mend OS4
+WEB: echo "select count(*) from shop.stock" | isql -b -d, SHOP QSECOFR LABONLY
+quit

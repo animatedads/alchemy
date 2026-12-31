@@ -1,0 +1,72 @@
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Format-List
+OUT 0a4e616d652020203a20616e6e610a436f6c6f7572203a207265640a416765202020203a20370a0a4e616d652020203a20626f620a436f6c6f7572203a20626c75652d677265656e0a416765202020203a2034310a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Format-Table Name
+OUT 0a4e616d650a2d2d2d2d0a616e6e610a626f620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Select-Object Name
+OUT 0a4e616d650a2d2d2d2d0a616e6e610a626f620a0a
+SCRIPT [pscustomobject]@{a=1;b=2;c=3;d=4;e=5}
+OUT 0a61203a20310a62203a20320a63203a20330a64203a20340a65203a20350a0a
+SCRIPT "one","two ERROR x","three" | Select-String ERROR
+OUT 0a74776f204552524f5220780a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | ft Colour,Name -HideTableHeaders
+OUT 0a7265642020202020202020616e6e610a626c75652d677265656e20626f620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | fl Name,Age
+OUT 0a4e616d65203a20616e6e610a41676520203a20370a0a4e616d65203a20626f620a41676520203a2034310a0a
+SCRIPT [pscustomobject]@{N=12;S="x";L=123456789;B=$true}
+OUT 0a204e20532020202020202020204c20202020420a202d202d2020202020202020202d202020202d0a313220782031323334353637383920547275650a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Select-Object -First 1
+OUT 0a4e616d6520436f6c6f7572204167650a2d2d2d2d202d2d2d2d2d2d202d2d2d0a616e6e6120726564202020202020370a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Format-Table -AutoSize
+OUT 0a4e616d6520436f6c6f757220202020204167650a2d2d2d2d202d2d2d2d2d2d20202020202d2d2d0a616e6e612072656420202020202020202020370a626f622020626c75652d677265656e202034310a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; "a";$o;"b"
+OUT 610a0a4e616d6520436f6c6f757220202020204167650a2d2d2d2d202d2d2d2d2d2d20202020202d2d2d0a616e6e612072656420202020202020202020370a626f622020626c75652d677265656e202034310a620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Where-Object { $_.Age -gt 10 } | Format-Table Name,Age
+OUT 0a4e616d65204167650a2d2d2d2d202d2d2d0a626f6220202034310a0a
+SCRIPT ("x ERROR","y" | Select-String ERROR).Line
+OUT 78204552524f520a
+SCRIPT "abc","aXc" | Select-String -Pattern "x" -CaseSensitive
+OUT 
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Select-Object Name,Age | Format-List
+OUT 0a4e616d65203a20616e6e610a41676520203a20370a0a4e616d65203a20626f620a41676520203a2034310a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | ft
+OUT 0a4e616d6520436f6c6f757220202020204167650a2d2d2d2d202d2d2d2d2d2d20202020202d2d2d0a616e6e612072656420202020202020202020370a626f622020626c75652d677265656e202034310a0a
+SCRIPT "q1","q2" | Select-String q -NotMatch; "end"
+OUT 656e640a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Format-Table @{n="Who";e={$_.Name}}
+OUT 0a57686f0a2d2d2d0a616e6e610a626f620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o | Sort-Object Age -Descending | Select-Object -ExpandProperty Name
+OUT 626f620a616e6e610a
+SCRIPT [pscustomobject]@{Name="x"} | Format-List; "after"
+OUT 0a4e616d65203a20780a0a61667465720a
+SCRIPT $o = [pscustomobject]@{Name="anna";Colour="red";Age=7},[pscustomobject]@{Name="bob";Colour="blue-green";Age=41}; $o[0] | Format-Table; "after"
+OUT 0a4e616d6520436f6c6f7572204167650a2d2d2d2d202d2d2d2d2d2d202d2d2d0a616e6e6120726564202020202020370a0a61667465720a
+SCRIPT "a ERR","b","c ERR" | Select-String ERR; "after"
+OUT 0a61204552520a63204552520a61667465720a0a
+SCRIPT "a ERR","b" | Select-String ERR | ForEach-Object { $_.LineNumber }
+OUT 310a
+SCRIPT "x";[pscustomobject]@{a=1};"y";[pscustomobject]@{a=2};"z"
+OUT 780a0a610a2d0a310a790a320a7a0a0a
+SCRIPT [pscustomobject]@{a=$null;b=""} | fl
+OUT 0a61203a200a62203a200a0a
+SCRIPT "abc" | Select-String "B" -Quiet
+OUT 547275650a
+SCRIPT "a.c","abc" | Select-String "a.c" -SimpleMatch
+OUT 0a612e630a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7},[pscustomobject]@{Name="bob";Age=41}; $o | Format-Table Age,Name
+OUT 0a416765204e616d650a2d2d2d202d2d2d2d0a20203720616e6e610a20343120626f620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7},[pscustomobject]@{Name="bob";Age=41}; "$($o[1])"; $o.Count; ($o | Select-Object Name)[0].Name
+OUT 407b4e616d653d626f623b204167653d34317d0a320a616e6e610a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7},[pscustomobject]@{Name="bob";Age=41}; $o | Format-Table @{l="Years";e="Age"},Name
+OUT 0a5965617273204e616d650a2d2d2d2d2d202d2d2d2d0a202020203720616e6e610a202020343120626f620a0a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7}; "who: $o"; "x" + $o.Age; [string]$o
+OUT 77686f3a20407b4e616d653d616e6e613b204167653d377d0a78370a407b4e616d653d616e6e613b204167653d377d0a
+SCRIPT "abc","abd" | sls "ab[cd]" | ForEach-Object { "hit $_" }
+OUT 686974206162630a686974206162640a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7},[pscustomobject]@{Name="bob";Age=41}; $o | Where-Object { $_.Age -gt 100 } | Format-Table; "none"
+OUT 6e6f6e650a
+SCRIPT $o = [pscustomobject]@{Name="anna";Age=7},[pscustomobject]@{Name="bob";Age=41}; $o | Select-Object -Last 1 | fl
+OUT 0a4e616d65203a20626f620a41676520203a2034310a0a
+SCRIPT [pscustomobject]@{Name="Priya Shah"},[pscustomobject]@{Name="Tom"} | Select-String Priya | ForEach-Object { $_.Line }
+OUT 407b4e616d653d507269796120536861687d0a
+SCRIPT [pscustomobject]@{Name="Priya Shah";Age=3} | Select-String "Age=3"
+OUT 0a407b4e616d653d507269796120536861683b204167653d337d0a0a
