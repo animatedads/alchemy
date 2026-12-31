@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.uses",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev9",
+ "title": "How one plugin uses another",
+ "summary": "Ringside has no browser, no cage and no network. It is placed in the core (CORE_MI), because only there context~tool works (core dev42, PT09). Since dev2 its manifest names eleven tools in requires.tools_optional and none in requires.tools (core v0.1-dev45, PT11 to PT14; sphere cornerman, article cornerman.optionaltools): browser.fetch, read, click, type, choose, close, and cage.screen, key, type, break, rewind. So it loads with the browser plugin, with the cage builder, with both or with none; ringside.guide says which targets are there, and open refuses a target whose plugin is missing, by name. Each use is c~tool(name, args, key) and is checked as if the person had made the call. So the operator's browser rules decide which sites can be documented. This is the second user of context~tool after the task plugin, the first that uses the browser, and the first with tools that are used only when they are there. A plugin that wants to do the same: be CORE_MI, name the tools, give every use a key that is never used for another use, and expect WAIT. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "The used plugin must be placed OWN_MI and its tool must not ask an LLM (PT02).",
+  "A key that is used again runs nothing: the first answer comes back."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev9/plugin/ringside/RpSurface.cls",
+   "sha256": "1859a724a2410a1b1ae6fbeeee56fcb0f19034bb03235759dd1366e3bc18e1d7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev9/plugin/ringside/cornerman.plugin.json",
+   "sha256": "3ee1c21380c94fc00b703f98e7fd4e9f566e85f18321b38b5adee32566632115"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev9/tools/make_manifest.rex",
+   "sha256": "6b19339310115af60ac7695b6d33312cd5849cec9b1aac189dc12a976eeb5fb8"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.cage",
+  "cornerman-ringside.verbs",
+  "cornerman-ringside.voice",
+  "cornerman-ringside.replay",
+  "cornerman-ringside.order",
+  "cornerman-ringside.evidence"
+ ]
+}
