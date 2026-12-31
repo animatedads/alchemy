@@ -1,0 +1,2 @@
+ #include <thread>
+int main(){ int n = 0; auto t1 = std::thread([&n] { for (int i = 0; i < 100; ++i) ++n; }); t1.join(); std::mutex m; std::vector<int> out; std::vector<std::thread> ts; for (int i = 0; i < 3; ++i) ts.emplace_back([&, i] { std::lock_guard<std::mutex> g(m); out.push_back(i); }); for (auto& t : ts) t.join(); std::sort(out.begin(), out.end()); std::atomic<int> c{0}; c += 5; c.store(c.load() * 2); int e = 10; std::cout << n << out.size() << out[2] << c << c.compare_exchange_strong(e, 1) << c << '\n'; return 0; }

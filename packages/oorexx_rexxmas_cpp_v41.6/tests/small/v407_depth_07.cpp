@@ -1,0 +1,2 @@
+ template <class T, std::enable_if_t<std::is_integral_v<T>, int> = 0> char f(T) { return 'i'; } template <class T, std::enable_if_t<!std::is_integral_v<T>, int> = 0> char f(T) { return 'o'; } template <class T> auto g(const T& t) -> decltype(t.size(), char()) { return 'c'; } char g(...) { return 'x'; }
+int main(){ std::cout << f(1) << f(1.5) << f(std::string("x")) << f('c') << g(std::vector<int>{1,2}) << g(5) << '\n'; return 0; }
