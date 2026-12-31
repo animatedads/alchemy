@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "asm.rpgkds",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev83",
+ "title": "RPG IV: %KDS, a data structure as the key",
+ "section": "architecture",
+ "summary": "Since 0.1-dev81. Code: Claude (Sonnet 5.6). Source: IBM i ILE RPG Reference, %KDS.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "%KDS(ds) and %KDS(ds : n) are the key of CHAIN, SETLL, SETGT, READE, READPE and DELETE in free form: the subfields of the structure, in the order of their declaration, or the first n.",
+  "Refused by name: a variable n, a structure with occurrences or a template, subfields that are structures, arrays or stand over one another, too many keys, a wrong type."
+ ],
+ "procedure": [
+  "Declare a structure whose subfields are the key fields in order."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/src/IbmRpgFree.cls",
+   "sha256": "aadc888d2ad02c5ceabaaca278ec3caf8e54b8e3850d40cd68f1dbc3ef95fe95",
+   "claim": "keyOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/src/IbmRpg.cls",
+   "sha256": "d3f9da84412f4938990abb7b8b7337e187292b6c0f13ad1142133f4a121de31a",
+   "claim": "key, keysOfStructure"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev83/tests/test_rpg_kds.rex",
+   "sha256": "1fa903c71ea92984be8b0b3fa437c9d1d438a93f40789667dabdaaebd6ebfdca",
+   "claim": "7 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
