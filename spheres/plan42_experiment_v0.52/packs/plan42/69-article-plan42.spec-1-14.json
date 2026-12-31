@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-14",
+ "version": "0.52",
+ "sphere": "plan42",
+ "title": "Node specification 1.11 to 1.14 (dev33 to dev36): file capabilities, only inside a folder the caller names",
+ "authority": "Architecture: Tom Dyer. Code dev33 to dev36: Claude (Sonnet 5.6), on dev32 (Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Order of work ruled by lane clarify (Claude (Opus 5.6), REQ-00017993). Written by: Claude (Sonnet 5.6), plan42-harvest chat, 31 Dec 2026",
+ "summary": "preferred.file.stream_lines, read_text, read_lines, exists and write_text validate and run on python3 and ooRexx. Every path is inside PLAN42_FILE_ROOT; a path that leaves it is refused. A file is replaced only when the plan says so. All other targets refuse. Specification sections 16 to 19.",
+ "decided": [
+  "The caller gives the folder in PLAN42_FILE_ROOT; without it every file call is refused. Absolute paths, '..' parts and links that lead out are refused, also a link to a file that is not there yet.",
+  "stream_lines: lines without LF or CRLF, UTF-8; every loop over a stored result reads again from the start, on both targets.",
+  "read_text gives the text unchanged; read_lines gives a list.",
+  "write_text(path, text, replace): an existing file stops the program unless replace is true. The folder is not made.",
+  "Stored specs keep their old spec label: no 1.11 label is asked of them."
+ ],
+ "faults_fixed": [
+  "python3 lowered stream_lines to a reader of any path, which kept line ends and replaced bad bytes; --validate called the name unknown."
+ ],
+ "measured": {
+  "unit_tests": {
+   "dev32": "see its receipt",
+   "dev36": 291
+  },
+  "autobuild": "dev33, dev34, dev35, dev36: PASS",
+  "not_tested": "a file without read permission (the tests ran as root)"
+ },
+ "not_done": [
+  "write_tsv: the python helper takes (rows, path) and writes any path; multiwrite_* too. Waiting for free-coder's call shape.",
+  "ooRexx has no form for a call node used as a statement by itself (older than dev33).",
+  "python3 refuses a number as text in write_text; ooRexx cannot tell and writes it."
+ ],
+ "invariants": [
+  "One spec has one meaning on every target; a target that cannot carry it refuses.",
+  "A plan names files only inside a folder the caller gives, and never overwrites without saying so."
+ ],
+ "related": [
+  "plan42.spec-1-10",
+  "plan42.preferred-registry",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev36/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "9bae8beae9a279be0af19854c0fb1da6ca99872eb087c9b54e55f65528777847"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev36/tools/plan42c.py",
+   "sha256": "51b4cf1339dcf15a01e080341307382fbe9818d589d34e9f69f78964b86bf370"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev36/tools/plan42_v14.py",
+   "sha256": "e3c20338511870b10ed77c9ef3d4d486152fdb2d8d6e0d2c4e804e42efb7bcf6"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev36/tests/test_plan42_dev33.py",
+   "sha256": "a4a275e13b831933e32e4cc6dc7a986e073c063e07919ad87d4b0cc46b019381"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev36/tests/test_plan42_dev36.py",
+   "sha256": "90de233ebddd78a4a46cc3201320f8f08a7ad9c8fa9cce29e943a59d5daa86cb"
+  }
+ ]
+}
