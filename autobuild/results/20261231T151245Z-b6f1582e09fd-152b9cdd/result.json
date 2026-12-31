@@ -1,0 +1,179 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_android/0.1-dev33/b6f1582e09fdeb6c45deab9bf50a60d2bc47fa93e67542a53cfd5bae0bc776fc.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_android",
+    "version": "0.1-dev33"
+  },
+  "published_tree": "packages/oorexx_android_v0.1-dev33",
+  "run": {
+    "elapsed_ms": 1544.431,
+    "ended_at": "2026-12-31T15:12:47.509Z",
+    "started_at": "2026-12-31T15:12:45.965Z"
+  },
+  "run_id": "20261231T151245Z-b6f1582e09fd-152b9cdd",
+  "runner": {
+    "started_at": "2026-12-31T10:58:37.545Z",
+    "started_ns": 1798714717545497667
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "b6f1582e09fdeb6c45deab9bf50a60d2bc47fa93e67542a53cfd5bae0bc776fc",
+    "size": 15278246,
+    "source_branch": "autobuild-submit/20261231T144311Z-CLAUDE-oorexx_android_v0.1-dev33-4cad08",
+    "source_commit": "4394ff56524c66cd9936bab2f2bb9c166934ddf4",
+    "source_path": "autobuild/inbox/20261231T144311Z-CLAUDE-oorexx_android_v0.1-dev33-4cad08/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261231T144311Z-CLAUDE-oorexx_android_v0.1-dev33-4cad08",
+    "submission_id": "20261231T144311Z-CLAUDE-oorexx_android_v0.1-dev33-4cad08",
+    "tree_sha256": "b6f1582e09fdeb6c45deab9bf50a60d2bc47fa93e67542a53cfd5bae0bc776fc"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 164.063,
+      "ended_at": "2026-12-31T15:12:46.275Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:46.111Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tools/audit_apk.rex",
+        "oorexx-android-0.1-dev33.apk"
+      ],
+      "elapsed_ms": 314.398,
+      "ended_at": "2026-12-31T15:12:46.600Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "apk-audit",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:46.286Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/02-apk-audit.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/02-apk-audit.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "assets/rexx/selftest.rex"
+      ],
+      "elapsed_ms": 464.672,
+      "ended_at": "2026-12-31T15:12:47.077Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "selftest",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:46.612Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/03-selftest.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/03-selftest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/ooPaint.rxa"
+      ],
+      "elapsed_ms": 63.784,
+      "ended_at": "2026-12-31T15:12:47.150Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "rxa-check",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:47.087Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/04-rxa-check.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/04-rxa-check.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/OodStudio.rxa"
+      ],
+      "elapsed_ms": 63.693,
+      "ended_at": "2026-12-31T15:12:47.223Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "rxa-check-studio",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:47.160Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/05-rxa-check-studio.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/05-rxa-check-studio.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/notNotes.rxa"
+      ],
+      "elapsed_ms": 63.694,
+      "ended_at": "2026-12-31T15:12:47.296Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-10ak7u3g",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "rxa-check-notnotes",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T15:12:47.233Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/06-rxa-check-notnotes.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T151245Z-b6f1582e09fd-152b9cdd/logs/06-rxa-check-notnotes.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
