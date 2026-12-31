@@ -1,0 +1,7 @@
+ /*# expect: REFUSE UNDEFINED */
+ T: PROC OPTIONS(MAIN);
+   /* not an assignment: there is no variable to mark, so the engine stops */
+   DCL (I, J) FIXED BIN(31) INIT(0);
+   ON ZERODIVIDE PUT SKIP LIST('LOGGED AND RETURNED');
+   PUT SKIP LIST('ONE OVER J IS', 1 / J);
+ END T;
