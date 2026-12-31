@@ -1,0 +1,203 @@
+# answers.txt - programs and what they give.  Architecture: Tom Dyer.  Written by Claude (Fable 5.2).
+# One line: the int32 that is returned | the local variables (.locals init) | the instructions, " / " between them.
+# tests/test_cil.rex runs every line on the CIL chip.  tests/witness/real_dotnet.rex runs every line on the .NET runtime
+# as well, so the numbers in the first column are held against the real thing and not only against this package.
+42 |  | ldc.i4.7 / ldc.i4.6 / mul / ret
+# the quotient goes toward zero
+-3 |  | ldc.i4 -7 / ldc.i4.2 / div / ret
+# the remainder has the sign of the dividend
+-1 |  | ldc.i4 -7 / ldc.i4.2 / rem / ret
+2147483644 |  | ldc.i4 -7 / ldc.i4.2 / div.un / ret
+1 |  | ldc.i4 -7 / ldc.i4.2 / rem.un / ret
+# add wraps
+-2147483648 |  | ldc.i4 2147483647 / ldc.i4.1 / add / ret
+1 |  | ldc.i4 0x7FFFFFFF / ldc.i4 0x7FFFFFFF / mul / ret
+-2147483648 |  | ldc.i4 -2147483648 / neg / ret
+-6 |  | ldc.i4.5 / not / ret
+48 |  | ldc.i4 0xF0 / ldc.i4 0x3C / and / ret
+252 |  | ldc.i4 0xF0 / ldc.i4 0x3C / or / ret
+204 |  | ldc.i4 0xF0 / ldc.i4 0x3C / xor / ret
+-2147483648 |  | ldc.i4.1 / ldc.i4.s 31 / shl / ret
+-4 |  | ldc.i4 -16 / ldc.i4.2 / shr / ret
+1073741820 |  | ldc.i4 -16 / ldc.i4.2 / shr.un / ret
+-1 |  | ldc.i4 -1 / ldc.i4.1 / shr / ret
+44 |  | ldc.i4 300 / conv.i1 / ret
+-56 |  | ldc.i4 200 / conv.i1 / ret
+255 |  | ldc.i4 -1 / conv.u1 / ret
+4464 |  | ldc.i4 70000 / conv.i2 / ret
+65535 |  | ldc.i4 -1 / conv.u2 / ret
+# conv.u8 of int32 puts zeros in front
+1 |  | ldc.i4 -1 / conv.u8 / ldc.i8 4294967295 / ceq / ret
+# conv.i8 keeps the sign
+1 |  | ldc.i4 -1 / conv.i8 / ldc.i8 -1 / ceq / ret
+-1 |  | ldc.i8 0x1FFFFFFFF / conv.i4 / ret
+5 |  | ldc.i8 0x100000005 / conv.u4 / ret
+# native int meets int32
+7 |  | ldc.i4.3 / conv.i / ldc.i4.4 / add / conv.i4 / ret
+1 |  | ldc.i4.3 / ldc.i4.3 / ceq / ret
+0 |  | ldc.i4.3 / ldc.i4.4 / cgt / ret
+0 |  | ldc.i4 -1 / ldc.i4.1 / cgt / ret
+# without a sign -1 is the largest
+1 |  | ldc.i4 -1 / ldc.i4.1 / cgt.un / ret
+1 |  | ldc.i4 -1 / ldc.i4.1 / clt / ret
+0 |  | ldc.i4 -1 / ldc.i4.1 / clt.un / ret
+1 |  | ldnull / ldnull / ceq / ret
+# how a compiler asks: is it not null?
+1 |  | ldstr "a" / ldnull / cgt.un / ret
+# the same literal is the same object
+1 |  | ldstr "a" / ldstr "a" / ceq / ret
+0 |  | ldstr "a" / ldstr "b" / ceq / ret
+25 |  | ldc.i4.5 / dup / mul / ret
+5 |  | ldc.i4.5 / ldc.i4.6 / pop / ret
+100 |  | ldc.i4 100 / conv.ovf.i1 / ret
+255 |  | ldc.i4 255 / conv.ovf.u1 / ret
+# read without a sign it is 4294967295 and fits
+-1 |  | ldc.i4 -1 / conv.ovf.u4.un / ret
+1000000 |  | ldc.i4 1000 / ldc.i4 1000 / mul.ovf / ret
+-2 |  | ldc.i4 -1 / ldc.i4.1 / sub.ovf / ret
+4 | int32 a | ldc.i4.2 / stloc.0 / ldloc.0 / ldloc.0 / add / ret
+# a local variable of one byte keeps one byte
+44 | int8 a | ldc.i4 300 / stloc.0 / ldloc.0 / ret
+65535 | char a | ldc.i4 -1 / stloc.0 / ldloc.0 / ret
+255 | bool a | ldc.i4 -1 / stloc.0 / ldloc.0 / ret
+2 |  | ldc.i4.0 / brfalse.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.5 / brtrue yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 |  | ldnull / brtrue.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.3 / ldc.i4.3 / beq.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 |  | ldc.i4 -1 / ldc.i4.1 / blt.un.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4 -1 / ldc.i4.1 / bge.un yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.i4.3 / ldc.i4.4 / bne.un.s yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+11 |  | ldc.i4.1 / switch (a, b, c) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret / b: ldc.i4.s 11 / ret / c: ldc.i4.s 12 / ret
+99 |  | ldc.i4.7 / switch (a, b) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret / b: ldc.i4.s 11 / ret
+# the value is read without a sign
+99 |  | ldc.i4 -1 / switch (a) / ldc.i4.s 99 / ret / a: ldc.i4.s 10 / ret
+55 | int32 i, int32 s | ldc.i4.0 / stloc.1 / again: ldloc.1 / ldloc.0 / add / stloc.1 / ldloc.0 / ldc.i4.1 / add / stloc.0 / ldloc.0 / ldc.i4.s 10 / ble.s again / ldloc.1 / ret
+42 | int32 a | ldloca.s 0 / ldc.i4.s 42 / stind.i4 / ldloc.0 / ret
+# the same byte read without a sign
+254 | int8 a | ldc.i4 -2 / stloc.0 / ldloca.s a / ldind.u1 / ret
+-56 | uint8 a | ldc.i4 200 / stloc.0 / ldloca.s a / ldind.i1 / ret
+0 | int32 a | ldloca.s 0 / volatile. / ldind.i4 / ret
+0 | int32 a | ldloca.s 0 / unaligned. 1 / volatile. / ldind.i4 / ret
+82 | int32[] a | ldc.i4.5 / newarr int32 / stloc.0 / ldloc.0 / ldc.i4.2 / ldc.i4.s 77 / stelem.i4 / ldloc.0 / ldc.i4.2 / ldelem.i4 / ldloc.0 / ldlen / conv.i4 / add / ret
+255 |  | ldc.i4.3 / newarr [mscorlib]System.Byte / dup / ldc.i4.0 / ldc.i4 511 / stelem.i1 / ldc.i4.0 / ldelem.u1 / ret
+# a new array holds zeros
+0 |  | ldc.i4.3 / newarr int32 / ldc.i4.1 / ldelem int32 / ret
+1 |  | ldc.i4.2 / newarr string / dup / ldc.i4.1 / ldstr "x" / stelem.ref / ldc.i4.1 / ldelem.ref / ldnull / cgt.un / ret
+# a pointer to an element of an array (dev2)
+55 | int32[] a | ldc.i4.3 / newarr int32 / stloc.0 / ldloc.0 / ldc.i4.1 / ldelema int32 / ldc.i4.s 55 / stind.i4 / ldloc.0 / ldc.i4.1 / ldelem.i4 / ret
+0 |  | ldc.i4.3 / newarr int32 / ldc.i4.2 / ldelema int32 / ldind.i4 / ret
+# a character of a text is a UTF-16 code unit (dev2)
+233 |  | ldstr "héllo" / ldc.i4.1 / callvirt instance char [mscorlib]System.String::get_Chars(int32) / ret
+108 |  | ldstr "héllo" / ldc.i4.2 / callvirt instance char [mscorlib]System.String::get_Chars(int32) / ret
+# boxes and type tests (dev4)
+42 |  | ldc.i4.s 42 / box int32 / unbox.any int32 / ret
+# Not a case: ldc.i4 300 / box uint8 / unbox.any uint8.  ECMA-335 III.1.6 cuts the value to a byte when it is boxed (44, and
+# the chip gives 44).  The .NET runtime 8.0.34 gives 300: its compiler takes box and unbox.any away as a pair.  A compiler
+# of a language never writes this without conv.u1 before the box, and then both give 44.
+44 |  | ldc.i4 300 / conv.u1 / box uint8 / unbox.any uint8 / ret
+1 |  | ldstr "a" / isinst string / ldnull / cgt.un / ret
+0 |  | ldstr "a" / isinst int32[] / ldnull / cgt.un / ret
+0 |  | ldc.i4.5 / box int32 / isinst string / ldnull / cgt.un / ret
+1 |  | ldc.i4.5 / box int32 / isinst int32 / ldnull / cgt.un / ret
+0 |  | ldc.i4.5 / box int32 / isinst int64 / ldnull / cgt.un / ret
+0 |  | newobj instance void [mscorlib]System.Object::.ctor() / ldnull / ceq / ret
+1 |  | ldnull / isinst string / ldnull / ceq / ret
+1 |  | ldc.i4.3 / newarr int32 / castclass int32[] / ldlen / conv.i4 / ldc.i4.3 / ceq / ret
+2 |  | ldc.i4.s 12 / box int32 / callvirt instance string [mscorlib]System.Object::ToString() / callvirt instance int32 [mscorlib]System.String::get_Length() / ret
+1 | int32 a | ldc.i4 -7 / stloc.0 / ldloca.s a / call instance string [mscorlib]System.Int32::ToString() / ldstr "-7" / call bool [mscorlib]System.String::op_Equality(string, string) / ret
+1 |  | ldc.i4.5 / box int32 / ldc.i4.5 / box int32 / callvirt instance bool [mscorlib]System.Object::Equals(object) / ret
+0 |  | ldc.i4.5 / box int32 / ldc.i4.5 / box int32 / ceq / ret
+# exception blocks in one method (dev5)
+7 | int32 r | .try / { / ldc.i4.1 / ldc.i4.0 / div / stloc.0 / leave.s e / } / catch [mscorlib]System.DivideByZeroException / { / pop / ldc.i4.7 / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+9 | int32 r | .try / { / ldc.i4.1 / ldc.i4.0 / div / stloc.0 / leave.s e / } / catch [mscorlib]System.ArithmeticException / { / pop / ldc.i4.s 9 / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+12 | int32 r | .try / { / ldc.i4.2 / stloc.0 / leave.s e / } / finally / { / ldloc.0 / ldc.i4.s 10 / add / stloc.0 / endfinally / } / e: ldloc.0 / ret
+3 | int32 r | .try / { / .try / { / ldnull / throw / } / finally / { / ldloc.0 / ldc.i4.1 / add / stloc.0 / endfinally / } / } / catch [mscorlib]System.NullReferenceException / { / pop / ldloc.0 / ldc.i4.2 / add / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+5 | int32 r | .try / { / .try / { / ldstr "x" / newobj instance void [mscorlib]System.ArgumentException::.ctor(string) / throw / } / catch [mscorlib]System.InvalidOperationException / { / pop / ldc.i4.1 / stloc.0 / leave.s e / } / } / catch [mscorlib]System.ArgumentException / { / pop / ldc.i4.5 / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+6 | int32 r | .try / { / .try / { / ldstr "x" / newobj instance void [mscorlib]System.Exception::.ctor(string) / throw / } / catch [mscorlib]System.Exception / { / pop / ldc.i4.2 / stloc.0 / rethrow / } / } / catch [mscorlib]System.Exception / { / pop / ldloc.0 / ldc.i4.4 / add / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+37 | int32 r | .try / { / ldstr "p" / newobj instance void [mscorlib]System.ArgumentNullException::.ctor(string) / throw / } / catch [mscorlib]System.Exception / { / callvirt instance string [mscorlib]System.Exception::get_Message() / callvirt instance int32 [mscorlib]System.String::get_Length() / stloc.0 / leave.s e / } / e: ldloc.0 / ret
+# ---- floating point (dev7) ----
+10 |  | ldc.r8 2.5 / ldc.r8 4.0 / mul / conv.i4 / ret
+# two float32 are added as float32: 16777216 + 1 is 16777216 there
+1 |  | ldc.r4 16777216.0 / ldc.r4 1.0 / add / ldc.r4 16777216.0 / ceq / ret
+# a float32 that meets a float64 is a float64 first
+1 |  | ldc.r4 16777216.0 / ldc.r8 1.0 / add / ldc.r8 16777217.0 / ceq / ret
+1 |  | ldc.r4 0.1 / conv.r8 / ldc.r8 0.10000000149011612 / ceq / ret
+# a NaN is equal to nothing, and every .un comparison with it is true
+0 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldloc.0 / ceq / ret
+1 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / cgt.un / ret
+1 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / clt.un / ret
+0 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / clt / ret
+0 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / cgt / ret
+1 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / bge yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / bge.un yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / blt.un yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldc.r8 1.0 / ble yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldloc.0 / bne.un yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+1 | float64 n | ldc.r8 0.0 / ldc.r8 0.0 / div / stloc.0 / ldloc.0 / ldloc.0 / beq yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.r8 2.5 / ldc.r8 2.5 / beq yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+2 |  | ldc.r8 1.5 / ldc.r4 2.5 / blt yes / ldc.i4.1 / ret / yes: ldc.i4.2 / ret
+# 0 and -0 are equal; 1 / -0 is below zero
+1 |  | ldc.r8 0.0 / ldc.r8 0.0 / neg / ceq / ret
+1 |  | ldc.r8 1.0 / ldc.r8 0.0 / neg / div / ldc.r8 0.0 / clt / ret
+# conv to an integer goes toward zero
+-3 |  | ldc.r8 -3.99 / conv.i4 / ret
+255 |  | ldc.r8 255.9 / conv.u1 / ret
+-128 |  | ldc.r8 -128.9 / conv.i1 / ret
+1 |  | ldc.r8 1e18 / conv.i8 / ldc.i8 1000000000000000000 / ceq / ret
+1 |  | ldc.r8 1.8e19 / conv.u8 / ldc.i8 -446744073709551616 / ceq / ret
+2147483647 |  | ldc.r8 2147483647.5 / conv.ovf.i4 / ret
+0 |  | ldc.r8 -0.9 / conv.ovf.u4 / ret
+# from an integer: conv.r.un reads it without a sign; conv.r4 of an int32 that a float32 cannot hold is the nearest
+1 |  | ldc.i4 -1 / conv.r.un / ldc.r8 4294967295.0 / ceq / ret
+1 |  | ldc.i4 -1 / conv.r8 / ldc.r8 -1.0 / ceq / ret
+1 |  | ldc.i4 16777217 / conv.r4 / ldc.r4 16777216.0 / ceq / ret
+1 |  | ldc.i8 9007199254740993 / conv.r8 / ldc.r8 9007199254740992.0 / ceq / ret
+1 |  | ldc.i8 -1 / conv.r.un / ldc.r8 1.8446744073709552e19 / ceq / ret
+# the remainder has the sign of the dividend and is exact
+1 |  | ldc.r8 -7.5 / ldc.r8 2.0 / rem / ldc.r8 -1.5 / ceq / ret
+1 |  | ldc.r8 5.5 / ldc.r8 0.1 / rem / ldc.r8 0.0999999999999997 / ceq / ret
+1 |  | ldc.r8 0.1 / ldc.r8 0.2 / add / ldc.r8 0.30000000000000004 / ceq / ret
+0 |  | ldc.r8 0.1 / ldc.r8 0.2 / add / ldc.r8 0.3 / ceq / ret
+1 |  | ldc.r8 1.0 / ldc.r8 3.0 / div / ldc.r8 0.3333333333333333 / ceq / ret
+1 |  | ldc.r8 1e308 / ldc.r8 10.0 / mul / ldc.r8 1e308 / ldc.r8 100.0 / mul / ceq / ret
+1 |  | ldc.r8 7.0 / ldc.r8 2.0 / sub / neg / ldc.r8 -5.0 / ceq / ret
+# a place of float32 cuts what is stored in it
+0 | float32 f | ldc.r8 0.1 / stloc.0 / ldloc.0 / conv.r8 / ldc.r8 0.1 / ceq / ret
+1 | float32 f | ldc.r8 0.1 / stloc.0 / ldloc.0 / ldc.r4 0.1 / ceq / ret
+7 | float64[] a | ldc.i4.3 / newarr float64 / stloc.0 / ldloc.0 / ldc.i4.1 / ldc.r8 3.5 / stelem.r8 / ldloc.0 / ldc.i4.1 / ldelem.r8 / ldloc.0 / ldc.i4.0 / ldelem.r8 / add / ldc.r8 2.0 / mul / conv.i4 / ret
+1 | float32[] a | ldc.i4.2 / newarr float32 / stloc.0 / ldloc.0 / ldc.i4.0 / ldc.r8 0.1 / stelem.r4 / ldloc.0 / ldc.i4.0 / ldelem.r4 / ldc.r4 0.1 / ceq / ret
+9 | float64 d | ldloca.s 0 / ldc.r8 4.5 / stind.r8 / ldloca.s 0 / ldind.r8 / ldc.r8 2.0 / mul / conv.i4 / ret
+3 | float32 f | ldloca.s 0 / ldc.r4 1.5 / stind.r4 / ldloca.s 0 / ldind.r4 / ldc.r4 2.0 / mul / conv.i4 / ret
+5 | float64[] a | ldc.i4.2 / newarr float64 / stloc.0 / ldloc.0 / ldc.i4.1 / ldelema float64 / ldc.r8 5.5 / stind.r8 / ldloc.0 / ldc.i4.1 / ldelem float64 / conv.i4 / ret
+6 |  | ldc.r8 6.5 / box float64 / unbox.any float64 / conv.i4 / ret
+1 |  | ldc.r8 2.0 / call float64 [mscorlib]System.Math::Sqrt(float64) / ldc.r8 1.4142135623730951 / ceq / ret
+1 |  | ldc.r8 1.5 / ckfinite / conv.i4 / ret
+-2 |  | ldc.r8 -2.5 / call float64 [mscorlib]System.Math::Round(float64) / conv.i4 / ret
+1 |  | ldc.r8 (00 00 00 00 00 00 F0 7F) / ldc.r8 1e308 / ldc.r8 10.0 / mul / ceq / ret
+# ---- a shift by the width or more (dev8): the standard leaves it open, the runtime takes the amount modulo the width ----
+2 |  | ldc.i4.1 / ldc.i4.s 33 / shl / ret
+1 |  | ldc.i4.1 / ldc.i4.s 32 / shl / ret
+-2147483648 |  | ldc.i4.1 / ldc.i4 -1 / shl / ret
+1073741824 |  | ldc.i4 -2147483648 / ldc.i4.s 33 / shr.un / ret
+-1073741824 |  | ldc.i4 -2147483648 / ldc.i4.s 33 / shr / ret
+1 |  | ldc.i8 1 / ldc.i4.s 64 / shl / ldc.i8 1 / ceq / ret
+1 |  | ldc.i8 1 / ldc.i4.s 65 / shl / ldc.i8 2 / ceq / ret
+1 |  | ldc.i8 1 / ldc.i4.s 33 / shl / ldc.i8 8589934592 / ceq / ret
+8 | int32 n | ldc.i4.s 35 / stloc.0 / ldc.i4.1 / ldloc.0 / shl / ret
+4 | int32 n | ldc.i4 -30 / stloc.0 / ldc.i4.1 / ldloc.0 / shl / ret
+1 | int32 n | ldc.i4 67 / stloc.0 / ldc.i8 1 / ldloc.0 / shl / ldc.i8 8 / ceq / ret
+# dev9: the functions of Math that have no exact result give the correctly rounded one
+1024 |  | ldc.r8 2.0 / ldc.r8 10.0 / call float64 [mscorlib]System.Math::Pow(float64, float64) / conv.i4 / ret
+1 |  | ldc.r8 1.0 / call float64 [mscorlib]System.Math::Exp(float64) / ldc.r8 2.718281828459045 / ceq / ret
+1 |  | ldc.r8 2.0 / ldc.r8 0.5 / call float64 [mscorlib]System.Math::Pow(float64, float64) / ldc.r8 2.0 / call float64 [mscorlib]System.Math::Sqrt(float64) / ceq / ret
+1 |  | ldc.r8 1.0 / ldc.r8 1.0 / call float64 [mscorlib]System.Math::Atan2(float64, float64) / ldc.r8 4.0 / mul / ldc.r8 3.141592653589793 / ceq / ret
+1 |  | ldc.r8 134217729.0 / ldc.r8 2.0 / call float64 [mscorlib]System.Math::Pow(float64, float64) / ldc.r8 18014398777917440.0 / ceq / ret
+0 |  | ldc.r8 -1.0 / call float64 [mscorlib]System.Math::Log(float64) / dup / ceq / ret
+3 |  | ldc.r8 1000.0 / call float64 [mscorlib]System.Math::Log10(float64) / conv.i4 / ret
+1 |  | ldc.r8 1.0 / call int64 [mscorlib]System.BitConverter::DoubleToInt64Bits(float64) / ldc.i8 4607182418800017408 / ceq / ret
+1 |  | ldc.r8 1e22 / call float64 [mscorlib]System.Math::Sin(float64) / call int64 [mscorlib]System.BitConverter::DoubleToInt64Bits(float64) / ldc.i8 -4617520874450586729 / ceq / ret
+# dev10: System.Decimal
+3 |  | ldc.i4 110 / ldc.i4.0 / ldc.i4.0 / ldc.i4.0 / ldc.i4.2 / newobj instance void [mscorlib]System.Decimal::.ctor(int32, int32, int32, bool, uint8) / ldc.i4 2205 / ldc.i4.0 / ldc.i4.0 / ldc.i4.0 / ldc.i4.3 / newobj instance void [mscorlib]System.Decimal::.ctor(int32, int32, int32, bool, uint8) / call valuetype [mscorlib]System.Decimal [mscorlib]System.Decimal::op_Addition(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / call int32 [mscorlib]System.Decimal::op_Explicit(valuetype [mscorlib]System.Decimal) / ret
+1 |  | ldc.i4.1 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / ldc.i4.3 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / call valuetype [mscorlib]System.Decimal [mscorlib]System.Decimal::op_Division(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / ldc.i4.3 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / call valuetype [mscorlib]System.Decimal [mscorlib]System.Decimal::op_Multiply(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / ldc.i4.1 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / call bool [mscorlib]System.Decimal::op_LessThan(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / ret
+# dev11: System.DateTime
+2026 | valuetype [mscorlib]System.DateTime d | ldc.i8 639342963070000000 / newobj instance void [mscorlib]System.DateTime::.ctor(int64) / stloc.0 / ldloca.s d / ldc.i4.s 25 / call instance valuetype [mscorlib]System.DateTime [mscorlib]System.DateTime::AddMonths(int32) / stloc.0 / ldloca.s d / call instance int32 [mscorlib]System.DateTime::get_Year() / ldc.i4.3 / sub / ret

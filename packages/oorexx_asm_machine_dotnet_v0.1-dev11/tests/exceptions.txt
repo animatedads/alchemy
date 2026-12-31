@@ -1,0 +1,39 @@
+# exceptions.txt - programs that end with an exception of the CLI that no handler takes.
+# Architecture: Tom Dyer.  Written by Claude (Fable 5.2).
+# One line: the exception | the local variables (.locals init) | the instructions, " / " between them.
+# tests/test_cil.rex runs every line on the CIL chip.  tests/witness/real_dotnet.rex runs every line on the .NET runtime too.
+System.DivideByZeroException |  | ldc.i4.1 / ldc.i4.0 / div / ret
+System.DivideByZeroException |  | ldc.i4.1 / ldc.i4.0 / rem.un / ret
+# ECMA-335 names ArithmeticException here; the runtime throws OverflowException, which is an ArithmeticException
+System.OverflowException |  | ldc.i4 -2147483648 / ldc.i4.m1 / div / ret
+System.OverflowException |  | ldc.i4 -2147483648 / ldc.i4.m1 / rem / ret
+System.OverflowException |  | ldc.i8 -9223372036854775808 / ldc.i4.m1 / conv.i8 / div / pop / ldc.i4.0 / ret
+System.OverflowException |  | ldc.i4 200 / conv.ovf.i1 / ret
+System.OverflowException |  | ldc.i4 -1 / conv.ovf.u4 / ret
+System.OverflowException |  | ldc.i4 -1 / conv.ovf.i4.un / ret
+System.OverflowException |  | ldc.i4 2147483647 / ldc.i4.1 / add.ovf / ret
+System.OverflowException |  | ldc.i4.0 / ldc.i4.1 / sub.ovf.un / ret
+System.OverflowException |  | ldc.i4 100000 / ldc.i4 100000 / mul.ovf / ret
+System.IndexOutOfRangeException |  | ldc.i4.3 / newarr int32 / ldc.i4.3 / ldelem.i4 / ret
+System.IndexOutOfRangeException |  | ldc.i4.3 / newarr int32 / ldc.i4.m1 / ldelem.i4 / ret
+System.NullReferenceException |  | ldnull / ldc.i4.0 / ldelem.i4 / ret
+System.NullReferenceException |  | ldnull / ldlen / conv.i4 / ret
+System.OverflowException |  | ldc.i4.m1 / newarr int32 / pop / ldc.i4.0 / ret
+System.IndexOutOfRangeException |  | ldc.i4.3 / newarr int32 / ldc.i4.3 / ldelema int32 / pop / ldc.i4.0 / ret
+System.IndexOutOfRangeException |  | ldstr "abc" / ldc.i4.3 / callvirt instance char [mscorlib]System.String::get_Chars(int32) / ret
+System.NullReferenceException |  | ldnull / ldc.i4.0 / ldelema int32 / pop / ldc.i4.0 / ret
+System.InvalidCastException |  | ldc.i4.5 / box int32 / unbox.any int64 / pop / ldc.i4.0 / ret
+System.InvalidCastException |  | ldstr "a" / castclass int32[] / pop / ldc.i4.0 / ret
+System.NullReferenceException |  | ldnull / unbox.any int32 / ret
+System.OverflowException |  | ldc.r8 3e9 / conv.ovf.i4 / ret
+System.OverflowException |  | ldc.r8 0.0 / ldc.r8 0.0 / div / conv.ovf.i8 / pop / ldc.i4.0 / ret
+System.OverflowException |  | ldc.r8 -1.0 / conv.ovf.u1 / ret
+System.OverflowException |  | ldc.r8 256.0 / conv.ovf.u1 / ret
+# ckfinite: ECMA-335 III.3.19 names ArithmeticException; the .NET runtime throws OverflowException, which is one
+System.OverflowException |  | ldc.r8 0.0 / ldc.r8 0.0 / div / ckfinite / pop / ldc.i4.0 / ret
+System.OverflowException |  | ldc.r8 1.0 / ldc.r8 0.0 / div / ckfinite / pop / ldc.i4.0 / ret
+System.InvalidCastException |  | ldc.r8 2.5 / box float64 / unbox.any float32 / pop / ldc.i4.0 / ret
+System.ArithmeticException |  | ldc.r8 (00 00 00 00 00 00 F8 7F) / call int32 [mscorlib]System.Math::Sign(float64) / ret
+System.OverflowException |  | ldc.i4 -1 / ldc.i4 -1 / ldc.i4 -1 / ldc.i4.0 / ldc.i4.0 / newobj instance void [mscorlib]System.Decimal::.ctor(int32, int32, int32, bool, uint8) / ldc.i4.1 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / call valuetype [mscorlib]System.Decimal [mscorlib]System.Decimal::op_Addition(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / pop / ldc.i4.0 / ret
+System.DivideByZeroException |  | ldc.i4.1 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / ldc.i4.0 / newobj instance void [mscorlib]System.Decimal::.ctor(int32) / call valuetype [mscorlib]System.Decimal [mscorlib]System.Decimal::op_Division(valuetype [mscorlib]System.Decimal, valuetype [mscorlib]System.Decimal) / pop / ldc.i4.0 / ret
+System.ArgumentOutOfRangeException |  | ldc.i4 2026 / ldc.i4.2 / ldc.i4.s 30 / newobj instance void [mscorlib]System.DateTime::.ctor(int32, int32, int32) / pop / ldc.i4.0 / ret
