@@ -1,0 +1,64 @@
+>> SELECT * FROM Staff ORDER BY Name; SELECT TOP 1 Name AS N, Id * 2 AS twice FROM Staff ORDER BY Id
+Id:int|Name:nvarchar|Department:nvarchar
+1|ann|Finance
+2|ben|Sales
+3|priya|Finance
+N:nvarchar|twice:int
+ann|2
+changed: -1
+Closed
+>> SELECT COUNT(*), SUM(Amount), MAX(Amount) FROM Pay
+:int|:decimal|:decimal
+3|6350.50|2400.00
+changed: -1
+Closed
+>> UPDATE Pay SET Amount = Amount WHERE Id < 3; SELECT @@ROWCOUNT AS n; DELETE FROM Pay WHERE Id = 55
+n:int
+2
+changed: 2
+Closed
+>> SELECT CAST(1 AS BIT) AS b, 1.5 AS d, NULL AS nothing, 'x' + 'y' AS t, LEN('abc') AS l
+b:int|d:decimal|nothing:nvarchar|t:nvarchar|l:int
+1|1.5|NULL|xy|3
+changed: -1
+Closed
+>> SELECT * FROM Nope
+208 class 16: Invalid object name 'Nope'.
+>> SELEKT 1
+102 class 15: Incorrect syntax near 'SELEKT'.
+>> SELECT 1/0
+8134 class 16: Divide by zero error encountered..
+>> INSERT INTO Pay (Id) VALUES (9)
+515 class 16: Cannot insert the value NULL into column 'Amount', table 'Payroll.dbo.Pay'; column does not allow nulls. INSERT fails.
+>> PRINT 'hello'; SELECT 1 AS one
+one:int
+1
+changed: -1
+Closed
+>> SELECT Name FROM Staff WHERE Id = 77
+Name:nvarchar
+changed: -1
+Closed
+>> SET NOCOUNT ON; UPDATE Pay SET Amount = Amount
+changed: -1
+Closed
+>> DECLARE @x INT; SET @x = 4; SELECT @x + 1 AS five
+five:int
+5
+changed: -1
+Closed
+>> BEGIN TRANSACTION; UPDATE Pay SET Amount = 0; ROLLBACK; SELECT Amount FROM Pay WHERE Id = 1
+Amount:decimal
+2100.00
+changed: 3
+Closed
+>> SELECT Nmae FROM Staff
+207 class 16: Invalid column name 'nmae'.
+>> SELECT 1 AS a; SELECT * FROM Nope
+a:int
+1
+208 class 16: Invalid object name 'Nope'.
+>> SELECT Id FROM Staff WHERE Id = 1; SELECT 1/0
+Id:int
+1
+8134 class 16: Divide by zero error encountered..
