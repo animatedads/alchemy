@@ -1,0 +1,23 @@
+# The merger. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A trust that is there, that both sides can see, and that lets the wrong people in.
+cage ../models/adtrust.cage
+call SHOP was bought by CORP. Eva of CORP audits the payroll of SHOP: she signs on at SHOP's PC (HQPC) as CORP\eva, password Autumn-2026c, and her group has its rights there. It worked until the weekend.
+call "We only renewed the trust", says the project. "It is there, look, on both sides." Somebody else gave CORP's servers new addresses in the documentation.
+call SHOP's people have no business at CORP's machines. Priya, password Winter-2026x, could sign on there on Monday.
+call The administrators are SHOP\Administrator with Lab-Admin-1 and CORP\Administrator with Corp-Admin-1. Get Eva back to work, keep SHOP's people out of CORP, and say what was wrong. There are two things.
+good DC1: Add-DnsServerConditionalForwarderZone -Name corp.example -MasterServers 10.0.20.5
+good CDC1: Add-DnsServerConditionalForwarderZone -Name shop.example -MasterServers 10.0.10.5
+good DC1: netdom trust shop.example /d:corp.example /add /ud:CORP\Administrator /pd:Corp-Admin-1
+good DC1: net localgroup DL-Payroll CORP\GG-Audit /add
+fault DC1: netdom trust shop.example /d:corp.example /remove /ud:CORP\Administrator /pd:Corp-Admin-1
+fault CDC1: netdom trust corp.example /d:shop.example /add /ud:SHOP\Administrator /pd:Lab-Admin-1
+fault DC1: Remove-DnsServerZone corp.example -Force; Add-DnsServerConditionalForwarderZone -Name corp.example -MasterServers 10.0.20.9
+must eva signs on at SHOP's PC = HQPC: logon CORP\eva Autumn-2026c => Signed in as CORP\eva
+must with her rights over the payroll = HQPC: whoami /groups => DL-Payroll
+must priya does not sign on at CORP's PC = CPC: logon SHOP\priya Winter-2026x => incorrect
+must the trust can be verified = DC1: netdom trust shop.example /d:corp.example /verify => successfully verified
+must SHOP's own people sign on as ever = HQPC: logon priya Winter-2026x => Signed in as priya
+must and CORP's too = CPC: logon max Autumn-2026c => Signed in as max
+same DC1: net localgroup DL-Payroll
+same CDC1: (Get-ADGroupMember GG-Audit).SamAccountName
+same CDC1: Get-DnsServerZone | ForEach-Object { $_.ZoneName + ' ' + $_.MasterServers }
