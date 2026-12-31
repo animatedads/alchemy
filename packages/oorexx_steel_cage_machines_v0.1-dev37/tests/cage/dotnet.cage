@@ -1,0 +1,10 @@
+# Programs of .NET run on the Windows machines of a cage (v0.1-dev37).
+# The programs are those that the C# compiler wrote for the tests of oorexx_asm_machine_dotnet; $DOTNET_PROGRAMS is a folder of them.
+switch   CORE
+vlan     10  SHOP
+router   EDGE    10.0.10.1 vlan 10 port 23
+uses     CageMachines.cls
+uses     DotNetForCage.cls
+windows  OFFICE  10.0.10.50 vlan 10 port 4 Windows 11 with PowerShell 7.4. Folder C:\tools from $DOTNET_PROGRAMS.
+windows  FILESRV 10.0.10.51 vlan 10 port 5
+linux    WEB     10.0.10.40 vlan 10 port 3 Debian 12 with bash. Folder /opt/tools from $DOTNET_PROGRAMS.
