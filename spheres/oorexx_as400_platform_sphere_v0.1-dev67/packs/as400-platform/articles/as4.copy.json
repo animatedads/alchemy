@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "as4.copy",
+ "sphere": "as400-platform",
+ "version": "0.1-dev67",
+ "title": "CPYF to the printer, records by number, CHKOBJ with a member",
+ "section": "architecture",
+ "summary": "CPYF TOFILE(*PRINT) writes the records of a file or of a source member into the spooled file QSYSPRT, OUTFMT(*HEX) with their bytes. FROMRCD, TORCD and NBRRCDS choose records. CHKOBJ MBR asks for a member.",
+ "authority": "built and tested here (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29). Not compared with a real machine",
+ "invariants": [
+  "With FROMRCD or TORCD the records are counted as they were written; without them they come by the key",
+  "TORCD and NBRRCDS do not go together: CPD0084",
+  "A data file has one member, of its own name; another one is CPF9815",
+  "The layout of QSYSPRT is ours",
+  "CRTBNDCBL is CRTCBLPGM with QCBLLESRC"
+ ],
+ "procedure": [
+  "rexx tests/test_copy.rex, 66 checks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev67/tests/test_copy.rex",
+   "sha256": "c6fad37847831c18aa572a23b4efe129a1730cf213e1da0cc51c913a386e87e9",
+   "claim": "66 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev67/src/As400Commands.cls",
+   "sha256": "b891cb6598c16525871717f64b6d3a09d7d273af699b03f8800bf7338eeef21c",
+   "claim": "do_cpyf, printed, portion, do_chkobj"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
