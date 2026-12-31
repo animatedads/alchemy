@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.card",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev12",
+ "title": "A digital card with a buyer and a viewer",
+ "summary": "What counts is where the consumer usually lives, and the one who buys is taken to be the consumer. Bought in Australia and opened in the UK: no UK VAT, and Australian GST only from A$75,000 in 12 months. Bought in the UK and opened in Australia: UK VAT from the first card. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "The question is of Tom Dyer, 27 December 2026.",
+  "The sources do not speak of gifts, so taking the buyer is a reading, and the answer says so.",
+  "Bought by a company in Australia for its team in the UK: the place of use counts (VAT Notice 741A, section 13). With a UK office it was bought for, or a UK VAT number, the customer accounts and the seller charges nothing; with neither, the seller charges UK VAT on the part used in the UK. From 1 April 2027 an office without a VAT number is charged by the seller; that is announced and not law yet.",
+  "A private buyer who sends it to the UK: the place of use does not count (HMRC manual VATPOSS15500).",
+  "A buyer in a country without a table: NOT_CHECKED."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev12.zip",
+   "sha256": "3dc1a58a9ecef831527096665db93fc69c167671864e861eed01699c8343983e"
+  }
+ ],
+ "related": [
+  "cornerman-vat.sale",
+  "cornerman-vat.api"
+ ]
+}

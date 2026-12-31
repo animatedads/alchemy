@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.rounding",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev12",
+ "title": "Rounding in the EU and the UK",
+ "summary": "EU law leaves the method to each state (C-484/06 Ahold, C-302/07 Wetherspoon). data/rounding.txt has level, direction, unit, evidence and source for each state and use. The UK has a list of permitted methods (VAT Notice 700, 17.5 to 17.6). Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "For 18 states the rule for invoices comes from secondary sources, mostly one article. For AT, CY, HR, IE, LU and MT no national rule was found and the method of EN 16931 is used; the answer says so.",
+  "A stated invoice gets RIGHT or WRONG with the fault, such as ROUNDED_BY_LINE or HALF_TO_EVEN.",
+  "One UK invoice of 8.94 pounds net may have six different amounts of VAT."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev12.zip",
+   "sha256": "3dc1a58a9ecef831527096665db93fc69c167671864e861eed01699c8343983e"
+  }
+ ],
+ "related": [
+  "cornerman-vat.api",
+  "cornerman-vat.limits"
+ ]
+}
