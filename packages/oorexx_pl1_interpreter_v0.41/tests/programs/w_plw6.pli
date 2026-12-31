@@ -1,0 +1,12 @@
+ /*# flavour: f */
+ /*# expect: REFUSE UNINITIALIZED */
+ /* witness: REQ-00016563 prints W6.02 with I = 1, which the language does not promise; the engine refuses the use of I */
+ PLW6: PROCEDURE OPTIONS(MAIN);
+   /* AN ON-UNIT THAT COMES BACK TO THE POINT OF THE FAULT */
+   DCL (I, J) FIXED BINARY(31) INITIAL(0);
+   I = 99;
+   ON ZERODIVIDE PUT SKIP LIST('W6.01 ON-UNIT RAN AND RETURNS');
+   I = 1 / J;
+   PUT SKIP LIST('W6.02 WENT ON, I IS', I);
+   PUT SKIP LIST('W6.03 END');
+ END PLW6;
