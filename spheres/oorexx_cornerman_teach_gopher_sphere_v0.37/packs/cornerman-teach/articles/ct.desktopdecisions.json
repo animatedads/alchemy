@@ -1,0 +1,167 @@
+{
+ "id": "ct.desktopdecisions",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.37",
+ "title": "Cornerman desktop: business rules as decisions (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, \"continue / note the plans around cornerman business rules api\", 24 Dec 2026 09:07; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014627 (DC01-DC12)",
+ "summary": "Package oorexx_cornerman_desktop v0.1-dev4, Autobuild PASS (run 20261224T094636Z-a61fd20199ea-7a83823e). The page Decisions shows the rules plugin of the person's own Cornerman (sphere cornerman-rules), through the bridge of Teach dev16 (ct.bridge). The app holds no token. LIST: the endpoints and the stages they are released in. TRY: values in, the answer out with its reason and source. GAP, CONFLICT, INVALID, CLARIFY, QUESTIONS and every status it does not know are shown as no decision. HOLES: one at a time in the plugin's words; the person chooses and must say where the answer comes from; it counts after a release. CODE: the plugin's snippet becomes a task that the person reads and sends to their agent, whose change is applied or not as in ct.desktopchanges. IT CAN ASK SIX TOOLS: rules.endpoints, describe, call, holes, hole_fill, snippet. It does not release, promote, roll back, close a review, answer for a person or touch a key. LOG: desktop.log through oorexx_logging v0.7, with the tool and how it ended, never a value or an answer. TESTED in the window and by script with the real core dev34 and rules dev6 over TLS on the computer's own address: with rules, without them, and with an allowance used up. NOT TESTED: the live Cornerman, a real agent, Windows. NOT BUILT: the allowance on screen (the core has no tool for it), chains, receipts, reviews. DEV5 (sealed AN01-AN09 in REQ-00014791, Autobuild PASS run 20261224T111942Z-5296889c1654-bf735505): an open question of a try can be answered when the plugin says callerMayAnswer; the allowed answers are buttons, a number has a line in the box. The answer goes with rules.call as answers, for that case only: another value drops it, and nothing is saved. A question that somebody else must answer is shown with nothing to press. A decision says what it rests on, and calls an assumed answer assumed. DEV10 (sealed AW01-AW09 in REQ-00015031, AW08 amended in REQ-00015033 before the code; Autobuild PASS run 20261224T161632Z-b2454e58a8bb-f4a92b99): the month's allowance from usage.status (core dev37), read after the sign-in and after what may cost, never on a timer; links to Cornerman's pages Usage and Connected programs. CLIENT FILES of rules.snippet (rules dev7 or later): the agent writes a new file with the one line @@CORNERMAN name, and the app puts in Cornerman's own text byte for byte; the person sees it all and applies it. Tested in core dev36 and dev37 with rules dev9, up to a Python program that asked with a real key of the test node. ANSWERS THAT MUST STAY, desktop dev14 (Autobuild PASS run 20261224T214402Z-8bb5b625243f-f75e8195, sealed KA01-KA10 in REQ-00015327): after a try that gave a decision the person can keep it (rules.case_put, plugin dev12 or later), after the app has asked whether it is right; the page shows with rules.cases which kept answers the rules no longer give, and takes one away with rules.case_remove. The app never says itself that an answer is right. On rules dev17 a release with a broken kept answer did not go to live, also not with accept_gaps and accept_breaks. Rules dev17 needs core dev38. v0.1-dev22 (PASS run 20261229T121242Z-a5398a574621-4b0e0fab, sealed DR01-DR12 in REQ-00016653) adds the whole work on a rule: Rules (change, add, take away, with what the check finds), Release (dev, live, prod and back, showing first what will be answered differently), reviews that only the person closes, and seven ready questions of the plugins vat and effects. Before a write or a step the state is read again; when somebody else changed it, nothing is written. An agent can suggest a rule with @@RULE GROUP or a decision with @@DECISION, one JSON object, then @@END; it gets reading tools only, and the person puts it in. Tested with core dev44, rules dev23, effects dev2, vat dev7; not with a real model or the live Cornerman. v0.1-dev23 (PASS run 20261229T145702Z-ab682e05bbf3-1a7f27c8, sealed in REQ-00016825) adds Cases for the plugin cases: which step is open, what is missing, whose step it is, the history, and policies in sentences. A code and a role are said once per start and taken on trust. A step carries the state that was shown and a key, so that nothing happens twice or on a case that has moved. An agent can suggest a policy with @@POLICY and look at cases; it gets no tool that changes one. Tested with core dev44 and cases dev2; not with a real model or the live Cornerman. v0.1-dev24 (PASS run 20261229T183244Z-0eab8dfe91a6-e53e0089): It adds the page Cages for the plugin cage: a network of the Steel Cage is drawn as a board, begun from an example, empty or from the text of an agent; machines are placed and cabled by mouse, switched on, broken, and wound back; a terminal (bash, CL, 5250) opens at a machine. A switch \"Steel Cage\" gives an agent the tools of the cage except deleting, off at first. A plugin that is there but does not answer is told apart from a missing one. Tested with cage dev2 and again on 31 December 2026 with core dev45 and cage dev6; not with a 3270 terminal, a real model or the live Cornerman. v0.1-dev26 (PASS run 20261231T201451Z-7b5933d146a9-d3846dbf): Cases gets \"What is due\": what is late, due today and due later, over all cases that the role may see, and an open case shows its deadlines and promises. A person makes, keeps, moves or cancels a promise; the policy decides whether that is allowed, and its words are shown. An agent may read cases.due and cases.reminders and cannot promise, settle or say that somebody was reminded. Sealed in REQ-00018159, tested with cases dev6; not with a real model or the live Cornerman.",
+ "invariants": [
+  "What is no decision is never shown as a yes or a no.",
+  "The app never chooses for the person.",
+  "No rule logic is in the app.",
+  "Nothing is asked of Cornerman before the person signs in, and conversations never go there.",
+  "The app sends an answer only to a question that the plugin says the caller may answer.",
+  "A client file is Cornerman's own text; no model types it again.",
+  "An answer is kept only on the person's word that it is right."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T094329Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev4-27509a.json",
+   "sha256": "91c7ac5da57b9ccea1f414ef57570e2c88eef81f37302f2307447a0fe829c86b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskService.cls",
+   "sha256": "293de9b8e48804d8c1c91f782d6ff10be8bb060b329e2119838f74d5e70827ee"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskDecisions.cls",
+   "sha256": "4b9a4ba65e537fd6150c8fee4f6ab392a8819c35345ad606f09ef396be9c7dcb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "af6059fe042805e8d54b1279475f6394be70331468182444f2ddc32d906e6427"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T111711Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev5-8a2b0c.json",
+   "sha256": "83d96c0082d7ab1f002a3e0224ea179eb0811c7208d6250478493c9915b81ba4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskDecisions.cls",
+   "sha256": "1471f14b49c111b09553f73ad08ff60db14bc315e45be83bdcf059616073ff7f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskPage.cls",
+   "sha256": "7664dcd554aa2133b9246f0fafa63978811720fcfd5c9d950928f1a94797dae7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/tests/unit_service.rex",
+   "sha256": "23333a67115ff01a16b199554d6a0e7ca127a0eacfe2c009a78a4334e13e4a2f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/QUALIFICATION.md",
+   "sha256": "156670689a6218cbc5602431bbe2e1992d8f9291689c7ee6848c3349466df2b6"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T154757Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev10-e18fbc.json",
+   "sha256": "3d776ed9a1ac980b4e133b012a661b4393c27e0ea00721caf5347fb31a53370f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev10/src/DeskDecisions.cls",
+   "sha256": "87da10914628dfaeb2ce9c977d0cfe266986db5daba3e78f49edcba07edac349"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev10/src/DeskService.cls",
+   "sha256": "73f4768035dd08cc169aa1fd9eb2d6158febc82db14b6c5d2d8e88cc9f5fc840"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev10/src/DeskChanges.cls",
+   "sha256": "5785b0d6a5bf2388816e0db8912229a5411fb7892a68f03df95d314e7cb4ffdc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev10/QUALIFICATION.md",
+   "sha256": "d5f86d26bdb0d7af51608fc5774e652f634e8c1cb66add4aa3bbd487661ed008"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T213754Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev14-062edb.json",
+   "sha256": "ed4ed7b3b67dcccddab42bcc588964ccda538ee41724d44d85668680fc4e7fd4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev14/src/DeskDecisions.cls",
+   "sha256": "7aca52e228b5286bcb05bdb75b974cd38415fa63cf3bd685af7f0701b2481548"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev14/tests/live/live_decisions.rex",
+   "sha256": "c0b36315c69daf5e5d88ae209e35f2899b3d18616e65fbc64745d5c374e010bb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev14/QUALIFICATION.md",
+   "sha256": "988d66f56de96aece5bc575d9d018a3edc14bf41173bddaa78d6de4bc82c35e8"
+  },
+  {
+   "artifact": "autobuild/receipts/20261229T104432Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev22-ea0db7.json",
+   "sha256": "9c93daf243c51be7f7594066cb51bcde7a28016f51d830b32ab04f43309a3f69"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev22/src/DeskRules.cls",
+   "sha256": "09ebd4c756f0e3b563d50f318b97d3d9024f3c1c6983328083cbd0ec071e59dc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev22/src/DeskReady.cls",
+   "sha256": "ebcd066e683dc8286d8ad1dca0269158f10acaf7136595019fefb6d62913488e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev22/src/DeskPut.cls",
+   "sha256": "6fd44ee30d51a9d7d806c34246481672c6151326b4e433839d59203942435b7a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev22/tests/live/live_rules.rex",
+   "sha256": "5c52e58722134f301306c4797ffc2c4f3053ff15ac3af6486ca540902dc6e0ce"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev22/QUALIFICATION.md",
+   "sha256": "1fed6ff443e8061cb0c77b1fb6aedbdcd826b9193fae45046a9e3f9a68126021"
+  },
+  {
+   "artifact": "autobuild/receipts/20261229T125448Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev23-218555.json",
+   "sha256": "6b0bc3a7cf2785157ec2e88a93b037c752d412baef7a57dad75d1c0d54b126ee"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev23/src/DeskCases.cls",
+   "sha256": "188234b22de85337c1f84e812a92838041db263a9ddaeb271ce4a4f1dca556d3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev23/tests/live/live_cases.rex",
+   "sha256": "fcfc0aa9e7fac2ae423d48d389f19ea69429aa8ccfddb7ae5bdf6f7728037c12"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev23/QUALIFICATION.md",
+   "sha256": "13343423bcce540cd2af37e0059bf82235bc2c0e3c6f052f7fd0a89ca559262d"
+  },
+  {
+   "artifact": "autobuild/receipts/20261229T151736Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev24-123b0a.json",
+   "sha256": "f4e087a871367332182bf6f73f57d9201a5a1f1b0c8b08063db29bc5cac196b2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev24/src/DeskCages.cls",
+   "sha256": "0da8a8cb41fd44018c09e8a1e80ee5cc5ed298a1dedfaa37d83aefda5795014d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev24/tests/live/live_cages.rex",
+   "sha256": "e77addbcfe68b52a44470f1c7171051b5a9b40baa319dd9108701411ce158cea"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev24/QUALIFICATION.md",
+   "sha256": "55ef49a3ae40d2420e496fa2b893b34d4d1630fad06e23e09ba2d29e9b67ceb2"
+  },
+  {
+   "artifact": "autobuild/receipts/20261231T200923Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev26-f2aa56.json",
+   "sha256": "40d00276f096a664f2dec4927db15173b9eb6f52c27005a26056ac9becfd6c80"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev26/src/DeskCases.cls",
+   "sha256": "905765518a10542328b119c58a57abaca51983f3362ac97d119fee4a8c5009aa"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev26/tests/live/live_cases.rex",
+   "sha256": "4868eff43e754944b1c2c0455c49cbf3249f17ba6765db1093f19e94278f31b0"
+  }
+ ],
+ "related": [
+  "ct.desktop",
+  "ct.desktopchanges",
+  "ct.bridge",
+  "ct.desktopreach"
+ ]
+}
