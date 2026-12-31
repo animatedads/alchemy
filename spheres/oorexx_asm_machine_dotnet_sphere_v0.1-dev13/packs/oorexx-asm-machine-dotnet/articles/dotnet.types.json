@@ -1,0 +1,79 @@
+{
+ "kind": "article",
+ "id": "dotnet.types",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev13",
+ "title": "Type objects and System.Enum: typeof, GetType, the names of a type, and Parse, IsDefined, HasFlag as the runtime does them",
+ "section": "architecture",
+ "summary": "From 0.1-dev13 the chip has type objects, System.Type and System.Enum, in CilTypes.cls. Until 0.1-dev12 a program that asked typeof, GetType, Enum.Parse or HasFlag was refused. A type object is an object of the heap of the class System.RuntimeType whose text is the type as this flavour names it (int32, class Shop.Dog, valuetype Shop.Colour, int32[]). There is one object for a type (heap key TYPE.name), as on the runtime, so two type objects are the same type when they are the same reference; every name goes through CilTypes~canonical first. typeof(T) is ldtoken and Type.GetTypeFromHandle; o.GetType() gives the type an object was made as, of a boxed value the type of the value. It is state of the heap, so it is on the tape. CilAssembler writes ldtoken of a type and of a field. System.Type: Name, FullName, Namespace (null for a type without one), ToString, IsEnum, IsValueType, IsClass, IsInterface, IsArray, IsPrimitive, BaseType, GetElementType, ==, !=, Equals; for the types of the program (a nested one with +), the primitive types, string, object, arrays, Decimal, DateTime, TimeSpan, the exceptions of the base library, and generic types by their names. A type of another assembly that is not known here (Guid) has its names; its kind and its base type are refused by name, because a reference to a type does not say whether it is a class or a struct. Personality-dependent, the fifth such thing: the FullName of a generic type names the assembly of every type argument with its version, which is the version of the runtime (Version=8.0.0.0 on .NET 8, Version=11.0.0.0 on .NET 11). The chip gives the one of program~runtime; with a type of the program as an argument it would name the program's own assembly, and is refused by name. System.Enum: Parse and TryParse (with a type and generic, with and without regard to case), IsDefined, GetName, GetNames, GetValues, GetUnderlyingType, ToObject, HasFlag, CompareTo, GetHashCode, ToString with the formats G, F, D, X, also in a hole of a text; for enums of all 8 integer types, with and without flags, of the program and DayOfWeek and DateTimeKind of the base library. The names are in the order of their values as unsigned numbers (CilProgram~enumSorted, 0.1-dev7). Measured on the four runtimes and done the same way: Parse drops the white space before the text only, and the exception names the text without it; a text that begins with a digit or a sign is read as a number of the enum's own type, and one that does not fit is an OverflowException with the text of that type; names stand between commas, each without the white space around it; white space is what Char.IsWhiteSpace says (a no-break space is, U+001F is not); without regard to case the first name in the order of the values wins. CompareTo of an enum of a small integer gives the difference, of int32 and larger -1, 0 or 1. IsDefined takes a value of that enum, a name, or an integer of exactly the enum's type, and has three different exceptions for another enum, another integer and anything else; GetName takes any integer and a value of any enum, by its number at 64 bits with its sign. An array of an enum keeps integers here; what it was made as is the heap key ET.n, so new Colour[2].GetType() is Colour[]. Not guessed: upper and lower case beyond ASCII (a call whose answer would need it is refused by name; where the ASCII letters or the lengths decide, it is answered); GetHashCode of an enum of int16; IsAssignableFrom and the rest of reflection. Evidence: csharp17.cs, csharp18.cs and csharp19.cs print 283 lines, the same on the chip as on .NET 8, 9, 10 and 11 (the first two lines of csharp18 differ between the runtimes, and the chip follows); csharp20.cs has six cases that are refused by name and seven beside them that are answered. Part K of the witness writes a C# program, since this flavour reads an enum from a compiled assembly only: the facts of 45 types and random operations on 11 enums, 2500 on each runtime, 0 differences. It needs a C# compiler (CIL_WITNESS_CSC, CIL_WITNESS_REF).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "One type object for a type: make it only through CilTypes~typeObject, which asks CilTypes~canonical for the one name of the type",
+  "What is not known of a type of another assembly is refused through CilTypes~known, never guessed",
+  "The FullName of a generic type follows program~runtime",
+  "A rule of Enum.Parse, IsDefined or GetName is changed only after the runtimes were asked (csharp18.cs, csharp19.cs, part K)",
+  "newarr and Enum.GetValues set the heap key ET.n when the array is of an enum; GetType reads it",
+  "A & of Rexx evaluates both sides, and = drops blanks and tabs before it compares: use nested ifs and the strict comparisons where that matters"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp17.dll",
+  "rexx cil.rex run tests/assemblies/csharp18.dll --runtime 11     -- the first line names Version=11.0.0.0",
+  "CIL_WITNESS_CSC=.../csc.dll CIL_WITNESS_REF=.../ref/net8.0 rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 8     (part K)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilTypes.cls",
+   "claim": "type objects, System.Type, System.Enum",
+   "sha256": "7271fa5e3dc275d5b9a103585daa68fc8cef48ce1f2e9eb8b00742461eb7cbc5"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilEnvironment.cls",
+   "claim": "serve asks CilTypes; the text of a type object; GetHashCode of an enum",
+   "sha256": "a34b1c2582078dd7723724d9ad1b87e32b6d12e8a6eb9cddf82cbf771f21b35b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilCpu.cls",
+   "claim": "ldtoken of a type; the declared type of an array of an enum",
+   "sha256": "3629157dc3de33afb8679ae4f2d24df492ef2d328cfdf583de777672fe75672e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilImage.cls",
+   "claim": "declaredTypes: a TypeSpec with its enums by name",
+   "sha256": "fc52e4436c82c96dd106873c0c3783fb31a6aa340218ab49716c38603d9af089"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp17.cs",
+   "claim": "what programs do most",
+   "sha256": "4f49d070978698d2da7d93d884b44029361817d215d60943d4b6761ce625f5d0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp18.cs",
+   "claim": "the less usual cases",
+   "sha256": "be7b771ffb3d818aae42ebb735828c6d35e590492c513795741af6d3de6e207a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp18.net11",
+   "claim": "what .NET 11 prints: the personality",
+   "sha256": "2993d8655eb0f6cb5c833b29196c2ecf76a81627f7fef1041e77ce41c1f3297c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp19.cs",
+   "claim": "IsDefined and GetName of 24 kinds of value",
+   "sha256": "6c4f871561baf28334e98b67645e4184ce94afb3085718befeaa2401f69a3454"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp20.cs",
+   "claim": "where it ends: the cases refused by name",
+   "sha256": "98598dfff3816f1d73a4dfc6635db29c17d077c6db49f170e403b6698498fdda"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/witness/real_dotnet.rex",
+   "claim": "part K",
+   "sha256": "8cef3430571c101bee62ee32b38fc0d34b95fa4cd6484b80c2e78fbe1f15feb0"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "435 suite checks, 117 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1 in 185 programs, 36 exceptions, 2500 random operations each on integers, floats, decimals, dates, strings and enums, the facts of 45 types, and 5620 calls of Math and MathF (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 20 of the C# compiler run as on the runtime; of 15 defects planted in the dev13 code 14 were caught (one only after a test line was added) and one was no defect: the code it removed was not needed",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}

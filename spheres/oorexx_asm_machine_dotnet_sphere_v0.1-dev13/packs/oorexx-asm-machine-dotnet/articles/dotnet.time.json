@@ -1,0 +1,73 @@
+{
+ "kind": "article",
+ "id": "dotnet.time",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev13",
+ "title": "DateTime, TimeSpan and the clock of the machine: time is state, set by the host, and a run can be repeated",
+ "section": "architecture",
+ "summary": "From 0.1-dev11 the chip runs System.DateTime and System.TimeSpan. A DateTime is a count of ticks (100 nanoseconds since 1 January of the year 1) and a kind (0 unspecified, 1 UTC, 2 local); a TimeSpan is ticks with a sign. Each is a CilValue of kind S with a CilStruct (System.DateTime, System.TimeSpan) whose fields ticks and kind are plain Rexx values; no field is the zero of the type. CilDateTime.cls has .CilDate, the calendar and the texts on whole numbers, which knows nothing of the chip, and .CilDates, the part of the base library, which CilConsole asks for every method of the two types. The clock. DateTime.Now, UtcNow and Today never read the computer while a program runs. The clock is the state key CLOCK of the surroundings, in ticks: the host sets it (machine~environment~clock = '2026-12-31T06:45:00' or ticks; .DotNetMachines~clock = ... for every machine made after; the seventh argument of runProgram; --clock on the command line), or it is taken from the computer once, at the first reading. Every reading moves it on by one millisecond through set(), so it is on the tape: a step back puts the clock back, and a run with a set clock prints the same every time. The machine has no time zone: local time is UTC. A host that has its own virtual time (a machine of Steel Cage) should set the clock before the run. Measured on .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1, which agree but for one case. A double added to a date (AddDays to AddMilliseconds) is split into its whole part and its fraction, the fraction is multiplied in float64 and cut: AddSeconds(0.0006) adds 5999 ticks, AddHours(1.0/3) exactly 20 minutes. TimeSpan.FromSeconds and its kin multiply in float64 and cut. TotalDays and its kin are one conversion and one division in float64. All of that is done step for step with AsmFloat. A month added stops at the end of the month. The texts are those of the culture without a country (12/31/2026 06:45:07; Thursday, 31 December 2026). Personality: a NaN added to a date. The runtime casts it to a whole number; .NET 8 on x64 gets the smallest one and throws ArgumentOutOfRangeException, .NET 9, 10 and 11 get 0 and give the date back. It is the cast rule of article dotnet.personality showing through the base library. Modelled: the constructors, the parts, Add..., AddMonths, AddYears, AddTicks, + and - with a TimeSpan, the difference of two dates, the comparisons, ToString(), the standard formats d D t T g G f F s o u M Y R, custom formats of y M d H h m s f t K with text between, Parse and TryParse of six forms, DaysInMonth, IsLeapYear, MinValue, MaxValue; of TimeSpan the constructors, From..., the parts, Total..., + and -, Duration, the comparisons and its text. DayOfWeek and DateTimeKind are enums of the base library whose names the chip knows (cilBaseEnum): they are classes of every program read from an assembly, so a value is boxed and written by name like an enum of the program. Dates, time spans and decimals can be keys of a Dictionary. Refused by name: Parse of a month by name, AM or PM or a time zone; ParseExact; the custom letters z, F and g; TimeSpan.ToString(format); ToLocalTime, ToUniversalTime, DateTimeOffset; Stopwatch. Evidence: tests/assemblies/csharp15.cs prints 92 lines, the same on the chip as on the four runtimes; part I of the witness compares random operations on dates given by their ticks, 2500 on each runtime, 0 differences. Part I found the NaN case.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Nothing but CilDates~now reads the time, and it reads the state key CLOCK; the computer's clock is read at most once for a machine, when CLOCK is not set",
+  "A host with its own time sets the clock before the run: machine~environment~clock = text or ticks",
+  "Where a double meets a date the runtime works in float64 and cuts; do it with AsmFloat, never with exact arithmetic",
+  "A text of a date is written only after the runtime printed it; the culture is the one without a country",
+  "The structs of the base library are the list cilBaseStruct, its known enums cilBaseEnum (CilCore.cls). A new one is added there first",
+  "In the signature of a method of the base library an enum keeps its name: DateTime has constructors that differ only by DateTimeKind against int32",
+  "Run part I of the witness on every runtime after a change: the one difference between them did not show in the C# test"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp15.dll",
+  "rexx cil.rex run program.dll --clock 2026-12-31T06:45:00",
+  "m=.DotNetMachines~load(path); m~environment~clock='2026-12-31T06:45:00'; m~run; say m~environment~clock",
+  "r=.DotNetMachines~runProgram(bytes,arguments,input,limit,path,runtime,'2026-12-31T06:45:00')",
+  "c=.CilDate; t=c~ticks(2026,12,31,6,45,7); say c~text(t,0,'dddd, d MMMM yyyy') c~parts(t)[8] c~spanText(937840050000)",
+  "rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 9     (part I)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilDateTime.cls",
+   "claim": ".CilDate (the calendar and the texts) and .CilDates (the base library, the clock)",
+   "sha256": "ad5ac124068e18b907d8b1730e02bac65d6eb37f05c2222459d2350e1b483f89"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilEnvironment.cls",
+   "claim": "serve hands the two types over; clock= and clock; baseConstant",
+   "sha256": "a34b1c2582078dd7723724d9ad1b87e32b6d12e8a6eb9cddf82cbf771f21b35b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilCore.cls",
+   "claim": "cilBaseStruct and cilBaseEnum",
+   "sha256": "1e6bf1c24aa6de3881f71a8ed3d14417142c659841b76758a81dc63bc7bfa375"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/CilImage.cls",
+   "claim": "typeName and typeAt: the structs and the known enums of the base library",
+   "sha256": "fc52e4436c82c96dd106873c0c3783fb31a6aa340218ab49716c38603d9af089"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/src/DotNetMachines.cls",
+   "claim": "the class setting clock; runProgram takes a clock",
+   "sha256": "8c5b0fdaf75e9546f23267b4bf7a386a167182adcc943ffd669321c5559b70aa"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp15.cs",
+   "claim": "the program",
+   "sha256": "c3ae2d4f21498f64070c71538556b707d0c24d6ef4cc4dc6ae10e1435a53d5cc"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/assemblies/csharp15.expected",
+   "claim": "what the four runtimes printed",
+   "sha256": "bac72a92d7c1205da1bd346d509d7065cbf34e15fee0d4c107899947c27bdb44"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev13/tests/witness/real_dotnet.rex",
+   "claim": "part I",
+   "sha256": "8cef3430571c101bee62ee32b38fc0d34b95fa4cd6484b80c2e78fbe1f15feb0"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "435 suite checks, 117 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1 in 185 programs, 36 exceptions, 2500 random operations each on integers, floats, decimals, dates, strings and enums, the facts of 45 types, and 5620 calls of Math and MathF (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 20 of the C# compiler run as on the runtime; of 15 defects planted in the dev13 code 14 were caught (one only after a test line was added) and one was no defect: the code it removed was not needed",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}

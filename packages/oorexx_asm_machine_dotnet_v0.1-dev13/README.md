@@ -1,0 +1,606 @@
+# oorexx_asm_machine_dotnet v0.1-dev13
+
+The .NET flavour of `oorexx_asm_machine`: the Common Intermediate Language (CIL, ECMA-335) as one more chip.
+
+Architecture: Tom Dyer. Code: Claude (Fable 5.2). This text: Claude (Fable 5.2). 31 December 2026.
+
+## What it is
+
+`oorexx_asm_machine` joins one CPU module, one memory module and one environment module, and keeps a tape so that every
+step can be taken back. Its core knows no chip. This package is a chip that stands **beside** that package and changes
+nothing in it:
+
+| here | is | of oorexx_asm_machine |
+|---|---|---|
+| `isa/cil.isa` | the published instruction set, 219 instructions | read by `InstructionSet` |
+| `CilCpu` | the chip: decode from the published set, execute after ECMA-335 Partition III | an `AsmCpu` |
+| `CilHeap` | the managed heap: objects by number | an `AsmModule`, on the same tape |
+| `CilConsole` | the surroundings: a small part of the base class library | an `AsmEnvironment` |
+| `CilCollections` | `List<T>`, `Dictionary<K,V>`, texts with holes (dev6) | used by `CilConsole`; its state is in `CilHeap` |
+| `CilFloat` | float32 and float64: what the CLI needs beyond arithmetic (dev7) | uses `AsmFloat` as it is, not copied |
+| `CilNumbers` | `Math`, `Double`, `Convert`, `TryParse`, the formats F N D X (dev7) | used by `CilConsole` |
+| `CilMath` | `Pow`, `Exp`, `Log`, `Sin` and the other functions of `Math` and `MathF` that have no exact result: correctly rounded, in the arithmetic of Rexx (dev9) | used by `CilNumbers`; calls no C library |
+| `CilDecimal` | `decimal` of C# (`System.Decimal`): a sign, a whole number below 2**96 and a scale, on the whole numbers of Rexx (dev10) | used by `CilConsole`; its values are structs of the surroundings |
+| `CilDateTime` | `DateTime` and `TimeSpan` as ticks, their texts, and the clock of the machine (dev11) | used by `CilConsole`; the clock is state, on the tape |
+| `CilStrings` | the methods of `string`, the tests of `char`, `StringBuilder` (dev12) | used by `CilConsole`; a StringBuilder is state of the heap |
+| `CilTypes` | type objects (`typeof`, `GetType`), `System.Type`, `System.Enum` (dev13) | used by `CilConsole`; a type object is an object of the heap |
+| `CilAssembler` | source in the notation of ilasm -> a program | makes an `AsmProgram` |
+| `CilImage` | a compiled assembly (.dll, .exe) -> the same program (dev2) | makes an `AsmProgram` |
+| `DotNetMachines` | the catalogue of this flavour | uses `AsmMachine` and `PagedMemory` |
+
+It needs `src` of `oorexx_asm_machine` on `REXX_PATH` (0.1-dev71 was used; 0.1-dev68 works too), and nothing else.
+
+## Use
+
+    REXX_PATH=$PWD/src:../oorexx_asm_machine_v0.1-dev71/src
+    rexx cil.rex run examples/factorial.il
+    rexx cil.rex run examples/guess.il --input '50\n75\n62\n'
+    rexx cil.rex run examples/primes.il --trace
+    rexx cil.rex run tests/assemblies/csharp2.dll --input 'tom\n'
+    rexx cil.rex run tests/assemblies/csharp6.dll
+    rexx cil.rex run examples/points.il
+    rexx cil.rex run examples/circle.il
+    rexx cil.rex run tests/assemblies/csharp9.dll
+    rexx cil.rex run tests/assemblies/csharp13.dll
+    rexx cil.rex run tests/assemblies/csharp14.dll
+    rexx cil.rex run tests/assemblies/csharp14.dll --runtime 11
+    rexx cil.rex run tests/assemblies/csharp15.dll
+    rexx cil.rex run program.dll --clock 2026-12-31T06:45:00
+    rexx cil.rex run tests/assemblies/csharp16.dll
+    rexx cil.rex run tests/assemblies/csharp17.dll
+    rexx cil.rex run tests/assemblies/csharp18.dll --runtime 10
+    rexx cil.rex list tests/assemblies/csharp1.dll
+    rexx cil.rex list examples/hello.il
+    rexx cil.rex isa ldc.i4.s
+    rexx cil.rex modelled
+
+In ooRexx:
+
+    machine=.DotNetMachines~build(source)      -- source: the lines of an .il file
+    machine=.DotNetMachines~load(path)         -- a file: a compiled assembly (it begins with MZ) or a source
+    machine~run                                -- RETURNED, EXITED or REFUSED
+    say machine~environment~output
+    machine~step; machine~back; machine~forward; machine~goTo(n)
+    say machine~fault~string machine~fault~hint
+
+## What dev13 adds: type objects, and the methods of Enum
+
+Until dev12 a program that asked `typeof(Colour)`, `x.GetType()`, `Enum.Parse` or `HasFlag` was refused.
+`tests/assemblies/csharp17.cs` (what programs do most), `csharp18.cs` (the less usual cases) and `csharp19.cs`
+(every kind of value for `IsDefined` and `GetName`) print 283 lines; the chip prints what .NET 8, 9, 10 and 11 print.
+
+- **A type object.** `typeof(T)` is `ldtoken` and `Type.GetTypeFromHandle`; `o.GetType()` gives the type an object
+  was made as, of a boxed value the type of the value, of an exception the class that was thrown. There is one
+  object for a type, as on the runtime, so `a.GetType() == typeof(Dog)` is a comparison of two references. It is an
+  object of the heap, so a step back takes it away again. `CilAssembler` writes `ldtoken` of a type and of a field.
+- **`System.Type`:** `Name`, `FullName`, `Namespace` (null for a type without one), `ToString`, `IsEnum`,
+  `IsValueType`, `IsClass`, `IsInterface`, `IsArray`, `IsPrimitive`, `BaseType`, `GetElementType`, `==`, `!=`,
+  `Equals`. For the types of the program (nested ones with `+`), the primitive types, `string`, `object`, arrays,
+  `Decimal`, `DateTime`, `TimeSpan`, the exceptions of the base library, generic types by their names
+  (``List`1[System.Int32]``).
+- **`System.Enum`:** `Parse` and `TryParse` (with a type, and the generic forms; with and without regard to case),
+  `IsDefined`, `GetName`, `GetNames`, `GetValues`, `GetUnderlyingType`, `ToObject`, `HasFlag`, `CompareTo`,
+  `GetHashCode`, `ToString` with the formats `G`, `F`, `D`, `X`, and those formats in a hole of a text (`{0:D}`).
+  For enums of all 8 integer types, with and without `[Flags]`, of the program and of the base library
+  (`DayOfWeek`, `DateTimeKind`).
+- **The FullName of a generic type is a personality.** It names the assembly of every type argument with its
+  version, and that version is the version of the runtime: `typeof(List<int>).FullName` ends in
+  `Version=8.0.0.0, ...` on .NET 8 and `Version=11.0.0.0, ...` on .NET 11. The chip gives the one of
+  `program~runtime`. It is given when the arguments are types of the base library, and refused by name when one is a
+  type of the program (it would name the program's own assembly and version).
+- **Measured, and done the same way:**
+  - `Enum.Parse` drops the white space *before* the text only. A text that begins with a digit or a sign is read as
+    a number of the enum's own type; one that does not fit is an `OverflowException` with the text of that type
+    ("...for an unsigned byte."), so `Parse<Small>("300")` and `Parse<U8>("-1")` overflow. Names stand between
+    commas, each without the white space around it. The exception names the text without its leading white space:
+    `Parse("  A , Zed  ")` says `Requested value 'A , Zed  ' was not found.`
+  - White space is what `Char.IsWhiteSpace` says: a no-break space and an em space are, U+001F is not.
+  - Without regard to case the first name in the order of the values wins: for `enum Case { aa = 1, AA = 2, Aa = 3 }`
+    every spelling gives `aa`.
+  - `CompareTo` of an enum of a small integer gives the difference (`F.Neg.CompareTo(F.A)` is -129), of int32 and
+    larger -1, 0 or 1.
+  - `Enum.IsDefined(type, value)` takes a value of that enum, a name, or an integer of exactly the enum's type; an
+    int64 for an enum of int32 is an `ArgumentException`, another enum is a second one, a float is an
+    `InvalidOperationException` ("Unknown enum type."). `Enum.GetName` is laxer: any integer, and a value of *any*
+    enum, by its number at 64 bits with its sign, so `GetName(typeof(U64), -1)` is the name of the highest value.
+  - `new Colour[2].GetType()` is `Colour[]`, not `Int32[]`: an array of an enum keeps integers here, and what it
+    was made as is kept beside it (heap key `ET.n`).
+- **Not guessed:** upper and lower case beyond ASCII. `Parse("...", true)` decides by the ASCII letters; where a text
+  and a name of the same length differ in a letter that is not ASCII, the call is refused by name. A type of another
+  assembly that this flavour does not know (`Guid`) has its names; whether it is a value type is refused.
+  `GetHashCode` of an enum of int16 is refused (not measured for a negative value). `IsAssignableFrom`,
+  `IsSubclassOf`, `GetMethod` and the rest of reflection are refused by name.
+- **Part K of the witness** writes a C# program, since this flavour reads an enum from a compiled assembly only:
+  the facts of 45 types, and random operations on 11 enums. It needs a C# compiler (see below).
+- **Found on the way.** `box [mscorlib]System.Double` in a source left the float unboxed: the assembler knew the
+  integer types by their class names and not `Single` and `Double`. Put right. The mutation helper of this lane
+  reported every planted defect as caught when it was started without the path of ooRexx; it now sets its own path
+  and first proves that an unchanged copy passes.
+- Not in this version, though asked for: the line end of a Windows machine (CR LF) and the time of a Steel Cage
+  machine for `DateTime.Now`. Both wait for an answer of the lane steel-cage-machines (REQ-00017589, REQ-00017603).
+
+## What dev12 adds: the methods of string, char and StringBuilder
+
+Until dev11 a string could be joined, compared and measured, and little else. `tests/assemblies/csharp16.cs` prints 48
+lines (a small CSV read and summed, a title put in capitals, a path taken apart, and every method below); the chip
+prints what .NET 8, 9, 10 and 11 print.
+
+- **`string`:** `Substring`, `IndexOf` and `LastIndexOf` (a char or a text, from an index), `Contains`,
+  `StartsWith`, `EndsWith`, `Replace`, `Trim`, `TrimStart`, `TrimEnd` (white space or given chars), `PadLeft`,
+  `PadRight`, `Insert`, `Remove`, `ToUpper`, `ToLower`, `Split` (by a char, by several, by a text, at white space,
+  with a count, with `RemoveEmptyEntries` and `TrimEntries`), `string.Join` (arrays of strings and of objects, lists
+  of anything, strings one by one), `ToCharArray`, `new string(char, n)`, `new string(char[])`, `string.Empty`,
+  `IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Equals` (also `Ordinal` and `OrdinalIgnoreCase`), `CompareOrdinal`.
+- **`char`:** `IsDigit`, `IsLetter`, `IsLetterOrDigit`, `IsUpper`, `IsLower`, `IsWhiteSpace`, `IsPunctuation`,
+  `ToUpper`, `ToLower`, `GetNumericValue`. **`StringBuilder`:** `Append` of everything, `AppendLine`, `AppendFormat`,
+  `Insert`, `Remove`, `Replace`, `Clear`, `Length` (read and set), the indexer, `ToString`. `Array.Reverse`.
+- **Indexes count UTF-16 code units,** as on the runtime. The heap keeps UTF-8; `CilStrings.cls` turns a text into its
+  code units, works there, and turns the result back. `"Zoë €5 😀!"` has length 10.
+- **The exceptions have the texts of the runtime,** also the second line some have (`Actual value was -1.`).
+- **What the culture of a machine would decide is not guessed.** The runtime compares by culture in
+  `IndexOf(string)`, `StartsWith(string)`, `EndsWith(string)`, `Compare` and `CompareTo`. For texts of plain ASCII the
+  first three give what the plain comparison gives, and are done; other texts are refused by name. `Compare` and
+  `CompareTo` are done for texts of a-z and 0-9, as `Sort` is. Upper and lower case, and the tests of a char: ASCII.
+- **Measured:** `CompareOrdinal("ab", "a")` is 98 and `CompareOrdinal("BBb..a", "BB")` is 4. The runtime compares
+  the first code unit, then the second, then two at a time while the shorter text lasts, and a text that has ended
+  counts as a zero there; when nothing differs it gives the difference of the lengths. Done the same way.
+  And it is a personality: `CompareOrdinal("abcd", "abc")` is 100 on .NET 8, 9 and 10, which look one code unit past
+  the end of a shorter text of odd length, and 1 on .NET 11, which stops there.
+  A `Split` with a count and `RemoveEmptyEntries` passes over empty entries before the last one. `Split()` of
+  `" a  b "` gives 5 parts.
+- **A StringBuilder is state:** its text is a key of the heap, so a step back takes the last `Append` away.
+- **Part J of the witness:** random operations on short random texts of a small alphabet, indexes inside, at the end
+  and outside. The rules above came from it, on the last runs before the push: one case in 2500 each, on .NET 9, 10 and 11. 4600
+  cases on .NET 8 and 2500 on .NET 11 had shown nothing. Rare cases need many runs on every runtime.
+- Not in this version, though announced for it: `Enum.Parse`, `HasFlag`, `GetType`. They need type objects
+  (`typeof`), which is a piece of its own; it is next.
+
+## What dev11 adds: DateTime, TimeSpan and a clock that belongs to the machine
+
+`tests/assemblies/csharp15.cs` prints 92 lines (the parts of a date, days and months added, differences, 30 formats,
+`Parse`, the exceptions, an age, the working days of a month, dates in a list and as keys of a dictionary). The chip
+prints what .NET 8, 9, 10 and 11 print; the four agree.
+
+- **A `DateTime` is its ticks** (100 nanoseconds since 1 January of the year 1) and a kind; a `TimeSpan` is ticks
+  with a sign. `CilDateTime.cls` does the calendar with whole numbers.
+- **The clock.** `DateTime.Now`, `UtcNow` and `Today` do not read the computer while a program runs. The clock is
+  state of the surroundings: the host sets it (`machine~environment~clock = "2026-12-31T06:45:00"`,
+  `.DotNetMachines~clock = ...` for every machine made after, the last argument of `runProgram`, `--clock`), or it is
+  taken from the computer once, at the first reading. Every reading moves it on by one millisecond. So a run can be
+  repeated to the letter, and a step back puts the clock back. The machine has no time zone: local time is UTC.
+- **Measured, and not what one would write from memory:**
+  - A `double` added to a date goes through float64 and is cut, not rounded: `AddSeconds(0.0006)` adds 5999 ticks;
+    `AddHours(1.0 / 3)` adds exactly 20 minutes, because the product rounds up as a float first. The same for
+    `TimeSpan.FromSeconds(1.23456789)`, which is `00:00:01.2345678`. Done here step for step with `AsmFloat`.
+  - `TotalDays` and its kin are one conversion and one division in float64.
+  - Personality: `AddDays(double.NaN)` (and the other units) throws on .NET 8 and gives the date back unchanged on
+    .NET 9, 10 and 11. The runtime casts the NaN to a whole number, and that cast is what changed in .NET 9 (dev8).
+    Part I found it; the four runtimes had agreed on all 92 lines of csharp15.cs.
+  - A month added stops at the end of the month: 31 January plus 1 month is 28 February.
+  - The texts are those of the culture without a country: `12/31/2026 06:45:07`, `Thursday, 31 December 2026`.
+- **Modelled:** the constructors (date, time, milliseconds, ticks, kind), the parts (`Year` to `Millisecond`,
+  `DayOfWeek`, `DayOfYear`, `Date`, `TimeOfDay`, `Ticks`, `Kind`), `AddDays` to `AddMilliseconds`, `AddMonths`,
+  `AddYears`, `AddTicks`, `+ -` with a `TimeSpan`, the difference of two dates, the comparisons; `ToString()`, the
+  standard formats `d D t T g G f F s o u M Y R`, custom formats of `y M d H h m s f t K` with text between;
+  `Parse` and `TryParse` of six forms; `DaysInMonth`, `IsLeapYear`, `MinValue`, `MaxValue`. `TimeSpan`: the
+  constructors, `FromDays` to `FromMilliseconds`, the parts, `Total...`, `+ -`, `Duration`, the comparisons, its
+  text. `DayOfWeek` and `DateTimeKind` are written by name. Dates and time spans in a box, a field, a list (`Sort`,
+  `Contains`), and as keys of a dictionary (decimals too, from this version).
+- **Refused by name:** `Parse` of a text with a month by name, AM or PM, or a time zone; `ParseExact`; the formats
+  `z`, `F` (custom), `g` (era); `TimeSpan.ToString(format)`; time zones (`ToLocalTime`, `ToUniversalTime`,
+  `DateTimeOffset`); `Stopwatch`.
+- **Part I of the witness:** random dates by their ticks, a double added in every unit, months and years added, 12
+  formats, differences, `TimeSpan.From...` of a double, `Total...` to the bit.
+
+## What dev10 adds: decimal
+
+`decimal` of C# runs: money as programs keep it. `tests/assemblies/csharp14.cs` is a program of 81 lines of output
+(a bill with VAT, a sum split in three, interest by the year, and every rule below); the chip prints what the .NET
+runtime prints, as each of .NET 8, 9, 10 and 11.
+
+- **What a decimal is.** A sign, a whole number below 2**96 and a scale from 0 to 28. The scale is kept, as on the
+  runtime: `1.10m + 1.1m` is `2.20`, `1.00m * 1.00m` is `1.0000`. `CilDecimal.cls` does the arithmetic on the whole
+  numbers of Rexx, so a result is exact before it is rounded once, a tie to the even digit.
+- **Every rule was measured first; these are the ones no reading gives:**
+  - A division that comes out even keeps the difference of the scales (`6.0m / 2` is `3.0`, `1.00m / 1` is `1.00`).
+    One that does not is worked out to as many digits as fit, and then every zero at the end goes, also after
+    rounding (`1m / 8` is `0.125`; a quotient that rounds to nothing is plain `0`).
+  - A product of zero keeps the sum of the scales when both numbers are below 2**32 (`0.0m * 0.00m` is `0.000`) and
+    is plain `0` when one is larger. The runtime has a short way and a long way, and they differ there.
+  - `a % b` with a smaller `a` gives `a` back with its own scale; otherwise the result has the larger scale.
+  - What does not fit 96 bits gives up digits, rounded to even: the largest decimal less `0.5` ends in 4.
+    When no digit is left to give: `OverflowException`.
+  - `Math.Round` goes to even; the `F` and `N` formats go away from zero (`2.345m` is `2.34` and `2.35`).
+  - `-0.0m` is written `0.0`.
+- **Personality: decimal and float.** .NET 8, 9 and 10 bring a `double` to 15 digits (a `float` to 7) on its way to a
+  decimal, and go back with three roundings. .NET 11 takes the exact value of the float, and rounds once on the way
+  back. So `(decimal)0.1` is `0.1` on the first three and `0.1000000000000000055511151231` on .NET 11, and
+  `(double)(1m / 3)` is `0.33333333333333337` and `0.3333333333333333`. The chip gives what the runtime it is run
+  as gives; both ways were checked with random floats.
+- **Modelled:** the constructors (also from the four `int` of `GetBits`), `+ - * / %`, `++ --`, negation, the six
+  comparisons, `Equals`, `CompareTo`, `Compare`; from and to every integer type, `double` and `float`;
+  `Math.Round` (digits, `MidpointRounding`), `Floor`, `Ceiling`, `Truncate`, `Abs`, `Max`, `Min`, `Sign` and the same
+  of `decimal`; `Parse`, `TryParse`, `Convert.ToDecimal`, `Convert.ToInt32(decimal)`; `ToString()`, `ToString("F2")`,
+  `"N2"`, in a hole of a text with a width; `Zero`, `One`, `MinusOne`, `MaxValue`, `MinValue`; a decimal in a box, a
+  field, an array, a `List<decimal>` (also `Sort`, `Contains`, `IndexOf`), a `Dictionary<string, decimal>`.
+- **Refused by name:** `GetHashCode`, the formats other than F and N (`C` needs a culture), `Sort` of a list that has
+  two equal decimals written differently (1.5 and 1.50: the runtime's sort does not lay down which comes first).
+- **Part H of the witness:** random operations on decimals given by their 96 bits, sign and scale, values at the
+  edges among them. It found three of the rules above (the zero product, the zeros after a rounded division, the
+  remainder of a smaller dividend) and two of the .NET 11 conversion; csharp14.cs alone had passed without them.
+
+## What dev9 adds: the functions of Math, correctly rounded
+
+`Math.Pow`, `Exp`, `Log`, `Log2`, `Log10`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2`, `Sinh`, `Cosh`, `Tanh`,
+`Asinh`, `Acosh`, `Atanh`, `Cbrt` and `Math.Log(a, newBase)` run, and the same of `MathF` on `float`. Until dev8 they
+were refused: the .NET runtime takes them from the C library of the machine, and no standard lays down their last bit.
+
+- **What the chip gives is the correctly rounded result:** the float that is nearest to the true value of the
+  function, a tie to the even one. That is one answer on every machine. It is worked out in the decimal arithmetic of
+  Rexx (`CilMath.cls`); no C library is called.
+- **Class: permitted variation.** A runtime may give the float beside this one, and the .NET runtime on Linux x64
+  (glibc 2.39) does for some functions. Example: `Math.Cbrt(27)` is `3` here; .NET 8, 9, 10 and 11 on that machine
+  print `3.0000000000000004`. Part G of the witness counts it. One run against .NET 8.0.34 (seed 77: the special
+  cases and 6000 random calls; "beside" is one float away, "further" is 2 to 4):
+
+  | float64 | calls | beside | further | | float32 | calls | beside |
+  |---|---|---|---|---|---|---|---|
+  | `Cbrt` | 217 | 107 | 3 | | `Atan2` | 692 | 44 |
+  | `Acosh` | 249 | 44 | 0 | | `Acosh` | 121 | 21 |
+  | `Sinh` | 201 | 28 | 0 | | `Asinh`, `Log10` | 129, 162 | 19, 19 |
+  | `Asinh` | 213 | 27 | 0 | | `Atanh` | 125 | 14 |
+  | `Atanh` | 223 | 27 | 0 | | `Sinh` | 129 | 12 |
+  | `Tanh` | 247 | 25 | 0 | | `Tanh` | 138 | 11, and 1 further |
+  | `Log10` | 229 | 17 | 0 | | `Cosh`, `Tan` | 127, 141 | 10, 8 |
+  | `Cosh` | 227 | 9 | 0 | | `Cbrt`, `Acos`, `Asin`, `Log2` | 132, 140, 122, 124 | 6, 6, 5, 5 |
+  | `Pow`, `Exp`, `Log`, `Log2`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2` | all | 0 | 0 | | `Atan`, `Cos`, `Log` | 121, 124, 136 | 3, 2, 1 |
+
+  In the runs against .NET 9, 10 and 11 (seeds 78, 79, 80; 2500 random calls each) `Tan` of float64 was one float
+  away twice of 105 calls, `Asin` once of 123 and `Pow` once of 656. The C library decides this, not the version of
+  .NET: the four runtimes ran on one machine. No result was more than 4 floats away, and the witness reports a
+  difference if one is.
+- **The special cases are exact** (class Exact): a NaN, an infinity or a zero going in or coming out, and what is
+  outside the domain. 3068 of them are the same to the bit on the chip and on the four runtimes
+  (`tests/math_laid.net8`, `tests/math_laid.net10`). `Pow(NaN, 0)` is 1, `Pow(-1, infinity)` is 1,
+  `Atan2(infinity, infinity)` is pi/4, `Log(-1)` is NaN.
+- **One thing depends on the runtime personality:** `MathF.Log` and `MathF.Log2` of a number below zero give the
+  NaN without the sign bit on .NET 8 and 9 and the NaN with it on .NET 10 and 11. The text is `NaN` on all; the bits
+  differ, and the chip gives the bits of the runtime it is run as.
+- **How.** The value is worked out with 70 digits and a bound for its error. If the value less the bound and the
+  value plus the bound round to the same float, that is the result; if not, 60 digits more are taken. It ends,
+  because the true value is never half-way between two floats: where a result can be a fraction of whole numbers
+  (`Pow` of a whole power, or of a square to a power with halves) it is worked out with whole numbers and no error.
+  `Math.Sin(1e22)` takes pi with as many digits as the argument has. A call costs about 1 ms.
+- **Checked against a witness that shares no code:** mpmath 1.3.0 worked out 3000 calls with 700 bits
+  (`tests/math.txt`, made by `tests/witness/math_reference.py`); 25,500 more with other seeds were run here. All agree.
+- Also new: `MathF.Sqrt`, `Abs`, `Floor`, `Ceiling`, `Truncate`, `Round`, `Max`, `Min`, `Sign`;
+  `BitConverter.DoubleToInt64Bits`, `Int64BitsToDouble`, `SingleToInt32Bits`, `Int32BitsToSingle`;
+  `Math.Sign(NaN)` throws `ArithmeticException`, as the runtime does.
+- `tests/assemblies/csharp13.cs`: 103 lines, each with the bits of the result, the same on the chip and on
+  .NET 8, 9, 10 and 11. With the argument `beside` it prints four calls where the runtime on Linux is one float away.
+
+Why not a second profile that gives what the C library of one machine gives: that would mean copying the errors of
+one version of glibc into the chip, and a program would then print one thing here and another on Windows or ARM
+anyway. One defined answer and a count of where a host differs says more.
+
+## What dev8 adds: nothing that can be laid down is refused
+
+Until dev7 the chip refused what ECMA-335 leaves open. That mixed up two things: "the standard does not say" and
+"it cannot be said". From dev8 every behaviour is in one of four classes (after a note of ChatGPT that Tom Dyer
+passed on, 31 December 2026):
+
+| class | meaning | here |
+|---|---|---|
+| Exact | one answer; the chip must give what the reference runtime gives | arithmetic, text of numbers, exceptions, collections, shifts, the name of an enum value |
+| Personality-dependent | each .NET runtime lays it down, and they differ; the chip gives what the runtime it is run as gives | a cast of a float to an integer that cannot hold it; a `double` made a `decimal` and back (dev10) |
+| Permitted variation | several answers are valid and the chip gives one, said in the documents | the last bit of `Math.Pow`, `Sin`, `Log` and the like (dev9: correctly rounded); `Array.Empty<T>()` is a new array each time; `beforefieldinit` |
+| Unimplemented | not written yet; refused by name (`NOT_MODELLED`) | delegates, and the rest of "Not yet" |
+
+- **The runtime personality.** A program is run as a .NET runtime: 8, 9, 10 or 11. Without a choice it is the runtime
+  the assembly was made for (the version of `System.Runtime` it refers to); source is run as .NET 8.
+  `rexx cil.rex run p.dll --runtime 11`, `.DotNetMachines~runtime = 11`, the last argument of `runProgram`, or
+  `machine~program~runtime = 11`. `runProgram` says which it was: `r["runtime"]` is `net8-x64`, `net9`, `net10`, `net11`.
+- **A cast of a `double` or `float` that does not fit** is what that runtime gives, measured on .NET 8.0.34, 9.0.23,
+  10.0.16 and 11.0.1 (`tests/assemblies/csharp11.cs`, one file of results for each):
+
+  | | `(int)3e9` | `(uint)-3.99` | `(byte)300.7` | `(int)NaN` |
+  |---|---|---|---|---|
+  | .NET 8 on x64: what the processor gives | -2147483648 | 4294967293 | 44 | -2147483648 |
+  | .NET 9 and 10: int, uint, long, ulong stop at their ends | 2147483647 | 0 | 44 | 0 |
+  | .NET 11: the small types stop at their ends too | 2147483647 | 0 | 255 | 0 |
+
+  `conv.ovf` throws `OverflowException` on all of them, as before.
+- **A shift by the width of the value or more** takes the amount modulo the width, as the runtime does (all four).
+- **An enum value that several names have** is written with the name the runtime writes. That name looks arbitrary
+  and is not: the runtime sorts the names by value with a sort that does not keep equal values in order, and then
+  takes the first for up to 32 names, searches by halves for more, and takes the last for `[Flags]`.
+  `CilProgram~enumSorted` does the same sort. 47 enums with 2 to 100 names print the same 54 lines on the chip and
+  on all four runtimes (`csharp12.cs`).
+- The text of `nint` and `nuint`.
+- No `UNDEFINED_RESULT` is left in the chip.
+
+Done in dev9 from the same note: `Math.Pow`, `Sin`, `Log`, `Exp` and the others as correctly rounded results.
+Done in dev10: `decimal`. Done in dev11: `DateTime` with the clock of the machine it runs in. Still to come from it:
+`Enum.Parse`, `HasFlag`, `GetType`.
+
+## What dev7 adds
+
+- **Floating point.** `float` and `double` of C#: the 14 instructions that waited (`ldc.r4`, `ldc.r8`, `conv.r4`,
+  `conv.r8`, `conv.r.un`, `ckfinite`, `ldind`, `stind`, `ldelem` and `stelem` of r4 and r8), and floats in `add`,
+  `sub`, `mul`, `div`, `rem`, `neg`, every comparison and branch, `conv` to the integers, `box`, arrays, fields.
+  A float is its IEEE 754 bit pattern. The arithmetic is `AsmFloat.cls` of `oorexx_asm_machine`, required as it is
+  and not copied; `CilFloat.cls` adds what the CLI needs beyond it. Exact to the last bit: 10,000 random operations
+  on bit patterns (NaN, infinities, zeros, denormals among them) print the same on the chip and on the .NET runtime.
+- **What was measured on the runtime first, and is not what the standard alone says:**
+  two `float32` are added as `float32` (16777216f + 1f is 16777216); `ckfinite` throws `OverflowException`;
+  the text of a float is the shortest that gives it back, written plain when at most 17 digits (float32: 9) stand
+  before the point and at most 3 zeros behind it, else as `1.5E+17`; of two shortest texts that are as near, the one
+  with the even last digit; `-0` is written `-0`; the `F` format rounds the exact value, a tie to the even digit
+  (`0.125.ToString("F2")` is `0.12`, `2.5.ToString("F0")` is `2`).
+- **`conv` of a float that does not fit the integer** was `UNDEFINED_RESULT` in dev7; from dev8 it is what the
+  runtime it is run as gives (see above). `conv.ovf` throws `OverflowException`, as the runtime does.
+- **The base library for numbers** (`CilNumbers.cls`): `Math.Sqrt`, `Abs`, `Floor`, `Ceiling`, `Truncate`, `Round`,
+  `Max`, `Min`, `Sign`; `double.Parse`, `TryParse`, `IsNaN`, `IsInfinity`, `Equals`; `int.TryParse`, `long.Parse`,
+  `long.TryParse`; `Convert.ToInt32(double)`, `ToDouble`, `ToInt32(string)`; `ToString("F2")`, `"N2"`, `"D5"`, `"X4"`;
+  in a hole a width and a format: `{x,8:F2}`, also in `String.Format`. Lists of floats sort as `Double.CompareTo` says.
+- **Refused by name, on purpose:** `Math.Pow`, `Sin`, `Cos`, `Log`, `Exp` and the like. The runtime takes them from
+  the C library of the machine, and their last bit is laid down nowhere; a result here would be a guess.
+  (From dev9 they give the correctly rounded result: see above.)
+- **The names of enum values.** `Console.WriteLine(Colour.Green)` writes `Green`: the names and values are read from
+  the Constant table of the assembly, `[Flags]` from its attributes. A value without a name is its number; a
+  `[Flags]` value is its names (`Read, Exec`). Enums as keys of a dictionary. One case is refused by name: a value
+  that two names have, because the runtime does not lay down which it writes. (From dev8 it is written as the
+  runtime writes it.)
+- **In source too:** `ldc.r8 2.5`, `float64`, `float32`; `examples/circle.il`.
+- `tests/assemblies/csharp9.cs`: 138 lines of output, the same on the chip and on the .NET runtime.
+  `csharp10.cs` runs one case at the edge per argument: 18 are refused by name, 2 give what the runtime gives.
+- 206 of 219 instructions are modelled. The 13 that are not: `unbox`, `sizeof`, `cpblk`, `initblk`, `localloc`,
+  pointers to methods (`ldftn`, `ldvirtftn`, `calli`, `jmp`), typed references and `arglist`.
+
+Numbers are written as the culture without a country writes them (a point, `Infinity`, `NaN`). A Windows machine set
+to another culture would write `0,5`; the chip has one culture.
+
+## What dev6 adds
+
+- **Structs.** A value type of a program is a value: `CilStruct`, which never changes. A copy is the same object until
+  one of the two is changed, and a change stores a new struct where the old one was, so a struct in a struct, in an
+  object, in an array, in a box or in a list goes back on the tape like an integer. Fields through pointers (`ldflda` on
+  a pointer to a struct is a place inside it), `newobj` of a struct, methods that get a pointer to the value, a struct by
+  value and by `ref`, `initobj`, `ldobj`, `stobj`, `cpobj`, `box`, `unbox.any`, `constrained.`, a struct that has an
+  interface. In source too: `examples/points.il`.
+- **Enums** of a compiled program, with the integer type they are kept as (`byte`, `int`, `long`): values, comparisons,
+  `switch`, arrays, fields, casts.
+- **`List<T>`**: `Add`, `Insert`, `RemoveAt`, `Remove`, `Clear`, `Contains`, `IndexOf`, `Count`, the indexer, `Sort` of
+  integers and of plain texts, `Reverse`, `ToArray`, `foreach`. **`Dictionary<K,V>`** with keys that are integers, char,
+  bool or string: `Add`, the indexer, `ContainsKey`, `TryGetValue`, `Remove`, `Clear`, `Count`, `foreach` over
+  `KeyValuePair<K,V>`. They are kept by the surroundings, and what they hold is state of the heap on the tape.
+  Read from the output of the .NET runtime, not assumed: the text of every exception, the order of a dictionary after
+  `Remove` (the slot freed last is used first), and which changes end a running `foreach` (for a list every change, also
+  `list[i] = v`, `Sort` and `Clear`; for a dictionary a new key, and not `Remove`, `Clear` or a new value for a key).
+- **Texts with holes.** `$"{count} items"` of C# (`DefaultInterpolatedStringHandler`) and `String.Format` with `{0}`
+  holes. `Array.Empty<T>()`.
+- **Generic names are read** from an assembly: `List`1<int32>`, a `MethodSpec`, the type arguments. Generic classes and
+  methods *of a program* are still refused by name.
+- `tests/assemblies/csharp6.cs` and `csharp7.cs`: 55 lines of output, the same on the chip and on the .NET runtime.
+  `csharp8.cs` runs one case at the edge per argument: 9 are refused by name, 2 give what the runtime gives.
+- 192 of 219 instructions are modelled. The 27 that are not: floating point (14 with `ckfinite`), `unbox`, `sizeof`,
+  `cpblk`, `initblk`, `localloc`, pointers to methods (`ldftn`, `ldvirtftn`, `calli`, `jmp`), typed references and
+  `arglist`.
+
+Limits of dev6, each refused by name when a program reaches it (the text of an enum value and a hole with a width
+or a format came in dev7): `Sort` of texts with anything but a-z and 0-9 (the runtime sorts by the culture of the machine); a hole
+with a width or a format (`{0,5}`, `{0:X}`); dictionary keys of other types; `Contains` on objects with their own
+`Equals`; collections through their interfaces (`IEnumerable<T>`), `AddRange`, `Keys`, `Values`, LINQ; enums in source.
+
+## What dev5 adds
+
+- **Exceptions.** `throw`, `rethrow`, `leave`, `endfinally`, `endfilter` and the exception clauses of a method: catch by
+  class, filter, finally, fault. The two passes of ECMA-335 I.12.4.2: the search for the handler upward through the
+  methods that are running (a filter is asked by running it), then the finally and fault blocks on the way, the
+  innermost first, and the frames between are left. All of it is state on the tape: a step back from inside a handler
+  is back before the throw.
+- **What the chip itself throws is an object now**: division by zero, overflow, a null reference, an index out of range,
+  a failed cast. A program catches it and reads its `Message`, which is the text of the .NET runtime.
+- **The exception classes of the base library**: `Exception`, `SystemException`, `ArgumentException`,
+  `ArgumentNullException`, `InvalidOperationException` and 15 more, with their constructors, `Message` and
+  `InnerException`. A program's own exception classes come from them.
+- **An exception that no handler takes** ends the run as before, and as on the runtime no finally block runs for it.
+- **In source too:** `.try { } catch Type { } finally { }` in the assembler; `examples/safe.il`.
+- `tests/assemblies/csharp5.cs`: 18 kinds of exception caught and their messages printed, nested try blocks, a filter
+  (`when`), `throw;`, `finally` with `continue`, a class of its own. The chip prints what the .NET runtime prints.
+- 188 of 219 instructions are modelled. The 31 that are not: floating point (13), value types and blocks of memory
+  (`ldobj`, `stobj`, `cpobj`, `initobj`, `unbox`, `sizeof`, `cpblk`, `initblk`, `localloc`), pointers to methods
+  (`ldftn`, `ldvirtftn`, `calli`, `jmp`), typed references and `arglist`.
+
+## What dev4 adds
+
+- **Objects of the classes of a program.** `newobj` and constructors, fields (`ldfld`, `stfld`, `ldflda`), static fields
+  (`ldsfld`, `stsfld`, `ldsflda`), the initializer of a class (`.cctor`) run once before the first use, `callvirt` with the
+  method of the class of the object (overrides, `newslot`, methods of an interface), `isinst` and `castclass`.
+- **Boxes.** `box` and `unbox.any` of integers, bool and char.
+- **Text from values**, as C# writes `"n = " + n`: `ToString()` of the integer types, bool, char and of any object;
+  `String.Concat` of objects and of arrays; `Console.WriteLine(object)`. Where the surroundings make a text of an object
+  of the program, its own `ToString` runs first, as a method of the program on the tape.
+- **In source too.** The assembler reads `.class ... extends ... implements ...`, `.field`, virtual and abstract methods,
+  `.ctor` and `.cctor`. `examples/shapes.il` runs here and on the .NET runtime with the same output.
+- `tests/assemblies/csharp4.cs`: an interface, an abstract class, overrides, properties, static fields, a `foreach`,
+  `is`, `as`, a cast, a box. The chip prints what the .NET runtime prints.
+- 182 of 219 instructions are modelled.
+
+## What dev3 adds
+
+- **The chip is a processor of the Windows machines of Steel Cage.** `oorexx_steel_cage_machines` 0.1-dev25 gave them a
+  program door. `src/SteelCageDotNet.cls` has `WinDotNetDoor`, which plugs in with one line:
+  `machine~world~programs = .WinDotNetDoor~new`. Then `C:\tools\app.exe one two` typed at the virtual PowerShell runs a
+  real .NET program: its output goes down the pipeline, what `Main` returns is `$LASTEXITCODE`, and an exception that no
+  handler takes writes the runtime's first line to the error stream and ends with -532462766, as on Windows.
+  A program that is not .NET, and a library, go on to the plain refusal of the machine.
+- **Arguments.** `Main(string[] args)` gets them: `rexx cil.rex run p.dll -- one two`, or the last argument of `build`,
+  `load` and `image`.
+- **For a host:** `.DotNetMachines~runProgram(bytes, arguments, input, limit)` gives status, output, exit code, and for an
+  unhandled exception its name and the line the .NET runtime writes.
+- `String.op_Equality` and `op_Inequality` (`a == "text"` in C#).
+
+## What dev2 adds
+
+- **Compiled assemblies.** `CilImage` reads a PE file as ECMA-335 Partition II describes it: the headers and sections,
+  the CLI header, the metadata root and its streams, all 38 tables of II.22 with their index widths, signatures,
+  method bodies with the tiny and the fat header, the signature of local variables, the #US heap, the data of fields.
+  It gives the same program as the assembler. A method lies in memory at its relative virtual address.
+- **Programs of the C# compiler run.** `tests/assemblies/csharp1.cs` and `csharp2.cs` were compiled by Microsoft's C#
+  compiler; the chip prints what the .NET runtime prints for them and ends with the same exit code.
+- **For that:** `ldelema` (a pointer to an element of an array, `ref v[j]`), `ldtoken` of a field with data and
+  `RuntimeHelpers.InitializeArray` (`int[] v = { 9, 3, 7 }`), `String.get_Chars` (`s[i]`), `Object..ctor`.
+- 171 of 219 instructions are modelled.
+
+## What dev1 does
+
+- **The published set.** All 219 instructions of Partition III are in `isa/cil.isa` with their opcode, the kind of
+  their operand and what they take from and leave on the stack. The assembler writes from it and the chip reads from it.
+- **Modelled when it runs** (169 of 219 in dev1, `rexx cil.rex modelled` lists the rest): constants, arguments and local
+  variables, the evaluation stack, all integer arithmetic on int32, int64 and native int with its unsigned and checked
+  forms, shifts, conversions, comparisons, every branch and `switch`, `call` and `ret` between methods of the program,
+  `tail.`, managed pointers to arguments and local variables (`ldloca`, `ldarga`, `ldind`, `stind`, a parameter of type
+  `int32&`), `ldstr`, arrays of integers, of bool, of char and of references (`newarr`, `ldlen`, `ldelem`, `stelem`),
+  `call` and `callvirt` of the methods of the base library that `CilConsole` has, the prefixes and where they may stand.
+- **Taken back.** Everything is state of a module and changes through `set()`: the stack, the frames, the local
+  variables, the objects of the heap, what was printed, a prefix that waits. A step back removes the object that the
+  step made and the line that it wrote.
+- **Refused by name, never guessed.** `NOT_MODELLED` for what is published and not done yet. `UNDEFINED_RESULT` where the
+  standard leaves a result unspecified (a shift by 32 or more). `STACK_UNDERFLOW`, `STACK_OVERFLOW` (deeper than
+  `.maxstack`), `BAD_RETURN`, `BAD_BRANCH` (out of the method, or into the middle of an instruction), `BAD_STACK_TYPES`,
+  `UNINITIALISED` (a local variable without `.locals init`), `DANGLING_POINTER`, `BAD_PREFIX`, `FELL_OFF_METHOD`.
+- **Exceptions of the CLI.** `System.DivideByZeroException`, `OverflowException`, `IndexOutOfRangeException`,
+  `NullReferenceException`, `StackOverflowException` and those of the base library are thrown where the standard says.
+  No handler is modelled yet, so each ends the run as `UNHANDLED_EXCEPTION` and names the exception.
+
+## Not yet
+
+Time zones, `DateTimeOffset`, `Stopwatch`. Generic classes and methods of a program, delegates and lambdas, LINQ. An explicit
+implementation of an interface. Of `Math`: `IEEERemainder`, `FusedMultiplyAdd`, `Round` with digits or a mode,
+`SinCos`, `ScaleB`, `BigMul`, `DivRem`, `Clamp`. Formats other than F, N, D, X.
+Reflection beyond the names and the kind of a type (`IsAssignableFrom`, `GetMethod`, `Activator`, attributes). `foreach` over `Enum.GetValues(type)`
+(over `Enum.GetValues<T>()` it runs). Collections other than `List<T>` and `Dictionary<K,V>`, and those two through
+their interfaces. `localloc` and unmanaged pointers. `calli`, `ldftn`, `ldtoken` of a method. What a C#
+program most often needs next: delegates and lambdas, LINQ.
+Asked for on 31 December 2026: `SqlConnection` and the other classes of SqlClient, against a T-SQL personality of
+NoSQLServer (REQ-00017471); it comes after this release.
+The text of an exception as `ToString` gives it has its class and its message here; the runtime adds the lines of a
+stack trace. A class whose initializer throws is not marked as failed (`TypeInitializationException`).
+The assembler does not write a PE file. A garbage collector: an object stays. Freezing a machine (`AsmState`) with a heap.
+
+## Evidence
+
+`sh run_tests.sh [opcode.def [dotnet-root]]`
+
+| what | against | result |
+|---|---|---|
+| `tests/test_cil.rex`: 435 checks | this package | 435 pass |
+| `tests/test_image.rex`: 117 checks on 30 assemblies that ilasm and the C# compiler wrote | their output on the .NET runtime | 117 pass |
+| `tests/test_math.rex`: 3000 calls of the 19 functions, float64 and float32 | mpmath 1.3.0 with 700 bits (`tests/math.txt`) | 3000 pass |
+| the same 3000 with the error taken as 10**38 times larger, so that more digits are needed 207 times | the same | 3000 pass |
+| `tests/test_math.rex`: 3068 special cases, run as .NET 8, 9, 10 and 11 | what the runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1 gave (`tests/math_laid.net8`, `.net10`) | 3068 pass, each |
+| `tests/test_door.rex`: 23 checks, the chip plugged into a Windows machine | `PsShell.cls` of oorexx_steel_cage_machines 0.1-dev31, as it is | 23 pass |
+| `tests/witness/opcodes.rex`: name, opcode, kind of operand and stack use of all 219 instructions | `opcode.def` of the .NET runtime (dotnet/runtime, MIT) | 0 unexplained, 2 explained |
+| `tests/witness/real_dotnet.rex` A: the 185 programs of `tests/answers.txt` | ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16, 11.0.1, each in turn | 0 differences |
+| B: the 36 programs of `tests/exceptions.txt` end with the same exception | the same | 0 differences |
+| C: random operations on int32 and int64, shifts beyond the width among them: 2500 on each of the four runtimes | the same | 0 differences |
+| F: random operations on float32 and float64 given as bit patterns, casts to every integer type among them, in range or not: 2500 on each of the four runtimes | the same | 0 differences |
+| G (dev9): 3120 special cases and 2500 random calls of `Math` and `MathF` on each of the four runtimes: the special cases to the bit, the others within 4 floats | the same | 0 differences that are not permitted. Permitted variation: .NET 8 (6000 random calls, seed 77) one float away in 470 of 9120 calls and further in 4; .NET 9, 10, 11 (2500 each, seeds 78 to 80) in 236, 222, 235 of 5620 and further in 6, 5, 4 |
+| H (dev10): random operations on decimals (+ - * / %, comparisons, Round, Floor, Truncate, to and from float64, float32 and the integers): 2500 on each of the four runtimes | the same | 0 differences |
+| I (dev11): random operations on dates and time spans (a double added in each unit, months, years, 12 formats, differences, `From...` and `Total...`): 2500 on each of the four runtimes | the same | 0 differences |
+| J (dev12): random operations on strings (Substring, IndexOf, Replace, Split, Trim, Pad, Insert, Remove, CompareOrdinal and more): 2500 on each of the four runtimes | the same | 0 differences |
+| K (dev13): the facts of 45 types and the names of 11 enums, and random operations on those enums (Parse and TryParse of texts made of names, numbers at the edges of the type, commas, white space of 8 kinds and junk; the formats; HasFlag, CompareTo, Equals, GetHashCode, IsDefined, GetName): 2500 on each of the four runtimes, in a C# program the witness writes | the same, with the C# compiler of Microsoft.Net.Compilers.Toolset 4.8.0 | 0 differences |
+| D: the bytes of every method of 10 programs as `CilAssembler` writes them, and of the random programs | the files that ilasm writes | all found |
+| E: the 10 assemblies that ilasm writes there, read by `CilImage` and run | what the runtime printed | 0 differences |
+| mutation: 7 defects planted one at a time in the dev7 code (a tie in the text of a float, a tie in text to float, a tie in the F format, NaN in the .un comparisons, float32 kept as float64, the order of [Flags] names, Math.Max of the two zeros; one more was no defect) | the suite | each of the 7 caught |
+| mutation: 4 defects planted one at a time in the dev6 code (slot order, a change that must end a foreach, a struct changed in place, a struct constructor that starts from an old value) | the suite | each caught |
+| mutation: 6 defects planted one at a time in the dev8 code (the sort of enum names by signed values, the search by halves from 17 names, three names sorted by insertion, .NET 9 small casts, .NET 8 negative to ulong, a negative shift amount) | the suite | each of the 6 caught |
+| mutation: 10 defects planted one at a time in the dev9 code (pi with too few digits, no root for a power with halves, Tanh is 1 too early, Atan2 without the left half, Log10 by ln 2, Pow(NaN, 0), the NaN of MathF.Log at the wrong runtime, MathF as float64, a tie that goes up, the error taken as nothing) | the suite | each of the 10 caught |
+| mutation: 9 defects planted one at a time in the dev10 code (cut where it should round, a division that loses its zeros, the scale of a remainder, a zero product, the F format to even, the .NET 11 conversion on .NET 10, decimal to double with one rounding on .NET 8, 1.5 unequal to 1.50 in a list, a signed zero) | the suite | each of the 9 caught |
+| mutation: 8 defects planted one at a time in the dev11 code (see RECOVERY_dev11.md, point 58) | the suite | each of the 8 caught |
+| mutation: 9 defects planted one at a time in the dev12 code (Substring one past the end, Replace overlapping, Split keeping empty entries, Trim leaving a tab, PadLeft on the right, IndexOf from the start, CompareOrdinal of a longer text, StringBuilder.Remove one short, a counted Split) | the suite | 8 caught at once; the first only after a line was added to `tests/exceptions.txt` |
+| mutation: 15 defects planted one at a time in the dev13 code (see RECOVERY_dev13.md, point 75) | the suite | 13 caught at once; 1 caught after a line was added to csharp17.cs; 1 was no defect (the code it removed was not needed, and is gone) |
+| `rexx_pitfalls.rex` of Boston Crab 0.94 (P1 to P5) on all 23 ooRexx files | | none |
+
+Two defects of the test kit itself, found and put right in dev9. The line of `run_tests.sh` that looks for `+0`
+behind a value had the `]` of its set in the wrong place and could find nothing; the files have none, as the
+corrected line shows. And the witness drew its random numbers from RANDOM of ooRexx with a seed, where a seed does not
+give the same run again (every routine starts a generator of its own): the differences it found until dev8 were
+real, but "seed 7" could not bring one back. It has a generator of its own now, and one seed gives one run.
+`tests/assemblies/rnd.dll` is a run of the old kind and stays as the file it is.
+
+The two explained differences of the table: `no.` (FE 19) is in ECMA-335 III.2.2 and the .NET runtime does not have it;
+the alignment of `unaligned.` is an unsigned int8 and the witness has no name for that kind.
+
+One place where the runtime and the standard part, and the chip stays with the standard: `box unsigned int8` of 300
+followed at once by `unbox.any` gives 300 on the .NET runtime (its compiler takes the pair away) and 44 here (III.1.6).
+No compiler of a language writes that without `conv.u1`, and then both give 44. `tests/answers.txt` says so.
+
+The initializer of a class with `beforefieldinit` runs here at the first use of one of its static fields. The standard
+lets a runtime run it earlier; a program whose initializer writes to the console can show the difference.
+
+What part F of the witness found, and the fix: the chip wrote 460384.87 for a float32 that the runtime writes as
+460384.88 (two shortest texts, as near as each other: the runtime takes the even digit); and ilasm writes the four
+bytes of a signalling NaN after `ldc.r4` as a quiet NaN, which `CilAssembler` now does too.
+
+The mutation that was no defect: float32 arithmetic done in float64 and cut to float32 afterwards. For + - * / that
+gives the same bits as float32 arithmetic (a float64 has more than twice the bits), so no test can tell them apart.
+
+One difference from the standard, taken from the runtime: the smallest integer divided by -1 is
+`System.OverflowException`. ECMA-335 III.3.31 names `ArithmeticException`; an `OverflowException` is one.
+
+The table was written from knowledge of ECMA-335 and held against the runtime's table. The text of the standard itself
+was not read in this session.
+
+`Array.Empty<T>()` gives a new array at each call here; the runtime gives the same one each time. A program that
+compares two of them with `ReferenceEquals` can show the difference.
+
+Run on ooRexx 5.4.0 built from the GitHub mirror on 30 December 2026. Not run on 5.3.0 r13196 or r13762, and not in
+Autobuild. `CATCH` and `FINALLY` are not used.
+
+The rows of `real_dotnet.rex` are the runs on the files of this version: seeds 168, 169, 170 and 171 on .NET 8.0.34,
+9.0.23, 10.0.16 and 11.0.1, 2500 random cases in each part.
+
+## The witnesses are not shipped
+
+    curl -o opcode.def https://raw.githubusercontent.com/dotnet/runtime/main/src/coreclr/inc/opcode.def
+
+Part K needs a C# compiler: `CIL_WITNESS_CSC` names `csc.dll` of the NuGet package `Microsoft.Net.Compilers.Toolset`
+4.8.0 (`tasks/netcore/bincore/csc.dll`), `CIL_WITNESS_REF` the folder `ref/net8.0` of `Microsoft.NETCore.App.Ref` 8.0.0.
+Without them part K is skipped and says so.
+
+mpmath (for `tests/witness/math_reference.py COUNT SEED`, which made `tests/math.txt`): `pip install mpmath`.
+It is Python because the witness must not be this package's own arithmetic; nothing of the package runs it.
+
+The comparison runs against one runtime at a time: `rexx tests/witness/real_dotnet.rex ROOT WORK COUNT SEED MAJOR`,
+MAJOR 8 to 11. The runtimes 9, 10 and 11 are the packages `microsoft.netcore.app.runtime.linux-x64` 9.0.23, 10.0.16
+and 11.0.1 from NuGet, each put in `shared/Microsoft.NETCore.App/VERSION` of a second root, with `libhostfxr.so` of
+11.0.1 in `host/fxr/11.0.1` and the `dotnet` and `ilasm` of the first root.
+
+A folder with ilasm and the runtime, from NuGet (no installer, no root):
+
+    for p in runtime.linux-x64.microsoft.netcore.ilasm/8.0.0 runtime.linux-x64.microsoft.netcore.dotnethost/8.0.34 \
+             runtime.linux-x64.microsoft.netcore.dotnethostresolver/8.0.34 runtime.linux-x64.microsoft.netcore.dotnethostpolicy/8.0.34 \
+             microsoft.netcore.app.runtime.linux-x64/8.0.34; do
+      n=${p%/*}; v=${p#*/}; curl -o $n.zip https://api.nuget.org/v3-flatcontainer/$n/$v/$n.$v.nupkg; mkdir $n; (cd $n; unzip -q ../$n.zip)
+    done
+    D=$PWD/dotnet; V=8.0.34; mkdir -p $D/host/fxr/$V $D/shared/Microsoft.NETCore.App/$V
+    cp runtime.linux-x64.microsoft.netcore.dotnethost/runtimes/linux-x64/native/dotnet runtime.linux-x64.microsoft.netcore.ilasm/runtimes/linux-x64/native/ilasm $D/
+    cp runtime.linux-x64.microsoft.netcore.dotnethostresolver/runtimes/linux-x64/native/libhostfxr.so $D/host/fxr/$V/
+    cp runtime.linux-x64.microsoft.netcore.dotnethostpolicy/runtimes/linux-x64/native/libhostpolicy.so $D/shared/Microsoft.NETCore.App/$V/
+    cp microsoft.netcore.app.runtime.linux-x64/runtimes/linux-x64/lib/net8.0/* microsoft.netcore.app.runtime.linux-x64/runtimes/linux-x64/native/* $D/shared/Microsoft.NETCore.App/$V/
+    chmod +x $D/dotnet $D/ilasm
+    sh run_tests.sh opcode.def $D
+
+## How to go on
+
+The C# compiler came from NuGet too: `Microsoft.Net.Compilers.Toolset` 4.8.0 (`tasks/netcore/bincore/csc.dll`, run
+with `dotnet`) and the reference assemblies of `Microsoft.NETCore.App.Ref` 8.0.0:
+
+    dotnet csc.dll -nologo -noconfig -nostdlib -optimize+ -r:System.Runtime.dll -r:System.Console.dll -out:p.dll p.cs
+
+(`-r:System.Collections.dll` too for `List<T>` and `Dictionary<K,V>`.)
+
+`RECOVERY_dev13.md` says where the work stands and what comes next. Requests go to the lane `rexxmas-dotnet`.
+The sphere is `oorexx-asm-machine-dotnet`.
