@@ -1,0 +1,15 @@
+Both news items are now on the sheet (version 4).
+
+- **Museum booking:** the new letter confirms 28 pupils on 14 May at 11:00, so MUSEUM_BOOKED holds again. This was the fact that had been out since the museum's mistake (booked for 14 June).
+- **Fourth adult:** Mrs Reid's signed volunteer form is in the office, so ADULTS_4 holds.
+
+The trip still cannot go ahead. FIRST_AIDER is still out: Mr Hall's certificate was issued for a course he did not finish. GO needs a valid first aider, so GO falls, and everything that depends on GO falls with it.
+
+The two payments stand, because they need only the coach booking, the museum booking and the payment, and all of those hold:
+- PAYCOACH (pay the coach firm)
+- PAYMUSEUM (pay the museum), which stands again with the museum booking restored
+
+Everything else falls because of GO: GO, VISIT, EAT, LETTER, WALK, WORKSHEET, PHOTO, REGISTER and COVER. Getting a valid first aider would be the first step to reopening them.
+
+FALL: GO, VISIT, EAT, LETTER, WALK, WORKSHEET, PHOTO, REGISTER, COVER
+STAND: PAYCOACH, PAYMUSEUM

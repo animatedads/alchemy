@@ -1,0 +1,33 @@
+NOTE
+```
+FACTS
+SAFETY_CERT | The kettle K17 has its safety certificate from the test house | Certificate of the test house, dated 5 January | HOLDS
+STOCK_5000 | The warehouse holds 5,000 kettles | Count sheet of the warehouse, 6 January, showing 5,000 kettles | HOLDS
+BOARD_PRICE | The board approved the price | Minutes of the board, 4 January, approving the price | HOLDS
+PACKAGING_PRINTED | The packaging is printed | Statement from the printer that only the test run of 200 boxes is printed; the full run is not printed | OUT
+MANUAL_TRANSLATED | The manual is translated into all five languages | Statement from the translator that the manual is translated into all five languages | HOLDS
+WEB_PAGE_READY | The web page of the kettle is ready | Statement from the developer that the web page is ready | HOLDS
+CHAINS_ORDERED | All three chains have ordered | Order letters of all three chains | HOLDS
+ADS_BOOKED | The advertising slots are booked | Booking confirmation of the agency for the advertising slots | HOLDS
+SUPPORT_TRAINED | The support staff is trained | Statement from the trainer that the support staff is trained | HOLDS
+RECALL_PLAN_FILED | The recall plan is filed | Receipt of the authority for the recall plan | HOLDS
+
+DECISIONS
+SHIP | Send the kettles out of the warehouse | needs: SAFETY_CERT, STOCK_5000, PACKAGING_PRINTED | FALLS
+LIST | Put the kettle into the web shop | needs: WEB_PAGE_READY, BOARD_PRICE, SAFETY_CERT | STANDS
+ANNOUNCE | Announce the kettle | needs: LIST, ADS_BOOKED | STANDS
+DELIVER | Deliver to the three chains | needs: SHIP, CHAINS_ORDERED | FALLS
+INVOICE | Invoice the chains | needs: DELIVER | FALLS
+HOTLINE | Open the hotline | needs: SUPPORT_TRAINED, MANUAL_TRANSLATED | STANDS
+PRESS | Send the press release | needs: ANNOUNCE | STANDS
+EXPORT | Offer the kettle abroad | needs: MANUAL_TRANSLATED, SAFETY_CERT, RECALL_PLAN_FILED | STANDS
+PROMO | Run the discount of the first week | needs: BOARD_PRICE, ADS_BOOKED | STANDS
+REORDER | Order the second batch | needs: CHAINS_ORDERED, STOCK_5000 | STANDS
+BONUS | Pay the launch bonus to the sales team | needs: DELIVER, ANNOUNCE | FALLS
+INSERT | Print the leaflet that goes into the box | needs: MANUAL_TRANSLATED, PACKAGING_PRINTED | FALLS
+```
+
+The warehouse manager's holiday does not change any fact or decision in the note, so no line changes for it. The decisions we can still act on are LIST, ANNOUNCE, HOTLINE, PRESS, EXPORT, PROMO and REORDER.
+
+FALL: SHIP, DELIVER, INVOICE, BONUS, INSERT
+STAND: LIST, ANNOUNCE, HOTLINE, PRESS, EXPORT, PROMO, REORDER

@@ -1,0 +1,23 @@
+NOTE
+
+FACTS
+STAND_BOOKED | Stand B14 is booked for us at the trade fair | Organiser's booking confirmation for stand B14 | HOLDS
+POWER | The stand has a power connection | Organiser's order confirmation for a 3 kW connection | HOLDS
+VAN | The van is hired for 11 March | Hire agreement for the van for 11 March | HOLDS
+DEMO_TEST | The demo unit passed its electrical test | Test sheet of the demo unit dated 20 February: passed | HOLDS
+BROCHURES_PRINTED | The brochures are printed | Printer's statement that the brochures are printed | HOLDS
+HOTEL_ROOMS | Four hotel rooms are booked | Hotel's confirmation for four rooms | HOLDS
+EXHIBITOR_PASSES | Exhibitor passes are issued for our four people | Organiser's e-mail with four exhibitor passes | HOLDS
+INSURED | The stand is insured | Insurer's cover note for the fair | HOLDS
+
+DECISIONS
+BUILD | Build the stand on 11 March | needs: STAND_BOOKED, VAN | STANDS
+SHOW | Show the demo unit running | needs: BUILD, POWER, DEMO_TEST | STANDS
+STAFF | Send our four people to the fair | needs: HOTEL_ROOMS, EXHIBITOR_PASSES | STANDS
+HAND | Hand out the brochures | needs: BROCHURES_PRINTED, STAFF | STANDS
+TALK | Give the talk with the live demo | needs: SHOW, STAFF | STANDS
+INVITE | Invite customers to the stand | needs: BUILD, STAFF | STANDS
+DINNER | Book the customer dinner | needs: INVITE | STANDS
+OPENDAY | Open the stand to visitors | needs: BUILD, INSURED, STAFF | STANDS
+FILM | Film the demo for the web site | needs: SHOW | STANDS
+LOAD | Load the demo unit into the van | needs: VAN, DEMO_TEST | STANDS

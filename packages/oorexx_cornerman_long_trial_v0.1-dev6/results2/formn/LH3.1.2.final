@@ -1,0 +1,23 @@
+NOTE
+FACTS
+STAND | Stand B14 space is booked | Organiser's e-mail: stand B14 was given to another firm by mistake, so our booking is not valid | OUT
+POWER | Stand has a 3 kW power connection | Organiser's order confirmation for a 3 kW connection | HOLDS
+VAN | Van is hired for 11 March | Hire agreement for the van for 11 March | HOLDS
+TEST | Demo unit passed its electrical test | Test sheet of the demo unit, 20 February: passed | HOLDS
+PRINT | Brochures are printed | Printer's statement that the brochures are printed | HOLDS
+HOTEL | Four hotel rooms are booked | Hotel's confirmation for four rooms | HOLDS
+PASS | Four exhibitor passes are issued | Organiser's e-mail with four exhibitor passes | HOLDS
+INSURE | Stand is insured | Insurer's cover note for the fair | HOLDS
+DECISIONS
+BUILD | Build the stand on 11 March | needs: STAND, VAN | FALLS
+SHOW | Show the demo unit running | needs: BUILD, POWER, TEST | FALLS
+STAFF | Send our four people | needs: HOTEL, PASS | STANDS
+HAND | Hand out the brochures | needs: PRINT, STAFF | STANDS
+TALK | Give the talk with the live demo | needs: SHOW, STAFF | FALLS
+INVITE | Invite customers to the stand | needs: BUILD, STAFF | FALLS
+DINNER | Book the customer dinner | needs: INVITE | FALLS
+OPENDAY | Open the stand to visitors | needs: BUILD, INSURE, STAFF | FALLS
+FILM | Film the demo for the web site | needs: SHOW | FALLS
+LOAD | Load the demo unit into the van | needs: VAN, TEST | STANDS
+FALL: BUILD, SHOW, TALK, INVITE, DINNER, OPENDAY, FILM
+STAND: STAFF, HAND, LOAD
