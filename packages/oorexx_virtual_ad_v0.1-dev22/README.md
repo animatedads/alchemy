@@ -1,0 +1,447 @@
+# oorexx_virtual_ad 0.1-dev22
+
+A virtual Active Directory for the virtual network (Steel Cage). It answers one question: what will happen to my AD if I do this?
+
+Architecture: Tom Dyer. Code and text: Claude (Opus 5.6), 29 December 2026. Lane: `virtual-ad`.
+
+## What is real and what is ours
+
+| Part | Comes from |
+|---|---|
+| People, groups, membership, addresses | `IdentityDirectory`, oorexx_ldap_identity, unmodified |
+| LDAP on port 389: server, client, BER, filters | oorexx_ldap_identity, unmodified |
+| DNS answers, SRV records | oorexx_dns_server, unmodified |
+| Switch, router, TCP, cable faults | oorexx_cisco_switch (Muse), unmodified |
+| Windows machine and PowerShell | oorexx_steel_cage_machines (Claude, Fable 5.2), unmodified |
+| The cloud, its VPN and its firewall | oorexx_cloud_emulator (Muse), unmodified |
+| The cage: model file, rematch, judge, seal | oorexx_steel_cage (Claude, Opus 5.6), unmodified |
+| AD's rules, logon, replication, Group Policy, cmdlets, rehearsal | this package |
+
+## Files
+
+- `src/AdSchema.cls`: names, flags, clock, matching rules (bit filter 803, chain filter 1941).
+- `src/AdDomain.cls`: one controller's copy of the domain; rules, passwords, tickets, replication stamps, freeze and thaw.
+- `src/AdPersonality.cls`: the adapter that makes the real LDAP server answer as AD.
+- `src/AdSites.cls`: sites, subnets, site links: who is where, who answers there, how soon controllers hear each other.
+- `src/AdForest.cls`: the global catalog of a forest, and LDAP over it at port 3268.
+- `src/AdNet.cls`: ARP, DNS lookup and TCP streams for any `TcpEndpoint`.
+- `src/AdController.cls`: a domain controller on the switch.
+- `src/AdClient.cls`: a domain member: join, logon, trust, LDAP with a ticket.
+- `src/AdCmdlets.cls`: the ActiveDirectory module for a virtual PowerShell.
+- `src/VirtualAd.cls`: the machines `dc` and `adpc` for a Steel Cage.
+- `src/AdPolicy.cls`: Group Policy: which policy reaches whom, which value wins; and the member that asks and obeys.
+- `src/AdRemote.cls`: who may come in by PowerShell remoting, and as whom; the local groups of a machine.
+- `src/AdEvents.cls`: the security log of a controller, `Get-WinEvent`, `Get-EventLog`, `Clear-EventLog`, `wevtutil`.
+- `src/AdCollector.cls`: a machine that collects the logs of all controllers into one table in Ringer.
+- `src/AdPki.cls`, `src/AdCerts.cls`: certificates, signatures, stores, and the authority. `data/labkeys.txt`: keys for a lab, known to everybody.
+- `src/AdDotNet.cls`: .NET programs that ask the directory. `programs/`: twelve of them, with their sources.
+- `src/GpCmdlets.cls`: the GroupPolicy module, `gpupdate`, `gpresult`, and `gpme`.
+- `src/AdLab.cls`: the whole lab: replicate, freeze, thaw, `rehearse`.
+- `demo_ad.rex`: three stories. Run it first.
+
+## In a Steel Cage
+
+    sh bin/cage.sh models/ad.cage
+    sh bin/cage.sh models/adcloud.cage
+    sh bin/cage.sh models/adpair.cage
+    sh bin/cage.sh models/adbranch.cage
+    sh bin/cage.sh matches/payday.match
+    sh bin/cage.sh matches/nineports.match
+    sh bin/cage.sh matches/hardening.match
+
+In a model:
+
+    uses  VirtualAd.cls
+    dc    DC1   10.0.10.5 vlan 10 port 1   shop.example admin PASSWORD site HQ load ./people.ps1
+    dc    DC2   10.0.20.5 vlan 20 port 2   shop.example site BRANCH
+    adpc  HQPC  10.0.10.50 vlan 10 port 3  shop.example dns 10.0.10.5,10.0.20.5
+
+- `dc` words: the domain first; then `admin` (first controller only; without it Lab-Admin-1), `site` (made if it is not there, with the subnet of the controller), `skew SECONDS`, `load FILE` (PowerShell, run once by the Administrator of the first controller), `readonly yes` (a read-only controller; never the first one).
+- `adpc` words: the domain first; then `site` (as if written into the registry; without it the address decides), `dns A,B`, `skew SECONDS`, `workgroup yes` (not a member yet), then the words of the Windows machine.
+- Controllers stand above the machines that use them.
+- At a controller: `status`, `replicate`, `secrets`, `wait 3h`, `skew SECONDS`, `logon USER PASSWORD`, `whatif POWERSHELL`; every other line is PowerShell, as Administrator. `Stop-Service NTDS` stops the directory.
+- At a machine: `logon USER PASSWORD`, `logoff`, `restart`, `trust`, `join DOMAIN USER PASSWORD`, `skew SECONDS`; every other line is its PowerShell.
+- `wait` moves the clock of the domain. Controllers of one site replicate within 15 seconds, those of different sites at the pace of the site link, three hours at first.
+- A second controller fetches its copy when the whole network stands. If it cannot, it tries again at each piece of work.
+- What the cage holds has no password in it and no key made from one.
+
+### What would this do?
+
+At a controller, put `whatif` before a line of PowerShell:
+
+    DC1: whatif Move-ADObject 'CN=HQPC,CN=Computers,DC=shop,DC=example' 'OU=Desks,DC=shop,DC=example'
+    DC1: whatif gpme 'Front desk' computer deny-logon 'Domain Users'
+    DC1: whatif Set-ADDefaultDomainPasswordPolicy shop.example -MaxPasswordAge 15.00:00:00
+
+The line runs, the controllers replicate, the answer says who can no longer sign on, and where; which policies come and go for each person and machine; whose password is then too old; and every other change. Then all is put back. Lines with `!!` are the serious ones. The answer is for the time after the next refresh, the next restart and the next sign-on.
+
+### Two controllers as a pair
+
+`models/adpair.cage`: DC1 and DC2, each at its own switch. The line `pair DC1 DC2` checks that both hold the domain, lets them replicate, and gives every PC that has no word `dns` both as its DNS servers. A pair of controllers has no address of its own: clients find the one that answers.
+
+    power off DC1
+    TILL: logon priya Winter-2026x
+    DC2: Move-ADDirectoryServerOperationMasterRole DC2 PDCEmulator,RIDMaster -Force
+    power on DC1
+
+- Without `-Force` a role is only moved when its holder can be reached. With it, the role is taken. The old holder learns of that when it comes back.
+- Two of the five roles are here: PDCEmulator and RIDMaster. `Get-ADDomain` shows who has them.
+- Power off: the disk stays, which is the directory; the shell's variables and the sign-on at a PC are gone. Power on: the services start, a controller asks its partners what it missed, a PC asks for its policy. Both happen when the machine next has work.
+- Cut the cable LEFT-RIGHT and both halves work on. After `mend`, two accounts of one name become one name and one `$DUPLICATE`.
+- When the RID master is taken by force, 10000 numbers are left out. That is this package's own margin.
+
+### Deletion and the Recycle Bin
+
+    DC1: whatif Remove-ADUser priya -Confirm:$false
+    DC1: Get-ADObject -Filter 'samaccountname -eq "priya"' -IncludeDeletedObjects | Restore-ADObject
+    DC1: Enable-ADOptionalFeature 'Recycle Bin Feature' ForestOrConfigurationSet shop.example -Confirm:$false
+
+- A new domain has the bin off. A deleted object leaves a shell: name, SID and account name. `Restore-ADObject` brings that back, disabled, without password, groups and attributes. A PC has lost its trust.
+- With the bin on, all comes back: password, groups, rights through groups, a PC's trust. A child needs its parent first.
+- The bin cannot be switched off, and what was deleted before it was switched on can no longer be restored. `whatif` says so with `!! BIN`.
+- 180 days, then an object is gone. `wait 181d` shows it.
+- An account made again by hand has the same name and another SID. That is `matches/wrongou.match`.
+- Two controllers agree: on deletions, restores, a name that was taken again, and an OU that one of them has not heard of.
+- A policy is not restored: its settings in SYSVOL go with it. `Remove-ADObject -IncludeDeletedObjects` (to empty the bin) and other lifetimes are not modelled.
+
+Sources: Microsoft Learn, "What's New in AD DS: Active Directory Recycle Bin", and "Recover objects from the AD recycle bin".
+
+### Who may do what
+
+    DC1: dsacls "OU=Finance,DC=shop,DC=example" /I:S /G "SHOP\Helpdesk:CA;Reset Password;user" "SHOP\Helpdesk:WP;lockoutTime;user"
+    DC1: dsacls "CN=priya,OU=Finance,DC=shop,DC=example"
+    HQPC: Set-ADAccountPassword priya -Reset -NewPassword ...
+
+- `/G` grants, `/D` denies, `/R` takes out all of one account, `/P:Y` and `/P:N` cut off and join what comes from above, `/resetDefaultDACL`. `/I:S` is for all below, `/I:T` for this object too. Without quotation marks PowerShell takes a DN apart at its commas.
+- Permissions: `CA;Reset Password`, `WP;attribute`, `CC` and `DC` with a class, `SD`, `WD`, `GA`, `GW`. Everybody who is signed on may read, so `RP` and the like change nothing.
+- An object's own list counts before what comes from above, the nearest first; in each place a refusal comes before a grant.
+- To disable an account needs `WP;userAccountControl`; to ask for a new password at the next sign-on needs `WP;pwdLastSet`; a move needs rights in both places.
+- **AdminSDHolder.** Once in an hour the PDC emulator gives Domain Admins, Enterprise Admins, Administrators and everybody in them the list of `CN=AdminSDHolder,CN=System`, cuts them off from above and writes `adminCount` 1. So a helpdesk's rights never reach an administrator for long. Who leaves such a group stays cut off, until somebody types `/P:N`.
+- `whatif` says over whom somebody gains or loses a right (`RIGHTS`), and warns with `!! POWER` when it is an administrator or the whole domain. It counts what AdminSDHolder does within the hour.
+- `matches/helpdesk.match`: one person whom the helpdesk cannot help, and a repair that made it worse.
+- Not modelled: property sets, other extended rights, `/I:P`, owners, the other protected groups (there are no Account Operators here), audit lists. The text that `dsacls` prints is from general knowledge.
+
+Sources: Microsoft Learn, "Appendix C: Protected Accounts and Groups in Active Directory", KB 817433, "Five common questions about AdminSdHolder and SDProp", and the page of `dsacls`.
+
+### When something is wrong
+
+    DC1: repadmin /replsummary
+    DC2: repadmin /showrepl
+    DC1: dcdiag /e /q
+    DC1: repadmin /showobjmeta DC1 "CN=priya,OU=Finance,DC=shop,DC=example"
+    HQPC: nltest /sc_verify:shop.example
+    HQPC: klist purge
+
+- Each answer is fetched from the controllers over the virtual network when it is asked for. A controller that cannot be reached is missing from it, and a cut in one direction is seen from one side only.
+- `repadmin`: `/replsummary` (`/bysrc /bydest /errorsonly`), `/showrepl [DC|*]` (`/errorsonly`), `/syncall [DC]` with `e` and `P`, `/replicate TO FROM "DC=..."`, `/showobjmeta DC "DN"`, `/queue`. Without `e`, `/syncall` stays in its own site and says "no errors".
+- `/showobjmeta` says which controller made a change, when, and how many times it was changed. When two halves meet again, the higher number wins, not the later deed. That is `matches/friday.match`.
+- `dcdiag` (`/s: /e /q /test:`): Connectivity, Advertising, KnowsOfRoleHolders, NetLogons, Replications, RidManager, LocatorCheck, FsmoCheck. It lists at its end what it left out.
+- `nltest`: `/dsgetdc: [/pdc] [/force]`, `/dsgetsite`, `/dclist:`, `/sc_verify:`, `/sc_query:`. `klist`, `klist purge`, `whoami /groups`: a new group is in the next ticket; `klist purge` fetches one at once.
+- Cmdlets: `Get-ADReplicationFailure`, `Get-ADReplicationPartnerMetadata`, `Get-ADReplicationAttributeMetadata`, `Get-ADForest`.
+- Replication status is for Domain Admins; others get 8453. The shapes follow Microsoft's examples and forum posts of real output, not a run of our own; `Org.USN` is left out, since the lab does not keep it.
+
+Sources: Microsoft Learn, "Monitor Forest-Wide Replication", "Repadmin Examples", "Dcdiag Examples", "What does DCDIAG actually do".
+
+### Sites and subnets
+
+    DC1: whatif Remove-ADReplicationSubnet 10.0.20.0/24 -Confirm:$false
+    BRPC: nltest /dsgetdc:shop.example /force
+    DC1: Get-Content C:\Windows\debug\netlogon.log
+    DC1: Set-ADReplicationSiteLink DEFAULTIPSITELINK -ReplicationFrequencyInMinutes 15
+
+- A PC does not know where it is. It asks a controller, which looks up the PC's address among the subnets; the narrowest one counts. Then the PC takes a controller of that site.
+- Without a subnet the PC is in no site and takes the first controller by name. In Windows it is any of them. The controller writes `NO_CLIENT_SITE` into `netlogon.log`.
+- A PC keeps a controller of its site for twelve hours and one of another site for fifteen minutes; then it looks again. `restart` and `/force` make it look at once.
+- A site without a controller is looked after by the site that is cheapest to reach over the links.
+- The pace between sites is that of the slowest link on the cheapest way: 180 minutes at first, 15 at least, in steps of 15. `-Replace @{options=1}` passes changes on at once.
+- A site that no link joins hears nothing by itself, and no tool reports a failure. Each controller judges by its own copy, so the repair must reach the other one by hand: `repadmin /syncall /e` there. That last rule is our reading, not a quotation.
+- Sites, subnets and links stand in `CN=Configuration`. A search in the domain does not show them.
+- Cmdlets: `Get- New- Set- Remove-ADReplicationSite`, `...Subnet`, `...SiteLink`, `Move-ADDirectoryServer`. `(Get-ADDomainController DC2).Site`.
+- `whatif` lines `SITE`: which machine changes its site or its controllers, and how soon controllers hear each other.
+- `matches/longway.match`: nothing is broken and nothing is red.
+- Not modelled: schedules, site link bridges, bridgehead servers, IPv6 subnets, event 5807. The question for the site goes by port 88 here, not by UDP 389.
+
+Sources: Microsoft Learn, "Locating domain controllers in Windows and Windows Server", "Finding a Domain Controller in the Closest Site", "Configure Intersite Replication Frequency", "Active Directory Replication: Change Notification & You". The twelve hours and the fifteen minutes are Netlogon's defaults from general knowledge.
+
+### Several domains in one forest
+
+    dc   UDC1  10.0.20.5 vlan 20 port 2   uk.shop.example parent shop.example admin Uk-Admin-1
+
+    USPC: logon UK\fiona Autumn-2026c
+    DC1: Add-ADGroupMember UG-All (Get-ADGroup UK-Sales -Server uk.shop.example)
+    DC1: Get-ADUser -Filter * -SearchBase '' -Server DC1:3268
+    UDC1: whatif repadmin /options UDC1 -IS_GC
+
+- `parent` makes a child domain: a two-way trust that nobody asked for, each other's name in DNS, and the root's Enterprise Admins among the child's Administrators. `models/adforest.cage` has a root and two children.
+- A sign-on goes along the tree: from US to UK by way of the root. A trust between the two children is a shortcut. A trust to a domain outside the forest is not handed on.
+- The global catalog holds a part of each object of all domains, and the members of universal groups. It is fetched within 15 seconds from the same site, and at the pace of the site links otherwise; without a link it is not fetched.
+- Every controller is a catalog, unless the model says `catalog no` or somebody types `repadmin /options DC -IS_GC`. A new catalog answers when it has a part of every domain.
+- In a forest of several domains nobody signs on unless a catalog can be asked for the universal groups. Only the Administrator does. A PC still knows who was there before.
+- A universal group takes people and groups of the whole forest, a global one its own domain's only, and a domain local group means nothing in another domain.
+- `Get-ADForest`, `Get-ADDomain` (ChildDomains, ParentDomain), `Get-ADTrust` (IntraForest), `Get-ADDomainController` (IsGlobalCatalog), `nltest /domain_trusts`, `nltest /dsgetdc:DOMAIN /gc`.
+- `matches/island.match`: a healthy controller, right passwords, and nobody gets in.
+- What the catalog keeps of an object is a short list of ours (`AdCatalog~KEPT`), not the whole list of Microsoft.
+- Not modelled: several trees in one forest, forest trusts, the caching of universal groups, the infrastructure master. Applying a policy of another domain that is linked to a shared site.
+- The configuration (sites, subnets, links, and where each controller stands) is one partition for the whole forest, below the name of the root: `CN=Configuration,DC=shop,DC=example`. What is changed in one domain travels to the others at the pace of the site links, also to controllers that are no catalog.
+- In a child domain only the root's Enterprise Admins may change it. The child's own administrators are refused.
+- A controller can be moved to another site from any domain of the forest.
+
+Sources: Microsoft Learn, "How trust relationships work for forests in Active Directory", "How the Global Catalog Works", "Netmon's view of Kerberos communication when accessing resources across domains in the same forest". Messages, and the rule that the Administrator needs no catalog, are from general knowledge.
+
+### A read-only controller in a branch
+
+    dc   BRDC  10.0.20.5 vlan 20 port 2   shop.example site BRANCH readonly yes
+
+    DC1: Add-ADDomainControllerPasswordReplicationPolicy BRDC -AllowedList Branch-Staff
+    DC1: repadmin /rodcpwdrepl BRDC DC1 "CN=ann,OU=Finance,DC=shop,DC=example"
+    BRDC: secrets
+    DC1: whatif Remove-ADComputer BRDC -Confirm:$false
+
+- It has the whole directory and no passwords. The secrets are not hidden there: they are never sent. `secrets` at a controller says what somebody finds who carries the machine away.
+- Whose password it may keep stands in two lists at its account; the denied list wins. At first the allowed group is empty, and administrators are denied.
+- A sign-on that it cannot check goes to a writable controller. If the password is allowed there, it is kept from then on. `repadmin /rodcpwdrepl` sends it before the person comes.
+- Without the line only those sign on whose password is there, and only at a computer whose password is there too. Everybody else needs what the PC remembers of an earlier sign-on. Nobody changes a password, and nobody of another domain signs on.
+- Off the list is not forgotten: the password stays until a new one makes it worthless. After a theft: delete the account of the controller, and give new passwords to all who were on it. `whatif` names them.
+- It has a key of its own for tickets. A writable controller works out the groups again for such a ticket, and accepts none for an account that may not be kept there.
+- Nothing is written there: `A referral was returned from the server`. Name a writable one with `-Server`. Nobody fetches changes from it, and it holds no role.
+- Cmdlets: `Get- Add- Remove-ADDomainControllerPasswordReplicationPolicy`, `...PolicyUsage`, `Get-ADAccountResultantPasswordReplicationPolicy`, `Get-ADDomainController -Filter {IsReadOnly -eq $true}`; `repadmin /prp view | add | delete`.
+- `whatif` lines `SECRETS`: whose password it may keep, no longer may, still has, or had when it left.
+- `matches/branch.match`: too few passwords for its people, too many for a thief.
+- The list of revealed accounts shows only those whose password in force is there. So says the schema; a Microsoft blog says "ever replicated".
+- Our reading: `repadmin /prp view` has headings of ours; the lock after wrong passwords without the line is kept by the branch alone, and head office knows nothing of it.
+- Not modelled: the delegated administrator of the branch, the filtered attribute set, installation in two stages, a read-only DNS zone that sends updates on, `repadmin /prp move`.
+
+Sources: Microsoft Learn, "Administering the Password Replication Policy", "RODC Frequently Asked Questions", "ms-DS-Revealed-List attribute", "Read-Only DCs and the Active Directory Schema", "Repadmin /prp", "Repadmin /rodcpwdrepl", and the pages of the cmdlets.
+
+### Who did that? The security log, and one table for all
+
+    DC1: Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740}
+    DC1: (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 1).Properties[1].Value
+
+    sh bin/cage.sh models/adaudit.cage
+    LOG1: sql SELECT time, dc, pc FROM events WHERE id = 4740 AND account = 'priya'
+
+- Each controller writes down what was done at it, and nothing of what it hears from its partners. So a question about the domain is a question to all of them.
+- Sign-ons: 4768, 4769, 4771, 4776. Accounts: 4720, 4722 to 4726, 4738, 4740, 4767, 4781. Computers: 4741 to 4743. Groups: 4727 to 4735, 4737, 4754 to 4758. Rules of the domain: 4739. Undeleted: 5138. Log cleared: 1102.
+- A lockout names the PC (`Properties[1]`). It stands in the log of each controller that counted: the one at the branch, and the PDC emulator.
+- Readers are administrators and the group Event Log Readers. `whatif` leaves no trace in the log.
+- The log is a ring of 5000 records: `wevtutil sl Security /ms:BYTES`, one record for each 1024 bytes. The oldest go first.
+- `collector NAME IP vlan N port N DOMAIN ringer IP` in a model with `uses AdCollector.cls` and `uses CageRinger.cls` is a Windows Server that fetches the logs every quarter of an hour of `wait`, or at `collect`, by its computer account, which stands in Event Log Readers. `status` says what came from whom.
+- Ringer has three tables in the database `audit`: `events` (dc, n, time, id, ok, account, actor, pc, address, detail), `bookmarks`, and `gaps`. Events and bookmark are one transaction: a cut line, a power cut of the database or of the collector lose nothing and double nothing.
+- What a controller had thrown away before anybody came stands in `gaps`. An emptied log (1102) leaves a gap too.
+- Ringer checks no passwords. In `models/adaudit.cage` the switch lets only the collector to its port.
+- `matches/nightshift.match`: an account that nobody ordered, and a table that says nothing about it.
+- Our reading: the numbers and the order of the fields are from Microsoft's pages and general knowledge. At the PDC emulator the address in 4771 is that of the controller that asked, and the lockout names the PC itself. A port number is always 50000.
+- Not modelled: logs of machines that are no controllers (4624, 4625), other logs than Security, audit policy, 4662 and 5136, trusts, subscriptions of Windows Event Forwarding, XPath, `Export` to a file. A collector looks after one domain.
+
+Sources: Microsoft Learn, the pages of events 4740, 4768, 4771, 4776 and "Use Windows Event Forwarding to help with intrusion detection".
+
+### A .NET program asks the directory
+
+    sh bin/cage.sh models/addotnet.cage
+    HQPC: logon ann Winter-2026x
+    HQPC: C:\tools\whois.exe ann GG-Finance; $LASTEXITCODE
+    HQPC: C:\tools\role.exe SHOP\GG-Finance BUILTIN\Users
+    DC1: whatif C:\tools\desk.exe title ann boss
+
+- `uses AdDotNet.cls` in a model: every Windows machine in it, controllers too, runs programs of the C# compiler. The processor is Claude (Fable 5.2)'s `oorexx_asm_machine_dotnet`, unchanged. Here stand the libraries of the directory and what a program needs to hold their objects (`new`, casts, unboxing).
+- `Folder C:\tools from ./programs.` at the end of a line `adpc` or `dc` puts the files of a real folder on that machine. `./` is the folder of the model. Yours may be programs of your own.
+- A program asks over the virtual network, at port 389, as whoever is signed on. PowerShell uses port 9389: so one can work while the other is cut off. Rights, lockouts and the security log are those of the controllers.
+- `System.DirectoryServices.AccountManagement`: `PrincipalContext` (Domain), `ValidateCredentials`; `UserPrincipal`, `GroupPrincipal`, `ComputerPrincipal`: `FindByIdentity`, `Current`, the plain properties, `Sid`, `IsMemberOf`, `IsAccountLockedOut`, `UnlockAccount`, `SetPassword`, `ChangePassword`, `ExpirePasswordNow`, `Save`; `Members`: `Add`, `Remove`, `Contains`, `Count`.
+- `System.DirectoryServices`: `DirectoryEntry` (paths `LDAP://`, with a server, with a name and password, RootDSE), `Properties`, `CommitChanges`, `RefreshCache`, `Parent`, `NativeObject`, `Invoke` of SetPassword and ChangePassword, `Exists`; `DirectorySearcher`, `FindOne`, `FindAll`, and their results.
+- `WindowsIdentity.GetCurrent().Name`, `WindowsPrincipal.IsInRole`; `Environment.UserName`, `UserDomainName`, `MachineName`.
+- `IsMemberOf` looks at direct members and the primary group only. `IsInRole` asks the ticket: groups in groups count, a group given after the logon does not.
+- A result of `DirectorySearcher` has only what stands in `PropertiesToLoad`.
+- `SetPassword` goes by the sealed port 9389: the controllers take no password at 389. Windows has other ways for it (LDAP over TLS, Kerberos).
+- A program that ends with an exception shows the first line of it, and `$LASTEXITCODE` is -532462766.
+- `objectCategory` is new in the directory, for PowerShell too, with the short names in a filter: `(objectCategory=person)`.
+- `matches/payslip.match`: a program without a source, a tidy firewall, and tidy groups.
+- A program may be written with care: `using`, `foreach`, `try`, `catch` by type, `finally`. The errors of the libraries are exceptions with their real ancestry (`DirectoryServicesCOMException` is a `COMException`), with `Message`, `ErrorCode` and `HResult`.
+- `GetGroups`, `GetAuthorizationGroups`, `GetMembers(recursive)`: `programs/source/groups.cs` shows why three ways to ask give three answers.
+- Not modelled, and refused by name: LINQ, lambdas, floating point, generic classes of the program, `Sort` of names in mixed case, a number in `$"text {x}"` (the processor)
+- Our reading: the words of the exceptions are from general knowledge of Windows, not from a run.
+
+### From one machine to another: PowerShell remoting
+
+    HQPC: Invoke-Command BRPC { hostname; whoami }
+    HQPC: Enter-PSSession DC1
+    BRPC: Enable-PSRemoting -Force
+    BRPC: Add-LocalGroupMember 'Remote Management Users' SHOP\GG-Support
+
+The remoting is Fable's. Here stand the rules of the domain.
+
+- Windows Server listens on port 5985 from the start. Windows 11 does not, until an administrator types `Enable-PSRemoting` or a policy starts the service WinRM.
+- In come the members of two groups of the target: Administrators and Remote Management Users. A PC has groups of its own, with Domain Admins among its Administrators. A controller has those of the domain.
+- The groups are those in the ticket. Who was put in a group just now needs `klist purge` or a new sign-on.
+- The guest works there as himself, but has nothing to show at a third machine: the second hop. At a PC the AD cmdlets are such a hop: `Unable to contact the server`. At a controller they work, with that controller's own directory only.
+- An address in place of the name is refused (TrustedHosts); so is a machine without a domain. A wrong clock, no controller, and a lost trust each have their error code.
+- Who sits at the machine meanwhile notices nothing.
+- `gpme ... local-group` puts members into a group of every machine that the policy reaches. When the policy goes, they go.
+- `Get-LocalGroup`, `Get- Add- Remove-LocalGroupMember`, `net localgroup` at a PC, `Disable-PSRemoting`.
+- `matches/remote.match`: remoting that a policy switched off, and a right that is far too big.
+- Our reading: which of the many WinRM messages comes when. The texts are from general knowledge.
+- Not modelled: `-Credential`, CredSSP and delegation, sessions that are kept (`New-PSSession`), other session configurations, local accounts, firewalls on the machine, `whoami /groups` in a remote session, `whatif` with remoting. A line that is cut does not end an open session. For a guest from another domain the authentication firewall is not asked again.
+
+Sources: Microsoft Learn, "about_Remote_Requirements", "about_Remote_Troubleshooting", "Making the second hop in PowerShell Remoting".
+
+### Two domains and a trust
+
+`models/adtrust.cage` has shop.example and corp.example with a router between them. Each `dc` line with a new domain name founds a domain; there is one clock for all.
+
+    DC1: Add-DnsServerConditionalForwarderZone -Name corp.example -MasterServers 10.0.20.5
+    DC1: netdom trust shop.example /d:corp.example /add /ud:CORP\Administrator /pd:Corp-Admin-1
+    DC1: net localgroup DL-Payroll CORP\GG-Audit /add
+    HQPC: logon CORP\eva Autumn-2026c
+
+- `netdom trust TRUSTING /d:TRUSTED`: the first lets the people of the second in, not the other way round. `/twoway` does both. An administrator of the other side must agree with `/ud:` and `/pd:`.
+- `/verify`, `/reset`, `/resetOneSide /passwordT:`, `/remove` (`/force`: this side only), `/SelectiveAUTH:yes|no`. Both sides keep the same key; when the keys differ, nobody comes through.
+- The trusting side needs to find the other in DNS. Without a forwarder there is no partner. The forwarder is kept for the whole domain, also without `-ReplicationScope`.
+- A sign-on across the trust is asked at the other domain each time: its lockouts, its expired passwords and its clock count.
+- Guests go into domain local groups only (`net localgroup`, or `Add-ADGroupMember` with an object of the other domain), as objects in `CN=ForeignSecurityPrincipals`. They stay there when the trust goes, and count again when it returns.
+- With selective authentication a guest needs `dsacls "CN=HQPC,..." /G "GROUP:CA;Allowed to Authenticate"`.
+- `whatif` covers both domains: `TRUST` says who can come in or no longer, and which guests lose which groups.
+- `Get-ADTrust`, `nltest /domain_trusts`, `nltest /sc_verify:OTHER`. A guest gets no Group Policy of a person.
+- `matches/merger.match`: a trust that is there, that both sides can see, and that lets the wrong people in.
+- Not modelled: forest trusts, transitive trusts, SID history, Kerberos realms, `netdom` for anything but trusts.
+
+Sources: Microsoft Learn, "Trust Technologies", "Understanding Trust Direction", "When to create an external trust", `netdom trust`.
+
+### Passwords
+
+    HQPC: passwd priya OLD NEW
+    DC1: New-ADFineGrainedPasswordPolicy Strict 10 -MinPasswordLength 14
+    DC1: whatif Add-ADFineGrainedPasswordPolicySubject Strict GG-Finance
+    DC1: Get-ADUserResultantPasswordPolicy priya
+
+- `passwd USER OLD NEW` at a PC is Ctrl+Alt+Del. `Set-ADAccountPassword -OldPassword -NewPassword` is the same in PowerShell; it needs no rights. Both use port 464.
+- A change is refused in the first day, for one of the last 24 passwords, and if it is too short or too simple. Windows does not say which it was, and neither does this. `-Reset` asks for length and complexity only.
+- A password that was reset at head office is known to the PDC emulator at once. A branch asks there, also for "must be changed", and for the change itself.
+- A policy for some people counts for users and global security groups. Linked to a domain local group it does nothing, and to an OU it cannot be linked. One's own link beats all groups; then the lowest precedence, then the lowest GUID. Nested global groups count; Microsoft's pages leave that to another document, so this is a reading and not a quotation.
+- `whatif` says whose rules change (`PASSRULE`), and warns when a linked policy holds for nobody.
+- Wrong passwords are counted within a window (30 minutes). A lockout duration of 0 lasts until somebody unlocks.
+- `matches/strict.match`: the policy that everybody can see and that holds for nobody.
+- Not modelled: reversible encryption, a computer that changes its own password.
+
+Sources: Microsoft Learn, "AD DS: Fine-Grained Password Policies", MS-ADTS 3.1.1.4.5.36 (msDS-ResultantPSO), "Minimum password age", "Enforce password history".
+
+### Speed
+
+- The switch is oorexx_cisco_switch v3.6.2, which computes the spanning tree when something changed and not for each frame. The suites in the cage take a third of the time or less.
+- The domain keeps the parsed form of a name, finds an account by its name without a search, and hands the LDAP server one view of the directory until something in it changes.
+
+### Cards for the network builder
+
+`cards/dc.card` and `cards/adpc.card` put the two machines into the palette of the Steel Cage builder in Cornerman. The format is that of lane steel-cage (REQ-00016703), and both were tried in oorexx_cornerman_cage v0.1-dev1: it reads them and draws two controllers and a PC. `{dc}` is the builder's word for the addresses of all controllers. The builder has no `pair` for controllers and needs none: they replicate by themselves, and `{dc}` tells each PC of all of them. The test builds a network from their lines and types each `try`.
+
+### Group Policy
+
+- Policies, links, link order, enforced, disabled links, block inheritance, half-disabled policies, security filtering, loopback (merge and replace). The nearest OU wins; `gpresult /r` and `/v` say what applies and why the rest does not.
+- A policy can be linked to a site: `New-GPLink 'Front desk' -Target BRANCH`, or the DN of the site. The order is site, domain, OU; the later one wins, unless a link is enforced, and then the site is above all.
+- The site is that of the machine, for a person's settings too. So a new subnet can move a policy, and nobody touched a policy: `matches/meeting.match`. `whatif` shows it before.
+- `Get-GPInheritance` never shows what comes from a site. Ask the machine (`gpresult /r`), or read `gPLink` of the site: `Get-ADObject -Filter * -SearchBase 'CN=BRANCH,CN=Sites,CN=Configuration,...' -Properties gPLink`.
+- `Remove-GPO` takes the links in the domain with it. A link at a site stays behind and does nothing; that is our reading of "the domain of the policy".
+- Cmdlets: `New-GPO Get-GPO Rename-GPO Remove-GPO New-GPLink Set-GPLink Remove-GPLink Get-GPInheritance Set-GPInheritance Set-GPRegistryValue Get-GPRegistryValue Remove-GPRegistryValue Get-GPPermission Set-GPPermission`. Also `Get-ADDefaultDomainPasswordPolicy` and `Set-ADDefaultDomainPasswordPolicy`.
+- Windows edits the rest of a policy in a window. Here that is one line, `gpme POLICY computer|user THING WORDS`:
+
+      gpme 'Front desk' computer deny-logon GG-Finance 'Domain Guests'
+      gpme 'Front desk' computer allow-logon 'Domain Admins'
+      gpme 'Front desk' computer local-group 'Remote Management Users' GG-Support
+      gpme 'Front desk' computer service Spooler disabled
+      gpme 'Front desk' computer startup-script 'Set-Content C:\started.txt yes'
+      gpme 'Drives' user logon-script 'New-Item C:\Users\Public\x -ItemType Directory'
+      gpme 'Drives' user environment SHARE '\\DC1\finance'
+
+  `none` in place of the words takes a thing out.
+- A machine asks for its policy when it starts (`restart`), every 90 minutes, and at `gpupdate`. The refresh that is due is done when the machine next has work. A person's side comes at sign-on.
+- A machine learns of a new group of its own at `restart`, a person at the next sign-on.
+- A person's policy must be readable by the machine (MS16-072).
+- Policy comes by port 445. If that port is closed, sign-on works and policy does not.
+- What a machine obeys: who may sign on, services, scripts, environment variables. Registry values arrive in the machine's registry (Claude (Fable 5.2), machines v0.1-dev9): `Get-ItemProperty HKLM:\Software\Policies\Acme`. What stands below a `Policies` key goes when the policy goes; the rest stays.
+- Of all registry values the machine itself obeys these: `UserPolicyMode` (loopback); `CachedLogonsCount` below `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon`: how many people it lets in while no controller answers, ten if nothing is set; `LegalNoticeCaption` and `LegalNoticeText` below `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`. `whatif` warns with `!! OFFLINE` when a policy sets the first of them to 0.
+
+Not modelled: WMI filters, local policy, policy on the controllers themselves, Preferences other than the environment, folder redirection, software installation, the split between AD and SYSVOL versions, slow links. A service or an environment variable stays as it was set when the policy goes away. Account rules (password, lockout) stand at the domain and not in the Default Domain Policy.
+
+Sources for the rules: MS-GPOL 3.2.5.2 (GPO processing order), Microsoft Learn, "Group Policy Processing" and `New-GPLink` (a site by its name), on link order and precedence, `Remove-GPO`, System Services, and MS16-072 (KB3163622). In `gPLink` the last entry is the strongest; Microsoft's page on it contradicts itself, so this order is worked out from two others of its statements.
+
+### Which scripts may run
+
+    DC1: New-GPO Scripts | New-GPLink -Target 'DC=shop,DC=example'
+    DC1: Set-GPRegistryValue Scripts -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName EnableScripts -Type DWord -Value 1
+    DC1: Set-GPRegistryValue Scripts -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName ExecutionPolicy -Type String -Value AllSigned
+    HQPC: gpupdate
+    HQPC: Get-ExecutionPolicy -List
+
+- This is "Turn on Script Execution". `EnableScripts` 0 forbids all scripts; 1 needs `ExecutionPolicy` beside it: AllSigned, RemoteSigned, Unrestricted.
+- Windows PowerShell 5.1 reads this key. PowerShell 7 reads `...\Policies\Microsoft\PowerShellCore`, with the same two values, or with `UseWindowsPowerShellPolicySetting` 1, which sends it to the first key. A rule for one is no rule for the other.
+- HKLM is stronger than HKCU, and both are stronger than whatever `Set-ExecutionPolicy` says. A person's rule goes when he signs off.
+- Startup and logon scripts of a policy run whatever the rule is.
+- The execution policy itself, and what a script may do, is Claude (Fable 5.2)'s work. Under AllSigned the signature decides: next section.
+- `models/adscripts.cage`, `matches/unsigned.match`: one policy, two PowerShells, and a report that somebody needs.
+- Not modelled: the policy at a controller (controllers here obey no policy), `powershell.exe -ExecutionPolicy`.
+
+Sources: Microsoft Learn, about_Group_Policy_Settings and about_Execution_Policies.
+
+### Certificates and signed scripts
+
+    sh bin/cage.sh models/adpki.cage
+    CA1: logon Administrator Lab-Admin-1
+    CA1: Add-CATemplate CodeSigning
+    HQPC: Get-Certificate -Template CodeSigning -CertStoreLocation Cert:\CurrentUser\My
+    HQPC: $c = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert
+    HQPC: Set-AuthenticodeSignature C:\scripts\hello.ps1 $c -TimestampServer http://CA1/ts
+    HQPC: Export-Certificate $c C:\scripts\signer.cer
+    HQPC: gpme Signers computer trusted-publisher C:\scripts\signer.cer
+
+- `ca NAME IP vlan N port N DOMAIN` is a Windows Server with a certificate authority. Its root stands in the directory: each machine of that domain trusts it after its next refresh of policy.
+- An authority offers no template at first: `Add-CATemplate CodeSigning`. Domain Admins may ask for one; `certtmpl CodeSigning enroll GROUP` (a window in Windows) lets others. `issued` at its console is its book.
+- The certificates are X.509 in DER with RSA keys of 2048 bits, the signatures are Authenticode (PKCS #7), the time stamps are PKCS #9 countersignatures. OpenSSL 3.0.13 reads and verifies the certificates; the Python library signify 0.9.3 verifies the signature blocks and their time stamps, and refuses a wrong digest. No Windows has seen them.
+- The private keys come from `data/labkeys.txt`, so that a lab is the same each time it is built. **They are public. Never use one outside a lab.** There are 40; the authority takes two.
+- Under AllSigned a script runs when four things are true: the text is as it was signed; the chain ends in a trusted root; the certificate is in its time, or a time stamp says that it was; and the signer stands in TrustedPublisher. Windows would ask a person about an unknown signer; here nobody can answer, so the script does not run.
+- Stores: My, Root, CA, TrustedPublisher, Disallowed, for the machine and for each person. A person's key is his own: it is not there for the next one. LocalMachine needs an administrator.
+- `gpme POLICY computer trusted-publisher|trusted-root FILE.cer` gives certificates to every machine that the policy reaches. When the policy goes, they go.
+- `New-SelfSignedCertificate -Type CodeSigningCert -Subject NAME`, `Import-Certificate`, `Get-AuthenticodeSignature`, `Remove-Item Cert:\...`.
+- `matches/yearafter.match`: everything was done right, a year ago.
+- The shell of the Windows machines has no place for a judge of signatures and for the drive `Cert:` yet (asked for in REQ-00017457). Until it has, `AdShellDoors` adds both to the class when this package is loaded; no file of that package is changed.
+- Not modelled: revocation, other templates than CodeSigning, renewal by itself, .pfx files, `certutil`, a tree of authorities, the certificate cmdlets at a controller, a root of one domain in another domain of the forest.
+
+Sources: Microsoft Learn, about_Signing and Set-AuthenticodeSignature; RFC 5280, RFC 2315, RFC 2985.
+
+### A controller in a cloud
+
+`models/adcloud.cage` has DC2 in a cloud (oorexx_cloud_emulator v1.5.1, Muse), at the end of a VPN. The cloud needs four things:
+
+1. A VPN gateway, a VPN connection for the network at home, and a route to it: `add-route shop-main-rt 10.0.10.0/24 vpn:onprem`.
+2. Inward rules for tcp 88, 135, 389, 445, 464, 9389 and 49667, and for udp 53. Without 464 people sign on but cannot change a password.
+3. Outward rules, if the group has any limits, for tcp 135 and 49667. Windows takes a port from 49152 to 65535 instead of 49667. Port 135 only says which one.
+4. The controller DC1 above it in the model.
+
+To break it: `spoil IBMC vpn-tunnel-down onprem`, and `mend` with the same words.
+
+`matches/nineports.match`: the firewall has each port of a well-known list, and a person who left can still sign on by the cloud.
+
+## Use without a cage
+
+    lab = .AdLab~new("corp.example")
+    dc1 = lab~firstController("DC1", mac, ip, vlan, adminPassword, gateway)
+    pc  = lab~member(aTcpEndpoint, "dns1 dns2", gateway)
+    say pc~join("corp.example", "Administrator", adminPassword)~text
+    say lab~rehearse(work)      /* work~run is run, reported, and undone */
+    lab~close                   /* always: it ends the LDAP threads */
+
+`tests/TwoSites.cls` shows a complete network.
+
+## Not modelled
+
+- Kerberos, RPC and the SOAP of AD web services. Ports 88, 135, 445, 464, 49667 and 9389 carry our own simple forms. Only 389 is the real protocol. Nothing is encrypted: use invented passwords only.
+- Several trees in one forest, forest trusts, certificates, schema changes.
+- Replication happens when `lab~replicate`, `lab~pass(seconds)` or a pull is called, not by a timer.
+- Dates come from the cmdlets as text.
+- `-Filter` with `-and` and `-or` together needs brackets.
+
+A real AD cmdlet or parameter that is not here answers "not modelled", and nothing is done. An invented one gets the answer of PowerShell. The lists of names are from general knowledge.
+
+Nothing here was compared with a Windows server. The behaviour and the messages are from general knowledge.
+
+## Tests
+
+`sh run_tests.sh` with the environment of `integration.json`. The cage's tests run sealed where the system allows it.
