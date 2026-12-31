@@ -1,0 +1,30 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> SQL1
+cage> True
+cage> 
+cage> Msg 50000, Level 16, State 1, Server SQL1, Line 1
+Fault inside this server: Object "a NOSQLSERVERDB2PERSONALITY" does not understand message "CASELESSTEXTS=". (TSqlHouse.cls line 123)
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+Invalid object name 'orders'.
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+Invalid object name 'orders'.
+cage> Invoke-Sqlcmd: Invalid object name 'orders'.
+ Msg 208, Level 16, State 1, Procedure , Line 1.
+cage> Invoke-Sqlcmd: Invalid object name 'orders'.
+ Msg 208, Level 16, State 1, Procedure , Line 1.
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+Invalid object name 'orders'.
+exit code 1
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+Invalid object name 'orders'.
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+Invalid object name 'orders'.
+cage> Msg 50000, Level 16, State 1, Server SQL1, Line 1
+cage> Fault link-down injected on SQL1-cable 
+cage> Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : TCP Provider: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : Login timeout expired.
+Sqlcmd: Error: Microsoft ODBC Driver 17 for SQL Server : A network-related or instance-specific error has occurred while establishing a connection to SQL Server. Server is not found or not accessible. Check if instance name is correct and if SQL Server is configured to allow remote connections. For more information see SQL Server Books Online..
+cage> All faults cleared on SQL1-cable
+cage> Msg 208, Level 16, State 1, Server SQL1, Line 1
+cage> 
