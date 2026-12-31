@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "sd.pli",
+ "sphere": "screen-designer",
+ "version": "0.1-dev24",
+ "title": "PL/I members",
+ "section": "rpg",
+ "summary": "Since 0.1-dev24 a .pli member is checked, run, stepped and tested in the view Programs by the estate's PL/I interpreter (oorexx_pl1_interpreter v0.45, lane rexxmas-pl1) in its PL/I (F) flavour, margins 2 to 72; its files are used as they are. PliEngine.cls maps REFUSE and CONDITION to the line the person wrote; stepping goes through PlBench, which replays from the start. PliLanguage.cls colours, completes and marks column 1, text past 72, TAB, and a comment or string without its end; it marks no word, PL/I having no reserved words. Code and writing of this part: Claude (Sonnet 5.6).",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A member stands alone: no CALL to another member.",
+  "No SYSIN from the view.",
+  "PL/I is not punched for MVS yet, and IBM's compiler has not been compared.",
+  "In the designer page the interpreter is missing until tools/plugins.rex of the designer lays it out."
+ ],
+ "procedure": [
+  "Add NAME pli with New, or a .pli document to the project.",
+  "Check, Run, Step (a line number, +1, -1, start), Test."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/plugins/rpg/PliEngine.cls",
+   "sha256": "2897d79864d1fc0b9af2c9aa460e78bc28ccc051a55ed047b51b49e3f4568b91",
+   "claim": "the engine"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/plugins/rpg/PliLanguage.cls",
+   "sha256": "43cace3b2d3968317694b4cf5af5a8a06640981e0bb846be1684cdf744046438",
+   "claim": "the editor kit"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/tests/t19_pli.rex",
+   "sha256": "6d53f86ebf4836b70f32d2c2120ad91217d96732311d0e96cbca9548185d29c3",
+   "claim": "31 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}

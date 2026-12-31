@@ -1,0 +1,64 @@
+{
+ "kind": "article",
+ "id": "sd.graphics",
+ "sphere": "screen-designer",
+ "version": "0.1-dev24",
+ "title": "Pictures: GDDM on the IBM 5292 Model 2",
+ "section": "graphics",
+ "summary": "Since 0.1-dev8 Gddm400.cls has the graphics routines that an AS/400 program calls, by IBM's names, and draws them on the 5292 Model 2 of the Terminal Machine (Graphics5292.cls, from candidate24 on; it grew out of this package's dev6). Source: Application System/400 GDDM Reference SC41-3718-00 for the calls, 5250 Functions Reference SA21-9247-6 for the orders.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "gddm~call(NAME, array): the array comes back with what is output; Gddm400~signature(NAME) gives the types: I F C, IA FA arrays, IO output",
+  "FSINIT is the first call; without GSWIN x and y go from 0 to 100, with 0,0 at the lower left",
+  "ASREAD sends the page and waits: refused with WAITING until answer(KEY), then called again, as exchange of a screen",
+  "GSSEG sets all attributes back and the position to 0,0",
+  "GDDM's colours are 1 blue 2 red 3 pink 4 green 5 turquoise 6 yellow 7 white; the 5292's own table is another one, so the table is loaded first",
+  "A pel of the 5292 is not square: the screen is 1 by .529663; use GSPS 1,1 for round circles",
+  "Vector letters: GSCM 3, GSLSS 2 NAME ID with IBM's names of the sets (ADMUWGEP is Gothic English; W has own widths, V even ones), GSCS ID, GSCB width height, GSCA cosine sine, GSCH slant; GSQTB measures; the letters are Hershey's",
+  "ScreenWorkstation loads the versioned folder of the Terminal Machine first; the folder without a version is older and has no graphics (this made dev7 fail in Autobuild)",
+  "Characters stand in cells of 6 by 12 pels: window 0 80 0 24 gives columns and lines",
+  "A graphic block stands where the characters of a WRITE TO DISPLAY stand; it is not a structured field; only the first begins with FF",
+  "In the scan of SA21-9247-6 trust the picture of the page, not its text layer (B0 reads as 80)",
+  "The 3270 terminals 3179-G and 3192-G are another thing: 720 by 384 pels, lane gddm"
+ ],
+ "procedure": [
+  "rexx examples/gddm400.rex OUT.svg",
+  "call(\"FSINIT\"), call(\"GSMOVE\",.array~of(0,0)), call(\"GSLINE\",.array~of(100,100)), call(\"ASREAD\",.array~of(0,0,0)), answer(\"F3\"), call ASREAD again, call(\"FSTERM\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/plugins/screens/Gddm400.cls",
+   "sha256": "1518094208c3fc99d9353099d9cc23e09030fd5f8f1318cbb7f9da0b39959ec6",
+   "claim": "the routines"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/tests/t08_gddm.rex",
+   "sha256": "e38086a57b0d7630217ff2201f62a566c38dc87fea0bdcc829d849a5c7b26c5b",
+   "claim": "89 checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/tests/t07_graphics.rex",
+   "sha256": "cc5f4f79e8f203cf406981569015704afe9975f85ab1e611a9a371b4adfc98e8",
+   "claim": "the orders of the 5292"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/examples/gddm400.rex",
+   "sha256": "59e1ac127b9ec250f782ade8c65bf5c457dbb8fa2334ee09610bf31076160063",
+   "claim": "a chart in GDDM calls"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/examples/letters400.rex",
+   "sha256": "f39d9aedbfcd3a7cb0e6d851b2eea3b8d2758cfc6a338743e48ec1a05252ff97",
+   "claim": "a specimen of the letters"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev24/plugins/screens/vector-letters.txt",
+   "sha256": "32e7a18cc5d77da0321c51984b7c13e8edf0b1ccd7d04aabfde350229dd16442",
+   "claim": "the letters and where they come from"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
