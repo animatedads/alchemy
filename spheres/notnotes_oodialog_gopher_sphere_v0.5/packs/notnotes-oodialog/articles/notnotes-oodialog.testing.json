@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.testing",
+ "version": "0.5",
+ "sphere": "notnotes-oodialog",
+ "title": "How it is tested, the results of 0.1-dev5, and what only a phone can show",
+ "summary": "Run by tests/run_tests.rex. t04_signin.rex is sign-in and roles without a screen, 44 checks. t05_signin.steps is the same on the screen. t01_model.rex is the workspace without a screen, 61 checks: views, first documents, form order, replication both ways, a reference, a conflict with both copies kept, files read back, the data folder order (with a stand-in for .Android), Find, the comparison of a conflict, and approval (a revision, replicated, read back, changed since, rejected). t02_ui.steps drives notNotes.rex on ooDialog/WASM in headless Chromium, 412 by 800, including Find, an approval and the conflict viewer. 31 Dec 2026, 0.1-dev5: both model tests and all three screen tests passed with every class taken from the shipped notNotes.rxa; the model tests on native Linux ooRexx 5.4.0 and on ooRexx/WASM 5.3.0. Not tested: a phone (nothing after dev1), native views. Autobuild runs the manifest and the model test; the screen test is run by hand. A trap met in dev3: the variable name result is overwritten by any message sent as an instruction (result~append), so never hold a collection in it.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Say which a result comes from: a phone, the WASM interpreter behind the page, or the native Linux build.",
+  "The screen test's first console line names the interpreter, so t02 has no .expect file: its steps are the test.",
+  "A test that fills a control and reads it back must wait until initDialog has run (wait for a text the dialog sets)."
+ ],
+ "procedure": [
+  "rexx tests/run_tests.rex : the model test, classes from src and ../alchemy_notnotes_v0.1-dev15/src.",
+  "rexx tests/run_tests.rex rxa : the same with every class from notNotes.rxa (what Autobuild runs).",
+  "rexx tests/run_tests.rex rxa OODIALOG_WASM_DIR : and the screen test; OODIALOG_WASM_DIR is oodialog-wasm of animatedads/oorexx."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "f6b5da6c173468df44f93067f68b9f3ea57e0b2206c2bbd0e6da7f2b705412f7",
+   "member": "tests/t01_model.rex",
+   "claim": "The 61 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "d1d16151714e0244ca33bdaefb6d6df0c0390d65b5e0092988a89840352af8a5",
+   "member": "tests/t02_ui.steps",
+   "claim": "The screen steps."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "ace6292faccca2fad5a4f6470fe1bd153d3c18a9c46c99220b2a17df79ac87ed",
+   "member": "tests/run_tests.rex",
+   "claim": "The runner."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "1776196c4020f9b3f6761913909be826ded03ae8ca91e152e3531ca07fd317c4",
+   "member": "evidence/wasm-1-main.png",
+   "claim": "The main window in the test's page."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "96d96be46d4a9f7fa9be8b46d4b00290f1e5cb61731b03e97ec9d227e1591db3",
+   "member": "evidence/wasm-2-new-order.png",
+   "claim": "A new order with its customer."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "5b23197afd02de6105322ffe0178a595f1d0443b67f8bb3bc7cfbd9e9b628b9e",
+   "member": "evidence/wasm-3-conflict.png",
+   "claim": "The conflict box."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "96f03ecb5582b147d3e5167a1d4f43c44e50e242474483c9f061c186a05e6f8c",
+   "member": "README.md",
+   "claim": "Tested and not tested."
+  }
+ ]
+}
