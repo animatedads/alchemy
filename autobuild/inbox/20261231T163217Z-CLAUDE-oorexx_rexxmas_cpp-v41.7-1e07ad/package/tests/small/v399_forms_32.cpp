@@ -1,0 +1,1 @@
+int main(){ std::bitset<8> b("10110010"); std::cout << b.count() << b[1] << b.test(7) << b.to_ulong() << ' ' << (b << 2) << ' ' << (b >> 3) << ' ' << (~b) << ' ' << b.to_string() << b.any() << b.none() << b.all() << b.size(); b.flip(0); b.set(2); b.reset(7); std::cout << ' ' << b << (b & std::bitset<8>(0x0f)) << (b ^ std::bitset<8>(255)); return 0; }

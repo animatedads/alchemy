@@ -1,0 +1,1 @@
+int main(){ std::string s = "dcba"; std::sort(s.rbegin(), s.rend()); std::cout << s; std::vector<int> v{3,1,2}; std::sort(v.rbegin(), v.rend()); for (int x : v) std::cout << x; std::string t = "hello"; std::reverse(t.begin()+1, t.end()); std::cout << t; return 0; }

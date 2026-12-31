@@ -1,0 +1,1 @@
+unsigned r(unsigned x,int k){ return (x<<k)|(x>>(32-k)); } int main(){ unsigned a=0x80000001u; std::cout<<(a>>28)<<" "<<(a<<4)<<" "<<r(a,4)<<" "<<r(0x80000001u,4)<<" "<<(0x80000001u>>28)<<" "<<0xFFFFFFFF<<" "<<0x1FFFFFFFF; return 0; }

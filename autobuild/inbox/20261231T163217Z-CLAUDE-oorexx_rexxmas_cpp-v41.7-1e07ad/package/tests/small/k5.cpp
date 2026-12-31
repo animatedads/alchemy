@@ -1,0 +1,2 @@
+#include <cmath>
+int main(){ float f=0.1f; double d=f; std::cout<<(f==0.1)<<(f==0.1f)<<(d==f)<<" "; float s=0; for(int i=0;i<10;i++) s+=f; std::cout<<(s==1.0f)<<(s<1)<<" "<<(int)(0.29*100)<<(int)(4.35*100)<<(int)(1.1f*10)<<" "; std::cout<<std::abs(-7)/2<<" "<<std::abs(-7.0)/2<<" "<<16777216.0f+1.0f<<" "<<7/2*2.0<<" "<<1.f+.5f<<" "<<5/2.<<" "<<-7/2<<-7%3; double x=1; x/=3; x++; --x; std::cout<<" "<<x<<" "<<(x==1.0/3); return 0; }

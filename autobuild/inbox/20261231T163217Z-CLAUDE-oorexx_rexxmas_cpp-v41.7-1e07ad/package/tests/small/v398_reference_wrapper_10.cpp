@@ -1,0 +1,1 @@
+int main(){ std::string s = "a", t = "b"; std::reference_wrapper<std::string> r(s); r.get() += "x"; std::cout << s << r.get().size(); r = t; std::cout << r.get() << s; const int k = 4; std::reference_wrapper<const int> c = k; std::cout << c + 1 << c.get(); std::reference_wrapper<int> q = std::ref(const_cast<int&>(k)); auto w = q; std::cout << w.get(); return 0; }
