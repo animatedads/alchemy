@@ -1,0 +1,16 @@
+kind as400
+rank 30
+title AS/400 (AlchemyOS4)
+group Midrange and mainframe
+icon midrange
+console cl
+base OS4
+long 8
+words = empty
+words {shop} = with the sample shop
+pair PowerHA: a cluster with a mirrored library SHOPHA, and one address that goes with the primary system
+users An ordinary user (*USER) for people. In a cage every password is SESAME.
+note Sign on at a terminal as QSECOFR, password SESAME. For a clerk make a user with the tool user, and sign on as that one.
+try WRKACTJOB
+try DSPLIBL
+try DSPCLUINF

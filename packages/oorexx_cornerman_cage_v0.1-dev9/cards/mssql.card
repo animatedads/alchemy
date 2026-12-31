@@ -1,0 +1,11 @@
+kind mssql
+rank 46
+title Database (SQL Server)
+group Computers
+icon server
+console powershell
+base SQL
+uses CageMsSqlServer.cls
+words Windows Server 2022 with PowerShell 7.4. = Windows Server 2022
+note Ganger, a SQL Server lookalike, listens on port 1433. Use sqlcmd from a Windows or a Linux machine, user sa.
+try sqlcmd -S localhost -U sa -Q "select @@version"
