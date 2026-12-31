@@ -1,0 +1,78 @@
+# t09_wide: the desktop layout, purchase requests, and the Ask line.  Coding: Claude (Opus 5.6).
+viewport 1280 860
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Purchase Requests
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-lv >> text=Build server
+click .ood-lv >> text=Build server
+sleep 800
+expect document.querySelector('.ood-dlg textarea').value.includes('Amount: 4200') ==> True
+shot nn_30_wide
+fill .ood-dlg >> nth=0 >> input >> nth=0 => requests over 1000
+wait .ood-static >> text=Press Go to ask that.
+click .ood-dlg >> nth=0 >> button >> text=Go
+wait .ood-static >> text=1 document on PHONE where Amount > 1000
+shot nn_31_ask_view
+fill .ood-dlg >> nth=0 >> input >> nth=0 => refer build server
+click .ood-dlg >> nth=0 >> button >> text=Go
+wait .ood-dlg:has(.ood-title:has-text("notNotes asks")) >> text=Who should decide it?
+fill .ood-dlg:has(.ood-title:has-text("notNotes asks")) input => manager
+click .ood-dlg:has(.ood-title:has-text("notNotes asks")) button >> text=OK
+wait .ood-dlg:has(.ood-title:has-text("notNotes asks")) >> text=Ask MANAGER to decide Build server?
+shot nn_32_ask_confirm
+click .ood-dlg:has(.ood-title:has-text("notNotes asks")) button >> text=Yes
+wait .ood-static >> text=MANAGER was asked to decide Build server.
+fill .ood-dlg >> nth=0 >> input >> nth=0 => set quantity of desk lamps to 1000
+click .ood-dlg >> nth=0 >> button >> text=Go
+wait .ood-dlg:has(.ood-title:has-text("notNotes asks")) >> text=Set Quantity of Desk lamps to 1000?
+click .ood-dlg:has(.ood-title:has-text("notNotes asks")) button >> text=Yes
+wait .ood-static >> text=The amount is over the most this supplier may take
+shot nn_33_rule_said_no
+# MANAGER finds it, looks at why, and approves
+click .ood-dlg >> nth=0 >> button >> text=Sign out FIELD
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => MANAGER - Manager
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-dlg button >> text=Sign out MANAGER
+select .ood-dlg >> nth=0 >> select >> nth=1 => Referred to me
+wait .ood-lv th >> text=Why
+click .ood-lv >> text=Build server
+click .ood-dlg >> nth=0 >> button >> text=Open
+wait .ood-title >> text=Request
+sleep 500
+shot nn_34_request
+click .ood-dlg >> nth=1 >> button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => What the rules say
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
+wait .ood-title >> text=What the rules say
+click .ood-dlg:has(.ood-title:has-text("What the rules say")) .ood-lv >> text=large or urgent
+sleep 500
+expect document.querySelectorAll('.ood-dlg')[2].querySelector('textarea').value.includes('Amount = 4200') ==> True
+shot nn_35_why
+click .ood-dlg:has(.ood-title:has-text("What the rules say")) button >> text=Close
+click .ood-dlg >> nth=1 >> button >> text=Approve
+wait .ood-static >> text=Saved
+click .ood-dlg >> nth=0 >> button >> text=Journal
+wait .ood-title >> text=Journal
+wait .ood-dlg:has(.ood-title:has-text("Journal")) .ood-lv >> text=approved
+click .ood-dlg:has(.ood-title:has-text("Journal")) .ood-lv >> text=approved
+click .ood-dlg:has(.ood-title:has-text("Journal")) button >> text=Is it unchanged?
+sleep 6000
+expect document.querySelectorAll('.ood-dlg')[1].querySelector('textarea').value.startsWith('Every line is as it was written') ==> True
+shot nn_36_journal
+click .ood-dlg:has(.ood-title:has-text("Journal")) button >> text=Close
+click .ood-dlg >> nth=0 >> button >> text=Close
