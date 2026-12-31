@@ -1,0 +1,28 @@
+200 content-length=<11> x-a=<1, 2> x-long=<a b>
+body 11 'hello world'
+loader gone
+left 0
+200 transfer-encoding=<Chunked>
+body 23 'Wikipedia in 
+
+chunks'
+loader gone
+left 0
+404
+body 13 'until the end'
+loader gone
+left 0
+204
+body 0 ''
+loader gone
+left 0
+error 10 SPDY what under 1
+loader gone
+left 0
+error 20 bad header 'broken' under 2
+loader gone
+left 0
+200 content-length=<9>
+error 40 closed early under 4
+loader gone
+left 0

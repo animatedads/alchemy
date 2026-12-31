@@ -1,0 +1,44 @@
+From: tom@example.org
+Subject: =?utf-8?B?Q2Fmw6kgbWVudSDigJQgd2VlayA1Mg==?=
+X-Long: one two three four five six seven eight
+ nine ten eleven twelve
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Caf=C3=A9 =3D good=20
+A line that is quite a bit longer than the seventy-six columns that one is =
+allowed to use.
+end
+====
+From: tom@example.org
+Subject: =?utf-8?B?Q2Fmw6kgbWVudSDigJQgd2VlayA1Mg==?=
+X-Long: one two three four five six seven eight
+ nine ten eleven twelve
+Content-Type: multipart/mixed; boundary="=_1_="
+
+--=_1_=
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Caf=C3=A9 =3D good=20
+A line that is quite a bit longer than the seventy-six columns that one is =
+allowed to use.
+end
+--=_1_=
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="raw.bin"
+Content-Transfer-Encoding: base64
+
+ACVKb5S53gMoTXKXvOEGK1B1mr/kCS5TeJ3C5wwxVnugxeoPNFl+o8jtEjdcgabL8BU6X4SpzvMY
+PWKHrNH2G0Bliq/U+Q==
+--=_1_=
+Content-Type: text/plain
+Content-Disposition: attachment; filename="hi.txt"
+Content-Transfer-Encoding: base64
+
+aGk=
+--=_1_=--
+====
+Café menu — week 52 | one two three four five six seven eight nine ten eleven twelve | 1
+raw.bin (application/octet-stream, 70) 1
+hi.txt (text/plain, 2) 1

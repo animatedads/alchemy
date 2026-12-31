@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#include <math.h>
+@interface Q:NSObject{ NSMutableArray*a; NSCondition*c; } -(void)put:(id)x; -(id)take; @end @implementation Q -(id)init{ if((self=[super init])){ a=[NSMutableArray new]; c=[NSCondition new]; } return self; } -(void)put:(id)x{ [c lock]; [a addObject:x]; [c signal]; [c unlock]; } -(id)take{ [c lock]; while(!a.count) [c wait]; id x=a[0]; [a removeObjectAtIndex:0]; [c unlock]; return x; } @end
+int main(){ @autoreleasepool{ Q*q=[Q new]; dispatch_group_t g=dispatch_group_create(); dispatch_group_async(g,dispatch_get_global_queue(0,0),^{ for(int i=0;i<4;i++) [q put:@(i*i)]; }); int s=0; for(int i=0;i<4;i++) s+=[[q take] intValue]; dispatch_group_wait(g,DISPATCH_TIME_FOREVER); printf("%d\n",s); NSConditionLock*l=[[NSConditionLock alloc] initWithCondition:0]; dispatch_async(dispatch_get_global_queue(0,0),^{ [l lock]; puts("made"); [l unlockWithCondition:1]; }); [l lockWhenCondition:1]; puts("used"); [l unlockWithCondition:0]; printf("%ld\n",(long)l.condition); } return 0; }
