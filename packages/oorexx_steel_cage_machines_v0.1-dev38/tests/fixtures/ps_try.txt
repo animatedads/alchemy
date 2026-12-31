@@ -1,0 +1,12 @@
+try { throw 'boom' } catch { "caught: $_" } finally { 'cleanup' }	6361756768743a20626f6f6d0a636c65616e75700a
+try { 'fine' } catch { 'no' } finally { 'always' }; 'after'	66696e650a616c776179730a61667465720a
+try { try { throw 'inner' } finally { 'f1' } } catch { "outer got $_" }	66310a6f7574657220676f7420696e6e65720a
+try { throw 'a' } catch { $_.Exception.Message }	610a
+try { 1/0 } catch { 'div' }	6469760a
+try { [int]'x' } catch { 'cast' }	636173740a
+try { 'one'; throw 'stop'; 'two' } catch { 'three' }; 'four'	6f6e650a74687265650a666f75720a
+foreach ($n in 1,2,3) { try { if ($n -eq 2) { throw "bad $n" }; "ok $n" } catch { "caught $_" } }	6f6b20310a6361756768742062616420320a6f6b20330a
+try { throw 'x' } catch { 'c1' } finally { 'f' }; try { 'y' } finally { 'g' }	63310a660a790a670a
+function f { throw 'from f' }; try { f } catch { "got $_" }	676f742066726f6d20660a
+try { try { throw 'deep' } catch { "inner $_"; throw 'again' } } catch { "outer $_" }	696e6e657220646565700a6f7574657220616761696e0a
+$e = 'none'; try { throw 'set' } catch { $e = "$_" }; $e	7365740a
