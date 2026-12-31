@@ -1,0 +1,20 @@
+OFFICE: Invoke-Command -ComputerName FILESRV { hostname }
+OFFICE: Invoke-Command -ComputerName FILESRV { Set-Content C:\report.txt 'made from OFFICE' }
+FILESRV: Get-Content C:\report.txt
+OFFICE: Test-Path C:\report.txt
+OFFICE: $s = New-PSSession FILESRV
+OFFICE: Invoke-Command -Session $s { $n = 7 }
+OFFICE: Invoke-Command -Session $s { $n * 6 }
+OFFICE: (Get-PSSession).State
+OFFICE: Enter-PSSession FILESRV
+OFFICE: hostname
+OFFICE: exit
+OFFICE: hostname
+OFFICE: Invoke-Command -ComputerName WEB { hostname }
+cut FILESRV
+OFFICE: Invoke-Command -Session $s { $n }
+OFFICE: (Get-PSSession).State
+OFFICE: Invoke-Command -ComputerName FILESRV { hostname }
+mend FILESRV
+OFFICE: Invoke-Command -ComputerName FILESRV { hostname }
+quit
