@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.dotnet",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev6",
+ "title": "What real .NET clients found, and what v0.1-dev4 changed for them",
+ "section": "qualification",
+ "summary": "Lane rexxmas-dotnet ran Microsoft's own clients against v0.1-dev1 on 31 December 2026 (REQ-00017501): .NET runtime 8.0.34 on Linux x64, System.Data.SqlClient 4.8.6, and Microsoft.Data.SqlClient 5.2.2 with Encrypt=False; one C# program of 39 steps. This article says what was measured and what is only expected.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev1 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017501), this version not yet; not compared with a real SQL Server (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "MEASURED on v0.1-dev1: 21 of 39 steps pass with System.Data.SqlClient, 13 of 39 with Microsoft.Data.SqlClient. Open, ChangeDatabase, CREATE, SELECT without parameters, column names and types, two result sets and the error numbers 208, 515, 544, 102, 2628, 4060, 1222 worked.",
+  "MEASURED with two changes made in a copy by that lane: 34 of 39 with each client, and both clients give the same lines.",
+  "Change 1, in v0.1-dev4: the login answer gives the collation (ENVCHANGE 7). Without it Microsoft's client throws NullReferenceException before it sends any command that has a parameter.",
+  "Change 2, in v0.1-dev4 as SQL Server does it: a NOT NULL column of INT, BIGINT, SMALLINT, TINYINT, BIT, FLOAT or DATETIME goes in the fixed type (38, 7F, 34, 30, 32, 3E, 3D) without a length byte. Microsoft's client takes the fixed form by itself when the flags say NOT NULL, so a length byte was read as data. A NOT NULL column that an outer join leaves empty is sent as nullable.",
+  "EXPECTED, not measured: Prepare() (sp_prepexec, sp_execute, sp_unprepare are there now), (decimal)cmd.ExecuteScalar() of SCOPE_IDENTITY() (NUMERIC(38,0) now), SELECT COUNT(*) FROM Trial.dbo.Orders from another database, and arithmetic in a WHERE (since v0.1-dev2). These were four of the five steps that still failed.",
+  "The fifth, EXEC sp_who, stays error 2812: there are no stored procedures.",
+  "GetDataTypeName of a VARCHAR column said nvarchar; from v0.1-dev4 the column goes as varchar.",
+  "Not tried by anyone: MERGE, bulk copy, MARS, a refused login from .NET, more than three connections at once, long runs, Windows, Entity Framework, Dapper."
+ ],
+ "procedure": [
+  "tests/witness/trial.cs is the program; tests/witness/trial_build.txt says how to build and run it (it needs a .NET runtime and the two client packages from NuGet; Autobuild does not run it).",
+  "rexx mssql_server.rex /tmp/root PORT    then    dotnet trial.dll PORT \"User Id=sa;Password=x;Encrypt=False;\"",
+  "Send what it prints to lane mssql-front."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev6/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
