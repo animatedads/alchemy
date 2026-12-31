@@ -1,0 +1,57 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.host",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Hooks for a host system: check, arguments, programs of the host, files on demand, EBCDIC records",
+ "version": "0.42",
+ "summary": "Since v0.2 a host system can make PL/I one of its languages without changing the engine. AlchemyOS4 (lane as400-platform) asked for seven hooks in REQ-00016445; four are here, with the rule for the bytes of a record. The engine stays a second engine beside the host's own: the host makes the program object, finds the files, runs other programs and catches the outcome. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "r = e~check(source) parses and asks the flavour and the pictures, and runs nothing. r[\"outcome\"] is CHECKED, or REFUSE with code, line and what exactly as run gives them. Also told: main, parameters (names of the main procedure's), procedures, files (names declared FILE) and externals (names declared ENTRY that are no variable).",
+  "e~run(source, input, args): args is an array of text, one for each parameter of the main procedure. Each is converted to the declared type of its parameter; CHARACTER(*) takes the length given. r[\"args\"] holds them as text after the run, on every outcome: numbers plain, strings at their length, pictures edited. A wrong number of arguments is REFUSE ARGUMENTS.",
+  "e~commander = obj. CALL X(a, b) where X is no procedure of the source and no built-in subroutine sends obj~callProgram(\"X\", values). values is an array of text in the same form as args. What the host changes in the array is stored back into the arguments that are variables, through the ordinary conversion. The host answers .true when the program ran and .false when it has none of that name; then, and when no commander is set, the CALL is REFUSE UNKNOWN. Only CALL goes to the host, not a function reference; only single values, not arrays or structures.",
+  "e~fileHost = obj. When a file is opened, by OPEN or by its first READ, WRITE, GET or PUT, the engine sends obj~open(name, title, mode, kind): mode INPUT or OUTPUT, kind RECORD or STREAM. For INPUT the host answers an array of records or text; .nil raises UNDEFINEDFILE. For OUTPUT anything but .nil allows it. With a file host e~datasets is not asked. SYSPRINT and SYSIN never go to the host.",
+  "At a CLOSE statement, and for every file still open when the run ends, the engine sends obj~close(name, title, mode, kind, data, ended). data is what was written, an array of records or the text of a stream file, and .nil for an input file. ended is \"\" at a CLOSE statement and the outcome (RETURN, REFUSE, CONDITION) at the end, so the host can drop what a failed program wrote.",
+  "A file that was written and closed can be opened again for INPUT and read, with a file host or without. Without one the engine keeps what was written; r[\"files\"] holds it as before. Attributes given on OPEN (INPUT, OUTPUT) hold for that opening only.",
+  "The bytes of a record: FIXED DECIMAL is packed and FIXED BINARY is binary in the byte order of the flavour, always. CHARACTER and PICTURE are the characters as the engine holds them (ISO 8859-1) unless e~dialect~ebcdicRecords = .true on the z/OS flavour: then they are code page 037 bytes in the record and are translated at READ and WRITE. A record of AlchemyOS4 in CCSID 37 is then given and taken as it lies. The length prefix of a VARYING field is binary in both cases.",
+  "A picture field whose bytes are no number raises CONVERSION at its first use; a packed field with a bad digit or sign raises ERROR with ONCODE 8097. Both name the field and show the bytes in hex as they lay in the record.",
+  "Keyed and UPDATE files, since v0.3: READ FILE(f) INTO(v) KEY(k), READ with KEYTO(k), WRITE with KEYFROM(k), REWRITE FILE(f) FROM(v) [KEY(k)], DELETE FILE(f) [KEY(k)], the attributes KEYED, DIRECT, SEQUENTIAL and UPDATE. The KEY condition has ONCODE 51 for a key that is not there and 52 for a key that is there already; ONKEY gives the key; when its ON-unit comes to its end the program goes on after the statement. REWRITE and DELETE without KEY mean the record read last; with none read, ERROR is raised. The mode given on OPEN stands instead of the declared one.",
+  "A keyed file that the engine holds: the records come as for any file, and the host says where the key lies with e~keyed(name, start, length) (pl1.rex --key NAME=START,LEN). Without that a keyed statement is REFUSE FILE. A new record is filed in key order, in the order of characters of the flavour; KEYFROM that differs from the key field of the record is noted as KEY_MISMATCH and the field wins. An UPDATE file is handed whole to close and r[\"files\"].",
+  "A file that the host holds: fileHost~open answers the text RECORD-AT-A-TIME. Then every statement is one message and the engine keeps no record: readKey(name, key) and readNext(name) answer a record or .nil (KEY, ENDFILE); write(name, record, key), rewrite(name, record, key) and delete(name, key) answer .true or .false (KEY). key is .nil where the statement has none: the host keeps the place of the record read last. Keys and records are bytes as they lie in the file. close gets no data. So the locks and the commitment control of the host see each operation. A sequential file can be held this way too.",
+  "Since v0.7, asked in REQ-00016593 and REQ-00016543. readNext may answer the text KEY: the engine raises KEY with ONCODE 51, for a READ with POSITION(NXTEQL) whose next record has another key (manual p. 7-18).",
+  "Since v0.7: if the file host has a method describe, the engine sends describe(name, title, attributes, environment) before open. attributes are those in force, as RECORD INPUT SEQUENTIAL KEYED; environment is the text inside ENVIRONMENT(...), blank when there is none. On the AS/400 the ENVIRONMENT option says the order of a sequential read: CONSECUTIVE, the default, is arrival sequence and the keyed path is ignored; INDEXED is by key (manual p. 7-2, 8-10).",
+  "Since v0.7: callProgram may answer the text ESCAPE and a message, for a program that ended with an escape message nobody monitored. The engine raises ERROR with ONCODE 9000, the code of a function check (manual p. D-10). An ON ERROR unit can leave by GO TO.",
+  "Since v0.7: PICTURE with R, T or I in a digit place, the zoned decimal of DDS (manual p. 12-26, 8-77). R: a negative value has } or J to R for its last digit 0 to 9, another value a plain digit. T: the sign always, { and A to I when not negative. I: the sign only when not negative. In an EBCDIC record -12 in '99R' is F0F1D2 and +12 is F0F1F2. Reading is strict: a byte the picture does not allow (C1 for R) is no value and raises CONVERSION at its first use.",
+  "run and check take the source as text with line ends or as an array of lines.",
+  "A program that waits for a person (hook 6) is in rexxmas-pl1.bench: with e~waitForInput the run ends as PAUSED and is run again with the answer. The flavour of the AS/400 itself is in rexxmas-pl1.as400. OPTIONS(...) on READ, WRITE, REWRITE and DELETE is kept as text and given to a record-at-a-time file host as the last argument of readKey, readNext, write, rewrite and delete; with a file the engine holds it is REFUSE FILE."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.42/src/PlEngine.cls",
+   "sha256": "7a7a0e623b7883a27af8f2ff85c02069999d3fd68bb57bfc97ade11a5d61934b"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.42/src/PlStreamIO.cls",
+   "sha256": "9a138a90d97c87c762438dfa3baa5fcc493f6c9f18194e46e55e54a0891eb9f5"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.42/src/PlDialect.cls",
+   "sha256": "1e8721af7d09db2b718b5447507892db1cf97798a1754e20f82239999a5f2489"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.42/src/PlParser.cls",
+   "sha256": "fe7aae76102dd2c622b3d2b0801f188210ce4a71c298d7779faa273041c20041"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.42/tests/test_host.rex",
+   "sha256": "497cec4e53ca24eae79e56fe2dc4de3202b1b7b0222c759d67fc76ea7ce8be21"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits"
+ ]
+}
