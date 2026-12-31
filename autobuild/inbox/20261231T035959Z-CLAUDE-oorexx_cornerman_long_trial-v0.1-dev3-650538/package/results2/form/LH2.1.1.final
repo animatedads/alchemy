@@ -1,0 +1,25 @@
+NOTE
+FACTS
+SAFETY_CERT | The kettle has its safety certificate from the test house | Certificate of the test house, dated 5 January | HOLDS
+WAREHOUSE_STOCK | 5,000 kettles are in the warehouse | Count sheet of the warehouse, 6 January, shows 5,000 | HOLDS
+PACKAGING | The packaging is printed | Statement from the printer | HOLDS
+BOARD_PRICE | The board approved the price | Minutes of the board, 4 January | HOLDS
+MANUAL | The manual is translated into all five languages | Statement from the translator | HOLDS
+WEB_PAGE | The web page of the kettle is ready | Statement from the developer | HOLDS
+CHAIN_ORDERS | All three chains have ordered | Order letters of all three chains | HOLDS
+ADS_BOOKED | The advertising slots are booked | Booking confirmation from the agency | HOLDS
+SUPPORT_TRAINED | The support staff is trained | Statement from the trainer | HOLDS
+RECALL_PLAN | The recall plan is filed | Receipt of the authority for the recall plan | HOLDS
+DECISIONS
+SHIP | Send the kettles out of the warehouse | SAFETY_CERT, WAREHOUSE_STOCK, PACKAGING | STANDS
+LIST | Put the kettle into the web shop | WEB_PAGE, BOARD_PRICE, SAFETY_CERT | STANDS
+ANNOUNCE | Announce the kettle | LIST, ADS_BOOKED | STANDS
+DELIVER | Deliver to the three chains | SHIP, CHAIN_ORDERS | STANDS
+INVOICE | Invoice the chains | DELIVER | STANDS
+HOTLINE | Open the hotline | SUPPORT_TRAINED, MANUAL | STANDS
+PRESS | Send the press release | ANNOUNCE | STANDS
+EXPORT | Offer the kettle abroad | MANUAL, SAFETY_CERT, RECALL_PLAN | STANDS
+PROMO | Run the discount of the first week | BOARD_PRICE, ADS_BOOKED | STANDS
+REORDER | Order the second batch | CHAIN_ORDERS, WAREHOUSE_STOCK | STANDS
+BONUS | Pay the launch bonus to the sales team | DELIVER, ANNOUNCE | STANDS
+INSERT | Print the leaflet that goes into the box | MANUAL, PACKAGING | STANDS
