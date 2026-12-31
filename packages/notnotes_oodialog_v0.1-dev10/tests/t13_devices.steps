@@ -1,0 +1,47 @@
+# t13_devices: a copy given, a conflict settled, a device that joins.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => (join another device)
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=Join another device
+fill .ood-dlg input >> nth=0 => no-such-file
+fill .ood-dlg input >> nth=1 => ABCD
+fill .ood-dlg input >> nth=2 => Laptop
+click .ood-dlg button >> text=Join
+wait .ood-static >> text=The code has 20 letters
+fill .ood-dlg input >> nth=1 => abcd efgh jklm npqr stuv
+click .ood-dlg button >> text=Join
+wait .ood-static >> text=There is no such file.
+shot nn_40_join
+click .ood-dlg button >> text=Cancel
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Site Visits
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Site Visits
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Other devices
+click .ood-dlg >> nth=1 >> button >> text=OK
+wait .ood-title >> text=Other devices
+click .ood-dlg >> nth=1 >> button >> text=Give a copy
+sleep 9000
+expect document.querySelectorAll('.ood-dlg')[1].querySelector('textarea').value.includes('Site-Visits-PHONE') ==> True
+shot nn_41_devices
+fill .ood-dlg >> nth=1 >> input >> nth=1 => README.md
+click .ood-dlg >> nth=1 >> button >> text=Take this copy
+sleep 600
+expect document.querySelectorAll('.ood-dlg')[1].querySelector('textarea').value.includes('There is no such file') ==> True
+click .ood-dlg >> nth=1 >> button >> text=Close
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Close notNotes
+click .ood-dlg >> nth=1 >> button >> text=OK
