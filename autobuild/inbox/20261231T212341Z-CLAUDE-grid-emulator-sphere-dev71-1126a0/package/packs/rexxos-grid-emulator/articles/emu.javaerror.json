@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "emu.javaerror",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev71",
+ "title": "dev71: an uncaught Java exception is an error, and Java messages of 1 MiB",
+ "section": "model",
+ "summary": "When an exception left a Java job, the guest answered 0 with no error code and the parent handed that on as OK with the result 0. dev71 reads the last line of the guest log (\"UNCAUGHT class\") and gives REXX_ERROR with \"uncaught exception\" and the class. A Java job that asks its MI while it runs now sends and gets up to 1 MiB in one message (4096 bytes before), when the guest is Java µMI dev78: the parent writes code 17 into the DOWN header before the run.",
+ "authority": "architecture Tom Dyer; Java guest and its wide slot Muse (Muse Spark 1.3); parent, tests and writing Claude (Opus 5.6), grid chat",
+ "invariants": [
+  "An OK of a Java job from dev70 or before does not prove that the job ended without an exception",
+  "A job that returns 0 and itself prints a last line UNCAUGHT and one word is taken for an error, until the guest sets its error field",
+  "One request holds 1 MiB to the MI and 8 MiB back; dev78 itself holds an answer of 2,000,000 bytes and not one of 2,500,000",
+  "dev71 and rexxos_umi_guest_bundles v0.1-dev10 go together; dev71 refuses the Java guest of dev9"
+ ],
+ "procedure": [
+  "tests/unit_umi_mixed.rex: search dev71"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev71/src/UmiNativeHost.cls",
+   "sha256": "8a1439b6649421e93c31021e40e7db860d0bb46a97706df8f82619a00e932456",
+   "claim": "the parent: judge and message"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev71/tests/unit_umi_mixed.rex",
+   "sha256": "c6ac8181b37de5f63726b6ccdb879cedaa2b38ac5131b05e003e267507b405ef",
+   "claim": "the checks"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev10/README.md",
+   "sha256": "da92091c9bc4b7c4e0fc3396f07ea7353f099a36cd9563c9cd2e4c4742e9549e",
+   "claim": "which guest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev71/tests/FULL_RUN.txt",
+   "sha256": "dac65a76491a208ea1fef9dcb1761eeb13f96bdff6ed99c7d54a9bcbf298378b",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev71/README.md",
+   "sha256": "ac11a90e4bc8fb13f69677895f32f4762cffca363c9155d793fa1d84509a483b",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.javamessages",
+  "emu.bigtransfer"
+ ],
+ "qualification_boundaries": {
+  "status": "dev71 Autobuild PASS 20261231T210529Z-a0e925802e61-eed9939d",
+  "field": "QEMU without KVM; not on a node"
+ }
+}

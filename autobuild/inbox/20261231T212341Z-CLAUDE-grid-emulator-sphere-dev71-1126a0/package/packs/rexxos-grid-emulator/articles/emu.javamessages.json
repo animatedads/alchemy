@@ -1,0 +1,68 @@
+{
+ "kind": "article",
+ "id": "emu.javamessages",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev69",
+ "title": "dev69: a Java µMI asks its MI while it runs",
+ "section": "model",
+ "summary": "The message slot of mailbox ABI 2 (emu.messageslot) serves the Java personality too. In the job: org.netrexx.umi.UmiService.call(\"OP\", bytes) or with a string; an error of the MI is a UmiServiceException. In the MI: the same handler object as for ooRexx, umiOps and umiService(op, data), as the last argument of run. The parent puts the generation and invocation of the run in the slot of DOWN, sequence 0, before it publishes the job: by that marker the guest knows that its MI answers. The two classes are pinned in the guest bundle and sent along as slots unless the job brings its own. The guest is Java µMI dev70.",
+ "authority": "architecture Tom Dyer; Java guest, exchange in the guest and the two classes Muse (Muse Spark 1.3); parent, tests and writing Claude (Opus 5.6), grid chat; native ooRexx guest ChatGPT",
+ "invariants": [
+  "A run without a handler: the guest refuses the call at once (IllegalStateException), it does not wait",
+  "An operation the MI does not offer ends the run",
+  "One call at a time in a guest; requests to 1 MiB, answers to 8 MiB",
+  "More than 64 classes and slots together are refused",
+  "Not for the Python, Rust, GA and cREXX guests yet, and not through the µMI starter, whose kit has the ooRexx guest only",
+  "Since dev71 one message holds up to 1 MiB: emu.javaerror"
+ ],
+ "procedure": [
+  "h=.UmiNativeHost~new(name, dir, 16, .nil, \"java\"); sha=h~load(umiJarOf(classes)); r=h~run(sha, \"method\", job, step, attempt, \"7\", ms, \"\", handler)",
+  "examples/java/UmiMessageTest.java: small, large, failing and forbidden requests"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev69/src/UmiNativeHost.cls",
+   "sha256": "627dd019f04774eb5684f0f120c77e21128cdb81dca8c51088aba910ddbc65eb",
+   "claim": "the parent"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev69/examples/java/UmiMessageTest.java",
+   "sha256": "f0bff4dfc2424c4c527de37229c22dbfc0d826333242bf34fc04af65ea1955f8",
+   "claim": "the job"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev69/tests/unit_umi_mixed.rex",
+   "sha256": "0799e14c5a9961aec267b378bef120208b1450734590733e8678a907edc68549",
+   "claim": "the checks"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev8/README.md",
+   "sha256": "b7da9e29db8009d0ff020a7ef7c7bc1ff50e538fc7614e03fd49d837195b5095",
+   "claim": "which guest, and how it was built"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev8/java/PROFILE.md",
+   "sha256": "86e785b0e9df512f8a3fbac659185960bf28d3e27be2eaa795f14fdaebde9120",
+   "claim": "what the Java guest has and has not"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev69/tests/FULL_RUN.txt",
+   "sha256": "061754a1689ae95074d5fa69c8585453fa6cf5fa463490842b28783a64f75c00",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev69/README.md",
+   "sha256": "e1ddb3bba3dc659760ac819bdbd8febfb4dbd54e371121b364c7e3ef82434a29",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.messageslot",
+  "emu.starter",
+  "emu.bank"
+ ],
+ "qualification_boundaries": {
+  "status": "dev69 Autobuild PASS 20261229T005354Z-4f67c896734e-5eab2afd",
+  "field": "QEMU without KVM; not on a node"
+ }
+}
