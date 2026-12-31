@@ -828,7 +828,23 @@ JTRIM    LA    R14,0(R5,R6)
          BH    JTRIMMED
          BCT   R5,JTRIM
          B     JEXIT
-JTRIMMED CLC   0(2,R6),JD
+JTRIMMED CLI   0(R6),C'$'
+         BNE   JEXIT
+         CH    R5,JFIVE            $xJ'name' of z/OS is $x'name' here:
+         BL    JNOJ                the J is taken out
+         CLC   2(2,R6),JJQ
+         BNE   JNOJ
+         LR    R14,R5
+         SH    R14,JFOUR+2
+         EX    R14,JSHIFT
+         LA    R15,0(R5,R6)
+         BCTR  R15,0
+         MVI   0(R15),C' '
+         CLI   1(R6),C'D'          a display: its answer as on z/OS
+         BE    JARM
+         B     JEXIT
+JSHIFT   MVC   2(0,R6),3(R6)
+JNOJ     CLC   0(2,R6),JD
          BNE   JEXIT
          LA    R8,2(,R6)
          CLI   0(R8),C' '
@@ -896,6 +912,8 @@ JFOUR    DC    H'4'
 JTWO     DC    H'2'
 J100     DC    H'126'
 JD       DC    C'$D'
+JJQ      DC    C'J'''
+JFIVE    DC    H'5'
 JDQ      DC    C'$DQ'
 JDN      DC    C'$DN'
 JFCMD    DC    H'15',H'0',C'F AOSZ,D JQ'
@@ -1219,6 +1237,8 @@ JQW9     LA    R5,LBUF
          L     R15,WP+8
          CLC   0(7,R15),=C'PERCENT'
          BE    JQSPL
+         CLC   0(8,R15),=C'JOB NOT '   name JOB NOT FOUND
+         BE    JQNONE
          CH    R7,=H'6'
          BL    JQW10
          CLC   0(8,R15),=C'AWAITING'

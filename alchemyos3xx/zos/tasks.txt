@@ -105,6 +105,45 @@ O | D A,L | JES2 | console
 O | D U,DASD,ONLINE | TK5RES | console
 O | D J,JES2 | JES2 | console
 O | D R,L | IEE112I || NO OUTSTANDING | console
+# --- the operator: a job that asks a question and waits, a job that is held; find them, release, cancel, purge; start a task; vary a device
+J TASKJOBS | S1=0000
+//S1 EXEC PGM=IEBGENER
+//SYSPRINT DD SYSOUT=*
+//SYSIN DD DUMMY
+//SYSUT2 DD SYSOUT=(A,INTRDR)
+//SYSUT1 DD DATA,DLM=@@
+//ASKJOB JOB (1),'ASKS AND WAITS',CLASS=A,MSGCLASS=H
+//S1 EXEC ASMACLG
+//C.SYSIN DD *
+ASK      CSECT
+         SAVE  (14,12)
+         BALR  12,0
+         USING *,12
+         XC    ECB,ECB
+         WTOR  'ASKJOB WAITS FOR YOUR GO',REPLY,8,ECB
+         WAIT  ECB=ECB
+         RETURN (14,12),RC=0
+ECB      DC    F'0'
+REPLY    DC    CL8' '
+         END   ASK
+/*
+//HELDJOB JOB (1),'HELD',CLASS=A,MSGCLASS=A,TYPRUN=HOLD
+//S1 EXEC PGM=IEFBR14
+@@
+/J
+O | D A,L | ASKJOB | operator
+O | D R,L | ASKJOB WAITS | operator
+O | $DJ'HELDJOB' | $HASP890 && HELDJOB | operator
+O | $AJ'HELDJOB' | HELDJOB | operator
+O | C ASKJOB | IEE301I | operator
+O | $DJ'ASKJOB' | $HASP890 && ASKJOB | operator
+O | $PJ'ASKJOB' | $HASP250 | operator
+O | $D JOBQ | $HASP003 || $HASP890 | operator
+O | S DEALLOC | DEALLOC | operator
+O | V 00D,OFFLINE | IEE303I | operator
+O | V 00D,ONLINE | IEE302I | operator
+O | D TS,L | &U | operator
+O | SE 'HELLO FROM THE OPERATOR',USER=(&U) | - | operator
 # --- TSO, every day
 T | LISTCAT LEVEL(&U) | &U.TASK.CNTL | tso
 T | SEND 'HELLO THERE' USER(&U) | HELLO THERE | tso

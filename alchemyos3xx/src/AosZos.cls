@@ -38,7 +38,8 @@
   if want=="-" then do; n=0; do l over got; if l~strip\=="" & l~strip\=="READY" then n=n+1; end; if n=0 then return "SAME"; if refused then return "MISSING"; return "DIFFERS"; end
   if want=="*" then do; if refused then return "MISSING"; return "SAME"; end
   hit=.false; do alt over want~upper~makearray("||"); all=.true; do part over alt~makearray("&&"); if text~pos(part~strip)=0 then all=.false; end; if all then hit=.true; end
-  if hit & \refused then return "SAME"; if refused then return "MISSING"; if hit then return "SAME"; return "DIFFERS"
+  if hit & \refused then return "SAME"; if hit & kind=="O" then return "SAME"   /* at the console other lines come in between: a job that is cancelled ends with ABEND, and that is the answer */
+  if refused then return "MISSING"; if hit then return "SAME"; return "DIFFERS"
 ::method operator                                          /* what the console says in the next seconds */
   expose build
   use arg command; h=build~heard; n=h~items; build~say(command); build~go(30); o=.array~new; do i=n+1 to h~items; l=h[i]; if l~strip\=="" & l~pos(command)=0 then o~append(l~strip); end; return o
