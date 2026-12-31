@@ -1,0 +1,677 @@
+/*
+ * Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.
+ * Made available under the Common Public License v1.0.
+ * Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).
+ */
+package com.rasenfalcon.oorexx;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.os.Build;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.DisplayMetrics;
+import android.util.SparseArray;
+import android.util.TypedValue;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.graphics.BitmapFactory;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Spinner;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/**
+ * The device and its native views for android.cls (the .Android class).
+ * A fixed set of operations by name, not a bridge to Java: a batch of them
+ * arrives as one string and is done in one go on the main thread, and one
+ * answer an operation goes back.  Kept thin on purpose: what can be decided
+ * in Rexx is decided there, where it can be tested without a phone.
+ *
+ * A record is an operation's name and its fields, 1F between; records are 1E
+ * apart.  A 1D in a field stands for a 1F.  An answer that starts with 01 is
+ * that operation's error.
+ */
+final class NativeViews {
+    /** Told when the first view of a program appears. */
+    interface Host {
+        void nativeViewsAppeared();
+        /** Android's file picker; the answer is the event "picked" of the root: token, then the copy's path or nothing. */
+        void pickFile(String token, String mime);
+    }
+
+    private static final char FS = '\u001f', RS = '\u001e', GS = '\u001d', BAD = '\u0001';
+    private final Activity activity;
+    private final FrameLayout root;
+    private final Host host;
+    private final SparseArray<View> views = new SparseArray<>();
+    // a scroll view's children live in the frame inside it
+    private final SparseArray<FrameLayout> insides = new SparseArray<>();
+    // a list's or a combo's items
+    private final SparseArray<ArrayAdapter<String>> adapters = new SparseArray<>();
+    // a combo tells of a selection the program made itself; those are not events
+    private final SparseArray<Integer> quiet = new SparseArray<>();
+
+    NativeViews(Activity activity, FrameLayout root, Host host) {
+        this.activity = activity;
+        this.root = root;
+        this.host = host;
+    }
+
+    /** Main thread: does every operation of the batch, in order; the answers, 1E between. */
+    String run(String batch) {
+        StringBuilder answers = new StringBuilder();
+        int from = 0;
+        boolean first = true;
+        while (true) {
+            int at = batch.indexOf(RS, from);
+            String record = at < 0 ? batch.substring(from) : batch.substring(from, at);
+            if (!first) {
+                answers.append(RS);
+            }
+            first = false;
+            String answer;
+            try {
+                answer = operation(record.split(String.valueOf(FS), -1));
+            } catch (RuntimeException e) {
+                answer = BAD + String.valueOf(e.getMessage() == null ? e : e.getMessage());
+            }
+            answers.append(answer);
+            if (at < 0) {
+                break;
+            }
+            from = at + 1;
+        }
+        return answers.toString();
+    }
+
+    /** Main thread: every view goes (a program ended). */
+    void clear() {
+        root.removeAllViews();
+        views.clear();
+        insides.clear();
+        adapters.clear();
+        quiet.clear();
+    }
+
+    /** Main thread: the root has a new size (rotation, the keyboard): the program is told. */
+    void rootResized(int width, int height) {
+        RexxHost.postNativeEvent("0" + FS + "resize" + FS + width + " " + height);
+    }
+
+    int count() {
+        return views.size();
+    }
+
+    private static String field(String[] f, int i) {
+        return i < f.length ? f[i].replace(GS, FS) : "";
+    }
+
+    private static int number(String[] f, int i) {
+        String text = field(f, i).trim();
+        if (text.isEmpty()) {
+            return 0;
+        }
+        return (int) Math.round(Double.parseDouble(text));
+    }
+
+    private View view(String[] f) {
+        View v = views.get(number(f, 1));
+        if (v == null) {
+            throw new IllegalArgumentException("there is no view " + field(f, 1));
+        }
+        return v;
+    }
+
+    private String operation(String[] f) {
+        String op = f[0];
+        switch (op) {
+            case "device.info":
+                return deviceInfo();
+            case "device.toast":
+                Toast.makeText(activity, field(f, 1), Toast.LENGTH_SHORT).show();
+                return "";
+            case "device.title":
+                activity.setTitle(field(f, 1).isEmpty() ? "ooRexx" : field(f, 1));
+                return "";
+            case "clipboard.set": {
+                ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(ClipData.newPlainText("ooRexx", field(f, 1)));
+                return "";
+            }
+            case "clipboard.get": {
+                ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = clipboard.getPrimaryClip();
+                if (clip == null || clip.getItemCount() == 0) {
+                    return "";
+                }
+                CharSequence text = clip.getItemAt(0).coerceToText(activity);
+                return text == null ? "" : text.toString();
+            }
+            case "text.measure": {
+                Paint paint = new Paint();
+                paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                        (float) Double.parseDouble(field(f, 1)), activity.getResources().getDisplayMetrics()));
+                Paint.FontMetrics metrics = paint.getFontMetrics();
+                return Math.round(paint.measureText(field(f, 2))) + " " + Math.round(metrics.descent - metrics.ascent);
+            }
+            case "root.clear":
+                clear();
+                return "";
+            case "root.size": {
+                // Before the Native tab has been shown it has no size of its own; it will
+                // fill the frame it is in, so that frame's size is the answer.  (0.1-dev11
+                // answered 0 0 here and a program laid itself out on nothing.)
+                View sized = root;
+                if ((root.getWidth() == 0 || root.getHeight() == 0) && root.getParent() instanceof View) {
+                    sized = (View) root.getParent();
+                }
+                return sized.getWidth() + " " + sized.getHeight();
+            }
+            case "root.color":
+                root.setBackgroundColor(Color.parseColor(field(f, 1)));
+                return "";
+            case "device.keyboard": {
+                InputMethodManager keyboard = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (field(f, 1).equals("show")) {
+                    View target = number(f, 2) > 0 ? views.get(number(f, 2)) : null;
+                    if (target == null) {
+                        target = root;
+                    }
+                    target.requestFocus();
+                    keyboard.showSoftInput(target, 0);
+                } else {
+                    keyboard.hideSoftInputFromWindow(root.getWindowToken(), 0);
+                }
+                return "";
+            }
+            case "device.dialog":
+                dialog(field(f, 1), field(f, 2), field(f, 3), f);
+                return "";
+            case "device.pick":
+                host.pickFile(field(f, 1), field(f, 2).isEmpty() ? "*/*" : field(f, 2));
+                return "";
+            case "canvas.draw": {
+                View v = view(f);
+                if (!(v instanceof CanvasView)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " is not a canvas");
+                }
+                for (int i = 2; i < f.length; i++) {
+                    f[i] = f[i].replace(GS, FS);
+                }
+                ((CanvasView) v).draw(f, 2);
+                return "";
+            }
+            case "canvas.save": {
+                View v = view(f);
+                if (!(v instanceof CanvasView)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " is not a canvas");
+                }
+                try {
+                    ((CanvasView) v).save(field(f, 2));
+                } catch (java.io.IOException e) {
+                    throw new IllegalStateException(e.getMessage());
+                }
+                return "";
+            }
+            case "view.items": {
+                View v = view(f);
+                ArrayAdapter<String> adapter = adapters.get(number(f, 1));
+                if (adapter == null) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " has no items");
+                }
+                adapter.setNotifyOnChange(false);
+                adapter.clear();
+                for (int i = 2; i < f.length; i++) {
+                    adapter.add(field(f, i));
+                }
+                adapter.notifyDataSetChanged();
+                if (v instanceof Spinner) {
+                    quiet.put(number(f, 1), ((Spinner) v).getSelectedItemPosition());
+                }
+                return "";
+            }
+            case "view.select": {
+                View v = view(f);
+                int index = number(f, 2) - 1;
+                if (v instanceof Spinner) {
+                    quiet.put(number(f, 1), index);
+                    ((Spinner) v).setSelection(Math.max(index, 0));
+                } else if (v instanceof ListView) {
+                    ListView list = (ListView) v;
+                    if (index < 0) {
+                        list.clearChoices();
+                        list.requestLayout();
+                    } else {
+                        list.setItemChecked(index, true);
+                        list.setSelection(index);
+                    }
+                } else {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " has nothing to select");
+                }
+                return "";
+            }
+            case "view.value": {
+                View v = view(f);
+                if (!(v instanceof ProgressBar)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " has no value");
+                }
+                ProgressBar bar = (ProgressBar) v;
+                if (!field(f, 3).isEmpty()) {
+                    bar.setMax(number(f, 3));
+                }
+                bar.setProgress(number(f, 2));
+                return "";
+            }
+            case "view.check": {
+                View v = view(f);
+                if (!(v instanceof CompoundButton)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " cannot be checked");
+                }
+                quiet.put(number(f, 1), truth(field(f, 2)) ? 1 : 0);
+                ((CompoundButton) v).setChecked(truth(field(f, 2)));
+                quiet.remove(number(f, 1));
+                return "";
+            }
+            case "view.hint": {
+                View v = view(f);
+                if (v instanceof TextView) {
+                    ((TextView) v).setHint(field(f, 2));
+                }
+                return "";
+            }
+            case "view.image": {
+                View v = view(f);
+                if (!(v instanceof ImageView)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " is not an image");
+                }
+                android.graphics.Bitmap bitmap = BitmapFactory.decodeFile(field(f, 2));
+                if (bitmap == null) {
+                    throw new IllegalArgumentException("not a picture that can be read: " + field(f, 2));
+                }
+                ((ImageView) v).setImageBitmap(bitmap);
+                return "";
+            }
+            case "view.focus":
+                view(f).requestFocus();
+                return "";
+            case "view.new":
+                return create(number(f, 1), field(f, 2), number(f, 3));
+            case "view.place": {
+                View v = view(f);
+                FrameLayout.LayoutParams where = new FrameLayout.LayoutParams(number(f, 4), number(f, 5));
+                where.leftMargin = number(f, 2);
+                where.topMargin = number(f, 3);
+                v.setLayoutParams(where);
+                return "";
+            }
+            case "view.text": {
+                View v = view(f);
+                if (!(v instanceof TextView)) {
+                    throw new IllegalArgumentException("view " + field(f, 1) + " has no text");
+                }
+                ((TextView) v).setText(field(f, 2));
+                return "";
+            }
+            case "view.get": {
+                View v = view(f);
+                String what = field(f, 2);
+                if (what.equals("text")) {
+                    return v instanceof TextView ? ((TextView) v).getText().toString() : "";
+                }
+                if (what.equals("checked")) {
+                    return v instanceof CompoundButton && ((CompoundButton) v).isChecked() ? "1" : "0";
+                }
+                if (what.equals("size")) {
+                    return v.getWidth() + " " + v.getHeight();
+                }
+                if (what.equals("selected")) {
+                    if (v instanceof Spinner) {
+                        return String.valueOf(((Spinner) v).getSelectedItemPosition() + 1);
+                    }
+                    if (v instanceof ListView) {
+                        return String.valueOf(((ListView) v).getCheckedItemPosition() + 1);
+                    }
+                    return "0";
+                }
+                if (what.equals("value")) {
+                    return v instanceof ProgressBar ? String.valueOf(((ProgressBar) v).getProgress()) : "0";
+                }
+                if (what.equals("pixel")) {
+                    return v instanceof CanvasView ? ((CanvasView) v).pixel(number(f, 3), number(f, 4)) : "";
+                }
+                throw new IllegalArgumentException("view.get does not know " + what);
+            }
+            case "view.enable":
+                view(f).setEnabled(truth(field(f, 2)));
+                return "";
+            case "view.show":
+                view(f).setVisibility(truth(field(f, 2)) ? View.VISIBLE : View.GONE);
+                return "";
+            case "view.font": {
+                View v = view(f);
+                if (v instanceof TextView) {
+                    TextView t = (TextView) v;
+                    t.setTextSize(TypedValue.COMPLEX_UNIT_SP, (float) Double.parseDouble(field(f, 2)));
+                    t.setTypeface(truth(field(f, 4)) ? Typeface.MONOSPACE : Typeface.DEFAULT,
+                            truth(field(f, 3)) ? Typeface.BOLD : Typeface.NORMAL);
+                }
+                return "";
+            }
+            case "view.color": {
+                View v = view(f);
+                if (!field(f, 2).isEmpty() && v instanceof TextView) {
+                    ((TextView) v).setTextColor(Color.parseColor(field(f, 2)));
+                }
+                if (!field(f, 3).isEmpty()) {
+                    v.setBackgroundColor(Color.parseColor(field(f, 3)));
+                }
+                return "";
+            }
+            case "view.on":
+                listen(number(f, 1), view(f), field(f, 2));
+                return "";
+            case "view.click":
+                view(f).performClick();
+                return "";
+            case "view.remove": {
+                View v = view(f);
+                if (v.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) v.getParent()).removeView(v);
+                }
+                views.remove(number(f, 1));
+                insides.remove(number(f, 1));
+                adapters.remove(number(f, 1));
+                return "";
+            }
+            default:
+                throw new IllegalArgumentException("unknown operation " + op);
+        }
+    }
+
+    private static boolean truth(String text) {
+        return text.equals("1") || text.equalsIgnoreCase("true");
+    }
+
+    private String create(int id, String kind, int parentId) {
+        if (id <= 0 || views.get(id) != null) {
+            throw new IllegalArgumentException("view id " + id + " is not free");
+        }
+        View v;
+        switch (kind) {
+            case "label":
+                v = new TextView(activity);
+                break;
+            case "button":
+                Button button = new Button(activity);
+                button.setAllCaps(false);
+                v = button;
+                break;
+            case "edit":
+                EditText edit = new EditText(activity);
+                edit.setSingleLine(true);
+                v = edit;
+                break;
+            case "check":
+                v = new CheckBox(activity);
+                break;
+            case "panel":
+                v = new FrameLayout(activity);
+                break;
+            case "radio":
+                v = new RadioButton(activity);
+                break;
+            case "memo": {
+                EditText memo = new EditText(activity);
+                memo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+                memo.setGravity(Gravity.TOP | Gravity.START);
+                memo.setHorizontallyScrolling(false);
+                v = memo;
+                break;
+            }
+            case "list": {
+                ListView list = new ListView(activity);
+                list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_list_item_activated_1);
+                list.setAdapter(adapter);
+                adapters.put(id, adapter);
+                v = list;
+                break;
+            }
+            case "combo": {
+                Spinner spinner = new Spinner(activity);
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinner.setAdapter(adapter);
+                adapters.put(id, adapter);
+                v = spinner;
+                break;
+            }
+            case "progress":
+                v = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+                break;
+            case "slider":
+                v = new SeekBar(activity);
+                break;
+            case "image": {
+                ImageView image = new ImageView(activity);
+                image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                v = image;
+                break;
+            }
+            case "scroll": {
+                ScrollView scroll = new ScrollView(activity);
+                FrameLayout inside = new FrameLayout(activity);
+                scroll.addView(inside, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT));
+                insides.put(id, inside);
+                v = scroll;
+                break;
+            }
+            case "canvas":
+                v = new CanvasView(activity);
+                break;
+            default:
+                throw new IllegalArgumentException("there is no kind of view called " + kind);
+        }
+        ViewGroup parent = root;
+        if (parentId != 0) {
+            View p = views.get(parentId);
+            if (insides.get(parentId) != null) {
+                p = insides.get(parentId);
+            }
+            if (!(p instanceof FrameLayout) || p instanceof ScrollView) {
+                throw new IllegalArgumentException("view " + parentId + " is not a panel or a scroll");
+            }
+            parent = (ViewGroup) p;
+        }
+        parent.addView(v, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT));
+        boolean firstOne = views.size() == 0;
+        views.put(id, v);
+        if (firstOne) {
+            host.nativeViewsAppeared();
+        }
+        return "";
+    }
+
+    /** The view's events go to the interpreter's queue as "id 1F name 1F extra". */
+    private void listen(final int id, View v, String name) {
+        if (name.equals("click")) {
+            v.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View clicked) {
+                    RexxHost.postNativeEvent(id + String.valueOf(FS) + "click" + FS);
+                }
+            });
+        } else if (name.equals("change") && v instanceof CompoundButton) {
+            ((CompoundButton) v).setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override public void onCheckedChanged(CompoundButton box, boolean checked) {
+                    if (quiet.get(id) == null) {      // the program's own view.check is not an event
+                        RexxHost.postNativeEvent(id + String.valueOf(FS) + "change" + FS + (checked ? "1" : "0"));
+                    }
+                }
+            });
+        } else if (name.equals("change") && v instanceof SeekBar) {
+            ((SeekBar) v).setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                    if (fromUser) {
+                        RexxHost.postNativeEvent(id + String.valueOf(FS) + "change" + FS + value);
+                    }
+                }
+                @Override public void onStartTrackingTouch(SeekBar bar) { }
+                @Override public void onStopTrackingTouch(SeekBar bar) { }
+            });
+        } else if (name.equals("select") && v instanceof ListView) {
+            ((ListView) v).setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                @Override public void onItemClick(AdapterView<?> list, View item, int position, long row) {
+                    RexxHost.postNativeEvent(id + String.valueOf(FS) + "select" + FS + (position + 1));
+                }
+            });
+        } else if (name.equals("select") && v instanceof Spinner) {
+            // Android tells of a combo's selection whenever it lays the combo out, not only
+            // when a finger chose.  The position the program knows is kept; only a change
+            // from it is an event.  (0.1-dev12 forgot it after the first telling, and a
+            // second one came through as "combo said 1".)
+            quiet.put(id, ((Spinner) v).getSelectedItemPosition());
+            ((Spinner) v).setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override public void onItemSelected(AdapterView<?> spinner, View item, int position, long row) {
+                    Integer known = quiet.get(id);
+                    if (known == null || known != position) {
+                        quiet.put(id, position);
+                        RexxHost.postNativeEvent(id + String.valueOf(FS) + "select" + FS + (position + 1));
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> spinner) { }
+            });
+        } else if (name.equals("touch")) {
+            // "down x y", "move x y x y ..." (every point Android gathered since the last), "up x y"; pixels
+            v.setOnTouchListener(new View.OnTouchListener() {
+                @Override public boolean onTouch(View touched, MotionEvent e) {
+                    StringBuilder extra = new StringBuilder();
+                    switch (e.getActionMasked()) {
+                        case MotionEvent.ACTION_DOWN:
+                            touched.getParent().requestDisallowInterceptTouchEvent(true);
+                            extra.append("down ").append(Math.round(e.getX())).append(' ').append(Math.round(e.getY()));
+                            break;
+                        case MotionEvent.ACTION_MOVE:
+                            extra.append("move");
+                            for (int h = 0; h < e.getHistorySize(); h++) {
+                                extra.append(' ').append(Math.round(e.getHistoricalX(h))).append(' ').append(Math.round(e.getHistoricalY(h)));
+                            }
+                            extra.append(' ').append(Math.round(e.getX())).append(' ').append(Math.round(e.getY()));
+                            break;
+                        case MotionEvent.ACTION_UP:
+                        case MotionEvent.ACTION_CANCEL:
+                            extra.append("up ").append(Math.round(e.getX())).append(' ').append(Math.round(e.getY()));
+                            break;
+                        default:
+                            return true;
+                    }
+                    RexxHost.postNativeEvent(id + String.valueOf(FS) + "touch" + FS + extra);
+                    return true;
+                }
+            });
+        } else if (name.equals("key")) {
+            // "code character": Android's key code, and the character it makes or nothing
+            v.setFocusable(true);
+            v.setFocusableInTouchMode(true);
+            v.setOnKeyListener(new View.OnKeyListener() {
+                @Override public boolean onKey(View keyed, int code, KeyEvent e) {
+                    if (e.getAction() != KeyEvent.ACTION_DOWN || code == KeyEvent.KEYCODE_BACK) {
+                        return false;
+                    }
+                    int made = e.getUnicodeChar();
+                    RexxHost.postNativeEvent(id + String.valueOf(FS) + "key" + FS + code + " "
+                            + (made > 32 ? new String(Character.toChars(made)) : ""));
+                    return true;
+                }
+            });
+        } else if (name.equals("change") && v instanceof TextView) {
+            ((TextView) v).addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+                @Override public void afterTextChanged(Editable s) {
+                    RexxHost.postNativeEvent(id + String.valueOf(FS) + "change" + FS + s);
+                }
+            });
+        } else {
+            throw new IllegalArgumentException("view " + id + " has no event called " + name);
+        }
+    }
+
+    /** A message box; its answer is the event "dialog" of the root: the token, then the button's number, 0 if dismissed. */
+    private void dialog(final String token, String title, String text, String[] f) {
+        AlertDialog.Builder box = new AlertDialog.Builder(activity);
+        if (!title.isEmpty()) {
+            box.setTitle(title);
+        }
+        box.setMessage(text);
+        final boolean[] answered = {false};
+        DialogInterface.OnClickListener pressed = new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface d, int which) {
+                answered[0] = true;
+                int number = which == DialogInterface.BUTTON_POSITIVE ? 1 : which == DialogInterface.BUTTON_NEGATIVE ? 2 : 3;
+                RexxHost.postNativeEvent("0" + FS + "dialog" + FS + token + " " + number);
+            }
+        };
+        box.setPositiveButton(field(f, 4).isEmpty() ? "OK" : field(f, 4), pressed);
+        if (!field(f, 5).isEmpty()) {
+            box.setNegativeButton(field(f, 5), pressed);
+        }
+        if (!field(f, 6).isEmpty()) {
+            box.setNeutralButton(field(f, 6), pressed);
+        }
+        box.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(DialogInterface d) {
+                if (!answered[0]) {
+                    RexxHost.postNativeEvent("0" + FS + "dialog" + FS + token + " 0");
+                }
+            }
+        });
+        box.show();
+    }
+
+    private String deviceInfo() {
+        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        java.util.Locale locale = activity.getResources().getConfiguration().getLocales().get(0);
+        StringBuilder info = new StringBuilder();
+        info.append("sdk=").append(Build.VERSION.SDK_INT).append('\n');
+        info.append("release=").append(Build.VERSION.RELEASE).append('\n');
+        info.append("model=").append(Build.MODEL).append('\n');
+        info.append("manufacturer=").append(Build.MANUFACTURER).append('\n');
+        info.append("abi=").append(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "").append('\n');
+        info.append("locale=").append(locale.toLanguageTag()).append('\n');
+        info.append("density=").append(metrics.density).append('\n');
+        info.append("widthPx=").append(metrics.widthPixels).append('\n');
+        info.append("heightPx=").append(metrics.heightPixels).append('\n');
+        info.append("timezone=").append(java.util.TimeZone.getDefault().getID()).append('\n');
+        info.append("filesDir=").append(activity.getFilesDir().getPath()).append('\n');
+        info.append("cacheDir=").append(activity.getCacheDir().getPath());
+        return info.toString();
+    }
+}
