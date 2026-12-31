@@ -1,0 +1,9 @@
+# Cornerman desktop: Gemini CLI does not search or read the web by itself. DeskReach.cls gives this file with --admin-policy.
+# It adds to the person's own rules and replaces none. Where a company has set its own central policy, Gemini CLI leaves this file
+# out and that policy decides.
+# Architecture: Tom Dyer. Written by: Claude (Opus 5.6), 27 Dec 2026.
+[[rule]]
+toolName = ["google_web_search", "web_fetch"]
+decision = "deny"
+priority = 999
+denyMessage = "The web is not open to this program."
