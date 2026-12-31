@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "dotnet.isa",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev19",
+ "title": "The published instruction set of CIL: isa/cil.isa",
+ "section": "architecture",
+ "summary": "All 219 instructions of ECMA-335 Partition III, 191 with one byte and 28 behind FE. A line says: operand | opcode bytes : stack before -> stack after. The assembler writes from it, the chip decodes from it. CilCpu~plan says which method does an instruction; one with no plan is refused as NOT_MODELLED. 206 are modelled in dev7.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Change an opcode or the kind of an operand in cil.isa, never in a class",
+  "An instruction is added by a line in CilCpu~plan and a method op_...",
+  "no. (FE 19) is in ECMA-335 III.2.2 and not in the .NET runtime",
+  "The alignment of unaligned. is an unsigned int8"
+ ],
+ "procedure": [
+  "rexx cil.rex isa",
+  "rexx cil.rex isa conv.ovf.u4.un",
+  "rexx cil.rex modelled",
+  "rexx tests/witness/opcodes.rex opcode.def"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev19/isa/cil.isa",
+   "sha256": "ca3350d813772217762bf0e91a0b3b497f63a2532c982a90a08a4b60ac281a7c",
+   "claim": "219 instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev19/src/CilCpu.cls",
+   "sha256": "4edb43a7ab3528c165fa1cdb8e4946127c5806af4007b42adf8de22611e1b5ab",
+   "claim": "decode, plan"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev19/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "the comparison with opcode.def of dotnet/runtime"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev19: 435 suite checks, 131 checks on compiled assemblies, 23 door checks and 20 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev11; witness on .NET 8: 0 unexplained; the connection seam is tested with a stand-in, not yet with lane virtual-ad's network; 6 defects planted, 6 caught; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
