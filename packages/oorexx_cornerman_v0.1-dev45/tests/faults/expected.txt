@@ -1,0 +1,9 @@
+FL01 PASS a service that ends with "abc-SECRET" + 1 behind a web request: the answer is 500, and the log line has the number of the error and no "SECRET"
+FL02 PASS that line names ooRexx's own text for the error, the file and the line where it happened, and not the line that passed it on
+FL03 PASS an error that somebody raises with a text of his own (88.900) is logged with number, file and line, and without the text
+FL04 PASS a tool of a plugin that ends with a customer's text in the error: the log names plugin, tool, number, file and line, and not the text
+FL05 PASS a charge that fails: the warning has tenant and request, number, file and line, and not the text
+FL06 PASS a second opinion that ends with an error answers INTERNAL with number, file and line, and not the text
+FL07 PASS a broken connection is noted with number, file and line, and not the text
+FL08 PASS errors of the kind that have no number (a condition such as NOMETHOD or a user's own) are logged by the name of the condition
+FL09 PASS no file of the core writes the message of a condition into a log: a search over the code finds none but the listed ones, which run when a node starts and see no customer

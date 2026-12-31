@@ -1,0 +1,94 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "desk",
+ "version": "0.1",
+ "title": "Test plugin desk",
+ "summary": "dev35 test fixture desk",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "DeskSurface.cls",
+    "sha256": "b04520b061ed713302553957bfa92e9d23363598822431ed00f0cd5e69cf2500"
+   }
+  ],
+  "main": "DeskSurface.cls"
+ },
+ "surface": "DeskSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev35",
+  "uses": [
+   "prov.look@1"
+  ]
+ },
+ "scopes": {
+  "desk.use": "USER"
+ },
+ "tools": [
+  {
+   "name": "desk.paid",
+   "title": "paid",
+   "description": "Test tool paid.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "PAID",
+   "scope": "desk.use",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "desk.review",
+   "title": "review",
+   "description": "Test tool review.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deep": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "REVIEW",
+   "scope": "desk.use",
+   "effect": "READ",
+   "idempotent": true,
+   "allowance": "OUTSIDE"
+  }
+ ],
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "name": "paid",
+   "path": "/api/desk-paid/",
+   "method": "GET",
+   "handler": "doorPaid",
+   "scope": "desk.use",
+   "effect": "READ"
+  },
+  {
+   "auth": "PROGRAM",
+   "name": "review",
+   "path": "/api/desk-review/",
+   "method": "GET",
+   "handler": "doorReview",
+   "scope": "desk.use",
+   "effect": "READ",
+   "allowance": "OUTSIDE"
+  }
+ ],
+ "meters": [
+  "desk.work"
+ ],
+ "events": []
+}

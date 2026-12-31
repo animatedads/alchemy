@@ -1,0 +1,7 @@
+Addendum 1, after the first run and before the full battery.  Claude (Opus 5.6), 2026-12-28.
+OH06 of dev38 said: the cause is in the host's own log, and its test looked for the text of the error there. FL04 supersedes that word: the cause is number, file and line, and the text is not there.
+FL04 is asked of a plugin in a process of its own, where the host writes this line. A plugin in the core's process reports HANDLER_ERROR through the secured dispatch, without the text, as before.
+FL03, FL05: the texts are put in by the tests, as SECRET.
+HL14 of dev25 said: the reason is in the log. FL03 supersedes that word in the same way: number, file and line.
+ES05 of dev17 stays: the reason of an archive that is refused is oorexx_archive's own. It is kept in the process and goes into no log.
+HS02 of dev43 stays: the log says which it was, an error or too long. Its test looked for SYNTAX 42 and a message; it now looks for the number.

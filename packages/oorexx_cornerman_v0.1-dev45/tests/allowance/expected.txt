@@ -1,0 +1,43 @@
+Cornerman v0.1-dev33. The usage allowance in WLU, and appending to a file on a 9p share.
+Architecture and decisions: Tom Dyer (23 Dec 2026, 12:33 and 13:12). Expectations: Claude (Opus 5.6), Cornerman chat, 2026-12-23. Sealed before code.
+Rates and price are Tom's. Every rate in these tests is a test value.
+
+The signed book
+AL01 wlu.book is signed with zone.key: header CORNERMAN-WLU-BOOK 1, one CARD ID VERSION, one PLAN MONTHLY WLU, any number of RATE FACT WLU [PER N], a MAC line. A wrong MAC, no CARD, no PLAN, a fact rated twice, a rate that is no WLU amount, or an unknown line makes the book unsound, and the problem is named.
+AL02 cornerman.rex book sign wlu DRAFT and book check wlu work as for the other books: the old book is kept, a bad draft leaves the live book as it was, and the key is never printed.
+AL03 Without wlu.book nothing is counted or stopped: opinions and plugin tools answer as in dev32, and no usage file is made.
+AL04 With an unsound wlu.book, work that would use WLU answers ALLOWANCE_UNAVAILABLE and is not done. Other tools work. selftest FAILs "book wlu"; with a sound book it PASSes; with none it is silent.
+
+A second opinion
+AL05 opinion.prepare answers wlu, the charge it will make, and charges nothing. A quote that is never sent costs nothing.
+AL06 opinion.send holds the charge before anything leaves. When the reply is recorded the charge is settled. The amount comes from the fact OPINION.SENT and the card, never from the provider's tokens or price.
+AL07 When the call fails (nothing reached the provider, or the provider refused) or is UNCERTAIN, the hold is released and nothing is charged. A send refused for another reason (OVER_CAP, NO_KEY, BUSY) leaves no hold.
+AL08 One quote is charged at most once: a second opinion.send, a second settle and a restart between hold and reply change nothing.
+
+A plugin tool
+AL09 A plugin reports facts with context~meter. The core turns them into WLU by the card after an answered call. The plugin's context gives no way to read a rate, a balance or a price.
+AL10 A call that fails is not charged. All facts of one request make one charge, also those of a plugin that it calls. A fact without a rate is not charged, and the log says so once.
+AL11 A meter quantity that is not a whole number from 0 is refused and not charged.
+
+The allowance
+AL12 The allowance is for a calendar month in UTC. What is held counts as used. A new month starts at 0.
+AL13 When too little is left, opinion.prepare and opinion.send answer ALLOWANCE_USED, and so does a plugin tool with a rated meter once nothing is left. Nothing is done or charged. The words name the allowance, the day it starts again and the page /usage. Tools without a rated meter go on working.
+AL14 A plugin call that starts while something is left is finished and charged in full, so one call can pass the limit.
+AL15 The person can set a limit for going over, in WLU a month, on /usage. It is 0 until they do. With it, work goes on up to allowance plus limit and then stops.
+AL16 GET /usage without a sign-in answers 401. Signed in, it shows the allowance, used, left, the limit, the charges of the month and the card's version. A form from another site is refused. Setting the limit needs the one-use ticket, and over MCP usage.cap answers NEEDS_WEB.
+AL17 One person never sees or changes another person's usage.
+AL18 Each charge keeps its request, facts, card and card version. A new card does not change an old charge.
+AL19 The log says who was charged by tenant, how much WLU and for which facts, and never the question, the reply or a key.
+
+Appending to a file
+AP01 No program file of the package opens a stream with "write append". The three places that did use one routine, which writes with the lineout function and closes the file.
+AP02 The turn log, the submission record and the plugin journal hold exactly the lines written, in order, also across two processes; the journal's chain verifies; a line that cannot be written answers false.
+
+PV12 ShCornerman, ShServiceBroker and CmHttpDoor answer 0.1-dev33. All 532 earlier expectations pass.
+
+Limits, stated now:
+- There is no money here: no price, invoice or payment. The page speaks of WLU only.
+- The allowance is per person. A company's shared allowance is not built.
+- Purging an account removes its usage record too. Billing must take what it needs first; that export is not built.
+- I have no 9p share here. AP01 and AP02 show the lineout function, which the grid chat measured right on 9p.
+- The HTTP route for decision endpoints is dev34.

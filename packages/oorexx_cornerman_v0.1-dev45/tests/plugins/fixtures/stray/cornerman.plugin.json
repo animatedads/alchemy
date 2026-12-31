@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "stray",
+ "version": "0.1",
+ "title": "Test plugin stray",
+ "summary": "dev23 test fixture stray",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "StraySurface.cls",
+    "sha256": "a6ccc2cbb24443d90d64b342fa341cfc69c5b177a0c0f3f495d42c671e09a632"
+   }
+  ],
+  "main": "StraySurface.cls"
+ },
+ "surface": "StraySurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "stray.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "stray.say",
+   "title": "Say",
+   "description": "Echo the text back.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "stray.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

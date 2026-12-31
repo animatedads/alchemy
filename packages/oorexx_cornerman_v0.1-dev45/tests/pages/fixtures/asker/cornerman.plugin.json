@@ -1,0 +1,77 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "asker",
+ "version": "0.1",
+ "title": "Test plugin asker",
+ "summary": "dev43 test fixture <asker>",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "AskerSurface.cls",
+    "sha256": "47d6e45dbc71e274312056b6a305c3ad9ab3e3d568de53fd5538952758f5476d"
+   }
+  ],
+  "main": "AskerSurface.cls"
+ },
+ "surface": "AskerSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev43",
+  "uses": [
+   "house.note@1",
+   "house.far@1",
+   "house.boom@1",
+   "house.round@1"
+  ]
+ },
+ "scopes": {
+  "asker.use": "USER",
+  "asker.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "asker.go",
+   "title": "go",
+   "description": "Test tool go.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GO",
+   "scope": "asker.use",
+   "effect": "WRITE",
+   "idempotent": false
+  }
+ ],
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   },
+   {
+    "name": "asks",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "meters": [
+  "asker.work"
+ ]
+}
