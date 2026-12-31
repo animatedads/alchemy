@@ -1,0 +1,2 @@
+ #include <limits>
+int main(){ std::cout << std::numeric_limits<int>::max() << ' ' << std::numeric_limits<long long>::min() << ' ' << std::numeric_limits<unsigned char>::max() + 0 << ' ' << std::numeric_limits<double>::epsilon() << ' ' << std::numeric_limits<float>::digits10 << std::numeric_limits<double>::is_signed << std::numeric_limits<int>::is_integer << ' ' << std::numeric_limits<double>::infinity() << ' ' << std::numeric_limits<float>::lowest() << ' ' << std::numeric_limits<short>::digits << '\n'; return 0; }
