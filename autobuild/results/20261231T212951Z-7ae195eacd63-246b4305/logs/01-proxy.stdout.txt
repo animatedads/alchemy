@@ -1,0 +1,43 @@
+Open Object Rexx Version 5.3.0 r13762
+PASS test_tls (23 checks, 0 bad)
+PASS test_rules (40 checks, 0 bad)
+PASS test_wire (88 checks, 0 bad)
+  FAIL a certificate nobody vouches for is refused by the browser: estate TLS transport unavailable: Unable to load CA file.
+FAIL test_browser (22 checks, 1 bad)
+2026-12-31T21:30:13Z LISTEN tcp 127.0.0.1 19082
+2026-12-31T21:30:13Z LISTEN xtp PROXYA web.proxy
+2026-12-31T21:30:13Z SESSION begins tom+tls
+2026-12-31T21:30:13Z REFUSED 504 GET https://localhost not kept here for tom+tls
+2026-12-31T21:30:14Z TUNNEL localhost route direct for tom+tls
+2026-12-31T21:30:14Z OPENED 200 GET https://localhost route direct for tom+tls
+2026-12-31T21:30:15Z MISS 200 GET https://localhost route direct for prefetch
+2026-12-31T21:30:15Z MISS 200 GET https://localhost route direct for prefetch
+2026-12-31T21:30:15Z HIT 200 GET https://localhost route direct for tom+tls
+2026-12-31T21:30:15Z HIT 200 GET https://localhost route direct for tom+tls
+2026-12-31T21:30:15Z SESSION begins tom+other
+2026-12-31T21:30:15Z REFUSED 504 GET https://localhost not kept here for tom+other
+2026-12-31T21:30:15Z TUNNEL localhost route direct for tom+other
+2026-12-31T21:30:16Z OPENED 200 GET https://localhost route direct for tom+other
+2026-12-31T21:30:16Z SESSION begins tom+silent
+2026-12-31T21:30:16Z REFUSED 504 GET https://localhost not kept here for tom+silent
+2026-12-31T21:30:16Z TUNNEL localhost route direct for tom+silent
+2026-12-31T21:30:17Z SESSION begins tom+tcp
+2026-12-31T21:30:17Z REFUSED 504 GET https://localhost not kept here for tom+tcp
+2026-12-31T21:30:17Z TUNNEL localhost route direct for tom+tcp
+2026-12-31T21:30:17Z OPENED 200 GET https://localhost route direct for tom+tcp
+2026-12-31T21:30:17Z SESSION begins tom+strict
+2026-12-31T21:30:17Z REFUSED 504 GET https://localhost not kept here for tom+strict
+2026-12-31T21:30:17Z TUNNEL localhost route direct for tom+strict
+2026-12-31T21:30:17Z TUNNEL localhost route direct for tom+tls
+2026-12-31T21:30:17Z OPENED 200 POST https://localhost route direct for tom+tls
+2026-12-31T21:30:17Z TUNNEL localhost route direct for tom+tls
+2026-12-31T21:30:17Z OPENED 200 POST https://localhost route direct for tom+tls
+2026-12-31T21:30:17Z REFUSED 403 GET https://stats.g.doubleclick.net tracker doubleclick.net for tom+tls
+2026-12-31T21:30:17Z REFUSED 403 CONNECT https://stats.g.doubleclick.net tracker doubleclick.net for tom+tls
+2026-12-31T21:30:17Z SESSION begins tom+travel
+2026-12-31T21:30:17Z REFUSED 504 GET https://localhost not kept here for tom+travel
+2026-12-31T21:30:17Z TUNNEL localhost route london for tom+travel
+2026-12-31T21:30:17Z OPENED 200 GET https://localhost route london for tom+travel
+2026-12-31T21:30:18Z SESSION begins tom+travel2
+2026-12-31T21:30:18Z MISS 200 GET http://127.0.0.1 route newyork for tom+travel2
+2026-12-31T21:30:18Z DENIED xtp web.proxy protection encrypt
