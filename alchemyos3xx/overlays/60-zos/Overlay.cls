@@ -10,6 +10,7 @@
     "//S2       EXEC ASMFCL,PARM.ASM='OBJECT,NODECK',","//             PARM.LKED='LIST,AC=1'","//ASM.SYSLIB DD","//           DD DSN=SYS1.AMODGEN,DISP=SHR","//ASM.SYSIN DD *")); o~appendAll(self~lines("aosz.asm")); o~appendAll(.array~of("/*","//LKED.SYSLMOD DD DSN=SYS1.LINKLIB(AOSZ),DISP=SHR"))
   o~appendAll(.array~of("//S3       EXEC ASMFCL,PARM.ASM='OBJECT,NODECK,NOLIST',PARM.LKED='LIST'","//ASM.SYSIN DD *")); o~appendAll(self~lines("aossays.asm"))
   o~appendAll(.array~of("/*","//LKED.SYSLMOD DD DSN=SYS2.CMDLIB,DISP=SHR","//LKED.SYSIN DD *"," ALIAS ALTLIB,TSOLIB,PRINTDS,ISRDDN,NETSTAT,PING,OMVS"," ALIAS LISTDSD,SEARCH,RLIST,LISTGRP,SETROPTS"," NAME AOSSAYS(R)","/*"))
+  o~appendAll(.array~of("//S4       EXEC ASMFCL,PARM.ASM='OBJECT,NODECK,NOLIST',PARM.LKED='LIST'","//ASM.SYSIN DD *")); o~appendAll(self~lines("aosirx.asm")); o~appendAll(.array~of("/*","//LKED.SYSLMOD DD DSN=SYS2.LINKLIB(IRXJCL),DISP=SHR"))
   self~build~submit("AOSZOS",o); if \self~proof then self~build~wrong("ALLOCATE does not do what it should")
 ::method replies; return .array~of("$HASP493 S AOSZ")            /* when JES2 starts */
 ::method check; build=self~build; build~say("F AOSZ,D SMS"); build~go(20); ok=\build~said("IEE341I AOSZ"); if \ok then build~log~log(.Log~ERROR,"60-zos: AOSZ was not started when JES2 came")

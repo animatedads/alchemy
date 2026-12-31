@@ -1429,6 +1429,7 @@ PARM8    SR    R14,R14
          B     PARMNTFY            36
          B     PARMSYSO            40
          B     PARMCOND            44
+         B     PARMREG             48
 PARMPOS  CLI   KIND,4              * or DATA
          BNE   PARMKEEP
          CH    R7,=H'1'
@@ -1478,7 +1479,14 @@ PARMSPC  OI    SEEN,SSPACE
 PARMNTFY CLI   0(R15),C'&&'        nobody to tell
          BE    PARMDROP
          B     PARMKEEP
-PARMPGM  LA    R1,PGMS
+PARMREG  OI    SEEN,SREG           the step says how much storage
+         B     PARMKEEP
+PARMPGM  CH    R0,=H'6'            REXX in batch: see PARM95A
+         BNE   PARMPGM0
+         CLC   0(6,R15),=C'IRXJCL'
+         BNE   PARMPGM0
+         OI    SEEN,SIRX
+PARMPGM0 LA    R1,PGMS
 PARMPGM1 CLI   0(R1),X'FF'
          BE    PARMKEEP
          CH    R0,=H'8'
@@ -1680,7 +1688,14 @@ PARM95   CLI   KIND,2              a step inside an IF
          MVI   0(R5),C','
          LA    R5,1(,R5)
          MVI   CHANGED,1
-PARM95A  L     R1,=A(OPN)          without the last comma
+PARM95A  TM    SEEN,SIRX           IRXJCL is done by BREXX, and that
+         BZ    PARM95B             wants more storage than a step
+         TM    SEEN,SREG           gets when it asks for none
+         BO    PARM95B
+         MVC   0(13,R5),=C'REGION=8192K,'
+         LA    R5,13(,R5)
+         MVI   CHANGED,1
+PARM95B  L     R1,=A(OPN)          without the last comma
          CR    R5,R1
          BNH   *+6
          BCTR  R5,0
@@ -1784,6 +1799,7 @@ KEYS     DC    CL8'RECFM',AL1(5,4,4,0)
          DC    CL8'SPACE',AL1(5,4,32,0)
          DC    CL8'SYSOUT',AL1(6,4,40,0)
          DC    CL8'PGM',AL1(3,2,16,0)
+         DC    CL8'REGION',AL1(6,2,48,0)
          DC    CL8'COND',AL1(4,2,44,0)
          DC    CL8'MEMLIMIT',AL1(8,3,0,0)
          DC    CL8'PARMDD',AL1(6,2,0,0)
@@ -1813,6 +1829,8 @@ SNEW     EQU   1
 SDISP    EQU   2
 SSPACE   EQU   4
 SBLK     EQU   8
+SIRX     EQU   16
+SREG     EQU   32
 CARDR    DS    F
 QBASE    DS    F
 HDRP     DS    F

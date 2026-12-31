@@ -106,7 +106,9 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 
 On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the order to the coupling facility fails there and is caught.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 30 December 2026: 48 of 91 the same, 38 work with another answer, 5 missing (`zos/report-2026-12-30.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**REXX in batch.** `//S1 EXEC PGM=IRXJCL,PARM='member arguments'` with `//SYSEXEC DD` works as on z/OS: our own `IRXJCL` in SYS2.LINKLIB finds the member in the libraries of SYSEXEC and gives it to BREXX/370, with the DD statements BREXX wants (STDOUT, STDERR, STDIN, RXLIB) when the JCL has them not. The step ends with what the exec ends with, and with 20 when the exec is not found (`AOSR001I` to `AOSR004I` say why). Two differences: what `SAY` writes is under the ddname STDOUT and not SYSTSPRT, and `PULL` reads STDIN and not SYSTSIN. The language is BREXX, so what BREXX does not have of TSO/E REXX is not here either.
+
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 49 of 91 the same, 38 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 **Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
 answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.
@@ -127,6 +129,7 @@ A statement that needs no change goes on as it came, card for card. A changed on
 | DD: `DSNTYPE= STORCLAS= MGMTCLAS= DATACLAS= AVGREC= EATTR=` | left out |
 | DD with `RECFM` and `LRECL`, new or `SYSOUT`, and no `BLKSIZE` or `BLKSIZE=0` | a block size: half a track, 27998 for `UNIT=3390`, 23476 for `UNIT=3380`, else 9442, which fits every disk of this system |
 | `PGM=ICEGENER` `IKJEFT1A` `IKJEFT1B` | `IEBGENER` `IKJEFT01` `IKJEFT01` |
+| `PGM=IRXJCL` with no `REGION` | gets `REGION=8192K`, which BREXX needs |
 | `PGM=SORT` `ICEMAN` `DFSORT` | `AOSSORT`, which knows the statements of DFSORT (below) |
 | JOB: `MEMLIMIT SCHENV SYSAFF SYSTEM JOBRC EMAIL LINES BYTES PAGES CARDS`; EXEC: `MEMLIMIT PARMDD` | left out |
 | `JCLLIB ORDER=(a,b)` | left out as a statement; its libraries (four at most) are where `INCLUDE` and `EXEC name` look first |
