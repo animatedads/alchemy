@@ -1,0 +1,28 @@
+{"tool": "fact", "title": "The two systems are one cluster, and both are active.", "at": "NODEA", "value": "DSPCLUINF", "words": "NODEB ACTIVE"}
+{"tool": "begin", "title": "Sign on as a clerk", "goal": "You reach the shop system from a terminal. You do not need to know which of the two systems answers."}
+{"tool": "step", "verb": "open", "at": "CLERK", "value": "10.0.10.10"}
+{"tool": "expect", "words": "Sign On"}
+{"tool": "step", "verb": "type", "label": "User", "value": "CLERK1"}
+{"tool": "step", "verb": "type", "label": "Password", "value": ""}
+{"tool": "step", "verb": "press", "value": "ENTER"}
+{"tool": "expect", "words": "Main Menu"}
+{"tool": "end"}
+{"tool": "begin", "title": "Put a new part into stock", "goal": "The part is in the table STOCK, on the disk that both systems share."}
+{"tool": "step", "verb": "line", "at": "NODEA", "value": "RUNSQL SQL('INSERT INTO SHOPHA/STOCK VALUES(''BOLT'', 10)')"}
+{"tool": "step", "verb": "line", "at": "NODEA", "value": "RUNSQL SQL('SELECT * FROM SHOPHA/STOCK')"}
+{"tool": "expect", "words": "BOLT"}
+{"tool": "end"}
+{"tool": "begin", "kind": "runbook", "title": "NODEA is lost", "goal": "The computer room of NODEA has burned down, flooded or lost its power. NODEB takes over. The clerks can work again at the same address.", "needs": "Put a new part into stock"}
+{"tool": "step", "verb": "happen", "value": "power off NODEA"}
+{"tool": "step", "verb": "line", "at": "NODEB", "value": "DSPCLUINF", "note": "NODEB cannot know whether NODEA is dead or only the cable. It does nothing by itself."}
+{"tool": "expect", "words": "NODEA PARTITION"}
+{"tool": "step", "verb": "line", "at": "NODEB", "value": "CHGCLUNODE SHOPCLU NODEA *CHGSTS", "warn": "Do this only when a person has made sure that NODEA is really off. Two systems that both work as the primary destroy the data."}
+{"tool": "step", "verb": "line", "at": "NODEB", "value": "VRYCFG IASP1 *DEV *ON"}
+{"tool": "step", "verb": "line", "at": "NODEB", "value": "STRTCPIFC '10.0.10.10'"}
+{"tool": "step", "verb": "line", "at": "NODEB", "value": "RUNSQL SQL('SELECT * FROM SHOPHA/STOCK')", "note": "The stock must be complete."}
+{"tool": "expect", "words": "BOLT"}
+{"tool": "step", "verb": "open", "at": "CLERK", "value": "10.0.10.10"}
+{"tool": "expect", "words": "NODEB"}
+{"tool": "end"}
+{"tool": "gaps"}
+{"tool": "check"}
