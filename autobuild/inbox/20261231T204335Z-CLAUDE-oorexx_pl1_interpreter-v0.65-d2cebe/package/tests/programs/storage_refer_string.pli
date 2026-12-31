@@ -1,0 +1,19 @@
+ /*# expect: REFUSE USE_AFTER_FREE */
+ E: PROCEDURE OPTIONS(MAIN);
+   DCL 1 S, 2 K CHAR(2) INIT('AB'), 2 Z CHAR(3) INIT('xy'), 2 A(3) CHAR(1) INIT('1','2','3');
+   DCL C CHAR(20) VARYING;
+   DCL 1 R BASED(P), 2 LEN FIXED BIN(15), 2 T CHAR(N REFER(LEN));
+   DCL N FIXED BIN(15) INIT(6), (P, Q) POINTER;
+   C = STRING(S);
+   PUT SKIP LIST(C, LENGTH(C));         /* ABxy 123  : 'ABxy ' '123' = 8 */
+   STRING(S) = 'PQRSTUVW';
+   PUT SKIP LIST(K, Z, A(1), A(3));     /* PQ RST U W */
+   ALLOCATE R SET(P);
+   T = 'HELLOW';
+   N = 99;
+   PUT SKIP LIST(LEN, LENGTH(T), T);    /* 6 6 HELLOW */
+   ALLOCATE R SET(Q) ;
+   PUT SKIP LIST(Q->LEN);               /* 99 */
+   FREE P->R;
+   FREE P->R;                           /* freed twice: refused */
+ END E;

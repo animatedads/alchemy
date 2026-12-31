@@ -1,0 +1,8 @@
+ /*# expect: REFUSE GOTO */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* a transaction code nobody planned for */
+   DCL CODE FIXED BINARY(15) INITIAL(4);
+   GO TO CASE(CODE);
+ CASE(1): PUT LIST('ONE');
+ CASE(2): PUT LIST('TWO');
+ END P;
