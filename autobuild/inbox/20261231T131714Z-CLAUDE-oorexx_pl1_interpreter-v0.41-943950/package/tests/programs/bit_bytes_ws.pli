@@ -1,0 +1,22 @@
+ /*# expect: REFUSE OVERLAY */
+ CC: PROCEDURE OPTIONS(MAIN);
+   /* ALIGNED bit strings, a run in an inner structure, an array of     */
+   /* structures of bits, a bit before a word, and VARYING, which has   */
+   /* no byte model                                                     */
+   DCL 1 A ALIGNED, 2 F BIT(3), 2 G BIT(3), 2 C CHAR(1);
+   DCL 1 S, 2 X CHAR(1), 2 T, 3 B BIT(3), 3 C CHAR(1);
+   DCL 1 U, 2 P BIT(4), 2 V BIT(20) VARYING;
+   DCL 1 W(2), 2 P BIT(3), 2 Q BIT(2);
+   DCL 1 Z, 2 K BIT(1), 2 N FIXED BINARY(31);
+   A.F = '111'B; A.G = '111'B; A.C = ' ';
+   S.X = ' '; S.T.B = '111'B; S.T.C = ' ';
+   W.P = '111'B; W.Q = '00'B;
+   Z.K = '1'B; Z.N = 1;
+   PUT SKIP LIST(STORAGE(A), UNSPEC(A));
+   PUT SKIP LIST(STORAGE(S), UNSPEC(S));
+   PUT SKIP LIST(STORAGE(W), UNSPEC(W));
+   PUT SKIP LIST(STORAGE(Z), UNSPEC(Z));
+   UNSPEC(A.G) = '010'B;
+   PUT SKIP LIST(UNSPEC(A.G), UNSPEC(A));
+   PUT SKIP LIST(STORAGE(U));
+ END CC;
