@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "px.interrogator",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev1",
+ "title": "An interrogator of your own",
+ "section": "extension",
+ "summary": "A public class with any of request, answer, page and seen; subclass ProxyInterrogator. Rule: interrogator FILE CLASS. init gets the rules.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31)",
+ "invariants": [
+  "seen comes after the user has the answer: it can change nothing and hold nothing up",
+  "One that fails is left out of that exchange and logged"
+ ],
+ "procedure": [
+  "request(x): x~goTo(address), x~head, x~refuse(status, why); do not return the value of refuse, it gives none",
+  "page(x, head, body) must answer the body"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev1/src/ProxyInterrogators.cls",
+   "sha256": "05b908174c46a1d027495ea9cd01638596b9be562c53473f76047b9ec7cad3c5",
+   "claim": "An interrogator of your own"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261231T213829Z-20571f1d8214-ec155aa3: 173 checks in four programs; Chromium test SKIPPED there (no Chromium that playwright can start) and PASS in Claude's workspace on the same ooRexx 5.3.0 beta 17d0d8c",
+  "field": "One machine, ooRexx 5.4.0 trunk in Claude's workspace, Chromium 159. No estate node and no public web site yet"
+ }
+}

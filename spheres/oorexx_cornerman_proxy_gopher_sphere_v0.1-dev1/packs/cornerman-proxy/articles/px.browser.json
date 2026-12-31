@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "px.browser",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev1",
+ "title": "The Cornerman browser through the proxy",
+ "section": "architecture",
+ "summary": "ProxyTransport is another transport for the browser, with the contract at the top of WebTransport.cls. BrowserSession takes it as its third argument, RexxmasBrowser as its second. The browser's policy, cookies and TLS checks stay with the browser.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31)",
+ "invariants": [
+  "The browser's own policy examines every request first",
+  "src/ of this package must be on REXX_PATH, and native/libtls_keytap.so present for passing keys back"
+ ],
+ "procedure": [
+  "place = .ProxyPlace~xtp(PEER, SERVICE, USER, TOKEN, LABEL, ROUTE), or .ProxyPlace~tcp(IP, PORT, USER, TOKEN, LABEL, ROUTE); label and route may be left out",
+  "for xtp: .XtpAccess~keys(KEYFILE) answers an empty string when it went well",
+  "session = .BrowserSession~new(rules, .nil, .ProxyTransport~new(place, rules~policy))",
+  "transport~search(QUESTION) gives what this session has read",
+  "transport~hangUp when the browser is finished"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev1/src/ProxyTransport.cls",
+   "sha256": "93d36e624ab1a85c0d471994f8dc8abcc0f527eec54dbfe1910072796f7660a8",
+   "claim": "The Cornerman browser through the proxy"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261231T213829Z-20571f1d8214-ec155aa3: 173 checks in four programs; Chromium test SKIPPED there (no Chromium that playwright can start) and PASS in Claude's workspace on the same ooRexx 5.3.0 beta 17d0d8c",
+  "field": "One machine, ooRexx 5.4.0 trunk in Claude's workspace, Chromium 159. No estate node and no public web site yet"
+ }
+}

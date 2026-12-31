@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "px.start",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev1",
+ "title": "What the proxy is, and starting one",
+ "section": "start",
+ "summary": "A web proxy that is part of our own network, in ooRexx. It listens over XTP and TCP. Every request and answer passes a row of interrogators: trackers go, pages it leads to are fetched ahead, what may be kept is kept, and what a session has read can be searched. HTTPS passes through whole. Packages it uses: oorexx_browser_v0.1-dev32, oorexx_xtp_v0.1-dev38, oorexx_text_extender_v0.1-dev4.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31)",
+ "invariants": [
+  "An HTTPS connection is never ended in the proxy",
+  "Without a user in the rules it does not start",
+  "A tcp listener off 127.0.0.1 needs tcp-clear on; an xtp listener needs a service with keys unless xtp-clear on"
+ ],
+ "procedure": [
+  "export ALCHEMY_REPO_ROOT=<clone of animatedads/alchemy> XTP_HOME=<a built oorexx_xtp>",
+  ". ./env.sh",
+  "rexx bin/newuser.rex NAME, and put the user line into the rules file",
+  "rexx bin/proxy.rex RULESFILE LOGFILE",
+  "It stops on TERM or INT"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev1/README.md",
+   "sha256": "5bfba62d6dcb954524aa5e6027a14a9d5c6e39966f07c2e25c0b65a41ecf2a16",
+   "claim": "What the proxy is, and starting one"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261231T213829Z-20571f1d8214-ec155aa3: 173 checks in four programs; Chromium test SKIPPED there (no Chromium that playwright can start) and PASS in Claude's workspace on the same ooRexx 5.3.0 beta 17d0d8c",
+  "field": "One machine, ooRexx 5.4.0 trunk in Claude's workspace, Chromium 159. No estate node and no public web site yet"
+ }
+}
