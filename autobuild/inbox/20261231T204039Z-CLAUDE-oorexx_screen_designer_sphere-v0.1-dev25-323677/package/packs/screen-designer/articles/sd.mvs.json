@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "sd.mvs",
+ "sphere": "screen-designer",
+ "version": "0.1-dev25",
+ "title": "Screens for MVS and the 3270",
+ "section": "screens",
+ "summary": "The view Screens (MVS, 3270) draws for the 3270. The source is BMS (DFHMSD, DFHMDI, DFHMDF), read, checked and written by Bms3270Target. MVS 3.8 has no BMS, so Tso3270 makes assembler for a TSO program from the map: the fields lie in the data stream, PANEL shows it and takes what was typed. The example ACTIVE was assembled and run on MVS 3.8j TK5 on ibm_4361_oorexx v0.4-dev9.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "An entry field needs an attribute byte before it and one behind it; the designer writes the second",
+  "Names have at most 7 characters",
+  "OCCURS, GRPNAME, XINIT and maps smaller than the screen are refused with their line",
+  "A card must end before column 72"
+ ],
+ "procedure": [
+  "New screen in the view, draw, Form to source: NAME.bms",
+  "rexx tools/mvsprogram.rex examples/ACTIVE.asm examples/ACTSET.bms ACTIVE.jcl LIBRARY USER=...,PASSWORD=...",
+  "Read the job into MVS, then under TSO: CALL of the library with the member",
+  "rexx tests/t11_mvs.rex PLUGINS"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/screens/Bms3270Target.cls",
+   "sha256": "a5fb1f21d0183dbcdb24b0b6df930942a65b2998d3ef78667b6c10606832fcd3",
+   "claim": "BMS and the 3270"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/plugins/screens/Tso3270.cls",
+   "sha256": "65182bbef8afa4d7864b2a14e629ef59f9b3a0dfb5269895b16e968885f67783",
+   "claim": "the assembler"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/examples/ACTIVE.asm",
+   "sha256": "8a9a18720572dfe2576b13d469550d959c76b3fb444d290dd692546a0aa11dba",
+   "claim": "the program"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/examples/ACTSET.bms",
+   "sha256": "b8de71d5672586aeae59b1e794210ff668e4b5f5666c91f007717d3c319ff9df",
+   "claim": "its screen"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev25/tests/t11_mvs.rex",
+   "sha256": "19cdeacea286cf7a68c4cfa8e40458fa84ef542c0b5bb033422681633c28aa5c",
+   "claim": "26 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
