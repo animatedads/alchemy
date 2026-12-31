@@ -1,0 +1,7 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* a member of an array of structures must have its subscripts (manual p. 5-6) */
+   DECLARE 1 A(3), 2 X FIXED BINARY(15);
+   A.X = 5;
+ END P;
