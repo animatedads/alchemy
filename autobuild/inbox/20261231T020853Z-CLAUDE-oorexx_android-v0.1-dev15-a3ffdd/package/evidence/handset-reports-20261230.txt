@@ -1,0 +1,27 @@
+Reports typed or pasted by Tom Dyer from his phone on 30 Dec 2026 (chat with Claude (Fable 5.2)).
+
+23:35  0.1-dev2: the toast of hello.rex "popped up".
+23:36  0.1-dev2, Self-test: 29 PASS lines; "SELFTEST 29 passed, 0 failed".
+23:56  0.1-dev4:
+  call 'oodhello.rex'  -> The dialog ended with 2 (1 is OK, 2 is Cancel) / Name: Tom / Greeted 1 time(s)
+  call 'controls.rex'  -> log: range 1 5 pos 3 buddy 3 track 20 0 50 date 2026-11-14 newdate 2026-11-16 newdate 2026-11-12
+  call 'oodcheck.rex'  -> 6 PASS lines; "OODCHECK 6 passed, 0 failed"
+  "We had dialogs. It got the US date format on the picker. But it did have a date widget."
+
+00:11 (31 Dec)  0.1-dev5: "They are independent. So console shows. And the wasm screen is open with a dialog."
+00:32 (31 Dec)  0.1-dev6 with ooPaint.rxa: "So the paint app as expected is not responsive enough... It works however."
+00:51 (31 Dec)  0.1-dev7, SM-G715FN, Android SDK 33, en-GB, density 2.625, 1080 x 2104: nativehello.rex "Greeted 7 time(s); the last name was Tom". androidcheck.rex: ANDROIDCHECK 9 passed, 1 failed (the batch-against-single check: 130.5 ms for 1000 in one crossing, 119.8 ms for 200 crossings); web view 725.4 ms for 200 crossings.
+00:53 (31 Dec)  0.1-dev7 Self-test: SELFTEST 29 passed, 0 failed; OODCHECK 6 passed, 0 failed; ANDROIDCHECK 10 passed, 0 failed (129.5 ms; 175.5 ms; web view 726.2 ms).
+00:48 (31 Dec)  "For a test app ooDialog designer might be another good example. It's quite intensity"
+01:08 (31 Dec)  "In wasm mode we need to keep the keyboard on screen if possible to stop things jumping"
+01:23 (31 Dec)  0.1-dev9 with OodStudio.rxa (screenshot studio-on-phone-20261231.jpg): "It works ... I have been able to (with very precise movements) use a tiny screen to write a tiny bit of code"
+01:28 (31 Dec)  0.1-dev9/dev10: "It pops up and disappears occasionally. File open doesn't work. So let's do some more work on .android. We might need our own keyboard as arrows or mouse mode might help with ooDialog apps. But let's get .android working properly next" and "It opens but can't navigate as double click not registering etc"
+01:41 (31 Dec)  0.1-dev11 nativekit.rex: "Error 98.900: Android: canvas.draw: the canvas has no size yet: place it first." (raised at the first flush in .Android~pump)
+01:43 (31 Dec)  0.1-dev12 nativepaint.rex (screenshot nativepaint-on-phone-20261231.jpg): "ooRexx" written by finger in three colours on the Native tab; smooth curves, the four buttons shown.
+01:45 (31 Dec)  0.1-dev12 nativepaint.rex: "combo said 1" then "TIMING 869 stroke pieces, 2265 points: 7.64 ms a piece in Rexx and across"; "Silky smooth"
+01:54 (31 Dec)  Two screen recordings (frames kept as recording-oopaint-webview-20261231.jpg and recording-nativekit-20261231.jpg): ooPaint.rxa on the Dialogs tab, and nativekit.rex on the Native tab; the console of the second: "combo said 1", "list said 3", "list said 4", "list said 3", "combo said 3", "edit said tta", "check said 1", "radio said 1", "combo said 2", "list said 5", "box answered 3", picked "".
+01:58 (31 Dec)  "I backed out of file" (the picker had opened; picked "" was his cancel)
+02:02 (31 Dec)  0.1-dev14: "Edit control doesn't work. Takes 1 letter per go"
+02:04 (31 Dec)  0.1-dev14: "File works ... picked "/data/user/0/com.rasenfalcon.oorexx/cache/picked/call_handling.csv" ... Opened a csv file"; nativekit console: "edit said q", "edit said qa"
+02:05 (31 Dec)  "It's the native edit box"
+02:08 (31 Dec)  "It types normally in native hello. Maybe it's doing a say on change and that's pulling it."

@@ -1,0 +1,287 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 11483d2..9beef89 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -212,6 +212,14 @@ if (CMAKE_SYSTEM_NAME STREQUAL "WASI")
+    # the WASI build's options, before the configuration checks
+    include(cmake/wasm-wasi.cmake)
+ endif ()
++# Android: an app cannot start a daemon (no exec of its own files, and
++# background processes are killed), so the API server (queues, registrations,
++# macrospace) is linked into librexxapi and used in-process, as the browser
++# WebAssembly build does (SysLoopbackConnection).
++if (ANDROID)
++   set (ORX_INPROCESS_RXAPI TRUE)
++   add_compile_definitions(ORX_INPROCESS_RXAPI)
++endif ()
+ # Set the platform subdirectory name
+ if (WIN32)
+    set (ORX_PLATFORM_DIR platform/windows)
+@@ -763,6 +771,20 @@ if (ORX_WASM)
+               ${build_rexxapi_server_dir}/QueueManager.cpp
+               ${build_rexxapi_server_dir}/RegistrationManager.cpp)
+   target_include_directories(rexxapi PRIVATE ${build_rexxapi_server_dir})
++elseif (ORX_INPROCESS_RXAPI)
++  add_library(rexxapi SHARED
++              ${common_rexxapi_sources}
++              ${platform_rexxapi_sources}
++              ${build_rexxapi_client_dir}/platform/hosted/SysLocalAPIManagerHosted.cpp
++              ${build_rexxapi_common_dir}/platform/hosted/SysLoopbackConnection.cpp
++              ${build_rexxapi_server_dir}/APIServer.cpp
++              ${build_rexxapi_server_dir}/APIServerInstance.cpp
++              ${build_rexxapi_server_dir}/APIServerThread.cpp
++              ${build_rexxapi_server_dir}/MacroSpaceManager.cpp
++              ${build_rexxapi_server_dir}/QueueManager.cpp
++              ${build_rexxapi_server_dir}/RegistrationManager.cpp)
++  target_include_directories(rexxapi PRIVATE ${build_rexxapi_server_dir}
++              ${build_rexxapi_common_dir}/platform/hosted)
+ else ()
+   add_library(rexxapi SHARED
+               ${common_rexxapi_sources}
+@@ -1684,7 +1706,7 @@ install(TARGETS rxunixsys RUNTIME DESTINATION ${INSTALL_LIB_DIR}
+ endif ()
+ 
+ #################### liborxncurses.so ################
+-if (NOT WIN32 AND NOT ORX_WASM)
++if (NOT WIN32 AND NOT ORX_WASM AND CURSES_FOUND)
+    # need to copy this to the binary dir
+    copy_build_file(ncurses.cls ${build_extensions_orxncurses_dir})
+    # Sources for liborxncurses.so
+diff --git a/common/platform/unix/SysSemaphore.cpp b/common/platform/unix/SysSemaphore.cpp
+index 6488f85..4280bd2 100644
+--- a/common/platform/unix/SysSemaphore.cpp
++++ b/common/platform/unix/SysSemaphore.cpp
+@@ -233,6 +233,14 @@ void SysSemaphore::post()
+ {
+     int rc;
+ 
++    // a closed semaphore has a destroyed mutex: using it is undefined, and
++    // Android's C library ends the process for it.  An UNINIT method can get
++    // here after the semaphore's own cleanup has run.
++    if (!created)
++    {
++        return;
++    }
++
+     rc = pthread_mutex_lock(&semMutex);       // lock the semaphores mutex
+     postedCount++;                            // increment post count
+     rc = pthread_cond_broadcast(&semCond);    // allows any threads waiting to run
+@@ -247,6 +255,12 @@ void SysSemaphore::wait()
+ {
+     int rc;
+ 
++    // see post(): nothing can post a closed semaphore, so do not wait on it
++    if (!created)
++    {
++        return;
++    }
++
+     rc = pthread_mutex_lock(&semMutex);       // lock access to semaphore
+     while (this->postedCount == 0)            // has it been posted? (guard against spurious wakeups)
+     {
+@@ -293,6 +307,11 @@ bool SysSemaphore::wait(uint32_t t)           // takes a timeout in msecs
+ {
+     struct timespec ts;                       // fill in the timeout spec
+     int result = 0;
++    // see post(): a closed semaphore is not waited on
++    if (!created)
++    {
++        return true;
++    }
+     createTimeOut(t, ts);
+ 
+     pthread_mutex_lock(&semMutex);            // lock access to semaphore
+@@ -310,6 +329,11 @@ bool SysSemaphore::wait(uint32_t t)           // takes a timeout in msecs
+  */
+ void SysSemaphore::reset()
+ {
++    // see post()
++    if (!created)
++    {
++        return;
++    }
+     pthread_mutex_lock(&semMutex);            // lock access to semaphore
+     this->postedCount = 0;                    // clear value
+     pthread_mutex_unlock(&semMutex);          // unlock access to semaphore
+diff --git a/interpreter/platform/unix/SysRexxUtil.cpp b/interpreter/platform/unix/SysRexxUtil.cpp
+index 8c07a69..800d616 100644
+--- a/interpreter/platform/unix/SysRexxUtil.cpp
++++ b/interpreter/platform/unix/SysRexxUtil.cpp
+@@ -118,6 +118,94 @@
+ #include <sys/utsname.h>               // uname()
+ #include <pthread.h>
+ #include <semaphore.h>
++
++#if defined(__ANDROID__)
++// Android's C library has no named semaphores (sem_open() fails with ENOSYS)
++// and an app is a single process, so the names are kept in a table of this
++// process: a semaphore is made at the first open that creates it and goes
++// with its last close.
++#include <stdarg.h>
++#include <map>
++#include <string>
++#include <mutex>
++namespace
++{
++    struct AndroidNamedSem
++    {
++        sem_t sem;
++        int   uses;
++    };
++
++    std::mutex androidSemLock;
++
++    std::map<std::string, AndroidNamedSem *> &androidSems()
++    {
++        static std::map<std::string, AndroidNamedSem *> *table = new std::map<std::string, AndroidNamedSem *>;
++        return *table;
++    }
++
++    sem_t *androidSemOpen(const char *name, int oflag, ...)
++    {
++        unsigned int value = 0;
++        if (oflag & O_CREAT)
++        {
++            va_list args;
++            va_start(args, oflag);
++            (void)va_arg(args, int);           // the mode: nothing to protect from
++            value = va_arg(args, unsigned int);
++            va_end(args);
++        }
++        std::lock_guard<std::mutex> guard(androidSemLock);
++        auto found = androidSems().find(name);
++        if (found != androidSems().end())
++        {
++            if ((oflag & O_CREAT) && (oflag & O_EXCL))
++            {
++                errno = EEXIST;
++                return SEM_FAILED;
++            }
++            found->second->uses++;
++            return &found->second->sem;
++        }
++        if (!(oflag & O_CREAT))
++        {
++            errno = ENOENT;
++            return SEM_FAILED;
++        }
++        AndroidNamedSem *entry = new AndroidNamedSem;
++        if (sem_init(&entry->sem, 0, value) != 0)
++        {
++            delete entry;
++            return SEM_FAILED;
++        }
++        entry->uses = 1;
++        androidSems()[name] = entry;
++        return &entry->sem;
++    }
++
++    int androidSemClose(sem_t *sem)
++    {
++        std::lock_guard<std::mutex> guard(androidSemLock);
++        for (auto it = androidSems().begin(); it != androidSems().end(); ++it)
++        {
++            if (&it->second->sem == sem)
++            {
++                if (--it->second->uses == 0)
++                {
++                    sem_destroy(sem);
++                    delete it->second;
++                    androidSems().erase(it);
++                }
++                return 0;
++            }
++        }
++        errno = EINVAL;
++        return -1;
++    }
++}
++#define sem_open  androidSemOpen
++#define sem_close androidSemClose
++#endif
+ #include <signal.h>
+ #include <time.h>
+ #include <netdb.h>
+diff --git a/rexxapi/client/LocalAPIManager.cpp b/rexxapi/client/LocalAPIManager.cpp
+index 313eb8e..f866ef7 100644
+--- a/rexxapi/client/LocalAPIManager.cpp
++++ b/rexxapi/client/LocalAPIManager.cpp
+@@ -246,7 +246,7 @@ void LocalAPIManager::establishServerConnection()
+         SysThread::sleep(50);
+ 
+         // now loop multiple times, with a sleep interval, until we finally connect.
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+         // a host's daemon may need longer than rxapi to start
+         int count = SysLocalAPIManager::hostConnectTries(200);
+ #else
+@@ -278,7 +278,7 @@ void LocalAPIManager::establishServerConnection()
+             // second delay on every launch, but that really should not happen.
+             SysThread::sleep(10);
+         }
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+         // a host's daemon could not be reached: run with the server linked
+         // in (not shared with other processes) rather than fail
+         if (SysLocalAPIManager::fallBackToInProcessServer())
+diff --git a/rexxapi/client/platform/unix/SysLocalAPIManager.cpp b/rexxapi/client/platform/unix/SysLocalAPIManager.cpp
+index 0ac447e..b5a0ae6 100644
+--- a/rexxapi/client/platform/unix/SysLocalAPIManager.cpp
++++ b/rexxapi/client/platform/unix/SysLocalAPIManager.cpp
+@@ -75,7 +75,7 @@ int _rexxapi_fini()
+  */
+ void SysLocalAPIManager::startServerProcess()
+ {
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+     // the host's daemon, or the server linked in (platform/hosted)
+     hostStartServer();
+ #else
+@@ -216,7 +216,7 @@ void SysLocalAPIManager::setActiveSessionQueue(QueueHandle sessionQueue)
+  */
+ ApiConnection *SysLocalAPIManager::newClientConnection()
+ {
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+     // the host's daemon, or the server linked in (platform/hosted)
+     return hostNewClientConnection();
+ #endif
+diff --git a/rexxapi/client/platform/unix/SysLocalAPIManager.hpp b/rexxapi/client/platform/unix/SysLocalAPIManager.hpp
+index 801f9c7..8808001 100644
+--- a/rexxapi/client/platform/unix/SysLocalAPIManager.hpp
++++ b/rexxapi/client/platform/unix/SysLocalAPIManager.hpp
+@@ -48,7 +48,7 @@ public:
+     static bool getActiveSessionQueue(QueueHandle &sessionQueue);
+     static void setActiveSessionQueue(QueueHandle sessionQueue);
+     static ApiConnection *newClientConnection();
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+     // (SysLocalAPIManagerHosted.cpp, platform/hosted)
+     static void hostStartServer();
+     static ApiConnection *hostNewClientConnection();
+diff --git a/rexxapi/server/APIServer.cpp b/rexxapi/server/APIServer.cpp
+index aa87b01..42565ae 100644
+--- a/rexxapi/server/APIServer.cpp
++++ b/rexxapi/server/APIServer.cpp
+@@ -214,7 +214,7 @@ void APIServer::processMessages(ApiConnection *connection)
+ }
+ 
+ 
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+ /**
+  * Process a single message for an in-process client (WebAssembly build, see
+  * SysLoopbackConnection): the same dispatching as processMessages(), without
+diff --git a/rexxapi/server/APIServer.hpp b/rexxapi/server/APIServer.hpp
+index e6f1154..ca8b10b 100644
+--- a/rexxapi/server/APIServer.hpp
++++ b/rexxapi/server/APIServer.hpp
+@@ -70,7 +70,7 @@ public:
+     void dispatch(ServiceMessage &message);
+     void sessionTerminated(APIServerThread *thread);
+     void cleanupTerminatedSessions();
+-#if defined(ORX_WASM)
++#if defined(ORX_WASM) || defined(ORX_INPROCESS_RXAPI)
+     void processMessage(ServiceMessage &message);
+ #endif
+ 
