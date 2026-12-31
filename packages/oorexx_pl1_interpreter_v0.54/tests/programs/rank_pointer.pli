@@ -1,0 +1,6 @@
+/*# expect: REFUSE ARGUMENTS */
+P: PROC OPTIONS(MAIN);
+ DCL P PTR;
+ P = NULL();
+ PUT SKIP LIST(RANK(P));
+END P;

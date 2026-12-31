@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* no ENTRY statement (manual p. B-2) */
+   CALL Q;
+ Q: PROCEDURE;
+   RETURN;
+ R: ENTRY;
+ END Q;
+ END P;
