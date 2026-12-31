@@ -1,0 +1,35 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.database",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "The database side in the native designer: the Database Lab, bound designs, Wire lists fed from a table",
+  "authority": "project-artifact",
+  "summary": "Designer v0.51 (docs/DATABASE.md). Architecture: Tom Dyer; the Database Lab, its native host and NoSQLServer: ChatGPT; the database plugin: Claude (Opus 5.5). One optional plugin, database (plugins/database/DatabasePlugin.cls, provides database), loaded by the studio only when wanted so NoSQLServer never enters the design's editing session; it lays out unchanged oorexx_oodialog_database_lab_native v0.2, oorexx_oodialog_database_lab v0.1.3, oorexx_mapped_objects v0.1, nosqlserver v0.92-dev1, alchemy_objects v0.8, oorexx_crypto v0.1. Tools > Database Lab opens ChatGPT's OodDatabaseLabNativeDlg on a disposable root (one per studio under TMPDIR; studio~labRoot in tests). A bound design's Run/Trace calls prepareBound(design, dir): the object class file must be beside the design; a missing database folder is made from <folder>.sql beside it (seed: one statement a line, FILE engine); the program then runs under its full name so oodBeside and ::requires find them. Wire: a VirtualList's data rows in the Wire studio (database folder, table, key, subject, from, date) feed it from a table at Run via OodWireTableSource (COUNT, ORDER BY key LIMIT/OFFSET; identity table:key); saved as '-- wire.source <source> <database> <table> <key> <subject> <from> <date>' ('-' for none) in the behaviour file. Example examples/wire/people (ent.per). Tests: t29_database (21); tests/ood/db01_lab, db02_bound, wi04_dbwire on ooDialog/WASM and Qt6. Not yet: the lab's deeper flows end to end (its lane), writing back from Wire lists.",
+  "invariants": [
+    "Test databases only (NoSQLServer FILE engine); never production data.",
+    "The estate's database packages are used unchanged; the plugin adds a launcher, a bound-run preparation and a Wire source.",
+    "A database is made from <folder>.sql only when its folder is missing; an existing one is never touched."
+  ],
+  "topics": [
+    "database",
+    "database-lab",
+    "bound-dialogs",
+    "mapped-objects",
+    "wire",
+    "nosqlserver"
+  ],
+  "related": [
+    "oodialog-designer.wire",
+    "oodialog-designer.bound-dialogs",
+    "oodialog-designer.database-lab",
+    "oodialog-designer.plugins"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.51",
+    "branch": "animatedads/oorexx oodialog-designer 184e632",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-12"
+  }
+}
