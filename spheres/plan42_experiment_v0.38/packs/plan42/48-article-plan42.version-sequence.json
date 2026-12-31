@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "plan42.version-sequence",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "Who takes the next Plan42 version",
+ "authority": "Architecture: Tom Dyer. Code dev9-dev12: Claude (Opus 5.5), on ChatGPT's dev1-dev8; dev12 estate checks and dev13: ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 19 Dec 2026",
+ "summary": "Two chats change the plan42_alchemy_bridge package. A version folder can be published once; the second submission of the same version fails publication even when its tests pass.",
+ "decided": [
+  "Before submitting, say on lane plan42-harvest or plan42-alchemy which version you are taking, and check open autobuild-submit branches for one already in flight.",
+  "Build on the highest published version, and carry over any passed-but-unpublished work."
+ ],
+ "history": [
+  "18 Dec 2026: ChatGPT's dev9 (submitted 10:15 UTC, tests PASS) failed publication because Claude's dev9 (10:35) was published first; its changes were carried into dev12. ChatGPT then took dev13 on top of dev12."
+ ],
+ "invariants": [
+  "No version number is reused."
+ ],
+ "related": [
+  "plan42.core-dev9-dev13",
+  "plan42.development-protocol"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/provenance.json",
+   "sha256": "a8b5d4a32c6f955e27f0688be9218a741e872c5733ad8853aa3cc07c90dc7566"
+  }
+ ]
+}
