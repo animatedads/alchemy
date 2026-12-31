@@ -1,0 +1,34 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-grounds.matters",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-grounds",
+ "version": "0.1-dev9",
+ "title": "Matters: a state that is kept",
+ "summary": "grounds.keep keeps claims, evidence and decisions under a name. grounds.add puts new evidence to it later, or takes evidence back, and says which claims moved and which decisions of before fall or stand again. grounds.matter and grounds.matters read; grounds.forget takes a matter away for good. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026. Model: oorexx_reasoned_thought, by Claude (Opus 4.8) and ChatGPT.",
+ "invariants": [
+  "Kept: the state as it was sent, with the words of the claims and the sources, in the store matters that the core gives the plugin for the account, in the zone of the account. The history has ids, statuses and counts, and no words. Nothing of a matter goes to a log.",
+  "Each change raises the version by one. expectedVersion in grounds.add refuses a change when the matter has another version, with CONFLICT and the version that is kept.",
+  "A change that would make the state INVALID is refused whole, and the kept state is as before.",
+  "grounds.keep on a name that is there is CONFLICT, unless replace is true.",
+  "The history keeps the last 50 lines: when, KEPT, REPLACED or ADDED, how many pieces came and went, the ids of the claims that moved and of the decisions that fell or stand again.",
+  "To keep, add or forget needs the scope grounds.write, role USER. In the core test a read-only account of another company cannot see the matter (404) and cannot change it (403), and another company keeps a matter under the same name and sees only its own.",
+  "At most 200 matters for an account, each as large as one request.",
+  "How long: Tom Dyer, 30 December 2026, 23:24: Needs to be set by policy. grounds.policy_put takes keepDays (1 to 3,650) and countFrom (FIRST_KEPT or LAST_CHANGE). Before a policy is set, grounds.keep is refused with POLICY_NEEDED. Every answer about a matter names keptUntil. After that time the matter is not given, and it is taken out of the store with its history and its name. A new policy holds for every matter at once.",
+  "The policy is the company's own and is kept in its store, as the policy of the cases plugin is: the core gives a plugin no settings of a company.",
+  "Not there: nothing runs by itself. A matter whose time is over is never given again, but its text stays in the store until somebody of that company next uses the journal. A sweep on a clock needs a task of the core. Everybody with the scope grounds.write may set the policy. There is no list of who read a matter."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grounds_v0.1-dev9.zip",
+   "sha256": "78f4c09bdc03f617f7cd6f6a1ce1223eb2437c60fc6f0c1b057fe30fb2b05df6"
+  }
+ ],
+ "related": [
+  "cornerman-grounds.weigh",
+  "cornerman-grounds.revise",
+  "cornerman-grounds.words",
+  "cornerman-grounds.limits"
+ ]
+}
