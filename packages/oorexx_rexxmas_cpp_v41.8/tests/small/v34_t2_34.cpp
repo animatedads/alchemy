@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{3,1,2},w; std::ranges::copy(v,std::back_inserter(w)); std::ranges::reverse(w); std::ranges::transform(v,w.begin(),[](int x){return x*x;}); for(int x:w) std::cout<<x; std::cout<<std::ranges::count(v,1)<<std::ranges::any_of(v,[](int x){return x>2;}); return 0; }

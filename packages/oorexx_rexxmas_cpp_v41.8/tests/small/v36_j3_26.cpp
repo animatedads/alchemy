@@ -1,0 +1,2 @@
+ struct T{ int k; T(int x):k(x){ std::cout<<'c'; } T(const T& o):k(o.k){ std::cout<<'C'; } T(T&& o)noexcept:k(o.k){ o.k=0; std::cout<<'M'; } T& operator=(const T& o){ k=o.k; std::cout<<'='; return *this; } T& operator=(T&& o)noexcept{ k=o.k; std::cout<<'m'; return *this; } ~T(){ std::cout<<'~'<<k; } };
+int main(){ T a(1); T b=a; T c=std::move(a); b=c; c=T(4); std::vector<T> v; v.reserve(2); v.push_back(b); v.emplace_back(5); std::cout<<'|'; return 0; }

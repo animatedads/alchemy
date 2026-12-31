@@ -1,0 +1,35 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <set>
+#include <algorithm>
+#include <memory>
+#include <functional>
+#include <numeric>
+#include <sstream>
+#include <iomanip>
+#include <optional>
+#include <array>
+#include <queue>
+#include <stack>
+#include <deque>
+#include <list>
+#include <unordered_map>
+#include <unordered_set>
+#include <variant>
+#include <tuple>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <cassert>
+#include <climits>
+#include <chrono>
+#include <bitset>
+#include <cstddef>
+#include <cstdio>
+#include <compare>
+template <int W, int H> class Life { std::bitset<W * H> c; static int at(int x, int y) { return ((y + H) % H) * W + (x + W) % W; } public: explicit Life(std::initializer_list<std::pair<int, int>> on) { for (auto [x, y] : on) c.set(static_cast<std::size_t>(at(x, y))); } int around(int x, int y) const { int n = 0; for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) if (dx || dy) n += c.test(static_cast<std::size_t>(at(x + dx, y + dy))); return n; } Life next() const { Life r{}; for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) { int n = around(x, y); r.c[static_cast<std::size_t>(at(x, y))] = n == 3 || (n == 2 && c[static_cast<std::size_t>(at(x, y))]); } return r; } std::size_t alive() const { return c.count(); } bool operator==(const Life& o) const { return c == o.c; } std::string row(int y) const { std::string s; for (int x = 0; x < W; ++x) s += c[static_cast<std::size_t>(at(x, y))] ? '#' : '.'; return s; } };
+int main() { Life<6, 6> g{{1, 0}, {2, 1}, {0, 2}, {1, 2}, {2, 2}}; auto h = g; for (int i = 0; i < 4; ++i) h = h.next(); for (int y = 0; y < 5; ++y) std::cout << h.row(y) << '/'; std::cout << h.alive() << (h == g); for (int i = 4; i < 8; ++i) h = h.next(); std::cout << (h == g) << '\n'; }
