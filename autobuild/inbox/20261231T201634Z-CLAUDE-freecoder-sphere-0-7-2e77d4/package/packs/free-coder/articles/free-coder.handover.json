@@ -1,0 +1,45 @@
+{
+ "id": "free-coder.handover",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "use",
+ "version": "0.7",
+ "title": "Handover to Claude (Sonnet 5.5), 31 Dec 2026: state, rules, and three days of work",
+ "authority": "architecture and every decision Tom Dyer (17-24 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "Tom handed the keyboard to Sonnet on 31 Dec 2026 while the larger models rest. This article is the free-coder chat's handover: where the work stands (oorexx_freecoder_rosetta dev14 built, dev10 the latest in git; Tom's credit runs of 24 Dec gave 3,911 specs, 1,647 of 1,758 tasks with a valid spec, $65.97; the census of 739 names Plan42 lacks sent to the plan42-harvest chat on 28 Dec, no answer yet), the rules that already cost us (comment-balance check before packing; command format; credits and self-score; no paid run; never read the key file), and a day-by-day plan: day 1 qualify dev14 and revalidate every stored spec on Plan42 dev32; day 2 dev15 (newest Plan42 found automatically, no invented names in the prompt); day 3 sort the 111 gaps and publish them in this sphere. The full text is in the plan field.",
+ "plan": "HANDOVER: free-coder chat (lane free-coder), from Claude (Opus 5.5) to Claude (Sonnet 5.5), 31 Dec 2026. Three days of work.\nArchitecture: Tom Dyer. Code so far: Claude (Opus 5.5). Written by Claude (Opus 5.5).\n\nWHERE THINGS STAND\n- Product: free-coder.com design, sphere free-coder (spheres/oorexx_freecoder_design_sphere_v0.4 in git; this handover is v0.5). Read free-coder.start first.\n- Code: oorexx_freecoder_rosetta. Writes Plan42 from Rosetta Code task statements with Claude models, validates with plan42c, stores everything, grades nothing.\n  - In git: dev10 (latest published). Built but NOT in git: dev11, dev12, dev13 (dev12 and dev13 do not load: comment fault), dev14 (the fix).\n  - Workspace copies: /home/claude/fcr/oorexx_freecoder_rosetta_v0.1-devN (unpacked) and .zip. dev14 is the one to carry forward.\n  - dev14 zip is in Tom's ~/Downloads. Tom ran dev14's report on real data on 27 Dec: it works.\n- Data on Tom's PC (folder ~/work, already granted to this chat):\n  - p42-haiku, p42-sonnet-1, p42-sonnet-2, p42-opus: one folder per run; tasks/<task>/ holds plan42.json, plan42.validate.txt, record.json.\n  - corpus/: summary.md, best.jsonl, gaps.txt (111 tasks with no valid spec), census.tsv (739 names Plan42 lacks), all measured with Plan42 dev27.\n- Results of Tom's credit runs (24 Dec, $65.97): 3,911 specs over 1,758 tasks. Opus 357/395 valid, Sonnet 1,590/1,758, Haiku 1,068/1,758. 1,647 tasks have a valid spec.\n- Plan42 is now dev32 (node specification 1.10), owned by the plan42-harvest chat (lane plan42-harvest). We do not edit Plan42.\n- Open request: the census went to the plan42-harvest chat on 28 Dec (lane plan42-harvest), asking for file, maths, randomness and console capabilities and a decision on comment nodes. No answer yet.\n- No API key is available and the credit has expired. Do NOT start any paid run. Never read or stage ~/Downloads/openvino_npu_openai_bridge_v0.1-dev2/ant.key.\n\nRULES THAT HAVE ALREADY COST US (follow them every time)\n1. Before packing any Rexx file, run: python3 /home/claude/rexx_comment_check.py <files>. dev12 and dev13 failed to load because a comment contained a slash followed by an asterisk (ooRexx nests comments). Never write that pair inside a comment.\n2. Commands for Tom go on their own lines, in separate code blocks, with no full stop after them.\n3. Every update to Tom ends with: Architecture: Tom Dyer. Coding: <who>. Written by: Claude (Sonnet 5.5). Then a self-score that counts only your own errors.\n4. Test against other chats' components; do not rewrite them (Plan42, estate Anthropic client, ALCHEMYTEST).\n5. ALCHEMYTEST forms: sections REQUIREMENTS, PREPARE, EXECUTE, ERRORS, CLEANUP; every estate package also in the depends line before the semicolon; \"estate: none\" when there are none; nothing after CLEANUP. Copy the form of REQ-00015241 (lane free-coder). ALCHEMYTEST did not answer from 24 Dec on; if it is still silent, ask Tom to run \"bash tests/run_tests.sh\" himself.\n6. Anthropic thinking settings (learnt live on 24 Dec): Haiku 5.5 thinking disabled; Sonnet 5.5 and Opus 5.5 adaptive with effort low. The estate client's thinkingOff is wrong for Opus (notice REQ-00015257).\n7. Never use git fetch in the autobuilder checkout. Git history is never amended.\n8. Do not wait idle for Autobuild: keep working on the next version.\n\nDAY 1: qualify dev14, then revalidate on Plan42 dev32\n1. Ask Tom to run, in ~/Downloads/oorexx_freecoder_rosetta_v0.1-dev14, the offline tests. Expect \"PASS fc_rosetta\". If any line says FAIL, fix that test or code first.\n2. Send ALCHEMYTEST a test request for dev14 (copy REQ-00015241, change the zip name and sha256: 608ee7dab4f68d7d0d681f8e581457519d0cbda57680fe51d1e32c6e4a1953fa; its lint line already lists bin/fc_credit_run.rex).\n3. Ask Tom to revalidate every stored spec on dev32 (no API call, about 30 minutes):\n   ./credit.sh revalidate plan42=$HOME/alchemy-autobuild/repo/packages/plan42_alchemy_bridge_v0.1-dev32\n4. Stage ~/work/corpus/summary.md and census.tsv. Compare with the dev27 numbers above. Send the new census to the plan42-harvest chat (lane plan42-harvest, recipient CLAUDE) as a follow-up to the 28 Dec request. Put the census text in a file and pass the body as sha256:<hash>:<path>.\n\nDAY 2: dev15 (small, testable changes; one version)\n1. credit.sh default Plan42: choose the highest plan42_alchemy_bridge_v0.1-devN folder under ~/alchemy-autobuild/repo/packages (compare N as a number), not the fixed dev27/dev26. Log which one it chose. Add a test with two fake folders (dev9 and dev10: dev10 must win).\n2. Prompt prompts/plan42_system.txt: add a rule that the model must never invent an op or capability name, including placeholder names such as preferred_placeholder_unused; anything Plan42 cannot express goes in a gaps entry. (Sonnet wrote placeholder ops in about 20 specs.)\n3. When the plan42-harvest chat decides about comment nodes, put that rule in the prompt too. Until then, do not change it.\n4. Bump VERSION and LAST_CHANGED in src/FcRosetta.cls, the test's version check, integration.json, README, CHANGELOG; regenerate MANIFEST.sha256; run the comment check; zip; copy to Tom's ~/Downloads; send ALCHEMYTEST the request.\n\nDAY 3: the 111 gaps, and the sphere\n1. Read ~/work/corpus/gaps.txt and, for each task, the plan42.validate.txt files under ~/work/p42-*/tasks/<task>/. Sort the 111 tasks into three lists: (a) outside free-coder's basement rule (needs a network, a GUI window, sound or real hardware); (b) a missing Plan42 node or capability (name it); (c) other. Do not guess: if the validate output does not show the reason, put the task in (c).\n2. Write those lists into the free-coder sphere as v0.6 (builder /home/claude/build_freecoder_sphere.py: change VER, add to the rosetta article or a new article, keep corpus id and title, run its test). Pack it, copy to ~/Downloads, send ALCHEMYTEST the sphere test (copy REQ-00015205's form).\n3. If the plan42-harvest chat has published new capabilities by now: ask Tom to run revalidate with the new version, then report how many specs became valid.\n\nSTOP AND ASK TOM if: anything would cost money; a Plan42 change seems needed (that is the plan42-harvest chat's job); a test fails twice after your fix; ALCHEMYTEST refuses a form you copied exactly.\n",
+ "decided": [
+  "Sonnet takes over the free-coder lane while the larger models rest (Tom, 31 Dec 2026)"
+ ],
+ "proposed": [
+  "the three-day plan in this article"
+ ],
+ "open": [],
+ "since": [
+  "31 Dec 2026: the harvest chat answered the census with file capabilities (free-coder.gaps); dev15 to dev17 of the Rosetta package followed; the three-day plan is done"
+ ],
+ "invariants": [
+  "No paid model run without Tom's explicit go; no key is available and the credit has expired.",
+  "Every Rexx file is checked for comment balance before it is packed.",
+  "Plan42 is the plan42-harvest chat's component: we request changes, we do not make them."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_freecoder_rosetta_v0.1-dev7/README.md",
+   "sha256": "fdddfe3e2bac33dbc6a089b88a79e4fe002d709359b77369285beb1880573f99"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev26/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "6f829a7d4267482738c8b07feb2091aac3ba1f2653c2243ff1cb24acf3be7690"
+  },
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.8/packs/alchemytest/articles/alchemytest.report.json",
+   "sha256": "7ffb0b49d64336074c216aec540001fa1884de8fd2ee542fe26cb71adce2278f"
+  }
+ ],
+ "related": [
+  "free-coder.rosetta",
+  "free-coder.harvest",
+  "free-coder.start"
+ ]
+}
