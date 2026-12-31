@@ -1,0 +1,491 @@
+#!/usr/bin/env rexx
+/* test_statements.rex -- the whole package in one run.
+     1. the source has no string-then-x-or-b literal trap
+     2. every example derives and its derived tests pass (python3, oorexx;
+        java and c when javac and gcc are here)
+     3. the answers of four outside models pass, unchanged
+     4. plan, clarify, execute: the states and the reply keywords
+     5. the thinking reader finds the answers in the two traces
+     6. RPG III and DDS are derived for every example; no line is over 80
+        columns.  With PLAN42_AS400=1 and the AS/400 platform on REXX_PATH
+        the derived tests also run on AlchemyOS4.
+   Prints one line for each check and a PASS or FAIL summary.
+   Architecture: Tom Dyer.  Coding: Claude (Fable 5.2), 30 Dec 2026. */
+parse source . . me
+root = filespec("location", me)".."
+out = SysTempFileName("/tmp/p42s_test_?????")
+call SysMkDir out
+fails = 0
+checks = 0
+languages = "python3,oorexx"
+if has("javac") then languages = languages",java"
+if has("gcc") then languages = languages",c"
+as400 = (value("PLAN42_AS400", , "ENVIRONMENT") == "1")
+say "languages:" languages"; AlchemyOS4:" as400
+
+/* the progress log: through oorexx_logging when the estate's packages are
+   reachable, plain text when not; never on the output stream */
+estate = value("ESTATE_PACKAGES", , "ENVIRONMENT")
+framework = (estate \== "" & SysFileExists(estate"/oorexx_logging_stream_target_v0.1/src/LogStreamTarget.cls"))
+address system "rexx" root"/bin/plan42.rex" root"/examples/bank.p42" out"/progress python3 run" with output stem o. error stem e.
+viaFramework = .false
+plainLine = .false
+onOutput = .false
+do i = 1 to e.0
+  if e.i~pos("INFO  plan42: done: 0 failed") > 0 then viaFramework = .true
+  if e.i~pos("plan42: done: 0 failed") == 1 then plainLine = .true
+end
+do i = 1 to o.0
+  if o.i~pos("plan42: done") > 0 then onOutput = .true
+end
+if framework then call check viaFramework, "progress log goes through oorexx_logging (ToolProgress, stream target)"
+else call check plainLine, "progress log is plain text: oorexx_logging is not reachable here"
+call check \onOutput, "the progress log is not on the output stream"
+call value "PLAN42_QUIET", "1", "ENVIRONMENT"
+address system "rexx" root"/bin/plan42.rex" root"/examples/bank.p42" out"/quiet python3 run" with output stem o. error stem e.
+call check rc == 0 & e.0 == 0, "PLAN42_QUIET=1: no progress lines"
+
+address system "rexx" root"/bin/literal_scan.rex" root"/src/Plan42Statements.cls" root"/src/Plan42Emit.cls" root"/src/Plan42EmitList.cls" root"/src/Plan42EmitRpg3.cls" root"/bin/plan42.rex" root"/bin/thinking.rex" with output stem o.
+call check rc == 0, "no literal trap in the source"
+
+examples = "bank bank2 bank3 bank4 creditcard three_accounts fees dated term pot backed full computed screen cat_care i_love_cats prompt_cats_shapes shelter prompt_shelter_shapes shelter_visits prompt_shelter_visits_shapes thinking answers/gpt-5.6-luna answers/gemini answers/deepseek answers/second_run answers/gemini_cats answers/gpt-5.6-luna_cats answers/gemini_shelter answers/shelter_visits_answer_1"
+do name over examples~makearray(" ")
+  dir = out"/"name~translate("_", "/")
+  address system "rexx" root"/bin/plan42.rex" root"/examples/"name".p42" dir languages "run" with output stem o. error stem e.
+  code = rc
+  passed = 0
+  bad = 0
+  do i = 1 to o.0
+    if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+    if o.i~pos("FAILED") > 0 | o.i~pos("condition") > 0 then bad = bad + 1
+  end
+  call check code == 0 & bad == 0 & passed > 0, name": derived tests pass ("passed "test runs)"
+  /* RPG III: derived, and laid out by column */
+  rdir = dir"_rpg"
+  mode = ""
+  if as400 then mode = "run"
+  address system "rexx" root"/bin/plan42.rex" root"/examples/"name".p42" rdir "rpg3" mode with output stem o.
+  code = rc
+  ran = 0
+  do i = 1 to o.0
+    if o.i~pos("TEST: rpg3: PASS") == 1 then ran = ran + 1
+  end
+  if as400 then call check code == 0 & ran > 0, name": RPG III passes on AlchemyOS4"
+  else call check code == 0, name": RPG III is derived"
+  call SysFileTree rdir"/rpg3/*", "f.", "FSO"
+  wide = 0
+  sources = 0
+  do i = 1 to f.0
+    if f.i~right(4) \== ".rpg" & f.i~right(5) \== ".dspf" then iterate
+    sources = sources + 1
+    s = .stream~new(f.i)
+    do line over s~arrayIn
+      if line~length > 80 then wide = wide + 1
+    end
+    s~close
+  end
+  call check sources > 0 & wide == 0, name": RPG III and DDS lines are within 80 columns ("sources "members)"
+end
+
+/* the same facts as business rules, decided by the estate's rules engine.
+   It runs where ESTATE_PACKAGES holds oorexx_cornerman_rules 0.1-dev27 and
+   what that needs. */
+rulesHome = estate"/oorexx_cornerman_rules_v0.1-dev27"
+if estate \== "" & SysFileExists(rulesHome"/RulesDecide.cls") then do
+  path = rulesHome":"estate"/oorexx_business_rules_v0.1-dev13:"estate"/oorexx_crypto_v0.8.6/src:"estate"/oorexx_logging_v0.7/src:"estate"/wire_ui_server_v0.17/src:"estate"/runtime_reference_v0.4/src:"estate"/oorexx_foreign_runtime_v0.22.6/rexx"
+  libs = estate"/oorexx_foreign_runtime_v0.22.6/build:"estate"/oorexx_crypto_v0.8.6/native:"value("LD_LIBRARY_PATH", , "ENVIRONMENT")
+  do name over .array~of("full", "backed", "fees", "term")
+    address system 'REXX_PATH="'path'" LD_LIBRARY_PATH="'libs'" ALCHEMY_REPO_ROOT="'estate'/.." rexx' root"/bin/plan42.rex" root"/examples/"name".p42" out"/rules_"name "rules run" with output stem o. error stem e.
+    code = rc
+    ran = .false
+    do i = 1 to o.0
+      if o.i~pos("TEST: rules: PASS rules on oorexx_business_rules") == 1 then ran = .true
+    end
+    call check code == 0 & ran, name": the rules engine decides every case as the facts do"
+  end
+end
+else say "skip the rules engine is not in ESTATE_PACKAGES: declarations are not decided here"
+address system "rexx" root"/bin/plan42.rex" root"/examples/full.p42" out"/rules_only rules" with output stem o. error stem e.
+call SysFileTree out"/rules_only/rules/*.json", "j.", "FO"
+call check rc == 0 & j.0 == 9, "full: 9 rules declarations are derived ("j.0")"
+
+/* Objective-C on the estate's interpreter, and the Screen Designer's reader
+   as a second referee for every derived screen: where ESTATE_PACKAGES has them */
+objcHome = estate"/oorexx_objc_interpreter_v0.6"
+if estate \== "" & SysFileExists(objcHome"/OcEngine.cls") then do name over .array~of("full", "computed", "pot", "answers/gemini")
+  address system 'REXX_PATH="'objcHome'" rexx' root"/bin/plan42.rex" root"/examples/"name".p42" out"/objc_"name~translate("_", "/") "objc run" with output stem o. error stem e.
+  code = rc
+  ran = .false
+  do i = 1 to o.0
+    if o.i~pos("TEST: objc: PASS objc:") == 1 then ran = .true
+  end
+  call check code == 0 & ran, name": Objective-C passes on oorexx_objc_interpreter"
+end
+else say "skip the Objective-C interpreter is not in ESTATE_PACKAGES"
+address system "rexx" root"/bin/plan42.rex" root"/examples/full.p42" out"/objc_only objc" with output stem o. error stem e.
+call check rc == 0 & SysFileExists(out"/objc_only/objc/bank.m"), "full: Objective-C is derived"
+designer = estate"/oorexx_screen_designer_v0.1-dev22/plugins/screens"
+if estate \== "" & SysFileExists(designer"/Dspf5250Target.cls") then do
+  path = designer":"estate"/oorexx_oodialog_designer_v0.85/src:"estate"/oorexx_terminal_machine_v0.22-candidate27/src:"estate"/oorexx_crypto_v0.1/src:"estate"/alchemy_objects_v0.8/src"
+  call SysFileTree out"/*.dspf", "d.", "FSO"
+  bad = 0
+  do i = 1 to d.0
+    address system 'REXX_PATH="'path'" rexx' root"/bin/screen_check.rex" d.i with output stem o. error stem e.
+    if rc \== 0 then do
+      bad = bad + 1
+      say "    " d.i":" o.1
+    end
+  end
+  call check d.0 > 0 & bad == 0, "the Screen Designer's reader takes every derived display file ("d.0 "files)"
+end
+else say "skip the Screen Designer is not in ESTATE_PACKAGES"
+
+/* plan, clarify, execute */
+/* a list and its storage: one fact, a table, a file and records */
+ldir = out"/list"
+address system "rexx" root"/bin/plan42.rex" root"/examples/i_love_cats.p42" ldir "python3,oorexx,rpg3" with output stem o.
+call check SysFileExists(ldir"/python3/cats/schema.sql") & SysFileExists(ldir"/python3/cats/schema_mysql.sql"), "a kept list gives a SQL table in python3 (and the same table for MySQL)"
+call check SysFileExists(ldir"/python3/cats/cat_web.py"), "'The screen shows the list' gives a web page in python3"
+call check SysFileExists(ldir"/oorexx/cats/cat_list.cls"), "the same fact gives a file in oorexx"
+call check SysFileExists(ldir"/rpg3/CATS/CATP.pf") & SysFileExists(ldir"/rpg3/CATS/CATL.rpg"), "the same fact gives a physical file and a records program in RPG III"
+wide = 0
+do name over .array~of("CATP.pf", "CATN.pf", "CATLD.dspf", "CATL.rpg")
+  f = .stream~new(ldir"/rpg3/CATS/"name)
+  do line over f~arrayIn
+    if line~length > 80 then wide = wide + 1
+  end
+  f~close
+end
+call check wide == 0, "no line of the list's AS/400 sources is over 80 columns"
+/* the same list on a MySQL server: Ringer (msqlshim), the MySQL front of
+   NoSQLServer, started here from the estate's packages and used as it is */
+ringer = estate"/msqlshim_v0.22-dev3"
+needs = .array~of(ringer"/mysql_wire_server.rex", estate"/nosqlserver_v0.94-dev13/src/NoSQLServer.cls", estate"/alchemy_objects_v0.8/src/AlchemyObject.cls", estate"/oorexx_crypto_v0.1/src/crypto.cls")
+there = (estate \== "")
+do need over needs
+  if \SysFileExists(need) then there = .false
+end
+address system 'python3 -c "import mysql.connector"' with output stem o. error stem e.
+client = (rc == 0)
+if there & client then do
+  port = 33000 + random(100, 899)
+  rroot = out"/ringer_root"
+  address system "cp -r" ringer"/example/demo" rroot
+  rpath = ringer":"ringer"/src:"estate"/nosqlserver_v0.94-dev13/src:"estate"/alchemy_objects_v0.8/src:"estate"/oorexx_crypto_v0.1/src"
+  address system 'cd' ringer '&& REXX_PATH="'rpath'" nohup rexx mysql_wire_server.rex' rroot port '127.0.0.1 >' out'/ringer.log 2>&1 & echo $! >' out'/ringer.pid'
+  call SysSleep 3
+  call value "P42_MYSQL", "127.0.0.1:"port":p42_test", "ENVIRONMENT"
+  address system "rexx" root"/bin/plan42.rex" root"/examples/answers/shelter_visits_answer_1.p42" out"/on_ringer python3 run" with output stem o.
+  call value "P42_MYSQL", "", "ENVIRONMENT"
+  both = .false
+  seen = 0
+  do i = 1 to o.0
+    if o.i~pos("PASS python3 list on sqlite3 and MySQL") > 0 then seen = seen + 1
+  end
+  /* two lists: the cats, and the visits that belong to them */
+  both = (seen == 2)
+  address system "kill $(cat" out"/ringer.pid)"
+  call check both, "the derived list passes the same steps on sqlite3 and on Ringer (MySQL's own protocol)"
+end
+else say "skip the list on Ringer: msqlshim 0.22-dev3 with its packages in ESTATE_PACKAGES, and mysql.connector for python3, are needed ("there client")"
+
+/* an answer written on one line: two "I cannot say:" on it are two points */
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gpt-5.6-luna_cats.p42" out"/oneline python3 plan" with output stem o.
+numbers = ""
+do i = 1 to o.0
+  if o.i~pos("CLARIFY") == 1 & o.i~pos("could not be said") > 0 then numbers = numbers o.i~word(2)
+end
+call check numbers~space == "1: 2:", "two 'I cannot say:' on one line are two points with numbers of their own ("numbers~space")"
+
+/* a rule that guards nothing and a rule that says a limit twice get a remark */
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gemini_shelter.p42" out"/remarks python3 plan" with output stem o.
+never = 0
+twice = 0
+do i = 1 to o.0
+  if o.i~pos("REMARK:") == 1 & o.i~pos("can never refuse") > 0 then never = never + 1
+  if o.i~pos("REMARK:") == 1 & o.i~pos("already say so") > 0 then twice = twice + 1
+end
+call check never == 1 & twice == 3, "remarks: one rule that can never refuse, three that repeat a limit ("never twice")"
+
+/* two lists: a thing of one belongs to a thing of the other; find; mark */
+address system "rexx" root"/bin/plan42.rex" root"/examples/shelter_visits.p42" out"/two python3,oorexx" with output stem o.
+got = ""
+f = .stream~new(out"/two/python3/shelter/visit_list.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("def add(self, cat_number,") > 0 & got~pos("self.owners.get(cat_number)") > 0 & got~pos("def count_of(") > 0, "'A visit belongs to a cat': a visit is added with the number of a cat that must be there"
+got = ""
+f = .stream~new(out"/two/python3/shelter/cat_list.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("def find(") > 0 & got~pos("def marked(") > 0 & got~pos("still has") > 0, "find, mark, and no removing a cat that still has visits"
+got = ""
+f = .stream~new(out"/two/clarify.txt")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("Directory") == 0 & got~pos("The newest cat comes first") > 0, "the picture for the second call names the class (it said 'a Directory' from dev7 to dev10)"
+address system "rexx" root"/bin/plan42.rex" root"/examples/prompt_shelter_visits_shapes.p42" out"/shapes3 python3 plan" with output stem o.
+unknown = 0
+do i = 1 to o.0
+  if o.i~pos("I do not know this statement") > 0 | o.i~pos("STATUS: UNKNOWN") > 0 | o.i~pos("  ? line") > 0 then unknown = unknown + 1
+end
+call check unknown == 0, "every example sentence of docs/PROMPT_CAT_SHELTER_VISITS.md is read"
+
+/* choices, 'becomes', and what a thing must be before an action (python3, oorexx) */
+/* adoption.p42 and prompt_shelter_adoption_shapes.p42 are not in the list of
+   examples above: that list runs every example in every language, and these
+   statements are derived in python3 and oorexx only.  They are run here. */
+address system "rexx" root"/bin/plan42.rex" root"/examples/adoption.p42" out"/adopt python3,oorexx,java run" with output stem o.
+passed = 0
+skipped = .false
+calls = 0
+do i = 1 to o.0
+  if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+  if o.i~pos("DERIVE: java:") == 1 & o.i~pos("nothing is written") > 0 then skipped = .true
+end
+got = ""
+f = .stream~new(out"/adopt/python3/shelter/test_cat.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check passed == 7 & skipped, "a status that is one of three words: 7 derived tests pass in python3 and oorexx, and java says it is not derived there ("passed")"
+call check got~pos("a1.foster()") > 0 & got~pos("refused(a1.foster)") > 0 & got~pos("a1.feed(1)") > 0, "the derived test does each action and also sees it refused; an action is given a value inside its limits"
+address system "rexx" root"/bin/plan42.rex" root"/examples/prompt_shelter_adoption_shapes.p42" out"/shapes4 python3 plan" with output stem o.
+unknown = 0
+do i = 1 to o.0
+  if o.i~pos("I do not know this statement") > 0 | o.i~pos("STATUS: UNKNOWN") > 0 | o.i~pos("  ? line") > 0 then unknown = unknown + 1
+end
+call check unknown == 0, "every example sentence of docs/PROMPT_CAT_SHELTER_ADOPTION.md is read"
+
+/* Luna 5.6 instant's answer to the adoption prompt, all on one line: five
+   actions on one line are five actions, a class may stand inside the action
+   sentence, a name may be a word of the language, and a held owner that also
+   "belongs to" is one thing */
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gpt-5.6-luna-instant_adoption.p42" out"/luna python3,oorexx run" with output stem o.
+passed = 0
+bad = 0
+do i = 1 to o.0
+  if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+  if o.i~pos("FAILED") > 0 | o.i~pos("  ? line") > 0 then bad = bad + 1
+end
+call check passed == 10 & bad == 0, "Luna's one-line answer: 10 derived tests pass in python3 and oorexx, no question ("passed bad")"
+got = ""
+f = .stream~new(out"/luna/python3/shelter/cat.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+parse var got "def foster(self):" body "def return_(self):" .
+call check body~pos("in a foster the state must be waiting") > 0 & body~pos("in a return") == 0 & body~pos("in an adopt") == 0, "an action has its own rules and no other action's (five actions on one line were one action before dev14)"
+call check got~pos("def return_(self):") > 0 & got~pos("def send_to_a_foster_family") == 0 & got~pos("def foster(self):") > 0, "'Call it return' is return_ in python3; 'I can send a cat to a foster family' finds the cat inside the sentence"
+got = ""
+f = .stream~new(out"/luna/python3/shelter/visit.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("def __init__(self, visitor, duration):") > 0, "'A visit has ... a cat' and 'A visit belongs to a cat' are one thing: the visit is made from its own two values"
+
+/* Gemini's answer to the same prompt, one statement on a line */
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gemini_adoption.p42" out"/gemini_ad python3,oorexx run" with output stem o.
+passed = 0
+bad = 0
+do i = 1 to o.0
+  if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+  if o.i~pos("FAILED") > 0 | o.i~pos("  ? line") > 0 then bad = bad + 1
+end
+call check passed == 10 & bad == 0, "Gemini's adoption answer: 10 derived tests pass in python3 and oorexx, no question ("passed bad")"
+
+/* an answer against its brief: the owner of the brief writes checks, the
+   engine runs them on the facts of the answer */
+briefFile = root"/docs/BRIEF_CAT_SHELTER_ADOPTION.checks"
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gpt-5.6-luna-instant_adoption.p42" out"/brief_luna python3 plan" briefFile with output stem o.
+total = ""
+miss = ""
+follows = 0
+do i = 1 to o.0
+  if o.i~pos("BRIEF:") == 1 then total = o.i
+  if o.i~pos("NOT MET") > 0 then miss = miss o.i
+  if o.i~pos("FOLLOWS:") == 1 then follows = follows + 1
+end
+call check total == "BRIEF: 15 of 16 checks met" & miss~pos("When a cat is adopted I cannot feed it") > 0, "Luna's answer against the brief: 15 of 16, and the one not met is the rule it left out ("total")"
+call check follows == 3, "what follows is worked out for each of the three words of the state"
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/gemini_adoption.p42" out"/brief_gemini python3 plan" briefFile with output stem o.
+total = ""
+do i = 1 to o.0
+  if o.i~pos("BRIEF:") == 1 then total = o.i
+end
+call check total == "BRIEF: 16 of 16 checks met", "Gemini's answer against the same brief: 16 of 16 ("total")"
+got = ""
+f = .stream~new(out"/brief_gemini/clarify.txt")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("It follows: when the state of a cat is adopted, I can: mark hunger on.") > 0, "the second call shows the author what follows from the statements"
+
+/* the tool library: ChatGPT's answer to docs/PROMPT_TOOL_LIBRARY.md, unchanged,
+   scored with the checks of the brief in ChatGPT's own words for the states */
+address system "rexx" root"/bin/plan42.rex" root"/examples/answers/chatgpt_tool_library.p42" out"/chatgpt_tl python3,oorexx run" root"/examples/answers/chatgpt_tool_library.checks" with output stem o.
+passed = 0
+bad = 0
+total = ""
+second = .false
+do i = 1 to o.0
+  if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+  if o.i~pos("FAILED") > 0 | o.i~pos("  ? line") > 0 then bad = bad + 1
+  if o.i~pos("BRIEF:") == 1 then total = o.i
+  if o.i~pos("CLARIFY") == 1 & o.i~pos("already belongs to a tool") > 0 then second = .true
+end
+call check passed == 15 & bad == 0, "ChatGPT's tool library: 15 derived tests pass in python3 and oorexx, no question ("passed bad")"
+call check total == "BRIEF: 23 of 23 checks met", "ChatGPT's tool library against the brief: 23 of 23 ("total")"
+call check second, "a second 'belongs to' is a point the author sees, and is not taken in silence"
+got = ""
+f = .stream~new(out"/chatgpt_tl/python3/toolshed/tool_list.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("return thing.state == 3 or thing.wear > 7") > 0, "two 'is marked when' sentences both hold (the last one took the place of the first before dev16)"
+got = ""
+f = .stream~new(out"/chatgpt_tl/python3/toolshed/loan.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("def __init__(self, loan_period):") > 0, "'A loan has a loan period': the value keeps its whole name"
+got = ""
+f = .stream~new(out"/chatgpt_tl/python3/toolshed/tool.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+parse var got "def record_wear(self, wear_increase):" body "def return_(self):" .
+call check body~pos("in a record wear the state must be loaned") > 0, "'In a record wear ...': an action is found by a short name of two words"
+/* my own answer to the same brief, which says two changes in one action */
+address system "rexx" root"/bin/plan42.rex" root"/examples/tool_library.p42" out"/own_tl python3,oorexx run" root"/docs/BRIEF_TOOL_LIBRARY.checks" with output stem o.
+passed = 0
+total = ""
+do i = 1 to o.0
+  if o.i~pos("TEST:") == 1 & o.i~pos("PASS") > 0 then passed = passed + 1
+  if o.i~pos("BRIEF:") == 1 then total = o.i
+end
+call check passed == 15 & total == "BRIEF: 23 of 23 checks met", "the reference answer to the tool library: 15 derived tests pass and 23 of 23 checks ("passed total")"
+
+/* every example sentence of the prompt is a statement the engine knows */
+address system "rexx" root"/bin/plan42.rex" root"/examples/prompt_cats_shapes.p42" out"/shapes python3 plan" with output stem o.
+unknown = 0
+do i = 1 to o.0
+  if o.i~pos("I do not know this statement") > 0 | o.i~pos("STATUS: UNKNOWN") > 0 then unknown = unknown + 1
+end
+call check unknown == 0, "every example sentence of docs/PROMPT_I_LOVE_CATS.md is read"
+address system "rexx" root"/bin/plan42.rex" root"/examples/prompt_shelter_shapes.p42" out"/shapes2 python3 plan" with output stem o.
+unknown = 0
+do i = 1 to o.0
+  if o.i~pos("I do not know this statement") > 0 | o.i~pos("STATUS: UNKNOWN") > 0 then unknown = unknown + 1
+end
+call check unknown == 0, "every example sentence of docs/PROMPT_CAT_SHELTER.md is read"
+/* what two models could not say on 30 Dec is said now, and lands in the code */
+address system "rexx" root"/bin/plan42.rex" root"/examples/shelter.p42" out"/said python3,oorexx" with output stem o.
+got = ""
+f = .stream~new(out"/said/python3/shelter/cat_list.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("Another cat to love!") > 0 & got~pos("self.clock()") > 0 & got~pos("def act(") > 0, "the author's own message, the day it was added, and actions on a thing of the list are in the derived python3"
+got = ""
+f = .stream~new(out"/said/oorexx/shelter/cat_list.cls")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("Another cat to love!") > 0 & got~pos("::method added") > 0 & got~pos("::method act") > 0, "and in the derived oorexx"
+/* nobody said the order or whether it is kept: two points, and reply 2 changes the code */
+lp = out"/list_points.p42"
+f = .stream~new(lp)
+f~open("write replace")
+f~lineout("Make me a class cat in the package cats.")
+f~lineout("A cat has a name.")
+f~lineout("The name is text from 1 to 20 letters.")
+f~lineout("I keep a list of cats.")
+f~lineout("I can add a cat to the list.")
+f~close
+address system "rexx" root"/bin/plan42.rex" lp out"/lp1 python3 plan" with output stem o.
+points = 0
+do i = 1 to o.0
+  if o.i~pos("CLARIFY") == 1 & (o.i~pos("In what order") > 0 | o.i~pos("kept when the program stops") > 0) then points = points + 1
+end
+call check points == 2, "a list with no order and no 'kept' gives two points to clarify"
+f = .stream~new(lp)
+f~open("write append")
+f~lineout("Clarify 1: 2.")
+f~lineout("Clarify 2: 2.")
+f~lineout("Yes.")
+f~close
+address system "rexx" root"/bin/plan42.rex" lp out"/lp2 python3 execute" with output stem o.
+got = ""
+f = .stream~new(out"/lp2/python3/cats/cat_list.py")
+if f~query("exists") \== "" then got = f~charin(1, f~chars)
+f~close
+call check got~pos("ORDER BY number DESC") > 0 & got~pos('path="cats.db"') > 0, "the replies 'newest first' and 'kept' are in the derived code"
+
+plan = root"/examples/clarify/1_plan.p42"
+call run plan, "plan"
+call check code == 0 & said("STATUS: CLARIFY") & SysFileExists(dir"/clarify.txt"), "plan: state CLARIFY, clarify.txt written, nothing derived"
+call check \SysFileExists(dir"/python3"), "plan: no code"
+call run plan, "execute"
+call check code == 4 & said("EXECUTE: refused"), "execute with no reply is refused (rc 4)"
+call reply plan, "Clarify 1: 2.", "Clarify 2: 2.", "Clarify 3: 1.", "Yes."
+call check code == 0 & said("STATUS: READY") & said("always down"), "all points replied and Yes: READY, code derived and tested"
+call reply plan, "Clarify 1: 5.", "Clarify 2: the clock.", "Clarify 3: 1.", "Yes."
+call check code == 4 & said("there is no choice 5") & said("not a statement in a known shape"), "a reply that is no choice and no statement is not taken"
+call reply plan, "Clarify 1: 1.", "Clarify 2: 1.", "Clarify 3: 1."
+call check code == 4 & said("STATUS: CONFIRM"), "all points replied, no Yes: CONFIRM, refused"
+call reply plan, "Clarify 1: 2.", "Clarify 2: 2.", "Clarify 3: 1.", "Yes.", "Start over.", "Clarify 1: 1."
+call check code == 4 & said("STATUS: CLARIFY"), "Start over drops the replies before it"
+call reply plan, "Clarify 1: 1.", "Clarify 2: 1.", "Clarify 3: The balance must not go under -5000.", "Yes."
+call check code == 0 & said("STATUS: READY"), "a statement as a reply is read into the plan"
+
+/* the thinking reader */
+do pair over .array~of("deepseek 37", "second_run 38")
+  parse var pair name want
+  address system "rexx" root"/bin/thinking.rex" root"/examples/traces/"name"_thinking.txt" out"/"name"_thinking.p42" root"/examples/answers/"name".p42" with output stem o.
+  found = .false
+  do i = 1 to o.0
+    if o.i~pos("ANSWER:" want "of the answer's lines") == 1 then found = .true
+  end
+  call check found, "thinking of" name":" want "of 38 answer lines found word for word"
+end
+
+if fails == 0 then say "PASS plan42_statements:" checks "checks"
+else say "FAIL plan42_statements:" fails "of" checks "checks failed"
+exit (fails > 0)
+
+check: procedure expose fails checks
+  use arg ok, label
+  checks = checks + 1
+  if ok then say "ok  " label
+  else do
+    fails = fails + 1
+    say "FAIL" label
+  end
+  return
+
+has: procedure
+  use arg tool
+  address system "command -v" tool with output stem o. error stem e.
+  return rc == 0
+
+run: procedure expose root out o. code dir
+  use arg file, mode
+  dir = SysTempFileName(out"/cycle_?????")
+  address system "rexx" root"/bin/plan42.rex" file dir "python3,oorexx" mode with output stem o. error stem e.
+  code = rc
+  return
+
+/* the plan with reply lines added, then execute */
+reply: procedure expose root out o. code dir
+  file = SysTempFileName(out"/reply_?????")
+  s = .stream~new(arg(1))
+  lines = s~arrayIn
+  s~close
+  t = .stream~new(file)
+  t~open("write replace")
+  t~arrayOut(lines)
+  do i = 2 to arg()
+    t~lineOut(arg(i))
+  end
+  t~close
+  call run file, "execute"
+  return
+
+said: procedure expose o.
+  use arg text
+  do i = 1 to o.0
+    if o.i~pos(text) > 0 then return .true
+  end
+  return .false
