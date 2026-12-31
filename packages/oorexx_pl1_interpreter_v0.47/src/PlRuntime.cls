@@ -1,0 +1,873 @@
+/* PlRuntime.cls - types, values, storage, frames, pictures and streams of    */
+/* the Rexxmas PL/I interpreter.                                              */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+::options digits 80 novalue error
+
+/* ------------------------------------------------------------------ types */
+::class PlType public
+::method module_version
+  return "0.47"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute kind      -- FIXED FLOAT CHAR BIT PIC PTR LABEL ENTRY FILE
+::attribute base      -- DEC BIN
+::attribute p
+::attribute q
+::attribute len
+::attribute varying
+::attribute pic
+
+::method init
+  expose kind base p q len varying pic
+  use arg kind, base = "", p = 0, q = 0, len = 0, varying = 0, pic = .nil
+
+::method fixed class
+  expose cache
+  use arg base, p, q
+  if \var("cache") then cache = .directory~new
+  key = "F" base p q
+  t = cache[key]
+  if t == .nil then do
+    t = self~new("FIXED", base, p, q)
+    cache[key] = t
+  end
+  return t
+
+::method float class
+  expose cache
+  use arg base, p
+  if \var("cache") then cache = .directory~new
+  key = "E" base p
+  t = cache[key]
+  if t == .nil then do
+    t = self~new("FLOAT", base, p, 0)
+    cache[key] = t
+  end
+  return t
+
+::method char class
+  expose cache
+  use arg len, varying = 0
+  if \var("cache") then cache = .directory~new
+  key = "C" len varying
+  t = cache[key]
+  if t == .nil then do
+    t = self~new("CHAR", "", 0, 0, len, varying)
+    cache[key] = t
+  end
+  return t
+
+::method bit class
+  expose cache
+  use arg len, varying = 0
+  if \var("cache") then cache = .directory~new
+  key = "B" len varying
+  t = cache[key]
+  if t == .nil then do
+    t = self~new("BIT", "", 0, 0, len, varying)
+    cache[key] = t
+  end
+  return t
+
+::method other class
+  expose cache
+  use arg kind
+  if \var("cache") then cache = .directory~new
+  t = cache[kind]
+  if t == .nil then do
+    t = self~new(kind)
+    cache[kind] = t
+  end
+  return t
+
+::method picture class
+  use arg pic
+  if pic~numeric then return self~new("PIC", "DEC", pic~p, pic~q, pic~len, 0, pic)
+  return self~new("PIC", "", 0, 0, pic~len, 0, pic)
+
+/* the least magnitude that does not fit a FIXED type; worked out once */
+::method limit
+  expose base p q lim
+  if \var("lim") then do
+    if base == "DEC" then lim = 10 ** (p - q)
+    else lim = 2 ** (p - q)
+  end
+  return lim
+
+::method isArith
+  expose kind pic
+  if kind == "FIXED" | kind == "FLOAT" then return .true
+  if kind == "PIC" then return pic~numeric
+  return .false
+
+::method isString
+  expose kind pic
+  if kind == "CHAR" | kind == "BIT" then return .true
+  if kind == "PIC" then return \pic~numeric
+  return .false
+
+/* how the type is written in PL/I, for messages */
+::method text
+  expose kind base p q len varying pic
+  select
+    when kind == "FIXED" then return "FIXED" (base == "BIN")~?("BINARY", "DECIMAL")"("p","q")"
+    when kind == "FLOAT" then return "FLOAT" (base == "BIN")~?("BINARY", "DECIMAL")"("p")"
+    when kind == "CHAR" then return "CHARACTER("len")" || (varying = 1)~?(" VARYING", "")
+    when kind == "BIT" then return "BIT("len")" || (varying = 1)~?(" VARYING", "")
+    when kind == "PIC" then return "PICTURE '"pic~spec"'"
+    when kind == "PTR" then return "POINTER"
+    otherwise return kind
+  end
+
+::method sig
+  expose kind base p q len varying pic
+  if kind == "PIC" then return "P'"pic~spec"'"
+  return kind base p q len varying
+
+/* ------------------------------------------------------------------ value */
+::class PlVal public
+::attribute v
+::attribute t
+::method init
+  expose v t
+  use arg v, t
+
+/* ---------------------------------------------------------------- storage */
+::class PlVar public
+::attribute t
+::attribute v
+::attribute name
+::attribute bad       -- hex of bytes that are not a value of the type
+::attribute freed
+::attribute origin    -- the declaration it was allocated from
+::attribute home      -- the level-1 array or structure it lies in, where it lies in one
+::attribute overlay   -- (storage, offset, view) when it is part of a view laid over other storage
+::attribute part      -- (bytes, mask) when only some of its bytes have been set, through a view
+::attribute recBytes  -- the bytes of a record, when this is the buffer of READ ... SET
+::attribute pad       -- bytes of padding in front of it in its structure, for its alignment
+::attribute padBits   -- the same in bits, as the mapping worked it out
+::attribute bitRun    -- a BIT variable with a byte model: the bit variables that share bytes with it, the first one carries the bytes
+::attribute bitPos    -- its first bit in those bytes, from 0
+::attribute runSize   -- the bytes of the run
+::method init
+  expose home t v name bad freed origin overlay part recBytes pad padBits bitRun bitPos runSize
+  home = .nil
+  use arg t, name
+  pad = 0
+  padBits = 0
+  bitRun = .nil
+  bitPos = 0
+  runSize = 0
+  recBytes = .nil
+  overlay = .nil
+  part = .nil
+  v = .nil
+  bad = .nil
+  freed = 0
+  origin = .nil
+::method sig
+  expose t
+  return t~sig
+
+::class PlArray public
+::attribute dims      -- array of (lo, hi)
+::attribute cells
+::attribute name
+::attribute freed
+::attribute origin
+::method init
+  expose dims cells name freed origin
+  use arg name, dims, cells
+  freed = 0
+  origin = .nil
+/* 0 when a subscript is outside its bounds; which is then in badDim */
+::attribute badDim
+::method offset
+  expose dims badDim
+  use arg subs
+  off = 0
+  i = 0
+  do d over dims
+    i = i + 1
+    s = subs[i]
+    if s < d[1] | s > d[2] then do
+      badDim = i
+      return 0
+    end
+    off = off * (d[2] - d[1] + 1) + (s - d[1])
+  end
+  return off + 1
+::method sig
+  expose dims cells
+  s = "ARRAY"
+  do d over dims
+    s = s d[1]":"d[2]
+  end
+  if cells~items = 0 then return s
+  return s "OF" cells[1]~sig
+
+::class PlStruct public
+::attribute names
+::attribute kids
+::attribute name
+::attribute freed
+::attribute origin
+::method init
+  expose names kids name freed origin
+  use arg name
+  names = .array~new
+  kids = .directory~new
+  freed = 0
+  origin = .nil
+::method add
+  expose names kids
+  use arg n, st
+  names~append(n)
+  kids[n] = st
+::method sig
+  expose names kids
+  s = "STRUCT("
+  do n over names
+    s = s || n":"kids[n]~sig";"
+  end
+  return s")"
+
+::class PlEntry public
+::attribute proc
+::attribute frame
+::attribute name
+::attribute alt       -- the ENTRY statement, when this is a second entry point of proc
+::method init
+  expose proc frame name alt
+  use arg proc, frame, name, alt = .nil
+
+::class PlLabel public
+::attribute name
+::attribute frame
+::method init
+  expose name frame
+  use arg name, frame
+
+/* a GENERIC name: the declaration with its choices */
+::class PlGeneric public
+::attribute decl
+::method init
+  expose decl
+  use arg decl
+
+::class PlBased public
+::attribute decl
+::attribute frame
+::method init
+  expose decl frame
+  use arg decl, frame
+
+/* a variable DEFINED on another: a view of the other's bytes */
+::class PlDefined public
+::attribute decl
+::attribute frame
+::method init
+  expose decl frame
+  use arg decl, frame
+
+::class PlCtl public
+::attribute decl
+::attribute stack
+::method init
+  expose decl stack
+  use arg decl
+  stack = .array~new
+
+::class PlFile public
+::attribute name
+::attribute title
+::attribute isOpen
+::attribute mode       -- INPUT OUTPUT
+::attribute kind       -- STREAM RECORD
+::attribute records    -- array, record files
+::attribute next
+::attribute stream     -- PlOutStream or PlInStream
+::attribute attrs
+::attribute declared   -- the attributes of its DECLARE; attrs adds those of the OPEN
+::attribute current    -- index of the record read last, 0 when there is none
+::attribute hostMode   -- 1: every record is asked of the host, one at a time
+::attribute env        -- the text inside ENVIRONMENT(...), as written
+::attribute pending    -- (storage, key text) of a LOCATE whose record is not written yet
+::method init
+  expose name title isOpen mode kind records next stream attrs declared current hostMode env pending
+  use arg name
+  pending = .nil
+  env = ""
+  declared = ""
+  current = 0
+  hostMode = 0
+  title = name
+  isOpen = 0
+  mode = ""
+  kind = ""
+  records = .nil
+  next = 1
+  stream = .nil
+  attrs = ""
+
+/* a transfer of control travelling up through the statement lists */
+::class PlJump public
+::attribute kind      -- GOTO LEAVE ITERATE RETURN
+::attribute name
+::attribute frame
+::attribute val
+::method init
+  expose kind name frame val
+  use arg kind, name = "", frame = .nil, val = .nil
+
+/* ------------------------------------------------------------------ frame */
+::class PlFrame public
+::attribute startLabel   -- the name of the ENTRY statement it was entered by, or .nil
+::attribute altParams    -- the parameters of that ENTRY statement
+::attribute block
+::attribute vars
+::attribute parent     -- static: where the block is written
+::attribute caller     -- dynamic: who invoked it
+::attribute onUnits
+::attribute enabled
+::attribute procName
+::attribute line
+::attribute isOnUnit
+::attribute depth
+::method init
+  expose block vars parent caller onUnits enabled procName line isOnUnit depth
+  use arg block, parent, caller
+  self~startLabel = .nil
+  self~altParams = .nil
+  vars = .directory~new
+  onUnits = .directory~new
+  enabled = .nil
+  procName = ""
+  line = 0
+  isOnUnit = 0
+  depth = 0
+  if caller \== .nil then do
+    depth = caller~depth + 1
+    procName = caller~procName
+  end
+  if parent \== .nil then enabled = parent~enabled
+
+/* --------------------------------------------------------------- pictures */
+::class PlPic public
+::method module_version
+  return "0.47"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute spec
+::attribute roles     -- array of role names
+::attribute chars     -- array of picture characters, one per role
+::attribute numeric
+::attribute p
+::attribute q
+::attribute len
+::attribute signed
+::attribute problem
+::attribute pointNoV
+
+::method init
+  expose spec roles chars numeric p q len signed problem pointNoV
+  use arg spec
+  problem = ""
+  roles = .array~new
+  chars = .array~new
+  numeric = .true
+  p = 0
+  q = 0
+  len = 0
+  signed = .false
+  pointNoV = .false
+  x = ""
+  s = spec~upper~space(0)
+  i = 1
+  do while i <= s~length
+    c = s~subchar(i)
+    if c == "(" then do
+      e = s~pos(")", i)
+      n = ""
+      if e > 0 then n = s~substr(i + 1, e - i - 1)
+      if e = 0 | \n~datatype("W") then do
+        problem = "the repetition factor in picture '"spec"' is not a whole number in parentheses"
+        return
+      end
+      x = x || s~subchar(e + 1)~copies(n)
+      i = e + 2
+    end
+    else do
+      x = x || c
+      i = i + 1
+    end
+  end
+  if x~pos("X") > 0 | x~pos("A") > 0 then do
+    numeric = .false
+    do c over x~makeArray("")
+      if "XA9"~pos(c) = 0 then do
+        problem = "'"c"' cannot stand in the character picture '"spec"'"
+        return
+      end
+      roles~append(c)
+      chars~append(c)
+    end
+    len = roles~items
+    return
+  end
+  tail = ""
+  if x~right(2) == "CR" | x~right(2) == "DB" then do
+    tail = x~right(2)
+    x = x~left(x~length - 2)
+    signed = .true
+  end
+  seenV = .false
+  first = .directory~new
+  do c over x~makeArray("")
+    select
+      when c == "9" then role = "9"
+      when c == "Z" then role = "Z"
+      when c == "*" then role = "*"
+      when c == "V" then role = "V"
+      when c == "$" | c == "+" | c == "-" | c == "S" then do
+        if c \== "$" then signed = .true
+        if x~countStr(c) > 1 then do
+          if first~hasIndex(c) then role = "DRIFT"
+          else do
+            role = "DRIFT0"
+            first[c] = 1
+          end
+        end
+        else role = "STATIC"
+      end
+      when c == "," | c == "." | c == "/" | c == "B" then role = "INS"
+      /* a digit that carries the sign in its zone, as a zoned field does:   */
+      /* T always, I when not negative, R when negative                      */
+      when c == "R" | c == "T" | c == "I" then do
+        role = "OVP"
+        signed = .true
+      end
+      otherwise
+        problem = "'"c"' in picture '"spec"' is not supported"
+        return
+    end
+    if role == "V" then seenV = .true
+    if "9 Z * DRIFT OVP"~wordPos(role) > 0 then do
+      p = p + 1
+      if seenV then q = q + 1
+    end
+    roles~append(role)
+    chars~append(c)
+    if role \== "V" then len = len + 1
+  end
+  if tail \== "" then do
+    roles~append("TAIL")
+    chars~append(tail)
+    len = len + 2
+  end
+  if p = 0 then problem = "picture '"spec"' has no digit position"
+  if \seenV & x~pos(".") > 0 then pointNoV = .true
+
+/* the edited character form of a number that is known to fit */
+::method edit
+  expose roles chars p q
+  use arg value
+  neg = (value < 0)
+  d = (value~abs * 10 ** q)~trunc~right(p, "0")
+  out = ""
+  sig = .false
+  di = 0
+  driftPos = 0
+  driftSym = ""
+  placed = .true
+  fill = " "
+  i = 0
+  do role over roles
+    i = i + 1
+    c = chars[i]
+    select
+      when role == "9" then do
+        di = di + 1
+        if \placed then do
+          out = out~overlay(driftSym, driftPos)
+          placed = .true
+        end
+        sig = .true
+        out = out || d~subchar(di)
+      end
+      when role == "OVP" then do
+        di = di + 1
+        if \placed then do
+          out = out~overlay(driftSym, driftPos)
+          placed = .true
+        end
+        sig = .true
+        dg = d~subchar(di)
+        if neg & (c == "R" | c == "T") then dg = "}JKLMNOPQR"~subchar(dg + 1)
+        else if \neg & (c == "I" | c == "T") then dg = "{ABCDEFGHI"~subchar(dg + 1)
+        out = out || dg
+      end
+      when role == "Z" | role == "*" then do
+        di = di + 1
+        dg = d~subchar(di)
+        if role == "*" then fill = "*"
+        if sig | dg \== "0" then do
+          sig = .true
+          out = out || dg
+        end
+        else out = out || fill
+      end
+      when role == "V" then do
+        if \placed then do
+          out = out~overlay(driftSym, driftPos)
+          placed = .true
+        end
+        sig = .true
+      end
+      when role == "DRIFT0" then do
+        out = out || " "
+        driftPos = out~length
+        driftSym = self~symbol(c, neg)
+        placed = .false
+      end
+      when role == "DRIFT" then do
+        di = di + 1
+        dg = d~subchar(di)
+        if sig | dg \== "0" then do
+          if \placed then do
+            out = out~overlay(driftSym, driftPos)
+            placed = .true
+          end
+          sig = .true
+          out = out || dg
+        end
+        else do
+          out = out || " "
+          driftPos = out~length
+        end
+      end
+      when role == "INS" then do
+        if sig then out = out || (c == "B")~?(" ", c)
+        else do
+          out = out || fill
+          if \placed then driftPos = out~length
+        end
+      end
+      when role == "STATIC" then out = out || self~symbol(c, neg)
+      when role == "TAIL" then out = out || neg~?(c, "  ")
+      otherwise nop
+    end
+  end
+  if \placed then out = out~overlay(driftSym, driftPos)
+  /* a zero value under a picture whose every digit place, after the V as well, */
+  /* suppresses zeros leaves the whole field blank, or all asterisks            */
+  if d~verify("0") = 0 then do
+    afterV = .false
+    allSupp = .true
+    suppAfter = .false
+    do role over roles
+      if role == "V" then afterV = .true
+      if role == "9" | role == "OVP" then allSupp = .false
+      if afterV then if role == "Z" | role == "*" | role == "DRIFT" then suppAfter = .true
+    end
+    if allSupp & suppAfter then return fill~copies(out~length)
+  end
+  return out
+
+::method symbol
+  use arg c, neg
+  select
+    when c == "$" then return "$"
+    when c == "S" then return neg~?("-", "+")
+    when c == "+" then return neg~?(" ", "+")
+    otherwise return neg~?("-", " ")
+  end
+
+/* the number a character form stands for; .nil when it is not such a form */
+::method value
+  expose roles chars q
+  use arg s
+  digs = ""
+  neg = .false
+  pos = 0
+  i = 0
+  do role over roles
+    i = i + 1
+    if role == "V" then iterate
+    if role == "TAIL" then do
+      t = s~substr(pos + 1, 2)
+      if t == chars[i] then neg = .true
+      else if t \== "  " then return .nil
+      iterate
+    end
+    pos = pos + 1
+    c = s~subchar(pos)
+    select
+      when role == "9" then do
+        if c~verify("0123456789") > 0 | c == "" then return .nil
+        digs = digs || c
+      end
+      when role == "OVP" then do
+        if c == "" then return .nil
+        pc = chars[i]
+        plus = "{ABCDEFGHI"~pos(c)
+        minus = "}JKLMNOPQR"~pos(c)
+        plain = "0123456789"~pos(c)
+        select
+          when minus > 0 & (pc == "R" | pc == "T") then do
+            neg = .true
+            digs = digs || (minus - 1)
+          end
+          when plus > 0 & (pc == "I" | pc == "T") then digs = digs || (plus - 1)
+          when plain > 0 & pc == "R" then digs = digs || c
+          when plain > 0 & pc == "I" then do
+            neg = .true
+            digs = digs || c
+          end
+          otherwise return .nil
+        end
+      end
+      when role == "Z" | role == "*" then do
+        if c == " " | c == "*" then digs = digs || "0"
+        else if c~verify("0123456789") = 0 & c \== "" then digs = digs || c
+        else return .nil
+      end
+      when role == "DRIFT" | role == "DRIFT0" | role == "STATIC" then do
+        if c == "-" then neg = .true
+        if c~verify("0123456789") = 0 & c \== "" & role == "DRIFT" then digs = digs || c
+        else do
+          if " +-$"~pos(c) = 0 | c == "" then return .nil
+          if role == "DRIFT" then digs = digs || "0"
+        end
+      end
+      otherwise nop
+    end
+  end
+  if digs == "" then return .nil
+  v = digs / (10 ** q)
+  if neg then v = -v
+  return v
+
+/* does a string fit a character picture */
+::method fits
+  use arg s
+  return self~firstBad(s) = 0
+
+/* the place of the first character that its picture character does not allow; 0 when all fit */
+::method firstBad
+  expose roles
+  use arg s
+  i = 0
+  do role over roles
+    i = i + 1
+    c = s~subchar(i)
+    if role == "9" then if c~verify("0123456789 ") > 0 then return i
+    if role == "A" then if c~upper~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZ ") > 0 then return i
+  end
+  return 0
+
+/* ---------------------------------------------------------------- streams */
+::class PlOutStream public
+::method module_version
+  return "0.47"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute name
+::attribute text
+::attribute col
+::attribute lineNo
+::attribute pageNo
+::attribute linesize
+::attribute pagesize
+::attribute isPrint
+::attribute endpage
+::method init
+  expose name text col lineNo pageNo linesize pagesize isPrint endpage
+  use arg name, isPrint = 1
+  text = ""
+  col = 1
+  lineNo = 1
+  pageNo = 1
+  linesize = 120
+  pagesize = 60
+  endpage = 0
+
+::method put
+  expose text col linesize
+  use arg str
+  do while str \== ""
+    room = linesize - col + 1
+    if room <= 0 then do
+      self~newline
+      room = linesize
+    end
+    piece = str~left(min(room, str~length))
+    text = text || piece
+    col = col + piece~length
+    str = str~substr(piece~length + 1)
+  end
+
+::method newline
+  expose text col lineNo pagesize isPrint endpage
+  text = text || "0A"x
+  col = 1
+  lineNo = lineNo + 1
+  if isPrint = 1 & lineNo = pagesize + 1 then endpage = 1
+
+::method skip
+  expose text col
+  use arg n
+  if n <= 0 then do
+    text = text || "0D"x
+    col = 1
+    return
+  end
+  do n
+    self~newline
+  end
+
+::method page
+  expose text col lineNo pageNo endpage
+  text = text || "0C"x
+  col = 1
+  lineNo = 1
+  pageNo = pageNo + 1
+  endpage = 0
+
+/* the next tab stop of list-directed output: 1, 25, 49, 73, 97, 121 */
+::method tab
+  expose col linesize isPrint
+  if col = 1 then return
+  if isPrint \= 1 then do
+    self~put(" ")
+    return
+  end
+  t = ((col - 1) % 24 + 1) * 24 + 1
+  if t > linesize then self~newline
+  else self~put(" "~copies(t - col))
+
+::method toCol
+  expose col linesize
+  use arg n
+  if n > linesize | n < 1 then n = 1
+  if col > n then self~newline
+  if n > col then self~put(" "~copies(n - col))
+
+::class PlInStream public
+::method module_version
+  return "0.47"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute text
+::attribute pos
+::method init
+  expose text pos
+  use arg text
+  pos = 1
+
+::method atEnd
+  expose text pos
+  return text~verify(" ,"||"0A0D09"x, "N", pos) = 0
+
+/* COLUMN(n) on input: go on to column n of this line; when the line is */
+/* already past it, to column n of the next line                         */
+::method toColumn
+  expose text pos
+  use arg n
+  if n < 1 then n = 1
+  lineStart = 1
+  if pos > 1 then lineStart = text~lastPos("0A"x, pos - 1) + 1
+  if pos - lineStart + 1 > n then do
+    nl = text~pos("0A"x, pos)
+    if nl = 0 then do
+      pos = text~length + 1
+      return
+    end
+    lineStart = nl + 1
+  end
+  lineEnd = text~pos("0A"x, lineStart)
+  if lineEnd = 0 then lineEnd = text~length + 1
+  pos = min(lineStart + n - 1, lineEnd)
+
+/* next item of list-directed input: .nil at the end, else (value, quoted) */
+::method listItem
+  expose text pos
+  white = " " || "0A0D09"x
+  s = text~verify(white, "N", pos)
+  if s = 0 then do
+    pos = text~length + 1
+    return .nil
+  end
+  if text~subchar(s) == "," then do
+    /* an empty field: the target keeps its value */
+    pos = s + 1
+    return .array~of("", 2)
+  end
+  c = text~subchar(s)
+  if c == "'" | c == '"' then do
+    val = ""
+    p = s + 1
+    do forever
+      e = text~pos(c, p)
+      if e = 0 then do
+        val = val || text~substr(p)
+        p = text~length + 1
+        leave
+      end
+      val = val || text~substr(p, e - p)
+      if text~subchar(e + 1) == c then do
+        val = val || c
+        p = e + 2
+      end
+      else do
+        p = e + 1
+        leave
+      end
+    end
+    isBit = 1
+    if text~subchar(p)~upper == "B" then do
+      p = p + 1
+      isBit = 3
+    end
+    pos = self~pastComma(p)
+    return .array~of(val, isBit)
+  end
+  e = text~verify(white || ",", "M", s)
+  if e = 0 then e = text~length + 1
+  val = text~substr(s, e - s)
+  pos = self~pastComma(e)
+  return .array~of(val, 0)
+
+::method pastComma
+  expose text
+  use arg p
+  s = text~verify(" " || "09"x, "N", p)
+  if s = 0 then return text~length + 1
+  if text~subchar(s) == "," then return s + 1
+  return p
+
+/* the next w characters of edit-directed input; line ends are passed over */
+::method take
+  expose text pos
+  use arg w
+  out = ""
+  do while out~length < w
+    if pos > text~length then return .nil
+    c = text~subchar(pos)
+    pos = pos + 1
+    if c == "0A"x | c == "0D"x then iterate
+    out = out || c
+  end
+  return out
+
+::method skipLines
+  expose text pos
+  use arg n
+  do n
+    e = text~pos("0A"x, pos)
+    if e = 0 then do
+      pos = text~length + 1
+      return
+    end
+    pos = e + 1
+  end
