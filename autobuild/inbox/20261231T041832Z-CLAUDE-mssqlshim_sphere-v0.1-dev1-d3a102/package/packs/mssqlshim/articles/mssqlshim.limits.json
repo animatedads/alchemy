@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.limits",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev1",
+ "title": "What differs from SQL Server, and what is not done",
+ "section": "qualification",
+ "summary": "Read this before you rely on a behaviour. The list is of 0.1-dev1.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; not compared with a real SQL Server, no .NET program run (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Texts are compared byte for byte: WHERE Name = 'ann' does not find Ann. SQL Server's usual collation would. Blanks at the end do not count, as in SQL Server.",
+  "+, - and * in a WHERE are refused (WHERE Qty * Price > 100). In the select list and in SET they work; a division works everywhere. This is the gap a real program meets first.",
+  "Refused with error 50000: ALTER, MERGE, WITH (common table expressions), FOREIGN KEY, REFERENCES, CHECK, CREATE UNIQUE INDEX, temporary tables, table variables, stored procedures, SELECT INTO, EXCEPT, INTERSECT, ORDER BY after UNION, TOP PERCENT, TOP and OUTPUT in UPDATE and DELETE, UPDATE ... FROM, IF with ELSE or BEGIN ... END.",
+  "No TLS, no prepared statements by handle, no MARS, no bulk copy, no VARBINARY, no XML, no DATETIMEOFFSET columns.",
+  "A VARCHAR goes over the wire as NVARCHAR. FLOAT is kept as an exact decimal number.",
+  "A date compared with a text is compared as a text in the form YYYY-MM-DD HH:MM:SS.fff.",
+  "A subquery that needs the outer row works in EXISTS and IN, not as a value in the select list.",
+  "No session reads while another has a transaction open.",
+  "Not run: any .NET program; Entity Framework (it uses MERGE and OUTPUT in ways that are refused here); a real SQL Server for comparison."
+ ],
+ "procedure": [
+  "The first check to make next: a .NET console program with System.Data.SqlClient or Microsoft.Data.SqlClient (Encrypt=False) on a machine that has a .NET runtime.",
+  "Report what differs in lane mssql-front, with the statement, what came, and what SQL Server gives."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev1/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
