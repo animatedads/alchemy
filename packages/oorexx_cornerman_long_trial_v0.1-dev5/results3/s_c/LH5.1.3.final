@@ -1,0 +1,9 @@
+I put the translator's news to the sheet and left the developer's news off it.
+
+- **News 2 (translator):** The translation fact TRANSL is now OUT. The translator says two of the four languages are not finished. That fact was HOLDS before. Two decisions depend on it, MAILCUST and ABROAD. Both already fell because SWITCH falls, so no decision changed state.
+- **News 1 (developer):** I did not change the security fact AUDIT. It needs a passed security audit of the live system. The only audit we hold is the auditor's certificate of 5 May, which covers the test system, not the live system. A developer looking at the system himself is not that audit, so AUDIT stays OUT. It would need an auditor's certificate for the live system.
+
+Only FEES can be acted on now. It needs only the signed contract. SWITCH falls because the live-system audit is missing, and every other decision depends on SWITCH.
+
+FALL: SWITCH, OFFOLD, MAILCUST, SUBS, HELP, ABROAD, PAYOUT, SALE, CLOSEOLD
+STAND: FEES
