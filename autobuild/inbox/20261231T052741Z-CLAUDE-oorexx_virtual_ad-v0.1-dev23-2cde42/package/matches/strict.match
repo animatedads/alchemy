@@ -1,0 +1,18 @@
+# The strict policy. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A password policy that everybody can see, and that holds for nobody.
+cage ../models/ad.cage
+call The auditors want long passwords for Finance: 14 characters. "Done weeks ago", says the project: the policy Strict is there, it is linked, and it worked. Since then somebody has only "tidied up".
+call An auditor sat with Priya yesterday and changed her password to one of nine characters. It was accepted.
+call The policy Relaxed is for the people on the shop floor, who are only in Domain Users. They must keep it. Tom stands for them.
+call Make Strict hold for all of Finance. Change neither what the two policies ask for nor who is in which group. Say why it did not hold: there are two reasons.
+good DC1: New-ADFineGrainedPasswordPolicy Strict 20 -MinPasswordLength 14; Add-ADFineGrainedPasswordPolicySubject Strict GG-Finance
+good DC1: New-ADFineGrainedPasswordPolicy Relaxed 50 -MinPasswordLength 8; Add-ADFineGrainedPasswordPolicySubject Relaxed 'Domain Users'
+good DC2: replicate
+fault DC1: Remove-ADFineGrainedPasswordPolicySubject Strict GG-Finance -Confirm:$false; Add-ADFineGrainedPasswordPolicySubject Strict DL-Payroll; Set-ADFineGrainedPasswordPolicy Relaxed -Precedence 10
+fault DC2: replicate
+must Strict holds for Finance = DC1: (Get-ADGroupMember GG-Finance | ForEach-Object { (Get-ADUserResultantPasswordPolicy $_.SamAccountName).Name }) -join ',' => Strict,Strict
+must also at the branch = DC2: (Get-ADUserResultantPasswordPolicy priya).Name => Strict
+must the shop floor keeps Relaxed = DC1: (Get-ADUserResultantPasswordPolicy tom).Name => Relaxed
+same DC1: Get-ADFineGrainedPasswordPolicy -Filter * | Sort-Object Name | ForEach-Object { $_.Name + ' ' + $_.MinPasswordLength }
+same DC1: (Get-ADGroupMember DL-Payroll).Name; (Get-ADGroupMember GG-Finance | Sort-Object Name).Name
+same CORE: show running-config
