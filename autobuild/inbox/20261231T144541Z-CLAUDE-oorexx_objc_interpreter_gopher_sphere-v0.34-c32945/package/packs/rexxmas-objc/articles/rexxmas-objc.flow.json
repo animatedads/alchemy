@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.flow",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Streams, XML, undo and progress from v0.13",
+ "version": "0.34",
+ "summary": "v0.13 brings streams, the XML parser, undo, progress, spans of dates, requests, sizes in words, waiting notifications and files by path. The code is OcFlow.cls. Architecture: Tom Dyer. Code: Claude (Opus 5.6). List of Apple's API: Muse (Muse Spark 1.3). Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "The run loop does three things for these classes after each thing it runs: it closes the group of undo that was opened for the event, posts the notifications that wait with NSPostASAP, and gives one event to one stream. NSPostWhenIdle comes when nothing else is left.",
+  "Undo: targets are not kept. An undo sent to a target that is gone is refused as USE_AFTER_FREE; removeAllActionsWithTarget: belongs in its dealloc. The name of a group stays through undo and redo.",
+  "XML: text comes to foundCharacters: in pieces, cut at entities. Note XML_PIECES. A program that keeps only the last piece is wrong on a Mac too. Error codes are those of NSXMLParserError.",
+  "Streams: read:maxLength: from a stream that is not open answers -1. After the last byte the status is NSStreamStatusAtEnd. Files exist only inside the run.",
+  "A request (NSURLRequest) is made and read; nothing is sent. There is no network.",
+  "NSByteCountFormatter: no digits behind the point for bytes and KB, one for MB, two from GB on; 1000 for the file style, 1024 for the memory style. gnustep-base does otherwise.",
+  "Wrong without a word in v0.12 and before: mainQueue gave a new object each time, and NSRunLoopCommonModes had its own name as value."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.34/OcFlow.cls",
+   "sha256": "b9b6da8e1b682dea02e3e5d76ac6651fbb0d67adbf6725f4f2948e55c0ed47eb"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.34/OcDate.cls",
+   "sha256": "1e2a4e21c5384e58928f50222c42792f22ae8e7f876e1729159ff9d8dad984f9"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.34/OcLex.cls",
+   "sha256": "75bc18a7f70d15adb40af67a2e78ad138856949dc9fb0ae420da050ea1122530"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.dates",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
