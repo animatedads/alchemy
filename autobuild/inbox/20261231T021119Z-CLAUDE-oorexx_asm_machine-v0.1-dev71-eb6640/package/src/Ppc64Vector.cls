@@ -1,0 +1,326 @@
+/* Ppc64Vector.cls - the vector facility of the ppc64 chip, as far as compilers use it for whole numbers and bytes.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), 30 December 2026.
+ * Source: Power ISA Version 3.0 B, Book I chapter 6 (the instructions that ISA 2.03 already had, without saturation, sums
+ * across a register, pixels and floating point: those are refused by name in isa/ppc64.isa).
+ * Asked for by the AS/400 platform (REQ-00017261): a C library built with the vector unit uses them in its start.
+ *
+ * A vector register V0 to V31 has 16 bytes; byte 0 is its highest, element 0 its leftmost.  The chip keeps it as one
+ * number and its marks low byte first; here the bytes are taken as a string, highest first, and the marks the same way.
+ * What is not known: an instruction that only moves bytes (logic, merge, splat, permute, select, shift by octets) keeps the
+ * mark of each byte; an instruction that computes gives an element that is not known when a byte it was made from is not.
+ * Nothing is refused for that: what a later instruction does with such bytes is its own rule, as for every register.
+ * VXOR and VANDC of a register with itself give zeros that are known, as compilers write them.
+ * VSCR is a register of 32 bits with two bits that mean something: NJ, and SAT, which an instruction that saturates sets and
+ * which then stays (dev71).  When such an instruction works on bytes that are not known, SAT is not known afterwards. */
+::options digits 45
+::class Ppc64VectorOps mixinclass Object public
+::constant module_version "0.1-dev71"
+::constant module_lastChanged "2026-12-29"
+::constant VKINDS "VADDUBM:add:1 VSUBUBM:sub:1 VMAXUB:maxu:1 VMAXSB:maxs:1 VMINUB:minu:1 VMINSB:mins:1 VAVGUB:avgu:1 VAVGSB:avgs:1 VRLB:rl:1 VSLB:sl:1 VSRB:sr:1 VSRAB:sra:1 VMRGHB:mrgh:1 VMRGLB:mrgl:1 VCMPEQUB:eq:1 VCMPGTUB:gtu:1 VCMPGTSB:gts:1 VADDUHM:add:2 VSUBUHM:sub:2 VMAXUH:maxu:2 VMAXSH:maxs:2 VMINUH:minu:2 VMINSH:mins:2 VAVGUH:avgu:2 VAVGSH:avgs:2 VRLH:rl:2 VSLH:sl:2 VSRH:sr:2 VSRAH:sra:2 VMRGHH:mrgh:2 VMRGLH:mrgl:2 VCMPEQUH:eq:2 VCMPGTUH:gtu:2 VCMPGTSH:gts:2 VADDUWM:add:4 VSUBUWM:sub:4 VMAXUW:maxu:4 VMAXSW:maxs:4 VMINUW:minu:4 VMINSW:mins:4 VAVGUW:avgu:4 VAVGSW:avgs:4 VRLW:rl:4 VSLW:sl:4 VSRW:sr:4 VSRAW:sra:4 VMRGHW:mrgh:4 VMRGLW:mrgl:4 VCMPEQUW:eq:4 VCMPGTUW:gtu:4 VCMPGTSW:gts:4 VMULOUB:mulou:1 VMULOSB:mulos:1 VMULEUB:muleu:1 VMULESB:mules:1 VMULOUH:mulou:2 VMULOSH:mulos:2 VMULEUH:muleu:2 VMULESH:mules:2 VAND:logic:1 VANDC:logic:1 VOR:logic:1 VXOR:logic:1 VNOR:logic:1 VSL:whole:1 VSR:whole:1 VSLO:whole:1 VSRO:whole:1 VPKUHUM:whole:1 VPKUWUM:whole:1 VSEL:three:1 VPERM:three:1 VMSUMUBM:three:1 VMSUMUHM:three:1 VMLADDUHM:three:1 VSLDOI:whole:1 VSPLTB:splat:1 VSPLTISB:splati:1 VSPLTH:splat:2 VSPLTISH:splati:2 VSPLTW:splat:4 VSPLTISW:splati:4 VUPKHSB:upkh:1 VUPKHSH:upkh:2 VUPKLSB:upkl:1 VUPKLSH:upkl:2 MFVSCR:vscr:1 MTVSCR:vscr:1 LVSL:lvs:1 LVSR:lvs:1 LVEBX:lve:1 LVEHX:lve:2 LVEWX:lve:4 LVXL:lvx:1 STVEBX:stve:1 STVEHX:stve:2 STVEWX:stve:4 STVXL:stvx:1 VADDUBS:addus:1 VADDSBS:addss:1 VSUBUBS:subus:1 VSUBSBS:subss:1 VADDUHS:addus:2 VADDSHS:addss:2 VSUBUHS:subus:2 VSUBSHS:subss:2 VADDUWS:addus:4 VADDSWS:addss:4 VSUBUWS:subus:4 VSUBSWS:subss:4 VADDCUW:addc:4 VSUBCUW:subc:4 VPKUHUS:pack:1 VPKUWUS:pack:1 VPKSHUS:pack:1 VPKSWUS:pack:1 VPKSHSS:pack:1 VPKSWSS:pack:1 VPKPX:pack:1 VSUM4UBS:sum:1 VSUM4SBS:sum:1 VSUM4SHS:sum:1 VSUM2SWS:sum:1 VSUMSWS:sum:1 VUPKHPX:px:1 VUPKLPX:px:1 VMHADDSHS:three:1 VMHRADDSHS:three:1 VMSUMMBM:three:1 VMSUMUHS:three:1 VMSUMSHM:three:1 VMSUMSHS:three:1"
+::method isVector
+  expose vtable
+  use arg m
+  if \var("vtable") then do
+    vtable=.directory~new
+    do w over self~VKINDS~makearray(" "); parse var w n ":" op ":" size; vtable[n]=.array~of(op,size); end
+  end
+  return vtable[m]\==.nil
+::method vtake private                     /* the bytes of a register, highest first; its marks the same way in vk */
+  expose vk
+  use arg name
+  v=self~copy(name); vk=self~kx~reverse
+  return d2c(v,16)
+::method vgive private
+  use arg name,bytes,k=""
+  if k=="" then k=copies("1",16)
+  self~put(name,c2d(bytes),k~reverse)
+::method op_vector
+  expose vtable vk
+  use arg d
+  m=d["vop"]; t=d["VRT"]; e=vtable[m]; op=e[1]; n=e[2]
+  select case op
+    when "logic" then do
+      if d["VRA"]==d["VRB"] then if m=="VXOR" | m=="VANDC" then do; self~vgive(t,copies("00"x,16)); return; end
+      a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk; ff=copies("FF"x,16)
+      select case m
+        when "VAND" then r=bitand(a,b)
+        when "VANDC" then r=bitand(a,bitxor(b,ff))
+        when "VOR" then r=bitor(a,b)
+        when "VXOR" then r=bitxor(a,b)
+        otherwise r=bitxor(bitor(a,b),ff)
+      end
+      self~vgive(t,r,bitand(ka,kb))
+    end
+    when "mrgh","mrgl" then do
+      a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk; r=""; k=""; from=1; if op=="mrgl" then from=9
+      do i=from to from+7 by n; r=r||a~substr(i,n)||b~substr(i,n); k=k||ka~substr(i,n)||kb~substr(i,n); end
+      self~vgive(t,r,k)
+    end
+    when "splat" then do
+      if d["UIM"]>=16/n then call fault "INVALID_FORM",m "names element" d["UIM"]", and a register has" 16/n "of them","The upper bits of the field must be 0."
+      b=self~vtake(d["VRB"]); i=d["UIM"]*n+1
+      self~vgive(t,copies(b~substr(i,n),16/n),copies(vk~substr(i,n),16/n))
+    end
+    when "splati" then do
+      v=d["SIM"]; if v<0 then v=v+256**n
+      self~vgive(t,copies(d2c(v,n),16/n))
+    end
+    when "upkh","upkl" then do
+      b=self~vtake(d["VRB"]); r=""; k=""; from=1; if op=="upkl" then from=9
+      do i=from to from+7 by n
+        x=b~substr(i,n); fill="00"x; if x~left(1)>="80"x then fill="FF"x
+        r=r||copies(fill,n)||x; k=k||copies((vk~substr(i,n)~pos("0")=0),2*n)
+      end
+      self~vgive(t,r,k)
+    end
+    when "whole" then self~vectorWhole(d,m)
+    when "pack" then self~vectorPack(d,m)
+    when "sum" then self~vectorSum(d,m)
+    when "px" then do                      /* a pixel of 16 bits (1, 5, 5, 5) to one of 32: the first bit fills a byte, each five get three zeros before them */
+      b=self~vtake(d["VRB"]); r=""; k=""; from=1; if m=="VUPKLPX" then from=9
+      do i=from to from+7 by 2
+        x=c2d(b~substr(i,2)); r=r||d2c((x%32768)*255,1)||d2c(x%1024//32,1)||d2c(x%32//32,1)||d2c(x//32,1)
+        k=k||copies((vk~substr(i,2)~pos("0")=0),4)
+      end
+      self~vgive(t,r,k)
+    end
+    when "three" then self~vectorThree(d,m)
+    when "vscr" then do
+      if m=="MFVSCR" then do; v=self~copy("VSCR"); self~vgive(t,d2c(v,16),copies("1",12)||self~kx~reverse); return; end      /* SAT may be a bit that is not known */
+      b=self~vtake(d["VRB"]); if vk~right(4)~pos("0")>0 then call fault "UNINITIALISED_READ",d["VRB"] "is moved to VSCR, and its last four bytes were never written"
+      self~put("VSCR",c2d(b~right(4))//131072%65536*65536+c2d(b~right(1))//2)      /* NJ and SAT are the bits it has */
+    end
+    when "lvx" then self~op_lvx(d)
+    when "stvx" then self~op_stvx(d)
+    when "lvs" then do
+      sh=wrap(self~base(d)+self~need(d["RB"]," as an index"),8)//16; if m=="LVSR" then sh=16-sh
+      self~vgive(t,xrange("00"x,"1F"x)~substr(sh+1,16))
+    end
+    when "lve" then do                     /* one element from memory to its place; the other bytes of the register are undefined */
+      a=wrap(self~base(d)+self~need(d["RB"]," as an index"),8); a=a-a//n; at=a//16
+      x=self~memory~read(a,n); k=self~memory~known
+      self~vgive(t,copies("00"x,16)~overlay(x,at+1),copies("0",16)~overlay(k,at+1))
+    end
+    when "stve" then do
+      a=wrap(self~base(d)+self~need(d["RB"]," as an index"),8); a=a-a//n; at=a//16
+      b=self~vtake(d["VRS"])
+      self~memory~write(a,b~substr(at+1,n),vk~substr(at+1,n))
+    end
+    otherwise do                           /* one element with one element */
+      a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk
+      if op~left(3)=="mul" then do; self~vgive(t,self~vectorMultiply(op,n,a,b),self~pairMarks(n,ka,kb)); return; end
+      r=""; k=""; top=256**n; half=top/2; bits=8*n; all=1; none=1; sat=.false
+      do i=1 to 16 by n
+        x=c2d(a~substr(i,n)); y=c2d(b~substr(i,n))
+        select case op
+          when "add" then z=(x+y)//top
+          when "addus" then do; z=x+y; if z>=top then do; z=top-1; sat=.true; end; end
+          when "subus" then do; z=x-y; if z<0 then do; z=0; sat=.true; end; end
+          when "addss","subss" then do
+            sx=x; if sx>=half then sx=sx-top; sy=y; if sy>=half then sy=sy-top
+            if op=="addss" then z=sx+sy; else z=sx-sy
+            if z>=half then do; z=half-1; sat=.true; end; else if z<-half then do; z=-half; sat=.true; end
+            if z<0 then z=z+top
+          end
+          when "addc" then z=(x+y>=top)
+          when "subc" then z=(x>=y)
+          when "sub" then z=(x-y+top)//top
+          when "maxu" then z=max(x,y)
+          when "minu" then z=min(x,y)
+          when "maxs","mins","gts","avgs" then do
+            sx=x; if sx>=half then sx=sx-top; sy=y; if sy>=half then sy=sy-top
+            select case op
+              when "maxs" then z=max(sx,sy)
+              when "mins" then z=min(sx,sy)
+              when "gts" then z=(sx>sy)*(top-1)
+              otherwise do; z=sx+sy+1; if z<0 then z=-((1-z)%2); else z=z%2; end      /* the average, rounded up: a shift right of the sum */
+            end
+            if z<0 then z=z+top
+          end
+          when "avgu" then z=(x+y+1)%2
+          when "rl" then do; s=y//bits; z=(x*2**s)//top+x%2**(bits-s); end
+          when "sl" then z=(x*2**(y//bits))//top
+          when "sr" then z=x%2**(y//bits)
+          when "sra" then do
+            s=y//bits
+            if x<half then z=x%2**s; else z=top-1-(top-1-x)%2**s
+          end
+          when "eq" then z=(x=y)*(top-1)
+          when "gtu" then z=(x>y)*(top-1)
+          otherwise call fault "NOT_MODELLED","the vector operation" m
+        end
+        if z=0 then all=0; else none=0
+        r=r||d2c(z,n); k=k||copies(((ka~substr(i,n)||kb~substr(i,n))~pos("0")=0),n)
+      end
+      self~vgive(t,r,k)
+      if op~right(2)=="us" | op~right(2)=="ss" then self~vsat(sat,(k~pos("0")=0))
+      if d["Rc"]==1 then do                  /* CR6: every element true, -, no element true, - */
+        if k~pos("0")>0 then self~crSet(24,4,0,"0000"); else self~crSet(24,4,all*8+none*2)
+      end
+    end
+  end
+/* SAT of VSCR after an instruction that saturates: it is set and stays; when a byte of the result is not known, SAT is not known
+ * (also when another element did saturate: the rule is kept simple).  A SAT that is 1 and known stays so. */
+::method vsat private
+  use arg did,known
+  v=self~copy("VSCR"); k=self~kx
+  if v//2=1 then if k~left(1)=="1" then return
+  if \known then self~put("VSCR",v,k~overlay("0",1))        /* whether it saturated hangs on bytes that are not known */
+  else if did then self~put("VSCR",v-v//256+1,k~overlay("1",1))      /* the other seven bits of that byte are reserved and read as 0 */
+::method clamped private                   /* a whole number brought into low to high; satNow is set when it had to be */
+  expose satNow
+  use arg z,low,high
+  if z>high then do; satNow=.true; return high; end
+  if z<low then do; satNow=.true; return low; end
+  return z
+::method vectorPack private                /* elements to elements half as wide, saturating; and the pixel pack */
+  expose vk satNow
+  use arg d,m
+  t=d["VRT"]; a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk; x=a||b; kx=ka||kb; r=""; k=""; satNow=.false
+  if m=="VPKPX" then do                    /* 32 bits to 16: bit 7, and the upper five bits of each of the three bytes behind it */
+    do i=1 to 32 by 4
+      w=c2d(x~substr(i,4)); r=r||d2c((w%16777216//2)*32768+(w%524288//32)*1024+(w%2048//32)*32+w%8//32,2)
+      k=k||copies((kx~substr(i,4)~pos("0")=0),2)
+    end
+    self~vgive(t,r,k); return
+  end
+  n=2; if m~substr(5,1)=="W" then n=4; from=m~substr(4,1); to=m~substr(6,1); top=256**n; half=top/2; small=256**(n/2)
+  do i=1 to 32 by n
+    z=c2d(x~substr(i,n)); if from=="S" then if z>=half then z=z-top
+    if to=="U" then z=self~clamped(z,0,small-1); else do; z=self~clamped(z,-small/2,small/2-1); if z<0 then z=z+small; end
+    r=r||d2c(z,n/2); k=k||copies((kx~substr(i,n)~pos("0")=0),n/2)
+  end
+  self~vgive(t,r,k); self~vsat(satNow,(k~pos("0")=0))
+::method vectorSum private                 /* sums across a part of the register, with a word of VRB, saturating */
+  expose vk satNow
+  use arg d,m
+  t=d["VRT"]; a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk; r=""; k=""; satNow=.false
+  select case m
+    when "VSUM4UBS" then do i=1 to 16 by 4
+      z=c2d(b~substr(i,4)); do j=i to i+3; z=z+c2d(a~substr(j,1)); end
+      r=r||d2c(self~clamped(z,0,4294967295),4); k=k||copies(((ka~substr(i,4)||kb~substr(i,4))~pos("0")=0),4)
+    end
+    when "VSUM4SBS","VSUM4SHS" then do
+      n=1; if m=="VSUM4SHS" then n=2
+      do i=1 to 16 by 4
+        z=self~signedOf(b~substr(i,4)); do j=i to i+3 by n; z=z+self~signedOf(a~substr(j,n)); end
+        z=self~clamped(z,-2147483648,2147483647); if z<0 then z=z+4294967296
+        r=r||d2c(z,4); k=k||copies(((ka~substr(i,4)||kb~substr(i,4))~pos("0")=0),4)
+      end
+    end
+    when "VSUM2SWS" then do i=1 to 16 by 8   /* two words of VRA and the second word of VRB, to the second word; the first is 0 */
+      z=self~signedOf(a~substr(i,4))+self~signedOf(a~substr(i+4,4))+self~signedOf(b~substr(i+4,4))
+      z=self~clamped(z,-2147483648,2147483647); if z<0 then z=z+4294967296
+      r=r||"00000000"x||d2c(z,4); k=k||"1111"||copies(((ka~substr(i,8)||kb~substr(i+4,4))~pos("0")=0),4)
+    end
+    otherwise do                           /* VSUMSWS: the four words of VRA and the last word of VRB, to the last word */
+      z=self~signedOf(b~substr(13,4)); do i=1 to 16 by 4; z=z+self~signedOf(a~substr(i,4)); end
+      z=self~clamped(z,-2147483648,2147483647); if z<0 then z=z+4294967296
+      r=copies("00"x,12)||d2c(z,4); k=copies("1",12)||copies(((ka||kb~substr(13,4))~pos("0")=0),4)
+    end
+  end
+  self~vgive(t,r,k); self~vsat(satNow,(k~pos("0")=0))
+::method signedOf private                  /* bytes as a signed whole number */
+  use arg s
+  v=c2d(s); if s~left(1)>="80"x then v=v-256**s~length
+  return v
+::method pairMarks private                 /* of a result whose elements are twice as wide: from the pair of elements above it */
+  use arg n,ka,kb
+  k=""; do i=1 to 16 by 2*n; k=k||copies(((ka~substr(i,2*n)||kb~substr(i,2*n))~pos("0")=0),2*n); end
+  return k
+::method vectorMultiply private            /* even (the left of each pair) or odd elements, unsigned or signed, to elements twice as wide */
+  use arg op,n,a,b
+  r=""; top=256**n; half=top/2; skip=0; if op~substr(4,1)=="o" then skip=n; signed=(op~right(1)=="s")
+  do i=1 to 16 by 2*n
+    x=c2d(a~substr(i+skip,n)); y=c2d(b~substr(i+skip,n))
+    if signed then do; if x>=half then x=x-top; if y>=half then y=y-top; end
+    z=x*y; if z<0 then z=z+top*top
+    r=r||d2c(z,2*n)
+  end
+  return r
+::method vectorWhole private               /* the register as a whole: shifts, the double shift, packs */
+  expose vk
+  use arg d,m
+  t=d["VRT"]; a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk
+  select case m
+    when "VSLDOI" then do; s=d["SHB"]; self~vgive(t,(a||b)~substr(s+1,16),(ka||kb)~substr(s+1,16)); end
+    when "VSLO","VSRO" then do
+      if kb~right(1)=="0" then do; self~vgive(t,a,copies("0",16)); return; end
+      s=c2d(b~right(1))%8//16
+      if m=="VSLO" then self~vgive(t,(a||copies("00"x,16))~substr(s+1,16),(ka||copies("1",16))~substr(s+1,16))
+      else self~vgive(t,(copies("00"x,16)||a)~substr(17-s,16),(copies("1",16)||ka)~substr(17-s,16))
+    end
+    when "VSL","VSR" then do                /* by bits: the count stands in the last three bits of every byte of VRB, the same in each */
+      if kb~pos("0")>0 then do; self~vgive(t,a,copies("0",16)); return; end
+      s=c2d(b~right(1))//8
+      do i=1 to 16; if c2d(b~substr(i,1))//8\=s then call fault "NOT_MODELLED",m "with shift counts that differ between the bytes of" d["VRB"]": the book of ISA 2.03 calls the result undefined, and later books changed it","Fill the register with one count: VSPLTB or VSPLTISB."; end
+      v=c2d(a); if m=="VSL" then v=(v*2**s)//340282366920938463463374607431768211456; else v=v%2**s
+      k=ka; if s>0 then if ka~pos("0")>0 then k=copies("0",16)
+      self~vgive(t,d2c(v,16),k)
+    end
+    when "VPKUHUM" then do; r=""; k=""; x=a||b; kx=ka||kb; do i=2 to 32 by 2; r=r||x~substr(i,1); k=k||kx~substr(i,1); end; self~vgive(t,r,k); end
+    otherwise do; r=""; k=""; x=a||b; kx=ka||kb; do i=3 to 32 by 4; r=r||x~substr(i,2); k=k||kx~substr(i,2); end; self~vgive(t,r,k); end      /* VPKUWUM */
+  end
+::method vectorThree private               /* three registers: select, permute, multiply and add */
+  expose vk satNow
+  use arg d,m
+  t=d["VRT"]; a=self~vtake(d["VRA"]); ka=vk; b=self~vtake(d["VRB"]); kb=vk; c=self~vtake(d["VRC"]); kc=vk; satNow=.false
+  select case m
+    when "VMHADDSHS","VMHRADDSHS" then do     /* the upper 17 bits of the product (rounded, in the second) and VRC, saturating */
+      r=""; k=""; round=0; if m=="VMHRADDSHS" then round=16384
+      do i=1 to 16 by 2
+        p=self~signedOf(a~substr(i,2))*self~signedOf(b~substr(i,2))+round
+        if p>=0 then p=p%32768; else p=-((32767-p)%32768)
+        z=self~clamped(p+self~signedOf(c~substr(i,2)),-32768,32767); if z<0 then z=z+65536
+        r=r||d2c(z,2); k=k||copies(((ka~substr(i,2)||kb~substr(i,2)||kc~substr(i,2))~pos("0")=0),2)
+      end
+      self~vgive(t,r,k); self~vsat(satNow,(k~pos("0")=0))
+    end
+    when "VMSUMMBM","VMSUMSHM","VMSUMSHS","VMSUMUHS" then do      /* signed bytes with unsigned ones; signed halfwords; with or without saturation */
+      r=""; k=""; n=2; if m=="VMSUMMBM" then n=1
+      do i=1 to 16 by 4
+        if m=="VMSUMUHS" then z=c2d(c~substr(i,4)); else z=self~signedOf(c~substr(i,4))
+        do j=i to i+3 by n
+          select case m
+            when "VMSUMMBM" then z=z+self~signedOf(a~substr(j,1))*c2d(b~substr(j,1))
+            when "VMSUMUHS" then z=z+c2d(a~substr(j,2))*c2d(b~substr(j,2))
+            otherwise z=z+self~signedOf(a~substr(j,2))*self~signedOf(b~substr(j,2))
+          end
+        end
+        select case m
+          when "VMSUMUHS" then z=self~clamped(z,0,4294967295)
+          when "VMSUMSHS" then z=self~clamped(z,-2147483648,2147483647)
+          otherwise z=z//4294967296
+        end
+        if z<0 then z=z+4294967296
+        r=r||d2c(z,4); k=k||copies(((ka~substr(i,4)||kb~substr(i,4)||kc~substr(i,4))~pos("0")=0),4)
+      end
+      self~vgive(t,r,k); if m~right(1)=="S" then self~vsat(satNow,(k~pos("0")=0))
+    end
+    when "VSEL" then self~vgive(t,bitor(bitand(a,bitxor(c,copies("FF"x,16))),bitand(b,c)),bitand(bitand(ka,kb),kc))
+    when "VPERM" then do
+      x=a||b; kx=ka||kb; r=""; k=""
+      do i=1 to 16
+        if kc~substr(i,1)=="0" then do; r=r||"00"x; k=k"0"; iterate; end
+        j=c2d(c~substr(i,1))//32+1; r=r||x~substr(j,1); k=k||kx~substr(j,1)
+      end
+      self~vgive(t,r,k)
+    end
+    when "VMLADDUHM" then do
+      r=""; k=""
+      do i=1 to 16 by 2
+        r=r||d2c((c2d(a~substr(i,2))*c2d(b~substr(i,2))+c2d(c~substr(i,2)))//65536,2)
+        k=k||copies(((ka~substr(i,2)||kb~substr(i,2)||kc~substr(i,2))~pos("0")=0),2)
+      end
+      self~vgive(t,r,k)
+    end
+    otherwise do                           /* VMSUMUBM, VMSUMUHM: the products of a word, and the word of VRC, summed modulo 2**32 */
+      n=1; if m=="VMSUMUHM" then n=2; r=""; k=""
+      do i=1 to 16 by 4
+        z=c2d(c~substr(i,4)); do j=i to i+3 by n; z=z+c2d(a~substr(j,n))*c2d(b~substr(j,n)); end
+        r=r||d2c(z//4294967296,4); k=k||copies(((ka~substr(i,4)||kb~substr(i,4)||kc~substr(i,4))~pos("0")=0),4)
+      end
+      self~vgive(t,r,k)
+    end
+  end
+::requires "AsmMachineCore.cls"
