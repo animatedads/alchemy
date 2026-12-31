@@ -4,7 +4,7 @@ MVS 3.8j as we want it, made on your own computer: the official TK5 of Rob Prins
 
 - Architecture, name and the overlay idea: Tom Dyer.
 - Code and this text: Claude (Opus 5.6), 28 December 2026.
-- The machine: `ibm_4361_oorexx`, an S/370 in ooRexx, code Claude (Opus 5.6). Hercules is not needed.
+- The machine: `ibm_4361_oorexx`, an S/370 in ooRexx, code Claude (Opus 5.6). Hercules is not needed; if you want the result on Hercules, see On Hercules.
 - Everything the overlays build on is the work of others, see `CREDITS.md`.
 
 **This folder has only our own scripts.** No volume, no track, no program of TK5, IBM, KICKS or anybody else is in it. You fetch those from their authors.
@@ -267,6 +267,36 @@ On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 (`build`, `start`), v0.4-d
 | `sh run_tests.sh` | the parts that need no MVS |
 
 The times need the block engine of the emulator, which `aos.sh` builds once if there is g++ and the headers of ooRexx are found (`OOREXX_HOME`). Without it the result is the same, and `start` takes 10 to 15 minutes instead of one or two.
+
+## On Hercules
+
+The overlays are built on `ibm_4361_oorexx`. The result can be taken to Hercules.
+
+```
+sh aos.sh hercules TK5/mvs-tk5/dasd WORK OUT                     volumes and a configuration in OUT
+sh aos.sh witness  TK5/mvs-tk5/dasd WORK OUT                     the same, then zos/probe.txt is typed at that Hercules
+sh aos.sh witness  TK5/mvs-tk5/dasd WORK OUT @zos/tasks.txt      the tasks table
+```
+
+Then, in `OUT`: `hercules -f alchemyos3xx.cnf`, at its panel `ipl 390`, and 3270 terminals at 127.0.0.1:3275.
+
+`witness` starts Hercules itself. `OUT` must not exist, or must not hold a configuration from before.
+**Never publish `OUT`.** It is TK5 with the overlays in it.
+
+Run on 31 December 2026 with Hercules 3.13 (the Debian package), Claude (Fable 5.2 and Sonnet 5.6):
+
+| Table | On the 4361 | On Hercules 3.13 |
+|---|---|---|
+| `zos/probe.txt` | 55 of 93 the same, 34 other, 4 missing | 55 the same, 34 other, 4 missing: the same verdict in every row (`zos/hercules-report-2026-12-31.txt`) |
+| `zos/tasks.txt` | 36 of 39 | 37 of 39 (`zos/hercules-tasks-report-2026-12-31.txt`). The row `D R,L` differs: on the 4361 a reply was still outstanding when it ran |
+
+What is not the same as on the 4361:
+
+- The TCP services of `20-services` are not there. Under Hercules 3.13 the HTTPD of TK5 ends with S0C1: it uses an instruction that this Hercules has not.
+- The configuration names the processor 3033, 16 MB, S/370.
+- Only Hercules 3.13 was run.
+
+If a Hercules still runs, it holds the ports 3275, 3276 and 3505. A new one then comes up **without its card reader** (`IEE025I UNIT 00C HAS NO PHYSICAL PATHS`). `witness` refuses to start in that state; by hand, stop the old one first.
 
 ## Limits
 

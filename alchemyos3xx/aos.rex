@@ -59,13 +59,14 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   when "hercules","witness" then do                         /* hercules VOL WORK OUT: the built system as volumes and a configuration for Hercules.   witness VOL WORK OUT [@table] [AREA..]: zos on that Hercules */
     parse var names out names; if out="" then build~wrong("say where to"); build~unpack; x=.AosHercules~new(root,absolute(volumes),absolute(work),emulator); x~log=build~log; x~place(here(out)); call SysMkDir here(out); x~export(absolute(volumes))
     if command~lower=="hercules" then do; say "in" here(out)":   hercules -f alchemyos3xx.cnf      then:   ipl 390      terminals at 127.0.0.1:" || x~port; exit 0; end
-    x~useCard(build~path("jobcard.txt")); x~load; table=build~root"/zos/probe.txt"; if names~word(1)~left(1)=="@" then do; table=here(names~word(1)~substr(2)); names=names~subword(2); end
+    x~useCard(build~path("jobcard.txt")); hercules=x; x~load; table=build~root"/zos/probe.txt"; if names~word(1)~left(1)=="@" then do; table=here(names~word(1)~substr(2)); names=names~subword(2); end
     n=.AosZos~new(x)~run(table,names); x~close; exit n>0
   end
   otherwise say "no such command:" command; exit 2
 end
 exit 0
-syntax: c=condition("o"); say "STOPPED:" c~message; if c~code\=40.900 then do l over c~traceback; say l; end; exit 1
+syntax: c=condition("o"); if symbol("HERCULES")=="VAR" then hercules~close
+say "STOPPED:" c~message; if c~code\=40.900 then do l over c~traceback; say l; end; exit 1
 absolute: return qualify(arg(1))
 here: h=value("AOS_HERE",,"ENVIRONMENT"); if arg(1)~left(1)=="/" | h=="" then return arg(1); return h"/"arg(1)
 ::options digits 20

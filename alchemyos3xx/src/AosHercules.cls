@@ -10,23 +10,29 @@
 ::constant module_lastChanged "2026-12-31"
 ::constant READER 3505
 ::attribute out get
-::method place; expose out said at ready rules count; use arg out; said=.array~new; at=0; ready=.false; rules=.array~new; count=0; self~port=3275
+::method place; expose out said at ready rules count running; use arg out; said=.array~new; at=0; ready=.false; rules=.array~new; count=0; running=.false; self~port=3275
 /* the things AosZos.cls asks the machine */
 ::method machine; return self
 ::method cpu; return self
 ::method now; return time("F")*10                            /* the clock on the wall, in the units of the clock of MVS */
 ::method ic; expose count; count=count+1; return count       /* never still: Hercules does not say how many instructions it ran */
-::method close; self~command("quit"); call SysSleep 3
+::method close; expose running; if \running then return; running=.false; self~command("quit"); call SysSleep 3
+::method wrong; use arg text; self~close; self~wrong:super(text)   /* a Hercules that is left running keeps the ports, and the next one comes up without its reader */
+::method free private                                      /* nobody may answer at our ports before we start */
+  do p over .array~of(self~port, self~port+1, self~READER)
+    s=.socket~new; busy=s~connect(.inetaddress~new("127.0.0.1",p))>=0; s~close; if busy then self~wrong("port" p "is in use, perhaps by a Hercules that still runs: stop it first")
+  end
 ::method write; expose out; use arg name,lines; f=.stream~new(out"/"name); f~open("write replace"); f~arrayout(lines); f~close
 ::method command                                           /* a line as at the panel of Hercules; "/" before it: for the console of MVS */
   use arg text; x=""; do i=1 to text~length; c=text~subchar(i); if c~datatype("A") then x=x||c; else x=x"%"c~c2x; end
   s=.socket~new; if s~connect(.inetaddress~new("127.0.0.1",self~port+1))<0 then self~wrong("Hercules does not answer at its HTTP port"); s~send("GET /cgi-bin/tasks/syslog?command=" || x || " HTTP/1.0" ||"0d0a0d0a"x); do 50; r=s~recv(65536); if r=="" | r==.nil then leave; end; s~close
 ::method export; expose out; use arg original; if .stream~new(out"/alchemyos3xx.cnf")~query("exists")\=="" then return; self~note("making the volumes for Hercules in" out); .AosExport~new(self,original)~all(out,self~port,self~READER)
 ::method load                                              /* Hercules, the load from 0390, and the answers of the operator until MVS is complete */
-  expose out ready rules
+  expose out ready rules running
+  self~free
   do l over .stream~new(self~path("replies.txt"))~arrayin; if l="" | l~left(1)=="#" then iterate; parse var l id answer; answer=answer~strip; if answer=="(enter)" | answer~pos(",75")>0 then answer=""; rules~append(.array~of(id,answer)); end
   address system "cd '"out"' && : >hercules.log && rm -f prt00e.txt && (HERCULES_RC=/dev/null nohup hercules -d -f alchemyos3xx.cnf >hercules.log 2>&1 </dev/null &)"
-  call SysSleep 3; self~command("ipl 390"); t=time("F"); self~note("Hercules loads from 0390")
+  call SysSleep 3; running=.true; self~command("ipl 390"); t=time("F"); self~note("Hercules loads from 0390")
   do until ready; self~go(1); if (time("F")-t)%1000000>900 then self~wrong("MVS is not complete after 15 minutes, see" out"/hercules.log"); end
   self~go(100); self~note("MVS is complete after" (time("F")-t)%1000000 "s")
 ::method poll private                                      /* what the log has that is new, line by line */
@@ -35,6 +41,7 @@
   new=rest||f~charin(at+1,n-at); f~close; at=n; k=new~lastPos("0a"x); if k=0 then do; rest=new; return; end; rest=new~substr(k+1)
   do l over new~left(k-1)~makearray("0a"x); l=l~strip("T","0d"x)~strip("T"); said~append(l); if l~pos("system initialization complete")>0 then ready=.true
     do r over rules; if r[1]\=="" then if l~pos(r[1])>0 then do; self~command("/"r[2]); self~note("operator:" r[1] "->" r[2]); r[1]=""; end; end
+    if l~pos("HHCCF044E")>0 then self~wrong("Hercules did not get a device:" l)
     if l~pos("HHCCP011I")>0 | l~pos("disabled wait")>0 then self~wrong("Hercules: the machine stopped:" l); end
 ::method heard; expose said; return said
 ::method said; expose said; use arg text; do l over said; if l~pos(text)>0 then return .true; end; return .false
