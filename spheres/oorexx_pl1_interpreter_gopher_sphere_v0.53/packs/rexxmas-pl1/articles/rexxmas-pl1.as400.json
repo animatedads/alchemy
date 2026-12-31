@@ -1,0 +1,55 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.as400",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "The AS/400 flavour, written from the manual SC09-1156-00",
+ "version": "0.53",
+ "summary": "PlDialectAs400 is AS/400 PL/I as IBM described it in June 1988: the General-Purpose Subset of PL/I (ANSI X3.74-1981) with restrictions and extensions. It was written from the text of the manual AS/400 Languages: PL/I User's Guide and Reference, SC09-1156-00, which Tom Dyer supplied on 29 December 2026. In src/PlDialect.cls the page of the manual stands beside each rule. No AS/400 compiler judged it. It is there for AlchemyOS4 (lane as400-platform), so that CRTPLIPGM refuses what the real compiler would refuse. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "e~dialect = .PlDialectAs400~new, or pl1.rex --as400. r[\"flavour\"] is as400. It is made from the z/OS flavour: EBCDIC order of characters, greatest byte first, and ebcdicRecords is on from the start, so records are code page 037.",
+  "Declarations (manual p. 4-13, 12-10, 12-11, figure 12-1): every name must be declared; only built-in functions and subroutines are known from their use. A name that is not declared is REFUSE UNDECLARED. An arithmetic variable needs a base or a scale; BINARY and FIXED are the defaults; the default precisions are FIXED BINARY (15), FIXED DECIMAL (5,0), FLOAT BINARY (24), FLOAT DECIMAL (7); the greatest are 31, 15, 53, 16. FIXED BINARY has scale factor 0 and takes a halfword to 15 digits and a fullword to 31.",
+  "Declarations refused as FLAVOUR (p. 5-2, 12-15, B-9, B-10): a lower bound that is not 1; a bound or a length that is an expression, not a constant or one variable; CONTROLLED; VARYING with BIT; a file variable.",
+  "Conditions (p. D-1 to D-6): only ENDFILE, ENDPAGE, ERROR, KEY, TRANSMIT and UNDEFINEDFILE can be written in ON and SIGNAL. Conversion, fixedoverflow, overflow, record, storage, stringsize, underflow and zerodivide cannot: the fault raises ERROR, and ON ERROR with ONCODE (320 zerodivide, 310 fixedoverflow, 612 and 615 conversion) is the way. An ERROR ON-unit that comes to its end ends the program. REVERT and condition prefixes are refused.",
+  "A value too large for its target raises fixedoverflow, ONCODE 310 (p. D-4, 12-12); it is not cut. A string too long for its target is cut on the right and the program goes on (p. D-5).",
+  "ONCODE when the system finds the condition (p. D-7, D-15): ENDFILE 71, ENDPAGE 91, a file that is not found 84; 70, 90 and 80 are for SIGNAL. KEY is 51 for a key that is not found and 52 for one that is there already (p. D-12). A record longer than its variable is record 21, a shorter one record 22 (p. D-13), and record cannot have an ON-unit, so both raise ERROR.",
+  "Statements refused as FLAVOUR (p. 11-22, B-2, B-3): PUT LIST, PUT DATA, GET LIST, GET DATA, the STRING option, the P format item, DISPLAY. Only edit-directed stream transmission is allowed. SELECT, LEAVE, ITERATE, UNTIL and SNAP are there, as extensions.",
+  "Expressions (figure 9-2 with its notes, p. 9-9, 9-10): a comparison needs both sides arithmetic, or both character, or both bit; & and | need bit strings; a FIXED DECIMAL value with a fraction cannot meet a FIXED BINARY one; the result of FIXED BINARY division is an integer. Otherwise the precision rules are those of the engine: 25 + 1/3 raises fixedoverflow, as the manual shows on p. 9-6.",
+  "Built-in functions (Appendix B): ABS ACOS ADDR ASIN ATAN ATAND ATANH BINARY BIT CHARACTER COPY COS COSD COSH DATE DECIMAL DIMENSION DIVIDE EXP FIXED FLOAT HBOUND INDEX LBOUND LENGTH LINENO LOG LOG2 LOG10 MAX MIN MOD NULL ONCODE ONFILE ONKEY PLIRETV ROUND SIGN SIN SIND SINH SQRT SUBSTR TAN TAND TANH TIME TRANSLATE TRUNC VERIFY, and the subroutines PLIRETC and PLIDUMP. Any other is REFUSE FLAVOUR. MAX and MIN take two arguments.",
+  "Files: OPTIONS(...) on READ, WRITE, REWRITE and DELETE (KEYSEARCH, POSITION, NBRKEYFLDS, RECORD, INDICATORS, MODIFIED) is kept as text and handed to a record-at-a-time file host as the last argument. CALL PLICOMMIT and CALL PLIROLLBACK are not built in: they go to e~commander as programs of the host, which owns commitment control.",
+  "Read in the manual and not enforced yet: no nested factoring in DECLARE; no interleaved subscripts; the limits of INITIAL; the options of OPEN; constants of at most 512 characters; structures of at most 15 levels and 32767 bytes; strings to 32767. Not there: SAMEKEY, STORAGE, PLISHUTDN, PLIIOFDB, PLIOPNFDB, PLIRCVMSG, ENVIRONMENT options, %INCLUDE of record formats from DDS, relative record numbers as keys, display files.",
+  "Since v0.11, from Appendix B and chapter 9, read after the engine had learnt the constructs: the operands of an operation must be single values (p. 9-4), so A = B + 1 with arrays is REFUSE FLAVOUR, while a single value to an array, array to array, structure to structure and BY NAME are assigned (p. 13-2, 13-3). The statements of the language are listed on p. B-2 and B-3; FORMAT, ENTRY and LOCATE are not among them and are refused. READ with SET is there (chapter 10). One label to a statement and no label with a subscript (p. B-4). RECORD, STREAM, KEYED, DIRECT, SEQUENTIAL and PRINT cannot be written on OPEN (p. B-3); they belong on the DECLARE. Subscripts stand to the right of the whole qualified name: A.B.C(1,1,2) is valid and A(1,1).B(2).C is not; a reference to an array with inherited dimensions must be subscripted, so A.X for an array of structures A is refused; the manual describes no * as a subscript, so cross-sections are refused (p. 5-5, 5-6). Tests as400_f8 to as400_f14 and as400_whole.",
+  "Not readable in the scan: the precision of FIXED BINARY division in figure 9-2; 31 is used. Figure 12-1 was read from the picture of the page, not from the text.",
+  "tests/programs/as400_stock.pli is a whole program in this flavour with a keyed EBCDIC file; as400_f1 to as400_f6 are the refusals."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.53/src/PlDialect.cls",
+   "sha256": "686667f66f4fd61bfd6210e37af3bd1feee67cf804f05411a6ca5a57382d67f0"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.53/src/PlEngine.cls",
+   "sha256": "036116b32951294cc15065d5106b209b22f531c92ff84e5326a177c712cbb723"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.53/src/PlArith.cls",
+   "sha256": "431cfb6bb7307ade25fed82b993bb3019eb7c5468c4d238077f6000a5a0e8eac"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.53/src/PlBuiltins.cls",
+   "sha256": "4319ca459d13c4a3833e3654140f8608370e89bef994a17cbbe8cccf54e9b281"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.53/tests/run_tests.rex",
+   "sha256": "2043dc55bcc155890e8c8a51750bfc716170a935366265769c16204cc66a7489"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.conditions",
+  "rexxmas-pl1.limits"
+ ]
+}
