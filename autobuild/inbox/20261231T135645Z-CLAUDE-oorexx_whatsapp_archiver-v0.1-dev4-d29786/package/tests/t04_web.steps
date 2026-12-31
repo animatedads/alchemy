@@ -1,0 +1,26 @@
+# t04_web: the archiver on ooDialog/WASM in a page as wide as a phone.  Coding: Claude (Sonnet 5.6).
+viewport 412 800
+wait .ood-dlg >> text=Choose a range, then Preview.
+click .ood-dlg button >> text=Preview
+wait .ood-dlg >> text=Press Archive 7
+shot waa_1_preview
+click .ood-dlg button >> text=Archive 7
+wait .ood-dlg >> text=Archived 7 files
+click .ood-dlg >> text="Retrieve"
+wait .ood-dlg >> text=Card back to WhatsApp
+select .ood-dlg select => All dates
+click .ood-dlg button >> text=Preview
+wait .ood-dlg >> text=Press Retrieve 7
+click .ood-dlg button >> text=Retrieve 7
+wait .ood-dlg >> text=Retrieved 7 files
+fill .ood-dlg input[type=text] >> nth=0 => 7pm
+press Tab
+click .ood-dlg button >> text=Preview
+wait .ood-dlg >> text=The From time must be hh:mm
+click .ood-dlg button >> text=Setup
+wait .ood-title >> text=Setup
+shot waa_2_setup
+click .ood-dlg:has(.ood-title:has-text("Setup")) button >> text=Cancel
+sleep 500
+expect document.querySelectorAll('.ood-dlg').length ==> 1
+click .ood-dlg button >> text=Close
