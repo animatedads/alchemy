@@ -1,0 +1,17 @@
+SQL1: hostname
+OFFICE: Test-NetConnection 10.0.20.30 -Port 1433 | Select-Object -ExpandProperty TcpTestSucceeded
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -Q "create database shop"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -Q "create table orders (id int identity primary key, customer nvarchar(20) not null, total decimal(8,2)); insert into orders (customer, total) values ('Ann', 12.50), ('Bob', 7.25)"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -Q "select id, customer, total from orders order by id"
+WEB: sqlcmd -S 10.0.20.30 -U web -d shop -Q "insert into orders (customer, total) values ('Cy', 3.00)"
+OFFICE: Invoke-Sqlcmd -ServerInstance 10.0.20.30 -Username sa -Database shop -Query "select id, customer from orders order by customer desc"
+OFFICE: (Invoke-Sqlcmd -ServerInstance 10.0.20.30 -Username sa -Database shop -Query "select total from orders" | Measure-Object total -Sum).Sum
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -b -Q "insert into orders (customer) values (null)"; "exit code $LASTEXITCODE"
+SQL1: sqlcmd -S 10.0.20.30 -U sa -d shop -h -1 -W -Q "select count(*) from orders"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -W -Q "select customer, total from orders where customer = 'ANN' or total * 2 > 14 order by id"
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -h -1 -W -Q "select @@version" | Select-Object -First 1
+cut SQL1
+OFFICE: sqlcmd -S 10.0.20.30 -U sa -d shop -Q "select 1"
+mend SQL1
+WEB: sqlcmd -S 10.0.20.30 -U sa -d shop -h -1 -W -Q "select customer from orders where id = 3" | head -1
+quit
