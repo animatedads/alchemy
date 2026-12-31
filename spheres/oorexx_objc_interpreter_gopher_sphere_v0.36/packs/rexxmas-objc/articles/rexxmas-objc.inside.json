@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.inside",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-objc",
+ "title": "How objects, counts and notes work",
+ "version": "0.36",
+ "summary": "Every object carries a real retain count. Under ARC the interpreter does what clang does: strong places keep, scopes let go in reverse order, what a statement made goes when the statement ends. Whatever is still alive at the end is searched for a path back to itself, and that path is the RETAIN_CYCLE note. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "What a block captures is kept until the braces round the literal close, as clang does it, even when the block variable is set to nil first.",
+  "ARC does not release variables an exception goes past. This was checked with clang; such objects are noted LEFT_BY_THROW, not LEAK.",
+  "Doubles are exact decimals rounded to 53 bits, half to even, so 0.1 added ten times is not 1.",
+  "A selector that Foundation may have and this interpreter has not is refused as NOT_HERE; unrecognized selector is said only when that is known.",
+  "Refusals travel as syntax conditions (98.900, OCREFUSE); Objective-C exceptions as OCTHROW, so @catch cannot swallow a refusal."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcEngine.cls",
+   "sha256": "a8d098866c5cd8261ac37018dcf742c1a773c28e4db9dc54efbc1d05ea77f894"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcRuntime.cls",
+   "sha256": "de3d00a55c6585ef42b153d7809686d5f80243e2e656c7c43fa4a2f1daef62b8"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcFoundation.cls",
+   "sha256": "92b2603ec12ecd0c2ce74de880e2ff0d81ca52f5c7bdcf2eb9f6e75ee9130353"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.results"
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.library",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Everyday programs: input, C library, files and the wider Foundation",
+ "version": "0.36",
+ "summary": "v0.6 brought breadth. Of 41 ordinary programs written as a measure, v0.5 ran 4. Now standard input, the usual C library and some twenty more classes of Foundation are here. All of it is inside the run: no file, clock or network of the machine is reached. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Standard input: bin/objc.rex FILE.m input=TEXTFILE; e~input; .OcRequest~input. Without it a program finds the end of its input.",
+  "C: malloc, calloc, realloc, free, memcpy, memset, qsort, text functions, strtol, strtod, scanf, sscanf, fgets, getchar, fopen and its family, functions with ..., vprintf and its family, unions, goto. Memory from malloc gets its type from the pointer it is stored in.",
+  "Told besides: DOUBLE_FREE, BAD_FREE, USE_AFTER_FREE, OUT_OF_BOUNDS, UNINITIALIZED, MEMORY_LEAK, FILE_OPEN, FORMAT for scanf, VA_LIST for a missing nil or a wrong type.",
+  "Foundation: NSJSONSerialization, NSRegularExpression, NSPredicate from text, key paths, NSDateFormatter, NSCalendar, NSNumberFormatter, NSDecimalNumber, NSFileManager, NSFileHandle, NSScanner, NSIndexSet, NSCountedSet, NSOrderedSet, NSUserDefaults, NSUUID and others; the selectors are the constants PI_ and PC_ in OcEveryNS.cls. From v0.8: NSURL and its parts, NSCache, NSMapTable, NSHashTable, NSAttributedString, property lists as XML, every character of Unicode in an NSString.",
+  "sizeof(\"text\") answered 8 in v0.1 to v0.5 without a word; it is right from v0.6. Look again at runs that depended on it.",
+  "Maths is worked out exactly and rounded once; a C library may differ in the last digit.",
+  "Wrong in v0.6 and before, right from v0.7: +initialize for a subclass without its own; sort descriptors with a key path; end == p after strtod on a literal; sizeof *p with p NULL; %#o. Look again at runs that depended on them.",
+  "Wrong in v0.7 and before, right from v0.8: uppercaseString and splitting beyond ASCII; __strong typeof(self) inside a block, named as a RETAIN_CYCLE; { .y = 1, 5 }; enums with a type of their own; a two-digit year such as 70. Look again at runs that depended on them.",
+  "Wrong in v0.8 and before, right from v0.9: @(100.0) described itself as 1e+02; years and months added to a 29 February; weak NSMapTable entries without ARC; infinity in JSON. Look again at runs that depended on them.",
+  "From v0.10: locales and separators for formatters (English only, others are refused), NSValue from any bytes, NSISO8601DateFormatter, NSIndexPath, the description of an NSData.",
+  "From v0.11: NSMutableCharacterSet, more of NSDate and NSError, base 64 in lines, NSLocalizedString, 190 more constants.",
+  "From v0.12: see rexxmas-objc.dates.",
+  "From v0.13: see rexxmas-objc.flow.",
+  "From v0.14: see rexxmas-objc.measure.",
+  "From v0.15: see rexxmas-objc.wide.",
+  "Encodings, from v0.18: ASCII, UTF-8, UTF-16 and UTF-32 in both orders, ISO Latin 1 and 2, Windows 1250 to 1254, Mac OS Roman; tables from Python's codecs. Up to v0.17 an encoding was not looked at, all was UTF-8. Bytes that are no text in the encoding give nil; for a file error 261, on writing 517.",
+  "Options, from v0.19: search, compare and replace go by composed characters and look at every option; matching options, wrapped calendar components, run loop modes, the queue of a block observer and enclosing ranges count. Up to v0.18 they were accepted and did nothing. Capitals by Turkish, Azeri or Lithuanian rules are refused.",
+  "From v0.20: archives take 25 more kinds of objects and check classes inside lists as secure coding does; property lists as XML with dates, binary, and the old form with .strings files (read only); conformsToProtocol: answers for Foundation's classes as Apple's headers have it (NO for nearly all of them up to v0.19); observers of NSUserDefaults are told by setInteger: and its like; queues can be suspended.",
+  "From v0.21: dispatch sources (timers and data), target queues, inactive queues, marks and contexts on queues, dispatch_block_create with cancel, wait and notify, dispatch_data, the _f functions; NSDecimal with its C functions. FREED_SUSPENDED and SOURCE_GONE tell of sources let go too early.",
+  "From v0.22: Core Foundation as far as programs for Foundation use it (OcCore.cls, 99 functions; Create and Copy give what must be released), CFRunLoop, operations with their own start or isReady, performBlock:, NS_DURING. An operation tells its queue with willChange and didChangeValueForKey: isFinished; if it does not: DEADLOCK, with the reason.",
+  "From v0.23: an argument of a class of Foundation that the header does not name throws NSInvalidArgumentException, with the note WRONG_CLASS. nil where the header forbids it: the exception of a Mac where it is known, else the refusal NIL_ARGUMENT. An NSMutable class answers a mutable object from every class method. @YES is one object.",
+  "From v0.24: C's library beside Foundation (OcClib.cls: time.h, errno, files by number and name, getopt, pthread.h, os_unfair_lock, signals raised by the program itself), 53 more functions of Core Foundation, functions for rectangles and zones. Threads that wait for one another run as activities of ooRexx, one awake at a time (OcCrew.cls): taking turns, buffers with a limit and barriers work. DEADLOCK means that nobody is left who could go on.",
+  "From v0.25: the time is made up by default. The host can give a start (e~clockStart, seconds since 1970) or a clock (e~clock = .OcHostClock~new, any object with now and wait) before the run. The recording keeps the start (CLOCK) and every reading (READINGS), so it plays back to the byte without a clock, also in a uMI. Design: Tom Dyer.",
+  "From v0.26: what older programs lean on (OcOld.cls): NSArchiver, NSUnarchiver and coding without keys, NSInvocationOperation, Block_copy, NSCopyObject, objc_msgSendSuper, methods that the headers call deprecated. A class's own allocWithZone: is asked by alloc. Without ARC a block lets go of what it captured when its last copy goes.",
+  "From v0.27: NSCalendarDate (OcOld.cls), with a zone and a format of its own in o~extra. Without ARC an initialiser of the library that answers nil lets go of the object; work that the library puts off (performSelector:afterDelay:, threads) keeps target and argument until it is done, and no longer.",
+  "From v0.28: the C functions of map and hash tables (OcTables.cls): NSCreateMapTable, NSMapInsert, NSHashGet, the enumerators, the callbacks of the library and those of a program; the rows are in o~data['c']. Equal @\"text\" literals are one object in the whole program, as clang makes them; for a recording made before v0.28 they are kept apart (apartTexts).",
+  "From v0.29: other programs, pipes and machines (OcChild.cls). The interpreter starts nothing by itself: the host sets e~programs, an object with has(path) and run(job), and e~hosts, a line for each machine, before the run; without them launch throws. OcHost.cls has small programs in ooRexx that start nothing on the machine either.",
+  "From v0.29: what other programs answered is in the recording as PROGRAM lines and in r['programs']; e~programAnswers, q~programAnswers and s~programAnswers feed a run with it. A pipe holds 65,536 bytes; waiting for a program before reading its output, or for a filter whose input is open, is DEADLOCK.",
+  "From v0.30: requests to the web (OcWeb.cls): NSURLSession, NSURLConnection, NSURLProtocol, NSHTTPCookie. The interpreter reaches no network: the host sets e~web, an object with answer(request), before the run; OcHostWeb and OcHostFolder in OcHost.cls are two. Without one a request fails with -1009. A program's own NSURLProtocol is asked first.",
+  "From v0.30: what the web answered is in the recording as WEB lines and in r['web']; e~webAnswers, q~webAnswers and s~webAnswers feed a run with it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcEvery.cls",
+   "sha256": "7da41d6f7681dcb3ea22f9fd535f64b7422ab9836856a1692657e7614d4ee0a2"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcEveryNS.cls",
+   "sha256": "a54231d6b5f7659e3b50164926db8d7a097de0ba3593ca23144ad5f9423156c9"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcRegex.cls",
+   "sha256": "2b95cc3e7673fd01e03e10ce9abe3588065671df8f2d9e49a2a511eea7349d95"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/tests/gen_library.py",
+   "sha256": "26e6abe22eb84f167a9ed9d63b2c6b3b9e0c6754ab4839c3e3787aeb1040a472"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.umi",
+  "rexxmas-objc.limits",
+  "rexxmas-objc.results"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.mirror",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Messages handed on, classes looked at, archives",
+ "version": "0.36",
+ "summary": "v0.7: what a program does with itself. Messages nobody has are handed on as NSInvocations, proxies work, the runtime lists ivars, properties and methods, loops run over the author's own collections, and NSCoding archives objects inside the run. The code is OcMirror.cls, a layer between OcEveryNS and OcEngine. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Order when nobody has the method: resolveInstanceMethod: (asked once), forwardingTargetForSelector:, methodSignatureForSelector: and forwardInvocation:, then the exception.",
+  "getReturnValue: or getArgument:atIndex: into a strong variable is refused as OVER_RELEASE: nothing keeps the object, and ARC lets it go. No compiler warns of it. __unsafe_unretained or a void * is right.",
+  "An argument that was never set is UNINITIALIZED; one whose object is gone is USE_AFTER_FREE, unless retainArguments was sent.",
+  "Lists from class_copy...List must be freed: MEMORY_LEAK and USE_AFTER_FREE are told as for malloc.",
+  "for .. in over the author's class takes one helping at a time; a changed value behind mutationsPtr throws as Foundation does.",
+  "Bit fields: sizes as clang lays them out, narrow ones count as int, BITS_CUT when a value does not fit, no address.",
+  "Archives hold what was encoded, also objects that name each other; their bytes are made up (ARCHIVE_BYTES).",
+  "Encodings, from v0.11: as clang writes them for a Mac, const (r), in, out and oneway included. The properties of adopted protocols are listed after those of the class, as Apple has it and GNUstep not."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcMirror.cls",
+   "sha256": "4e4939f777e42932a9233899f915dcca5755a048bac52f24e7224c4c5e727cec"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcEngine.cls",
+   "sha256": "a8d098866c5cd8261ac37018dcf742c1a773c28e4db9dc54efbc1d05ea77f894"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/OcParse.cls",
+   "sha256": "aaee3be0322d3254e976cf4af6cd0dbe483304309adab9b2b0616340eddcca80"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.36/tests/selectors.rex",
+   "sha256": "b83729fffbddf56ab88515d10a0b74f66bffc0e5d49583c621239fc5376c5fe4"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
