@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.model",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev10",
+ "title": "The model file",
+ "summary": "One line for each thing. switch NAME, more than once if you like; vlan N NAME; router NAME address vlan N port N, repeated for each leg; cable CORE1:24 CORE2:24 for a trunk between two switches (its name is CORE1-CORE2); port 3 is a port of the first switch and CORE2:3 one of CORE2; pair A B ADDRESS words for two that stand in for each other; at NAME: line for what is typed there before anybody comes; KIND NAME address vlan N port N words for a machine on the switch; KIND NAME address cloud CLOUD words for one inside a cloud; cloud NAME PROVIDER address vlan N port N RANGE-BEHIND-IT RANGES-THAT-MAY-COME; in CLOUD command; uses FILE.cls. The kinds in the package are as400 (words: the folder with its sources), terminal, linux (Debian 12 unless the words name another system) and windows. # begins a comment, ./ is the folder of the model file, and all networks are /24. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "There is one model format. Do not make a second one; add a kind.",
+  "uses takes one plain file name and no path."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/models/hybrid.cage",
+   "sha256": "6931c0ff7058b2dc82dc0af12e01229f576b6e6750538174ed03a0a6657bd397"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/models/shop.cage",
+   "sha256": "7387cc8df96797ea4e602c3c06a5db410dad822fdcdabc03e00da946a0d70d21"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev7/src/SteelCage.cls",
+   "sha256": "3ca4481ea53dad6dd4dfc9ca3b4f97814d6cab05b9016978007fd2998764087c"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
