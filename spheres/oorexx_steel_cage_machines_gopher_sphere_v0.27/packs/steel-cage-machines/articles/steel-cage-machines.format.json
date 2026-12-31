@@ -1,0 +1,34 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.format",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "How PowerShell shows objects: tables, lists, matched lines, checked against real PowerShell",
+ "summary": "From v0.1-dev2 the virtual PowerShell prints objects as the console of PowerShell 7.4.6 does. A custom object (from [pscustomobject] or Select-Object -Property) with up to four properties is a table, with five or more a list. Objects wait in the formatter until their neighbours are known, because the widths of a table come from all its rows; a string between two objects is printed at once and the table goes on without a second header; the blank line that closes a table comes at the end of the script. Format-Table and Format-List give one formatted object each, with their own closing blank line. Select-String gives MatchInfo objects with Line, LineNumber and Pattern, shown as the matched lines. tests/fixtures/ps_format.txt holds 36 scripts and, in hex, what real PowerShell 7.4.6 printed for each; tests/test_ps_format.rex compares, and needs no real PowerShell to run. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Numbers and booleans stand at the right of their column, header and dashes too; everything else at the left. Lines carry no blanks at the end.",
+  "Format-Table: -Property (names, or calculated @{n=..;e=..} with name, label, n or l and expression or e), -AutoSize, -HideTableHeaders. Format-List: -Property. Aliases ft, fl, sls.",
+  "Select-String: -Pattern, -SimpleMatch, -CaseSensitive, -NotMatch, -Quiet, lines from the pipeline. -Path is not modelled.",
+  "A custom object in a string is @{Name=bob; Age=41}.",
+  "Refused, 'is not modelled': a double or a number with decimals in a table (real PowerShell prints 1.50), -Wrap, a row wider than the first rows of an open table, objects of two shapes in one output, Format- cmdlets on service, file and process objects, Out-String.",
+  "The fixture was made on 28 December 2026 with Microsoft's release powershell-7.4.6-linux-x64, -NoProfile, TERM=dumb. Windows PowerShell 5.1 was not compared.",
+  "v0.1-dev3: Select-String searches an object as its text, @{Name=Priya Shah}, as real PowerShell does."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev29.zip",
+   "sha256": "d17fc70e8350b5b67eb5d0e41b29ce37a1aff78333e54715870af4251553bc9a"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev29/tests/fixtures/ps_format.txt",
+   "sha256": "620b968bcd3928bd4dfc8453f7b674a6b8924cb8e3549a5c4fe2004bc976995a"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.decision"
+ ],
+ "version": "0.27"
+}
