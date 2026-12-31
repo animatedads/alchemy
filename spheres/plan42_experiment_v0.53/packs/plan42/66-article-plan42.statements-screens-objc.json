@@ -1,0 +1,78 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-screens-objc",
+ "version": "0.53",
+ "sphere": "plan42",
+ "title": "Plan42 statements: the screen said in sentences, and Objective-C in Apple's style",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The Screen Designer (oorexx_screen_designer) and the Objective-C interpreter (oorexx_objc_interpreter): Claude (Opus 5.6). The Intention Service: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "Tom Dyer, 30 Dec 2026: screens and layouts are key to what people want to make, and tie in tightly with programs; and Objective-C can be a target, on the estate's own interpreter. dev6: the author says the screen (order, beside, under, labels, title) and one layout pass places the values; the Screen Designer's own reader checks every derived display file; language 'objc' writes Objective-C in Apple's style and runs its test on oorexx_objc_interpreter 0.6.",
+ "screen_statements": [
+  "The screen shows the X, the Y and the Z.",
+  "Put the X beside the Y.",
+  "Put the X under the Y.",
+  "Call the X TEXT on the screen.",
+  "The title of the screen is TEXT."
+ ],
+ "how_to_run": [
+  "rexx bin/plan42.rex examples/screen.p42 OUT rpg3 run",
+  "rexx bin/screen_check.rex OUT/rpg3/BANK/SAVINGD.dspf picture   (REXX_PATH must reach Dspf5250Target.cls)",
+  "rexx bin/plan42.rex examples/full.p42 OUT objc run   (REXX_PATH must reach OcEngine.cls)"
+ ],
+ "objective_c": {
+  "value": "a property",
+  "kind": "a subclass",
+  "action": "a method that answers BOOL and gives its reason through NSError **",
+  "named single thing": "a class method that answers the shared instance",
+  "worked-out value": "a readonly property",
+  "a value outside its limits when a thing is made": "the initializer answers nil"
+ },
+ "decided": [
+  "Without screen statements every value has a line of its own and the fields stand after the longest label.",
+  "A label with no room is cut and the report says so; it is never left to run into a field.",
+  "The Screen Designer's reader is a referee beside the run on AlchemyOS4: the machine shows a screen whose label runs into its field, the reader refuses it."
+ ],
+ "faults_fixed": [
+  "Three labels of the three-account screen ran into their fields ('No withdrawals date:', 'Early withdrawal fee:', 'Credit limit of line of credit:'). AlchemyOS4 showed the screen and every check passed. The Screen Designer's reader found them."
+ ],
+ "measured": {
+  "objective_c": "all 18 examples pass on oorexx_objc_interpreter 0.6, the three accounts whole with 131 checks; kinds, fees, named things, dates, backing and worked-out values included, which Java and C still leave out",
+  "screens": "20 derived display files read by the Screen Designer's reader with no error; examples/screen.p42 passes 19 checks on AlchemyOS4 with values read at their own line and column"
+ },
+ "not_done": [
+  "A screen for the 3270 through the Screen Designer's BMS target, and with it COBOL and KICKS on AlchemyOS3xx.",
+  "More than two values on a line; a list of rows (a subfile).",
+  "An ooDialog form from the same screen facts.",
+  "An action on two things in Objective-C."
+ ],
+ "invariants": [
+  "The screen is derived; what the author said about it is in the statements.",
+  "Nothing in oorexx_screen_designer or oorexx_objc_interpreter is changed."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes",
+  "plan42.statements-rules"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/src/Plan42EmitObjC.cls",
+   "sha256": "84d8f79ab06c0f1b25c234177cf7f646d5da71e3d2ab2ace4c03cfe71f971db6"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/src/Plan42EmitRpg3.cls",
+   "sha256": "221fc6d47f48ce0a24631904313ddca8c1db08b7f1e4031feb0907cfc6a475c0"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/bin/screen_check.rex",
+   "sha256": "fc6d24dc8b3ce0d10f1ec675354065f3ac61162a429098f94d92402d124909a7"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/screen.p42",
+   "sha256": "96106033f4adf1fab38dfd25efad8ade43afd2d67c1c00e66cde7ac6e672d2d4"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/docs/STATEMENTS.md",
+   "sha256": "9af14d38181cf35340527bc74bc2c2342e87da061223cca6a9f93477c3024580"
+  }
+ ]
+}
