@@ -1,0 +1,6 @@
+# a 5250 and a 3270 at one AS/400
+switch       CORE
+vlan         10  SHOP
+as400        PROD   10.0.10.10 vlan 10 port 1
+terminal     GREEN  10.0.10.30 vlan 10 port 2
+terminal3270 BLUE   10.0.10.31 vlan 10 port 3

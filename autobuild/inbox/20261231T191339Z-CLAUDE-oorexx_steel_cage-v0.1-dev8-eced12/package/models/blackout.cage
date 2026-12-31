@@ -1,0 +1,13 @@
+# two AlchemyOS4 as a PowerHA pair, each at its own core switch, and a clerk at an access switch with a way to both cores
+switch   CORE1
+switch   CORE2
+switch   ACCESS
+vlan     10  SHOP
+cable    CORE1:24 CORE2:24
+cable    ACCESS:23 CORE1:23
+cable    ACCESS:24 CORE2:23
+as400    NODEA    10.0.10.11 vlan 10 port CORE1:1
+as400    NODEB    10.0.10.12 vlan 10 port CORE2:1
+terminal CLERK    10.0.10.30 vlan 10 port ACCESS:1
+pair     NODEA NODEB 10.0.10.10 SHOPHA
+user     CLERK1 NODEA NODEB
