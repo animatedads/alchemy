@@ -1,0 +1,20 @@
+OFFICE: sqlcmd -S SQL1 -U sa -Q "create database shop"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" make; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" add Ann 10.50; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" add Bob 7; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" list; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" move Ann Bob 2.25; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" move Ann Zed 1; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" list; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" bad; "exit $LASTEXITCODE"
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=nosuch" list; "exit $LASTEXITCODE"
+OFFICE: sqlcmd -S SQL1 -U sa -d shop -W -Q "select Name, Total from Orders order by Id"
+OFFICE: C:\apps\orders.exe "Server=SQL1,1434;User ID=sa;Database=shop" list
+OFFICE: C:\apps\orders.exe "Server=NOBODY,1433;User ID=sa;Database=shop" list
+OFFICE: C:\apps\orders.exe "Server=SQL1;Integrated Security=true;Database=shop" list
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop;Encrypt=true" list
+cut SQL1
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" list; "exit $LASTEXITCODE"
+mend SQL1
+OFFICE: C:\apps\orders.exe "Server=SQL1;User ID=sa;Database=shop" list
+quit
