@@ -1,0 +1,2 @@
+#import <Foundation/Foundation.h>
+int main(void) { const char *t0 = "1@1:@"; NSUInteger s, a; const char *t1 = NSGetSizeAndAlignment(t0, &s, &a); printf("%d %lu ", t1 == &t0[2], (unsigned long)s); t1 = NSGetSizeAndAlignment(t1, &s, &a); printf("%d %lu [%s] %ld\n", t1 == &t0[4], (unsigned long)s, t1, (long)(t1 - t0)); const char *m = "v24@0:8q16"; int n = 0; while (*m) { m = NSGetSizeAndAlignment(m, &s, NULL); n += (int)s; while (*m >= 48 && *m <= 57) m++; } printf("%d\n", n); return 0; }
