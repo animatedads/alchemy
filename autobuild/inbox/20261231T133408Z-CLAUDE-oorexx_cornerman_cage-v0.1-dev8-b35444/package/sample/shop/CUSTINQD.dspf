@@ -1,0 +1,14 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R INQ
+     A                                      CA03(03 'Exit')
+     A                                  1 30'Customer Inquiry'
+     A                                  4  5'Customer number:'
+     A            NUMB           5Y 0B  4 24
+     A                                  6  5'Name:'
+     A            DNAME         20A  O  6 24
+     A                                  7  5'Balance:'
+     A            DBAL           9Y 2O  7 24EDTCDE(J)
+     A                                  8  5'Credit left:'
+     A            DCRED         10Y 2O  8 24EDTCDE(J)
+     A            MSG           40A  O 22  5
+     A                                 24  5'F3=Exit'
