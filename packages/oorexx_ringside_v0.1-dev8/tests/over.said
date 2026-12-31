@@ -1,0 +1,9 @@
+{"tool": "begin", "title": "Mend a wrong user", "goal": "The right name goes to the system."}
+{"tool": "step", "verb": "open", "at": "CLERK", "value": "10.0.10.10"}
+{"tool": "step", "verb": "type", "label": "User", "value": "TOMMY"}
+{"tool": "step", "verb": "press", "value": "ENTER"}
+{"tool": "step", "verb": "type", "label": "User", "value": "TOM"}
+{"tool": "step", "verb": "press", "value": "ENTER"}
+{"tool": "expect", "words": "User TOM does not exist"}
+{"tool": "end"}
+{"tool": "check"}
