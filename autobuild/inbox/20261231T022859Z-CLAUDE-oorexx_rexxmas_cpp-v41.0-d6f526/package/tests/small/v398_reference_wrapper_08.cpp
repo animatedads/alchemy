@@ -1,0 +1,1 @@
+int main(){ int x = 1, y = 2, z = 3; std::vector<std::reference_wrapper<int>> v{x, y}; v.push_back(z); v[0] = z; v[0].get() = 7; std::cout << x << z << v.size(); v[1].get()++; std::cout << y; for (auto& r : v) r.get() *= 2; std::cout << x << y << z; for (auto r : v) std::cout << r; std::cout << v.back() + v.front(); return 0; }

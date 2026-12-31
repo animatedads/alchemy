@@ -1,0 +1,2 @@
+ #include <queue>
+int main(){ std::priority_queue<std::pair<int, std::string>, std::vector<std::pair<int, std::string>>, std::greater<>> pq; pq.push({3, "c"}); pq.push({1, "a"}); pq.emplace(2, "b"); while (!pq.empty()) { std::cout << pq.top().second; pq.pop(); } std::multimap<int, char> mm{{2, 'x'}, {1, 'y'}, {2, 'z'}}; auto [lo, hi] = mm.equal_range(2); for (auto it = lo; it != hi; ++it) std::cout << it->second; std::set<int, std::greater<int>> rs{1, 3, 2}; std::cout << *rs.begin() << mm.count(2) << std::distance(mm.begin(), lo) << '\n'; return 0; }
