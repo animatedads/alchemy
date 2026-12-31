@@ -1,0 +1,49 @@
+ OLD: PROCEDURE OPTIONS(MAIN);
+   /* the shapes of programs written before SELECT: a table of labels,  */
+   /* a procedure with several ways in, a row or a column of a table    */
+   DCL KIND FIXED BINARY(15);
+   DCL SALES(3,4) FIXED DECIMAL(7,2);
+   DCL QUARTER(4) FIXED DECIMAL(9,2);
+   DCL (R, Q) FIXED BINARY(15);
+   DCL STACK(5) FIXED BINARY(15);
+   DCL TOP FIXED BINARY(15) INITIAL(0);
+
+   DO KIND = 1 TO 3;
+     GO TO HANDLE(KIND);
+ HANDLE(1): PUT SKIP LIST('KIND 1: A SALE');
+     GO TO NEXT_KIND;
+ HANDLE(2): PUT SKIP LIST('KIND 2: A REFUND');
+     GO TO NEXT_KIND;
+ HANDLE(3): PUT SKIP LIST('KIND 3: A TRANSFER');
+ NEXT_KIND:
+   END;
+
+   CALL PUSH(10);
+   CALL PUSH(20);
+   CALL PUSH(30);
+   PUT SKIP LIST('POPPED', POP(), POP(), 'LEFT', DEPTH());
+
+   DO R = 1 TO 3;
+     DO Q = 1 TO 4;
+       SALES(R, Q) = R * 100 + Q;
+     END;
+   END;
+   PUT SKIP LIST('REGION 2', SALES(2,*));
+   PUT SKIP LIST('QUARTER 3 OF ALL', SUM(SALES(*,3)));
+   QUARTER = SALES(1,*) + SALES(2,*) + SALES(3,*);
+   PUT SKIP LIST('BY QUARTER', QUARTER);
+   SALES(*,4) = 0;
+   PUT SKIP LIST('REGION 3 NOW', SALES(3,*));
+
+ PUSH: PROCEDURE(V);
+   DCL V FIXED BINARY(15);
+   TOP = TOP + 1;
+   STACK(TOP) = V;
+   RETURN;
+ POP: ENTRY RETURNS(FIXED BINARY(15));
+   TOP = TOP - 1;
+   RETURN(STACK(TOP + 1));
+ DEPTH: ENTRY RETURNS(FIXED BINARY(15));
+   RETURN(TOP);
+ END PUSH;
+ END OLD;

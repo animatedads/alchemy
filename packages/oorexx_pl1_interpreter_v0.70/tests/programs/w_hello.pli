@@ -1,0 +1,9 @@
+ /*# flavour: f */
+ /*# expect: CONDITION FIXEDOVERFLOW */
+ /* witness A of REQ-00016489: PL/I (F) on AlchemyOS3xx printed the same five values, then IHE320I FIXEDOVERFLOW */
+ HELLO: PROCEDURE OPTIONS(MAIN);
+   DECLARE (A,B) FIXED DECIMAL(5,2), C FIXED DECIMAL(9,4);
+   A = 12.50; B = 3;
+   C = A / B;
+   PUT SKIP LIST(A, B, C, A*B, 1/3, 25 + 1/3);
+ END HELLO;
