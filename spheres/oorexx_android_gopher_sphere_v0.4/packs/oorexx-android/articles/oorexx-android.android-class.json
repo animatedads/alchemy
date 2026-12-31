@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.android-class",
+ "version": "0.4",
+ "sphere": "oorexx-android",
+ "title": "The .Android class: the device and native views from Rexx, in batches",
+ "summary": "Decision (Tom Dyer, 31 Dec 2026): the .Android class first, then ooDialog's native renderer written on it, because the renderer needs things from it; and fixed view primitives reached through one native routine with batching, not a reflective bridge to Java. Reason: ooPaint from its .rxa worked on the phone through the WebView and was not responsive enough. assets/rexx/android.cls gives .Android (class methods: info, value, locale, model, sdk, density, widthPx, heightPx, dp, toDp, toast, title, clipboard, measure, view, clear, forget, nextEvent, pump, stop, flush, waiting), AndroidView (place in dp, placePx, text, checked, size, enabled, visible, font, color, on, click, remove) and AndroidEvent. Kinds of view in this first slice: label, button, edit, check, panel. Batching: an operation that needs no answer is queued in Rexx (post); the queue crosses in one call when an answer is needed (ask), when events are waited for, or on flush. Android allows view work only on its main thread, so each crossing is a wait for that thread; the fewer the better. Wire: records 1E apart, fields 1F apart, a 1F inside a value sent as 1D; one answer a record; an answer that starts with 01 is that operation's error and raises SYNTAX 98.900 in Rexx. Native: routines AndroidBatch and AndroidEvent in the in-process package orxhost (native/orxhost.cpp), JNI callbacks onAndroidBatch and onAndroidNext. Java: NativeViews.java does the operations by name on the main thread (device.info, device.toast, device.title, clipboard.get, clipboard.set, text.measure, view.new, view.place, view.text, view.get, view.enable, view.show, view.font, view.color, view.on, view.click, view.remove, root.clear); events go to a queue as id, event, extra. The views are on a third tab, Native, beside Console and Dialogs; it comes forward at a program's first view, and a program's views go when it ends. Measured on Tom Dyer's phone (Samsung SM-G715FN, Android 13), 0.1-dev7, two runs: a crossing with one operation 0.60 and 0.88 ms; a crossing to the web view (ooDialog's path today) 3.63 ms both times; 1000 text operations in one crossing 130 ms with the queueing in Rexx included, 0.13 ms each. So a native crossing costs a quarter to a sixth of a web-view crossing and a batched operation about a 28th. The 0.13 ms is not yet split between Rexx's queueing and Android's work; 0.1-dev8's check prints the two apart. On the phone nativehello.rex worked (7 presses counted) and ANDROIDCHECK passed 9 of 10 then 10 of 10: the check that failed compared totals of different counts and was wrong; dev8 compares one operation each way. Not there yet: lists, combo boxes, images, drawing, scrolling, menus, layout other than absolute, the soft keyboard's effect on the views, rotation (the views are kept, their places are not recomputed). Next: ooDialog's native renderer in ooRexx on this class, answering oodWeb.cls as the page does today.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Java holds no policy: a new need is first asked of Rexx; a new operation is added to NativeViews only when Rexx cannot do it.",
+  "Never one crossing a property. Post what needs no answer; ask only for what the program must know now.",
+  "The test stand-in (ANDROIDFAKE in tests/hosttest.cpp) must know every operation NativeViews knows, by the same name; add to both together.",
+  "A handler method runs on the thread that calls pump or nextEvent, not on Android's main thread."
+ ],
+ "procedure": [
+  "In a program: ::requires 'android.cls'; make views with .Android~view(kind), place them, connect events with on(event, object, method), then .Android~pump; a handler calls .Android~stop to end it.",
+  "Without a phone: ANDROIDFAKE=1 hosttest FILESDIR androidcheck.rex (Android x86_64 binaries on the extracted bionic, see oorexx-android.testing).",
+  "On a phone: menu, Samples, nativehello.rex; menu, Self-test ends with the ANDROIDCHECK and TIMING lines."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "2b2f970ced00e9652b08391caf8adf167e234b28501428645964b5320ffc4db6",
+   "member": "assets/rexx/android.cls",
+   "claim": "The classes."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "3d105c06176cbf42ed7d826b42aa3a16b55a8eb877fb5e59f455b51d6f2916c6",
+   "member": "java/com/rasenfalcon/oorexx/NativeViews.java",
+   "claim": "The operations on Android's side."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "4decef7eb3552360faac05a810e50fb9d5713afb5d88c758fb0c4c827c400f5a",
+   "member": "native/orxhost.cpp",
+   "claim": "AndroidBatch and AndroidEvent."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "a8a38fa1cfa88a629676a36fdbc110350ba8cb69568d763df5cd6c2af7c80188",
+   "member": "native/orxhost_jni.cpp",
+   "claim": "The two callbacks."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "a793c2e535c1e0613087c829acb0e33593ebc2c69b5d5a1147265bb9fc78a09f",
+   "member": "samples/androidcheck.rex",
+   "claim": "The check and the timings."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "c7f02ccd04ad4aea7d108e2af9c33feb16511af69344cfc63cd37ca021fe6d58",
+   "member": "samples/nativehello.rex",
+   "claim": "A small program with views."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "e7ab723995afd84c2f7b0f19d1a51f0e8dcd1f5700ec73950d91a2f8acd79182",
+   "member": "tests/hosttest.cpp",
+   "claim": "The stand-in."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "9ec3bf57243f6921b708ac3712af39da0f3ac4ee398142ce216a09f2e7b34976",
+   "member": "evidence/handset-reports-20261230.txt",
+   "claim": "The phone's lines and figures."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev8",
+   "sha256": "32dbee2d7f714c31fdd5201b0fd1800a0252e4940c0a1a4235a213994753d3e8",
+   "member": "README.md",
+   "claim": "0.1-dev7 and 0.1-dev8."
+  }
+ ]
+}
