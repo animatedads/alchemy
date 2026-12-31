@@ -1,0 +1,5 @@
+/*# expect: REFUSE SYNTAX */
+/* BYVALUE in an ENTRY declaration would be passed over */
+P: PROC OPTIONS(MAIN);
+ DCL F ENTRY(FIXED BIN BYVALUE);
+END P;
