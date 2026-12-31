@@ -1,0 +1,25 @@
+Alchemy Autobuild Gopher Sphere v0.5 qualification
+Date: 2026-12-31
+Written by: Claude (Fable 5.2). Architecture: Tom Dyer.
+
+What was run (Anthropic cloud workspace, no ooRexx and no LLM Gopher installed there):
+- sha256sum --check MANIFEST.sha256: OK.
+- Every JSON document parsed with Python json: 17 documents, 0 errors.
+- Every provenance entry of the new article, of the replaced one and of the two added to autobuild.failure-modes:
+  file found, SHA-256 computed from the file, line range found by its first and last line of text.
+
+What was NOT run:
+- rexx tests/check_sphere_json.rex . (no ooRexx in the workspace). It is this sphere's Autobuild test, so Autobuild
+  runs it. v0.2 to v0.4, built the same way, passed it under Autobuild. It now expects at least 17 JSON documents.
+- gopher sphere edit validate / lint / package, and tests/run_alchemy_autobuild_sphere.sh (no LLM Gopher host).
+
+Provenance: the new entries cite files of packages/alchemy_autobuild_v0.5.8 by SHA-256 and line range. That package
+was submitted to Autobuild on 2026-12-31 and was not yet on main when this was written; the hashes are those of the
+submitted files. If a cited file changes, its sha256 no longer matches; that is the signal to re-check the claim.
+
+Evidence category: LOCAL_PASS for the structure only. Autobuild v0.5.8 itself: LOCAL_PASS (72 tests in the same
+workspace); not run on the build host. What happened on the build host on 31 Dec was read there from queue.log,
+runner-state.json and the checkout's .git folder, through the Claude desktop app, with nothing changed.
+
+Known staleness: autobuild.current-state describes 2026-12-31 and must be replaced when v0.5.8 is installed.
+autobuild.operations still names v0.5.1 paths.

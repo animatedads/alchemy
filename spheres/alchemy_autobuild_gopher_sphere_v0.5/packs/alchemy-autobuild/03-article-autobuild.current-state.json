@@ -1,0 +1,47 @@
+{
+  "kind": "article",
+  "id": "autobuild.current-state",
+  "version": "0.5",
+  "sphere": "alchemy-autobuild",
+  "title": "Current state of autobuild (2026-12-31, 10:45 UTC)",
+  "summary": "The service on Tom's workstation runs v0.5.6 (three builds at once); its queue.log says so at its last start, 31 Dec 05:45:57 UTC. It built nothing on 31 Dec from 05:42 to 06:39 UTC (failure 10 in autobuild.failure-modes): the machine went down, one ref file came back empty, and Tom removed it by hand. Since then it builds; at 10:10 UTC the queue was empty. v0.5.7 (one runner for one root, a checkout that puts itself right, Git's own words in the log) is on main and is not installed. v0.5.8 (a checkout that a crash has damaged mends itself; a new clone as the last resort; what the queue does is printed) was submitted on 31 Dec and is built on v0.5.7. Install v0.5.8: it brings v0.5.7 with it. Until then a split main and an empty ref file are repaired by hand, with the commands in autobuild.one-runner and autobuild.crash-damage.",
+  "invariants": [
+    "A version is installed only when bootstrap.sh --check of that version prints PASS on the build host. Being on main is not being installed, and a written unit file is not a running service.",
+    "v0.5.8 loads v0.5.7, which loads v0.5.6, which loads v0.5.4, which loads v0.5.2: all five folders must be in the checkout the service runs from.",
+    "v0.5.3 (the Python gate) is not in the v0.5.4 / v0.5.6 / v0.5.7 / v0.5.8 chain; joining them is the Architect's decision."
+  ],
+  "procedure": [
+    "sh ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.8/bootstrap.sh --check",
+    "tail -n 20 ~/alchemy-autobuild/queue.log"
+  ],
+  "evidence": {
+    "category": "LOCAL_PASS",
+    "scope": "v0.5.8 tests (19 of its own, the installer's 7, v0.5.7's 14 and v0.5.6's 32, all run against v0.5.8) in a cloud workspace on 2026-12-31; not run on the build host, not FIELD_PASS"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 4,
+      "line_end": 4,
+      "claim": "v0.5.8 is built on v0.5.7."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "3820a0dec73e4558592c73cac003c5a4f026bc1a2293f6c1a7e5a4f80ee3585d",
+      "member": "packages/alchemy_autobuild_v0.5.8/README.md",
+      "line_start": 9,
+      "line_end": 16,
+      "claim": "What happened on 31 Dec 2026."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "3820a0dec73e4558592c73cac003c5a4f026bc1a2293f6c1a7e5a4f80ee3585d",
+      "member": "packages/alchemy_autobuild_v0.5.8/README.md",
+      "line_start": 81,
+      "line_end": 100,
+      "claim": "How v0.5.8 is installed and checked."
+    }
+  ]
+}
