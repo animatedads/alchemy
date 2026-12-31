@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "as4.cics",
+ "sphere": "as400-platform",
+ "version": "0.1-dev66",
+ "title": "CICS/400: transactions in RPG III and CL",
+ "section": "architecture",
+ "summary": "Resource groups, BMS map sets, a control region, user shells, EXEC CICS for maps, programs, files, queues and START, and CESF CEMT CECI CEBR. IBM's compilers for it, COBOL and C, are not here: RPG III and CL are ours.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "EXEC CICS is translated when CRTRPGPGM or CRTCLPGM makes the program: each statement is a CALL of a stand-in, as an API of QSYS has one",
+  "A stand-in is named by a checksum of what it does; a program whose stand-ins were changed is refused (ALC0389)",
+  "No thread waits: between tasks As400CicsKeyboard stands in the job as a program, and As400Job~goOn goes on",
+  "The program sees a 3270; the person sees a display file QCICSDSP in QTEMP, made anew for each screen",
+  "RECOVER(*YES) needs a journaled file (ALC0395)",
+  "Where CICS would wait for another task, the task ends (ALC0394)",
+  "A condition that the program does not look at is the abend that IBM gives for it",
+  "A map set and a group are *USRSPC: only object types of the machine live here"
+ ],
+ "procedure": [
+  "sh examples/CICS/make.sh FOLDER, then STRCICS SAMP and STRCICSUSR SAMP at a display, then ACCT",
+  "A new command: its line in As400CicsVerbs TABLE, a method in As400CicsShell, a check",
+  "A new macro operand: As400BmsSet"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev66/src/As400Cics.cls",
+   "sha256": "f4788d153d4b0f488dd219ee92b587dfc26137fed3ade7d6a0769ac37b036be2",
+   "claim": "groups, region, shell, tasks, EXEC CICS, supplied transactions, commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev66/src/As400CicsText.cls",
+   "sha256": "6e05651ceb2860d734fd76ee59dbb4d15f2e3b2ea956d6764932fed0380d4c51",
+   "claim": "translator, stand-ins, map sets"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev66/src/As400Job.cls",
+   "sha256": "24dbc4ad4cc1c91dba83ce06871f74c8183b0d0f3d6a16187c42f0417923ca31",
+   "claim": "await, goOn, afterAbend"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev66/src/As400Apis.cls",
+   "sha256": "f0c5ff8366929016ebaba51ed8194c735884203f7c0018e3ad36baeb90c1897f",
+   "claim": "learn and callFor: stand-ins that a program brings with it"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev66/tests/test_cics.rex",
+   "sha256": "c4e129d55c2ca310068f2ce95d62b61bff1bc0bc83e6dc7d92ef0c1fd58bac03",
+   "claim": "240 checks; the page of IBM's manual stands where the result is the manual's"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
