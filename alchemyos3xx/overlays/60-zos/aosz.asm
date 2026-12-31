@@ -1065,6 +1065,7 @@ BLOCKAD  DS    F
 BACK     DS    F
 JQLEN    DS    F
 JQR8     DS    F
+JQLEFT   DS    F
 WP       DS    XL64
 JQSEC    DC    F'100'
 JQKIND   DS    CL3
@@ -1153,13 +1154,15 @@ JQ3      CH    R7,=H'1'            the last look: no more is caught
          LTR   R3,R3
          BZ    JQ9
          LR    R4,R2
-JQ4      MVI   JQSKIP,0
+JQ4      ST    R3,JQLEFT
+         MVI   JQSKIP,0
          BAL   R9,JQLINE
          CLI   JQSKIP,0
          BNE   JQ5
          BAL   R10,OUT
          MVI   JQSHOWN,1
-JQ5      LA    R4,124(,R4)
+JQ5      L     R3,JQLEFT
+         LA    R4,124(,R4)
          BCT   R3,JQ4
 JQ9      CLI   JQWHAT,2            no job waits: z/OS says so
          BNE   JQ10
@@ -1247,10 +1250,13 @@ JQINIT   LA    R1,=C'$HASP892 INIT('
          BAL   R14,PUTS
          LA    R15,16
          BAL   R14,PUTW
-         CH    R7,=H'5'
-         BL    JQINIT2
-         L     R1,WP+32            C=classes
-         L     R0,WP+36
+         LA    R3,32               where C=classes stands: the fifth
+         L     R14,WP+16           word, or the sixth when a job runs
+         CLC   0(6,R14),=C'ACTIVE' (INIT n ACTIVE JOB nn C=..)
+         BNE   *+8
+         LA    R3,40
+         L     R1,WP(R3)
+         L     R0,WP+4(R3)
          SH    R0,=H'2'
          BNP   JQINIT2
          LA    R6,2(,R1)
@@ -1266,16 +1272,23 @@ JQINIT2  LA    R1,=C',NAME='
          BAL   R14,PUTS
          LA    R15,8
          BAL   R14,PUTW
-         CH    R7,=H'4'
-         BL    JQDONE
-         L     R14,WP+24
-         CLI   0(R14),C'*'
-         BE    JQDONE
-         LA    R1,=C',JOBNAME='
-         LA    R0,9
+         CH    R3,=H'40'           the job that runs in it
+         BNE   JQINIT9
+         LA    R1,=C',JOBID='
+         LA    R0,7
          BAL   R14,PUTS
          LA    R15,24
          BAL   R14,PUTW
+         LA    R0,5                its number, with zeros in front
+         S     R0,WP+36
+         BNP   JQINIT4
+         LR    R2,R0
+JQINIT3  MVI   0(R5),C'0'
+         LA    R5,1(,R5)
+         BCT   R2,JQINIT3
+JQINIT4  LA    R15,32
+         BAL   R14,PUTW
+JQINIT9  L     R3,JQLEFT
 JQDONE   L     R2,=A(JQLOCAL)
          BR    R9
 *  the spool: each volume that JES2 takes (SPOOLn), then the line
