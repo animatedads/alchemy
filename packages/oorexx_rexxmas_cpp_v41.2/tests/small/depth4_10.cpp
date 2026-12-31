@@ -1,0 +1,2 @@
+ #include <array>
+int main(){ std::array<int, 5> a{5, 3, 1}; std::sort(a.begin(), a.end()); std::cout << a[0] << a[4] << a.size() << a.at(2) << std::get<3>(a) << (a == std::array<int, 5>{0, 0, 1, 3, 5}); a.fill(7); auto [x, y, z, p, q] = a; std::cout << x + q; int raw[3][2] = {{1, 2}, {3, 4}, {5, 6}}; int t = 0; for (auto& row : raw) for (int e : row) t += e; std::cout << t << std::size(raw) << std::size(raw[0]) << sizeof(raw) << std::to_array({1, 2, 3}).size() << '\n'; return 0; }

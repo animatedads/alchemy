@@ -1,0 +1,1 @@
+int main(){ std::cout << std::showpoint << 3.0 << ' ' << 2.5 << ' ' << 100.0 << ' ' << 1e10 << ' ' << 0.0 << std::noshowpoint << ' ' << 3.0 << ' ' << std::showpoint << std::fixed << 2.0 << ' ' << std::setprecision(0) << 2.0; return 0; }

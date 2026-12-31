@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ std::fstream f("s7_d.txt", std::ios::in | std::ios::out | std::ios::trunc); f << "0123456789"; f.seekp(3); f << "abc"; f.seekp(0, std::ios::end); f << "Z"; f.flush(); f.seekg(0); std::string s; f >> s; std::cout << s << s.size(); f.clear(); f.seekg(2); char buf[4] = {}; f.read(buf, 3); std::cout << buf << f.gcount() << f.tellg() << f.peek() << '\n'; f.close(); std::remove("s7_d.txt"); return 0; }

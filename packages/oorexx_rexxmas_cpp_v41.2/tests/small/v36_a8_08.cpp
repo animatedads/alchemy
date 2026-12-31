@@ -1,0 +1,1 @@
+int main(){ std::string s{'a','b'}; std::cout<<s<<std::string{"abc"}<<std::string{"abcd",2}<<std::string{'x','y','z'}; std::string t{"q"}; std::cout<<t; std::string u{t}; std::cout<<u<<std::string(t,0,1); std::string e{}; std::cout<<e.size(); std::string w{std::string("ab")+"c"}; std::cout<<w; std::string x={'h','i'}; std::cout<<x; return 0; }

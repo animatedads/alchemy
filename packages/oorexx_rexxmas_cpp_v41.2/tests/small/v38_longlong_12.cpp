@@ -1,0 +1,1 @@
+int main(){ constexpr long long K = 1LL << 40; static_assert(K == 1099511627776LL); enum class E : long long { big = 1LL << 40 }; long long arr[2] = {K, 2}; std::array<unsigned long long, 2> ar{1, 2}; std::optional<long long> o = 3; std::cout<<K<<(long long)E::big<<arr[0] + arr[1]<<ar[1]<<*o<<sizeof(arr)<<std::hash<long long>{}(5) % 1000; return 0; }

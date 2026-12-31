@@ -1,0 +1,2 @@
+ struct A{}; struct B{int n;}; using V=std::variant<A,B>; template<class... F> struct O:F...{using F::operator()...;}; template<class... F> O(F...)->O<F...>;
+int main(){ V a=A{}; V b=B{3}; std::cout<<std::visit(O{[](const A&,const B& b){return b.n;},[](const auto&,const A&){return 7;},[](const auto&,const auto&){return 9;}},a,b)<<std::visit(O{[](const A&,const B& b){return b.n;},[](const auto&,const A&){return 7;},[](const auto&,const auto&){return 9;}},b,b); return 0; }

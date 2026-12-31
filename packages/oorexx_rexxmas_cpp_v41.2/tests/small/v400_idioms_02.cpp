@@ -1,0 +1,2 @@
+ class Matrix { int r, c; std::vector<double> d; public: Matrix(int r_, int c_) : r(r_), c(c_), d(r_ * c_) {} double& operator()(int i, int j) { return d[i * c + j]; } double operator()(int i, int j) const { return d[i * c + j]; } int rows() const { return r; } Matrix operator+(const Matrix& o) const { Matrix m(r, c); for (std::size_t i = 0; i < d.size(); ++i) m.d[i] = d[i] + o.d[i]; return m; } };
+int main(){ Matrix a(2,2), b(2,2); a(0,0) = 1; a(1,1) = 2; b(0,1) = 3; Matrix c = a + b; std::cout << c(0,0) << c(0,1) << c(1,1) << c.rows() << '\n'; return 0; }

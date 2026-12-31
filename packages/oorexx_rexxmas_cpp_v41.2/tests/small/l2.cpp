@@ -1,0 +1,1 @@
+template<typename T> struct U{ T* p; explicit U(T* q):p(q){} T* operator->() const { return p; } T& operator*() const { return *p; } }; struct W{ int n; int g() const { return n*2; } }; int main(){ W w{5}; U<W> u(&w); std::cout<<u->n<<u->g(); std::cout<<(*u).n<<(*u).g(); return 0; }

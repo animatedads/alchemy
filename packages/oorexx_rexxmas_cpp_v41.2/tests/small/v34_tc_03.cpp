@@ -1,0 +1,1 @@
+int main(){ std::set<std::pair<int,int>> a={{1,2},{2,3}},b=a; std::cout<<a.size()<<(a==b); auto c=std::set<std::pair<int,int>>{{1,2},{2,3}}; std::cout<<c.size()<<(a==c)<<c.begin()->second; return 0; }
