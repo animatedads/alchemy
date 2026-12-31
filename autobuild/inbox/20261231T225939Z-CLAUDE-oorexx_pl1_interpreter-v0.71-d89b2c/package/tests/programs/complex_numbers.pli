@@ -1,0 +1,29 @@
+/*# input: complex_in.txt */
+/* COMPLEX. Worked out by hand from the manual's formulas, e.g.                  */
+/* (1.2+0.3I)*(3-4I) = 4.8-3.9I; (3-4I)/(1+2I) = -1-2I; (3-4I)**2 = -7-24I;      */
+/* (1+1I)**10 = 32I. The widths are 2*p+7 (LR, FIXED DECIMAL to CHARACTER).      */
+P: PROC OPTIONS(MAIN);
+ DCL (X, Y, Z) COMPLEX FIXED DEC(5,1), F COMPLEX FLOAT DEC(6), G FLOAT DEC(6) CPLX;
+ DCL R FIXED DEC(5,1), C CHAR(20), A(3) COMPLEX FIXED BIN(15) INIT(1+2I, 3-4I, 5I);
+ DCL (REAL, IMAG, CONJG, COMPLEX, ABS, SUM) BUILTIN;
+ X = 1.2 + 0.3I; Y = COMPLEX(3, -4);
+ PUT SKIP LIST(X); PUT SKIP LIST(Y, CONJG(Y));
+ Z = X + Y; PUT SKIP LIST(Z);
+ Z = X * Y; PUT SKIP LIST(Z);
+ PUT SKIP LIST(X * Y);
+ PUT SKIP LIST(ABS(Y), REAL(Y), IMAG(Y), IMAG(7));
+ F = Y; G = 1 + 2I; F = F / G; PUT SKIP LIST(F);
+ PUT SKIP LIST((1 + 1I) ** 2, Y ** 2);
+ F = (1 + 1E0I) ** 10; PUT SKIP LIST(F);
+ REAL(X) = 9; IMAG(X) = -2; PUT SKIP LIST(X);
+ IF X = 9 - 2I & X ^= 9 THEN PUT SKIP LIST('equal');
+ R = X; PUT SKIP LIST(R);
+ PUT SKIP LIST(SUM(A), A(3));
+ C = '38+27I'; Z = C; PUT SKIP LIST(Z); R = C; PUT SKIP LIST(R);
+ PUT SKIP LIST(-X, X || '!');
+ PUT SKIP DATA(X);
+ GET LIST(Z, F); PUT SKIP LIST(Z, F);
+ A = A * 2; PUT SKIP LIST(A);
+ PUT SKIP EDIT(REAL(X), IMAG(X), 'I')(F(6,1), F(6,1), A);
+ Z = 1E0 / (0 + 1I); PUT SKIP LIST(Z);
+END P;
