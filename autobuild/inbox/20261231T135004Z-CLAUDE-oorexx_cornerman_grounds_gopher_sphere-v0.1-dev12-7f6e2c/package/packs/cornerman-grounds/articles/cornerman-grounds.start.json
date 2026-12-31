@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-grounds.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "cornerman-grounds",
+ "version": "0.1-dev12",
+ "title": "What it is, and where things stand",
+ "summary": "oorexx_cornerman_grounds is a Cornerman plugin for the question under every decision: what is held to be true, on what evidence, and which decisions rest on it. It puts the estate's Reasoned Thought model into Cornerman. Fixed rules answer; no language model takes part. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026. Model: oorexx_reasoned_thought, by Claude (Opus 4.8) and ChatGPT.",
+ "invariants": [
+  "Tools grounds.weigh, grounds.revise, grounds.compare, grounds.keep, grounds.add, grounds.matter, grounds.matters, grounds.forget and grounds.words; for a program POST /api/grounds/... and, for what changes a kept matter, POST /api/groundwork/keep, /add and /forget, with a key.",
+  "dev10: grounds is the tool for a matter that must be argued; for the day-to-day memory of a matter there is the sheet plugin (sphere cornerman-sheet). grounds.add takes evidence as another name for then. In round 4 of the long trial Claude Sonnet 5.6 was right on 8 of 8 days with this plugin; Claude Haiku 5.5 was not (42 of 60, against 58 of 60 with the sheet).",
+  "dev9: noEffect names each new piece that left its claim as it was, and why; reword in grounds.add says the words of a kept claim or decision again. Both from round 2 of the long trial, where the kept matter did worse than a note on a held-back story.",
+  "dev8: a newer record in the place of an older one. A piece of evidence of kind SUPPORT or REBUT names in replaces the older pieces of the same claim whose place it takes; those leave the count and stay on record with the state REPLACED. The newer piece must be of the same class or higher. Found by the long trial (sphere cornerman-long-trial).",
+  "dev7: a claim that is DISPUTED only because a piece of its evidence is in dispute names that piece (heldBackBy), what it would be without it, and that the piece can be taken back. No status changed.",
+  "dev6: how long a matter is kept is set by the policy of the company (grounds.policy_put, grounds.policy); without a policy nothing is kept. The model is oorexx_reasoned_thought v0.2-dev7. dev5 added matters: a state kept under a name, to which new evidence is put later.",
+  "dev4 changes no status: the descriptions of the tools name every field, a refusal says what the field takes, and a claim that may be said on a resemblance alone carries a caution. All three come from the trial with Claude Haiku 5.5 (sphere cornerman-grounds-trial). dev3 added grounds.compare. dev2 and dev3 are on main with Autobuild PASS.",
+  "The model oorexx_reasoned_thought v0.2-dev7 and the core oorexx_cornerman v0.1-dev44 are used unchanged.",
+  "The list GR01 to GR20 and GC01 to GC08 was written before the code (REQ-00017105) and approved by Tom Dyer on 30 December 2026, 18:32, with its addendum (GR16 tighter, GR20 new). GP01 to GP12 and GC09 for compare were written before its code (REQ-00017191) and approved on 30 December 2026, 22:07. GR21, GR22, GJ01 to GJ13 and GC10 (REQ-00017301) were approved on 30 December 2026, 23:24. GK01 to GK10 and GC11 were approved on 31 December 2026, 00:17. GR23 of dev7 was approved on 31 December 2026, 02:10. GR24 to GR30, GJ14 to GJ16 and GC12 of dev8 (sealed in REQ-00017415) were approved on 31 December 2026, 03:40. GR31, GR32, GJ17 to GJ19 and GC13 of dev9 (sealed in REQ-00017465) were approved on 31 December 2026, 04:26. GJ20, GJ21 and GC14 of dev10 are a DRAFT, sealed before the code (REQ-00017517).",
+  "6 of 6 integration tests pass from the unpacked zip. Nothing is installed: the line in plugins.book is for Tom Dyer to sign.",
+  "The name grounds is a working name."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grounds_v0.1-dev12.zip",
+   "sha256": "fdfe5274e59714d50067e6a707116b70f89f607fcc3d7926752c3efd6b8444c0"
+  }
+ ],
+ "related": [
+  "cornerman-grounds.why",
+  "cornerman-grounds.weigh",
+  "cornerman-grounds.revise",
+  "cornerman-grounds.compare",
+  "cornerman-grounds.matters",
+  "cornerman-grounds.limits"
+ ]
+}

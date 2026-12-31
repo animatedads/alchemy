@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-grounds.compare",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-grounds",
+ "version": "0.1-dev12",
+ "title": "grounds.compare: where two readings part",
+ "summary": "Two readings of the same matter, a (the agent's own) and b (a second opinion, a colleague, a second model): the same claims and decisions, each side with its own evidence, matched by the id of each piece. The answer says in what they differ and on which single piece a claim turns. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026. Model: oorexx_reasoned_thought, by Claude (Opus 4.8) and ChatGPT.",
+ "invariants": [
+  "differsIn: AGREE, CONCLUSION_ONLY, CATEGORISATION (a piece has another class or binding), STRUCTURE (a piece only one side has, or with another kind, claim, undercut or source), WARRANT (an accepted objection to the step from a piece to its claim).",
+  "classedDifferently, wiredDifferently, sourcedDifferently, onlyA and onlyB name the pieces. claims and decisions name what comes out differently, with both statuses. sameOutcome is true when nothing does.",
+  "turnsOn: for each claim that comes out differently, the single pieces that give b's status when a reads just that piece as b does. The tests do just that and get b's status. together true: no single piece does it.",
+  "An objection that is not accepted is listed under pending and changes nothing.",
+  "The comparison is ProofReview of Reasoned Thought, unchanged. The door adds the source, the decisions and turnsOn. The statuses come from the same evaluation as grounds.weigh, where each source counts on its own; Proof.run of the model would put all pieces under one source.",
+  "Ids and bindings that are plain numbers are refused in compare: the review compares them as numbers.",
+  "The example: the agent took the note in the customer file for a record, the second opinion for somebody's word written down. CATEGORISATION; the refusal of the refund stands for one and falls for the other; turnsOn is the note.",
+  "It does not ask a model for the second reading. That is the second opinion of the Cornerman core; compare is what can be done with its answer when both are put in this form."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grounds_v0.1-dev12.zip",
+   "sha256": "fdfe5274e59714d50067e6a707116b70f89f607fcc3d7926752c3efd6b8444c0"
+  }
+ ],
+ "related": [
+  "cornerman-grounds.weigh",
+  "cornerman-grounds.words",
+  "cornerman-grounds.limits"
+ ]
+}
