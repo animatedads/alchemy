@@ -1,0 +1,13 @@
+ /* no reserved words: every name here is a keyword somewhere else */
+ KEYWORDS: PROC OPTIONS(MAIN);
+   DCL (IF, THEN, ELSE, DO, END, CALL, PUT) FIXED BIN(15) INIT(1);
+   DCL DCL CHAR(3) INIT('DCL');
+   DCL WHILE(3) FIXED BIN(15) INIT(7, 8, 9);
+   IF IF = THEN THEN ELSE = IF + 1; ELSE THEN = ELSE;
+   DO DO = 1 TO 3; END = END + DO; END;
+   IF (IF) = 1 THEN CALL = 5;
+   WHILE(IF) = 2;
+   WHILE(2) = 0;
+   PUT = WHILE(1) + WHILE(3);
+   PUT LIST(IF, THEN, ELSE, DO, END, CALL, PUT, DCL);
+ END KEYWORDS;

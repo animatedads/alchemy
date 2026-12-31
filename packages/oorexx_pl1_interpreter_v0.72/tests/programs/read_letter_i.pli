@@ -1,0 +1,7 @@
+/*# expect: CONDITION CONVERSION */
+/* 12I is no real constant: v0.62 to v0.65 took it as 0 */
+P: PROC OPTIONS(MAIN);
+ DCL R FIXED;
+ GET STRING('12I') EDIT(R)(F(3));
+ PUT LIST(R);
+END P;

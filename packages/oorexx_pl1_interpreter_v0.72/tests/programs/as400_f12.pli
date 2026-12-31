@@ -1,0 +1,9 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* no LOCATE statement (manual p. B-2) */
+   DECLARE F FILE RECORD OUTPUT;
+   DECLARE P POINTER;
+   DECLARE 1 R BASED(P), 2 K CHARACTER(2);
+   LOCATE R FILE(F);
+ END P;
