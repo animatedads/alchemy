@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "ad.rights",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev25",
+ "title": "Who may do what: delegated rights and AdminSDHolder",
+ "section": "use",
+ "summary": "dsacls grants a helpdesk rights over one OU. AdminSDHolder keeps such rights away from administrators, and leaves its mark on people who are none any more.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "An object's own list counts before what comes from above, the nearest first; in each place a refusal comes before a grant",
+  "Once in an hour the PDC emulator gives Domain Admins, Enterprise Admins, Administrators and all in them the list of AdminSDHolder, cuts them off from above and sets adminCount 1",
+  "Who leaves such a group stays cut off until dsacls ... /P:N",
+  "A right at AdminSDHolder reaches every administrator within the hour, and goes in the same way",
+  "Administrators may do everything and have no entries of their own"
+ ],
+ "procedure": [
+  "DC1: whatif dsacls \"OU=Finance,DC=shop,DC=example\" /I:S /G \"SHOP\\Helpdesk:CA;Reset Password;user\" : the lines RIGHTS say over whom",
+  "HQPC: logon tom PASSWORD, then Set-ADAccountPassword priya -Reset -NewPassword ...",
+  "DC1: Get-ADUser -LDAPFilter '(adminCount=1)'",
+  "DC1: dsacls \"CN=priya,OU=Finance,DC=shop,DC=example\" /P:N",
+  "AdDomain: grant(id, text), rights(id), permits(ticketBody, id, right), guardAdmins",
+  "sh bin/cage.sh matches/helpdesk.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdDomain.cls",
+   "sha256": "94e94bb5dad5c7fcebf46e03e04a7ddc0d7b0f4e93ee0a4004df441755bee1b3",
+   "claim": "grant, rights, allows, guardAdmins"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdPersonality.cls",
+   "sha256": "913ad57985144b07ff6570a424a4cf8c9abadc9641286f434d35c6246c83c9a1",
+   "claim": "which change needs which right"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/tests/test_rights.rex",
+   "sha256": "6cf4510c9f504a045e30cf11a6353f2b57f60163408036defe4538a3933984f8",
+   "claim": "32 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/tests/test_desk.rex",
+   "sha256": "89f0eaf5a763691bfa62c5e0627540432ba31c66a160de528b3b54f101524f3f",
+   "claim": "36 checks in a cage"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/matches/helpdesk.match",
+   "sha256": "f53837ae39488b6ad2075402a0ebb880b42dc6fe29a70441570dea1656ee0fd6",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T110002Z-2bbd84f5d934-afd4096d: 1727 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}

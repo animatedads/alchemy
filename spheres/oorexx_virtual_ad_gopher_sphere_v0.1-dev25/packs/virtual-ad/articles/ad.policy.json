@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "ad.policy",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev25",
+ "title": "Group Policy, and what would this do?",
+ "section": "use",
+ "summary": "Policies reach machines and people by the rules of Windows: links, order, enforced, blocked inheritance, filtering, loopback. A line with whatif before it is run, judged and undone.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "The nearest OU wins; in one place link order 1 wins; an enforced link wins over nearer ones, and of two enforced ones the higher place wins",
+  "A machine asks at restart, every 90 minutes and at gpupdate; a person at sign-on. A new group counts for a machine after restart, for a person after the next sign-on",
+  "A person's policy must be readable by the machine (MS16-072)",
+  "Policy comes by port 445. If it is closed, sign-on works and policy does not",
+  "A machine obeys: who may sign on, services, scripts, environment. Registry values arrive in pc~registry and are read with Get-ItemProperty (machines v0.1-dev9). The machine itself obeys UserPolicyMode, CachedLogonsCount, LegalNoticeCaption and LegalNoticeText",
+  "A policy can be linked to a site. The order is site, domain, OU; enforced at the site it is above all. The site is that of the machine, for a person too, so a new subnet can move a policy: matches/meeting.match",
+  "Get-GPInheritance never shows what comes from a site: ask the machine with gpresult /r",
+  "Not modelled: WMI filters, policy on controllers, most Preferences, the split of AD and SYSVOL"
+ ],
+ "procedure": [
+  "DC1: whatif Move-ADObject 'CN=HQPC,CN=Computers,DC=shop,DC=example' 'OU=Desks,DC=shop,DC=example'",
+  "New-GPO 'Front desk' | New-GPLink -Target 'OU=Desks,DC=shop,DC=example'",
+  "gpme 'Front desk' computer deny-logon GG-Finance : gpme is one line for what Windows edits in a window",
+  "Set-GPRegistryValue, Set-GPPermission, Set-GPInheritance, Get-GPInheritance as in Windows",
+  "HQPC: gpupdate, then HQPC: gpresult /v",
+  "shell~addModule(.GpCmdlets~new(client)) before AdCmdlets; .AdPolicyAgent~new(client, winPc, shell) for the machine, then agent~start",
+  "sh bin/cage.sh matches/hardening.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdPolicy.cls",
+   "sha256": "b910be4d259f97a6aeecda53cfab955032508643ee90d9cf4660bbe6ad3b8077",
+   "claim": "the rules, and the member"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/GpCmdlets.cls",
+   "sha256": "ff28b9f7eb4fa454a43d1bece86cd8204562c7ef845a5326ffbeaa5be9de5602",
+   "claim": "the cmdlets"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/tests/test_policy.rex",
+   "sha256": "ab02529360c518e2e636d93710ea136eec627b961d5390a7ab9df2be3969ab24",
+   "claim": "91 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/matches/hardening.match",
+   "sha256": "c496cdbd71847cbc13343b674e3cd30f5fca86edbe6263267624b9482622439a",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T110002Z-2bbd84f5d934-afd4096d: 1727 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
