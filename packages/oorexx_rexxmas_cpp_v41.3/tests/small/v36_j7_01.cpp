@@ -1,0 +1,2 @@
+ struct P{ int x,y; P(int a,int b):x(a),y(b){} };
+int main(){ std::any a=5; std::cout<<std::any_cast<int>(a)<<a.has_value(); try{ std::any_cast<double>(a); }catch(const std::bad_any_cast&){ std::cout<<"no"; } a=std::string("q"); std::cout<<std::any_cast<std::string&>(a)<<(std::any_cast<int>(&a)==nullptr)<<*std::any_cast<std::string>(&a)<<(a.type()==typeid(std::string)); std::any_cast<std::string&>(a)+="w"; std::cout<<std::any_cast<const std::string&>(a); a.reset(); std::cout<<a.has_value(); a.emplace<P>(1,2); std::cout<<std::any_cast<P>(a).y; return 0; }

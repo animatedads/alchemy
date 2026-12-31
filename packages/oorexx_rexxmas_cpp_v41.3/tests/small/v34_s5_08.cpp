@@ -1,0 +1,2 @@
+template<class T,std::enable_if_t<std::is_integral_v<T>,int> =0> const char* name(T){ return "int"; } template<class T,std::enable_if_t<std::is_floating_point<T>::value,int> =0> const char* name(T){ return "flt"; } const char* name(const char*){ return "str"; } template<class T> typename std::enable_if<std::is_integral<T>::value,T>::type g(T t){ return t+1; } template<class T> typename std::enable_if<!std::is_integral<T>::value,T>::type g(T t){ return t*2; }
+int main(){ std::cout<<name(5)<<name(2.5)<<name("x")<<g(3)<<g(2.5); return 0; }
