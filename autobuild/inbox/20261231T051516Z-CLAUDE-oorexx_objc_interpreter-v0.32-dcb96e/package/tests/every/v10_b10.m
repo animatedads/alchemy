@@ -1,0 +1,7 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#import <objc/runtime.h>
+#include <string.h>
+#include <math.h>
+@interface Cfg:NSObject +(instancetype)load:(NSString*)t; @property(readonly) NSDictionary*all; -(id)objectForKeyedSubscript:(NSString*)k; @end @implementation Cfg{ NSMutableDictionary*_d; } +(instancetype)load:(NSString*)t{ Cfg*c=[self new]; c->_d=[NSMutableDictionary new]; __block NSString*sec=@""; [t enumerateLinesUsingBlock:^(NSString*l,BOOL*s){ l=[l stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]]; if(!l.length||[l hasPrefix:@";"]) return; if([l hasPrefix:@"["]&&[l hasSuffix:@"]"]){ sec=[l substringWithRange:NSMakeRange(1,l.length-2)]; return; } NSRange e=[l rangeOfString:@"="]; if(e.location==NSNotFound) return; NSString*k=[[l substringToIndex:e.location] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet],*v=[[l substringFromIndex:NSMaxRange(e)] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]; c->_d[[sec stringByAppendingPathExtension:k]?:k]=v; }]; return c; } -(NSDictionary*)all{ return _d.copy; } -(id)objectForKeyedSubscript:(NSString*)k{ return _d[k]; } @end
+int main(){ @autoreleasepool{ Cfg*c=[Cfg load:@"; c\n[db]\nhost = local\n port=5432\n\n[ui]\ncolor = blue = ish\nbad\n"]; for(NSString*k in [c.all.allKeys sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]) printf("%s:%s\n",k.UTF8String,[c[k] UTF8String]); printf("%d %d\n",[c[@"db.port"] intValue]+1,c[@"none"]==nil); } return 0; }

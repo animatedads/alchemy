@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+@interface Node : NSObject @property int key; @property (strong) Node *left, *right; @property (weak) Node *parent; @end
+@implementation Node - (void)insert:(int)k { if (k < self.key) { if (self.left) [self.left insert:k]; else { self.left = [Node new]; self.left.key = k; self.left.parent = self; } } else { if (self.right) [self.right insert:k]; else { Node *n = [Node new]; n.key = k; n.parent = self; self.right = n; } } }
+- (void)walk:(void (^)(Node *, int))f depth:(int)d { [self.left walk:f depth:d + 1]; f(self, d); [self.right walk:f depth:d + 1]; } - (int)height { int l = self.left ? [self.left height] : 0, r = self.right ? self.right.height : 0; return 1 + MAX(l, r); } @end
+int main() { @autoreleasepool { Node *r = [[Node alloc] init]; r.key = 50; int ks[] = {30, 70, 20, 40, 60, 80, 65}; for (int i = 0; i < 7; i++) [r insert:ks[i]]; __block int sum = 0; [r walk:^(Node *n, int d) { printf("%*s%d\n", d * 2, "", n.key); sum += n.key; } depth:0]; printf("%d %d %d\n", sum, r.height, r.left.parent == r); } return 0; }

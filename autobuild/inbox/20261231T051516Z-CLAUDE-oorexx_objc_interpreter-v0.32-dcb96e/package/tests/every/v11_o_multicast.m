@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <stdio.h>
+@protocol Listener <NSObject> - (void)got:(NSString *)m from:(int)n; @optional - (void)done; @end @interface L : NSObject <Listener> @property (copy) NSString *n; @end @implementation L - (void)got:(NSString *)m from:(int)k { printf("%s<%s,%d> ", _n.UTF8String, m.UTF8String, k); } @end @interface L2 : L @end @implementation L2 - (void)done { printf("done(%s) ", self.n.UTF8String); } @end
+@interface Multi : NSProxy { NSMutableArray *_l; } - (instancetype)init; - (void)add:(id)x; @end @implementation Multi - (instancetype)init { _l = [NSMutableArray new]; return self; } - (void)add:(id)x { [_l addObject:x]; } - (NSMethodSignature *)methodSignatureForSelector:(SEL)s { for (id x in _l) if ([x respondsToSelector:s]) return [x methodSignatureForSelector:s]; return [NSMethodSignature signatureWithObjCTypes:"v@:"]; } - (void)forwardInvocation:(NSInvocation *)v { for (id x in _l) if ([x respondsToSelector:v.selector]) [v invokeWithTarget:x]; } @end
+int main(void) { @autoreleasepool { Multi *m = [[Multi alloc] init]; L *a = [L new]; a.n = @"a"; L2 *b = [L2 new]; b.n = @"b"; [m add:a]; [m add:b]; id<Listener> x = (id)m; [x got:@"hi" from:7]; [x done]; printf("\n"); } return 0; }

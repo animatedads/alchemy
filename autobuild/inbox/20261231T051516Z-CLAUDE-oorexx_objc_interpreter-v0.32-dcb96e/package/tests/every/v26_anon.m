@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+int main(void) { NSAttributedString *a = [[NSAttributedString alloc] initWithString:@"abc" attributes:@{ @"b": @1 }]; NSMutableAttributedString *m = [a mutableCopy]; [m appendAttributedString:[[NSAttributedString alloc] initWithString:@"def"]]; NSRange r; [m attribute:@"b" atIndex:1 longestEffectiveRange:&r inRange:NSMakeRange(0, m.length)]; printf("%lu %lu\n", (unsigned long)r.location, (unsigned long)r.length);
+ const char *s = "abcd"; void *v = (void *)s; char b[5] = { 0 }; memcpy(b, (void *)s, 3); printf("%s %d %s\n", b, memcmp(v, "abx", 2), [[NSString alloc] initWithBytesNoCopy:v length:4 encoding:NSUTF8StringEncoding freeWhenDone:NO].UTF8String); return 0; }
