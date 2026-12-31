@@ -1,0 +1,29 @@
+     A* Work with customers: a list to choose from, in pages.
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A          R CUSTL                     SFL
+     A            OPT            1A  B  7  3VALUES(' ' '2' '4')
+     A            CUSTNO         6  0O  7  8EDTCDE(Z)
+     A            CNAME         30A  O  7 18
+     A            BAL            9  2O  7 50EDTCDE(J)
+     A  41                                  COLOR(RED)
+     A          R CUSTC                     SFLCTL(CUSTL)
+     A                                      SFLSIZ(50)
+     A                                      SFLPAG(5)
+     A  50                                  SFLDSP
+     A                                      SFLDSPCTL
+     A N50                                  SFLCLR
+     A  51                                  SFLEND(*MORE)
+     A                                      PAGEDOWN(25)
+     A                                  1 30'Work with Customers'
+     A                                      DSPATR(HI)
+     A                                  3  3'2=Change  4=Delete'
+     A                                  4  3'From:'
+     A            POSN          10A  B  4  9
+     A            TOPREC         4S 0H      SFLRCDNBR(CURSOR)
+     A                                  6  2'Opt'
+     A                                  6  8'Number'
+     A                                  6 18'Name'
+     A                                  6 56'Balance'
+     A          R FOOT
+     A                                 23  3'F3=Exit'
