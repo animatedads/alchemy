@@ -1,0 +1,10 @@
+ /*# failallocate: 0 */
+ /*# expect: CONDITION STORAGE */
+ SN: PROCEDURE OPTIONS(MAIN);
+   /* no ON STORAGE unit: the condition raises ERROR, and the ON ERROR */
+   /* unit sees what it was                                            */
+   DCL STACK FIXED BINARY(15) CONTROLLED;
+   ON ERROR PUT SKIP LIST('ERROR, ONCODE', ONCODE());
+   ALLOCATE STACK;
+   PUT SKIP LIST('NOT REACHED');
+ END SN;
