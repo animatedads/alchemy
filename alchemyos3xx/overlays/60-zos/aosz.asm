@@ -90,32 +90,44 @@ HOOK1    CLC   8(4,R3),=C'AOZH'
          L     R3,4(,R3)
          LTR   R3,R3
          BNZ   HOOK1
-         GETMAIN RU,LV=296+HOOKLEN+288,SP=241
+         GETMAIN RU,LV=296+HOOKLEN+292+CAPROOM,SP=241
          LR    R6,R1
          LR    R0,R6
-         LA    R1,296+HOOKLEN+288
+         L     R1,=A(296+HOOKLEN+292+CAPROOM)
          SR    R15,R15
          MVCL  R0,R14              zeros
          LA    R0,296(,R6)
-         LA    R1,HOOKLEN
+         L     R1,=A(HOOKLEN)
          LA    R14,HOOKR
          LR    R15,R1
          MVCL  R0,R14
-         MVC   26(2,R6),=H'1'      one function:
+         MVC   26(2,R6),=H'2'      two functions:
          MVI   28+9(R6),1          function 10, commands
-         LA    R0,296(,R6)
+         MVI   28+8(R6),2          function 9, messages: behind JES2,
+         LA    R0,296(,R6)         which has put the job to the line
          ST    R0,284(,R6)
-         LA    R8,296+HOOKLEN(,R6) the second subsystem, for JES2
+         L     R0,=A(296+HOOKW-HOOKR)
+         AR    R0,R6
+         ST    R0,288(,R6)
+         L     R8,=A(296+HOOKLEN)  the second subsystem, for JES2
+         AR    R8,R6
          MVC   26(2,R8),=H'1'
          MVI   28+9(R8),1
          LA    R0,296+HOOKJ-HOOKR(,R6)
          ST    R0,284(,R8)
+         LA    R0,292(,R8)         behind it: the answers of JES2 that
+         L     R1,=A(296+CAPA-HOOKR)   are caught for AOSZ
+         AR    R1,R6
+         ST    R0,0(,R1)
          LA    R1,24(,R6)          the vector tables
          LA    R2,24(,R8)
          LTR   R4,R4
          BZ    HOOK3
          L     R3,20(,R4)
-         MVC   288(8,R6),288(R3)   when this IPL began
+         L     R14,=A(296+IPLT-HOOKR)
+         LA    R15,0(R14,R3)
+         AR    R14,R6
+         MVC   0(8,R14),0(R15)     when this IPL began
          ST    R6,20(,R4)
          ST    R1,16(,R4)
          LTR   R9,R9
@@ -123,8 +135,10 @@ HOOK1    CLC   8(4,R3),=C'AOZH'
          ST    R2,16(,R9)
          B     HOOK5
 HOOK3    TIME  DEC
-         ST    R0,288(,R6)
-         ST    R1,292(,R6)
+         L     R14,=A(296+IPLT-HOOKR)
+         AR    R14,R6
+         ST    R0,0(,R14)
+         ST    R1,4(,R14)
          LR    R4,R6
          MVC   0(4,R4),=C'SSCT'
          MVC   8(4,R4),=C'AOZH'
@@ -211,6 +225,7 @@ IPLINFO  ST    R10,BACK
          BAL   R14,HEAD
          BAL   R10,OUT
          L     R6,BLOCKAD
+         A     R6,=A(296+IPLT-HOOKR-288)
          MVC   LBUF(L'I1),I1
          MVC   FW,288(R6)
          LA    R1,LBUF+17
@@ -702,6 +717,7 @@ NOCOUPLE MVC   LBUF(N8L),N8
          B     OUT
          LTORG
 *  the routine for common storage. R1: the request, R13: a save area
+         DROP  R12,R11             in common storage only R10 is a base
          DS    0D
 HOOKR    STM   R14,R12,12(R13)
          LR    R10,R15
@@ -819,7 +835,18 @@ JTRIMMED CLC   0(2,R6),JD
          BNE   *+8
          LA    R8,1(,R8)
          LA    R7,0(R5,R6)         the end of the command
-         LA    R9,JTAB
+         CLI   2(R6),C' '          $D A and $D I, written as on z/OS
+         BNE   JLOOK0
+         LA    R14,1(,R8)
+         CR    R14,R7              one letter and no more, or a comma
+         BE    *+12
+         CLI   0(R14),C','
+         BNE   JLOOK0
+         CLI   0(R8),C'A'
+         BE    JARM
+         CLI   0(R8),C'I'
+         BE    JARM
+JLOOK0   LA    R9,JTAB
 JLOOK    CLI   0(R9),X'FF'
          BE    JEXIT
          SR    R1,R1
@@ -844,6 +871,21 @@ JMINE    MVI   0(R6),C' '          the command is written again
          BM    JMINE1
          EX    R5,JBLANK
 JMINE1   MVC   0(16,R6),9(R9)
+         CLC   9(3,R9),JDQ         the answers of $DQ and $DN are put
+         BE    JARM                into the form of z/OS by AOSZ
+         CLC   9(3,R9),JDN
+         BNE   JEXIT
+         MVI   CAPFLAG,2           2: the jobs that wait, and no more
+         B     JARM1
+JARM     MVI   CAPFLAG,1           from now the third routine catches
+JARM1    XC    CAPN,CAPN           the answers of JES2; AOSZ is told
+         GETMAIN R,LV=160
+         LR    R9,R1
+         MVC   0(15,R9),JFCMD
+         L     R0,8(,R3)           the console that asked
+         LR    R1,R9
+         SVC   34
+         FREEMAIN R,LV=160,A=(R9)
 JEXIT    LM    R14,R12,12(R13)
          SR    R15,R15
          BR    R14
@@ -854,6 +896,9 @@ JFOUR    DC    H'4'
 JTWO     DC    H'2'
 J100     DC    H'126'
 JD       DC    C'$D'
+JDQ      DC    C'$DQ'
+JDN      DC    C'$DN'
+JFCMD    DC    H'15',H'0',C'F AOSZ,D JQ'
 JTAB     DC    AL1(7),CL8'SPOOLDEF',CL16'D JES2,SPOOLDEF'
          DC    AL1(4),CL8'SPOOL',CL16'$DQ'
          DC    AL1(2),CL8'SPL',CL16'$DQ'
@@ -862,8 +907,70 @@ JTAB     DC    AL1(7),CL8'SPOOLDEF',CL16'D JES2,SPOOLDEF'
          DC    AL1(3),CL8'JOBQ',CL16'$DN'
          DC    AL1(7),CL8'JOBCLASS',CL16'$DI'
          DC    X'FF'
-HOOKLEN  EQU   *-HOOKR
          DROP  R10
+*  the third routine sees every message before it is shown. While
+*  AOSZ waits for answers of JES2 (CAPFLAG), a line $HASP000 is kept
+*  for AOSZ and is not shown: AOSZ shows it in the form of z/OS.
+*  It does nothing but compare and copy: it runs for every message
+*  of the system.
+         DS    0D
+HOOKW    STM   R14,R12,12(R13)
+         LR    R10,R15
+         USING HOOKW,R10
+         LR    R2,R1
+         CLC   6(2,R2),WNINE
+         BNE   WEXIT
+         CLI   CAPFLAG,0
+         BE    WEXIT
+         L     R3,16(,R2)
+         LTR   R3,R3
+         BZ    WEXIT
+         L     R4,4(,R3)           the message
+         LTR   R4,R4
+         BZ    WEXIT
+         LA    R5,31(,R4)          the text, or one further behind
+         CLC   0(9,R5),WHASP       the sign that MVS puts in front
+         BE    WMINE
+         LA    R5,1(,R5)
+         CLC   0(9,R5),WHASP
+         BNE   WEXIT
+WMINE    DS    0H
+         L     R6,CAPN
+         CH    R6,W40
+         BL    WROOM
+         MVI   CAPFLAG,0           no room (AOSZ is not taking them):
+         B     WEXIT               from now all is shown as it is
+WROOM    DS    0H
+         LR    R7,R6
+         MH    R7,W124
+         A     R7,CAPA
+         L     R0,4(,R4)           the length of the text, less the
+         LA    R1,31(,R4)          sign in front
+         SR    R1,R5
+         AR    R0,R1
+         ST    R0,0(,R7)
+         MVC   4(8,R7),22(R4)      the job
+         MVC   12(112,R7),0(R5)    and the text
+         LA    R6,1(,R6)
+         ST    R6,CAPN
+         MVC   12(4,R2),WFOUR      MVS: do not show this one
+WEXIT    LM    R14,R12,12(R13)
+         SR    R15,R15
+         BR    R14
+WFOUR    DC    F'4'
+CAPFLAG  DC    F'0'
+CAPN     DC    F'0'
+CAPA     DC    A(0)
+IPLT     DC    2F'0'               when this IPL began
+WNINE    DC    H'9'
+W40      DC    H'40'
+W124     DC    H'124'
+WHASP    DC    C'$HASP000 '
+HOOKLEN  EQU   *-HOOKR
+CAPROOM  EQU   40*124
+         DROP  R10
+         USING AOSZ,R12,R11
+         DS    0F                  the table has address constants
 *  what is typed (length less one, the word), and who answers
 ATAB     DC    AL1(6),AL3(0),CL8'IPLINFO',A(IPLINFO)
          DC    AL1(6),AL3(0),CL8'SYMBOLS',A(SYMBOLS)
@@ -879,6 +986,7 @@ ATAB     DC    AL1(6),AL3(0),CL8'IPLINFO',A(IPLINFO)
          DC    AL1(2),AL3(0),CL8'IOS',A(NOIOS)
          DC    AL1(5),AL3(0),CL8'LOGGER',A(NOLOGGER)
          DC    AL1(2),AL3(0),CL8'ASM',A(ASM)
+         DC    AL1(1),AL3(0),CL8'JQ',A(JQ)
          DC    AL1(3),AL3(0),CL8'JES2',A(JES)
          DC    X'FF'
 MDAYS    DC    AL1(31,28,31,30,31,30,31,31,30,31,30,31)
@@ -955,6 +1063,16 @@ SSCTAD2  DS    F
 FIRSTS   DS    F
 BLOCKAD  DS    F
 BACK     DS    F
+JQLEN    DS    F
+JQR8     DS    F
+WP       DS    XL64
+JQSEC    DC    F'100'
+JQKIND   DS    CL3
+JQWHAT   DS    X
+JQSKIP   DS    X
+JQSHOWN  DS    X
+JQN1     DC    C'$HASP003 RC=(52),D  - NO SELECTABLE ENTRIES FOUND MATCX
+               HING SPECIFICATION'
 CIBAD    DS    F
 WHOR14   DS    F
 FW       DS    F
@@ -993,6 +1111,302 @@ R12      EQU   12
 R13      EQU   13
 R14      EQU   14
 R15      EQU   15
+*  D JQ: the answers of JES2 to $D A, $D I, $D SPL and $D JOBQ, in
+*  the form of z/OS. The command routine has told the message
+*  routine to catch the lines $HASP000; here they are taken over, a
+*  second and two seconds later, and shown again: a job as $HASP890,
+*  an initiator as $HASP892, the spool as $HASP893 and $HASP646,
+*  nothing as $HASP003. A line that is not known is shown as it was.
+JQ       ST    R10,BACK
+         MVI   JQWHAT,0
+         MVI   JQSHOWN,0
+         ST    R8,JQR8
+         LR    R8,R15              this part lies behind the rest
+         USING JQ,R8
+         L     R2,=A(JQLOCAL)
+         SR    R3,R3               lines so far
+         LA    R7,2
+JQ1      STIMER WAIT,BINTVL=JQSEC
+         L     R6,BLOCKAD
+         A     R6,=A(296+CAPFLAG-HOOKR)
+         CLI   0(R6),0
+         BE    *+10
+         MVC   JQWHAT,0(R6)        what was asked: 2 is $D JOBQ
+         L     R5,4(,R6)           caught since the last look
+         L     R4,8(,R6)
+         XC    4(4,R6),4(R6)
+         LTR   R5,R5
+         BNP   JQ3
+JQ2      CH    R3,=H'40'
+         BNL   JQ3
+         LR    R1,R3
+         MH    R1,=H'124'
+         AR    R1,R2
+         MVC   0(124,R1),0(R4)
+         LA    R3,1(,R3)
+         LA    R4,124(,R4)
+         BCT   R5,JQ2
+JQ3      CH    R7,=H'1'            the last look: no more is caught
+         BNE   *+10
+         XC    0(8,R6),0(R6)
+         BCT   R7,JQ1
+         LTR   R3,R3
+         BZ    JQ9
+         LR    R4,R2
+JQ4      MVI   JQSKIP,0
+         BAL   R9,JQLINE
+         CLI   JQSKIP,0
+         BNE   JQ5
+         BAL   R10,OUT
+         MVI   JQSHOWN,1
+JQ5      LA    R4,124(,R4)
+         BCT   R3,JQ4
+JQ9      CLI   JQWHAT,2            no job waits: z/OS says so
+         BNE   JQ10
+         CLI   JQSHOWN,0
+         BNE   JQ10
+         MVC   LBUF(L'JQN1),JQN1
+         BAL   R10,OUT
+JQ10     L     R8,JQR8
+         L     R10,BACK
+         BR    R10
+*  one line that was caught (R4: its length, the job, the text)
+JQLINE   L     R1,0(,R4)           the length of the text
+         CH    R1,=H'112'
+         BNH   *+8
+         LA    R1,112
+         ST    R1,JQLEN
+         SH    R1,=H'9'            behind $HASP000 and a blank
+         BNP   JQRAW
+         LA    R5,21(,R4)          the words
+         LA    R6,0(R1,R5)
+         XC    WP,WP
+         SR    R7,R7
+JQW1     CR    R5,R6
+         BNL   JQW9
+         CLI   0(R5),C' '
+         BH    JQW2
+         LA    R5,1(,R5)
+         B     JQW1
+JQW2     CH    R7,=H'8'
+         BNL   JQW9
+         LR    R14,R7
+         SLL   R14,3
+         LA    R14,WP(R14)
+         ST    R5,0(,R14)
+         LR    R15,R5
+JQW3     LA    R5,1(,R5)
+         CR    R5,R6
+         BNL   JQW4
+         CLI   0(R5),C' '
+         BH    JQW3
+JQW4     LR    R0,R5
+         SR    R0,R15
+         ST    R0,4(,R14)
+         LA    R7,1(,R7)
+         B     JQW1
+JQW9     LA    R5,LBUF
+         CH    R7,=H'1'
+         BL    JQRAW
+         L     R14,WP
+         CLC   0(3,R14),=C'NO '
+         BE    JQNONE
+         CH    R7,=H'3'
+         BL    JQRAW
+         L     R15,WP+8
+         CLC   0(7,R15),=C'PERCENT'
+         BE    JQSPL
+         CH    R7,=H'6'
+         BL    JQW10
+         CLC   0(8,R15),=C'AWAITING'
+         BE    JQWAIT
+         CLC   0(9,R15),=C'EXECUTING'
+         BE    JQEXEC
+         CH    R7,=H'7'
+         BL    JQW10
+         CLC   0(4,R15),=C'PRT '
+         BE    JQOUTP
+JQW10    CLC   0(5,R14),=C'INIT '
+         BE    JQINIT
+JQRAW    L     R1,JQLEN            not known: as it was
+         LTR   R1,R1
+         BNP   JQRAW1
+         BCTR  R1,0
+         EX    R1,JQRAWM
+JQRAW1   BR    R9
+JQRAWM   MVC   LBUF(0),12(R4)
+JQNONE   MVC   LBUF(L'JQN1),JQN1
+         BR    R9
+JQINIT   LA    R1,=C'$HASP892 INIT('
+         LA    R0,14
+         BAL   R14,PUTS
+         LA    R15,8
+         BAL   R14,PUTW
+         LA    R1,=C')  STATUS='
+         LA    R0,10
+         BAL   R14,PUTS
+         LA    R15,16
+         BAL   R14,PUTW
+         CH    R7,=H'5'
+         BL    JQINIT2
+         L     R1,WP+32            C=classes
+         L     R0,WP+36
+         SH    R0,=H'2'
+         BNP   JQINIT2
+         LA    R6,2(,R1)
+         LR    R2,R0
+         LA    R1,=C',CLASS='
+         LA    R0,7
+         BAL   R14,PUTS
+         LR    R1,R6
+         LR    R0,R2
+         BAL   R14,PUTS
+JQINIT2  LA    R1,=C',NAME='
+         LA    R0,6
+         BAL   R14,PUTS
+         LA    R15,8
+         BAL   R14,PUTW
+         CH    R7,=H'4'
+         BL    JQDONE
+         L     R14,WP+24
+         CLI   0(R14),C'*'
+         BE    JQDONE
+         LA    R1,=C',JOBNAME='
+         LA    R0,9
+         BAL   R14,PUTS
+         LA    R15,24
+         BAL   R14,PUTW
+JQDONE   L     R2,=A(JQLOCAL)
+         BR    R9
+*  the spool: each volume that JES2 takes (SPOOLn), then the line
+JQSPL    CLI   JQWHAT,2            not asked for with the jobs
+         BNE   JQSPL0
+         MVI   JQSKIP,1
+         BR    R9
+JQSPL0   L     R6,16
+         L     R6,X'28'(,R6)       the devices
+JQSPL1   SR    R2,R2
+         ICM   R2,3,0(R6)
+         LA    R6,2(,R6)
+         BZ    JQSPL1
+         CL    R2,=F'65535'
+         BE    JQSPL3
+         CLI   18(R2),X'20'        a disk
+         BNE   JQSPL1
+         CLC   28(5,R2),=C'SPOOL'
+         BNE   JQSPL1
+         LA    R5,LBUF
+         LA    R1,=C'$HASP893 VOLUME('
+         LA    R0,16
+         BAL   R14,PUTS
+         LA    R1,28(,R2)
+         LA    R0,6
+         BAL   R14,PUTS
+         LA    R1,=C')  STATUS=ACTIVE,PERCENT='
+         LA    R0,25
+         BAL   R14,PUTS
+         SR    R15,R15
+         BAL   R14,PUTW
+         BAL   R10,OUT
+         B     JQSPL1
+JQSPL3   LA    R5,LBUF
+         LA    R1,=C'$HASP646 '
+         LA    R0,9
+         BAL   R14,PUTS
+         SR    R15,R15
+         BAL   R14,PUTW
+         LA    R1,=C' PERCENT SPOOL UTILIZATION'
+         LA    R0,26
+         BAL   R14,PUTS
+         B     JQDONE
+JQWAIT   BAL   R6,JQJOB
+         LA    R1,=C')  STATUS=(AWAITING EXECUTION),CLASS='
+         LA    R0,37
+         BAL   R14,PUTS
+         LA    R15,24
+         BAL   R14,PUTW
+         LA    R1,=C',PRIORITY='
+         LA    R0,10
+         BAL   R14,PUTS
+         LA    R15,40
+         BAL   R14,PUTW
+         LA    R1,=C',HOLD=(NONE)'
+         CH    R7,=H'7'
+         BL    JQWAIT2
+         L     R14,WP+48
+         CLC   0(4,R14),=C'HOLD'
+         BNE   JQWAIT2
+         LA    R1,=C',HOLD=(JOB) '
+JQWAIT2  LA    R0,12
+         BAL   R14,PUTS
+         B     JQDONE
+JQEXEC   BAL   R6,JQJOB
+         LA    R1,=C')  STATUS=(EXECUTING/'
+         LA    R0,21
+         BAL   R14,PUTS
+         LA    R15,40
+         BAL   R14,PUTW
+         LA    R1,=C'),CLASS='
+         LA    R0,8
+         BAL   R14,PUTS
+         LA    R15,16
+         BAL   R14,PUTW
+         LA    R1,=C',PRIORITY='
+         LA    R0,10
+         BAL   R14,PUTS
+         LA    R15,32
+         BAL   R14,PUTW
+         LA    R1,=C',HOLD=(NONE)'
+         LA    R0,12
+         BAL   R14,PUTS
+         B     JQDONE
+JQOUTP   BAL   R6,JQJOB            its output waits
+         LA    R1,=C')  STATUS=(AWAITING OUTPUT),PRIORITY='
+         LA    R0,37
+         BAL   R14,PUTS
+         LA    R15,48
+         BAL   R14,PUTW
+         B     JQDONE
+*  the number of the job, then $HASP890 JOB(name
+JQJOB    MVC   JQKIND,=C'JOB'
+         CLI   4(R4),C' '
+         BNH   JQJOB3
+         MVC   JQKIND,4(R4)        JOB, STC or TSU
+         MVC   LBUF(8),4(R4)
+         LA    R1,LBUF+3
+         LA    R0,5
+JQJOB1   CLI   0(R1),C' '
+         BNE   *+8
+         MVI   0(R1),C'0'
+         LA    R1,1(,R1)
+         BCT   R0,JQJOB1
+         LA    R5,LBUF+10
+JQJOB3   LA    R1,=C'$HASP890 '
+         LA    R0,9
+         BAL   R14,PUTS
+         LA    R1,JQKIND
+         LA    R0,3
+         BAL   R14,PUTS
+         LA    R1,=C'('
+         LA    R0,1
+         BAL   R14,PUTS
+         SR    R15,R15
+         BAL   R14,PUTW
+         BR    R6
+*  a piece (R1, its length R0) or a word (R15: 0, 8, 16 ..) to R5
+PUTW     L     R1,WP(R15)
+         L     R0,WP+4(R15)
+         LTR   R0,R0
+         BCR   13,R14
+PUTS     LR    R15,R0
+         BCTR  R15,0
+         EX    R15,PUTMVC
+         AR    R5,R0
+         BR    R14
+PUTMVC   MVC   0(0,R5),0(R1)
+         LTORG
+         DROP  R8
+JQLOCAL  DS    40XL124
 CIB      DSECT
          IEZCIB
          CVT   DSECT=YES

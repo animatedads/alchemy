@@ -33,6 +33,7 @@ sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; g
 sh aos.sh plex TK5/mvs-tk5/dasd WORK                    two systems as a sysplex
 sh aos.sh desk TK5/mvs-tk5/dasd WORK                    the two systems for people: terminals and consoles
 sh aos.sh run TK5/mvs-tk5/dasd WORK OUT A.jcl B.jcl     card decks, any JCL
+sh aos.sh try TK5/mvs-tk5/dasd WORK OUT A.jcl "D A,L;@B.jcl;$D I"   a deck, then commands at the console (@: one more deck); what the console said is OUT/try.console.txt, nothing is kept on disk
 sh aos.sh pl1 TK5/mvs-tk5/dasd WORK OUT A.pl1 B.pl1     PL/I sources through the PL/I (F) compiler of MVS
 ```
 
@@ -98,7 +99,8 @@ The routine changes nothing: a display from its list is handed to `AOSZ` with th
 | `D SMF` | `IEE974I`: `SYS1.MANX` and `SYS1.MANY`, which is active | the control block of SMF |
 | `D XCF` | `IXC334I`: the systems of the sysplex, or `SYSPLEX LOCAL:` | the coupling facility of the emulator |
 | `D GRS` | `ISG343I`, and in a sysplex what `AOSXCF` says of the locks | the same, and `F AOSXCF,STATUS` |
-| `$D SPL`, `$D JOBQ`, `$D JOBCLASS(c)` | what `$DQ`, `$DN`, `$DI` of this JES2 say: the spool in percent, the jobs that wait, the initiators and their classes | the command is written again before JES2 sees it |
+| `$D A`, `$D I`, `$D SPL`, `$D JOBQ` (written with the blank, as on z/OS) | the answer of JES2 in the form of z/OS: a job as `$HASP890 JOB(name) STATUS=(..),CLASS=,PRIORITY=,HOLD=` with its number in front, an initiator as `$HASP892 INIT(n) STATUS=,CLASS=,NAME=`, the spool as `$HASP893 VOLUME(SPOOL0) STATUS=ACTIVE,PERCENT=` and `$HASP646`, nothing as `$HASP003 RC=(52)`; `$D JOBQ` shows the jobs only, also those whose output waits | what `$DA`, `$DI`, `$DQ`, `$DN` of this JES2 say; AOSZ catches the lines `$HASP000` and shows them again, two seconds later. `$DA`, `$DI`, `$DQ`, `$DN` written without the blank answer as they always did |
+| `$D JOBCLASS(c)` | what `$DI` of this JES2 says: the initiators and their classes | |
 | `$D MEMBER` | `$HASP673 MEMBER(name) STATUS=ACTIVE` for each system | the coupling facility of the emulator |
 | `$D MASDEF`, `$D SPOOLDEF` | `AOSZ010I`: not in this JES2, and which displays it has | |
 | `D ASM` | `IEE200I`: the page data sets with how full they are, the device and the name, read from the tables of the paging supervisor | STAT is always OK |
@@ -114,7 +116,7 @@ On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the 
 
 **`CALL *(program)` is not here.** The terminal monitor of MVS 3.8j takes `CALL` into its own hands: a `CALL` of ours in STEPLIB, in the link list or in the place of the module itself never gets control (tried on 31 December 2026). It would need a change to the terminal monitor of IBM. Write `CALL 'library(program)'`.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 51 of 92 the same, 37 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 55 of 93 the same, 34 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 **Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
 answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.

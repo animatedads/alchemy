@@ -40,6 +40,12 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   when "zos" then do; s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first"); build~useCard(build~path("jobcard.txt")); build~unpack; build~port=3279; build~load(s)
     n=.AosZos~new(build)~run(build~root"/zos/probe.txt",names); build~machine~close; exit n>0
   end
+  when "try" then do                                         /* a deck, then commands at the console: try VOL WORK OUT deck.jcl "cmd;cmd" . What the console said then is OUT/try.console.txt. Nothing is kept on disk */
+    parse var names out deck typed; if deck="" then build~wrong("say where to, which deck, and the commands"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
+    build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); rc=.AosDeck~new(build)~run(here(out),.array~of(deck)); before=build~heard~items
+    got=.array~new; do c over typed~makearray(";"); c=c~strip; if c=="" then iterate; if c~left(1)=="@" then do; do i=before+1 to build~heard~items; got~append(build~heard[i]); end; rc=.AosDeck~new(build)~run(here(out),.array~of(c~substr(2))); before=0; iterate; end; build~note("console:" c); build~say(c); build~go(60); end   /* @deck.jcl: one more deck at this place */
+    do i=before+1 to build~heard~items; got~append(build~heard[i]); end; do l over got; say l; end; f=.stream~new(here(out)"/try.console.txt"); f~open("write replace"); f~arrayout(got); f~close; exit rc
+  end
   when "pl1","run" then do; parse var names out files; if files="" then build~wrong("say where to, and which files"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
     build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); if command~lower=="run" then exit .AosDeck~new(build)~run(here(out),files~makearray(" ")); exit .AosPl1~new(build)~run(here(out),files~makearray(" "))
   end
