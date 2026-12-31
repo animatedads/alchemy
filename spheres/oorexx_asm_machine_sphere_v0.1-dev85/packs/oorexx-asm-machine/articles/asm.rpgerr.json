@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "asm.rpgerr",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev85",
+ "title": "RPG: the extender E on file operations, %ERROR, and READE and READPE with *KEY",
+ "section": "architecture",
+ "summary": "Since 0.1-dev66. Code: Claude (Fable 5.2). Two things modern ILE RPG programs write that were refused before.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The extender E on READ, READE, READP, READPE, CHAIN, SETLL, SETGT, WRITE, UPDATE, DELETE, OPEN and CLOSE of a disk file, free and fixed form, also with N.",
+  "The operation sets %ERROR off and %STATUS to 0. An error sets %ERROR on and %STATUS to the file status (1021, 1211, 1216, 1218, 1221, 1299) and the program goes on; no record is read.",
+  "An operation without E leaves %ERROR as it was. E on another operation or on a display file is refused by name.",
+  "READE and READPE with *KEY, or in fixed form with a blank factor 1: the record is read if its whole key is that of the current record.",
+  "No current record: no record, %EOF. READPE *KEY behind SETGT finds nothing. The place stays when the key differs.",
+  "A host that answers MIFILEIO itself gets the new operations READEK, READPEK, READEKN, READPEKN; the key parameter is not read.",
+  "Not checked against IBM's compiler. Since 0.1-dev68 the tests have SETLL(E), SETGT(E), CLOSE(E) and the refusal on a display file."
+ ],
+ "procedure": [
+  "Write the operation with (E), then ask %ERROR; %STATUS says which error.",
+  "For the records of one key: CHAIN or SETLL with the key, then READE *KEY in a loop until %EOF."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/IbmRpg.cls",
+   "sha256": "1a4560b14fbaa549a0929a5618887230de31890def50d1d5cdc4a20fef1b7f40",
+   "claim": "checked, readFile, %ERROR"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/IbmRpgFree.cls",
+   "sha256": "aadc888d2ad02c5ceabaaca278ec3caf8e54b8e3850d40cd68f1dbc3ef95fe95",
+   "claim": "fileOperation"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/IbmMi.cls",
+   "sha256": "5b1458597d98c546a7bc78ae8574ef22a8843de8046221eb5f8d3041b7493c7f",
+   "claim": "fileIo: READEK, READPEK"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/tests/test_rpg_error.rex",
+   "sha256": "e60c0a392ad3f3cbc9633c5e80a23b4734b5d5db42e5069b3b783f93a7116c02",
+   "claim": "10 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/tests/test_readpe.rex",
+   "sha256": "9a0e0abaadda5a72574da9569b304e9bb22d156cdac830f94d82d111d22f8c36",
+   "claim": "18 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

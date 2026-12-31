@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "asm.ppcquick",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev85",
+ "title": "ppc64: the short way for the usual instructions; faster decode; step and sprint",
+ "section": "architecture",
+ "summary": "Since 0.1-dev63. Code: Claude (Fable 5.2). Ordered by Tom Dyer: the speed work of the Machine Interface (0.1-dev52), for Power. MEASURED FIRST: a method written in ooRexx costs about 3 microseconds a call; one ADDI went through some 20 of them; a first decode cost about 270 microseconds. THE SHORT WAY: ADDI ADDIS ADD SUBF OR AND XOR ORI ORIS XORI XORIS MULLI EXTSB EXTSH EXTSW RLWINM RLDICL RLDICR RLDIC, CMP CMPL CMPI CMPLI, B, BC, MFSPR and MTSPR of LR and CTR, FMR, and loads and stores of 1, 2, 4, 8 bytes (update and indexed forms, LFD, STFD) are carried out in one method when their operands are whole and known and the memory is one page of plain memory that is there. EVERYTHING ELSE TAKES THE GENERAL WAY, which is unchanged and is the reference: unknown bytes, bit marks, dot forms, calls and returns, devices, code that is written. What the short way changes it records for the tape exactly as set does. cpu~shortWay = .false turns it off; cpu~shortTaken counts. FOR EVERY CHIP: step and sprint read the program counter from the state at once; BitPattern~all cuts fields in one piece. NEW FOR WRITERS OF A CHIP: AsmModule~stateDirectory (the directory of the state, for reading; a chip that writes it must record the event as set does, and prove it in a test) and PagedMemory~pages. MEASURED: a sieve, `qsort` of 200 numbers, `snprintf` 200 times: 713,707, 79.0 s, 36.1 s, 50.3 s, 17.1 s (41,800 instructions a second; 14,200 before), 92% start of a C library, `getrandom`, `printf`: 10,088, 1.28 s, 0.60 s, 0.90 s, 0.30 s, 91% 60 rounds of `sin`, `exp`, `pow`: 30,659, 3.98 s, 2.56 s, 2.58 s, 1.88 s, 68%",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The general way is the reference; the short way is compared with it step by step",
+  "Two machines side by side through three C programs: the events of 33,000 steps are the same",
+  "A sprint takes the short way too",
+  "A register without a value, a page that nobody wrote: the general way, with its refusals as before",
+  "Every step of the short way can be taken back"
+ ],
+ "procedure": [
+  "rexx tests/test_ppc_quick.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/Ppc64.cls",
+   "sha256": "61f4bcf6c4a074c2c48b2099511dd8435d37cad7c911c19684841d308cfd0918",
+   "claim": "Ppc64: execute, planned, quick, savedRegisters, leave; decode by masks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/AsmMachineCore.cls",
+   "sha256": "321fc2dac5cfaace4e83ee4cfc420c9559b1e5afe7a83134030526af6e02bbd2",
+   "claim": "AsmModule~stateDirectory; PagedMemory~pages; step and sprint"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/src/AsmPlain.cls",
+   "sha256": "0a5172b87d2967cb9e522e1f6e59cc9cc199b97c6ba3935d704340a94634ce71",
+   "claim": "BitPattern~all"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev85/tests/test_ppc_quick.rex",
+   "sha256": "600b40059aff65b9808c150ae69303520277e5bf67cc46259c4dbccf8726c595",
+   "claim": "10 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
