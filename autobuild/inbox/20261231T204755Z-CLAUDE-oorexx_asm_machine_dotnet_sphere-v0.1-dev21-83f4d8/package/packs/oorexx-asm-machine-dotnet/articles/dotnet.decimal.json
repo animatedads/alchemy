@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "dotnet.decimal",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev21",
+ "title": "decimal of C# (System.Decimal): the scale is kept, every rule was measured on the runtimes, and the way to and from a double depends on the runtime",
+ "section": "architecture",
+ "summary": "From 0.1-dev10 the chip runs decimal. A decimal is a sign, a whole number below 2**96 and a scale from 0 to 28; its value is the whole number divided by 10**scale, and the scale is kept: 1.10 + 1.1 is 2.20, 1.00 * 1.00 is 1.0000. On the chip it is a CilValue of kind S with a CilStruct named System.Decimal whose fields neg, coef and scale are plain Rexx values; no field at all is the zero of the type. CilDecimal.cls has two classes: .CilDecimal, the arithmetic on arrays (neg, coef, scale) with the whole numbers of Rexx, which knows nothing of the chip; and .CilDecimals, the part of the base library, which CilConsole asks for every method of System.Decimal and for Math and Convert of a decimal. A result is exact first and is then rounded once, a tie to the even digit; when it has no digit left to give up it is OverflowException. Rules that were measured and that no reading gives. Division: when the whole numbers divide without a rest and the scale of the dividend is not below that of the divisor, the result has the difference of the scales (6.0 / 2 is 3.0); if not, as many digits as fit are worked out and then every zero at the end goes, also after rounding (1 / 8 is 0.125; what rounds to nothing is plain 0). A product of zero keeps the sum of the scales when both numbers are below 2**32 and is plain 0 when one is larger. a % b with a smaller a gives a back with its own scale; otherwise the larger scale. Math.Round goes to even, the F and N formats away from zero. -0.0 is written 0.0. Personality: .NET 8, 9 and 10 bring a double to 15 digits (a float to 7) on its way to a decimal, with float64 arithmetic that is done here step for step with AsmFloat, and go from a decimal to a double with three roundings; .NET 11 takes the exact value of the float (zeros at the end go only when the digits hold it exactly) and rounds once on the way back. (decimal)0.1 is 0.1 on the first three and 0.1000000000000000055511151231 on .NET 11. Modelled: the constructors, + - * / %, ++ and --, negation, the comparisons, Equals, CompareTo, Compare; from and to the integer types, float64 and float32; Round with digits and MidpointRounding, Floor, Ceiling, Truncate, Abs, Max, Min, Sign; Parse, TryParse, Convert.ToDecimal; ToString(), F and N, a hole with a width; Zero, One, MinusOne, MaxValue, MinValue; GetBits; a decimal in a box, a field, an array, a List (Sort, Contains, IndexOf) and as the value of a Dictionary. Refused by name: GetHashCode, formats other than F and N, Sort of a list with two equal decimals that are written differently. Evidence: tests/assemblies/csharp14.cs prints 81 lines, the same on the chip run as .NET 8, 9, 10 and as .NET 11 as on those runtimes; part H of the witness compares random operations on decimals given by their bits, 2500 on each runtime, 0 differences. Part H found five rules after csharp14.cs had passed.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "The scale is part of the value that is printed: never normalise a decimal",
+  "The rules of division, of a zero product and of the remainder are those of the code paths of the runtime, not of arithmetic. After a change to CilDecimal.cls run part H on .NET 8 and on .NET 11 with new seeds",
+  "double to decimal on .NET 8 to 10 is float64 arithmetic step for step; do not replace it by exact arithmetic, which is what .NET 11 does",
+  "A C# test must pass its decimal literals through a method, or the compiler works the expression out and the runtime is not tested",
+  "System.Decimal is known by name in three places: CilImage~typeName, CilCpu~op_newobj, CilCpu~op_ldsfld. The next struct of the base library (DateTime) should turn them into a list",
+  "The fields of the struct are plain Rexx values; read a decimal only through CilDecimals~decimalOf"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp14.dll",
+  "rexx cil.rex run tests/assemblies/csharp14.dll --runtime 11",
+  "d=.CilDecimal; say d~text(d~divide(d~parse('1'),d~parse('3')))     -- arrays (neg, coef, scale); .nil does not fit, 'ZERO' is a division by zero",
+  "say d~text(d~fromFloat('3FB999999999999A'~x2d,8,11))     -- bits, bytes, runtime",
+  "rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 11     (part H)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/src/CilDecimal.cls",
+   "claim": ".CilDecimal (the arithmetic) and .CilDecimals (the base library)",
+   "sha256": "61a9c20fbdff5bd29165aadf6abc0de85d32495851f381c21e5a9a894cb30dc0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/src/CilEnvironment.cls",
+   "claim": "serve hands System.Decimal over; shown and shownObject write a decimal",
+   "sha256": "b1bdc78fb6f831876e0cdd289a3f98175910789912db0086b64a05ee5fae2e95"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/src/CilCpu.cls",
+   "claim": "op_newobj and op_ldsfld of System.Decimal",
+   "sha256": "4edb43a7ab3528c165fa1cdb8e4946127c5806af4007b42adf8de22611e1b5ab"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/src/CilImage.cls",
+   "claim": "typeName: a token of System.Decimal is a value type",
+   "sha256": "d7339735c91a8c8edf711325f8e1c2dd921505bca13ab2080d8e02c163533731"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/tests/assemblies/csharp14.cs",
+   "claim": "the program",
+   "sha256": "d61658b3888b20bc772a45f88b00a1f395ef4d5e037d1a25ee7da182ff408f0c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/tests/assemblies/csharp14.expected",
+   "claim": "what .NET 8, 9 and 10 printed",
+   "sha256": "0415ab84bf81e549a412656d9e44a35e87a9f98c90d1edf550df94cbd87fd58c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/tests/assemblies/csharp14.net11",
+   "claim": "what .NET 11 printed",
+   "sha256": "b737503684ded0e4b6d3e77b5132ca7efcfc4ea4c19c970ecf762993497a9f8f"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev21/tests/witness/real_dotnet.rex",
+   "claim": "part H",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev21: 435 suite checks, 131 checks on compiled assemblies, 23 door checks and 38 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev14; witness on .NET 8: 0 unexplained; csharp35, csharp37 and csharp38 equal the real client on .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1; 14 defects planted, 13 caught at once, 1 after a check was added; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
