@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "dotnet.surroundings",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev9",
+ "title": "The surroundings: the part of the base class library that CilConsole has",
+ "section": "architecture",
+ "summary": "A call of a method of another assembly goes to the environment: serve(method, arguments). CilConsole has System.Console Write and WriteLine of bool, char, int32, uint32, int64, uint64, string, object, WriteLine() and ReadLine(); System.String Concat of 2 to 4 strings and get_Length; System.String get_Chars(int32), op_Equality, op_Inequality; System.Int32 Parse(string); RuntimeHelpers InitializeArray; System.Object .ctor; System.Environment Exit(int32). The name of the assembly in the call is not looked at. Output is state, so a step back takes back what was written. Anything else is NOT_MODELLED with its full name. From 0.1-dev3 Main(string[] args) gets the arguments the program is started with. From 0.1-dev4: ToString of the integer types, bool, char and of any object; Concat of objects and of arrays; WriteLine(object); Equals and ReferenceEquals. An object of the program is asked for its own ToString first. From 0.1-dev5: the exception classes of System with their constructors, Message and InnerException. From 0.1-dev6: List<T>, Dictionary<K,V>, texts with holes and String.Format, in CilCollections (article dotnet.collections). From 0.1-dev7: Console.WriteLine of float and double, Math, Double, Single, Convert, TryParse and the formats, in CilNumbers (article dotnet.numbers).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "A text is kept as UTF-8; Length counts UTF-16 code units",
+  "ReadLine at the end of the input gives null",
+  "callvirt on null is System.NullReferenceException before the method is asked",
+  "A new method of the base library is a line in CilConsole~serve, or in CilCollections~serve for a generic class"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/guess.il --input '50\\n75\\n62\\n'",
+  "machine=.DotNetMachines~build(source,input)",
+  "say machine~environment~output"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev9/src/CilEnvironment.cls",
+   "sha256": "e3ea68b9c86c88a26b304ea03692c5c293209a4384a8bdd1f9e65b051cb62b5e",
+   "claim": "CilConsole~serve"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev9/tests/test_cil.rex",
+   "sha256": "1f3abcec69883d24995a8334d4155d2a42a425b03df73a10a2f45c33123fa5c8",
+   "claim": "the surroundings"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "363 suite checks, 106 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 162 programs, 30 exceptions, 2500 random integer operations, 2500 random float operations and 5620 calls of Math and MathF (6000, 6000 and 9120 on .NET 8) (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 13 of the C# compiler run as on the runtime; 10 planted defects in the dev9 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
