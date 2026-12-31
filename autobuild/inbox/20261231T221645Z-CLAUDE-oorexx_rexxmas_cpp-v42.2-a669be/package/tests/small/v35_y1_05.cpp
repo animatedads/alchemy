@@ -1,0 +1,1 @@
+int main(){ std::string s="a b"; std::string r; for(char c:s){ r+=c; if(c==' ') r.append(2+(0<1),' '); } std::cout<<r<<"|"; long k=0; auto extra=5ul; long g=2; r=""; r.append(extra/g+(k<static_cast<long>(extra%g)),'x'); std::cout<<r; std::cout<<std::count(s.begin(),s.end(),' '); return 0; }

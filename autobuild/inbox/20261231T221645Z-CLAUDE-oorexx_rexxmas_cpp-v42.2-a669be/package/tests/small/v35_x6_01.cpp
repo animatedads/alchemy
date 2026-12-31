@@ -1,0 +1,2 @@
+ template<int M,int S> struct D{static constexpr int m=M,s=S;}; template<class X> class Q{double v; public: explicit Q(double x):v(x){} double r()const{return v;} void k()const{std::cout<<X::m<<X::s;}}; template<int A,int B,int C,int E> auto operator/(Q<D<A,B>> x,Q<D<C,E>> y){return Q<D<A-C,B-E>>(x.r()/y.r());}
+int main(){ auto v=Q<D<1,0>>(6)/Q<D<0,1>>(2); std::cout<<v.r()<<" "; v.k(); auto w=v/Q<D<0,1>>(2); w.k(); return 0; }

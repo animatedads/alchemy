@@ -1,0 +1,1 @@
+int main(){ try{ std::vector<int> v(2); v.at(5)=1; }catch(const std::out_of_range& e){ std::cout<<"oor"; } try{ throw std::string("s"); }catch(int){ std::cout<<"i"; }catch(const std::string& s){ std::cout<<s; } try{ try{ throw 1; }catch(int x){ throw x+1; } }catch(int y){ std::cout<<y; } try{ std::stoi("abc"); }catch(const std::invalid_argument&){ std::cout<<"ia"; } return 0; }

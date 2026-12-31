@@ -1,0 +1,2 @@
+ struct Acc { int id; int bal; Acc(int i, int b) : id(i), bal(b) {} void deposit(int x) { bal += x; } int balance() const { return bal; } };
+int main(){ std::list<Acc> l; l.emplace_back(1, 50); l.emplace_back(2, 70); for (auto it = l.begin(); it != l.end(); ++it) it->deposit(5); auto it = l.begin(); std::advance(it, 1); std::cout << it->balance() << l.front().balance() << std::prev(l.end())->id << '\n'; return 0; }

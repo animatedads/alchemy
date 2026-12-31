@@ -1,0 +1,1 @@
+int main(){ try{ std::stoi("99999999999"); }catch(const std::out_of_range& e){ std::cout<<"R"; } std::size_t p; std::cout<<std::stoi("  42abc",&p)<<p<<std::stoi("ff",nullptr,16)<<std::stod("3.25x")<<std::stol("-5"); try{ std::stod("z"); }catch(const std::exception& e){ std::cout<<"E"; } return 0; }
