@@ -1,0 +1,6 @@
+/*# expect: REFUSE OVERLAY */
+ P: PROCEDURE OPTIONS(MAIN);
+   DCL X FLOAT DECIMAL(20) INIT(1.5);  /* extended floating point has no byte model */
+   DCL C CHAR(4) DEFINED X;
+   PUT LIST(C);
+ END P;
