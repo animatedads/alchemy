@@ -1,0 +1,1 @@
+int main(){ std::array<std::vector<int>,2> a{{{1},{2,3}}}; auto b=a; b[1].push_back(4); std::cout<<a[1].size()<<b[1].size(); int g[2][2]={{1,2},{3,4}}; struct S{ int q[2][2]; } s{{{1,2},{3,4}}}; S t=s; t.q[1][1]=9; std::cout<<s.q[1][1]<<g[1][0]; return 0; }

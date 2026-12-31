@@ -1,0 +1,2 @@
+ struct T{ struct N{ std::array<std::unique_ptr<N>,26> k{}; int c=0; }; N root; void add(std::string_view w){ N* n=&root; for(char c:w){ auto& k=n->k[c-'a']; if(!k) k=std::make_unique<N>(); n=k.get(); } ++n->c; } int w(std::string_view p) const { const N* n=&root; for(char c:p){ n=n->k[c-'a'].get(); if(!n) return 7; } return n->c; } };
+int main(){ T t; t.add("te"); std::cout<<t.w("te"); return 0; }

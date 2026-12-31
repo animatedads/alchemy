@@ -1,0 +1,1 @@
+int main(){ using namespace std::chrono_literals; std::istringstream in("4 ab"); int n; std::string s; in>>n>>s; std::cout<<n<<s<<(250ms+1s).count(); if(in>>n) std::cout<<"x"; else std::cout<<"end"; std::istringstream q("\"a b\" 7"); q>>std::quoted(s)>>n; std::cout<<s<<n; int a=1<<3; a=a>>1; std::cout<<a; std::cout<<std::min(1s,2s).count()<<(n>3&&1s>999ms); return 0; }
