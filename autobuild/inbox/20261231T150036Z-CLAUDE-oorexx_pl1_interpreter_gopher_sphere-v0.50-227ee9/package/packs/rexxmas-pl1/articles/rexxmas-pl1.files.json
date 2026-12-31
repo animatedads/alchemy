@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.files",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-pl1",
+ "title": "PUT, GET, READ and WRITE",
+ "version": "0.50",
+ "summary": "No file of the host is touched. SYSPRINT is the output of the run and SYSIN is the input text given to run. Other files are named by their PL/I name or by TITLE: input comes from e~datasets, output comes back in r[\"files\"]. Stream files are text; record files are arrays of records, and a record is the bytes of the variable it is read into or written from. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "PUT LIST puts each item at the next tab stop of a PRINT file: columns 1, 25, 49, 73, 97, 121. Line size is 120 and page size 60 unless OPEN gives LINESIZE and PAGESIZE. Numbers are printed in their character form with its leading blanks; strings as they are on a PRINT file and in quotes on other stream files; bit strings as '1010'B.",
+  "PUT SKIP comes before the data whatever the order of the options, so a program whose first statement is PUT SKIP LIST begins with an empty line, as on the machine. PUT PAGE puts a form feed (hex 0C) into the output. When line 61 of a page is reached ENDPAGE is raised once.",
+  "PUT EDIT and GET EDIT: format items A(w) B(w) F(w,d) E(w,d) P'picture' X(n) SKIP(n) COLUMN(n) PAGE LINE(n), iteration factors (3 F(5) or (N)(A, X(1))), several pairs of data list and format list, and the format list is used again from its start when it runs out. A repetitive data list is known: ((A(I), B(I)) DO I = 1 TO N).",
+  "F(w,d) rounds. A number that does not fit its field raises SIZE when enabled; else the field is asterisks and FIELD_TOO_SMALL is noted, since the real output is undefined.",
+  "PUT DATA(A, B) prints NAME=value at the tab stops and ; after the last. PUT DATA; prints every variable of the procedure. GET DATA is not there.",
+  "GET LIST reads items parted by blanks or commas, also 'quoted' and '1010'B; an empty field between two commas leaves the variable as it is. GET EDIT reads fields of fixed width and passes over line ends. When the input ends ENDFILE(file) is raised and the rest of the GET is not done.",
+  "PUT STRING(variable) and GET STRING(expression) do the same on a string instead of a file.",
+  "READ FILE(f) INTO(v) and WRITE FILE(f) FROM(v) go through the records in order. The bytes: CHARACTER(n) is n characters; VARYING has two bytes of length before; PICTURE is its characters; FIXED DECIMAL(p,q) is packed, p/2+1 bytes with the sign C or D at the end; FIXED BINARY is 1, 2, 4 or 8 bytes in the byte order of the flavour. FLOAT, BIT and POINTER in a record are refused as RECORD_LAYOUT.",
+  "A record shorter than the variable is filled with blanks and RECORD_SHORT is noted; a longer one raises RECORD. Bytes that are no number of their field (a packed field with a bad digit or sign, a picture with a letter) are kept as they are, and the first use of the field raises ERROR with ONCODE 8097, data exception, with the bytes in hex. That is the S0C7 of the mainframe, with the name of the field.",
+  "A file that is read and has no dataset raises UNDEFINEDFILE. Keyed and UPDATE files are in rexxmas-pl1.host. SET (locate mode) is refused."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.50/src/PlStreamIO.cls",
+   "sha256": "f8f4875c7cdbd8072a88a79a0bb0734105ccd1a8661bfaf7cb008e88445b82d8"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.50/src/PlRuntime.cls",
+   "sha256": "95ced9a9c23880c0ec2f793fc9ceb28c253dca1aabd8528e81b7620ddc1ddf95"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.language",
+  "rexxmas-pl1.conditions",
+  "rexxmas-pl1.notes",
+  "rexxmas-pl1.limits"
+ ]
+}
