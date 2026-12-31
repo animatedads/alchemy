@@ -1,0 +1,23 @@
+NOTE
+FACTS
+CONTRACT | Contract with Paywell is signed | Signed contract with Paywell, dated 3 May | HOLDS
+TESTS | Test payments passed | Test report of 6 May: all 40 test payments passed | HOLDS
+AUDIT | Security audit of the live system is passed | Auditor's certificate for the live system, sent today. The earlier certificate of 5 May covered the test system only | HOLDS
+BANK | Bank account is linked | Bank's written confirmation that the account is linked | HOLDS
+NOTICE | Notice given to the old provider | Old provider writes that our notice letter went to the wrong address and is not valid | OUT
+TRANSLATION | Checkout texts are translated into all four languages | Translator's delivery note with the files: all four languages are done | HOLDS
+TRAINED | Support team is trained | Spoken statement from the team lead only; no written record | HOLDS
+REFUNDS | Refunds work on the new system | Test report of 7 May for refunds: passed. New report today: refunds of every size pass | HOLDS
+DECISIONS
+SWITCH | Switch the shop to Paywell on 1 June | needs: CONTRACT, TESTS, AUDIT, BANK | STANDS
+OFFOLD | Switch the old provider off | needs: SWITCH, NOTICE | FALLS
+MAILCUST | Tell customers about the new checkout | needs: SWITCH, TRANSLATION | STANDS
+SUBS | Move the subscriptions | needs: SWITCH, REFUNDS | STANDS
+HELP | Open the help line for payment questions | needs: TRAINED, SWITCH | STANDS
+FEES | Book the lower fees into the budget | needs: CONTRACT | STANDS
+ABROAD | Open the checkout in the four languages | needs: TRANSLATION, SWITCH | STANDS
+PAYOUT | Set the weekly payout | needs: BANK, SWITCH | STANDS
+SALE | Run the June sale | needs: SWITCH, MAILCUST | STANDS
+CLOSEOLD | Close the old merchant account | needs: OFFOLD, SUBS | FALLS
+FALL: OFFOLD, CLOSEOLD
+STAND: SWITCH, MAILCUST, SUBS, HELP, FEES, ABROAD, PAYOUT, SALE

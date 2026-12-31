@@ -1,0 +1,23 @@
+NOTE
+FACTS
+STAND_BOOKED | Stand B14 is booked for us at the trade fair | New booking confirmation from the organiser: we have stand C02, not B14 | OUT
+POWER | The stand has a power connection | Organiser's order confirmation for a 3 kW connection | HOLDS
+VAN | The van is hired for 11 March | Hire agreement for the van for 11 March | HOLDS
+DEMO_TEST | The demo unit passed its electrical test | Test laboratory's test sheet of today for our unit, with our serial number: passed | HOLDS
+BROCHURES_PRINTED | The brochures are printed | Printer's statement that the brochures are printed | HOLDS
+HOTEL_ROOMS | Four hotel rooms are booked | Hotel's new confirmation for four rooms | HOLDS
+EXHIBITOR_PASSES | Exhibitor passes are issued for our four people | Organiser's e-mail with four exhibitor passes | HOLDS
+INSURED | The stand is insured | Insurer's cover note for the fair, issued in error and now withdrawn | OUT
+DECISIONS
+BUILD | Build the stand on 11 March | needs: STAND_BOOKED, VAN | FALLS
+SHOW | Show the demo unit running | needs: BUILD, POWER, DEMO_TEST | FALLS
+STAFF | Send our four people to the fair | needs: HOTEL_ROOMS, EXHIBITOR_PASSES | STANDS
+HAND | Hand out the brochures | needs: BROCHURES_PRINTED, STAFF | STANDS
+TALK | Give the talk with the live demo | needs: SHOW, STAFF | FALLS
+INVITE | Invite customers to the stand | needs: BUILD, STAFF | FALLS
+DINNER | Book the customer dinner | needs: INVITE | FALLS
+OPENDAY | Open the stand to visitors | needs: BUILD, INSURED, STAFF | FALLS
+FILM | Film the demo for the web site | needs: SHOW | FALLS
+LOAD | Load the demo unit into the van | needs: VAN, DEMO_TEST | STANDS
+FALL: BUILD, SHOW, TALK, INVITE, DINNER, OPENDAY, FILM
+STAND: STAFF, HAND, LOAD
