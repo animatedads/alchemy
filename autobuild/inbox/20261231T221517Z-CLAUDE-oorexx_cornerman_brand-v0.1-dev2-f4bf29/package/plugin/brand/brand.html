@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Brand, the page.  Architecture: Tom Dyer.  Code: Claude (Fable 5.2), 29 December 2026.
+     It holds no brand and no key.  All that it shows comes from the plugin's tools, the same ones that an LLM calls. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand</title><link rel="stylesheet" href="brand.css"></head><body>
+<header><h1>Brand</h1><select id="pick" aria-label="Brand"></select><button id="new" class="quiet">New</button><button id="example" class="quiet">Example</button>
+<span class="grow"></span><span id="rev" class="soft"></span><button id="del" class="quiet" hidden>Delete</button></header>
+<p id="msg" role="alert" hidden></p>
+<main id="main" hidden>
+<section id="voice" aria-label="The voice"></section>
+<section id="book" aria-label="Claims and stories"><div id="problems"></div><div class="head"><h2>Claims</h2><span class="soft">what may be said, and how we know</span><span class="grow"></span><button id="addClaim">Propose a claim</button></div><div id="claims"></div>
+<div class="head"><h2>Stories</h2><span class="soft">for an occasion: the points in their order</span><span class="grow"></span><button id="addStory">Write a story</button></div><div id="stories"></div></section>
+<section id="try" aria-label="Try it"><h2>Try it</h2><p class="soft">This is what an LLM gets, and what it is held to.</p>
+<div class="row"><label>Occasion<select id="occ"></select></label><label>Channel<select id="chan"></select></label><label class="small">Country<input id="country" maxlength="2" placeholder="GB"></label></div>
+<button id="brief" class="go">Brief me</button><div id="briefOut"></div>
+<label>A text to check<textarea id="text" rows="5" placeholder="Paste or write a text here"></textarea></label>
+<button id="check" class="go">Is this ours?</button><div id="checkOut"></div></section>
+</main>
+<div id="empty" hidden><h2>No brand yet</h2><p>A brand is kept here as a book: a promise, a voice, the claims that may be said, and its stories.<br>An LLM asks for a brief before it writes, and has its text checked after.</p><button id="first" class="go">Begin a brand</button> <button id="firstEx">Look at an example</button></div>
+<dialog id="box"></dialog><script src="brand.js"></script></body></html>
