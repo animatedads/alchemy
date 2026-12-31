@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "dotnet.witness",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev8",
+ "title": "The witnesses: the table of the runtime, ilasm, and the .NET runtime itself",
+ "section": "qualification",
+ "summary": "Three independent witnesses, none shipped. 1: opcode.def of dotnet/runtime for the name, opcode, kind of operand and stack use of all 219 instructions. 2 and 3: ilasm 8.0.0 and the .NET runtime 8.0.34, taken from NuGet without an installer. tests/witness/real_dotnet.rex runs every line of tests/answers.txt and tests/exceptions.txt and random operations on both, and looks for the bytes of every method in the file that ilasm writes. tests/answers.txt is shared: the suite and the runtime run the same lines, so the wanted numbers are checked against the real thing. From 0.1-dev2 the assemblies that ilasm writes there are also read by CilImage and run (part E), and tests/assemblies holds 17 assemblies that ilasm and the C# compiler wrote, with what the runtime printed. For the collections of 0.1-dev6 the runtime was asked first: the C# of csharp6.cs and csharp7.cs prints every exception text, the order of a dictionary after Remove, and which changes end a foreach. From 0.1-dev7 a part F: random operations on float32 and float64 given as bit patterns, so NaN, the infinities, both zeros and the denormals are among the operands; what is printed checks the arithmetic and the text of a float at once. It found two things that reading had not: of two shortest texts as near as each other the runtime writes the one with the even last digit, and ilasm writes the bytes of a signalling NaN after ldc.r4 as a quiet NaN.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "A new instruction gets its lines in tests/answers.txt or tests/exceptions.txt",
+  "Without the witnesses the comparisons are skipped and say so; they never pass silently",
+  "The 4 bytes of a metadata token are not compared with ilasm: the assembler numbers strings 1, 2, 3 and ilasm by their place in the #US heap",
+  "Run the pitfall lint of Boston Crab before the first test run of changed code",
+  "A text or an order of the base library is written here only after the .NET runtime has printed it"
+ ],
+ "procedure": [
+  "curl -o opcode.def https://raw.githubusercontent.com/dotnet/runtime/main/src/coreclr/inc/opcode.def",
+  "sh run_tests.sh opcode.def /path/to/dotnet-root",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 2",
+  "README.md: how to make the dotnet-root from NuGet",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 7     (parts C and F with another seed)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/witness/opcodes.rex",
+   "sha256": "a2f38a7572c67f9959d5872c023e440e529290fff9ab8936453364f66068f008",
+   "claim": "witness 1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/witness/real_dotnet.rex",
+   "sha256": "728f41c0a0f2a227c13c46c9e914852f9c5dbbe9b9c4a9c4ce6216fc5ddd66e4",
+   "claim": "witnesses 2 and 3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/answers.txt",
+   "sha256": "596c5cbbc600c3fbe7baed8608610132cefa5eb3d5614dd47dfc6c656d446411",
+   "claim": "67 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/exceptions.txt",
+   "sha256": "e1dea22f1828c4c241ef039f51fa238b8f292c16edc37547d7b98ccc86d3b37b",
+   "claim": "16 programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/run_tests.sh",
+   "sha256": "f6cf20bfa0297a8e38aefa20566d3e9e8dc8c1d316cd88e15a28b3d9315d1799",
+   "claim": "all of it"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "339 suite checks, 105 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 153 programs, 29 exceptions, 2500 random integer operations and 2500 random float operations; 10 assemblies of ilasm and 11 of the C# compiler run as on the runtime; 6 planted defects in the dev8 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}

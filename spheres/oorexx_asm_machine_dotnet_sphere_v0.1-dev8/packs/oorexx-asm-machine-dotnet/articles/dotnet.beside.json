@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "dotnet.beside",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev8",
+ "title": "How a flavour stands beside oorexx_asm_machine without a change in it",
+ "section": "architecture",
+ "summary": "The core of oorexx_asm_machine knows no chip: AsmMachine takes any AsmCpu, any AsmMemory and any AsmEnvironment. Its own catalogue (AsmMachines) lists the chips it ships; a flavour has a catalogue of its own. CilCpu is an AsmCpu, CilConsole an AsmEnvironment, CilProgram an AsmProgram. The managed heap is an AsmModule that the machine does not know: CilCpu overrides the attribute event and hands the list of changes to the heap, so the heap is on the same tape.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "The model is the toy chip at the end of tests/test_machine.rex of oorexx_asm_machine",
+  "A module that the machine does not know gets the tape from the CPU through event=",
+  "The flavour has its own catalogue, DotNetMachines; it is not in AsmMachines"
+ ],
+ "procedure": [
+  "cpu=.DotNetMachines~newCpu",
+  "program=.DotNetMachines~newAssembler(cpu)~assemble(source)",
+  "machine=.AsmMachine~new(cpu,.PagedMemory~new,.CilConsole~new(input))~load(program)",
+  "machine~run; machine~back; say machine~environment~output"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/DotNetMachines.cls",
+   "sha256": "a804d5674783f8a33d28229ca472ec0e7441d2488a5da3c1efef40ab6e99a202",
+   "claim": "build and machineFor"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilCpu.cls",
+   "sha256": "a38382148c6122241862c856d23b6f3fa309c87567fbef49798f92e0a735d96a",
+   "claim": "event=: the tape goes to the heap"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilHeap.cls",
+   "sha256": "7d324046c7387f550bb5804a8d719ca4fd9409e030812976c6ceefff6f4cb543",
+   "claim": "an AsmModule, not an AsmMemory"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "339 suite checks, 105 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 153 programs, 29 exceptions, 2500 random integer operations and 2500 random float operations; 10 assemblies of ilasm and 11 of the C# compiler run as on the runtime; 6 planted defects in the dev8 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}

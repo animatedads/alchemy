@@ -1,0 +1,1597 @@
+/* CilCpu.cls - the Common Intermediate Language as a chip of oorexx_asm_machine.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ *
+ * The .NET flavour.  It is an AsmCpu and runs on the AsmMachine of oorexx_asm_machine as every other chip does: the core
+ * knows no chip.  The published instruction set isa/cil.isa is the authority for the opcodes and the operands; this class
+ * decodes from it.  What an instruction does is here, after ECMA-335, 6th edition, Partition III.
+ *
+ * State (all of it changed through set(), so all of it on the tape):
+ *   PC          the address of the next instruction
+ *   SP          how many values the evaluation stack of the running method has
+ *   ES          the evaluation stack: its top CilCell, or not there when it is empty
+ *   FRAME       the CilFrame of the running method
+ *   SERIAL      the number the last frame got
+ *   LIVE.f      1 while frame f exists
+ *   A.f.n       argument n of frame f      L.f.n   local variable n of frame f
+ *   PREFIX      the prefixes that wait for the instruction they belong to
+ *   RESULT      what the first method returned
+ *   INIT.class  1 when the initializer (.cctor) of a class has been started (dev4)
+ *   PENDING     a call of a method of another assembly that waits for ToString of one of its arguments (dev4)
+ *   UNWIND      an exception on its way to the handler that takes it: the exception, the frame, the clause (dev5)
+ *   SEARCH      an exception whose filter is being asked (dev5)
+ *   FIN         the finally blocks that are running, and why: on the way to a handler, or on the way out by leave (dev5)
+ *   HANDLING    the catch handlers that are running, with their exceptions, for rethrow (dev5)
+ *   TMP.n       a struct that newobj made and its constructor fills (dev6); TEMPS is the number of the last one
+ * The managed heap is a module of its own (CilHeap.cls).  The CPU hands the tape to it.
+ *
+ * What is published and not modelled is refused by name (NOT_MODELLED), never guessed.  A value that the standard leaves
+ * unspecified is what the .NET runtime does there (dev8; see CilProgram~castRule and op_shift).  An exception of the CLI that no handler takes ends the run (UNHANDLED_EXCEPTION).
+ */
+::requires "CilCore.cls"
+::requires "CilHeap.cls"
+::requires "InstructionSet.cls"
+::options digits 45
+
+::class CilInstruction public subclass AsmInstruction
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-30"
+::attribute handler                        /* the method of the CPU that does it */
+::attribute p1
+::attribute p2
+::attribute operand                        /* a number; the targets of a switch as an array */
+::attribute operandKind
+::attribute summary
+
+/* What ends an instruction when an exception it threw has found its handler: not a fault, the run goes on there (dev5). */
+::class CilThrown public
+::constant module_version "0.1-dev5"
+::constant module_lastChanged "2026-12-31"
+
+::class CilCpu public subclass AsmCpu
+::constant module_version "0.1-dev8"
+::constant module_lastChanged "2026-12-31"
+::attribute heap get
+::attribute program get
+::attribute frameLimit                     /* more frames than this is System.StackOverflowException */
+::method init
+  expose heap program frameLimit table plans now
+  use arg set
+  self~init:super("cil",set,32)
+  heap=.CilHeap~new; program=.nil; frameLimit=10000; now=.nil
+  self~checkAbi=.false
+  table=.directory~new; plans=.directory~new
+  do p over set~instructions
+    f=p~forms[1]
+    parse value f~encoding with code ":" .
+    table[code~space(0)]=.array~of(p,f~operandText)
+    plans[p~mnemonic]=self~plan(p~mnemonic)
+  end
+/* The heap is a module that the machine does not know.  Its changes go on the same tape. */
+::method "event="
+  expose heap
+  use arg e
+  self~"event=":super(e)
+  heap~event=e
+::method registerNames
+  return .array~of("PC","SP")
+::method registerSize
+  use arg name
+  if name=="PC" then return 8
+  return 4
+::method stackPointer
+  return "SP"
+::method parseRegister
+  return .nil
+::method resultValue
+  v=self~at("RESULT")
+  if v==.nil then return ""
+  return v~v
+::method placeName
+  expose program
+  use arg space,address
+  if program==.nil then return ""
+  m=program~methodAt(address)
+  if m==.nil then return ""
+  return m~name"+"address-m~address
+
+/* ---------- the program is bound, the first method is entered ---------- */
+::method bind
+  expose program
+  use arg program
+  do m over program~methodList
+    b=.directory~new; a=m~address
+    do while a<m~address+m~codeSize
+      b[a]=1
+      a=a+self~decode(a)~length
+    end
+    m~boundaries=b
+  end
+::method reset
+  expose program
+  use arg entry,stackTop,returnAddress
+  self~clearRegisters
+  m=program~methodAt(entry)
+  if m==.nil then call fault "NO_ENTRY_POINT","the program does not begin in a method","Give one method .entrypoint."
+  self~set("SERIAL",1); self~set("LIVE.1",1)
+  self~set("FRAME",.CilFrame~new(.nil,m,1,returnAddress,.nil,0,m~line,1))
+  do n=1 to m~argTypes~items                    /* what a host gives: the arguments of the program as string[], else nothing */
+    z=cilZero(m~argTypes[n])
+    if m~argTypes[n]=="string[]" then if self~environment~hasMethod("ARGUMENTS") then z=self~argumentArray(self~environment~arguments)
+    if z==.nil then call fault "NOT_MODELLED","an argument of type" self~typeText(m~argTypes[n]) "for the method the program begins with",self~modelledTypes
+    self~set("A.1."n-1,z)
+  end
+  self~enterLocals(m,1)
+  self~setRegister("PC",entry); self~setRegister("SP",0)
+  /* II.10.5.3: a class without beforefieldinit is initialized before its first method runs */
+  c=program~classes[m~owner]
+  if c\==.nil then if \c~beforeFieldInit then self~initClass(.nil,m~owner,entry)
+::method argumentArray                     /* the texts a program is started with -> a string[] in the heap (dev3) */
+  expose heap
+  use arg texts
+  a=heap~newArray("string",texts~items)
+  do k=1 to texts~items
+    heap~setElement(a,k-1,.CilValue~new("O",heap~newString(texts[k])))
+  end
+  return .CilValue~new("O",a)
+::method enterLocals
+  use arg m,f
+  if \m~initLocals then return
+  do n=1 to m~localTypes~items
+    z=cilZero(m~localTypes[n])
+    if z==.nil then call fault "NOT_MODELLED","a local variable of type" self~typeText(m~localTypes[n]) "in" m~name,self~modelledTypes
+    self~set("L."f"."n-1,z)
+  end
+::method typeText
+  use arg t
+  if t~left(1)=="?" then return t~substr(2)
+  return t
+::method modelledTypes
+  return "Modelled: bool, char, int8 to int64 and their unsigned forms, native int, string, object, and arrays of these."
+
+/* ---------- decode: from the bytes in memory, by the published set ---------- */
+::method decode
+  expose table plans program
+  use arg a
+  if program\==.nil then if program~methodAt(a)==.nil then do
+    f=self~at("FRAME")
+    if f\==.nil then if a=f~method~address+f~method~codeSize then self~fellOff(f~method)
+    call fault "EXECUTE_DATA","runs at" self~machine~where(a)", which is in no method"
+  end
+  b=self~memory~fetchCode(a,2)
+  key=b~left(1)~c2x; n=1
+  if key=="FE" then do
+    if b~length<2 then call fault "TRUNCATED_INSTRUCTION","the opcode FE at the end of the code has no second byte"
+    key="FE"||b~substr(2,1)~c2x; n=2
+  end
+  e=table[key]
+  if e==.nil then call fault "ILLEGAL_INSTRUCTION","there is no CIL instruction with the opcode" key,"The published set is ECMA-335 Partition III: rexx cil.rex isa"
+  p=e[1]; kind=e[2]
+  i=.CilInstruction~new(a)
+  i~mnemonic=p~mnemonic; i~form=p~forms[1]; i~summary=p~summary; i~operandKind=kind; i~operand=""
+  size=self~operandBytes(kind)
+  if kind=="switch" then do
+    h=self~memory~fetchCode(a,n+4)
+    if h~length<n+4 then call fault "TRUNCATED_INSTRUCTION",p~mnemonic "has no count of targets"
+    size=4+4*c2d(h~substr(n+1,4)~reverse)
+  end
+  raw=self~memory~fetchCode(a,n+size)
+  if raw~length<n+size then call fault "TRUNCATED_INSTRUCTION",p~mnemonic "needs" size "byte(s) of operand, and the code ends before them"
+  i~length=n+size; i~bytes=raw
+  o=raw~substr(n+1)
+  select
+    when size=0 then nop
+    when kind=="switch" then do
+      t=.array~new
+      do k=1 to (size-4)%4
+        t~append(signed(c2d(o~substr(4*k+1,4)~reverse),4))
+      end
+      i~operand=t
+    end
+    when kind=="num:uint8" | kind=="num:uint16" then i~operand=c2d(o~reverse)
+    when kind~pos("float")>0 then i~operand=o
+    when kind~pos(":")>0 then i~operand=signed(c2d(o~reverse),size)
+    otherwise i~operand=c2d(o~reverse)               /* a metadata token */
+  end
+  plan=plans[p~mnemonic]
+  i~handler=plan[1]; i~p1=plan[2]; i~p2=plan[3]; i~op=plan[1]
+  i~text=self~textOf(i)
+  if program\==.nil then do
+    m=program~methodAt(a)
+    if a+i~length>m~address+m~codeSize then call fault "TRUNCATED_INSTRUCTION",p~mnemonic "at the end of" m~name "runs past the end of the method"
+  end
+  return i
+::method fellOff
+  use arg m
+  call fault "FELL_OFF_METHOD","runs past the last instruction of" m~name,"A method ends with ret, a branch or throw (III.1.7.1)."
+::method operandBytes
+  use arg kind
+  select
+    when kind=="" then return 0
+    when kind=="num:uint8" | kind=="num:int8" | kind=="target:int8" then return 1
+    when kind=="num:uint16" then return 2
+    when kind=="num:int64" | kind=="num:float64" then return 8
+    otherwise return 4
+  end
+::method textOf                            /* the instruction as ilasm writes it, as far as the bytes say */
+  expose program
+  use arg i
+  o=i~operand; k=i~operandKind
+  select
+    when k=="" then return i~mnemonic
+    when k=="switch" then do
+      t=""
+      do d over o; t=t", IL_"d2x(i~address+i~length+d-self~methodBase(i~address),4); end
+      return i~mnemonic "("t~substr(3)")"
+    end
+    when k~left(6)=="target" then return i~mnemonic "IL_"d2x(i~address+i~length+o-self~methodBase(i~address),4)
+    when k~pos("float")>0 then return i~mnemonic "("o~c2x")"
+    when k~pos(":")>0 then return i~mnemonic o
+    otherwise nop
+  end
+  if program\==.nil then do
+    if k=="string" then if program~strings[o]\==.nil then return i~mnemonic '"'program~strings[o]'"'
+    if k=="method" then do
+      if program~methods[o]\==.nil then return i~mnemonic program~methods[o]~signature
+      if program~outsideMethods[o]\==.nil then return i~mnemonic program~outsideMethods[o]~signature
+    end
+    if k=="type" then if program~types[o]\==.nil then return i~mnemonic self~typeText(program~types[o])
+    if k=="field" then if program~fields[o]\==.nil then return i~mnemonic program~fields[o]
+  end
+  return i~mnemonic "0x"d2x(o,8)
+::method methodBase
+  expose program
+  use arg a
+  if program==.nil then return 0
+  m=program~methodAt(a)
+  if m==.nil then return 0
+  return m~address
+/* What each published instruction is done by: the method, and up to two things it is told. */
+::method plan
+  use arg m
+  parse var m family "." rest
+  select
+    when m=="nop" then return .array~of("OP_NOP","","")
+    when m=="break" then return .array~of("OP_BREAK","","")
+    when family=="ldarg" then return .array~of("OP_LDARG",self~shortNumber(rest),"")
+    when family=="starg" then return .array~of("OP_STARG","","")
+    when family=="ldarga" then return .array~of("OP_LDARGA","","")
+    when family=="ldloc" then return .array~of("OP_LDLOC",self~shortNumber(rest),"")
+    when family=="stloc" then return .array~of("OP_STLOC",self~shortNumber(rest),"")
+    when family=="ldloca" then return .array~of("OP_LDLOCA","","")
+    when m=="ldnull" then return .array~of("OP_LDNULL","","")
+    when m=="ldc.i4.m1" then return .array~of("OP_LDC","I4",-1)
+    when m=="ldc.i4" | m=="ldc.i4.s" then return .array~of("OP_LDC","I4","")
+    when m~left(7)=="ldc.i4." then return .array~of("OP_LDC","I4",m~substr(8))
+    when m=="ldc.i8" then return .array~of("OP_LDC","I8","")
+    when m=="ldc.r4" then return .array~of("OP_LDCR",4,"")
+    when m=="ldc.r8" then return .array~of("OP_LDCR",8,"")
+    when m=="dup" then return .array~of("OP_DUP","","")
+    when m=="pop" then return .array~of("OP_POP","","")
+    when m=="call" then return .array~of("OP_CALL","","")
+    when m=="callvirt" then return .array~of("OP_CALLVIRT","","")
+    when m=="ret" then return .array~of("OP_RET","","")
+    when family=="br" then return .array~of("OP_BR","","")
+    when family=="brfalse" then return .array~of("OP_BRIF",.false,"")
+    when family=="brtrue" then return .array~of("OP_BRIF",.true,"")
+    when wordpos(family,"beq bge bgt ble blt bne")>0 then return .array~of("OP_BRCMP",family~substr(2)~upper,rest~left(2)=="un")
+    when m=="switch" then return .array~of("OP_SWITCH","","")
+    when m=="ldind.ref" then return .array~of("OP_LDIND","ref","")
+    when family=="ldind" then return .array~of("OP_LDIND",self~indirectType(rest),"")
+    when m=="stind.ref" then return .array~of("OP_STIND","ref","")
+    when family=="stind" then return .array~of("OP_STIND",self~indirectType(rest),"")
+    when wordpos(m,"add sub mul div rem and or xor")>0 then return .array~of("OP_BINARY",m~upper,"")
+    when m=="div.un" | m=="rem.un" then return .array~of("OP_BINARY",family~upper"_UN","")
+    when m=="shl" | m=="shr" then return .array~of("OP_SHIFT",m~upper,"")
+    when m=="shr.un" then return .array~of("OP_SHIFT","SHR_UN","")
+    when m=="neg" then return .array~of("OP_NEG","","")
+    when m=="not" then return .array~of("OP_NOT","","")
+    when m=="conv.r4" then return .array~of("OP_CONVR",4,.false)
+    when m=="conv.r8" then return .array~of("OP_CONVR",8,.false)
+    when m=="conv.r.un" then return .array~of("OP_CONVR",8,.true)
+    when m=="ckfinite" then return .array~of("OP_CKFINITE","","")
+    when m~left(9)=="conv.ovf." then do
+      parse var m . "." . "." target "." un
+      if un=="un" then return .array~of("OP_CONV",target~upper,"OVF_UN")
+      return .array~of("OP_CONV",target~upper,"OVF")
+    end
+    when family=="conv" then return .array~of("OP_CONV",rest~upper,"")
+    when wordpos(family,"add sub mul")>0 then return .array~of("OP_CHECKED",family~upper,rest=="ovf.un")
+    when wordpos(m,"ceq cgt clt")>0 then return .array~of("OP_COMPARE",m~substr(2)~upper,.false)
+    when m=="cgt.un" | m=="clt.un" then return .array~of("OP_COMPARE",family~substr(2)~upper,.true)
+    when m=="ldstr" then return .array~of("OP_LDSTR","","")
+    when m=="initobj" then return .array~of("OP_INITOBJ","","")
+    when m=="ldobj" then return .array~of("OP_LDOBJ","","")
+    when m=="stobj" then return .array~of("OP_STOBJ","","")
+    when m=="cpobj" then return .array~of("OP_CPOBJ","","")
+    when m=="throw" then return .array~of("OP_THROW","","")
+    when m=="rethrow" then return .array~of("OP_RETHROW","","")
+    when m=="leave" | m=="leave.s" then return .array~of("OP_LEAVE","","")
+    when m=="endfinally" then return .array~of("OP_ENDFINALLY","","")
+    when m=="endfilter" then return .array~of("OP_ENDFILTER","","")
+    when m=="newobj" then return .array~of("OP_NEWOBJ","","")
+    when m=="ldfld" | m=="ldflda" then return .array~of("OP_LDFLD",m=="ldflda","")
+    when m=="stfld" then return .array~of("OP_STFLD","","")
+    when m=="ldsfld" | m=="ldsflda" then return .array~of("OP_LDSFLD",m=="ldsflda","")
+    when m=="stsfld" then return .array~of("OP_STSFLD","","")
+    when m=="isinst" then return .array~of("OP_ISINST",.false,"")
+    when m=="castclass" then return .array~of("OP_ISINST",.true,"")
+    when m=="box" then return .array~of("OP_BOX","","")
+    when m=="unbox.any" then return .array~of("OP_UNBOX_ANY","","")
+    when m=="ldtoken" then return .array~of("OP_LDTOKEN","","")
+    when m=="newarr" then return .array~of("OP_NEWARR","","")
+    when m=="ldlen" then return .array~of("OP_LDLEN","","")
+    when m=="ldelema" then return .array~of("OP_LDELEMA","","")
+    when m=="ldelem" then return .array~of("OP_LDELEM","token","")
+    when m=="ldelem.ref" then return .array~of("OP_LDELEM","ref","")
+    when family=="ldelem" then return .array~of("OP_LDELEM",self~indirectType(rest),"")
+    when m=="stelem" then return .array~of("OP_STELEM","token","")
+    when m=="stelem.ref" then return .array~of("OP_STELEM","ref","")
+    when family=="stelem" then return .array~of("OP_STELEM",self~indirectType(rest),"")
+    when m~right(1)=="." then return .array~of("OP_PREFIX","","")
+    otherwise return .array~of("OP_NOT_MODELLED","","")
+  end
+::method shortNumber
+  use arg rest
+  if rest~datatype("W") then return rest
+  return ""
+::method indirectType                      /* i1 u2 i -> the type that is read or written */
+  use arg t
+  select
+    when t=="i1" then return "int8"
+    when t=="u1" then return "uint8"
+    when t=="i2" then return "int16"
+    when t=="u2" then return "uint16"
+    when t=="i4" then return "int32"
+    when t=="u4" then return "uint32"
+    when t=="i8" then return "int64"
+    when t=="r4" then return "float32"
+    when t=="r8" then return "float64"
+    otherwise return "native int"
+  end
+
+/* ---------- execute ---------- */
+::method execute
+  expose now
+  use arg i
+  now=i
+  signal on syntax name stopped
+  f=self~at("FRAME")
+  if \f~method~contains(i~address) then self~fellOff(f~method)      /* the next method lies behind this one */
+  waiting=self~at("PREFIX")
+  if waiting\==.nil then if i~handler\=="OP_PREFIX" then self~checkPrefixes(waiting,i)
+  self~set("PC",i~address+i~length)
+  self~sendWith(i~handler,.array~of(i))
+  if waiting\==.nil then if i~handler\=="OP_PREFIX" then self~set("PREFIX",.nil)      /* the prefixes have done their work */
+  return
+stopped:                                       /* an exception found its handler: the instruction ends here, the run goes on */
+  co=condition("O"); a=co~additional
+  if a~isA(.array) then if a~items>0 then if a[1]~isA(.CilThrown) then do
+    if self~at("PREFIX")\==.nil then self~set("PREFIX",.nil)
+    return
+  end
+  raise propagate
+/* III.2: which instruction a prefix may stand before. */
+::method checkPrefixes
+  use arg waiting,i
+  parse value i~mnemonic with family "." .
+  do w over waiting~makearray(" ")
+    select
+      when w=="constrained." then ok="callvirt"
+      when w=="no." then ok="castclass unbox ldelema stelem ldelem ldfld stfld callvirt ldvirtftn"
+      when w=="readonly." then ok="ldelema"
+      when w=="tail." then ok="call calli callvirt"
+      when w=="unaligned." then ok="ldind stind ldfld stfld ldobj stobj initblk cpblk"
+      otherwise ok="ldind stind ldfld stfld ldobj stobj initblk cpblk ldsfld stsfld"
+    end
+    if wordpos(family,ok)=0 then call fault "BAD_PREFIX","the prefix" w "stands before" i~mnemonic", which it cannot change","It may stand before:" ok~space(1)~changestr(" ",", ")"."
+  end
+::method op_prefix
+  use arg i
+  w=self~at("PREFIX")
+  if w==.nil then w=i~mnemonic
+  else do
+    if wordpos(i~mnemonic,w)>0 then call fault "BAD_PREFIX","the prefix" i~mnemonic "stands twice before one instruction"
+    w=w i~mnemonic
+  end
+  self~set("PREFIX",w)
+  if i~mnemonic=="constrained." then self~set("CONSTRAINED",self~program~types[i~operand])      /* the type it names (dev7) */
+::method op_not_modelled
+  use arg i
+  call fault "NOT_MODELLED",i~mnemonic "("i~summary") is in the published set and is not modelled in this release","Modelled: rexx cil.rex modelled"
+/* ---------- floating point (dev7) ---------- */
+::method op_ldcr                           /* ldc.r4, ldc.r8: the bytes of the operand are the float, the lowest first */
+  use arg i
+  self~push(.CilValue~new("R"i~p1,i~operand~reverse~c2x~x2d))
+/* add sub mul div rem of two floats (III.1.5, table 2).  Two float32 give a float32, as on the .NET runtime;
+   a float32 that meets a float64 is widened first, which loses nothing. */
+::method floatBinary
+  use arg i,a,b
+  if \a~isFloat | \b~isFloat then self~badTypes("takes" a~kindName "and" b~kindName": a float meets only a float","conv.r8 makes a float of an integer.")
+  if wordpos(i~p1,"ADD SUB MUL DIV REM")=0 then self~badTypes("takes two floats:" i~mnemonic "is for integers")
+  n=max(a~floatBytes,b~floatBytes)
+  x=.CilFloat~convert(a~v,a~floatBytes,n); y=.CilFloat~convert(b~v,b~floatBytes,n)
+  self~push(.CilValue~new("R"n,.CilFloat~binary(i~p1,x,y,n)))
+/* The relation of two floats (III.1.5, table 4).  With a NaN they are unordered: then every relation is false, and
+   every .un form is true (cgt.un, clt.un, bne.un, bge.un, bgt.un, ble.un, blt.un). */
+::method floatRelated
+  use arg a,b,relation,unordered
+  if \a~isFloat | \b~isFloat then self~badTypes("compares" a~kindName "with" b~kindName": a float meets only a float")
+  n=max(a~floatBytes,b~floatBytes)
+  c=.CilFloat~compare(.CilFloat~convert(a~v,a~floatBytes,n),.CilFloat~convert(b~v,b~floatBytes,n),n)
+  if c=2 then return unordered
+  select
+    when relation=="EQ" then return c=0
+    when relation=="NE" then return c\=0
+    when relation=="GE" then return c>=0
+    when relation=="GT" then return c>0
+    when relation=="LE" then return c<=0
+    otherwise return c<0
+  end
+/* conv.<integer> of a float (III.3.27): toward zero.  conv.ovf.<integer> throws System.OverflowException when the whole
+   number does not fit, also for NaN.  Without .ovf the standard leaves the result open, and the .NET runtime that the
+   program is run as lays it down: CilProgram~castRule (dev8; before that it was refused). */
+::method floatToInteger
+  expose program
+  use arg i,v
+  target=i~p1
+  size=target~substr(2); if size=="" then size=8
+  unsigned=(target~left(1)=="U")
+  if unsigned then do; low=0; high=256**size-1; end
+  else do; low=-(256**size)%2; high=(256**size)%2-1; end
+  w=cilFloatWhole(v~v,v~floatBytes)
+  fits=(w\=="")
+  if fits then fits=(w>=low & w<=high)
+  if \fits then do
+    if i~p2\=="" then self~throw("System.OverflowException",cilFloatText(v~v,v~floatBytes) "does not fit in" i~mnemonic~substr(10))
+    x=cilFloatParts(v~v,v~floatBytes)
+    if w=="" then if x[1]=="I" then do          /* an infinity is beyond every whole number */
+      w=2**200; if x[2] then w=-w
+    end
+    w=self~castOutside(program~castRule,size,unsigned,w,low,high)
+  end
+  select
+    when size=8 then do
+      kind="I8"; if target=="I" | target=="U" then kind="I"
+      self~push(.CilValue~new(kind,signed(wrap(w,8),8)))
+    end
+    when size=4 | \unsigned then self~push(.CilValue~new("I4",signed(wrap(w,size),size)))
+    otherwise self~push(.CilValue~new("I4",wrap(w,size)))
+  end
+/* The whole number w (or "" for NaN) does not fit an integer of size bytes: what the runtime of this rule gives. */
+::method castOutside
+  use arg rule,size,unsigned,w,low,high
+  if rule=="ALL" | (rule=="WIDE" & size>=4) then do
+    if w=="" then return 0
+    return max(low,min(high,w))
+  end
+  if rule=="WIDE" then do                      /* a small type: the int that stops at its ends, then its low bytes */
+    if w=="" then return 0
+    return max(-2147483648,min(2147483647,w))
+  end
+  /* X64 */
+  small=-2147483648; wide=-9223372036854775808
+  asInt=small; if w\=="" then if w>=small & w<=2147483647 then asInt=w
+  asLong=wide; if w\=="" then if w>=wide & w<=9223372036854775807 then asLong=w
+  select
+    when size<4 then return asInt              /* the caller keeps the low bytes */
+    when size=4 & \unsigned then return asInt
+    when size=4 then return asLong             /* uint: the low half of the long */
+    when \unsigned then return asLong
+    otherwise                                  /* ulong */
+      if w\=="" then if w<9223372036854775808 then return asLong
+      t=wide
+      if w\=="" then if w-9223372036854775808<=9223372036854775807 then t=w-9223372036854775808
+      return t+9223372036854775808
+  end
+::method op_convr                          /* conv.r4, conv.r8, conv.r.un (III.3.27, III.3.28) */
+  use arg i
+  v=self~pop
+  n=i~p1
+  if v~isFloat then do
+    self~push(.CilValue~new("R"n,.CilFloat~convert(v~v,v~floatBytes,n))); return
+  end
+  if \v~isInteger then self~badTypes("converts" v~kindName)
+  x=v~v
+  if i~p2 then x=wrap(x,v~bytes)               /* conv.r.un reads the integer without a sign */
+  self~push(.CilValue~new("R"n,cilFloatFromInteger(x,n)))
+/* ckfinite (III.3.19).  The standard names ArithmeticException; the .NET runtime throws System.OverflowException, which
+   is one, and the chip throws what the runtime throws (tests/exceptions.txt, held against the runtime). */
+::method op_ckfinite
+  use arg i
+  v=self~pop
+  if \v~isFloat then self~badTypes("needs a float, and the stack has" v~kindName)
+  kind=cilFloatParts(v~v,v~floatBytes)[1]
+  if kind=="N" | kind=="I" then self~throw("System.OverflowException",cilFloatText(v~v,v~floatBytes) "is not a finite number")
+  self~push(v)
+
+/* ---------- the evaluation stack ---------- */
+::method push
+  expose now
+  use arg value
+  d=self~at("SP"); m=self~at("FRAME")~method
+  if d>=m~maxStack then call fault "STACK_OVERFLOW",now~mnemonic "puts value" d+1 "on the evaluation stack, and" m~name "says .maxstack" m~maxStack,"ECMA-335 III.1.7.4: the stack may never be deeper than the method says."
+  self~set("ES",.CilCell~new(value,self~at("ES"))); self~set("SP",d+1)
+::method pop
+  expose now
+  c=self~at("ES")
+  if c==.nil then call fault "STACK_UNDERFLOW",now~mnemonic "needs a value, and the evaluation stack of" self~at("FRAME")~method~name "is empty"
+  self~set("ES",c~below); self~set("SP",self~at("SP")-1)
+  if c~value~kind=="T" then return self~at(c~value~v)      /* a struct its constructor has filled: now it is a value */
+  return c~value
+::method stackValues                       /* for a person and for tests: the values, the top first */
+  a=.array~new; c=self~at("ES")
+  do while c\==.nil
+    a~append(c~value); c=c~below
+  end
+  return a
+::method frames                            /* the running methods, the newest first */
+  a=.array~new; f=self~at("FRAME")
+  do while f\==.nil
+    a~append(f); f=f~parent
+  end
+  return a
+::method local                             /* local variable n of the running method, or .nil */
+  use arg n
+  return self~at("L."self~at("FRAME")~number"."n)
+::method argument
+  use arg n
+  return self~at("A."self~at("FRAME")~number"."n)
+/* An exception that the chip or the surroundings throw (I.12.4.2): an object of that class is made and thrown.
+   why says it for a person; text is what the .NET runtime gives it as its Message when that is not the text of the class. */
+::method throw
+  expose now heap
+  use arg name,why,text=""
+  if name=="System.StackOverflowException" then call fault "UNHANDLED_EXCEPTION",now~mnemonic "throws" name":" why,"No handler can take this one: the runtime ends the process."
+  n=heap~newObject(name)
+  if text\=="" then heap~setField(n,"System.Exception::_message",.CilValue~new("O",heap~newString(text)))
+  self~raise(.CilValue~new("O",n),why)
+/* An exception object is thrown from the instruction that is running. */
+::method raise
+  expose now
+  use arg e,why=""
+  f=self~at("FRAME")
+  if self~search(e,f,now~address,1,f,now~address)=="NONE" then self~unhandled(e,why)
+  raise syntax 93.900 array(.CilThrown~new)
+::method unhandled
+  expose now heap
+  use arg e,why=""
+  hint="No handler in the methods that are running takes it."
+  if why\=="" then hint=why"." hint
+  call fault "UNHANDLED_EXCEPTION",now~mnemonic "throws" cilRuntimeName(heap~object(e~v)~type)":" self~exceptionMessage(e~v),hint
+/* The Message of an exception object: what it was given, else the text of its class or of the class it comes from. */
+::method exceptionMessage
+  expose heap program
+  use arg n
+  v=heap~field(n,"System.Exception::_message","string")
+  if v~v\=0 then return heap~object(v~v)~text
+  name=heap~object(n)~type~substr(7); first=name
+  do while name\==""
+    d=cilDefaultMessage(name)
+    if d\=="" then return d
+    c=program~classes[name]
+    if c\==.nil then name=c~parent; else name=cilBaseParent(name)
+  end
+  return "Exception of type '"first"' was thrown."
+/* The first pass (I.12.4.2.5): from the frame that threw upward, the first clause that protects the place and takes
+   the exception.  A filter is asked by running it.  -> NONE, FOUND (the way to the handler has begun), FILTER. */
+::method search
+  use arg e,f,pc,k0,throwFrame,throwPc
+  do while f\==.nil
+    cl=f~method~clauses
+    do k=k0 to cl~items
+      c=cl[k]
+      if \c~protects(pc) then iterate
+      if c~kind=="catch" then if self~isType(e~v,c~type) then do
+        self~unwindTo(e,f,k,throwFrame,throwPc)
+        return "FOUND"
+      end
+      if c~kind=="filter" then do
+        self~set("SEARCH",.array~of(e,f,k,pc,throwFrame,throwPc))
+        self~set("FRAME",f); self~set("ES",.CilCell~new(e,.nil)); self~set("SP",1); self~set("PC",c~filterStart)
+        return "FILTER"
+      end
+    end
+    pc=f~callSite; f=f~parent; k0=1
+  end
+  return "NONE"
+/* The second pass: the finally and fault blocks between the throw and the handler run, the innermost first; the frames
+   between are left; then the handler gets the exception. */
+::method unwindTo
+  use arg e,target,k,throwFrame,throwPc
+  self~set("UNWIND",.array~of(e,target~number,k))
+  self~set("FRAME",throwFrame)
+  self~continueUnwind(throwPc,1)
+::method continueUnwind
+  use arg pc,k0
+  u=self~at("UNWIND"); e=u[1]
+  do forever
+    f=self~at("FRAME"); cl=f~method~clauses
+    last=cl~items; if f~number=u[2] then last=u[3]-1
+    do k=k0 to last
+      c=cl[k]
+      if c~kind=="finally" | c~kind=="fault" then if c~protects(pc) then do
+        self~pushRecord("FIN",.array~of("UNWIND",f~number,k,pc,0))
+        self~set("ES",.nil); self~set("SP",0); self~set("PC",c~handlerStart)
+        return
+      end
+    end
+    if f~number=u[2] then do
+      c=cl[u[3]]
+      self~dropInside(f,c)
+      self~pushRecord("HANDLING",.array~of("CATCH",f~number,c~handlerStart,c~handlerEnd,e))
+      self~set("UNWIND",.nil)
+      self~set("ES",.CilCell~new(e,.nil)); self~set("SP",1); self~set("PC",c~handlerStart)
+      return
+    end
+    pc=f~callSite
+    self~dropFrame(f~number)
+    self~release(f); self~set("FRAME",f~parent)
+    k0=1
+  end
+::method pushRecord                        /* the lists are state: a change makes a new list */
+  use arg key,record
+  a=self~at(key)
+  if a==.nil then a=.array~new; else a=a~copy
+  a~append(record)
+  self~set(key,a)
+::method topRecord
+  use arg key
+  a=self~at(key)
+  if a==.nil then return .nil
+  if a~items=0 then return .nil
+  return a[a~items]
+::method popRecord
+  use arg key
+  a=self~at(key)~copy
+  a~remove(a~items)
+  if a~items=0 then self~set(key,.nil); else self~set(key,a)
+::method keepRecords                       /* the list without the records that are marked */
+  use arg key,drop
+  a=self~at(key)
+  if a==.nil then return
+  new=.array~new
+  do k=1 to a~items
+    if \drop~hasIndex(k) then new~append(a[k])
+  end
+  if new~items=a~items then return
+  if new~items=0 then self~set(key,.nil); else self~set(key,new)
+::method dropFrame                         /* a frame is left by an exception: what was running in it is over */
+  use arg number
+  do key over .array~of("FIN","HANDLING")
+    a=self~at(key); drop=.directory~new
+    if a\==.nil then do k=1 to a~items
+      if a[k][2]=number then drop[k]=1
+    end
+    self~keepRecords(key,drop)
+  end
+  w=self~at("PENDING")
+  do while w\==.nil
+    if w[5]\=number then leave
+    w=w[4]; self~set("PENDING",w)
+  end
+::method dropInside                        /* a try block is left for its handler: the handlers that were running inside it are over */
+  use arg f,c
+  a=self~at("HANDLING"); drop=.directory~new
+  if a\==.nil then do k=1 to a~items
+    if a[k][2]=f~number then if c~protects(a[k][3]) then drop[k]=1
+  end
+  self~keepRecords("HANDLING",drop)
+  a=self~at("FIN"); drop=.directory~new
+  if a\==.nil then do k=1 to a~items
+    if a[k][2]=f~number then if c~protects(f~method~clauses[a[k][3]]~handlerStart) then drop[k]=1
+  end
+  self~keepRecords("FIN",drop)
+::method op_throw                          /* III.4.31 */
+  use arg i
+  e=self~pop
+  if e~kind\=="O" then self~badTypes("needs an object, and the stack has" e~kindName)
+  if e~v=0 then self~throw("System.NullReferenceException","throw of null")
+  if \self~isType(e~v,"class System.Exception") then call fault "NOT_MODELLED","throw of" self~heap~describe(e~v)", which is no System.Exception","Objects of System.Exception and of the classes that come from it are thrown."
+  self~raise(e)
+::method op_rethrow                        /* III.4.24: in a catch handler, the exception it caught goes on */
+  use arg i
+  a=self~at("HANDLING"); f=self~at("FRAME"); e=.nil
+  if a\==.nil then do k=a~items to 1 by -1
+    r=a[k]
+    if r[2]=f~number then if i~address>=r[3] then if i~address<r[4] then do; e=r[5]; leave; end
+  end
+  if e==.nil then call fault "BAD_RETHROW","rethrow outside a catch handler that is running","III.4.24: rethrow stands in a catch handler."
+  self~raise(e)
+::method op_leave                          /* III.3.46: out of a protected block or a handler; the finally blocks on the way run first */
+  use arg i
+  target=i~address+i~length+i~operand
+  f=self~at("FRAME"); m=f~method
+  if \m~boundaries~hasIndex(target) then call fault "BAD_BRANCH",i~mnemonic "has a target that is no instruction of" m~name":" self~machine~where(target)
+  self~set("ES",.nil); self~set("SP",0)
+  a=self~at("HANDLING"); drop=.directory~new       /* a catch handler that is left is over */
+  if a\==.nil then do k=1 to a~items
+    r=a[k]
+    if r[2]=f~number then if i~address>=r[3] then if i~address<r[4] then if target<r[3] | target>=r[4] then drop[k]=1
+  end
+  self~keepRecords("HANDLING",drop)
+  self~continueLeave(target,i~address,1)
+::method continueLeave
+  use arg target,pc,k0
+  f=self~at("FRAME"); cl=f~method~clauses
+  do k=k0 to cl~items
+    c=cl[k]
+    if c~kind=="finally" then if c~protects(pc) then if \c~protects(target) then do
+      self~pushRecord("FIN",.array~of("LEAVE",f~number,k,pc,target))
+      self~set("PC",c~handlerStart)
+      return
+    end
+  end
+  self~set("PC",target)
+::method op_endfinally                     /* III.3.35: a finally or fault block is done; what made it run goes on */
+  use arg i
+  r=self~topRecord("FIN"); f=self~at("FRAME")
+  if r\==.nil then if r[2]\=f~number then r=.nil
+  if r==.nil then call fault "BAD_ENDFINALLY","endfinally in a block that no leave and no exception made run","A finally block is entered by leave or by an exception, never by a branch."
+  self~popRecord("FIN")
+  self~set("ES",.nil); self~set("SP",0)
+  if r[1]=="UNWIND" then self~continueUnwind(r[4],r[3]+1)
+  else self~continueLeave(r[5],r[4],r[3]+1)
+::method op_endfilter                      /* III.3.34: the filter has answered: 1 takes the exception, 0 lets the search go on */
+  use arg i
+  v=self~pop
+  s=self~at("SEARCH")
+  if s==.nil then call fault "BAD_ENDFILTER","endfilter with no exception that is being looked at"
+  self~set("SEARCH",.nil)
+  if v~kind\=="I4" then self~badTypes("needs an int32, and the stack has" v~kindName)
+  if v~v\=0 then do; self~unwindTo(s[1],s[2],s[3],s[5],s[6]); return; end
+  if self~search(s[1],s[2],s[4],s[3]+1,s[5],s[6])=="NONE" then do
+    self~set("FRAME",s[5])
+    self~unhandled(s[1],"A filter said no")
+  end
+::method badTypes
+  expose now
+  use arg what
+  call fault "BAD_STACK_TYPES",now~mnemonic what,"ECMA-335 III.1.5 says which types an instruction takes."
+
+/* ---------- constants, arguments, local variables ---------- */
+::method op_nop
+  return
+::method op_break
+  use arg i
+  self~machine~note("BREAK","break at" self~machine~where(i~address)": a debugger would stop here. The run goes on.")
+::method op_ldnull
+  self~push(.CilValue~new("O",0))
+::method op_ldc
+  use arg i
+  v=i~p2
+  if v=="" then v=i~operand
+  self~push(.CilValue~new(i~p1,v))
+::method op_dup
+  v=self~pop
+  self~push(v); self~push(v)
+::method op_pop
+  self~pop
+::method slot                              /* the key, the type and the words for an argument or a local variable */
+  use arg i,which
+  f=self~at("FRAME"); m=f~method
+  n=i~p1
+  if n=="" then n=i~operand
+  if which=="A" then do; types=m~argTypes; names=m~argNames; word="argument"; end
+  else do; types=m~localTypes; names=m~localNames; word="local variable"; end
+  if n>=types~items then call fault "BAD_VARIABLE_NUMBER",i~mnemonic "names" word n", and" m~name "has" types~items
+  what=word n
+  if names[n+1]\==.nil then if names[n+1]\=="" then what=what "("names[n+1]")"
+  return .array~of(which"."f~number"."n,types[n+1],what "of" m~name,f~number)
+::method loadSlot
+  use arg i,which
+  s=self~slot(i,which)
+  v=self~at(s[1])
+  if v==.nil then self~uninitialised(s[3],".locals init gives every local variable zero before the method runs.")
+  self~push(v)
+::method storeSlot
+  use arg i,which
+  s=self~slot(i,which)
+  v=self~pop
+  new=cilStore(v,s[2])
+  if new==.nil then self~badTypes("stores" v~kindName "in" s[3]", which is" self~typeText(s[2]))
+  self~set(s[1],new)
+::method addressOfSlot
+  use arg i,which
+  s=self~slot(i,which)
+  self~push(.CilValue~new("&",.CilPlace~new(self,s[1],s[2],s[3],s[4])))
+::method op_ldarg
+  use arg i
+  self~loadSlot(i,"A")
+::method op_starg
+  use arg i
+  self~storeSlot(i,"A")
+::method op_ldarga
+  use arg i
+  self~addressOfSlot(i,"A")
+::method op_ldloc
+  use arg i
+  self~loadSlot(i,"L")
+::method op_stloc
+  use arg i
+  self~storeSlot(i,"L")
+::method op_ldloca
+  use arg i
+  self~addressOfSlot(i,"L")
+
+/* ---------- through a managed pointer ---------- */
+::method placeOfPointer
+  expose now
+  use arg p
+  if p~kind\=="&" then do
+    if p~kind=="I" then call fault "NOT_MODELLED",now~mnemonic "through an unmanaged pointer ("p~kindName")","Managed pointers to arguments, local variables and array elements are modelled."
+    self~badTypes("needs a pointer, and the stack has" p~kindName)
+  end
+  place=p~v
+  if place~frame>0 then if self~at("LIVE."place~frame)==.nil then call fault "DANGLING_POINTER",now~mnemonic "goes through a pointer to" place~what", and that method has returned","A managed pointer to an argument or a local variable does not outlive its method."
+  return place
+::method op_ldind
+  use arg i
+  place=self~placeOfPointer(self~pop)
+  v=self~placeGet(place)
+  if i~p1=="ref" then do
+    if \cilIsReference(place~type) then self~pointerType(i,place)
+    self~push(v)
+    return
+  end
+  if i~p1~left(5)=="float" then do             /* ldind.r4, ldind.r8 */
+    if place~type\==i~p1 then self~pointerType(i,place)
+    self~push(v); return
+  end
+  self~push(self~readAs(i,place,v))
+/* What a place holds.  A place in the heap or in a struct that was never stored has the zero of its type. */
+::method placeGet
+  use arg place
+  v=place~get
+  if v==.nil then if place~frame=0 | place~parent\==.nil then v=cilZero(place~type)
+  if v==.nil then self~uninitialised(place~what "(read through a pointer)")
+  return v
+::method readAs                            /* the bits of a place read as the type the instruction names */
+  use arg i,place,v
+  n=cilTypeBytes(i~p1)
+  if cilTypeBytes(place~type)\=n then self~pointerType(i,place)
+  if n=8 then do
+    if (i~p1=="native int")\==(place~type~left(6)=="native") then self~pointerType(i,place)
+    return v
+  end
+  raw=wrap(v~v,n)
+  if n=4 | cilTypeSigned(i~p1) then return .CilValue~new("I4",signed(raw,n))
+  return .CilValue~new("I4",raw)
+::method pointerType
+  use arg i,place
+  call fault "BAD_POINTER_TYPE",i~mnemonic "goes through a pointer to" place~what", which is" self~typeText(place~type),"The instruction must name the size and the kind of what the pointer points to."
+::method op_stind
+  use arg i
+  v=self~pop
+  place=self~placeOfPointer(self~pop)
+  if i~p1=="ref" then do
+    if \cilIsReference(place~type) then self~pointerType(i,place)
+  end
+  else if i~p1~left(5)=="float" then do
+    if place~type\==i~p1 then self~pointerType(i,place)
+  end
+  else do
+    if cilTypeBytes(place~type)\=cilTypeBytes(i~p1) then self~pointerType(i,place)
+    if cilTypeBytes(i~p1)=8 then if (i~p1=="native int")\==(place~type~left(6)=="native") then self~pointerType(i,place)
+  end
+  new=cilStore(v,place~type)
+  if new==.nil then self~badTypes("stores" v~kindName "in" place~what", which is" self~typeText(place~type))
+  place~put(new)
+
+/* ---------- branches ---------- */
+::method jump
+  use arg i,distance
+  target=i~address+i~length+distance
+  m=self~at("FRAME")~method
+  if \m~boundaries~hasIndex(target) then do
+    if \m~contains(target) then call fault "BAD_BRANCH",i~mnemonic "would leave" m~name": its target is" self~machine~where(target),"A branch stays in its method."
+    call fault "BAD_BRANCH",i~mnemonic "would jump into the middle of an instruction, to" self~machine~where(target)
+  end
+  self~set("PC",target)
+::method op_br
+  use arg i
+  self~jump(i,i~operand)
+::method op_brif
+  use arg i
+  v=self~pop
+  select
+    when v~kind=="&" then true=.true
+    when v~isFloat then self~badTypes("tests a float: brtrue and brfalse are for integers, object references and pointers","Compare it first: ldc.r8 0.0, then ceq or a branch that compares.")
+    otherwise true=(v~v\=0)
+  end
+  if true==i~p1 then self~jump(i,i~operand)
+::method op_brcmp
+  use arg i
+  b=self~pop; a=self~pop
+  if self~related(a,b,i~p1,i~p2) then self~jump(i,i~operand)
+::method op_compare
+  use arg i
+  b=self~pop; a=self~pop
+  self~push(.CilValue~new("I4",self~related(a,b,i~p1,i~p2)))
+/* III.1.5, table 4.  relation is EQ NE GE GT LE LT. */
+::method related
+  expose now
+  use arg a,b,relation,unsigned
+  if a~isFloat | b~isFloat then return self~floatRelated(a,b,relation,unsigned)
+  if a~kind=="O" | b~kind=="O" then do
+    if a~kind\==b~kind then self~badTypes("compares" a~kindName "with" b~kindName)
+    if relation=="EQ" then return a~v=b~v
+    if relation=="NE" then return a~v\=b~v
+    if relation=="GT" then if unsigned then return a~v>b~v      /* cgt.un with null asks: is it not null? */
+    self~badTypes("orders two object references: only equal, unequal and cgt.un are defined for them")
+  end
+  if a~kind=="&" | b~kind=="&" then call fault "NOT_MODELLED",now~mnemonic "on managed pointers","Comparing integers and object references is modelled."
+  n=self~commonBytes(a,b,"compares")
+  x=a~v; y=b~v
+  if unsigned then do; x=wrap(x,n); y=wrap(y,n); end
+  select
+    when relation=="EQ" then return x=y
+    when relation=="NE" then return x\=y
+    when relation=="GE" then return x>=y
+    when relation=="GT" then return x>y
+    when relation=="LE" then return x<=y
+    otherwise return x<y
+  end
+::method commonBytes                       /* two integers that may meet (III.1.5, table 2) -> the bytes of the result */
+  use arg a,b,verb
+  if \a~isInteger | \b~isInteger then self~badTypes(verb a~kindName "and" b~kindName)
+  ka=a~kind; kb=b~kind
+  if ka==kb then return a~bytes
+  if ka=="I8" | kb=="I8" then self~badTypes(verb a~kindName "and" b~kindName": int64 meets only int64","conv.i8 makes the other one int64.")
+  return 8                                     /* int32 with native int */
+::method commonKind
+  use arg a,b
+  if a~kind==b~kind then return a~kind
+  return "I"
+::method op_switch
+  use arg i
+  v=self~pop
+  if v~kind\=="I4" then self~badTypes("needs an int32, and the stack has" v~kindName)
+  n=wrap(v~v,4)
+  if n<i~operand~items then self~jump(i,i~operand[n+1])
+
+/* ---------- arithmetic on integers ---------- */
+::method op_binary
+  use arg i
+  b=self~pop; a=self~pop
+  if a~isFloat | b~isFloat then do; self~floatBinary(i,a,b); return; end
+  if a~kind=="&" | b~kind=="&" then call fault "NOT_MODELLED",i~mnemonic "with a managed pointer","Arithmetic on integers and floats is modelled."
+  n=self~commonBytes(a,b,"takes"); kind=self~commonKind(a,b)
+  x=a~v; y=b~v; low=-(256**n)%2
+  select
+    when i~p1=="ADD" then r=x+y
+    when i~p1=="SUB" then r=x-y
+    when i~p1=="MUL" then r=x*y
+    when i~p1=="DIV" | i~p1=="REM" then do
+      if y=0 then self~throw("System.DivideByZeroException","division of" x "by zero")
+      /* III.3.31 and III.3.55 name ArithmeticException.  The .NET runtime throws System.OverflowException, which is one;
+         the chip throws what the runtime throws (tests/witness/real_dotnet.rex). */
+      if x=low then if y=-1 then self~throw("System.OverflowException","the smallest" a~kindName "divided by -1 cannot be represented (III.3.31, III.3.55)")
+      if i~p1=="DIV" then r=x%y; else r=x//y
+    end
+    when i~p1=="DIV_UN" | i~p1=="REM_UN" then do
+      if y=0 then self~throw("System.DivideByZeroException","division of" wrap(x,n) "by zero")
+      if i~p1=="DIV_UN" then r=wrap(x,n)%wrap(y,n); else r=wrap(x,n)//wrap(y,n)
+    end
+    when i~p1=="AND" then r=band(wrap(x,n),wrap(y,n),n)
+    when i~p1=="OR" then r=bor(wrap(x,n),wrap(y,n),n)
+    otherwise r=bxor(wrap(x,n),wrap(y,n),n)
+  end
+  self~push(.CilValue~new(kind,signed(wrap(r,n),n)))
+::method op_checked                        /* add.ovf sub.ovf mul.ovf and their unsigned forms */
+  use arg i
+  b=self~pop; a=self~pop
+  if a~kind=="&" | b~kind=="&" then call fault "NOT_MODELLED",i~mnemonic "with a managed pointer","Arithmetic on integers is modelled."
+  n=self~commonBytes(a,b,"takes"); kind=self~commonKind(a,b)
+  x=a~v; y=b~v
+  if i~p2 then do; x=wrap(x,n); y=wrap(y,n); low=0; high=256**n-1; end
+  else do; low=-(256**n)%2; high=(256**n)%2-1; end
+  select
+    when i~p1=="ADD" then r=x+y
+    when i~p1=="SUB" then r=x-y
+    otherwise r=x*y
+  end
+  if r<low | r>high then self~throw("System.OverflowException",x i~mnemonic y "is" r", which" a~kindName "cannot hold")
+  self~push(.CilValue~new(kind,signed(wrap(r,n),n)))
+::method op_shift
+  use arg i
+  s=self~pop; v=self~pop
+  if \v~isInteger then self~badTypes("shifts" v~kindName)
+  if s~kind\=="I4" then if s~kind\=="I" then self~badTypes("shifts by" s~kindName": the amount is int32 or native int")
+  n=v~bytes
+  /* III.3.58 to III.3.60 leave a shift by the width of the value or more unspecified.  The .NET runtime takes the
+     amount modulo the width (the processor does, and so does the compiler of the runtime when it folds constants):
+     measured on .NET 8 to 11 with tests/answers.txt.  Before dev8 this was refused. */
+  amount=s~v//(8*n); if amount<0 then amount=amount+8*n
+  select
+    when i~p1=="SHL" then r=v~v*2**amount
+    when i~p1=="SHR_UN" then r=wrap(v~v,n)%2**amount
+    when v~v>=0 then r=v~v%2**amount
+    otherwise r=-((-v~v-1)%2**amount)-1
+  end
+  self~push(.CilValue~new(v~kind,signed(wrap(r,n),n)))
+::method op_neg
+  use arg i
+  v=self~pop
+  if v~isFloat then do                         /* the sign bit, also of a zero and of a NaN */
+    h=2**(8*v~floatBytes-1)
+    if v~v>=h then self~push(.CilValue~new(v~kind,v~v-h))
+    else self~push(.CilValue~new(v~kind,v~v+h))
+    return
+  end
+  if \v~isInteger then self~badTypes("negates" v~kindName)
+  self~push(.CilValue~new(v~kind,signed(wrap(-v~v,v~bytes),v~bytes)))
+::method op_not
+  use arg i
+  v=self~pop
+  if \v~isInteger then self~badTypes("complements" v~kindName)
+  self~push(.CilValue~new(v~kind,-v~v-1))
+/* conv.<to> and conv.ovf.<to>[.un] (III.3.27 to III.3.30). */
+::method op_conv
+  use arg i
+  v=self~pop
+  if v~isFloat then do; self~floatToInteger(i,v); return; end
+  if \v~isInteger then self~badTypes("converts" v~kindName)
+  target=i~p1; n=v~bytes
+  size=target~substr(2); if size=="" then size=8
+  unsignedTarget=(target~left(1)=="U")
+  x=v~v
+  if i~p2=="OVF_UN" | (i~p2=="" & unsignedTarget & size>n) then x=wrap(x,n)      /* the source is read without a sign */
+  if i~p2\=="" then do
+    if unsignedTarget then do; low=0; high=256**size-1; end
+    else do; low=-(256**size)%2; high=(256**size)%2-1; end
+    if x<low | x>high then self~throw("System.OverflowException",x "does not fit in" i~mnemonic~substr(10))
+  end
+  raw=wrap(x,size)
+  select
+    when size=8 then do
+      kind="I8"; if target=="I" | target=="U" then kind="I"
+      self~push(.CilValue~new(kind,signed(raw,8)))
+    end
+    when size=4 | \unsignedTarget then self~push(.CilValue~new("I4",signed(raw,size)))
+    otherwise self~push(.CilValue~new("I4",raw))
+  end
+
+/* ---------- calls ---------- */
+::method op_call
+  expose program
+  use arg i
+  m=program~methods[i~operand]
+  if m\==.nil then do
+    if m~static then if self~initForUse(i,m~owner) then return
+    self~enter(i,m); return
+  end
+  self~callOutside(i,.false)
+/* callvirt: the method of the object that is there when the program runs (III.4.2).  A method of another assembly is
+   done by the surroundings.  After constrained. (III.2.1) the object is a pointer: to a reference, which is read; or to
+   a struct, whose own method gets the pointer.  A struct in a box is asked through the box (dev6). */
+::method op_callvirt
+  expose program heap
+  use arg i
+  m=program~methods[i~operand]
+  if m==.nil then do; self~callOutside(i,.true); return; end
+  w=self~at("PREFIX"); constrained=.false
+  if w\==.nil then constrained=(wordpos("constrained.",w)>0)
+  if \m~hasThis then self~badTypes("of" m~signature", which is no instance method")
+  n=m~argTypes~items
+  args=.array~new(n)
+  do k=n to 1 by -1; args[k]=self~pop; end
+  this=args[1]
+  if constrained then do
+    if this~kind\=="&" then self~badTypes("after constrained. needs a pointer for" m~signature", and the stack has" this~kindName)
+    place=self~placeOfPointer(this)
+    if place~type~left(10)=="valuetype " then do
+      parse value place~type~substr(11) with base "<" .
+      target=program~resolveVirtual(base,m)
+      if target==.nil then call fault "NOT_MODELLED","constrained." base "callvirt" m~signature", which" base "does not have","A method with the name and the parameters is found in the struct."
+      self~enterWith(i,target,args)
+      return
+    end
+    if \cilIsReference(place~type) then call fault "NOT_MODELLED","constrained. on a pointer to" self~typeText(place~type) "before callvirt" m~signature
+    this=self~placeGet(place); args[1]=this
+  end
+  if this~kind\=="O" then self~badTypes("needs an object for" m~signature", and the stack has" this~kindName)
+  if this~v=0 then self~throw("System.NullReferenceException","the object of" m~signature "is null")
+  target=m; type=heap~object(this~v)~type
+  if type~left(6)=="class " then target=program~resolveVirtual(type~substr(7),m)
+  if type~left(14)=="box valuetype " then do; type=type~substr(9); target=program~resolveVirtual(type~substr(7),m); end
+  if target==.nil then call fault "NOT_MODELLED","callvirt" m~signature "on an object of" type~substr(7)", which has no method of that name (an explicit implementation of an interface is not modelled)","A method with the name and the parameters of the interface is found."
+  self~enterWith(i,target,args)
+::method callOutside
+  expose program
+  use arg i,virtual
+  o=program~outsideMethods[i~operand]
+  if o==.nil then call fault "BAD_TOKEN",i~mnemonic "names the token 0x"d2x(i~operand,8)", which is no method of this program"
+  self~noTail(i,"a method of another assembly")
+  w=self~at("PREFIX"); constrained=.false
+  if w\==.nil then constrained=(wordpos("constrained.",w)>0)
+  if virtual then if \o~instance then self~badTypes("of" o~signature", which is no instance method")
+  n=o~paramTypes~items; if o~instance then n=n+1
+  waiting=self~at("PENDING"); frame=self~at("FRAME")~number
+  if waiting\==.nil then if waiting[1]\=i~address | waiting[5]\=frame then waiting=.nil
+  if waiting\==.nil then do                   /* this call waited for ToString of one argument: it is the text now */
+    args=waiting[2]~copy; args[waiting[3]]=self~pop
+    self~set("PENDING",waiting[4])             /* a call that waited outside this one waits again */
+  end
+  else do
+    args=.array~new(n)
+    do k=n to 1 by -1; args[k]=self~pop; end
+  end
+  if virtual then do
+    /* constrained. T callvirt (III.2.1): the object is a pointer to a value of type T; the surroundings read through it */
+    if constrained then do
+      if args[1]~kind\=="&" then if args[1]~kind\=="O" then self~badTypes("after constrained. needs a pointer or an object for" o~signature)
+      named=self~at("CONSTRAINED")
+      if args[1]~kind=="&" then if named\==.nil then if program~isEnum(named) then do
+        /* an enum of the program: III.2.1 says the value is boxed and the method of the object is called (dev7) */
+        args[1]=.CilValue~new("O",self~heap~newBox(named,self~placeGet(self~placeOfPointer(args[1]))))
+      end
+      if args[1]~kind=="&" then do
+        /* a pointer to a struct of the program: its own method if it has one; else the value is boxed and the method of the object is asked */
+        parse value o~name with . "::" member
+        own=self~ownMethod(args[1],member"("o~paramTypes~toString("L",",")")")
+        if own\==.nil then do; self~enterWith(i,own,args); return; end
+        if cilTypeBytes(args[1]~v~type)=0 then if args[1]~v~type~left(10)\=="valuetype " then call fault "NOT_MODELLED","constrained. on a pointer to" self~typeText(args[1]~v~type),"Pointers to integers, bool, char and structs are modelled."
+      end
+    end
+    else if args[1]~kind\=="O" then self~badTypes("needs an object for" o~signature", and the stack has" args[1]~kindName)
+    if args[1]~kind=="O" then if args[1]~v=0 then self~throw("System.NullReferenceException","the object of" o~signature "is null")
+  end
+  /* A method of System.Object on an object of a class of the program: the class may have its own (dev4). */
+  if virtual then do                           /* and of an exception class, from dev5: get_Message of its own */
+    parse value o~name with . "::" member
+    own=self~ownMethod(args[1],member"("o~paramTypes~toString("L",",")")")
+    if own\==.nil then do; self~enterWith(i,own,args); return; end
+  end
+  /* Where the surroundings make a text of an object, an object of the program is asked for its ToString first:
+     the call waits, ToString runs as a method of the program, and the call is done again with the text. */
+  parse value o~name with . "::" member
+  if wordpos(o~name,"System.Console::WriteLine System.Console::Write System.String::Concat System.String::Format")>0 | member=="AppendFormatted" then do k=1 to args~items
+    if args[k]~kind\=="O" & args[k]~kind\=="S" then iterate
+    own=self~ownMethod(args[k],"ToString()")
+    if own\==.nil then do
+      self~set("PENDING",.array~of(i~address,args,k,self~at("PENDING"),frame))
+      self~enterWith(i,own,.array~of(args[k]),i~address,.true)
+      return
+    end
+  end
+  r=self~environment~serve(o,args)
+  if o~returnType\=="void" then do
+    if r==.nil then call fault "INTERNAL_ERROR","the surroundings gave no value for" o~signature
+    self~push(r)
+  end
+::method ownMethod                         /* the method an object of the program has for this short signature, or .nil */
+  expose program heap
+  use arg value,shortSignature
+  if value~kind=="&" then do                   /* a pointer to a struct of the program (dev6) */
+    type=value~v~type
+    if type~left(10)\=="valuetype " then return .nil
+    return program~findUp(type~substr(11),shortSignature)
+  end
+  if value~kind=="S" then return program~findUp(value~v~baseName,shortSignature)      /* a struct that is on the stack */
+  if value~kind\=="O" then return .nil
+  if value~v=0 then return .nil
+  type=heap~object(value~v)~type
+  if type~left(14)=="box valuetype " then return program~findUp(type~substr(15),shortSignature)   /* a struct in a box */
+  if type~left(6)\=="class " then return .nil
+  return program~findUp(type~substr(7),shortSignature)
+/* A method of a value type gets a pointer to the value (I.8.6.1.5).  A struct that is on the stack is put in a place of
+   its own; a struct in a box is where the box keeps it. */
+::method thisOfValue
+  expose heap
+  use arg given
+  v=given[1]; place=.nil
+  if v~kind=="S" then do
+    t=self~at("TEMPS"); if t==.nil then t=0
+    t=t+1; self~set("TEMPS",t)
+    self~set("TMP."t,v)
+    place=.CilPlace~new(self,"TMP."t,"valuetype" v~v~typeName,"a copy of a" v~v~typeName,0)
+  end
+  if v~kind=="O" then if v~v\=0 then do
+    type=heap~object(v~v)~type
+    if type~left(14)=="box valuetype " then place=.CilPlace~new(heap,"V."v~v,type~substr(5),"the" type~substr(15) "in box" v~v,0)
+  end
+  if place==.nil then return given
+  new=given~copy; new[1]=.CilValue~new("&",place)
+  return new
+::method noTail
+  use arg i,what
+  w=self~at("PREFIX")
+  if w\==.nil then if wordpos("tail.",w)>0 then call fault "NOT_MODELLED","tail. before a call of" what,"tail. before a call of a method of the program is modelled."
+::method enter
+  use arg i,m
+  n=m~argTypes~items
+  args=.array~new(n)
+  do k=n to 1 by -1; args[k]=self~pop; end
+  self~enterWith(i,m,args)
+/* A method of the program is entered with these values.  returnPc: where it comes back to, when that is not the
+   instruction behind i.  plain: tail. does not apply (the chip calls, not the program). */
+::method enterWith
+  expose frameLimit program
+  use arg i,m,given,returnPc=(-1),plain=.false
+  if m~codeSize=0 then call fault "NOT_MODELLED","a call of" m~signature", which has no body of CIL (abstract, or code of the machine)","Methods with a body of CIL are run."
+  old=self~at("FRAME")
+  n=m~argTypes~items
+  if given~items\=n then call fault "INTERNAL_ERROR",m~signature "takes" n "value(s) and was given" given~items
+  if n>0 then if m~hasThis then if m~argTypes[1]~left(10)=="valuetype " then given=self~thisOfValue(given)
+  args=.array~new(n)
+  do k=1 to n
+    v=given[k]
+    new=cilStore(v,m~argTypes[k])
+    if new==.nil then self~badTypes("gives" v~kindName "as argument" k-1 "of" m~signature", which is" self~typeText(m~argTypes[k]))
+    args[k]=new
+  end
+  line=0
+  if i\==.nil then do
+    line=self~machine~line
+    if returnPc<0 then returnPc=i~address+i~length
+  end
+  w=self~at("PREFIX"); tail=.false
+  if w\==.nil then if \plain then tail=(wordpos("tail.",w)>0)
+  serial=self~at("SERIAL")+1
+  if tail then do                              /* III.2.4: the frame of the caller goes before the callee runs */
+    if self~at("SP")\=0 then call fault "BAD_PREFIX","tail. call with" self~at("SP") "value(s) on the stack beside the arguments","III.2.4: the stack holds only the arguments of the call."
+    next=self~instructionAt(i~address+i~length)
+    if next~mnemonic\=="ret" then call fault "BAD_PREFIX","tail. call that is followed by" next~mnemonic,"III.2.4: the instruction after it is ret."
+    self~release(old)
+    f=.CilFrame~new(old~parent,m,serial,old~returnPc,old~callerStack,old~callerDepth,line,old~depth,old~callSite)
+  end
+  else do
+    if old~depth>=frameLimit then self~throw("System.StackOverflowException",old~depth "methods are running, each called by the one before")
+    site=-1; if i\==.nil then site=i~address
+    f=.CilFrame~new(old,m,serial,returnPc,self~at("ES"),self~at("SP"),line,old~depth+1,site)
+  end
+  self~set("SERIAL",serial); self~set("LIVE."serial,1); self~set("FRAME",f)
+  do k=1 to n; self~set("A."serial"."k-1,args[k]); end
+  self~enterLocals(m,serial)
+  self~set("ES",.nil); self~set("SP",0); self~set("PC",m~address)
+::method release                           /* the arguments and local variables of a frame go with it */
+  use arg f
+  m=f~method; s=f~number
+  do k=0 to m~argTypes~items-1; if self~at("A."s"."k)\==.nil then self~set("A."s"."k,.nil); end
+  do k=0 to m~localTypes~items-1; if self~at("L."s"."k)\==.nil then self~set("L."s"."k,.nil); end
+  self~set("LIVE."s,.nil)
+::method op_ret
+  use arg i
+  f=self~at("FRAME"); m=f~method
+  value=.nil
+  if m~returnType\=="void" then do
+    v=self~pop
+    value=cilStore(v,m~returnType)
+    if value==.nil then self~badTypes("returns" v~kindName "from" m~name", which returns" self~typeText(m~returnType))
+  end
+  if self~at("SP")\=0 then call fault "BAD_RETURN","ret from" m~name "with" self~at("SP") "value(s) left on the evaluation stack","III.3.56: the stack holds the value that is returned and nothing else."
+  self~release(f)
+  self~set("FRAME",f~parent); self~set("ES",f~callerStack); self~set("SP",f~callerDepth); self~set("PC",f~returnPc)
+  if f~parent==.nil then self~set("RESULT",value)
+  else if value\==.nil then self~push(value)
+
+/* ---------- classes and objects (dev4) ---------- */
+/* II.10.5.3: the initializer of a class (.cctor) runs once, before the class is used.  When it has to run now, it is
+   entered and comes back to the instruction that needed it, which is then done again.  -> .true: it was started. */
+::method initClass
+  expose program
+  use arg i,name,returnPc=(-1)
+  if self~at("INIT."name)\==.nil then return .false
+  m=program~initializerOf(name)
+  if m==.nil then return .false
+  self~set("INIT."name,1)
+  if i\==.nil then returnPc=i~address
+  self~enterWith(i,m,.array~new,returnPc,.true)
+  return .true
+::method initForUse                        /* before a static method or a constructor: only a class without beforefieldinit must be ready */
+  expose program
+  use arg i,name
+  c=program~classes[name]
+  if c==.nil then return .false
+  if c~beforeFieldInit then return .false
+  return self~initClass(i,name)
+::method op_newobj
+  expose program heap
+  use arg i
+  m=program~methods[i~operand]
+  if m==.nil then do
+    o=program~outsideMethods[i~operand]
+    if o==.nil then call fault "BAD_TOKEN","newobj names the token 0x"d2x(i~operand,8)", which is no method of this program"
+    parse value o~name with type "::" .
+    if o~signature=="System.Object::.ctor()" then do
+      self~push(.CilValue~new("O",heap~newObject("System.Object")))
+      return
+    end
+    if self~environment~makes(type) then do      /* a collection (dev6): the surroundings keep what is in it */
+      n=o~paramTypes~items
+      args=.array~new(n+1)
+      do k=n+1 to 2 by -1; args[k]=self~pop; end
+      args[1]=.CilValue~new("O",heap~newObject(type))
+      self~environment~serve(o,args)
+      self~push(args[1])
+      return
+    end
+    if cilBaseParent(type)=="" then call fault "NOT_MODELLED","newobj" o~signature": an object of a class of another assembly","Objects of the classes of the program, of System.Object, of the exception classes, and List and Dictionary are made."
+    n=o~paramTypes~items                         /* an exception of the base library (dev5): the surroundings are its constructor */
+    args=.array~new(n+1)
+    do k=n+1 to 2 by -1; args[k]=self~pop; end
+    args[1]=.CilValue~new("O",heap~newObject(type))
+    self~environment~serve(o,args)
+    self~push(args[1])
+    return
+  end
+  c=program~classes[m~owner]
+  if c==.nil | \m~hasThis then self~badTypes("of" m~signature", which is no constructor of a class")
+  if c~isInterface then self~badTypes("of an interface")
+  if self~initForUse(i,m~owner) then return
+  n=m~argTypes~items-1
+  args=.array~new(n+1)
+  do k=n+1 to 2 by -1; args[k]=self~pop; end
+  if c~isValueType then do                     /* III.4.21: a value type is made in a place of its own and is the value on the stack */
+    t=self~at("TEMPS"); if t==.nil then t=0
+    t=t+1; self~set("TEMPS",t)
+    self~set("TMP."t,cilZero("valuetype" m~owner))
+    args[1]=.CilValue~new("&",.CilPlace~new(self,"TMP."t,"valuetype" m~owner,"a new" m~owner,0))
+    self~push(.CilValue~new("T","TMP."t))
+    self~enterWith(i,m,args)
+    return
+  end
+  args[1]=.CilValue~new("O",heap~newObject(m~owner))
+  self~push(args[1])                           /* the constructor returns nothing: the object stays for the caller */
+  self~enterWith(i,m,args)
+::method fieldOf
+  expose program
+  use arg i
+  f=program~fieldInfo[i~operand]
+  if f\==.nil then return f
+  if program~fields[i~operand]\==.nil then call fault "NOT_MODELLED",i~mnemonic "of" program~fields[i~operand]", a field of another assembly","Fields of the classes of the program are modelled."
+  call fault "BAD_TOKEN",i~mnemonic "names the token 0x"d2x(i~operand,8)", which is no field of this program"
+::method objectFor                         /* the object a field instruction works on: its number */
+  use arg i,f,r
+  if r~kind\=="O" then self~badTypes("needs an object for the field" f~key", and the stack has" r~kindName)
+  if r~v=0 then self~throw("System.NullReferenceException","the field" f~key "of null")
+  return r~v
+::method op_ldfld                          /* ldfld and ldflda (III.4.10, III.4.11) */
+  expose heap
+  use arg i
+  f=self~fieldOf(i)
+  if f~static then call fault "NOT_MODELLED",i~mnemonic "of the static field" f~key,"ldsfld and ldsflda read a static field."
+  r=self~pop
+  if r~kind=="S" then do                       /* a struct on the stack (dev6) */
+    if i~p1 then self~badTypes("needs a pointer or an object, and the stack has a struct")
+    v=r~v~field(f~key)
+    if v==.nil then v=cilZero(f~type)
+    if v==.nil then call fault "NOT_MODELLED","a field of type" self~typeText(f~type) "("f~key")",self~modelledTypes
+    self~push(v); return
+  end
+  if r~kind=="&" then do                       /* a pointer to a struct: the field is a place in it */
+    inner=.CilPlace~new(.nil,f~key,f~type,"the field" f~key "of" self~placeOfPointer(r)~what,r~v~frame,r~v)
+    if i~p1 then do; self~push(.CilValue~new("&",inner)); return; end
+    self~push(self~placeGet(inner)); return
+  end
+  n=self~objectFor(i,f,r)
+  if i~p1 then do
+    self~push(.CilValue~new("&",.CilPlace~new(heap,"F."n"."f~key,f~type,"the field" f~key "of object" n,0)))
+    return
+  end
+  v=heap~field(n,f~key,f~type)
+  if v==.nil then call fault "NOT_MODELLED","a field of type" self~typeText(f~type) "("f~key")",self~modelledTypes
+  self~push(v)
+::method op_stfld
+  expose heap
+  use arg i
+  f=self~fieldOf(i)
+  v=self~pop
+  r=self~pop
+  new=cilStore(v,f~type)
+  if new==.nil then self~badTypes("stores" v~kindName "in the field" f~key", which is" self~typeText(f~type))
+  if r~kind=="&" then do                       /* a field of a struct: the struct with that field changed is stored (dev6) */
+    place=self~placeOfPointer(r)
+    .CilPlace~new(.nil,f~key,f~type,"the field" f~key,place~frame,place)~put(new)
+    return
+  end
+  n=self~objectFor(i,f,r)
+  heap~setField(n,f~key,new)
+::method op_ldsfld                         /* ldsfld and ldsflda (III.4.14, III.4.15) */
+  expose heap
+  use arg i
+  f=self~fieldOf(i)
+  if self~initClass(i,f~owner) then return
+  if i~p1==.true then do
+    self~push(.CilValue~new("&",.CilPlace~new(heap,"S."f~key,f~type,"the static field" f~key,0)))
+    return
+  end
+  v=heap~static(f~key,f~type)
+  if v==.nil then call fault "NOT_MODELLED","a static field of type" self~typeText(f~type) "("f~key")",self~modelledTypes
+  self~push(v)
+::method op_stsfld
+  expose heap
+  use arg i
+  f=self~fieldOf(i)
+  if self~initClass(i,f~owner) then return
+  v=self~pop
+  new=cilStore(v,f~type)
+  if new==.nil then self~badTypes("stores" v~kindName "in the static field" f~key", which is" self~typeText(f~type))
+  heap~setStatic(f~key,new)
+::method typeOf                            /* the type a token names */
+  expose program
+  use arg i
+  t=program~types[i~operand]
+  if t==.nil then call fault "BAD_TOKEN",i~mnemonic "names the token 0x"d2x(i~operand,8)", which is no type of this program"
+  return t
+::method isType                            /* is object n of this type (I.8.7: its own, one it comes from, an interface it has)? */
+  expose program heap
+  use arg n,target
+  if target=="object" | target=="class System.Object" then return .true
+  type=heap~object(n)~type
+  if type==target then return .true
+  if type~left(4)=="box " then do
+    if type~substr(5)==target | target=="class System.ValueType" then return .true
+    /* a struct of the program in a box: an interface the struct has; an enum is a System.Enum (dev6) */
+    if type~left(14)=="box valuetype " then if target~left(6)=="class " then return program~isA(type~substr(15),target~substr(7))
+    return .false
+  end
+  if type~right(2)=="[]" then return target=="class System.Array"
+  if type~left(6)=="class " then if target~left(6)=="class " then return program~isA(type~substr(7),target~substr(7))
+  return .false
+::method op_isinst                         /* isinst, and castclass which throws where isinst gives null (III.4.6, III.4.3) */
+  use arg i
+  target=self~typeOf(i)
+  r=self~pop
+  if r~kind\=="O" then self~badTypes("needs an object, and the stack has" r~kindName)
+  if r~v=0 then do; self~push(r); return; end
+  if self~isType(r~v,target) then do; self~push(r); return; end
+  if i~p1 then self~throw("System.InvalidCastException",self~heap~describe(r~v) "is no" self~typeText(target),self~castText(r~v,target))
+  self~push(.CilValue~new("O",0))
+::method castText                          /* what the .NET runtime says when a cast fails (read from its output) */
+  expose heap
+  use arg n,target
+  return "Unable to cast object of type '"cilRuntimeName(heap~object(n)~type)"' to type '"cilRuntimeName(target)"'."
+::method op_box                            /* III.4.1 */
+  expose heap
+  use arg i
+  type=self~typeOf(i)
+  v=self~pop
+  if cilIsReference(type) then do; self~push(v); return; end
+  if type~left(10)=="valuetype " then do       /* a struct, or an enum of the program (dev6) */
+    c=self~program~classes[type~substr(11)]
+    if v~kind\=="S" then do
+      if c==.nil then call fault "NOT_MODELLED","box of" v~kindName "as" self~typeText(type),"Structs and enums of the program are boxed."
+      if c~parent\=="System.Enum" then self~badTypes("boxes" v~kindName "as" self~typeText(type))
+    end
+    self~push(.CilValue~new("O",heap~newBox(type,v))); return
+  end
+  if cilTypeBytes(type)=0 then if type~left(5)\=="float" then call fault "NOT_MODELLED","box of" self~typeText(type),"Integers, floats, bool, char, structs and enums are boxed."
+  new=cilStore(v,type)
+  if new==.nil then self~badTypes("boxes" v~kindName "as" type)
+  self~push(.CilValue~new("O",heap~newBox(type,new)))
+::method op_unbox_any                      /* III.4.33 */
+  expose heap
+  use arg i
+  type=self~typeOf(i)
+  r=self~pop
+  if r~kind\=="O" then self~badTypes("needs an object, and the stack has" r~kindName)
+  if cilIsReference(type) then do              /* for a reference type it is castclass */
+    if r~v\=0 then if \self~isType(r~v,type) then self~throw("System.InvalidCastException",heap~describe(r~v) "is no" self~typeText(type),self~castText(r~v,type))
+    self~push(r); return
+  end
+  if r~v=0 then self~throw("System.NullReferenceException","unbox.any of null")
+  if heap~object(r~v)~type\=="box" type then self~throw("System.InvalidCastException",heap~describe(r~v) "is no boxed" self~typeText(type),self~castText(r~v,type))
+  self~push(heap~boxed(r~v))
+
+/* ---------- value types through pointers (dev6) ---------- */
+::method op_initobj                        /* III.4.5: the place gets the zero of the type */
+  use arg i
+  type=self~program~storageOf(self~typeOf(i))
+  place=self~placeOfPointer(self~pop)
+  z=cilZero(type)
+  if z==.nil then call fault "NOT_MODELLED","initobj of" self~typeText(type),self~modelledTypes
+  place~put(z)
+::method op_ldobj                          /* III.4.13: the value a pointer points to */
+  use arg i
+  type=self~typeOf(i)
+  self~push(self~placeGet(self~placeOfPointer(self~pop)))
+::method op_stobj                          /* III.4.29 */
+  use arg i
+  type=self~typeOf(i)
+  v=self~pop
+  place=self~placeOfPointer(self~pop)
+  new=cilStore(v,place~type)
+  if new==.nil then self~badTypes("stores" v~kindName "in" place~what", which is" self~typeText(place~type))
+  place~put(new)
+::method op_cpobj                          /* III.4.4 */
+  use arg i
+  type=self~typeOf(i)
+  from=self~placeOfPointer(self~pop)
+  target=self~placeOfPointer(self~pop)
+  target~put(self~placeGet(from))
+
+/* ---------- strings and arrays ---------- */
+::method op_ldstr
+  expose program heap
+  use arg i
+  text=program~strings[i~operand]
+  if text==.nil then call fault "BAD_TOKEN","ldstr names the token 0x"d2x(i~operand,8)", which is no string of this program"
+  self~push(.CilValue~new("O",heap~literal(i~operand,text)))
+/* ldtoken (III.4.17).  dev2 has the one use a compiler makes of it most: the handle of a field that holds the first
+   values of an array, for RuntimeHelpers.InitializeArray. */
+::method op_ldtoken
+  expose program
+  use arg i
+  if program~fieldData[i~operand]==.nil then call fault "NOT_MODELLED","ldtoken of 0x"d2x(i~operand,8)": only the handle of a field with data (the first values of an array) is modelled","Handles of types and of methods come in a later release."
+  self~push(.CilValue~new("H",i~operand))
+::method op_newarr
+  expose program heap
+  use arg i
+  type=program~types[i~operand]
+  if type==.nil then call fault "BAD_TOKEN","newarr names the token 0x"d2x(i~operand,8)", which is no type of this program"
+  type=program~storageOf(type)                 /* an array of an enum keeps the integers */
+  if cilZero(type)==.nil then call fault "NOT_MODELLED","an array of" self~typeText(type),self~modelledTypes
+  n=self~pop
+  if n~kind\=="I4" then if n~kind\=="I" then self~badTypes("needs the number of elements as int32 or native int, and the stack has" n~kindName)
+  if n~v<0 then self~throw("System.OverflowException","an array of" n~v "elements")
+  self~push(.CilValue~new("O",heap~newArray(type,n~v)))
+::method arrayOf                           /* the CilObject of an array reference, or the exception */
+  expose heap
+  use arg r
+  if r~kind\=="O" then self~badTypes("needs an array, and the stack has" r~kindName)
+  if r~v=0 then self~throw("System.NullReferenceException","the array is null")
+  o=heap~object(r~v)
+  if o~elementType=="" then self~badTypes("needs an array, and the object is a" o~type)
+  return o
+::method op_ldlen
+  r=self~pop
+  self~push(.CilValue~new("I",self~arrayOf(r)~length))
+::method elementAt                         /* array and index from the stack -> array(number of the object, index, element type) */
+  expose program
+  use arg i,index,r
+  o=self~arrayOf(r)
+  if index~kind\=="I4" then if index~kind\=="I" then self~badTypes("needs the index as int32 or native int, and the stack has" index~kindName)
+  if index~v<0 | index~v>=o~length then self~throw("System.IndexOutOfRangeException","index" index~v "in an array of" o~length)
+  type=o~elementType
+  select
+    when i~p1=="token" then do
+      want=program~types[i~operand]
+      if want==.nil then call fault "BAD_TOKEN",i~mnemonic "names the token 0x"d2x(i~operand,8)", which is no type of this program"
+      want=program~storageOf(want)
+      if want\==type then call fault "BAD_ARRAY_TYPE",i~mnemonic self~typeText(want) "on an array of" self~typeText(type)
+    end
+    when i~p1=="ref" then if \cilIsReference(type) then call fault "BAD_ARRAY_TYPE",i~mnemonic "on an array of" self~typeText(type)
+    otherwise
+      same=(cilTypeBytes(type)=cilTypeBytes(i~p1))
+      if i~p1~left(5)=="float" | type~left(5)=="float" then same=(type==i~p1)
+      if same then if cilTypeBytes(type)=8 then same=((i~p1=="native int")==(type~left(6)=="native"))
+      if \same then call fault "BAD_ARRAY_TYPE",i~mnemonic "on an array of" self~typeText(type),"The instruction must name the size and the kind of the elements."
+  end
+  return .array~of(r~v,index~v,type)
+/* ldelema (III.4.9): a managed pointer to an element.  The pointer names the element in the heap, so a store through it
+   is a change of the heap on the tape. */
+::method op_ldelema
+  expose heap program
+  use arg i
+  index=self~pop; r=self~pop
+  o=self~arrayOf(r)
+  if index~kind\=="I4" then if index~kind\=="I" then self~badTypes("needs the index as int32 or native int, and the stack has" index~kindName)
+  if index~v<0 | index~v>=o~length then self~throw("System.IndexOutOfRangeException","index" index~v "in an array of" o~length)
+  want=program~types[i~operand]
+  if want==.nil then call fault "BAD_TOKEN","ldelema names the token 0x"d2x(i~operand,8)", which is no type of this program"
+  want=program~storageOf(want)
+  if want\==o~elementType then do
+    if cilIsReference(want) & cilIsReference(o~elementType) then self~throw("System.ArrayTypeMismatchException","ldelema" self~typeText(want) "on an array of" self~typeText(o~elementType))
+    call fault "BAD_ARRAY_TYPE","ldelema" self~typeText(want) "on an array of" self~typeText(o~elementType),"The instruction must name the type of the elements."
+  end
+  self~push(.CilValue~new("&",.CilPlace~new(heap,"E."r~v"."index~v,o~elementType,"element" index~v "of array" r~v,0)))
+::method op_ldelem
+  expose heap
+  use arg i
+  index=self~pop; r=self~pop
+  e=self~elementAt(i,index,r)
+  v=heap~element(e[1],e[2])
+  if i~p1=="token" | i~p1=="ref" | cilTypeBytes(e[3])=8 | e[3]~left(5)=="float" then do; self~push(v); return; end
+  n=cilTypeBytes(i~p1); raw=wrap(v~v,n)
+  if n=4 | cilTypeSigned(i~p1) then self~push(.CilValue~new("I4",signed(raw,n)))
+  else self~push(.CilValue~new("I4",raw))
+::method op_stelem
+  expose heap
+  use arg i
+  v=self~pop; index=self~pop; r=self~pop
+  e=self~elementAt(i,index,r)
+  new=cilStore(v,e[3])
+  if new==.nil then self~badTypes("stores" v~kindName "in an element of" self~typeText(e[3])"[]")
+  heap~setElement(e[1],e[2],new)

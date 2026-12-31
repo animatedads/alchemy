@@ -1,0 +1,82 @@
+{
+ "kind": "article",
+ "id": "dotnet.numbers",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev8",
+ "title": "Floating point, Math, the formats of numbers: exact to the last bit, and measured on the runtime first",
+ "section": "architecture",
+ "summary": "A float is a CilValue of kind R4 (float32) or R8 (float64) whose value is the IEEE 754 bit pattern as a whole number. The stack type F of the standard is one of the two: two float32 give a float32, a float32 that meets a float64 is widened first; that is what the .NET runtime does (16777216f + 1f is 16777216). Add, subtract, multiply, divide, the square root, comparing and float32 to float64 are done by AsmFloat.cls of oorexx_asm_machine, required as it is and not copied; its NaN rules are those of SSE, which the .NET runtime uses on x64. CilFloat.cls adds what the CLI needs beyond that, all with whole numbers and exact fractions: the remainder (fmod, always exact), floor, ceiling, truncate, round to even, the whole number in a float, the nearest float to a fraction (for text to float, and int64 to float32 in one rounding), the text of a float, the F and N formats, Double.Parse. The text of a float is the fewest digits that give the same float back, of those the nearest, of two as near the one with the even last digit; plain when at most 17 digits (float32: 9) stand before the point and at most 3 zeros behind it, else 1.5E+17; -0 is written. The F format rounds the exact value, a tie to the even digit: 0.125 is 0.12. conv of a float to an integer goes toward zero; when it does not fit, the standard leaves the result open and from 0.1-dev8 it is what the .NET runtime the program is run as gives (article dotnet.personality); conv.ovf throws OverflowException. ckfinite throws OverflowException, as the runtime does. CilNumbers.cls has Math.Sqrt, Abs, Floor, Ceiling, Truncate, Round, Max, Min, Sign; Double and Single Parse, TryParse, IsNaN, IsInfinity, Equals; Int32 and Int64 Parse and TryParse; Convert.ToInt32(double), ToDouble, ToInt32(string); ToString with F, N, D, X; the width of a hole. Numbers are written as the culture without a country writes them.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Never do arithmetic on the bits of a float with Rexx numbers: .CilFloat (AsmFloat) or the routines of CilFloat.cls",
+  "A text of the base library for a number is written here only after the .NET runtime printed it (tests/assemblies/csharp9.cs)",
+  "What the C library of the machine computes (Math.Pow, Sin, Cos, Log, Exp) is refused by name until 0.1-dev9, which gives the correctly rounded result: one defined answer, with a count of how often the host differs",
+  "After a change to CilFloat.cls run part F of the witness with new seeds; it compares bit patterns with the runtime",
+  "A float goes back on the tape like every value: it is immutable state",
+  "AsmFloat.cls belongs to the lane rexxmas-asm; .CilFloat is the one place that calls it"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/circle.il",
+  "rexx cil.rex run tests/assemblies/csharp9.dll",
+  "rexx cil.rex run tests/assemblies/csharp10.dll -- pow",
+  "say cilFloatText(cilFloatParse('0.1',8),8); say cilFloatParse('0.1',8)~d2x",
+  "say .CilFloat~binary('ADD',a,b,8); say .CilFloat~compare(a,b,8)",
+  "rexx tests/witness/real_dotnet.rex /path/to/dotnet-root /tmp/work 2500 7"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilFloat.cls",
+   "sha256": "7298b8b057ecfdfdb53766c7215c6a44d6de91a85226e3f19a39a10416fe8611",
+   "claim": "the remainder, the nearest float to a fraction, the text of a float, the formats, Parse"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilNumbers.cls",
+   "sha256": "30259b9095c81089f6164db8773d8faab76d6f93b64dae16b28e7aaf2999a289",
+   "claim": "Math, Double, Single, Int32, Int64, Convert, formats, widths"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilCpu.cls",
+   "sha256": "a38382148c6122241862c856d23b6f3fa309c87567fbef49798f92e0a735d96a",
+   "claim": "the float instructions: floatBinary, floatRelated, floatToInteger, op_convr, op_ckfinite"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/src/CilCore.cls",
+   "sha256": "dcbe23114dca5fc6bc6abf428741f98d354c1c9cb2b9aba43e36bfb693412947",
+   "claim": "the kinds R4 and R8, cilStore, cilZero, enumText"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/examples/circle.il",
+   "sha256": "359e7822dd22214d0c4efbecd71e0d8a59ef1422f9000b2bfe3b1d5a29463508",
+   "claim": "floats in source"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/assemblies/csharp9.cs",
+   "sha256": "b5e4d382934a0426075ccccc7baaa167f64ee12ff59d227a5693c5abf8624d28",
+   "claim": "what was asked of the runtime"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/assemblies/csharp9.expected",
+   "sha256": "86076ece61d7257d4cb6923a0969f27a8b311009e196e3aa7281bf982719bf32",
+   "claim": "what the runtime printed: 138 lines"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/assemblies/csharp10.cs",
+   "sha256": "8b92200530dc849a62690678f509c4f49614701adfdd1086111ea8106819933b",
+   "claim": "one case at the edge per argument"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/answers.txt",
+   "sha256": "596c5cbbc600c3fbe7baed8608610132cefa5eb3d5614dd47dfc6c656d446411",
+   "claim": "50 float programs among the 142, each run on the runtime too"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev8/tests/witness/real_dotnet.rex",
+   "sha256": "728f41c0a0f2a227c13c46c9e914852f9c5dbbe9b9c4a9c4ce6216fc5ddd66e4",
+   "claim": "part F: random float operations"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "339 suite checks, 105 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 153 programs, 29 exceptions, 2500 random integer operations and 2500 random float operations; 10 assemblies of ilasm and 11 of the C# compiler run as on the runtime; 6 planted defects in the dev8 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
