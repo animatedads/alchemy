@@ -1,0 +1,42 @@
+/* ---- Ringside's own checks begin here ---- */
+.local~more=0; .local~person=0
+say "2 the person switches a cage on; Ringside finds what is here"
+l=.json~fromJson(web("tools/list","{}",at))["result"]["tools"]; n=0; m=0; do t over l; if t["name"]~left(5)=="cage." then n=n+1; if t["name"]~left(9)=="ringside." then m=m+1; end; call same "RC01 the tools of both",n m,"23 12"
+g=mcp("ringside.guide",at); call same "RC01 guide says what can be documented here",(g["text"]~pos("here now: a Steel Cage (cage).")>0) (g["text"]~pos("a web site (url)")>0),"1 0"
+r=mcp("open",at,"from","pair"); d=r["design"]; r=mcp("start",at,"design",d); do 200; r=mcp("state",at,"design",d); if r["state"]\=="STARTING" then leave; call SysSleep .2; end; call same "the cage stands",r["state"],"UP"
+r=mcp("ringside.open",at,"book","shop","url","https://example.org/","product","The shop system"); call same "RC02 a web site without the browser plugin",r["code"] (r["detail"]~pos("browser")>0),"PLUGIN_UNAVAILABLE 1"
+r=mcp("ringside.open",at,"book","shop","url","https://example.org/","cage",d,"product","The shop system"); call same "RC02 not both",r["code"],"INVALID_ARGUMENT"
+r=mcp("ringside.open",at,"book","shop","cage",d,"product","The shop system","reader","For the clerks and the operators of NODEA and NODEB."); call same "RC02 a book for the cage",r["state"],"OK"
+say "3 a task at a terminal: the clerk signs on"
+r=rs("begin",at,"book","shop","title","Sign on as a clerk","goal","You reach the shop system from a terminal."); call same "RC03 begin",r["state"],"OK"
+r=rs("step",at,"book","shop","verb","open","at","CLERK","value","10.0.10.100"); call same "RC03 the terminal connects",r["text"]~left(10),"WRITTEN 1."; r=rs("expect",at,"book","shop","words","Sign On")
+r=rs("step",at,"book","shop","verb","type","label","User","value","CLERK1"); u=r["text"]; r=rs("step",at,"book","shop","verb","type","label","Password","value",""); p=r["text"]
+call same "RC03 the user is typed, the password by the desk",(u~pos("CLERK1")>0) (p~left(10)=="WRITTEN 3.") (p~pos("SESAME")=0),"1 1 1"
+r=rs("step",at,"book","shop","verb","press","value","ENTER"); r2=rs("expect",at,"book","shop","words","Main Menu"); r3=rs("end",at,"book","shop")
+call same "RC03 signed on, and kept",(r["text"]~left(10)=="WRITTEN 4.") r2["state"] r3["state"],"1 OK OK"
+say "4 a task at a console, and what is refused"
+r=rs("begin",at,"book","shop","title","Put a part into stock","goal","The part is in the table STOCK.")
+r=rs("step",at,"book","shop","verb","dance","at","NODEA","value","x"); call same "RC09 a verb that a cage does not know",r["state"] (r["text"]~pos("open type press line happen")>0),"REFUSED 1"
+r=rs("step",at,"book","shop","verb","line","at","NOBODY","value","DSPLIBL"); call same "RC09 a machine that is not there",r["state"],"REFUSED"
+r=rs("step",at,"book","shop","verb","line","at","NODEA","value","RUNSQL SQL('INSERT INTO SHOPHA/STOCK VALUES(''BOLT'', 10)')"); call same "RC04 a command at the console",r["text"]~left(10),"WRITTEN 1."
+r=rs("step",at,"book","shop","verb","line","at","NODEA","value","RUNSQL SQL('SELECT * FROM SHOPHA/STOCK')"); r2=rs("expect",at,"book","shop","words","No such words here"); r3=rs("expect",at,"book","shop","words","BOLT"); r4=rs("end",at,"book","shop")
+call same "RC04 what is seen, and only that",r2["state"] r3["state"] r4["state"],"REFUSED OK OK"
+say "5 a recovery plan: the disaster first"
+r=rs("begin",at,"book","shop","title","NODEA has lost its power","goal","The clerks work on at NODEB.","kind","runbook")
+r=rs("step",at,"book","shop","verb","happen","value","power off NODEA"); call same "RC16 the disaster happens",r["text"]~left(10),"WRITTEN 1."
+r=rs("step",at,"book","shop","verb","line","at","NODEB","value","DSPCLUINF"); r2=rs("expect",at,"book","shop","words","PARTITION")
+r=rs("step",at,"book","shop","verb","line","at","NODEB","value","CHGCLUNODE SHOPCLU NODEA *CHGSTS"); r=rs("step",at,"book","shop","verb","line","at","NODEB","value","VRYCFG IASP1 *DEV *ON"); r=rs("step",at,"book","shop","verb","line","at","NODEB","value","STRTCPIFC '10.0.10.100'")
+r=rs("step",at,"book","shop","verb","open","at","CLERK","value","10.0.10.100"); r3=rs("expect",at,"book","shop","words","NODEB"); r4=rs("end",at,"book","shop")
+call same "RC16 the partner is seen as lost, the shop is brought to NODEB, a clerk reaches it",r2["state"] (r["text"]~left(10)=="WRITTEN 6.") r3["state"] r4["state"],"OK 1 OK OK"
+r=rs("begin",at,"book","shop","title","Scratch","goal","G"); r=rs("step",at,"book","shop","verb","line","at","NODEA","value","DSPCLUINF"); r2=rs("drop",at,"book","shop")
+call same "RC13 begin makes the cage as it was when it was switched on: NODEA has its power again",(r["text"]~pos("WRITTEN 1.")>0) (r["text"]~space~pos("NODEA ACTIVE")>0) r2["state"],"1 1 OK"
+say "6 the whole again, in parts"
+.local~more=0; .local~person=0; r=rs("check",at,"book","shop"); call same "RC15 check does all three again on a fresh system, in parts, and nothing waits for a person",(r["text"]~pos("3 of 3 proven.")>0) (.more>0) .person,"1 1 0"
+md=mcp("ringside.print",at,"book","shop","form","MD")["text"]; ll=mcp("ringside.print",at,"book","shop","form","LLM")["text"]; bk=mcp("ringside.read",at,"book","shop")["text"]
+call same "RC15 the manual has the three parts",(md~pos("Sign on as a clerk")>0) (md~pos("CLERK1")>0) (md~pos("NODEA has lost its power")>0) (md~pos("CHGCLUNODE SHOPCLU NODEA *CHGSTS")>0) (ll~pos("STRTCPIFC")>0),"1 1 1 1 1"
+call same "RC14 the password is in no page and not in the book",md~countStr("SESAME")+ll~countStr("SESAME")+bk~countStr("SESAME"),0
+say "7 another customer"
+r=mcp("ringside.read",atA,"book","shop"); call same "RC08 another customer has no such book",r["code"],"NOT_FOUND"
+r=mcp("ringside.open",atA,"book","mine","cage",d,"product","x"); r=rs("begin",atA,"book","mine","title","T","goal","G"); call same "RC08 and cannot use the first one's cage",r["state"] (r["text"]~pos("NOT_FOUND")>0),"REFUSED 1"
+call same "RC10 the cage's steps are charged to the one who asked",used(tom)>1,1
+r=mcp("stop",at,"design",d)
