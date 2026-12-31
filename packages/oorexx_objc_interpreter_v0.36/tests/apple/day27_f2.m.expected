@@ -1,0 +1,22 @@
+property    ~a . ~b . ~K | 
+copyprop    ~a . ~a+ . ~K | 
+atomicget   a . ~K | ~a 
+kvc         ~a . ~K | 
+kvcarray    . ~K | ~a 
+invocation  tick . | ~K ~a 
+undo        . tick ~a . . ~K | 
+notify      tick ~a . ~K | 
+timer       . tick ~K ~a . | 
+invalidate  . ~K . | 
+delayed     . tick ~K ~a . | 
+cancelled   ~a . ~K | 
+thread      tick ~K ~a . | 
+tied        ~a . ~b . | 
+exception   caught . | ~a 
+rethrow     fin y | ~in 
+innerpool   ~q . | ~z 
+looppool    0 ~i0 ~i1 2 ~i2 | 
+returned    ~early ~early | 
+kvo         [r] [r] . ~W ~K | ~a 
+sel         ~K made . | ~made 
+operation   made . | ~made ~K ~a 

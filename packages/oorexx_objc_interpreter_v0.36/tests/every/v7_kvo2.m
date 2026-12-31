@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+@interface M2:NSObject @property(nonatomic) int n; @property(nonatomic,readonly) int twice; @end @implementation M2 -(int)twice{ return _n*2; } +(NSSet*)keyPathsForValuesAffectingTwice{ return [NSSet setWithObject:@"n"]; } @end
+@interface Ob:NSObject @end @implementation Ob -(void)observeValueForKeyPath:(NSString*)k ofObject:(id)o change:(NSDictionary*)c context:(void*)x{ printf("%s %s->%s\n",k.UTF8String,[[c[NSKeyValueChangeOldKey] description] UTF8String],[[c[NSKeyValueChangeNewKey] description] UTF8String]); } @end
+int main(){ @autoreleasepool{ M2*m=[M2 new]; Ob*o=[Ob new]; NSKeyValueObservingOptions p=NSKeyValueObservingOptionNew|NSKeyValueObservingOptionOld; [m addObserver:o forKeyPath:@"twice" options:p context:NULL]; m.n=4; [m setValue:@5 forKey:@"n"]; [m removeObserver:o forKeyPath:@"twice"]; m.n=6; printf("%d\n",m.twice); } return 0; }

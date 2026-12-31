@@ -1,0 +1,19 @@
+a + 2 * 3 == 46: Ann 1 0
+(a - 1) / 3 == 10: Dee 1 0
+kids.@count == 0 AND (a > 5 OR n == 'x'): Dee 0 1
+ANY kids.a > 10: Ann 1 0
+ALL kids.a > 10: Dee 1 0
+NONE kids.a > 10: Dee 1 0
+SUBQUERY(kids, $k, $k.a > 10).@count > 0: Ann 1 0
+n.length + 1 = 4: Ann Dee 1 0
+max:({3, a}) = 31: Dee 1 0
+1 + 2 * 3 = 7
+7 / 2 = 3
+7.0 / 2 = 3.5
+2 ** 10 = 1024
+(1 + 2) * 3 = 9
+sqrt:(16) = 4
+average:({1, 2, 4}) = 2.333333333333333
+max:({3, 9, 2}) = 9
+-3 + 5 = 2
+3 1

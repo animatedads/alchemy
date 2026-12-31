@@ -1,0 +1,7 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#import <objc/runtime.h>
+#include <string.h>
+#include <math.h>
+@interface Up:NSObject @property(atomic) NSInteger total; @property(strong) NSLock*l; @end @implementation Up -(id)init{ if((self=[super init])) _l=[NSLock new]; return self; } -(void)add:(NSInteger)n{ [self.l lock]; @try{ self.total+=n; } @finally{ [self.l unlock]; } } @end
+int main(){ @autoreleasepool{ Up*u=[Up new]; dispatch_apply(10,dispatch_get_global_queue(0,0),^(size_t i){ [u add:(NSInteger)i]; }); printf("%ld\n",(long)u.total); dispatch_queue_t q=dispatch_queue_create("s",DISPATCH_QUEUE_SERIAL); __block NSString*r=nil; dispatch_semaphore_t s=dispatch_semaphore_create(0); void(^get)(NSString*,void(^)(NSString*,NSError*))=^(NSString*k,void(^done)(NSString*,NSError*)){ dispatch_async(q,^{ if(k.length) done([k uppercaseString],nil); else done(nil,[NSError errorWithDomain:@"d" code:4 userInfo:nil]); }); }; get(@"abc",^(NSString*v,NSError*e){ r=v; dispatch_semaphore_signal(s); }); if(dispatch_semaphore_wait(s,dispatch_time(DISPATCH_TIME_NOW,(int64_t)(2*NSEC_PER_SEC)))) puts("late"); puts(r.UTF8String); get(@"",^(NSString*v,NSError*e){ printf("%ld\n",(long)e.code); dispatch_semaphore_signal(s); }); dispatch_semaphore_wait(s,DISPATCH_TIME_FOREVER); static int once; static dispatch_once_t t; for(int i=0;i<3;i++) dispatch_once(&t,^{ once++; }); printf("%d\n",once); } return 0; }
