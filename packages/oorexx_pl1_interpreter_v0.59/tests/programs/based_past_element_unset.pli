@@ -1,0 +1,8 @@
+/*# expect: REFUSE UNINITIALIZED */
+P: PROC OPTIONS(MAIN);
+ DCL A(3) CHAR(2);
+ DCL W CHAR(4) BASED(R), R PTR;
+ A(1) = 'AB';
+ R = ADDR(A(1));
+ PUT SKIP LIST(W);
+END P;
