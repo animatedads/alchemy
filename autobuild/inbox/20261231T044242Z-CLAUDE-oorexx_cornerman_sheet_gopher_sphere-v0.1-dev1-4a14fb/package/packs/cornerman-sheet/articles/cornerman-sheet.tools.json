@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-sheet.tools",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-sheet",
+ "version": "0.1-dev1",
+ "title": "The tools and the addresses",
+ "summary": "sheet.keep: facts (id, says, have, holds) and decisions (id, says, needs). sheet.set: for each fact that changed id, holds, by and have; the answer has fell, standAgain and the whole sheet. sheet.read: the sheet, version and history. sheet.sheets, sheet.forget, sheet.policy, sheet.policy_put, sheet.words. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 31 December 2026.",
+ "invariants": [
+  "Each tool takes one argument, request, with JSON text; sheets, policy and words take none. sheet.words gives examples that can be sent as they are.",
+  "By program: POST /api/sheet/read, /sheets, /policy and GET /api/sheet/words; POST /api/sheetwork/keep, /set, /forget, /policy_put.",
+  "Scopes: sheet.read (READONLY) and sheet.write (USER). The store is sheets, in the zone of the account; one account does not see the sheets of another.",
+  "by is needed in sheet.set for each fact: who or what said so, such as letter of the bank of 3 May. It is kept in the history.",
+  "expectedVersion in sheet.set refuses the change with CONFLICT when somebody else changed the sheet since it was read."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_sheet_v0.1-dev1.zip",
+   "sha256": "01da841ac430cf19ad9f83093c9e204d1253df461ec59a26b62e0f97ea55041f"
+  }
+ ],
+ "related": [
+  "cornerman-sheet.start",
+  "cornerman-sheet.rules",
+  "cornerman-sheet.limits"
+ ]
+}
