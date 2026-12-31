@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-sheet.rules",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-sheet",
+ "version": "0.1-dev3",
+ "title": "What cannot be changed, and what is kept",
+ "summary": "After sheet.keep the needs of a decision and the words of a fact stay as they are. sheet.set changes whether a fact holds, and what we have for it, and nothing else. To start again: sheet.forget, then sheet.keep. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 31 December 2026.",
+ "invariants": [
+  "Refused whole by sheet.keep: an id twice, a need that is no fact and no decision, needs in a circle, a decision without needs, a field that is not known. A sheet that is kept already: CONFLICT.",
+  "Nothing is kept before the company has set its policy with sheet.policy_put: keepDays (1 to 3,650) and countFrom (FIRST_KEPT or LAST_CHANGE). After keptUntil a sheet is not given and is taken away at the next use.",
+  "The history has one line for each change: at, did (KEPT or SET), and for SET each fact with id, to and by. The last 50 lines.",
+  "sheet.forget takes the sheet, its words and its history away. It cannot be undone.",
+  "The meter sheet.answers counts one for each keep and set that was done, and nothing else. Tom Dyer, 29 December 2026: No charge for no decision. No WLU number and no price is in the package."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_sheet_v0.1-dev3.zip",
+   "sha256": "1afba5bf67f6d0e3d4dc2eee1508cd42e3f5512862c9bae19e6b1374f34af23a"
+  }
+ ],
+ "related": [
+  "cornerman-sheet.tools",
+  "cornerman-sheet.limits"
+ ]
+}
