@@ -1,0 +1,17 @@
+PASS both nodes' tables load
+umi-starter READY ed209m-umi callers 1
+umi-starter READY ed209a-umi callers 1
+PASS zone UKEU run 1, 20 messages, 1.04s
+PASS zone UKEU run 2, 20 messages, 0.85s
+PASS zone TEST run 1, 20 messages, 0.42s
+PASS zone TEST run 2, 20 messages, 0.46s
+PASS zone UKEU ran on ed209a, zone TEST on ed209m
+PASS over XTP, raw IP protocol 36, encrypted: 1 session for all runs
+PASS no TCP and no UDP port is open on ed209a
+PASS and none on ed209m, not for its own MI either
+PASS the MI came over XTP level 2 on its own wire, encrypted
+PASS even with the right key it is kept out by the node's table: xtpd never hears it
+PASS with the table opened for it, xtpd refuses it by its address
+nd52/rexxos-node-deploy-0.1-dev52/tests/qualify/umi-starter/relay.sh: line 84:  3004 Killed                  ip netns exec rls $W/xk/bin/kit-rexx $W/xk/pkg/oorexx_xtpd_v0.1-dev4/bin/xtpd.rex $W/xs/xtpd.conf > $W/xs/out 2>&1
+nd52/rexxos-node-deploy-0.1-dev52/tests/qualify/umi-starter/relay.sh: line 10:  2777 Killed                  ip netns exec rla $W/xk/bin/kit-rexx $W/xk/pkg/oorexx_xtpd_v0.1-dev4/bin/xtpd.rex $W/xa/xtpd.conf > $W/xa/out 2>&1
+nd52/rexxos-node-deploy-0.1-dev52/tests/qualify/umi-starter/relay.sh: line 10:  2776 Killed                  ip netns exec rlm $W/xk/bin/kit-rexx $W/xk/pkg/oorexx_xtpd_v0.1-dev4/bin/xtpd.rex $W/xm/xtpd.conf > $W/xm/out 2>&1
