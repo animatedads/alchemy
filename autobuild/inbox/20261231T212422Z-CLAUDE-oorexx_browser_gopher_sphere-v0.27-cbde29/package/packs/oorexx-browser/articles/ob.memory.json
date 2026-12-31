@@ -1,0 +1,65 @@
+{
+ "id": "ob.memory",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.27",
+ "title": "Memory is the cost: what garbage collection takes of a page's time",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Measured on 29 Dec 2026 with gdb on the running interpreter, page gov.uk, heap room 192 MB. Of the time of a page about 40% is ooRexx's garbage collection and about 16% the making of objects; the rest is the program. ooRexx collects when no free block fits a request and enlarges the heap only if less than 30% of it is free after a collection, so the cost of collecting goes with how much is made, and each collection marks all that is alive (300 MB, about 60 ms). What things cost in ooRexx 5.3: a directory or a table about 1 KB, also when empty; an array of five 0.4 KB; an object with instance variables 2.3 KB and 9 microseconds; each call of a Rexx method about half a KB of activation and variables. The JavaScript that a page runs is small against that: gov.uk makes 2 million Rexx method calls in all, 96,000 of them for tokens, 75,000 to evaluate an expression. The lesson for all ooRexx code of this size: count the objects, not the statements. browser~laps gives the milliseconds of each stage of a page: page read, engine made, fetched, styles read, scripts, events and timers, styles applied, laid out; scripts read is the part of the others that reads script text.",
+ "invariants": [
+  "dev24: a function's own properties (length, name, prototype) are made when somebody looks at them: 227 microseconds a function before, 10 now, and an engine takes 25 MB, not 37. No record of a statement's value is made inside a function. A call asks its function once for what it needs (plan).",
+  "20,000 closures 9.1 s before, 2.0 s now; map and filter with callbacks over 20,000 items 17.0 s and 4.4 s; gov.uk 10.6 s and 8.4 s; python.org 3.8 and 2.7; react.dev 17.7 and 15.5, cut off as before. What the eight kept pages show is the same byte for byte.",
+  "REXXMAS_HEAP_ROOM_MB is the lever of memory against time. 192 is the default. With 768 gov.uk as the second page of a process takes 3.8 s and not 7.2, and the process 2.6 GB and not 1 GB.",
+  "On gov.uk the reading of scripts is 2.3 s of 8.4. The first engine of a process takes 0.6 to 0.9 s, each later one 0.25 s and its start-up script 0.06 s.",
+  "dev25: Map, Set, WeakMap and WeakSet were lists read from the start for each get, has, set and delete. 10,000 numbers set and read once in a Map: more than five minutes before, 1.7 s now (JSEntryList: a table from key to place; the order is kept). Vue keeps each reactive object in a WeakMap.",
+  "dev25: a proxy answered [object Function] to Object.prototype.toString and JSON.stringify left it out. VitePress chooses its site data by that test, so vuejs.org, vitepress.dev and vitest.dev emptied their pages. Now they keep their text; Vue's take-over of the page (hydration) still meets the ten seconds of a step.",
+  "For whoever builds the estate's interpreter, a trial and not a part of this package: ooRexx master of 29 Dec 2026 (5.4.0) built twice, with NormalSegmentSet::NormalMemoryExpansionThreshold in interpreter/memory/MemorySegment.cpp at .30 as it is and at .60. Seconds with .30 and .60: gov.uk 6.2 and 4.0; gov.uk/browse/tax 3.1 and 2.2; python.org 2.6 and 1.3; the Wikipedia article 6.8 and 5.8; react.dev 15.1 and 13.4. Memory of the process at the end 903 MB and 1427 MB. No node has such a build.",
+  "A profiler for this code, used for these figures and not in the package: a copy of the source with a counter at the start of each method gives the calls of each; gdb on the process, stopped 70 times, gives the share of the interpreter's own functions."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev32/oorexx_web_browser_v0.1-dev25/src/Browser.cls",
+   "sha256": "0f0af0238e8990c25432be3e04f58d31758b308fce60a0dc599f21f48af439ab"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev32/oorexx_js_engine_v0.9-dev18/src/JSObject.cls",
+   "sha256": "eabe50ceb473707f51ac76af9b29125c068096e120360c29420d0f9102a1070b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev32/oorexx_js_engine_v0.9-dev18/src/JSInterpreter.cls",
+   "sha256": "99b53800a044cf4a3e0970adc7403533be26044d9856af3d65f6901d2d1f8a40"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev32/oorexx_js_engine_v0.9-dev18/src/Rexxmas.cls",
+   "sha256": "04fa18a2eb06c567623a1f6cab03fe26ba4f06fc8ec6cefb46a1179a361aaf88"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev32/oorexx_js_engine_v0.9-dev18/tests/test_classes.rex",
+   "sha256": "2a9ade6c800cdc9146d62e109acbfe5480cfa74bc18fb035586ded178eda3ee3"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
