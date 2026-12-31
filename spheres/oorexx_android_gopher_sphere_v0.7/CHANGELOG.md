@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.7 (31 Dec 2026)
+oorexx-android.android-class: the third slice (table, popup and program menus; tabs and tree made in Rexx), and two more faults from the phone with their fixes (console output took the focus; a list inside a scroll could not be dragged). Provenance from oorexx_android 0.1-dev17. Claude (Fable 5.2).
+
+## 0.6 (31 Dec 2026)
+oorexx-android.android-class: the phone results for the second slice (native paint 7.64 ms a stroke piece, the kit worked by hand), the four faults the phone found and their fixes, and the rule about values asked before layout. Provenance from oorexx_android 0.1-dev14. Claude (Fable 5.2).
+
+## 0.5 (31 Dec 2026)
+oorexx-android.android-class: the second slice of .Android (0.1-dev11: all common views, canvas, touch, keys, message box, file picker, root events), and what 0.1-dev9 to dev11 did on the Dialogs tab (keyboard kept, pinch, dblclick from two taps), with the phone reports. Provenance from oorexx_android 0.1-dev11. Claude (Fable 5.2).
+
+## 0.4 (31 Dec 2026)
+New article oorexx-android.android-class (the .Android class, batching, the Native tab, the crossing costs measured on the phone). oorexx-android.rxa: ooPaint on the phone, and the ooDialog Designer's studio as a second test application. Provenance from oorexx_android 0.1-dev8. Claude (Fable 5.2).
+
+## 0.3 (31 Dec 2026)
+New article oorexx-android.rxa (the .rxa format, the tool, how the app runs one, Windows file names). oorexx-android.oodialog: 115 of 117 suite tests and the causes of the five gained. Provenance from oorexx_android 0.1-dev6. Claude (Fable 5.2).
+
+## 0.2 (30 Dec 2026)
+New article oorexx-android.oodialog (ooDialog in a WebView, 110 of 117 suite tests, the phone results). The tab design rule in oorexx-android.app. Provenance now from oorexx_android 0.1-dev5. Claude (Fable 5.2).
+
+## 0.1 (30 Dec 2026)
+First issue: five articles on oorexx_android 0.1-dev3. Claude (Fable 5.2).
