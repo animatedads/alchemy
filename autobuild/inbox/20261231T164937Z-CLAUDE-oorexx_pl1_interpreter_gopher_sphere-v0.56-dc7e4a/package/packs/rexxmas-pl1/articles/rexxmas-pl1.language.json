@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.language",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-pl1",
+ "title": "What of PL/I runs",
+ "version": "0.56",
+ "summary": "PL/I has no reserved words. The parser first asks whether a statement has the shape of an assignment, and only then looks at its first word as a keyword; so IF IF = THEN THEN ELSE = IF; runs. Declarations are gathered for the whole block, wherever they stand. This article lists what runs; rexxmas-pl1.limits lists what does not. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Since v0.11. LOCATE variable FILE(f) [SET(p)] [KEYFROM(k)]: locate mode for output; storage for the BASED variable is made and its pointer set, and the record is written at the next LOCATE or WRITE on the file or when the file is closed. A member that was never set is REFUSE UNINITIALIZED at that point, because the real file gets what lay in the buffer. Structure expressions in an assignment: CHANGE = THIS_YEAR - LAST_YEAR; runs member by member; the structures need the same number of single members. tests/programs/locate_out.pli, f_locate_unset.pli.",
+  "Tables, since v0.10. A member of an array of structures without subscripts is the array of that member: ITEM.PRICE = 2.50; sets every price, SUM(ITEM.PRICE * ON_HAND) is the value of the stock. Array expressions stand anywhere, not only in an assignment: PUT LIST(A + 1), -A, A > 35 (an array of bits). ANY and ALL take such an array. tests/programs/tables.pli.",
+  "The old shapes, since v0.9. Labels with a subscript: GO TO HANDLE(KIND); goes to HANDLE(1):, HANDLE(2): and so on, the CASE statement of programs written before SELECT; a value with no label is REFUSE GOTO, because the real program jumps wherever the table points. The ENTRY statement: a second way into a procedure with its own parameters and RETURNS; the run begins after it, and control that comes to it passes it. Cross-sections: SALES(2,*) is a row and SALES(*,3) a column, as arrays whose elements are those of SALES; they stand in SUM, PUT LIST, array expressions and as targets. READ FILE(F) SET(P): the pointer addresses the record as read, and BASED structures over it see its bytes (rexxmas-pl1.legacy); a structure longer than the record is REFUSE OVERLAY. tests/programs/oldstyle.pli, locate.pli, f_goto_table.pli.",
+  "Whole arrays and structures, since v0.8. An assignment to an array takes an expression: VALUE = PRICE * QTY; runs element by element in order, single values serve every element, and arrays in one expression need the same number of elements (REFUSE AGGREGATE). N = N * N(1); changes N(1) first and the other elements see its new value, as on the machine. LINE = RECORD, BY NAME; assigns the members of the same name at every level. STRING(S) = text; gives the characters to the CHARACTER and PICTURE members one after another. The FORMAT statement has a label and R(label) uses its list in PUT EDIT and GET EDIT. GET DATA reads NAME = value items to the semicolon; a name the statement cannot take raises NAME. INITIAL((3)(1)'AB') has a string repetition factor after the iteration factor. tests/programs/aggregates.pli and getdata.pli show all of it.",
+  "Program shape: external and nested PROCEDUREs, parameters, RETURNS, RECURSIVE, BEGIN blocks, labels and condition prefixes on statements, END with a label that closes several groups, %INCLUDE of a member given in e~members. Abbreviations are known: DCL PROC BIN DEC CHAR PIC PTR INIT VAR CTL and those of the conditions.",
+  "Data attributes: FIXED and FLOAT, BINARY and DECIMAL with precision (p,q); CHARACTER(n) and BIT(n), VARYING; PICTURE; POINTER; LABEL; ENTRY and FILE (VARIABLE or constant); dimensions with any bounds, also expressions; level numbers, factored declarations (DCL (A,B) FIXED;), LIKE; INITIAL with iteration factors and *; AUTOMATIC, STATIC, BASED(pointer), CONTROLLED; BUILTIN; CONDITION.",
+  "Defaults are those of DEFAULT(IBM): a name with no data attribute is FIXED BINARY(15,0) when it begins with I to N and else FLOAT DECIMAL(6); FIXED alone is DECIMAL(5,0); BINARY or DECIMAL alone is FLOAT (noted as SCALE_DEFAULTED, since other compilers make it FIXED). A name that is not declared at all becomes a variable of the outermost procedure and is noted as IMPLICIT_DECLARATION.",
+  "Statements: assignment (several targets; one value or a like aggregate into an array or a structure), IF THEN ELSE, DO; DO WHILE UNTIL; DO v = a TO b BY c, REPEAT, several specifications with commas; DO FOREVER; SELECT with and without an expression (no WHEN true and no OTHERWISE raises ERROR, ONCODE 3); LEAVE and ITERATE with labels; GO TO a label or a label variable, also out of blocks and procedures; CALL; RETURN; STOP and EXIT; ALLOCATE with SET; FREE; DISPLAY (kept in r[\"display\"]); null statement.",
+  "A name may be partly qualified: LAST for EMP.NAME.LAST where only one LAST is in reach; if there are two, it is refused as AMBIGUOUS. Subscripts may stand at any level: TABLE(I).KEY and TABLE.KEY(I).",
+  "An argument that is a variable of exactly the type of the parameter is passed by reference. Any other argument is passed as a copy; when that argument was a variable, DUMMY_ARGUMENT is noted, because what the procedure stores is lost. CHARACTER(*) takes the length of the argument.",
+  "BASED: ALLOCATE makes storage and sets the pointer; P->X and X (through the pointer of its declaration) reach it; ADDR(V) gives a pointer to a variable. A pointer may be used with another BASED name only when the layouts are the same; else it is refused as OVERLAY. CONTROLLED variables stack; ALLOCATION counts them.",
+  "LEAVE without a label leaves the nearest DO group, also a plain DO; ... END; that is no loop. That is the rule of the language; it is noted as LEAVE_PLAIN_GROUP because it is seldom what was meant.",
+  "Built-in functions: ABS ADD ADDR ALLOCATION ATAN ATAND BINARY BIT BOOL CEIL CHAR COPY COS COSD DATE DATETIME DECIMAL DIM DIVIDE EXP FIXED FLOAT FLOOR HBOUND HIGH INDEX LBOUND LEFT LENGTH LINENO LOG LOG10 LOG2 LOW LOWERCASE MAX MAXLENGTH MIN MOD MULTIPLY NULL ONCHAR ONCODE ONFILE ONLOC ONSOURCE PAGENO PLIRETV PRECISION PROD REM REPEAT REVERSE RIGHT ROUND SIGN SIN SIND SQRT STRING SUBSTR SUBTRACT SUM SYSNULL TAN TAND TIME TRANSLATE TRIM TRUNC UPPERCASE VERIFY. SUBSTR, ONSOURCE and ONCHAR may be assigned to. CALL PLIRETC(n) sets r[\"retcode\"]."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.56/src/PlParser.cls",
+   "sha256": "8591c570129cc026f17c604b49275ebe3306a4685a5dc8f8f71b2bf981788c4a"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.56/src/PlEngine.cls",
+   "sha256": "ef3781e5bab4e594cdcca8ecfe6f0605e90d18af5f2a093e179f76f79e1ba1cf"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.56/src/PlBuiltins.cls",
+   "sha256": "6ea82603bf6406f454bffcb12d37899d63db2d3ffbff7b1a6611be112b8ece56"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.conditions",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.limits"
+ ]
+}
