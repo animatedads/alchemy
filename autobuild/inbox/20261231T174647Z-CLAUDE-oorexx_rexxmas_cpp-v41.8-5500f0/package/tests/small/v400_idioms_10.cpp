@@ -1,0 +1,2 @@
+ #include <numeric>
+int main(){ std::vector<int> v(10); std::iota(v.begin(), v.end(), 1); auto mid = std::partition(v.begin(), v.end(), [](int x){ return x % 3 == 0; }); std::cout << (mid - v.begin()) << std::binary_search(v.begin() + 3, v.begin() + 3, 4); std::sort(v.begin(), v.end(), std::greater<int>()); auto lb = std::lower_bound(v.rbegin(), v.rend(), 4); std::cout << *lb << v.front() << std::distance(v.begin(), std::find(v.begin(), v.end(), 7)) << '\n'; return 0; }

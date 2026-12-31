@@ -1,0 +1,2 @@
+ 
+int main(){ int i = 0; while(true){ if(++i > 3) break; if(i == 2) continue; std::cout<<i; } do std::cout<<i--; while(i > 2); for(;;){ if(--i < 0) break; } for(int a = 0, b = 5; a < b; ++a, --b) std::cout<<a<<b; for(int k = 0; k < 3; ++k){ for(int j = 0; j < 3; ++j){ if(j == 1) continue; if(k == 1) break; std::cout<<k<<j; } } int n = 3; while(n --> 0) std::cout<<n; for(int q = 0; int w = 2 - q; ++q) std::cout<<w; return 0; }

@@ -1,0 +1,2 @@
+ template <class T> std::string describe(T) { return "?"; } template <> std::string describe(int) { return "i"; } template <> std::string describe(double) { return "d"; } std::string describe(const char*) { return "p"; } std::string describe(const std::string&) { return "s"; } std::string describe(bool) { return "b"; }
+int main(){ std::cout << describe(1) << describe(2.5) << describe("s") << describe(std::string("t")) << describe('c') << describe(nullptr) << describe(true) << '\n'; return 0; }

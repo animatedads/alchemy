@@ -1,0 +1,1 @@
+int main(){ std::mutex m; std::unique_lock<std::mutex> l(m, std::defer_lock); std::cout << l.owns_lock(); l.lock(); std::cout << l.owns_lock() << bool(l); l.unlock(); std::unique_lock<std::mutex> t(m, std::try_to_lock); std::cout << t.owns_lock(); return 0; }
