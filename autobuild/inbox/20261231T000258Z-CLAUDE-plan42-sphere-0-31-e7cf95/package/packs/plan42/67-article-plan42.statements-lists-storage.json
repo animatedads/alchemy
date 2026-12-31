@@ -1,0 +1,148 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-lists-storage",
+ "version": "0.31",
+ "sphere": "plan42",
+ "title": "Plan42 statements: a list of things, and storage by language (SQL, a file, records)",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The vibecoded \"I love cats\" that the test is measured against: ChatGPT. AlchemyOS4 (oorexx_as400_platform, oorexx_asm_machine) and Ringer (msqlshim: ChatGPT and Claude (Opus 5.6); NoSQLServer: Muse and others named in its package): used as they are. Written by: Claude (Fable 5.2), 30 Dec 2026.",
+ "summary": "Tom Dyer, 30 Dec 2026: 'time to give it a test, we want our \"I love cats\" application', and 'you'll need to generate storage of some kind as well. sql on some platforms, files on others, and records on others still'. dev7: the author says that there is a list and that it is kept; each language keeps it in its own usual way. One fact, three storages, and the same derived test in each. dev8 (0.29): Tom Dyer, 'You have nosqlserver and the msql front for it': the derived Python list now runs the same steps on sqlite3 and on Ringer, and two outside models answered the prompt. dev9 (0.30): the two things both models wrote 'I cannot say:' for can be said, actions can be done to a thing in the list, and there is a harder prompt whose brief leaves the design to the model. dev10 and dev11 (0.31): Gemini answered the harder prompt; remarks on rules that guard nothing; and, on Tom Dyer's 'more keywords for more complex apps', two lists with 'belongs to', counts, find and mark.",
+ "list_statements": [
+  "I keep a list of NAMES.",
+  "I can add a NAME to the list.",
+  "I can change a NAME in the list.",
+  "I can remove a NAME from the list.",
+  "The newest NAME comes first.",
+  "The oldest NAME comes first.",
+  "The list is in the order of the X.",
+  "The list is kept.",
+  "The screen shows the list of NAMES.",
+  "The X is text from LOW to HIGH letters.",
+  "A NAME remembers the day and the time it was added.",
+  "After I add a NAME the screen says TEXT.",
+  "After I change a NAME the screen says TEXT.",
+  "After I remove a NAME the screen says TEXT.",
+  "A NAME belongs to a OTHER.",
+  "The screen shows how many NAMES a OTHER has.",
+  "I can find a NAME by the X.",
+  "A NAME is marked on the screen when the X is over NUMBER.",
+  "A NAME is marked on the screen when the X is under NUMBER.",
+  "A NAME is marked on the screen when the X is NUMBER."
+ ],
+ "storage_by_language": {
+  "python3": "SQL: one list class on sqlite3 (standard library) or on a MySQL server (on_mysql= the arguments of mysql.connector.connect); schema.sql and schema_mysql.sql; a web page from wsgiref when the screen shows the list, on MySQL when MYSQL_HOST is set. On the estate the MySQL server is Ringer (msqlshim 0.22-dev3 over nosqlserver 0.94-dev13).",
+  "oorexx": "a file: one line for each thing, its number first, a tab between the values, the tab and the line ends written with a mark; the first line holds the next number",
+  "rpg3": "records: a physical file with a key (DESCEND when the newest comes first), a second physical file with one record for the next number and the count, a display file, and a program with WRITE, CHAIN, UPDAT, DELET, SETGT and READ; run on AlchemyOS4"
+ },
+ "the_same_in_every_language": [
+  "Each thing gets a number when it is added; a number is never used twice, also after the program stopped.",
+  "To add or to change a thing checks the limits of its values; a refused thing is not in the list.",
+  "A thing that is not there cannot be changed or removed.",
+  "A kept list is read back as it was after the program stopped and started."
+ ],
+ "clarify": [
+  "In what order is the list shown? [1] the oldest first [2] the newest first",
+  "Is the list kept when the program stops? [1] no [2] yes",
+  "How long can a text be? (a stored text needs a width; 0 to 50 letters when nobody said)"
+ ],
+ "how_to_run": [
+  "rexx bin/plan42.rex examples/i_love_cats.p42 OUT python3,oorexx,rpg3 run",
+  "python3 OUT/python3/cats/cat_web.py   (then http://127.0.0.1:8000)",
+  "the prompt for a model: docs/PROMPT_I_LOVE_CATS.md; its reference answer: examples/i_love_cats.p42",
+  "P42_MYSQL=127.0.0.1:PORT:DATABASE rexx bin/plan42.rex examples/i_love_cats.p42 OUT python3 run   (Ringer on that port: rexx mysql_wire_server.rex DATABASE_ROOT PORT 127.0.0.1, in msqlshim, with its packages on REXX_PATH)",
+  "rexx bin/plan42.rex examples/shelter.p42 OUT python3,oorexx,rpg3 run"
+ ],
+ "measured": {
+  "i_love_cats": "python3: list 23 checks on sqlite3 and the same 23 on Ringer, web page 10 checks; oorexx: 23 checks; rpg3 on AlchemyOS4: 21 checks",
+  "model_answers": "Gemini (15 statements, as pasted by Tom Dyer) and GPT Luna 5.6 on light (the same 15, on one line): both read with no unknown statement, both wrote 'I cannot say:' for the two things the language lacks, both pass in python3 (sqlite3 and Ringer), oorexx and rpg3, unchanged",
+  "package_test": "tests/test_statements.rex: 130 checks, all pass, with PLAN42_AS400=1 and Ringer started from ESTATE_PACKAGES",
+  "web_page": "served on 127.0.0.1:8000 with its list on Ringer; a cat added through the form was read back from Ringer directly",
+  "shelter": "python3: list 28 checks on sqlite3, web page 12; oorexx: list 29; rpg3 records on AlchemyOS4: 20",
+  "shelter_visits": "python3: two lists 28 and 18 checks, two web pages 12 and 7; oorexx: 28 and 18; rpg3 records on AlchemyOS4: 19 and 17"
+ },
+ "faults_fixed": [
+  "A base class was tested with a fixed plan that made a thing with 0 for every value. A value whose limits do not hold 0 (a weight from 0.5 to 15) refused to be made, so the derived test failed before it began. A base class is now tested by running the facts, like a kind.",
+  "The first reading of 'text from A to B letters' also caught every 'number from A to B with N decimal places'; found by the first example run, not by a user.",
+  "dev7 said the MySQL table could not be run because there was no MySQL here. Ringer was on the estate. The fault was a claim made without looking at the estate's packages first; Tom Dyer's rule 'check your line and your parachute' covers it.",
+  "Two 'I cannot say:' on one line (Luna wrote its whole answer on one line) had one point number between them. Each is a point of its own now.",
+  "From dev7 to dev10 the picture for the second call (clarify.txt) said 'The newest a Directory comes first' for every list: an object stood where its name should, and no test read that text. Any model given that second call saw it. Fixed in dev11, with a check."
+ ],
+ "not_done": [
+  "The list in java, c, objc and the rules emitter; the report says so when a list is there.",
+  "A subfile: the RPG III screen shows one record at a time, F8 goes to the next.",
+  "The order of a field in RPG III: it needs a logical file, which AlchemyOS4 does not model.",
+  "A text shorter than its least length, when that is over 1, is not refused in RPG III; an empty one is.",
+  "RPG III holds a text of 256 letters at most; the report says so when a longer one is said.",
+  "A MySQL server that is not Ringer was not run against.",
+  "The list on AlchemyOS4's own database through SQL.",
+  "In RPG III: the day and time it was added, and actions on a thing of the list (they are on the screen of one thing).",
+  "A date, or a thing that backs another, in a list.",
+  "In RPG III: belongs to, counts, find and mark; the two physical files stand alone.",
+  "The pages of two lists are two programs on two ports.",
+  "The web test does not check the mark or the counts on the page.",
+  "A thing that belongs to two others."
+ ],
+ "invariants": [
+  "The author says what is kept, never how.",
+  "Nothing in oorexx_as400_platform or oorexx_asm_machine is changed."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes",
+  "plan42.statements-clarify",
+  "plan42.statements-screens-objc"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/src/Plan42EmitList.cls",
+   "sha256": "cdfe4416e4f6170f4497ee02eb000d4418e345977cf8062dbea6cdf37ba968a5"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/src/Plan42Statements.cls",
+   "sha256": "2a3f8f58c65ae1282b6806035f90449030bc1363caf57f80b6125f061a470709"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/docs/PROMPT_I_LOVE_CATS.md",
+   "sha256": "cd073f39085fe0be2ffbd607032c2a1542e98674f53959da3cd8d267feb1f4e2"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/docs/PROMPT_CAT_SHELTER.md",
+   "sha256": "f042cd7e7b8f347ef2a72fdebe5aee4a1779e44b444c863a72e7b7d9c1ff9733"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/docs/PROMPT_CAT_SHELTER_VISITS.md",
+   "sha256": "3a72594edc938369fc0ad79c270222f2fce966f2b0da2843f55c7814a121d4d1"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/examples/shelter_visits.p42",
+   "sha256": "8e961d089c025817565b2907af2f80545707387817d40edf2fa21ffb245d99bf"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/examples/answers/gemini_shelter.p42",
+   "sha256": "29410d6a949c5b930e8d54031b4a84d851557ca117627f17d6473c569c6be91d"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev11/tests/test_statements.rex",
+   "sha256": "9443d0649ca142b2167687aafe1809d4a85ba3d4162f5dcfd343d6b1e0588c29"
+  }
+ ],
+ "dev9": {
+  "from_the_models": "Gemini and GPT Luna 5.6 both wrote 'I cannot say:' for the day and time a cat was added and for a message of the author's own after an add. Those two lines were the order of work for dev9.",
+  "added": "python3: a column 'added', set from a clock that a test can replace; oorexx: kept in the file, read with added(number). A change leaves it.",
+  "says": "The list keeps what it said in 'said'; the web page shows it; on the RPG III screen it is the text of line 22.",
+  "actions_on_the_list": "Every action of the class on one thing with one value or none: act(number, action, value) in python3 and oorexx, a button for each on the web page; the list keeps the change, and a refused action changes nothing.",
+  "harder_prompt": "docs/PROMPT_CAT_SHELTER.md: the brief is a non-programmer's wish; the author chooses names, kinds, limits, starts, actions and rules; two wishes (a photo, a colour) cannot be said. examples/shelter.p42 is Claude's own answer, not a model's."
+ },
+ "dev10": {
+  "gemini_shelter": "Gemini's answer to docs/PROMPT_CAT_SHELTER.md, unchanged: 37 statements, no unknown statement. It chose limits, three actions (one invented: 'hungrier'), rules, three messages and two labels, and wrote 'I cannot say:' for the photo and the colour. It passes in python3 (sqlite3 and Ringer), oorexx and rpg3.",
+  "remarks": "REMARK: lines in the report for a rule no action can break and a rule on a given value that its limits already say. In Gemini's answer: 1 and 3. A remark changes no code and opens no point.",
+  "limit": "A remark cannot see a choice that is odd in the world and right in the language (a new rescue cat starts with a hunger of 0)."
+ },
+ "dev11": {
+  "belongs": "Two lists. A thing is added with the number of its owner, which must be in its list; an owner that still has things cannot be removed. python3: column <owner>_number, of(n), count_of(n); oorexx: the same in the file.",
+  "counts": "On the owner's web page, beside each thing.",
+  "find": "find(text) by a part of a text value; a find box on the web page.",
+  "mark": "marked(thing); on the web page the row stands out. This is the wish 'the hungriest cats in red' that the answers could not say.",
+  "prompt": "docs/PROMPT_CAT_SHELTER_VISITS.md; Claude's own answer is examples/shelter_visits.p42. No outside model has answered it yet.",
+  "next_keywords": "Choices ('one of waiting, adopted'), 'becomes', and rules on the state of a thing before an action. They touch every class emitter, so they are a version of their own."
+ }
+}
