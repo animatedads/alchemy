@@ -1,0 +1,304 @@
+/* oodsteps.rex: one test of ooDialog/WASM's suite run in ooDialog's NATIVE renderer on the
+   stand-in.  The suite's tests are a program (tNN_name.rex), the steps a user takes
+   (tNN_name.steps, written for a browser page) and the lines the program must print
+   (tNN_name.expect).  This runs the program and takes the steps that have a meaning without
+   a page:
+     wait SELECTOR >> text=T     until a control shows T
+     click SELECTOR >> text=T    the control that shows T is touched
+     click ... button.ood-def    the top dialog's default button; press Enter is the same
+     press Escape                Back: the top dialog closes
+     click .ood-ud button        an up-down's arrow (the first is up)
+     fill SELECTOR => V          V into the entry field (the first that can be written)
+     sleep MS
+   of a page's own: .ood-menu >> text=T is the menu entry's command; .ood-menubar and
+   .ood-msgbox steps do nothing (the stand-in answers a box with its first button).
+   Steps that ask the page itself (expect, eval, mouse, press, type, select, shot ...) are
+   not taken; they are counted.  The program's own lines are what is judged: compare them
+   with the .expect file (tools/oodnativesuite.rex does).
+   usage (stand-in, OOD_RENDERER=native ANDROIDFAKE=1):  hosttest FILES oodsteps.rex --dir TESTDIR --arg TEST.rex
+   The last line printed: STEPS taken N, not taken M (kinds), failed F
+   Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).                                  */
+parse arg test
+test = test~strip
+steps = test~left(test~lastPos(".") - 1) || ".steps"
+driver = .StepDriver~new(steps)
+driver~start("run")
+signal on syntax name broke
+call (test)
+driver~report
+return 0
+broke:
+  say "PROGRAM ERROR" condition("O")~code condition("O")~message "(line" condition("O")~position || ")"
+  driver~report
+  return 1
+
+::class StepDriver
+::method init
+  expose lines taken skipped kinds failed done
+  use strict arg file
+  lines = .array~new
+  if SysFileExists(file) then do
+    stream = .stream~new(file)
+    lines = stream~arrayIn
+    stream~close
+  end
+  taken = 0; menuLast = .false; skipped = 0; failed = 0; kinds = .set~new; done = .false
+
+::method report
+  expose taken skipped kinds failed done
+  if done then return
+  done = .true
+  say "STEPS taken" taken || ", not taken" skipped "(" || kinds~makeArray~sort~makeString("L", " ") || "), failed" failed
+
+::method renderer
+  page = .local~alchemy.js
+  if page == .nil then return .nil
+  return page~page~renderer
+
+/* the control that shows TEXT, in the dialog the selector names (nth=N: the N-th made, from 0), else in any, the top one first */
+::method find
+  use strict arg selector, text, act
+  renderer = self~renderer
+  if renderer == .nil then return .false
+  keys = renderer~keys
+  if keys~items == 0 then return .false
+  order = .array~new
+  if selector~pos(".ood-dlg >> nth=") > 0 then do
+    parse var selector ".ood-dlg >> nth=" n .
+    if n~datatype("W") then if n + 1 <= keys~items then order~append(keys[n + 1])
+  end
+  else do i = keys~items to 1 by -1
+    order~append(keys[i])
+  end
+  do key over order
+    d = renderer~dialog(key)
+    if d == .nil then iterate
+    if text == "" then return .true
+    if d~caption~caselessPos(text) > 0 & \act then return .true
+    do c over d~all
+      if c~touchText(text, act) then return .true
+    end
+  end
+  return .false
+
+::method firstOf
+  use strict arg wanted
+  renderer = self~renderer
+  if renderer == .nil then return .false
+  do key over renderer~keys
+    d = renderer~dialog(key)
+    if d == .nil then iterate
+    do c over d~all
+      if c~kind == wanted then do
+        if wanted == "CHECK" then return c~touch      -- (a tick is a change, not a click)
+        .local~alchemy.android~inject(c~nativeView, "click")
+        return .true
+      end
+    end
+  end
+  return .false
+
+::method run unguarded
+  expose lines taken skipped kinds failed
+  do tries = 1 to 100                      -- until the program has a dialog up
+    renderer = self~renderer
+    if renderer \== .nil then if renderer~keys~items > 0 then leave
+    call SysSleep 0.1
+  end
+  do line over lines
+    line = line~strip
+    if line == "" | line~left(1) == "#" then iterate
+    parse var line verb rest
+    text = ""
+    if rest~pos(">> text=") > 0 then text = rest~substr(rest~lastPos(">> text=") + 8)~strip
+    if text == "" & rest~pos('button:text-is("') > 0 then do    -- the same, the page's other spelling
+      parse var rest 'button:text-is("' text '")'
+    end
+    if text~left(1) == '"' & text~right(1) == '"' & text~length > 1 then text = text~substr(2, text~length - 2)
+    if verb \== "press" & verb \== "sleep" & verb \== "shot" & verb \== "expect" & \(verb == "click" & rest~pos(".ood-menu ") > 0) then menuLast = .false
+    select
+      when verb == "sleep" then do
+        if rest~strip~datatype("N") then call SysSleep rest~strip / 1000
+        taken = taken + 1
+      end
+      when verb == "shot" | verb == "viewport" | verb == "pdf" then nop
+      when rest~pos(".ood-msgbox") > 0 | rest~pos(".ood-menubar") > 0 then taken = taken + 1
+      when verb == "wait" & (text \== "" | rest~strip == ".ood-dlg") then do
+        found = .false
+        do tries = 1 to 100
+          if self~find(rest, text, .false) then do
+            found = .true
+            leave
+          end
+          call SysSleep 0.1
+        end
+        taken = taken + 1
+        if \found then do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+      end
+      when verb == "click" & rest~pos(".ood-menu ") > 0 & text \== "" then do
+        taken = taken + 1
+        menuLast = .true
+        if \self~menu(text) then do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      when verb == "click" & text \== "" then do
+        taken = taken + 1
+        if \self~find(rest, text, .true) then do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      when verb == "press" & (rest~strip == "Escape") then do      -- Escape is Back: the top dialog closes
+        taken = taken + 1
+        /* straight after a menu entry the page's Escape only shuts the open menu, and a
+           menu here is never left open: nothing to do */
+        if menuLast then menuLast = .false
+        else .local~alchemy.android~inject(.nil, "back")
+        call SysSleep 0.15
+      end
+      when verb == "click" & rest~pos(".ood-ud button") > 0 then do   -- an up-down's arrows: the first is up
+        taken = taken + 1
+        up = (rest~pos("first-child") > 0 | rest~pos("nth=0") > 0)
+        renderer = self~renderer
+        d = renderer~dialog(renderer~topDialog)
+        target = .nil
+        if d \== .nil then do c over d~all
+          if c~kind == "UPDOWN" then do
+            target = c
+            leave
+          end
+        end
+        if target \== .nil then .local~alchemy.android~inject(target~extraView(up~?(2, 1)), "click")
+        else do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      when (verb == "press" & rest~strip == "Enter") | (verb == "click" & rest~pos("button.ood-def") > 0) then do
+        taken = taken + 1
+        renderer = self~renderer
+        c = .nil                          -- the default button of the top dialog that has one
+        keys = renderer~keys
+        do i = keys~items to 1 by -1 while c == .nil
+          d = renderer~dialog(keys[i])
+          if d \== .nil then c = d~control(d~defaultId)
+        end
+        if c \== .nil then .local~alchemy.android~inject(c~nativeView, "click")
+        else do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      when verb == "click" & rest~pos(".ood-dlg input >> nth=") == 1 then do   -- a tap into an edit box
+        taken = taken + 1
+        parse var rest . "nth=" nth
+        renderer = self~renderer
+        d = renderer~dialog(renderer~topDialog)
+        target = .nil
+        seen = -1
+        if d \== .nil then do c over d~all
+          if c~kind == "EDIT" then do
+            seen = seen + 1
+            if seen == nth~strip then do
+              target = c
+              leave
+            end
+          end
+        end
+        if target \== .nil then target~nativeView~focus
+        else do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      when verb == "fill" & rest~pos("=>") > 0 then do
+        taken = taken + 1
+        parse var rest . "=>" value
+        value = value~strip
+        renderer = self~renderer
+        d = renderer~dialog(renderer~topDialog)
+        target = .nil
+        if d \== .nil then do c over d~all
+          if c~kind == "EDIT" & c~opts~pos("READONLY") == 0 then do
+            target = c
+            leave
+          end
+        end
+        if target \== .nil then .local~alchemy.android~inject(target~nativeView, "change", value)
+        else do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      /* a click that names a control by its place in the page, not by its words: the
+         first of that kind, the oldest dialog first (the owner before its pages) */
+      when verb == "click" & (rest~strip == ".ood-dlg > .ood-client > button" | rest~pos(".ood-check input") > 0) then do
+        taken = taken + 1
+        wanted = "BUTTON"
+        if rest~pos(".ood-check") > 0 then wanted = "CHECK"
+        if \self~firstOf(wanted) then do
+          failed = failed + 1
+          say "STEP FAILED:" line
+        end
+        call SysSleep 0.15
+      end
+      otherwise
+        skipped = skipped + 1
+        kinds~put(verb)
+    end
+  end
+  call SysSleep 0.5
+  self~report
+  /* a program still up after its steps is closed: its top dialogs, one after another */
+  do tries = 1 to 10
+    renderer = self~renderer
+    if renderer == .nil then leave
+    if renderer~keys~items == 0 then leave
+    .local~alchemy.android~inject(.nil, "back")      -- (Back closes the top dialog, on the program's own thread)
+    call SysSleep 0.3
+  end
+
+/* a menu entry by its text: its command goes to the top dialog that has a menu */
+::method menu
+  use strict arg text
+  renderer = self~renderer
+  keys = renderer~keys
+  do i = keys~items to 1 by -1
+    d = renderer~dialog(keys[i])
+    tree = d~menuTree
+    if tree == .nil then iterate
+    item = self~entry(tree, text)
+    if item \== .nil then do
+      renderer~fire(d~key, "CMD", item~id, 0)
+      return .true
+    end
+    return .true                         -- (the entry is off, or not there: nothing happens, as on a page)
+  end
+  return .false
+::method entry
+  use strict arg item, text
+  do kid over item~kids
+    if kid~kids~items == 0 & kid~text~changeStr("&", "")~caselessPos(text) > 0 then do
+      if kid~flags~pos(" DISABLED ") > 0 | kid~flags~pos(" GRAYED ") > 0 then return .nil   -- (an entry that is off takes no touch)
+      return kid
+    end
+    found = self~entry(kid, text)
+    if found \== .nil then return found
+  end
+  return .nil
+
+::method module_version
+  return '0.1-dev31'
+::method module_lastChanged
+  return '2026-12-31'
