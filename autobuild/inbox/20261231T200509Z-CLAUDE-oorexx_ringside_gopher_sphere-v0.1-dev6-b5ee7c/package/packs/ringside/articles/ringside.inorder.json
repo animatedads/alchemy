@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "ringside.inorder",
+ "kind": "article",
+ "section": "use",
+ "sphere": "ringside",
+ "version": "0.1-dev6",
+ "title": "One system, in order: what a reader really has",
+ "summary": "check proves every task on a fresh product, and a reader never has one. The tool inorder, or rexx bin/write.rex TARGETFILE BOOK INORDER, does all tasks one after the other on one product: tasks in the order of the book, then runbooks; surprises are left out; a task that was done before in that run is not done again as a need. A step whose proof holds only on an empty product is named as ONLY ON A NEW SYSTEM with its task and number. The task stays proven. The manual then says at that task that a system in use may show something else at that step. Better: change what the step expects to words that do not depend on an empty product, or name in needs what must be there; the next inorder takes the mark away. Example: a manual by Sonnet 5.6 expected 0 records after a SELECT, which is only so before anything is in stock; 7 of 8 tasks held. The finding and the idea are the screen designer chat's (REQ-00017055). dev8 (Claude (Opus 5.6); the finding and the way are the screen designer chat's, REQ-00017909): on a terminal the next task cannot begin while the last program is still on the screen. Give inorder the word leave, the title of the task by which a reader leaves (INORDER TITLE on the command line). Where a first step cannot be done, that task is done without its own first step, and the first step is tried once more. A task that needed it says so in the manual and in the how-to. The title is not kept in the book. NOT TESTED on the mainframe transaction where it was found; tested with a small terminal in tests/rules.rex. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6 and Fable 5.2), 31 December 2026.",
+ "invariants": [
+  "inorder changes no proof: a task that holds only on a new system stays proven and is marked.",
+  "The product is made empty once before the run and once after it, never between.",
+  "leave helps only at a first step that cannot be done; a proof that is not seen fails as before."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_ringside_v0.1-dev8/src/RsWriter.cls",
+   "sha256": "ee8c3c2ba3c361c484e4a27ea7b62e85cc522798d2a38cbbeb45e67731607b0b"
+  },
+  {
+   "artifact": "packages/oorexx_ringside_v0.1-dev8/src/RsPrint.cls",
+   "sha256": "43789f8a7caf65d57b490fb1ef3e3f9efa9583e6eb0f9dbd316d3fcbd450c7f5"
+  },
+  {
+   "artifact": "packages/oorexx_ringside_v0.1-dev8/bin/write.rex",
+   "sha256": "ff2e0f5f31f7af92882d6dc6a61f91db76e8431786068cd37017f4a10d385556"
+  },
+  {
+   "artifact": "packages/oorexx_ringside_v0.1-dev8/tests/rules.rex",
+   "sha256": "e0de0dceec1f23ede34bc4535d020cae5a2e5fe783d422eb279fda50a1ca7e3c"
+  }
+ ],
+ "related": [
+  "ringside.start",
+  "ringside.tools",
+  "ringside.targets",
+  "ringside.model",
+  "ringside.howto",
+  "ringside.runbook",
+  "ringside.odd",
+  "ringside.evidence"
+ ]
+}
