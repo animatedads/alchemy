@@ -1,0 +1,104 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_cornerman_bench/0.1-dev10/342d71672abaa4fe7095ddd60f292e67d7e7397ad7e7c07669e3eed16bd439c7.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_cornerman_bench",
+    "version": "0.1-dev10"
+  },
+  "published_tree": "packages/oorexx_cornerman_bench_v0.1-dev10",
+  "run": {
+    "elapsed_ms": 235654.232,
+    "ended_at": "2026-12-31T03:43:24.898Z",
+    "started_at": "2026-12-31T03:39:29.243Z"
+  },
+  "run_id": "20261231T033929Z-342d71672aba-17110665",
+  "runner": {
+    "started_at": "2026-12-30T18:41:29.900Z",
+    "started_ns": 1798656089900534484
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "342d71672abaa4fe7095ddd60f292e67d7e7397ad7e7c07669e3eed16bd439c7",
+    "size": 131198,
+    "source_branch": "autobuild-submit/20261231T033840Z-CLAUDE-oorexx_cornerman_bench-v0.1-dev10-92e8a9",
+    "source_commit": "a90ab054425ffbecec9455e1c1f865c52b061298",
+    "source_path": "autobuild/inbox/20261231T033840Z-CLAUDE-oorexx_cornerman_bench-v0.1-dev10-92e8a9/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261231T033840Z-CLAUDE-oorexx_cornerman_bench-v0.1-dev10-92e8a9",
+    "submission_id": "20261231T033840Z-CLAUDE-oorexx_cornerman_bench-v0.1-dev10-92e8a9",
+    "tree_sha256": "342d71672abaa4fe7095ddd60f292e67d7e7397ad7e7c07669e3eed16bd439c7"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 174030.101,
+      "ended_at": "2026-12-31T03:42:23.293Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-q1kswzz4",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "suite",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T03:39:29.263Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/01-suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/01-suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "run_cornerman.sh"
+      ],
+      "elapsed_ms": 59778.862,
+      "ended_at": "2026-12-31T03:43:23.091Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-q1kswzz4",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "cornerman",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T03:42:23.312Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/02-cornerman.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/02-cornerman.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/test_page.sh"
+      ],
+      "elapsed_ms": 1766.808,
+      "ended_at": "2026-12-31T03:43:24.868Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-q1kswzz4",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "page",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T03:43:23.102Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/03-page.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T033929Z-342d71672aba-17110665/logs/03-page.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
