@@ -1,0 +1,27 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.target",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "The three steps in one room: a cloud server, a PC behind the router, three databases",
+ "summary": "Tom Dyer's target for these machines is three steps: start a server from the virtual cloud, log on to it and use it from a virtual PC behind the virtual router, and connect to NoSQLServer pretending to be MySQL or DB2, with the DB2 side on the virtual AlchemyOS4. Since v0.1-dev41 one drawing, tests/cage/target.cage, does all three, with the lines of tests/cage/target.lines typed and compared with target.expected by tests/test_cage.sh. Architecture: Tom Dyer. Code and article: Claude (Sonnet 5.6), 31 December 2026.",
+ "invariants": [
+  "Step 1: IBMC: create-instance NEW1 back 10.3.1.30 plant az-a vsi. Step 2: WEB: ssh user@10.3.1.30. Step 3: mysql -h 10.0.20.20 to Ringer, sqlcmd -S 10.0.20.30 to Ganger, isql -b SHOP QSECOFR LABONLY to AlchemyOS4, after [SHOP] is written to ~/.odbc.ini.",
+  "uses CageMySqlServer.cls gives the kind mysql (a Linux machine with Ringer on 3306). uses CageOs4Server.cls gives the kind alchemyos4 NAME ip vlan N port P [Library SHOP from FOLDER.] [Call PROGRAM.] [Password WORD.]; a line typed at it is a CL command; Linux and Mac machines drawn after the line have isql.",
+  "Ringer, Ganger and AlchemyOS4 run in one ooRexx process, so one NoSQLServer serves all: Ganger's (v0.94-dev19) stands first on REXX_PATH. tests/test_cage.sh holds the whole path.",
+  "Cutting the cable of OS4 gives CWBCO1048 at isql; after mend the same line answers again."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev51.zip",
+   "sha256": "54b26401861fe35c32340fe45155ff26dcde5b6af3b31217ba1ac014950f5ec0"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.mysql",
+  "steel-cage-machines.db2",
+  "steel-cage-machines.mssql"
+ ],
+ "version": "0.41"
+}
