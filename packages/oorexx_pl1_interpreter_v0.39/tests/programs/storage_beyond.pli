@@ -1,0 +1,7 @@
+ /*# expect: REFUSE OVERLAY */
+ G: PROCEDURE OPTIONS(MAIN);
+   DCL A(3) FIXED BIN(15) INIT(1,2,3);
+   DCL V(4) FIXED BIN(15) BASED(P), P POINTER;
+   P = ADDR(A);
+   PUT SKIP LIST(V(4));    /* beyond A: must be refused */
+ END G;
