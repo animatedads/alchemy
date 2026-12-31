@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-ringside.cage",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-ringside",
+ "version": "0.1-dev6",
+ "title": "A system in a Steel Cage",
+ "summary": "ringside.open with cage = the id of a network that the person has made and switched on with the cage builder (cage.open, cage.start). The verbs: open (at = a terminal, value = the address or name to connect to), type (label = the words before a field, value), press (value = ENTER or a function key), line (at = a machine, value = one command), happen (value = cut CABLE, mend CABLE, power off NAME, power on NAME). begin puts the cage back as it was when it was switched on (cage.rewind), so every task is written on a fresh system and a recovery plan can begin with the disaster: happen first, then the steps that bring the system back; check does all of it again. Nothing in a cage waits for a person: a cage is sealed and sends nothing. A field that hides its text: type with an empty value, and the desk types the cage's password, which is in no book, no answer and no log. RpCageTarget (in RpSurface.cls) is the desk's RsCageTarget done through the builder's tools; it remembers answers by their place as the web target does. Clerks sign on as CLERK1 (Steel Cage core v0.1-dev7), not as QSECOFR. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 31 December 2026.",
+ "invariants": [
+  "A task in a cage begins on the system as it was switched on.",
+  "The cage's password is typed by the desk and written nowhere."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev6/plugin/ringside/RpSurface.cls",
+   "sha256": "061c2bfae5ca78556017a0637c3bf3bd730ecd1af3835444cadc607b808e89bd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev6/tests/cage_main.rex",
+   "sha256": "307cdb7ee35c13edff268998047494b9462600b325b43d8a280b7701ed60cf2e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_ringside_v0.1-dev6/tests/run_cage.sh",
+   "sha256": "f53a578c7430f851e7f84e31b202f6f783b18a329108b761608e8e72e34bb201"
+  }
+ ],
+ "related": [
+  "cornerman-ringside.start",
+  "cornerman-ringside.uses",
+  "cornerman-ringside.memory",
+  "cornerman-ringside.person",
+  "cornerman-ringside.verbs",
+  "cornerman-ringside.voice",
+  "cornerman-ringside.replay",
+  "cornerman-ringside.order",
+  "cornerman-ringside.evidence"
+ ]
+}
