@@ -1,0 +1,1079 @@
+/*----------------------------------------------------------------------------*/
+/* Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.                */
+/* Made available under the Common Public License v1.0.                       */
+/* Architecture: Tom Dyer.  Coding: Claude (Fable 5.2); 0.1-dev2: Claude (Sonnet 5.6).                       */
+/*----------------------------------------------------------------------------*/
+/* NotNotesFrontEnd.cls: what a notNotes screen needs, with no screen in it.  */
+/* A workspace holds the nodes of one notNotes application, keeps each node's */
+/* documents in a file, and gives views, forms, edits and replication to      */
+/* whatever shows them.  NotNotesDialogs.cls shows them with ooDialog.        */
+/* notNotes itself (AlchemyNotNotes.cls) is used as it is and not changed.    */
+
+/* ---- one row of a view, as texts ----------------------------------------- */
+::class NotNotesRow public
+::method init
+  expose documentId cells
+  use strict arg documentId, cells
+::attribute documentId get
+::attribute cells get
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- one document a reference field may point at ------------------------- */
+::class NotNotesChoice public
+::method init
+  expose documentId label
+  use strict arg documentId, label
+::attribute documentId get
+::attribute label get
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- one field of a document while a person edits it --------------------- */
+/* TEXT LONG NUMBER DATE: value is the text typed (a date as 2026-12-31).      */
+/* CHOICE YESNO: value is one of choices, "" for none.  REFERENCE: value is   */
+/* the documentId chosen from choices.  FIXED COMPUTED: shown, not changed.   */
+::class NotNotesEditEntry public
+::method init
+  expose name label kind value original choices required
+  use strict arg name, label, kind, value, choices = (.array~new), required = .false
+  original = value
+::attribute name get
+::attribute label get
+::attribute kind get
+::attribute required get
+::attribute choices get
+::attribute original get
+::attribute value unguarded
+::method changed
+  expose value original
+  return value \== original
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- one field of a document on two nodes, side by side ------------------ */
+::class NotNotesComparison public
+::method init
+  expose label firstText secondText
+  use strict arg label, firstText, secondText
+::attribute label get
+::attribute firstText get
+::attribute secondText get
+::method differs
+  expose firstText secondText
+  return firstText \== secondText
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- a document being edited: nothing reaches notNotes until commitEdit -- */
+::class NotNotesEdit public
+::method init
+  expose nodeId documentId definitionIdentity title entries revision revisionText approvalName approvalText approvalOpen
+  use strict arg nodeId, documentId, definitionIdentity, title, entries, revision, revisionText, approvalName = "", approvalText = "", approvalOpen = .false
+::attribute approvalName get        -- "" when no approval is asked for
+::attribute approvalText get
+::attribute approvalOpen get        -- .true: the document waits for a decision
+::attribute revision get            -- the revision it was read at; 0 for a new document
+::attribute nodeId get
+::attribute documentId get
+::attribute definitionIdentity get
+::attribute title get
+::attribute entries get
+::attribute revisionText get
+::method isNew
+  expose documentId
+  return documentId == ""
+::method entry
+  expose entries
+  use strict arg name
+  wanted = name~string~upper
+  do entry over entries
+    if entry~name == wanted then return entry
+  end
+  return .nil
+::method anyChanged
+  expose entries
+  do entry over entries
+    if entry~changed then return .true
+  end
+  return .false
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- what one replication between two nodes did -------------------------- */
+::class NotNotesReplicationReport public
+::method init
+  expose firstId secondId counts conflicts statuses
+  use strict arg firstId, secondId
+  statuses = .array~of("CREATED", "UPDATED", "UNCHANGED", "STALE", "CONFLICT", "REJECTED", "NOT_FOUND")
+  counts = .directory~new
+  conflicts = .array~new
+::attribute firstId get
+::attribute secondId get
+::attribute conflicts get
+::method record                     -- one direction: the sender's document ids and the batch result
+  expose counts conflicts statuses
+  use strict arg direction, documentIds, batch
+  do status over statuses
+    counts~put(batch~count(status), direction status)
+  end
+  do documentId over documentIds
+    result = batch~result(documentId)
+    if result == .nil then iterate
+    if result~status == "CONFLICT" then do
+      if \conflicts~hasItem(documentId) then conflicts~append(documentId)
+    end
+  end
+  return self
+::method count
+  expose counts
+  use strict arg direction, status
+  number = counts~at(direction status)
+  if number == .nil then return 0
+  return number
+::method total                      -- both directions together
+  use strict arg status
+  return self~count("OUT", status) + self~count("BACK", status)
+::method summary
+  expose firstId secondId statuses conflicts
+  text = firstId "<->" secondId || ":"
+  said = 0
+  do status over statuses
+    number = self~total(status)
+    if status == "CONFLICT" then number = conflicts~items
+    if number = 0 then iterate
+    text = text number status~lower || ","
+    said += 1
+  end
+  if said = 0 then return text "nothing to replicate"
+  return text~strip("T", ",")
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- the text of a field, for the rules: of a stored document ------------ */
+::class NotNotesDocumentReader public
+::method init
+  expose document
+  use strict arg document
+::method read
+  expose document
+  use strict arg steps
+  at = document
+  do i = 1 to steps~items
+    if at == .nil then return ""
+    if i < steps~items then at = at~relatedDocument(steps[i])
+    else do
+      value = at~field(steps[i])
+      if value == .nil then do
+        if at~relatedDocument(steps[i]) \== .nil then return "linked"
+        return ""
+      end
+      return value~string
+    end
+  end
+  return ""
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- and of a document as a person is typing it -------------------------- */
+::class NotNotesEditReader public
+::method init
+  expose node document edit
+  use strict arg node, edit
+  document = .nil
+  if \edit~isNew then document = node~document(edit~documentId)
+::method read
+  expose node document edit
+  use strict arg steps
+  entry = edit~entry(steps[1])
+  if entry == .nil then do
+    if document == .nil then return ""
+    return .NotNotesDocumentReader~new(document)~read(steps)
+  end
+  if steps~items = 1 then return entry~value
+  target = .nil
+  if entry~kind == "REFERENCE" & entry~value \== "" then target = node~document(entry~value)
+  if entry~kind == "FIXED" & document \== .nil then target = document~relatedDocument(steps[1])
+  if target == .nil then return ""
+  return .NotNotesDocumentReader~new(target)~read(steps~section(2))
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+/* ---- the workspace -------------------------------------------------------- */
+::class NotNotesWorkspace public
+::method init
+  expose application dataDirectory nodes nodeOrder forms journal
+  use strict arg application, dataDirectory = "."
+  nodes = .directory~new
+  nodeOrder = .array~new
+  journal = .NotNotesJournal~new(dataDirectory || "/" || application~fileKey || ".journal")
+  self~takeForms
+
+::attribute application get
+::attribute dataDirectory get
+::attribute journal get
+::constant WAITING  "Waiting for approval"
+::constant REFERRED "Referred to me"
+
+::method takeForms private
+  expose application forms
+  forms = .directory~new
+  do form over application~forms
+    forms~put(form, form~definitionIdentity)
+  end
+
+/* Take a changed design: check it, keep it in its file, and make the nodes   */
+/* again with it and with the documents they hold.  Answers what is wrong, as */
+/* sentences; nothing was done unless the Array is empty.                     */
+::method applyDesign
+  expose application nodes nodeOrder
+  use strict arg design, person = ""
+  old = application~design
+  if old == .nil then return .array~of("This application is not made from a design.")
+  found = design~problems
+  if design~fileKey \== old~fileKey then found~append("The application's name names its files, so it cannot be changed here.")
+  do form over old~forms
+    if design~form(form~name) \== .nil then iterate
+    count = 0
+    do nodeId over nodeOrder
+      count += self~node(nodeId)~documents(.Document~type(form~name))~items
+    end
+    if count > 0 then found~append("The form" form~name "still has documents (" || count || "), so it cannot be taken out.")
+  end
+  if found~items > 0 then return found
+  design~revision = old~revision + 1
+  made = .NotNotesDesignedApplication~new(design)
+  states = .directory~new
+  do nodeId over nodeOrder
+    self~saveState(nodeId)
+    states~put(self~node(nodeId)~rtoExportState, nodeId)
+  end
+  do nodeId over nodeOrder
+    node = .AlchemyNotNotesNode~new(nodeId)
+    made~definition~install(node)
+    node~rtoImportState(states~at(nodeId))
+    nodes~put(node, nodeId)
+  end
+  application = made
+  self~takeForms
+  self~saveDesign
+  self~note(person, "DESIGNED", "", "", design~revision, self~designChanges(old, design))
+  return found
+
+::method designFile
+  expose application dataDirectory
+  return dataDirectory || "/" || application~fileKey || ".design.json"
+::method saveDesign
+  expose application
+  if application~design == .nil then return ""
+  file = self~designFile
+  stream = .stream~new(file)
+  stream~open("write replace")
+  stream~charOut(application~design~toText)
+  stream~close
+  return file
+
+/* What differs between two designs, for the journal.                         */
+::method designChanges private
+  use strict arg old, design
+  said = .array~new
+  do kind over .array~of("form", "view", "rule")
+    before = self~designParts(old, kind)
+    after = self~designParts(design, kind)
+    do name over after~allIndexes~sort
+      if \before~hasIndex(name) then said~append(kind name "added")
+      else if before[name] \== after[name] then said~append(kind name "changed")
+    end
+    do name over before~allIndexes~sort
+      if \after~hasIndex(name) then said~append(kind name "taken out")
+    end
+  end
+  return said
+::method designParts private
+  use strict arg design, kind
+  parts = .directory~new
+  select case kind
+    when "form" then do form over design~forms
+      text = form~approval
+      do field over form~fields
+        text = text || "|" || field~name || ":" || field~label || ":" || field~type || ":" || field~required || ":" || field~choices~makeString("L", ",") || ":" || field~target
+      end
+      parts[form~name] = text
+    end
+    when "view" then do view over design~views
+      text = view~form view~sortPath view~descending
+      do column over view~columns
+        text = text || "|" || column[1] || ":" || column[2]
+      end
+      parts[view~name] = text
+    end
+    otherwise do rule over design~rules
+      parts[rule~id] = rule~form rule~kind rule~target rule~source rule~message
+    end
+  end
+  return parts
+
+/* One line in the journal.                                                    */
+::method note
+  expose journal
+  use strict arg person, action, nodeId = "", documentId = "", revision = "", details = (.array~new)
+  if person == "" then person = "notNotes"
+  return journal~add(person, action, nodeId, documentId, revision, details)
+
+/* Where the documents are kept: the argument; else the environment variable  */
+/* NOTNOTES_DATA; else, on Android, notNotes-data in the app's files folder,  */
+/* which installing an .rxa again does not delete; else the current folder.   */
+::method dataDirectoryFor class
+  use strict arg argument = ""
+  if argument~strip \== "" then return argument
+  fromEnvironment = value("NOTNOTES_DATA", , "ENVIRONMENT")
+  if fromEnvironment~strip \== "" then return fromEnvironment
+  filesDirectory = self~androidFilesDirectory
+  if filesDirectory == "" then return "."
+  kept = filesDirectory || "/notNotes-data"
+  call SysMkDir kept
+  if SysIsFileDirectory(kept) then return kept
+  return "."
+
+/* "" where there is no android.cls or no device behind it.                   */
+::method androidFilesDirectory private class
+  signal on syntax name notAndroid
+  android = .local~at("ALCHEMY.ANDROID")
+  if android == .nil then do
+    loaded = .context~package~loadPackage("android.cls")
+    android = loaded~publicClasses~at("ANDROID")
+  end
+  if android == .nil then return ""
+  filesDirectory = android~value("filesDir")~string
+  .local["NOTNOTES.PHONE"] = .true                     -- the screens ask
+  return filesDirectory
+notAndroid:
+  return ""
+
+/* Make the nodes, install the application on each, read each node's file.   */
+/* Answers how many nodes had a file; none means the application's seed ran.  */
+::method open
+  expose application nodes nodeOrder
+  loaded = 0
+  do nodeId over application~nodeIds
+    node = .AlchemyNotNotesNode~new(nodeId)
+    application~definition~install(node)
+    nodes~put(node, nodeId)
+    nodeOrder~append(nodeId)
+    if self~loadState(nodeId) then loaded += 1
+  end
+  if loaded = 0 then do
+    application~seed(self)
+    self~saveDesign
+    do nodeId over nodeOrder
+      self~saveState(nodeId)
+    end
+  end
+  return loaded
+
+::method nodeIds
+  expose nodeOrder
+  return nodeOrder~copy
+
+::method node
+  expose nodes
+  use strict arg nodeId
+  node = nodes~at(nodeId)
+  if node == .nil then raise syntax 93.900 array ("no such notNotes node:" nodeId)
+  return node
+
+::method stateFile
+  expose application dataDirectory
+  use strict arg nodeId
+  return dataDirectory || "/" || application~fileKey || "." || nodeId || ".notnotes.json"
+
+/* Read one node's documents from its file.  .false: no file, or not readable.*/
+::method loadState
+  expose application dataDirectory
+  use strict arg nodeId
+  file = self~stateFile(nodeId)
+  stream = .stream~new(file)
+  if stream~query("exists") == "" then do
+    if \application~readsUnnamedFiles then return .false
+    file = dataDirectory || "/" || nodeId || ".notnotes.json"
+    stream = .stream~new(file)
+    if stream~query("exists") == "" then return .false
+    notNotesLogger()~info("reading the documents an earlier version kept in" file)
+  end
+  stream~open("read")
+  text = stream~charIn(1, stream~chars)
+  stream~close
+  if text~strip == "" then return .false
+  signal on syntax name stateUnreadable
+  state = .json~new~fromJSON(text)
+  self~node(nodeId)~rtoImportState(state)
+  return .true
+stateUnreadable:
+  notNotesLogger()~warn("the file" file "could not be read as a notNotes state: rc" rc "line" sigl condition("C") condition("D"))
+  keep = .stream~new(file || ".unreadable")
+  keep~open("write replace")
+  keep~charOut(text)
+  keep~close
+  notNotesLogger()~warn("its text is kept in" file || ".unreadable")
+  return .false
+
+/* Write one node's documents to its file (notNotes' own replayable state).   */
+::method saveState
+  use strict arg nodeId
+  file = self~stateFile(nodeId)
+  text = .json~new~toJSON(self~node(nodeId)~rtoExportState)
+  stream = .stream~new(file)
+  stream~open("write replace")
+  stream~charOut(text)
+  stream~close
+  return file
+
+/* ---- views ---------------------------------------------------------------- */
+::method viewIds
+  expose application
+  use strict arg nodeId
+  ids = self~node(nodeId)~viewDefinitionIds~sort
+  do identity over self~node(nodeId)~documentDefinitionIds
+    if application~approvalFor(identity) == "" then iterate
+    ids~append(self~WAITING)
+    ids~append(self~REFERRED)
+    leave
+  end
+  return ids
+
+::method viewColumns
+  use strict arg nodeId, viewIdentity
+  if viewIdentity == self~WAITING | viewIdentity == self~REFERRED then return .array~of("Document", "Form", "Why")
+  names = .array~new
+  definition = self~node(nodeId)~viewDefinition(viewIdentity)
+  if definition == .nil then return names
+  do column over definition~columnDefinitions
+    names~append(column~name)
+  end
+  return names
+
+::method viewRows
+  use strict arg nodeId, viewIdentity, filter = "", personId = "", condition = ""
+  wanted = filter~string~strip
+  made = viewIdentity == self~WAITING | viewIdentity == self~REFERRED
+  rows = .array~new
+  names = self~viewColumns(nodeId, viewIdentity)
+  select case viewIdentity
+    when self~WAITING then shown = self~waitingRows(nodeId)
+    when self~REFERRED then shown = self~referredRows(nodeId, personId)
+    otherwise shown = self~node(nodeId)~view(viewIdentity)
+  end
+  do viewRow over shown
+    if condition~strip \== "" then if \self~conditionHolds(nodeId, viewRow~documentId, condition) then iterate
+    if made then cells = viewRow~cells
+    else do
+      cells = .array~new
+      do name over names
+        cells~append(self~displayText(viewRow~value(name)))
+      end
+    end
+    if wanted \== "" then do
+      found = .false
+      do cell over cells
+        if cell~caselessPos(wanted) > 0 then found = .true
+      end
+      if \found then iterate
+    end
+    rows~append(.NotNotesRow~new(viewRow~documentId, cells))
+  end
+  return rows
+
+/* The documents that ask for an approval and have none for what they say now.*/
+::method waitingRows private
+  use strict arg nodeId
+  rows = .array~new
+  do document over self~node(nodeId)~documents
+    if \self~approvalOpen(document) then iterate
+    rows~append(.NotNotesRow~new(document~documentId, .array~of(self~documentLabel(document), document~formName, self~approvalReason(document))))
+  end
+  return rows
+
+/* The documents someone asked this person to decide.                         */
+::method referredRows private
+  use strict arg nodeId, personId
+  rows = .array~new
+  if personId == "" then return rows
+  do document over self~node(nodeId)~referralTray(personId)
+    reason = document~Referrals~item(personId)~reason
+    rows~append(.NotNotesRow~new(document~documentId, .array~of(self~documentLabel(document), document~formName, reason)))
+  end
+  return rows
+
+/* Ask a person who approves to decide a document.                            */
+::method refer
+  use strict arg nodeId, documentId, personId, reason, byId = ""
+  node = self~node(nodeId)
+  document = node~document(documentId)
+  if document == .nil then raise syntax 93.900 array ("no such document on" nodeId || ":" documentId)
+  if self~application~approvalFor(document~definitionIdentity) == "" then raise syntax 93.900 array ("this document asks for no approval")
+  document~refer(personId, reason)
+  node~save(document)
+  self~saveState(nodeId)
+  self~note(byId, "REFERRED", nodeId, documentId, document~revision, .array~of(self~documentLabel(document) "to" personId || ":" reason))
+  return document
+
+/* Does a condition, written as a rule, hold for a document?                  */
+::method conditionHolds private
+  expose application
+  use strict arg nodeId, documentId, condition
+  document = self~node(nodeId)~document(documentId)
+  if document == .nil | application~rules == .nil then return .false
+  outcome = application~rules~try(document~formName, "CHECK", condition, .NotNotesDocumentReader~new(document))
+  if outcome~status \== "OK" then return .false
+  return outcome~value == .true
+
+/* The documents whose first field is named in a text, the longest name first.*/
+/* Answers an Array of .NotNotesRow: id and (label, form).                    */
+::method findNamed
+  use strict arg nodeId, text
+  found = .array~new
+  do document over self~node(nodeId)~documents
+    label = self~documentLabel(document)~strip
+    if label~length < 2 then iterate
+    if (" " || text~translate("     ", ",.?!:") || " ")~caselessPos(" " || label || " ") = 0 then iterate
+    at = 1
+    do while at <= found~items
+      if found[at]~cells[1]~length < label~length then leave
+      at += 1
+    end
+    row = .NotNotesRow~new(document~documentId, .array~of(label, document~formName))
+    if at > found~items then found~append(row)
+    else if at = 1 then found~insert(row, .nil)
+    else found~insert(row, at - 1)
+  end
+  return found
+
+/* Every rule on one document, for a person: what it said and why.            */
+::method explain
+  expose application
+  use strict arg nodeId, documentId
+  lines = .array~new
+  document = self~node(nodeId)~document(documentId)
+  if document == .nil | application~rules == .nil then return lines
+  reader = .NotNotesDocumentReader~new(document)
+  do kind over .array~of("COMPUTE", "CHECK", "APPROVAL")
+    do outcome over application~rules~decide(document~formName, kind, reader)
+      select
+        when outcome~status == "UNKNOWN" then said = "something it needs is empty"
+        when outcome~status \== "OK" then said = "could not be decided"
+        when kind == "COMPUTE" then said = outcome~rule~target "=" self~tidyNumber(outcome~value)
+        when kind == "CHECK" & outcome~value then said = "good"
+        when kind == "CHECK" then said = "NOT GOOD:" outcome~rule~message
+        when outcome~value then said = "asks for approval"
+        otherwise said = "asks for none"
+      end
+      used = .array~new
+      do pair over application~rules~valuesIn(outcome~rule, reader)
+        used~append(pair[1] "=" pair[2])
+      end
+      lines~append(.array~of(outcome~rule~id, said, used~makeString("L", ", "), outcome~rule~source))
+    end
+  end
+  return lines
+
+/* ---- out of notNotes ------------------------------------------------------- */
+::method outFile private            -- a new name in the folder "out"
+  expose dataDirectory
+  use strict arg name, extension
+  folder = dataDirectory || "/out"
+  call SysMkDir folder
+  stem = ""
+  do i = 1 to name~length
+    c = name~subChar(i)
+    if c~datatype("A") then stem ||= c
+    else if stem~right(1) \== "-" then stem ||= "-"
+  end
+  stem = folder || "/" || stem~strip("B", "-") || "-" || .DateTime~new~isoDate~left(19)~translate("--", ":T")
+  file = stem || "." || extension
+  number = 1
+  do while stream(file, "c", "query exists") \== ""
+    number += 1
+    file = stem || "-" || number || "." || extension
+  end
+  return file
+
+/* The rows of a view as a spreadsheet: xlsx, ods or csv.                     */
+::method export
+  use strict arg nodeId, viewIdentity, filter, personId, condition, format
+  names = self~viewColumns(nodeId, viewIdentity)
+  columns = .array~new
+  do name over names
+    columns~append(name~string)
+  end
+  rows = .array~new
+  do row over self~viewRows(nodeId, viewIdentity, filter, personId, condition)
+    record = .directory~new
+    do i = 1 to columns~items
+      record[columns[i]] = row~cells[i]
+    end
+    rows~append(record)
+  end
+  data = .SpreadsheetTableData~new(viewIdentity, columns, rows)
+  file = self~outFile(viewIdentity, format~lower)
+  select case format~upper
+    when "XLSX" then call void .NotNotesWorkbookWriter~new~writeXlsx(data, file, "notNotes")
+    when "ODS" then call void .NotNotesWorkbookWriter~new~writeOds(data, file, "notNotes")
+    when "CSV" then call void .SpreadsheetInterchange~writeCsv(data, file)
+    otherwise raise syntax 93.900 array ("notNotes writes xlsx, ods and csv, not" format)
+  end
+  self~note(personId, "EXPORTED", nodeId, "", "", .array~of(viewIdentity || ":" rows~items "rows as" format~upper))
+  return file
+void: return
+
+/* One document as a PDF page: its fields, its approval, its journal.        */
+::method print
+  use strict arg nodeId, documentId, personId = ""
+  document = self~node(nodeId)~document(documentId)
+  if document == .nil then raise syntax 93.900 array ("no such document on" nodeId || ":" documentId)
+  report = .PdfFlowReport~new
+  report~title = self~pdfText(document~formName || ":" self~documentLabel(document))
+  report~subtitle = self~pdfText(self~application~design~title "-" documentId "revision" document~revision)
+  report~footer = "notNotes, printed" .DateTime~new~isoDate~left(16)~translate(" ", "T")
+  edit = self~beginEdit(nodeId, documentId)
+  do entry over edit~entries
+    report~addField(self~pdfText(entry~label), self~pdfText(entry~value))
+  end
+  if edit~approvalName \== "" then report~addField("Approval", self~pdfText(edit~approvalText))
+  report~addParagraph("Journal", 11, .true)
+  do entry over self~journal~entries(documentId, 40)
+    report~addParagraph(self~pdfText(entry~time~left(16)~translate(" ", "T") entry~person~lower entry~action~lower || "." entry~details~makeString("L", "; ")), 8, .false, 3)
+  end
+  file = self~outFile(document~formName self~documentLabel(document), "pdf")
+  report~render(file)
+  self~note(personId, "PRINTED", nodeId, documentId, document~revision)
+  return file
+::method pdfText private            -- the PDF fonts are Windows Latin 1: UTF-8 made that, or ?
+  use strict arg text
+  made = ""
+  i = 1
+  do while i <= text~length
+    c = text~subChar(i)
+    if c << "80"x then do
+      if c << " " then c = " "
+      made ||= c
+      i += 1
+      iterate
+    end
+    if c >>= "C2"x & c <<= "C3"x then do
+      made ||= d2c((c~c2d - 192) * 64 + (text~substr(i + 1, 1)~c2d - 128))
+      i += 2
+      iterate
+    end
+    if text~substr(i, 3) == "E282AC"x then made ||= "80"x
+    else made ||= "?"
+    i += 1
+    do while i <= text~length
+      next = text~subChar(i)
+      if next << "80"x | next >>= "C0"x then leave
+      i += 1
+    end
+  end
+  return made
+
+/* Why a document asks for its approval; "" when it does not.                 */
+::method approvalReason
+  expose application
+  use strict arg document
+  name = application~approvalFor(document~definitionIdentity)
+  if name == "" then return ""
+  book = application~rules
+  if book == .nil then return name "approval"
+  outcomes = book~decide(document~formName, "APPROVAL", .NotNotesDocumentReader~new(document))
+  if outcomes~items = 0 then return name "approval"
+  do outcome over outcomes
+    if outcome~status == "OK" then if \outcome~value then iterate
+    why = outcome~rule~message
+    if why == "" then why = name "approval"
+    if outcome~status \== "OK" then why = why "(it could not be decided: something is empty)"
+    return why
+  end
+  return ""
+
+/* .true: it asks for an approval and no decision was made on what it says now*/
+::method approvalOpen
+  use strict arg document
+  if self~approvalReason(document) == "" then return .false
+  return self~lastDecision(document)[1] < document~revision
+
+/* The latest decision: (revision, the ReferralDecision); (0, .nil) for none.  */
+::method lastDecision private
+  use strict arg document
+  latest = .nil
+  given = 0
+  do item over document~Referrals~snapshotItems
+    if item~decision == .nil then iterate
+    parse value item~decision~note with "revision" number .
+    if \number~datatype("W") then iterate
+    if number > given then do
+      given = number
+      latest = item~decision
+    end
+  end
+  return .array~of(given, latest)
+
+/* A value as a person reads it: a referenced document by its first field.    */
+::method displayText
+  use strict arg value
+  if value == .nil then return ""
+  if value~isA(.String) then return value
+  if value~isA(.AlchemyNotNotesDocument) then return self~documentLabel(value)
+  if value~isA(.AlchemyNotNotesExternalDocumentLink) then return value~displayName
+  return value~string
+
+::method documentLabel
+  use strict arg document
+  form = self~formForDocument(document)
+  do formField over form~fields
+    text = self~displayText(document~field(formField~name))
+    if text \== "" then return text
+  end
+  return document~documentId
+
+/* ---- forms ---------------------------------------------------------------- */
+::method definitionIds
+  expose nodeOrder
+  if nodeOrder~items = 0 then return .array~new
+  return self~node(nodeOrder[1])~documentDefinitionIds~sort
+
+/* The declared form with any fields it leaves out added, or one by name.     */
+::method formFor
+  expose forms nodeOrder
+  use strict arg definitionIdentity
+  declared = forms~at(definitionIdentity)
+  title = definitionIdentity
+  if declared \== .nil then title = declared~title
+  form = .NotNotesForm~new(definitionIdentity, title)
+  if declared \== .nil then do formField over declared~fields
+    form~field(formField~name, formField~label)
+  end
+  definition = .nil
+  if nodeOrder~items > 0 then definition = self~node(nodeOrder[1])~documentDefinition(definitionIdentity)
+  if definition \== .nil then do name over definition~fieldNames~sort
+    if \form~hasField(name) then form~field(name)
+  end
+  return form
+
+::method formForDocument
+  use strict arg document
+  form = self~formFor(document~definitionIdentity)
+  do name over document~fieldNames~sort
+    if name == "APPROVALS" then iterate
+    if name == "REFERRALS" then iterate
+    if \form~hasField(name) then form~field(name)
+  end
+  return form
+
+/* ---- editing -------------------------------------------------------------- */
+/* An edit of a stored document, or of a new one of a definition ("" id).     */
+::method beginEdit
+  use strict arg nodeId, documentId, definitionIdentity = ""
+  node = self~node(nodeId)
+  document = .nil
+  if documentId \== "" then do
+    document = node~document(documentId)
+    if document == .nil then raise syntax 93.900 array ("no such document on" nodeId || ":" documentId)
+    definitionIdentity = document~definitionIdentity
+    form = self~formForDocument(document)
+    revision = document~revision
+    revisionText = documentId "revision" document~revision "by" document~lastWriterNode
+  end
+  else do
+    if node~documentDefinition(definitionIdentity) == .nil then raise syntax 93.900 array ("no such document definition:" definitionIdentity)
+    form = self~formFor(definitionIdentity)
+    revision = 0
+    revisionText = "new on" nodeId
+  end
+  definition = node~documentDefinition(definitionIdentity)
+  entries = .array~new
+  do formField over form~fields
+    entries~append(self~editEntry(node, document, definition, formField))
+  end
+  approvalName = ""
+  approvalText = ""
+  approvalOpen = .false
+  if document \== .nil then do
+    approvalName = self~application~approvalFor(definitionIdentity)
+    if approvalName \== "" then do
+      approvalText = self~approvalText(document, approvalName)
+      approvalOpen = self~approvalOpen(document)
+    end
+  end
+  return .NotNotesEdit~new(nodeId, documentId, definitionIdentity, form~title, entries, revision, revisionText, approvalName, approvalText, approvalOpen)
+
+/* What the document says of one approval: the latest decision, who made it  */
+/* and at which revision.  Decisions are notNotes' own referral decisions,    */
+/* which name the person.  An approval made up to 0.1-dev4 names nobody.      */
+::method approvalText
+  use strict arg document, approvalName
+  decision = self~lastDecision(document)
+  given = decision[1]
+  latest = decision[2]
+  if latest \== .nil then text = approvalName "approval:" latest~outcome~lower "by" latest~actorIdentity "at revision" given
+  else do
+    old = document~Approvals~item(approvalName)
+    if old == .nil then do
+      why = self~approvalReason(document)
+      if why == "" then return approvalName "approval: not needed"
+      if why == approvalName "approval" then return approvalName "approval: not yet given"
+      return approvalName "approval: not yet given." why
+    end
+    word = "rejected"
+    if old~passed then word = "approved"
+    text = approvalName "approval:" word "by nobody named"
+    given = old~evidence
+    if given == .nil then return text
+    text = text "at revision" given
+  end
+  if document~revision > given then text = text || ", changed since"
+  return text
+
+/* Record a person's decision: a referral to them, decided by them as the     */
+/* node's current user, in one new revision.                                  */
+::method decide
+  use strict arg nodeId, documentId, outcome, personId, personName
+  node = self~node(nodeId)
+  document = node~document(documentId)
+  if document == .nil then raise syntax 93.900 array ("no such document on" nodeId || ":" documentId)
+  approvalName = self~application~approvalFor(document~definitionIdentity)
+  if approvalName == "" then raise syntax 93.900 array ("this document asks for no approval")
+  if \.array~of("APPROVED", "REJECTED")~hasItem(outcome) then raise syntax 93.900 array ("a decision is APPROVED or REJECTED")
+  person = .UserIdentity~new(personId, personName)
+  document~refer(person, approvalName "approval")
+  node~setCurrentUser(person)
+  node~decideReferral(document, outcome, "revision" document~revision + 1)
+  node~setCurrentUser(.nil)
+  self~saveState(nodeId)
+  self~note(personId, outcome, nodeId, documentId, document~revision, .array~of(self~documentLabel(document)))
+  return document
+
+/* The fields of one document as two nodes hold it.  Read only.               */
+::method compareDocument
+  use strict arg documentId, firstId, secondId
+  first = self~node(firstId)~document(documentId)
+  second = self~node(secondId)~document(documentId)
+  if first == .nil | second == .nil then raise syntax 93.900 array ("the document is not on both nodes:" documentId)
+  form = self~formForDocument(first)
+  do name over second~fieldNames~sort
+    if name == "APPROVALS" then iterate
+    if name == "REFERRALS" then iterate
+    if \form~hasField(name) then form~field(name)
+  end
+  compared = .array~new
+  do formField over form~fields
+    compared~append(.NotNotesComparison~new(formField~label, self~fieldText(first, formField~name), self~fieldText(second, formField~name)))
+  end
+  approvalName = self~application~approvalFor(first~definitionIdentity)
+  if approvalName \== "" then compared~append(.NotNotesComparison~new("Approval", self~approvalText(first, approvalName), self~approvalText(second, approvalName)))
+  return compared
+
+::method fieldText private
+  use strict arg document, name
+  target = document~relatedDocument(name)
+  if target \== .nil then return self~documentLabel(target)
+  return self~displayText(document~field(name))
+
+::method editEntry private
+  use strict arg node, document, definition, formField
+  name = formField~name
+  source = .nil
+  if definition \== .nil then do
+    fieldDefinition = definition~fieldDefinition(name)
+    if fieldDefinition \== .nil then source = fieldDefinition~source
+  end
+  isReference = .false
+  if source \== .nil then isReference = source~isA(.AlchemyNotNotesFromReference)
+  if isReference then do
+    /* notNotes can add a named link and cannot take one away, so a reference
+       already made is shown and left alone */
+    if document \== .nil then do
+      target = document~relatedDocument(name)
+      if target \== .nil then return .NotNotesEditEntry~new(name, formField~label, "FIXED", self~documentLabel(target))
+    end
+    choices = .array~new
+    do reference over source~references(node)
+      choices~append(.NotNotesChoice~new(reference~documentId, self~documentLabel(reference~resolve(node))))
+    end
+    needed = .false
+    if definition \== .nil then do
+      designed = self~application~fieldDesign(definition~identity, name)
+      if designed \== .nil then needed = designed~required
+    end
+    return .NotNotesEditEntry~new(name, formField~label, "REFERENCE", "", choices, needed)
+  end
+  value = .nil
+  if document \== .nil then value = document~field(name)
+  kind = "TEXT"
+  required = .false
+  choices = .array~new
+  designed = .nil
+  if definition \== .nil then designed = self~application~fieldDesign(definition~identity, name)
+  if designed \== .nil then do
+    kind = designed~type
+    required = designed~required
+    offered = designed~choices
+    if kind == "YESNO" then offered = .array~of("Yes", "No")
+    if kind == "CHOICE" | kind == "YESNO" then do choice over offered
+      choices~append(.NotNotesChoice~new(choice, choice))
+    end
+  end
+  if value == .nil then return .NotNotesEditEntry~new(name, formField~label, kind, "", choices, required)
+  if value~isA(.String) then return .NotNotesEditEntry~new(name, formField~label, kind, value, choices, required)
+  return .NotNotesEditEntry~new(name, formField~label, "FIXED", self~displayText(value))
+
+/* Look at an edit before anything is stored: each field against its type,    */
+/* the computed fields filled, the CHECK rules asked.  Answers what is wrong, */
+/* as sentences.                                                              */
+::method prepare
+  expose application
+  use strict arg edit
+  found = .array~new
+  do entry over edit~entries
+    if entry~kind == "FIXED" | entry~kind == "COMPUTED" then iterate
+    value = entry~value~strip
+    if value == "" then do
+      if entry~required then found~append(entry~label "must be filled in.")
+      iterate
+    end
+    if \entry~changed then iterate
+    if entry~kind == "NUMBER" then if \value~datatype("N") then found~append(entry~label "must be a number, such as 1250.50.")
+    if entry~kind == "DATE" then if .NotNotesRuleBook~days(value) == "" then found~append(entry~label "must be a date written as 2026-12-31.")
+    if entry~kind == "CHOICE" | entry~kind == "YESNO" then do
+      offered = .false
+      do choice over entry~choices
+        if choice~documentId == entry~value then offered = .true
+      end
+      if \offered then found~append(entry~label "cannot be" value || ".")
+    end
+  end
+  book = application~rules
+  if book == .nil then return found
+  if found~items > 0 then return found
+  reader = .NotNotesEditReader~new(self~node(edit~nodeId), edit)
+  form = application~design~form(edit~definitionIdentity)
+  if form == .nil then return found
+  do outcome over book~decide(form~name, "COMPUTE", reader)
+    entry = edit~entry(outcome~rule~target)
+    if entry == .nil then iterate
+    if outcome~status == "OK" then entry~value = self~tidyNumber(outcome~value)
+    else entry~value = ""
+  end
+  do outcome over book~decide(form~name, "CHECK", reader)
+    if outcome~status == "UNKNOWN" then iterate         -- something it needs is empty: required says that
+    if outcome~status == "OK" then if outcome~value then iterate
+    if outcome~status == "OK" then found~append(outcome~rule~message)
+    else found~append("The rule" outcome~rule~id "could not be decided.")
+  end
+  return found
+::method tidyNumber private         -- at most 6 decimals, and no zeros after them
+  use strict arg value
+  if \value~datatype("N") then return value
+  numeric digits 34
+  value = value~format( , 6)~strip
+  if value~pos(".") > 0 then value = value~strip("T", "0")~strip("T", ".")
+  return value
+
+/* Put an edit into notNotes: a new revision, saved to the node's file.       */
+/* Answers the document, or .nil when nothing was changed (no new revision).  */
+/* Refused (a syntax condition with what is wrong) before anything is stored. */
+::method commitEdit
+  use strict arg edit, person = ""
+  if \edit~anyChanged then if \edit~isNew then return .nil
+  found = self~prepare(edit)
+  if found~items > 0 then raise syntax 93.900 array (found~makeString("L", " "))
+  node = self~node(edit~nodeId)
+  definition = node~documentDefinition(edit~definitionIdentity)
+  references = .directory~new                             -- found first, so nothing is half done
+  do entry over edit~entries
+    if entry~kind \== "REFERENCE" | entry~value == "" then iterate
+    do candidate over definition~fieldDefinition(entry~name)~source~references(node)
+      if candidate~documentId == entry~value then references[entry~name] = candidate
+    end
+    if \references~hasIndex(entry~name) then raise syntax 93.900 array ("no such document to point at:" entry~value)
+  end
+  if edit~isNew then document = node~compose(edit~definitionIdentity)
+  else document = node~document(edit~documentId)
+  details = .array~new
+  do entry over edit~entries
+    if \entry~changed then iterate
+    if entry~kind == "FIXED" then iterate
+    if entry~kind == "REFERENCE" then do
+      if entry~value == "" then iterate
+      /* a document older than the field does not know it yet */
+      if document~fieldObject(entry~name) == .nil then document~defineField(entry~name, definition~fieldDefinition(entry~name)~source)
+      document~setReferenceField(entry~name, references[entry~name])
+      details~append(entry~label || ":" self~documentLabel(document~relatedDocument(entry~name)))
+      iterate
+    end
+    if entry~original == "" then details~append(entry~label || ":" entry~value)
+    else details~append(entry~label || ":" entry~original "->" entry~value)
+    document~putField(entry~name, entry~value)
+  end
+  node~save(document)
+  self~saveState(edit~nodeId)
+  action = "CHANGED"
+  if edit~isNew then action = "CREATED"
+  self~note(person, action, edit~nodeId, document~documentId, document~revision, details)
+  return document
+
+/* ---- replication ---------------------------------------------------------- */
+/* Both ways between two nodes; both nodes' files are written afterwards.     */
+::method replicate
+  use strict arg firstId, secondId, person = ""
+  first = self~node(firstId)
+  second = self~node(secondId)
+  report = .NotNotesReplicationReport~new(firstId, secondId)
+  connection = first~connect(second)
+  outIds = first~documentIds
+  report~record("OUT", outIds, connection~replicate)
+  backIds = second~documentIds
+  report~record("BACK", backIds, connection~reverse~replicate)
+  self~saveState(firstId)
+  self~saveState(secondId)
+  self~note(person, "REPLICATED", firstId, "", "", .array~of(report~summary))
+  return report
+
+/* One node with every other node, in the workspace's order.                  */
+::method replicateAll
+  expose nodeOrder
+  use strict arg nodeId, person = ""
+  reports = .array~new
+  do otherId over nodeOrder
+    if otherId == nodeId then iterate
+    reports~append(self~replicate(nodeId, otherId, person))
+  end
+  return reports
+
+::method module_version
+  return "0.1-dev8"
+::method module_lastChanged
+  return "2026-12-31"
+
+::requires "AlchemyNotNotes.cls"
+::requires "json.cls"
+::requires "NotNotesLog.cls"
+::requires "NotNotesJournal.cls"
+::requires "NotNotesDesign.cls"
+::requires "PdfCore.cls"
+::requires "SpreadsheetInterchange.cls"
+::requires "NotNotesWorkbook.cls"
