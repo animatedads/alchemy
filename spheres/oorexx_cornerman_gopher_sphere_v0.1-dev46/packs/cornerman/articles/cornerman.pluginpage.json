@@ -1,0 +1,75 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.pluginpage",
+ "title": "For plugin authors: a page for the person, exports with their own stores, a word before the host stops (dev43)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261227T103335Z-7c2d422ad1e2-3d679ab8. Sealed before code in REQ-00015803, addendum REQ-00015811. A PAGE: in the manifest, page = {html: one .html file, files: .css and .js files, tools: names of the plugin's own tools}. Every file also stands in package.files, so plugins.book signs it; UTF-8, 1 MiB together. The person finds it at /plugin/ and /plugin/ID/. It runs in a frame without the site's origin (sandbox allow-scripts allow-forms): no cookie, no storage, no network, no other window, no inline script, no inline style, no eval. Reason: with the site's origin its script could open /approvals or /keys and press the buttons. ITS ONE WAY OUT is a message to the core's page around it, as in MCP Apps (SEP-1865, JSON-RPC 2.0): ui/initialize, ping, tools/call; any other method gets -32601. A call has the schema check, rights, limits, allowance and meter of an LLM's call, and the same answer. Two run at one time, the rest wait. The function to copy into a page: const waits=new Map();let calls=0; addEventListener('message',e=>{if(e.source!==parent)return;const w=waits.get(e.data?.id);if(w){waits.delete(e.data.id);w(e.data)}}); const ask=(method,params)=>new Promise(done=>{const id=++calls;waits.set(id,done);parent.postMessage({jsonrpc:'2.0',id,method,params},'*')}); async function callTool(name,args){                          // name: \"bench.open\"   const m=await ask('tools/call',{name,arguments:args});   if(m.error)throw Error(m.error.message);                  // no answer from Cornerman, or signed out   const s=m.result.structuredContent;   if(m.result.isError){const e=Error(s.detail);e.code=s.code;throw e}   return s}  The page's files can be read by anybody who knows the address, so nothing about a person may stand in them. LIMIT: no browser rule stops WebRTC in such a frame; a signed page's own script could use it, so read a page's script before the book is signed. EXPORTS: c~call(\"house.note\", args) runs the provider's method with a context of the provider: the same person and request, its own stores and meters. It may write to its own stores. A pass can run again, so the same write twice must do no harm. More than 8 deep is refused with CONFLICT. From dev23 to dev42 the provider got its caller's context and found none of its own stores. THE STOP: a plugin in its own MI may have a class method hostStopping. The host calls it once, after the running calls (at most 10 seconds). It has 5 seconds to end threads and links. If it does not end, the host ends its own process and the log says so. TRIED in Chromium: the page tried 13 ways out and none worked; a copy of the bench's page (dev6) with only its function tool() changed opened a C program, stepped, and showed its variables.",
+ "invariants": [
+  "A plugin's page never has the site's origin.",
+  "A page reaches only the tools that its signed manifest names.",
+  "An export never sees its caller's stores."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261227T101253Z-CLAUDE-oorexx_cornerman-v0.1-dev43-274aeb.json",
+   "sha256": "131c8ab95504d1c7667a2a5b5e8d502d15534da47e0445befff0a1ce9b1b1482"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/CornermanPlugins.cls",
+   "sha256": "865c9615f8ba1ca3861645eb199c7a9a43757f3db692d1b2806206b287e636cd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/CornermanAuthority.cls",
+   "sha256": "88a54377330afe85db62402e6ad898c90a0504572b73c2869d91a2307e0fc30f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/CornermanService.cls",
+   "sha256": "c1617b6846fb1515ca54310ed45a21e0ade6a534620de0a19f3efcebcd2bda78"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/CornermanListener.cls",
+   "sha256": "3c4518e88439a8e1db3702460a0cbf9955555d3413d7e449b30aea8902b24674"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/CornermanHost.cls",
+   "sha256": "573fce6fbf8cce3741b399a0bf56101a87583d332aaa97f252361be01095c879"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tools/cornerman_plugin_host.rex",
+   "sha256": "5d8eeb33c546994c709208bd92c61a5d5198292cb6b8051b159fcec7c021ed3d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tests/pages/expected.txt",
+   "sha256": "b3a31e9c55dca90663964a7175f74e51e64e52f91e92b5246b35628fe3698026"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tests/pages/addendum1.txt",
+   "sha256": "b26af019fd1e83687fdc4935a6e4c30513d8309dd7f4f3f0aefc789fc0b005b5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tests/pages/SEAL.sha256",
+   "sha256": "7d9b939bc4463799c371dd5efa42cf9235df273f3258b0543dbfc77808763924"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tests/unit_pages.rex",
+   "sha256": "d755a1bdded69a7fb5bb5ee770597e3258647f6542e86e0028b3866685eead73"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/tests/pages/browser.py",
+   "sha256": "efa350859846e776a5fbbb38d05cec212623544f43c24d3b1317188e40ee9f8d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev43/README.md",
+   "sha256": "1d71569d0d2b6d2c433e8929772e80442c5ff673bf83ab7a59c6f251f875f4fd"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.ownmi",
+  "cornerman.usetool",
+  "cornerman.approvals",
+  "cornerman.start"
+ ]
+}

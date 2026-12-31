@@ -1,0 +1,89 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.linked",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Who pays: a customer's own Claude organization pays for the calls (dev41)",
+ "summary": "Architecture and decision Tom Dyer (24 Dec 2026, 17:15: and then it bills their anthropic acct; 25 Dec 2026, 19:32: Openai and xai will have similar features). Code Claude (Opus 5.6). Autobuild run 20261225T231949Z-894a70af9579-dfc29cd2. Sealed before code in REQ-00015451: LB01-LB22, PV20. WHAT IT DOES: a customer links a Claude organization at /keys and approves it at Anthropic. Anthropic then bills that organization directly for second opinions and for the questions of plugins (context~ask). The caps of Cornerman for a call and a day hold as before. WHO CAN PAY is a line of providers.src: PAYS: key, or PAYS: key linked. Only anthropic has linked today. OpenAI (Sign in with ChatGPT, plan usage) needs an approval of OpenAI for a hosted product, xAI names its partners itself: REQ-00015445. OFF unless the config has claudebilling=ON; it needs outside=LIVE, claudeclient, secrets/claude-client.secret and secrets/claude-operator.key (an API key of our own organization, only to make user profiles). WHOSE CREDENTIAL: the customer's own access token. It can bill that customer and nobody else, so a mistake here cannot bill us or another customer. NO SILENT CHANGE OF PAYER: a link that has ended refuses the call (LINK_ENDED); a stored key is used again only after the person removes the link; a quote says paidBy, and is not sent when the payer has changed (PAYER_CHANGED). RENEWING: below 10 minutes the token is renewed first. Anthropic ends a link whose renewal token comes a second time after 30 seconds, so vault_link says RENEWING on disk before it leaves, and a process that finds RENEWING does not send it. REFUSALS in opinion.status: LINK_LIMIT, LINK_BILLING, LINK_ENDED, LINK_NEW, LINK_OURS, LINK_TOKEN, LINK_RENEWAL, each with a sentence for the person. CREDIT: the customer needs Claude Platform credit or invoiced billing; a Claude subscription does not pay for these calls. FOR PLUGIN AUTHORS: nothing changes. context~ask answers PROVIDER_ERROR or NO_KEY with the sentence as detail. LIMITS: tested against a stand-in and not against Anthropic. Two things are open until the first try with the real app: that the token service takes a client secret for these requests, and that /v1/user_profiles takes an ordinary API key. A purge does not tell Anthropic; the operator unlinks the customer in the Console. No streamed answers. The code runs under our organization there, with its data settings.",
+ "invariants": [
+  "A call that a link pays for carries that customer's token and no other credential.",
+  "The payer never changes without the person.",
+  "A renewal token that has left is never sent by another process.",
+  "Tokens are only in the vault, enciphered and with a MAC."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261225T231618Z-CLAUDE-oorexx_cornerman-v0.1-dev41-a7e01f.json",
+   "sha256": "4a7cc72c2cf50c3d6a1f65d410374598fb9e223ba279535f290733557dbb234b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/CornermanLinked.cls",
+   "sha256": "055a997a543c40d35e396fbc9b81687a51898a07fc979ac3fcf7b5b12d1a2020"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/CornermanLinkedNet.cls",
+   "sha256": "cf3d9be803a7bc3b82e9e5780beff986d0c9f3f8ca68779a07d0a8b748e2c8eb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/SleeperHoldVault.cls",
+   "sha256": "0570d465217dbd9abf579089f5eae65f617ad088d6549c6d81ef5d8c6f1dd510"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/SleeperHoldOpinion.cls",
+   "sha256": "fbc232aaf4d21173070c29e7a1ef27a681bc31d068001665909bb9b4615ea832"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/CornermanAsk.cls",
+   "sha256": "cd5c35069db338f57f5320cfcf1e7e82cae160e6d31ac9ed3bbdbb8efca6cee7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/CornermanService.cls",
+   "sha256": "ede9f78c52d08b6c0cfa141dbb1039210bdf28e96fdebda0f27357d07b666d61"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/CornermanListener.cls",
+   "sha256": "f050de0696f21423d8fa18ec19ff160987872a8cd4db026fdee93a4029f9fa00"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/providers.src",
+   "sha256": "15f5dd92d91f3fd48c05646550ddfda748368e694adb6147d055f483876eb9a4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/cornerman.rex",
+   "sha256": "16c42fc45e3e57e03bca50b8d0df0ca55ba0e9ae8e8f869b09383175ad69ac2e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/tests/linked/expected.txt",
+   "sha256": "e7e25c63c5558c0ef3561c00bf0080ab9393bb4d9ec9a1de25a89a0c06d01511"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/tests/linked/SEAL.sha256",
+   "sha256": "6c6f23f72ce0952251f3b0cc085d4b79495a3053c415563ad6bdf2307b6f03f2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/tests/unit_linked.rex",
+   "sha256": "27fa9c78d1e918ec255218107478123e89ae061ad27a1f152caf7fd48ab4b7e2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/tests/linked_fixture.rex",
+   "sha256": "e7be9bab3281125b9b14cdf114c6a5d23dd1e68ccc84727a460a57370dfb72d0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/tools/mi/MANIFEST.txt",
+   "sha256": "0f2ae62e9608cf3295450405776db1560e51cca4e9949f92cca58cf3354eb1fb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev41/README.md",
+   "sha256": "20b561dbdea1037f4b63a5d296b4cfc2910d8388a52fb4c1a3274ad7d1eb30eb"
+  }
+ ],
+ "related": [
+  "cornerman.outside",
+  "cornerman.userpages",
+  "cornerman.vault",
+  "cornerman.questions",
+  "cornerman.claudesignin",
+  "cornerman.start"
+ ]
+}

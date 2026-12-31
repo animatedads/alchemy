@@ -1,0 +1,80 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.claudesignin",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Sign in with Claude: from Claude into Cornerman in one approval (dev39)",
+ "summary": "Architecture and decision Tom Dyer (24 Dec 2026, 17:14: the log on to claude to painlessly pass through claude to cornerman). Code Claude (Opus 5.6). Autobuild run 20261224T224221Z-7eb1c963d5fe-ac490e49. Sealed before code in REQ-00015331: CL01-CL20, CF01, CF02, PV18. THE WAY: /authorize with idp_hint=claude, or the link Continue with Claude, goes to /signin/claude, then to auth.claude.com, back to /signin/claude/callback, and on to the permission screen of the same request, which is always shown. The e-mail link stays. CONFIG: claudesignin=ON, claudeclient, privacyurl and termsurl (https), outsideca, and secrets/claude-client.secret (mode 600). Off without it. Outbound 443 to auth.claude.com and identity.anthropic.com. IN THE CLAUDE CONSOLE: the redirect address https://SITE/signin/claude/callback, a client secret, and the ID token signing algorithm RS256 (the Console starts with ES256, which this version refuses and names in the log). In Testing only the app test users can sign in. WHO: Anthropic sub in the table account_identity, one for each account; never the address. A verified address joins the account that is here, or makes one after the person presses a button on a page with the terms and the privacy policy. An address that is not verified, or an account with another Claude identity, gets a sign-in link first, and the identity is joined only when the link is confirmed in the same browser. CHECKS: state of this browser, once, 15 minutes; iss; error; then the RS256 signature, iss, aud, exp, iat, nbf, nonce and sub of the ID token. The keys come through the discovery document and are kept for a day. WAITING: a listener worker talks to Anthropic outside the service; at most a quarter of the workers; ten seconds for each step. ALSO: opinion.prepare takes confirmBy client (for Teach). The e-mail form of the listener refers the people of a company whose zone is elsewhere; from dev25 to dev38 it did not. LIMITS: tested against a stand-in and not yet with Anthropic itself. No linked billing, no ES256, no page to take the join away. The link is in words; the official button has to be put in before the app goes to review.",
+ "invariants": [
+  "An address that Claude does not call verified never makes or joins an account by itself.",
+  "The permission screen is always shown.",
+  "No secret, code, token, sub or address is in a log line.",
+  "Without claudesignin=ON nothing changes."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T223923Z-CLAUDE-cornerman-dev39-7606c8.json",
+   "sha256": "667d2c76535e98d81e97702555959c4ffe675c955fd79c1dcf145a34900a5faf"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanClaude.cls",
+   "sha256": "aec297117f441496d1537a6f91b005e4bd801b8d10f2da3ccb85ee38d4d7fc91"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanClaudeNet.cls",
+   "sha256": "13fb23a326e35b020e62fa0454e30324025f6df81cc24f311c5306ea49317c96"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanSignin.cls",
+   "sha256": "c9a431921ed801ca925b2418e104a8b9b6b49dd5bc980f8fbc456c63194cd3c8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanOAuth.cls",
+   "sha256": "787dbac658a6b8d4f610f6ef3204b5c0e692eb419b45f6acb240aa5e2eed153e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanListener.cls",
+   "sha256": "4254d426d43590e3342ca22b4b8a3378a789dc2c3df802a24268c2ca956ce684"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/CornermanService.cls",
+   "sha256": "d6d9ffa7eefb7dcb179cf7b93a13d54c49cb5ce2cd13ba91b67524a8cb685fd5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/SleeperHoldOpinion.cls",
+   "sha256": "88386f4a498bd5306c6991cccf976ab89e275c3833b3de87c25243935311490a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/tests/claudesignin/expected.txt",
+   "sha256": "64605e1268d89721f0b4920f78bfb81b78daf8850e78cae8f82de6196b5c0870"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/tests/claudesignin/SEAL.sha256",
+   "sha256": "d5ed6096433f05fe07a9927510391d80c12af327f74c942c4a8a70df7bf172ea"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/tests/unit_claudesignin.rex",
+   "sha256": "16c92e171fc59fa22eda7423373a92140f039e04d103d68f05c05e71d738e4c7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/tests/claude_fixture.rex",
+   "sha256": "ee7cf0fc995941512dd95a5391062040c538df8c70ff559e6135e95c9d20ebdd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/tools/mi/MANIFEST.txt",
+   "sha256": "7ebfae1e7f4b7403530be09ed78bc3b19c857e024b2a5a85354b6149c3c214c5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev39/README.md",
+   "sha256": "204e845ebfc565a7b1b4a79e4d3394eb9ad84a2b54dfc02868a3ad83a1ee6783"
+  }
+ ],
+ "related": [
+  "cornerman.start",
+  "cornerman.connections",
+  "cornerman.ownmi",
+  "cornerman.programs",
+  "cornerman.next"
+ ]
+}
