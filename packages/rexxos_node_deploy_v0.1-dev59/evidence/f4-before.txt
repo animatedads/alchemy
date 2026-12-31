@@ -1,0 +1,4 @@
+Rehearsal (ed209t-g5m, kit with F12 only), MN1's own probe of MN2 before fix F4:
+GRID LINK DOWN from=MN1-ED209T to=MN2-ED209T code=XTP_FRAME_INVALID detail=42 bytes: QF_XTP_HANDLER_ERROR:handler failed rc=127
+The MI kernel is built with BINFMT_SCRIPT off (configure-kernel-phase2.sh), so qf-xtp-rpc's execl() of the
+MI's handler script /boot/qf-xtp-handler.sh failed and the child exited 127.
