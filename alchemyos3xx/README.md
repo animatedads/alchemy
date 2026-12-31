@@ -108,11 +108,13 @@ On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the 
 
 **REXX in batch.** `//S1 EXEC PGM=IRXJCL,PARM='member arguments'` with `//SYSEXEC DD` works as on z/OS: our own `IRXJCL` in SYS2.LINKLIB finds the member in the libraries of SYSEXEC and gives it to BREXX/370, with the DD statements BREXX wants (STDOUT, STDERR, STDIN, RXLIB) when the JCL has them not. The step ends with what the exec ends with, and with 20 when the exec is not found (`AOSR001I` to `AOSR004I` say why). Two differences: what `SAY` writes is under the ddname STDOUT and not SYSTSPRT, and `PULL` reads STDIN and not SYSTSIN. The language is BREXX, so what BREXX does not have of TSO/E REXX is not here either.
 
+**`LISTUSER`** (`LU`) with no operand says who you are, as on z/OS: `USER=name DEFAULT-GROUP=group`, `ATTRIBUTES=` (SPECIAL, OPERATIONS, AUDITOR or NONE), `LAST-ACCESS=` and `GROUP=`, read from the security block that RAKF made for the session at logon. It is less than RACF shows: no name, no owner, no password dates. `LISTUSER name` goes unchanged to the `LISTUSER` of RAKF (kept as SYS2.CMDLIB(AOSLU)), which answers in its own form. Before, `LISTUSER` alone stopped at the prompt `ENTER RAKF UserID -`.
+
 **VSAM.** `DEFINE CLUSTER(NAME(..) .. VOLUMES(TSO001))` works at once, at READY and in IDCAMS, as somebody from z/OS expects: the overlay gives TSO001, TSO002 and TSO003 a VSAM space of 10 cylinders each in SYS1.UCAT.TSO. MVS 3.8j gives a cluster room only from such a space (or with `UNIQUE`); before, the answer was `INSUFFICIENT SUBALLOCATION DATA SPACE`. `VOLUMES` must still be written: there is no SMS to choose one.
 
 **`CALL *(program)` is not here.** The terminal monitor of MVS 3.8j takes `CALL` into its own hands: a `CALL` of ours in STEPLIB, in the link list or in the place of the module itself never gets control (tried on 31 December 2026). It would need a change to the terminal monitor of IBM. Write `CALL 'library(program)'`.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 50 of 91 the same, 37 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 51 of 92 the same, 37 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 **Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
 answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.
