@@ -1,0 +1,2 @@
+ #include <cstring>
+int main(){ char buf[32]; std::snprintf(buf, sizeof buf, "%5d|%-5s|%05.1f|%x|%c|%%|%3u|%+d|%e", 42, "ab", 3.14159, 255, 'z', 7u, 5, 12345.678); std::printf("%s %zu\n", buf, std::strlen(buf)); char s1[16] = "abc"; std::strcat(s1, "def"); std::strncpy(buf, s1, 4); buf[4] = 0; std::cout << buf << std::strcmp(s1, "abcdef") << std::strchr(s1, 'd') << (std::strstr(s1, "zz") == nullptr) << std::toupper('a') << (char)std::toupper('a') << std::isdigit('5') / std::isdigit('5') << '\n'; return 0; }

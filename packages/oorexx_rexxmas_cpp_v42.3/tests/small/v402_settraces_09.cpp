@@ -1,0 +1,2 @@
+ struct T { int n; T(int x) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { std::cout << "M" << n << " "; } T& operator=(const T&) = default; ~T() { std::cout << "d" << n << " "; } bool operator<(const T& o) const { return n < o.n; } };
+int main(){ { std::multiset<T> s{T{2}, T{1}, T{2}}; std::cout << "| " << s.begin()->n << s.rbegin()->n << "| "; } std::cout << '\n'; return 0; }

@@ -1,0 +1,2 @@
+ #include <set>
+int main(){ std::set<int> s{3, 1, 2}, t{2, 4, 5, 6}; s.merge(t); for (int x : s) std::cout << x; std::cout << t.size() << *t.begin(); std::unordered_set<int> u{1, 2}, w{2, 3}; u.merge(w); std::cout << u.size() << w.size() << w.count(2); std::unordered_map<int, char> m{{1, 'a'}}, n{{1, 'z'}, {2, 'b'}}; m.merge(n); std::cout << m.size() << m[1] << m[2] << n.size() << n.at(1); std::set<int> e; s.merge(e); e.merge(s); std::cout << s.size() << e.size() << '\n'; return 0; }

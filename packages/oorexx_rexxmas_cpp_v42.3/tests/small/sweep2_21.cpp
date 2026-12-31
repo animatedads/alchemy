@@ -1,0 +1,2 @@
+ int total(std::span<const int> s) { int t = 0; for (int x : s) t += x; return t; }
+int main(){ std::vector<int> v{1, 2, 3, 4}; auto s = std::span(v); auto t = std::span<int>(v.data(), 2); int raw[3] = {7, 8, 9}; auto u = std::span(raw); auto w = std::span(raw, 2); std::span<const int> c{v}; std::cout << s.size() << t.size() << u.size() << w.size() << c.size() << s[3] << t[1] << u[2] << w[1] << total(v) << total(raw) << total(std::span(v).subspan(1)) << '\n'; return 0; }
