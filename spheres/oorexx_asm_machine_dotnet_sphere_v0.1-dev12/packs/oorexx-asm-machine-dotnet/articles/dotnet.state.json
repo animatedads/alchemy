@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "dotnet.state",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev12",
+ "title": "The state of the chip and of the heap, and why a step can be taken back",
+ "section": "architecture",
+ "summary": "State of CilCpu: PC, SP (depth of the evaluation stack), ES (its top cell), FRAME, SERIAL, LIVE.f, A.f.n (argument n of frame f), L.f.n (local variable), PREFIX, RESULT. State of CilHeap: NEXT, O.n (object n), E.n.i (element i of array n), LIT.token (the object of a string literal). Every value in the state is immutable: CilValue, CilCell, CilFrame, CilObject. A change makes a new object and calls set(), which puts old and new on the tape. From 0.1-dev4: an object is O.n of type class Name, its fields are F.n.Class::name, a static field is S.Class::name, the value of a box is V.n; the chip has INIT.class (the initializer of a class was started) and PENDING (a call of the surroundings that waits for ToString of an object of the program).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Never change an object that is in the state: make a new one and set it",
+  "A frame gets a number that is never used twice",
+  "A managed pointer names module, key, type and frame; when LIVE.f is gone it is DANGLING_POINTER",
+  "An element that was never stored has no key: it has the zero of its type",
+  "Kinds on the stack: I4 int32, I8 int64, I native int (8 bytes), O object reference (0 is null), & managed pointer; F is not modelled"
+ ],
+ "procedure": [
+  "m~cpu~stackValues",
+  "m~cpu~frames",
+  "m~cpu~local(0); m~cpu~argument(0)",
+  "m~cpu~heap~count; m~cpu~heap~describe(1)",
+  "m~step; m~back; m~forward; m~goTo(n)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev12/src/CilCore.cls",
+   "sha256": "7b659252406f9ee01bd663cd3531cd58bb59b1456be725fcff429dd732852b81",
+   "claim": "CilValue, CilCell, CilFrame, CilPlace, cilStore"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev12/src/CilCpu.cls",
+   "sha256": "747681850b8d1f42d1e954d5775ab2714e51e6deec8a7cd7797bbf07affda5f4",
+   "claim": "the state and the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev12/src/CilHeap.cls",
+   "sha256": "7d324046c7387f550bb5804a8d719ca4fd9409e030812976c6ceefff6f4cb543",
+   "claim": "objects, elements, literals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev12/tests/test_cil.rex",
+   "sha256": "d5d3f3227e12a50e2c2bbb7d7b6d4fb32224c5c9725f53f1b51dfc9d474a03a9",
+   "claim": "taken back: 60 steps, ldstr, an element, a prefix"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "411 suite checks, 110 checks on compiled assemblies and 23 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev31 pass; 3000 calls of the 19 functions of Math agree with mpmath 1.3.0, and 3068 special cases with the .NET runtimes, run as each of 8, 9, 10, 11; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtimes 8.0.34, 9.0.23, 10.0.16 and 11.0.1, each in turn, in 172 programs, 35 exceptions, 2500 random operations each on integers, floats, decimals, dates and strings, and 5620 calls of Math and MathF (the special cases to the bit, the others within 4 floats); 10 assemblies of ilasm and 16 of the C# compiler run as on the runtime; 9 planted defects in the dev12 code were each caught, one only after a test line was added",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
