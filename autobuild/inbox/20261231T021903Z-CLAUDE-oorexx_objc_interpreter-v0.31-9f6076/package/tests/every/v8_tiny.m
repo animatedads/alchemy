@@ -1,0 +1,2 @@
+#import <Foundation/Foundation.h>
+int main(){ volatile double t=5e-324,h=0.5,m=-0.5,b=2.2250738585072014e-308; double a[]={t*h,t*m,t*0.75,t*-0.75,t*1.5,t*2.5,t/2,t/-2,t/3,b/2,b*0.9999999999999999,b/3,t*0.3,1e-200*1e-200,-1e-200*1e-200,1e-160*1e-164,1e-162*3e-162,1e-162*2e-162,1e-162*-3e-162}; for(int i=0;i<19;i++) printf("%.17g ",a[i]); puts(""); volatile float f=1.4e-45f; float g[]={f*0.5f,f*-0.5f,f*1.5f,f/3,1.1754944e-38f/2,1e-30f*1e-30f,-1e-30f*1e-30f,1e-23f*1e-22f}; for(int i=0;i<8;i++) printf("%.9g ",g[i]); puts(""); return 0; }
