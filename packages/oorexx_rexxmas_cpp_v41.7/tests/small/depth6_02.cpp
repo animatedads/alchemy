@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ { std::ofstream out("s6_b.txt"); for (int i = 1; i <= 3; ++i) out << "line " << i << '\n'; } { std::ofstream app("s6_b.txt", std::ios::app); app << "tail\n"; } std::ifstream in("s6_b.txt"); std::string line; int count = 0; std::size_t chars = 0; while (std::getline(in, line)) { ++count; chars += line.size(); } std::ifstream missing("s6_none.txt"); std::cout << count << chars << line << missing.is_open() << !missing << in.is_open() << '\n'; in.close(); std::remove("s6_b.txt"); return 0; }

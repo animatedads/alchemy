@@ -1,0 +1,2 @@
+ #include <list>
+int main(){ std::list<int> l{3, 1, 2}; l.sort(); l.push_front(0); l.splice(l.end(), l, l.begin()); std::list<int> m{9, 8}; l.merge(m); l.unique(); l.remove(8); auto it = std::find(l.begin(), l.end(), 2); l.insert(it, 7); l.erase(std::next(l.begin())); for (int x : l) std::cout << x; std::deque<int> d{1, 2, 3}; d.push_front(0); d.insert(d.begin() + 2, 9); d.erase(d.end() - 2); std::cout << d[2] << d.front() << d.back() << d.size() << m.size() << '\n'; return 0; }

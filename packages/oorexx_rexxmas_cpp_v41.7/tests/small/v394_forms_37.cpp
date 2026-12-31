@@ -1,0 +1,1 @@
+int main(){ std::map<int,std::string> m{{1,"a"},{2,"b"}}; std::map<int,std::string> o{{2,"z"}}; auto r = o.insert(m.extract(1)); std::cout << r.inserted << r.position->second << r.node.empty(); auto r2 = o.insert(m.extract(2)); std::cout << r2.inserted << r2.position->second << r2.node.empty() << r2.node.key() << m.size() << o.size(); return 0; }

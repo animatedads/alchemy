@@ -1,0 +1,2 @@
+ template<class It> typename std::iterator_traits<It>::value_type sum(It b,It e){ typename std::iterator_traits<It>::value_type t{}; for(;b!=e;++b) t+=*b; return t; }
+int main(){ std::vector<double> v{1.5,2}; std::cout<<sum(v.begin(),v.end()); int a[3]={1,2,3}; std::cout<<sum(a,a+3); std::list<std::string> l{"a","b"}; std::cout<<sum(l.begin(),l.end()); std::string s="ab"; std::cout<<sum(s.begin(),s.end()); return 0; }

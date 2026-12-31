@@ -1,0 +1,5 @@
+#include <iostream>
+#include <stdexcept>
+struct Date{ int y,m,d; Date(int a,int b,int c):y(a),m(b),d(c){ if(m<1||m>12||d<1||d>dim(y,m)) throw std::out_of_range("bad date"); } static bool leap(int y){ return (y%4==0&&y%100!=0)||y%400==0; } static int dim(int y,int m){ static const int t[]={31,28,31,30,31,30,31,31,30,31,30,31}; return m==2&&leap(y)?29:t[m-1]; } Date& operator++(){ if(++d>dim(y,m)){ d=1; if(++m>12){ m=1; ++y; } } return *this; } Date operator++(int){ Date o=*this; ++*this; return o; } int dow() const { int q=d,mm=m,yy=y; if(mm<3){ mm+=12; yy--; } int k=yy%100,j=yy/100; return (q+13*(mm+1)/5+k+k/4+j/4+5*j)%7; } };
+std::ostream& operator<<(std::ostream& o,const Date& d){ return o<<d.y<<"-"<<(d.m<10?"0":"")<<d.m<<"-"<<(d.d<10?"0":"")<<d.d; }
+int main(){ Date a(2024,2,28); std::cout<<a++<<" "<<a<<" "<<++a<<" "<<Date(2026,12,25).dow()<<" "; Date e(2026,12,31); ++e; std::cout<<e<<" "; try{ Date(2023,2,29); }catch(const std::exception& x){ std::cout<<x.what()<<"\n"; } return 0; }

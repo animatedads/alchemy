@@ -1,0 +1,1 @@
+int main(){ using namespace std::chrono_literals; auto a=250ms; auto b=1s; std::cout<<a.count()<<" "<<(a+b).count()<<" "<<(a<b)<<(b==1000ms); std::chrono::milliseconds m=2s; std::cout<<m.count(); m+=5ms; std::cout<<m.count(); std::cout<<std::chrono::duration_cast<std::chrono::seconds>(m).count(); return 0; }
