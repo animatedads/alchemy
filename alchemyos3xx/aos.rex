@@ -8,11 +8,13 @@
      plex   VOLUMES WORK              two systems as a sysplex, with every overlay that is applied; needs 10-logon and 50-sysplex
      desk   VOLUMES WORK              after plex: both systems by the clock on the wall, terminals at 127.0.0.1:3270 and :3271, consoles in this window, pull and load
      zos    VOLUMES WORK [AREA..]     how near to z/OS at a 3270: zos/probe.txt is typed, the answers go to WORK/zos.report.txt
+     hercules VOLUMES WORK OUT        the built system as volumes and a configuration for Hercules, in OUT
+     witness  VOLUMES WORK OUT [AREA..] zos, typed at that Hercules: the report is OUT/zos.report.txt
      run    VOLUMES WORK OUT DECK..   card decks, any JCL: the printout and the codes of each job come into OUT
      pl1    VOLUMES WORK OUT FILE..   each PL/I source through the PL/I (F) compiler of MVS: OUT/name.out, .msg and .prt
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 December 2026. */
 numeric digits 20
-parse arg command volumes work names; if work="" then do; do i=1 to 14; say sourceline(i); end; exit 2; end
+parse arg command volumes work names; if work="" then do; do i=1 to 16; say sourceline(i); end; exit 2; end
 root=.context~package~name; root=root~left(root~lastPos("/")-1); emulator=value("AOS_EMULATOR",,"ENVIRONMENT"); build=.AosBuild~new(root,absolute(volumes),absolute(work),emulator); p=.ToolProgress~new("aos",build,"RUN"); build~log=p~logger; signal on syntax
 select case command~lower
   when "check" then exit build~checkVolumes>0
@@ -54,6 +56,12 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   when "pl1","run" then do; parse var names out files; if files="" then build~wrong("say where to, and which files"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
     build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); if command~lower=="run" then exit .AosDeck~new(build)~run(here(out),files~makearray(" ")); exit .AosPl1~new(build)~run(here(out),files~makearray(" "))
   end
+  when "hercules","witness" then do                         /* hercules VOL WORK OUT: the built system as volumes and a configuration for Hercules.   witness VOL WORK OUT [@table] [AREA..]: zos on that Hercules */
+    parse var names out names; if out="" then build~wrong("say where to"); build~unpack; x=.AosHercules~new(root,absolute(volumes),absolute(work),emulator); x~log=build~log; x~place(here(out)); call SysMkDir here(out); x~export(absolute(volumes))
+    if command~lower=="hercules" then do; say "in" here(out)":   hercules -f alchemyos3xx.cnf      then:   ipl 390      terminals at 127.0.0.1:" || x~port; exit 0; end
+    x~useCard(build~path("jobcard.txt")); x~load; table=build~root"/zos/probe.txt"; if names~word(1)~left(1)=="@" then do; table=here(names~word(1)~substr(2)); names=names~subword(2); end
+    n=.AosZos~new(x)~run(table,names); x~close; exit n>0
+  end
   otherwise say "no such command:" command; exit 2
 end
 exit 0
@@ -66,6 +74,7 @@ here: h=value("AOS_HERE",,"ENVIRONMENT"); if arg(1)~left(1)=="/" | h=="" then re
 ::requires "AosPl1.cls"
 ::requires "AosDeck.cls"
 ::requires "AosZos.cls"
+::requires "AosHercules.cls"
 ::requires "AosPlex.cls"
 ::requires "AosDesk.cls"
 ::requires "LogStreamTarget.cls"
