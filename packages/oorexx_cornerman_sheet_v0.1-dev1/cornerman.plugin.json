@@ -1,0 +1,259 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "sheet",
+ "version": "0.1-dev1",
+ "title": "The matter sheet",
+ "summary": "Keep a matter that will be looked at again: its facts, its decisions, and what each decision needs. When news comes, say which facts hold now; the sheet says which decisions fall and which stand again. A decision stands only when every need holds. The needs cannot be changed after the sheet is kept, and the history says who or what said each change. No language model, and no weighing of evidence: a fact holds because you say so.",
+ "surface": "CmSheetSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "sheet.read": "READONLY",
+  "sheet.write": "USER"
+ },
+ "settings": {},
+ "data": {
+  "stores": [
+   {
+    "name": "sheets",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "events": [],
+ "meters": [
+  "sheet.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-sheet",
+ "seals": {
+  "posted": "REQ-00017465 (SH01 to SH06, approved 31 December 2026) and REQ-00017499 (SP and SC lists, a draft)",
+  "prefix": "SP"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmSheetSurface.cls",
+  "files": [
+   {
+    "path": "CmSheetSurface.cls",
+    "sha256": "2855708ca87fb34e15d7846276f22876577584b682f376dc61569976bc4d325d"
+   },
+   {
+    "path": "SheetDoor.cls",
+    "sha256": "ec724996a43d5a25bbcd1e71bf5a7cc53006f61518973fb486071da08943a7cc"
+   },
+   {
+    "path": "SheetWords.cls",
+    "sha256": "4c9efdd926f7b8e22818b562e2ed6c6601daa97fe64f7c59c85693f4fad0580e"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorSheet",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "sheet",
+   "path": "/api/sheet/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "sheet.read"
+  },
+  {
+   "auth": "PROGRAM",
+   "effect": "WRITE",
+   "handler": "doorWork",
+   "maxBytes": 65536,
+   "method": [
+    "POST"
+   ],
+   "name": "work",
+   "path": "/api/sheetwork/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "sheet.write"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "sheet.write",
+   "asOf": false,
+   "name": "sheet.keep",
+   "method": "toolKeep",
+   "title": "Keep a matter as a sheet",
+   "description": "When a matter will be looked at again, by you or by somebody else: keep its facts, its decisions, and what each decision needs. The answer says for each decision STANDS or FALLS. A decision STANDS only when every one of its needs HOLDS or STANDS. Give every decision all of its needs now: they cannot be changed afterwards. Kept until sheet.forget or until the time that the policy of the company sets (sheet.policy); without a policy nothing is kept.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. matter: the name, 1 to 64 letters, digits, dots, hyphens or underscores. facts: a list, each with id (a short name in capitals without blanks, such as PAID), says (the fact in words), have (what we have for it) and holds (true when it holds now, false when it is out). decisions: a list, each with id, says (what is done) and needs (a list of ids of the facts and of the other decisions that it needs)."
+     }
+    }
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "sheet.write",
+   "asOf": false,
+   "name": "sheet.set",
+   "method": "toolSet",
+   "title": "News about a kept matter",
+   "description": "Something changed about a matter that is kept: say for each fact that changed whether it holds now, and who or what said so. The answer names the decisions that fell and those that stand again, and gives the whole sheet. Do this before you act again on a decision of that matter. It cannot add a fact or a decision and cannot change a need. News that touches no fact needs no call.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. matter: the name; facts: a list of the facts that changed, each with id, holds (true or false), by (who or what said so, such as letter of the bank of 3 May) and, when it changed, have (what we have for the fact now); expectedVersion: the version you read, so that a change by somebody else is not written over."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "sheet.read",
+   "asOf": false,
+   "name": "sheet.read",
+   "method": "toolRead",
+   "title": "A kept matter, as it is now",
+   "description": "The sheet as it is kept: each fact with HOLDS or OUT and what we have for it, each decision with its needs and STANDS or FALLS, the version, and the history: who or what said each change. Read it before you answer a question about the matter.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. matter: the name."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "sheet.read",
+   "asOf": false,
+   "name": "sheet.sheets",
+   "method": "toolSheets",
+   "title": "The kept matters",
+   "description": "The names of the kept sheets of the account, each with its version, the time of the last change, and how many of its decisions stand and fall.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  },
+  {
+   "effect": "DESTRUCTIVE",
+   "idempotent": false,
+   "scope": "sheet.write",
+   "asOf": false,
+   "name": "sheet.forget",
+   "method": "toolForget",
+   "title": "Take a kept matter away",
+   "description": "The sheet, its words and its history are gone. This cannot be undone.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. matter: the name."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "sheet.read",
+   "asOf": false,
+   "name": "sheet.policy",
+   "method": "toolPolicy",
+   "title": "How long a sheet is kept",
+   "description": "The policy of the company for kept sheets: for how many days a sheet is kept and from when the days count, with its version and history. When none is set, no sheet is kept.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  },
+  {
+   "effect": "WRITE",
+   "idempotent": false,
+   "scope": "sheet.write",
+   "asOf": false,
+   "name": "sheet.policy_put",
+   "method": "toolPolicyPut",
+   "title": "Set how long a sheet is kept",
+   "description": "The company says how long a kept sheet stays: a number of days, counted from the day it was first kept or from its last change. After that time a sheet is not given any more and is taken away. A new policy holds for every sheet at once, so fewer days take sheets away. Do this only when the person who answers for the records of the company has said so.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request"
+    ],
+    "properties": {
+     "request": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "JSON text. keepDays: a whole number, 1 to 3650; countFrom: FIRST_KEPT or LAST_CHANGE."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "sheet.read",
+   "asOf": false,
+   "name": "sheet.words",
+   "method": "toolWords",
+   "title": "Every field and its meaning",
+   "description": "Every field of a request and of an answer, the limits, what is kept, and examples that can be sent as they are.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
