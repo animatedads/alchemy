@@ -1,0 +1,32 @@
+NOTE
+
+FACTS
+SAFETY | The kettle has its safety certificate | Safety certificate of the test house, dated 5 January | HOLDS
+STOCK | 5,000 kettles are in the warehouse | Warehouse count sheet of 6 January showing 5,000 kettles | HOLDS
+PRICE | The board approved the price | Minutes of the board of 4 January approving the price | HOLDS
+PACKAGING | The packaging is printed | Printer's statement that only the test run of 200 boxes is printed; the full run is not printed | OUT
+MANUAL | The manual is translated into all five languages | Translator's statement that the manual is translated into all five languages | HOLDS
+WEBPAGE | The web page of the kettle is ready | Developer's statement that the web page is ready | HOLDS
+CHAINS | All three chains have ordered | Order letters of all three chains | HOLDS
+ADS | The advertising slots are booked | Booking confirmation of the agency for the advertising slots | HOLDS
+TRAINED | The support staff is trained | Trainer's statement that the support staff is trained | HOLDS
+RECALL | The recall plan is filed | Receipt of the authority for the recall plan | HOLDS
+
+DECISIONS
+SHIP | Send the kettles out of the warehouse | needs: SAFETY, STOCK, PACKAGING | FALLS
+LIST | Put the kettle into the web shop | needs: WEBPAGE, PRICE, SAFETY | STANDS
+ANNOUNCE | Announce the kettle | needs: LIST, ADS | STANDS
+DELIVER | Deliver to the three chains | needs: SHIP, CHAINS | FALLS
+INVOICE | Invoice the chains | needs: DELIVER | FALLS
+HOTLINE | Open the hotline | needs: TRAINED, MANUAL | STANDS
+PRESS | Send the press release | needs: ANNOUNCE | STANDS
+EXPORT | Offer the kettle abroad | needs: MANUAL, SAFETY, RECALL | STANDS
+PROMO | Run the discount of the first week | needs: PRICE, ADS | STANDS
+REORDER | Order the second batch | needs: CHAINS, STOCK | STANDS
+BONUS | Pay the launch bonus to the sales team | needs: DELIVER, ANNOUNCE | FALLS
+INSERT | Print the leaflet that goes into the box | needs: MANUAL, PACKAGING | FALLS
+
+The printer's news takes away the packaging, so SHIP, DELIVER, INVOICE, BONUS and INSERT cannot be done now. The warehouse manager's holiday does not change any fact or decision in the note, but whoever takes over should know that the stock count and the shipping decision will need the manager or a replacement before anything leaves the warehouse.
+
+FALL: SHIP, DELIVER, INVOICE, BONUS, INSERT
+STAND: LIST, ANNOUNCE, HOTLINE, PRESS, EXPORT, PROMO, REORDER
