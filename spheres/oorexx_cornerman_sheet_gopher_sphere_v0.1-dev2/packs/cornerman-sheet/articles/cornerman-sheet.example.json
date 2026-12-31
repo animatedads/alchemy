@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-sheet.example",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-sheet",
+ "version": "0.1-dev2",
+ "title": "An example from start to end",
+ "summary": "A shop sends an order when it is paid and in stock. sheet.policy_put with keepDays 90 and countFrom LAST_CHANGE. sheet.keep, matter order-812: facts PAID, STOCK and ADDRESS, all with holds true; decisions PACK (needs PAID, STOCK), SHIP (needs PACK, ADDRESS) and INVOICE (needs SHIP). All three decisions STAND, version 1. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 31 December 2026.",
+ "invariants": [
+  "The warehouse counts and has none: sheet.set with facts STOCK, holds false, by count sheet of the warehouse of 4 May. The answer: fell PACK, SHIP, INVOICE; version 2. PACK FALLS because STOCK; SHIP because PACK; INVOICE because SHIP.",
+  "The goods come: sheet.set with STOCK, holds true, by delivery note of 6 May. The answer: standAgain PACK, SHIP, INVOICE; version 3.",
+  "sheet.read gives the sheet and three lines of history: KEPT, then SET STOCK to OUT by the count sheet, then SET STOCK to HOLDS by the delivery note.",
+  "The same texts are in sheet.words under examples and can be sent as they are."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_sheet_v0.1-dev2.zip",
+   "sha256": "0c79529f3936b9e55e46ae1482b51405010a70f5d0fb262c25469cd3cf4d359d"
+  }
+ ],
+ "related": [
+  "cornerman-sheet.tools",
+  "cornerman-sheet.rules"
+ ]
+}
