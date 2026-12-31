@@ -1,0 +1,15 @@
+1
+response 200 9
+complete 9 fine 0 3
+response 200 200000
+complete 200000 fine 0 3
+redirect 302 GET /hello
+response 200 9
+complete 9 fine 0 3
+redirect 303 GET /echo
+response 200 16
+complete 16 fine 0 3
+file 1 200000
+complete 0 fine 0 3
+complete 0 error -999 3
+invalid 1
