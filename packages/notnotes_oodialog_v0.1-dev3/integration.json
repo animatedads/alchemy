@@ -1,0 +1,26 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "notnotes_oodialog",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "model-from-rxa",
+      "argv": ["rexx", "tests/run_tests.rex", "rxa"],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/notnotes_oodialog_v0.1-dev3"
+    }
+  }
+}
