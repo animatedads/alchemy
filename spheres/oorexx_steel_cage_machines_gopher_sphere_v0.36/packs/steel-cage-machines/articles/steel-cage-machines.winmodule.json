@@ -1,0 +1,42 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.winmodule",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "PowerShell modules, and the Windows network tools as the first one",
+ "summary": "PsShell can now take modules: shell~addModule(module). oorexx_virtual_ad asked for this in REQ-00016345 so that the Active Directory cmdlets are a module of its own package and not a changed shell. A module answers cmdlets (a Directory: cmdlet name in lower case to a parameter list in the form PsShell~cmdlets uses, with ! for a switch), run(shell, name, b) which returns an Array of values, display(shell, obj) which gives the default display text of one of its own object types or .nil, and text(shell, obj) which gives one of its objects as a string or .nil. A module with programs also answers natives (names as words) and runNative(shell, exe, words). The network tools of a Windows machine are such a module, WinNet, so the hook is used and tested by this package itself. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "machine~powershell is the PsShell of a Windows machine: machine~powershell~addModule(adModule).",
+  "b is the bound Directory: b['pos'] Array, b['named'] Directory, b['name'], b['input']. shell~p(b, name, position) reads a parameter; shell~has(b, switch) a switch.",
+  "-WhatIf reaches a module as b['named']['whatif']. For the shell's own cmdlets -WhatIf is still 'not modelled'.",
+  "Test-NetConnection returns an object with ComputerName, RemoteAddress, RemotePort, InterfaceAlias, SourceAddress, TcpTestSucceeded or PingSucceeded. When TCP fails it warns and adds PingSucceeded, as the real cmdlet does.",
+  "Resolve-DnsName returns an object with Name, Type, TTL, Section, IPAddress; an unknown name is a cmdlet error and the script goes on.",
+  "A program sets $LASTEXITCODE through shell~exitOf(n).",
+  "shell~keep = .true makes variables and functions stay from one run to the next; a machine's PowerShell has it on. The default is off, so the decision engine sees no change.",
+  "v0.1-dev2, optional: module~refuses(name) answers true for a real cmdlet that the module does not model; the shell then says 'the cmdlet X is not modelled' and not 'is not recognized'.",
+  "v0.1-dev2, optional: module~unmodelled(name) answers, as words, the parameters that the real cmdlet has and the module does not model; using one says 'the parameter -X of Name is not modelled'.",
+  "Format-Table and Format-List work on a module's objects: without -Property they show all keys of the object, in the order of obj~keys.",
+  "Resolve-DnsName and record types, v0.1-dev21 (finding of lane virtual-ad, REQ-00017127). The card of the switch (resolveName) asks for an address only. Without machine~resolver: -Type A or no type asks the card; any other type raises 'Resolve-DnsName -Type SRV on a machine without a resolver for record types is not modelled'; -Server is not modelled.",
+  "machine~resolver = object: the object answers lookup(name, type) -> an Array (A: addresses; SRV: lines 'priority weight port host', a last dot on the host is taken off) or one of the words NXDOMAIN ('NAME : DNS name does not exist'), NO-DNS ('NAME : This operation returned because the timeout period expired'), SERVFAIL or any other word ('NAME : DNS server failure'). An empty Array is 'NAME : DNS record does not exist'. Types other than A and SRV are not modelled also with a resolver. WinNet~resolveWith does it.",
+  "SRV records are objects of type dnsrecord with Name, Type, TTL (600: lookup gives none), Section, NameTarget, Priority, Weight, Port. They are shown as one table: the first record has the heading, the last the empty line.",
+  "The AdNet of oorexx_virtual_ad v0.1-dev14 fits the resolver door as it is (tried in a scratch copy of its cage with 'machine~resolver = client~net' added to CageAdPc~init). Check: tests/test_ps_dns.rex, 17 checks, with a resolver of the test's own."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39.zip",
+   "sha256": "b5c4593ab728b95cd6e01203eb934ef8bb522708939fef6086a1e4b83f977191"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev39/docs/changes_from_slam_decision_v0.24.diff",
+   "sha256": "df18756d43e5509682e9edac01b8f9508e5d99bd9832a8dfa271b3876bc84a5d"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.format"
+ ],
+ "version": "0.36"
+}
