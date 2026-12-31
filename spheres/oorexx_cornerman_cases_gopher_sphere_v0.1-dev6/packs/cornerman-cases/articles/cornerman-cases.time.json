@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-cases.time",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-cases",
+ "version": "0.1-dev6",
+ "title": "Deadlines, promises and callbacks",
+ "summary": "A deadline runs by itself from the opening of a case or from a state, and is worked out from the history. A promise is made by somebody: what, until when, whose. cases.due lists what is overdue and what comes next, over all cases. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026; v0.1-dev6: Claude (Sonnet 5.6), 31 December 2026. Model: ChatGPT.",
+ "invariants": [
+  "cases.due is the list to look at. While more is true, put next into from of the next call.",
+  "Units HOURS, DAYS, WORKDAYS, MONTHS. A day ends at 23:59:59 UTC, one hour after midnight in a British summer. The day of the start is not counted.",
+  "The plugin knows no public holidays. Name them in calendar of the policy; beyondHolidays says that a date lies after the last one named.",
+  "cases.promise makes, with due, or with within and unit, such as 1 and WORKDAYS: then the calendar of the policy finds the day. cases.settle does KEEP, MOVE or CANCEL. Kept too late is KEPT_LATE; a moved promise shows firstDue and moved.",
+  "A promise beyond the limit of a rule is FORBIDDEN, and latest says how far it may lie. Only that and a refusal by a rule count at the meter.",
+  "The numbers in the examples are no legal advice about any deadline."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_cases_v0.1-dev6.zip",
+   "sha256": "3dbeceecdd26b6e3f371e6181339fe53c9bc8f9ce25fcfa163b684548c717ea2"
+  }
+ ],
+ "related": [
+  "cornerman-cases.policy",
+  "cornerman-cases.work",
+  "cornerman-cases.people"
+ ]
+}
