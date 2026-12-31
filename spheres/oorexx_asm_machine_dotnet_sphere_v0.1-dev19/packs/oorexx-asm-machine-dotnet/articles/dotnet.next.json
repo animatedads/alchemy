@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "dotnet.next",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev19",
+ "title": "Not done yet, and the order of what comes",
+ "section": "qualification",
+ "summary": "Done in 0.1-dev19: the connection seam and connection strings. Next: lane virtual-ad builds its side; their programs must give the same lines, which needs more members (Errors, CreateCommand, CommandBehavior, RecordsAffected, more SqlDbType). Then DataTable and SqlDataAdapter. Done in 0.1-dev18: Guid, Assembly.GetName, column types, new SqlParameter; mssql-front's trial runs to step 25 of 39. Next: DataTable and SqlDataAdapter, GetSchemaTable, Prepare, CommandType, async; Environment.Version. Done in 0.1-dev17: NextResult, client transactions, typed parameters. Next for mssql-front's trial: Type.Assembly, Guid, GetFieldType, DataTable and SqlDataAdapter, GetSchemaTable. Done in 0.1-dev16: the first slice of SqlClient. Next: what the trial of mssql-front still needs (Type.Assembly, Guid, Parameters.Add, NextResult, transactions). Done in 0.1-dev15: delegates, lambdas and events. Done in 0.1-dev14: foreach over a System.Array, GetHashCode of an int16 enum, IsAssignableFrom, IsSubclassOf, IsInstanceOfType. Done in 0.1-dev9: Math.Pow, Sin, Cos, Log, Exp and their kin as correctly rounded results (article dotnet.math). Done in 0.1-dev10: System.Decimal (article dotnet.decimal). Done in 0.1-dev11: System.DateTime and TimeSpan with the clock of the machine (article dotnet.time). Done in 0.1-dev12: the methods of string and char, string.Join, StringBuilder (article dotnet.strings). Done in 0.1-dev13: type objects (typeof, GetType), System.Type and System.Enum (article dotnet.types). Waiting for an answer of the lane steel-cage-machines: the line end of a Windows machine and the time of the machine for DateTime.Now (REQ-00017589, REQ-00017603). Then the classes of SqlClient (SqlConnection, SqlCommand, SqlDataReader and the others) as a model in the surroundings: the lane mssql-front has mssqlshim, a T-SQL front of NoSQLServer with a part that works without a wire, which is what a .NET program on the chip calls (its wire was tried from this lane with Microsoft's own clients on a real .NET runtime: REQ-00017501). Of Math still refused by name: IEEERemainder, FusedMultiplyAdd, Round with digits or a mode, SinCos, ScaleB, BigMul, DivRem, Clamp. Then delegates and lambdas (ldftn, ldvirtftn), generic classes and methods of a program, StringBuilder and more of String, the collections through their interfaces, formats that follow a culture. The 13 instructions that are not modelled: unbox, sizeof, cpblk, initblk, localloc, pointers to methods, typed references, arglist. Unimplemented, each refused by name: formats other than F, N, D, X; a number with a comma between thousands in Parse; Sort of texts with anything but a-z and 0-9; dictionary keys that are floats or objects; AddRange, Keys, Values, IEnumerable<T>, LINQ; enums in source. The assembler does not write a PE file. No garbage collector. A machine with a heap cannot be frozen with AsmState yet. For the door of Steel Cage: standard input, the output of a program that is then refused, and dotnet app.dll as a tool of the Linux machines.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "Requests go to the lane rexxmas-dotnet"
+ ],
+ "procedure": [
+  "rexx cil.rex modelled",
+  "RECOVERY_dev19.md"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev19/RECOVERY_dev19.md",
+   "sha256": "64695541eeb9b71c564a795a8a9ce7c56a9212ed558b4c2d2e53b06e9d102438",
+   "claim": "where it stands, what to know, what comes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev19/README.md",
+   "sha256": "ef96051d67af6ca86016b74c46d8ef6d30fc5218929956c7ddbe95f243271e07",
+   "claim": "not yet"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev19: 435 suite checks, 131 checks on compiled assemblies, 23 door checks and 20 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev11; witness on .NET 8: 0 unexplained; the connection seam is tested with a stand-in, not yet with lane virtual-ad's network; 6 defects planted, 6 caught; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
