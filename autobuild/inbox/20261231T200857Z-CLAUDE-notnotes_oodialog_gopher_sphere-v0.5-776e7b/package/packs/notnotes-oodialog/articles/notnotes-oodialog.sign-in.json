@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.sign-in",
+ "version": "0.5",
+ "sphere": "notnotes-oodialog",
+ "title": "Sign-in and roles since 0.1-dev5: which estate classes, and what they do not protect",
+ "summary": "0.1-dev1 to dev4 had no authentication; Tom Dyer pointed it out on 31 Dec 2026. The deciding is done by the estate's classes, unchanged: IdentityDirectory (people, groups), RFAuthentication (sessions), RFDirectoryRoles (roles from groups), RFMethodRegistry and RFApplication (each call judged by the interpreter's Security Manager). NotNotesSignIn.cls adds the password check (NotNotesPasswordBook), the protected methods (NotNotesService: viewRows, openDocument, compareDocument for READER; saveDocument, replicateNode for EDITOR; decide for APPROVER) and what a screen talks to (NotNotesDesk). RFApplication passes texts only, so NotNotesPack carries several texts as one, exactly. An approval is notNotes' own referral decision (refer, setCurrentUser, decideReferral), so the name replicates with the document. In pure ooRexx a guarded call takes about 30 ms on native Linux and one SHA-256 about 25 ms.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A screen holds a NotNotesDesk and nothing behind it: no workspace, document, role or token.",
+  "Leaving a button out is a courtesy; the guard refuses.",
+  "A caller cannot say who it is: saveDocument, decide and replicateNode ask RFAuthentication whose session it is.",
+  "It keeps honest people in their roles on one device. Who can read the app's files can read the documents and replace the passwords file.",
+  "An approval is a name, not a signature."
+ ],
+ "procedure": [
+  "Another password check (LDAP bind, Secret Broker): give NotNotesDesk an object with bind(name, password) that answers ok and principalId (REQ-00018165 asks which one a phone should use).",
+  "Other people for an application: its people method, an Array of NotNotesPerson.",
+  "A new thing a screen may do: a protected method on NotNotesService, a route with its roles in NotNotesDesk, and checks in t04_signin."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "8b1cad1b57ad24a654ad34e2611300e735ab620b5d680fbcba209cd201ddfec3",
+   "member": "src/NotNotesSignIn.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "86c3a29ff9ff7ee7164aac967f8d62b3734bbf43f7627e994e6ccf372c8a5659",
+   "member": "tests/t04_signin.rex",
+   "claim": "44 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "fb1d4e76fc50a0673a1bd2bec09c529cf05ca67853b183bed3eb92e73616bcbe",
+   "member": "tests/t05_signin.steps",
+   "claim": "On the screen."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev5",
+   "sha256": "be3b07c9967dc658298119804259b3f72102fde5a7801e07d122b04406e1e304",
+   "member": "evidence/wasm-10-approved-by.png",
+   "claim": "An approval with its name."
+  }
+ ]
+}
