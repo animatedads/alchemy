@@ -1,0 +1,78 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.builder",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev11",
+ "title": "The cage builder in Cornerman: dev9 adds a SQL Server; never dev7",
+ "summary": "Builder v0.1-dev9 (Autobuild PASS, run 20261231T151209Z-bb44e4deeabc-0b63bf71) adds the card mssql: a Windows Server with Ganger, a SQL Server lookalike, on port 1433, and the example sqlshop, where sqlcmd on Windows and on Linux reads and writes the same database. It runs Ganger v0.1-dev8 on nosqlserver v0.94-dev19 with machines v0.1-dev37. It also refuses \"Library \" in a user's words (B28). This replaces the earlier statement below that there is no card for mssql. SECURITY: do not use builder v0.1-dev7. Its machines (v0.1-dev37) read \"Folder ... from $NAME\" in the words of a machine, so the text of a model could copy folders of the computer into the cage. Builder v0.1-dev8 refuses $, \"Folder \" and \"Databases in\" in a user's words (rule B26); Autobuild PASS, run 20261231T134550Z-735e627c0cd3-a21629c8. Other roads from words to the computer were not searched for. Architecture Tom Dyer. Builder dev7 and this article: Claude (Sonnet 5.6), 31 December 2026. Autobuild PASS, run 20261231T125659Z-06a241c05263-e9f4c1a1. The builder is the Cornerman plugin with the tools cage.*. cage.user makes a user for people on machines whose card has the word users (today the AS/400); since dev7 this is tested over MCP inside Cornerman: after the call, cage.read gives a design text with the line user CLERK9, and a name that begins with Q is refused. The builder now runs on core v0.1-dev45, machines v0.1-dev37 and Virtual AD v0.1-dev25, and all its suites pass with them. Not there yet: a card for the mssql machine of machines v0.1-dev37, so a SQL Server cannot be placed from the builder.",
+ "invariants": [
+  "A name that begins with Q belongs to the system and is refused as a user.",
+  "A newer pin of the machines is taken only when every suite passes with it.",
+  "The words of a machine that a user gives name no folder and nothing of the computer the cage runs on."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261231T125357Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev7-424606.json",
+   "sha256": "1a3984be13f3b7ac467be72d0cf1380acc387e2491b04dff649f0beac16ad9dd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/README.md",
+   "sha256": "cda011eac6384c4a2675714f75afdd43e3dff5d102536f011758398fffb579e8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/tests/expected.txt",
+   "sha256": "a4dad3e6a98410693311a4dca0614feab51f8c30b5b93998dc67ac8909e542fb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/bin/first.txt",
+   "sha256": "1418843bf4995b66f150a8d593f313ce53a99831d09a3d9361cd8648e3f9564a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev7/tests/cornerman.rex",
+   "sha256": "f06f2d339fa167dd8c6be74bd951bafdd9196dcdbc1138e57aa4d9913f6e9859"
+  },
+  {
+   "artifact": "autobuild/receipts/20261231T133408Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev8-b35444.json",
+   "sha256": "c5c32dad84d508743ca866c74b77c52a684d09abc60aa65fca1653c5818f30b0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev8/src/CageDesign.cls",
+   "sha256": "deb16a2a7b0a1cdedb66e807f57a4515c3d95de4715bf4114be7e505511003cd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev8/tests/expected.txt",
+   "sha256": "5f63b3db4a42d37ad7b8f5ad3e49448b3121432f9cac9a36e45e6df1afad9448"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev8/tests/service.rex",
+   "sha256": "c19e1a525f98543f9dbe60de7cd89cc2067ce53ba151ca8b17f477a97057700d"
+  },
+  {
+   "artifact": "autobuild/receipts/20261231T143905Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev9-99081f.json",
+   "sha256": "62e3100b2d4c40dec5697cc7933ee7b97c98a42f042299e233a43a9baca699b4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev9/cards/mssql.card",
+   "sha256": "44e7e4828de23d56531626b3a733827555c2967e3b0b0e8e88acdd96a60eee2c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev9/examples/sqlshop.cage",
+   "sha256": "3514c0019afd028643b400ddf199bdab4a3561bb9b6abc119c471580410fa3c3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev9/tests/expected.txt",
+   "sha256": "f5f36ea32e347506abf50cda4a0936c7fcbf56912754134a8ca4e9f0ebe82661"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev9/bin/first.txt",
+   "sha256": "3ab065828f35f1fa852883aa2390375a70a929188c2644f102c44b2bab3ced62"
+  }
+ ],
+ "related": [
+  "steel-cage.pair",
+  "steel-cage.llm",
+  "steel-cage.start"
+ ]
+}
