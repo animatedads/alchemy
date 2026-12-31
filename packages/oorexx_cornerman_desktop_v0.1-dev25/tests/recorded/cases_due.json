@@ -1,0 +1,594 @@
+[
+ {
+  "tool": "cases.policy_put",
+  "arguments": {
+   "request": "{\"by\": \"S-1\", \"policy\": {\"name\": \"COMPLAINTS\", \"title\": \"Complaints of customers\", \"ends\": [\"CLOSED\", \"WITHDRAWN\"], \"opens\": [{\"id\": \"open\", \"kind\": \"COMPLAINT\", \"state\": \"NEW\", \"priority\": \"HIGH\", \"secrecy\": \"INTERNAL\", \"owner\": \"COMPLAINTS\"}], \"attach\": [{\"id\": \"anything\"}, {\"id\": \"no-answer-by-service\", \"what\": \"ANSWER\", \"by\": \"SERVICE\", \"allow\": false}], \"steps\": [{\"id\": \"take\", \"from\": \"NEW\", \"do\": \"TAKE_UP\", \"to\": \"LOOKING\", \"by\": \"COMPLAINTS\", \"needs\": [{\"what\": \"SUBJECT\"}, {\"what\": \"CONVERSATION\"}]}, {\"id\": \"judge\", \"from\": \"LOOKING\", \"do\": \"JUDGE\", \"to\": \"JUDGED\", \"by\": \"COMPLAINTS\", \"needs\": [{\"what\": \"ASSESSMENT\"}]}, {\"id\": \"put-right\", \"from\": \"JUDGED\", \"do\": \"PUT_RIGHT\", \"to\": \"LOOKING\", \"by\": \"COMPLAINTS\"}, {\"id\": \"answer\", \"from\": \"JUDGED\", \"do\": \"CLOSE\", \"to\": \"CLOSED\", \"by\": \"COMPLAINTS\", \"needs\": [{\"what\": \"ANSWER\", \"sort\": \"SENT\"}]}, {\"id\": \"withdraw-new\", \"from\": \"NEW\", \"do\": \"WITHDRAW\", \"to\": \"WITHDRAWN\", \"needs\": [{\"what\": \"CONVERSATION\", \"sort\": \"WITHDRAWAL\"}]}, {\"id\": \"withdraw\", \"from\": \"LOOKING\", \"do\": \"WITHDRAW\", \"to\": \"WITHDRAWN\", \"needs\": [{\"what\": \"CONVERSATION\", \"sort\": \"WITHDRAWAL\"}]}], \"views\": [{\"id\": \"staff\", \"upTo\": \"INTERNAL\", \"above\": \"SHELL\"}], \"deadlines\": [{\"id\": \"taken-up\", \"stops\": [\"LOOKING\"], \"within\": 2, \"unit\": \"WORKDAYS\"}, {\"id\": \"answered\", \"stops\": [\"CLOSED\"], \"within\": 56, \"unit\": \"DAYS\"}], \"promises\": [{\"id\": \"call-back\", \"what\": \"CALLBACK\", \"do\": \"MAKE\", \"within\": 5, \"unit\": \"WORKDAYS\"}, {\"id\": \"anything-else\", \"do\": \"MAKE\", \"by\": \"COMPLAINTS\"}, {\"id\": \"keep\", \"do\": \"KEEP\"}, {\"id\": \"move\", \"do\": \"MOVE\", \"by\": \"COMPLAINTS\", \"within\": 10, \"unit\": \"WORKDAYS\"}, {\"id\": \"cancel\", \"do\": \"CANCEL\", \"by\": \"COMPLAINTS\"}], \"reminders\": [{\"id\": \"soon\", \"about\": \"DEADLINE\", \"what\": \"ANSWERED\", \"when\": \"BEFORE\", \"count\": 5, \"unit\": \"WORKDAYS\"}, {\"id\": \"late\", \"about\": \"DEADLINE\", \"when\": \"AFTER\", \"count\": 0, \"unit\": \"HOURS\"}, {\"id\": \"call-today\", \"about\": \"PROMISE\", \"when\": \"BEFORE\", \"count\": 0, \"unit\": \"DAYS\"}, {\"id\": \"call-late\", \"about\": \"PROMISE\", \"when\": \"AFTER\", \"count\": 1, \"unit\": \"WORKDAYS\", \"to\": \"COMPLAINTS\"}]}}"
+  },
+  "answer": {
+   "policy": "COMPLAINTS",
+   "problems": [],
+   "status": "PUBLISHED",
+   "version": 1
+  }
+ },
+ {
+  "tool": "cases.open",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"policy\": \"COMPLAINTS\", \"kind\": \"COMPLAINT\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"key\": \"a1\"}"
+  },
+  "answer": {
+   "case": "K-1",
+   "kind": "COMPLAINT",
+   "opened": "2026-12-31T13:17:20Z",
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "revision": 1,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "OPENED",
+   "updated": "2026-12-31T13:17:20Z"
+  }
+ },
+ {
+  "tool": "cases.open",
+  "arguments": {
+   "request": "{\"case\": \"K-2\", \"policy\": \"COMPLAINTS\", \"kind\": \"COMPLAINT\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"key\": \"a2\"}"
+  },
+  "answer": {
+   "case": "K-2",
+   "kind": "COMPLAINT",
+   "opened": "2026-12-31T13:17:22Z",
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "revision": 1,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "OPENED",
+   "updated": "2026-12-31T13:17:22Z"
+  }
+ },
+ {
+  "tool": "cases.promise",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p1\", \"what\": \"CALLBACK\", \"within\": 1, \"unit\": \"WORKDAYS\", \"key\": \"a3\"}"
+  },
+  "answer": {
+   "case": "K-1",
+   "due": "2027-01-01T23:59:59Z",
+   "id": "p1",
+   "revision": 2,
+   "rule": "CALL-BACK",
+   "status": "PROMISED"
+  }
+ },
+ {
+  "tool": "cases.promise",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p2\", \"what\": \"CALLBACK\", \"within\": 90, \"unit\": \"DAYS\", \"key\": \"a4\"}"
+  },
+  "answer": {
+   "case": "K-1",
+   "inWords": "The rule CALL-BACK allows 2027-01-07T23:59:59Z at the latest.",
+   "latest": "2027-01-07T23:59:59Z",
+   "rule": "CALL-BACK",
+   "status": "FORBIDDEN"
+  }
+ },
+ {
+  "tool": "cases.promise",
+  "arguments": {
+   "request": "{\"case\": \"K-2\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p3\", \"what\": \"CALLBACK\", \"due\": \"2020-01-01\", \"key\": \"a5\"}"
+  },
+  "answer": {
+   "invalid": [
+    {
+     "field": "due",
+     "problem": "lies in the past"
+    }
+   ],
+   "status": "INVALID"
+  }
+ },
+ {
+  "tool": "cases.due",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 20}"
+  },
+  "answer": {
+   "asOf": "2026-12-31T13:17:29Z",
+   "due": [
+    {
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "p1",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "PROMISE",
+     "what": "CALLBACK"
+    },
+    {
+     "beyondHolidays": true,
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-01-04T23:59:59Z",
+     "id": "TAKEN-UP",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "beyondHolidays": true,
+     "case": "K-2",
+     "caseState": "NEW",
+     "due": "2027-01-04T23:59:59Z",
+     "id": "TAKEN-UP",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-02-25T23:59:59Z",
+     "id": "ANSWERED",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "case": "K-2",
+     "caseState": "NEW",
+     "due": "2027-02-25T23:59:59Z",
+     "id": "ANSWERED",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    }
+   ],
+   "more": false,
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.due",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 1}"
+  },
+  "answer": {
+   "asOf": "2026-12-31T13:17:31Z",
+   "due": [
+    {
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "p1",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "PROMISE",
+     "what": "CALLBACK"
+    }
+   ],
+   "more": true,
+   "next": "2027-01-01T23:59:59Z K-1 PROMISE P1",
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.due",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"overdue\": true}"
+  },
+  "answer": {
+   "asOf": "2026-12-31T13:17:33Z",
+   "due": [],
+   "more": false,
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.reminders",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 20}"
+  },
+  "answer": {
+   "asOf": "2026-12-31T13:17:35Z",
+   "more": false,
+   "reminders": [],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.next",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"role\": \"COMPLAINTS\"}"
+  },
+  "answer": {
+   "blocked": [
+    {
+     "do": "TAKE_UP",
+     "missing": [
+      {
+       "what": "SUBJECT"
+      },
+      {
+       "what": "CONVERSATION"
+      }
+     ],
+     "rule": "TAKE",
+     "to": "LOOKING"
+    },
+    {
+     "do": "WITHDRAW",
+     "missing": [
+      {
+       "sort": "WITHDRAWAL",
+       "what": "CONVERSATION"
+      }
+     ],
+     "rule": "WITHDRAW-NEW",
+     "to": "WITHDRAWN"
+    }
+   ],
+   "case": "K-1",
+   "due": [
+    {
+     "due": "2027-01-01T23:59:59Z",
+     "id": "p1",
+     "overdue": false,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "sort": "PROMISE",
+     "what": "CALLBACK"
+    },
+    {
+     "beyondHolidays": true,
+     "due": "2027-01-04T23:59:59Z",
+     "id": "TAKEN-UP",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "sort": "DEADLINE"
+    },
+    {
+     "due": "2027-02-25T23:59:59Z",
+     "id": "ANSWERED",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "sort": "DEADLINE"
+    }
+   ],
+   "ended": false,
+   "kind": "COMPLAINT",
+   "open": [],
+   "opened": "2026-12-31T13:17:20Z",
+   "othersMay": [],
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "revision": 2,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "DONE",
+   "updated": "2026-12-31T13:17:24Z"
+  }
+ },
+ {
+  "tool": "cases.get",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"role\": \"COMPLAINTS\"}"
+  },
+  "answer": {
+   "attached": [],
+   "case": "K-1",
+   "chainWhole": true,
+   "deadlines": [
+    {
+     "beyondHolidays": true,
+     "deadline": "TAKEN-UP",
+     "due": "2027-01-04T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2026-12-31T13:17:20Z",
+     "state": "RUNNING"
+    },
+    {
+     "deadline": "ANSWERED",
+     "due": "2027-02-25T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2026-12-31T13:17:20Z",
+     "state": "RUNNING"
+    }
+   ],
+   "history": [
+    {
+     "at": "2026-12-31T13:17:20Z",
+     "by": "S-1",
+     "n": 1,
+     "policyVersion": 1,
+     "role": "COMPLAINTS",
+     "rule": "OPEN",
+     "sha256": "fba4eba109b61d98eb0172d33884b09f4dff1a3384949ae34588af12c62b0642",
+     "to": "NEW",
+     "what": "OPENED"
+    },
+    {
+     "at": "2026-12-31T13:17:24Z",
+     "by": "S-1",
+     "due": "2027-01-01T23:59:59Z",
+     "from": "NEW",
+     "n": 2,
+     "policyVersion": 1,
+     "promise": "p1",
+     "role": "COMPLAINTS",
+     "rule": "CALL-BACK",
+     "sha256": "9d965a312b12fe5ca458a20e102db60b8612241851f53f78063658a48aae60e2",
+     "to": "NEW",
+     "what": "PROMISED"
+    }
+   ],
+   "kind": "COMPLAINT",
+   "notShown": 0,
+   "opened": "2026-12-31T13:17:20Z",
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "promises": [
+    {
+     "at": "2026-12-31T13:17:24Z",
+     "by": "S-1",
+     "due": "2027-01-01T23:59:59Z",
+     "firstDue": "2027-01-01T23:59:59Z",
+     "id": "p1",
+     "moved": 0,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "role": "COMPLAINTS",
+     "secrecy": "INTERNAL",
+     "state": "OPEN",
+     "what": "CALLBACK"
+    }
+   ],
+   "revision": 2,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "DONE",
+   "updated": "2026-12-31T13:17:24Z"
+  }
+ },
+ {
+  "tool": "cases.settle",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p1\", \"do\": \"MOVE\", \"due\": \"2027-01-08\", \"key\": \"a6\"}"
+  },
+  "answer": {
+   "case": "K-1",
+   "due": "2027-01-08T23:59:59Z",
+   "id": "p1",
+   "revision": 3,
+   "rule": "MOVE",
+   "status": "MOVED"
+  }
+ },
+ {
+  "tool": "cases.settle",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p1\", \"do\": \"KEEP\", \"key\": \"a7\"}"
+  },
+  "answer": {
+   "case": "K-1",
+   "due": "2027-01-08T23:59:59Z",
+   "id": "p1",
+   "revision": 4,
+   "rule": "KEEP",
+   "status": "KEPT"
+  }
+ },
+ {
+  "tool": "cases.settle",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"id\": \"p1\", \"do\": \"KEEP\", \"key\": \"a8\"}"
+  },
+  "answer": {
+   "code": "CONFLICT",
+   "detail": "the promise p1 is KEPT",
+   "plugin": "cases@0.1-dev5",
+   "requestId": "R112B4A3345EAE64752996DA8",
+   "retryable": false
+  }
+ },
+ {
+  "tool": "cases.get",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"role\": \"COMPLAINTS\"}"
+  },
+  "answer": {
+   "attached": [],
+   "case": "K-1",
+   "chainWhole": true,
+   "deadlines": [
+    {
+     "beyondHolidays": true,
+     "deadline": "TAKEN-UP",
+     "due": "2027-01-04T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2026-12-31T13:17:20Z",
+     "state": "RUNNING"
+    },
+    {
+     "deadline": "ANSWERED",
+     "due": "2027-02-25T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2026-12-31T13:17:20Z",
+     "state": "RUNNING"
+    }
+   ],
+   "history": [
+    {
+     "at": "2026-12-31T13:17:20Z",
+     "by": "S-1",
+     "n": 1,
+     "policyVersion": 1,
+     "role": "COMPLAINTS",
+     "rule": "OPEN",
+     "sha256": "fba4eba109b61d98eb0172d33884b09f4dff1a3384949ae34588af12c62b0642",
+     "to": "NEW",
+     "what": "OPENED"
+    },
+    {
+     "at": "2026-12-31T13:17:24Z",
+     "by": "S-1",
+     "due": "2027-01-01T23:59:59Z",
+     "from": "NEW",
+     "n": 2,
+     "policyVersion": 1,
+     "promise": "p1",
+     "role": "COMPLAINTS",
+     "rule": "CALL-BACK",
+     "sha256": "9d965a312b12fe5ca458a20e102db60b8612241851f53f78063658a48aae60e2",
+     "to": "NEW",
+     "what": "PROMISED"
+    },
+    {
+     "at": "2026-12-31T13:17:41Z",
+     "by": "S-1",
+     "due": "2027-01-08T23:59:59Z",
+     "from": "NEW",
+     "n": 3,
+     "policyVersion": 1,
+     "promise": "p1",
+     "role": "COMPLAINTS",
+     "rule": "MOVE",
+     "sha256": "2a3e961e04315eb6d7c882a74ac1bab793444841c7667b93d26b48e3bb0aec7b",
+     "to": "NEW",
+     "what": "PROMISE_MOVED"
+    },
+    {
+     "at": "2026-12-31T13:17:43Z",
+     "by": "S-1",
+     "due": "2027-01-08T23:59:59Z",
+     "from": "NEW",
+     "n": 4,
+     "policyVersion": 1,
+     "promise": "p1",
+     "role": "COMPLAINTS",
+     "rule": "KEEP",
+     "sha256": "0577263a89fe0bbeeb9b1308e12fd35702fc142862b1cfb33f833ece9d9b38fb",
+     "to": "NEW",
+     "what": "PROMISE_KEPT"
+    }
+   ],
+   "kind": "COMPLAINT",
+   "notShown": 0,
+   "opened": "2026-12-31T13:17:20Z",
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "promises": [
+    {
+     "at": "2026-12-31T13:17:24Z",
+     "by": "S-1",
+     "due": "2027-01-08T23:59:59Z",
+     "firstDue": "2027-01-01T23:59:59Z",
+     "id": "p1",
+     "moved": 1,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "role": "COMPLAINTS",
+     "secrecy": "INTERNAL",
+     "settled": "2026-12-31T13:17:43Z",
+     "state": "KEPT",
+     "what": "CALLBACK"
+    }
+   ],
+   "revision": 4,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "DONE",
+   "updated": "2026-12-31T13:17:43Z"
+  }
+ },
+ {
+  "tool": "cases.due",
+  "arguments": {
+   "request": "{\"role\": \"NOBODY\"}"
+  },
+  "answer": {
+   "asOf": "2026-12-31T13:17:49Z",
+   "due": [
+    {
+     "beyondHolidays": true,
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-01-04T23:59:59Z",
+     "id": "TAKEN-UP",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "beyondHolidays": true,
+     "case": "K-2",
+     "caseState": "NEW",
+     "due": "2027-01-04T23:59:59Z",
+     "id": "TAKEN-UP",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "case": "K-1",
+     "caseState": "NEW",
+     "due": "2027-02-25T23:59:59Z",
+     "id": "ANSWERED",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    },
+    {
+     "case": "K-2",
+     "caseState": "NEW",
+     "due": "2027-02-25T23:59:59Z",
+     "id": "ANSWERED",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "ownerRole": "COMPLAINTS",
+     "priority": "HIGH",
+     "sort": "DEADLINE"
+    }
+   ],
+   "more": false,
+   "status": "DONE"
+  }
+ }
+]
