@@ -1,0 +1,52 @@
+== t_rules (oorexx_cornerman_rules_v0.1-dev27) status 0                                                                                                                                                 
+TIME rules gateway call, 60 rules       mean    44.97 ms  slowest    81.24 ms  calls    5  answer 0 bytes                                                                                               
+TIME rules gateway call, 1000 rules     mean   675.31 ms  slowest   898.94 ms  calls    5  answer 0 bytes                                                                                               
+== t_vat (oorexx_cornerman_vat_v0.1-dev11) status 0                                                                                                                                                     
+TIME vat.sale                           mean   444.63 ms  slowest   490.11 ms  calls    5  answer 1827 bytes                                                                                            
+TIME vat.digital                        mean    81.53 ms  slowest   128.96 ms  calls    5  answer 871 bytes                                                                                             
+TIME vat.invoice                        mean    32.48 ms  slowest    39.24 ms  calls    5  answer 669 bytes                                                                                             
+== t_effects (oorexx_cornerman_effects_v0.1-dev7) status 0                                                                                                                                              
+TIME effects.customer (the example)     mean    13.90 ms  slowest    27.23 ms  calls    5  answer 1104 bytes                                                                                            
+TIME effects.reputation (the example)   mean     5.05 ms  slowest     5.23 ms  calls    5  answer 1143 bytes                                                                                            
+TIME effects.legal (the example)        mean    68.62 ms  slowest    72.99 ms  calls    5  answer 855 bytes                                                                                             
+TIME effects.intervention (the example) mean    36.11 ms  slowest    47.28 ms  calls    5  answer 1058 bytes                                                                                            
+TIME effects.security (the example)     mean    22.39 ms  slowest    37.94 ms  calls    5  answer 1529 bytes                                                                                            
+== t_cases (oorexx_cornerman_cases_v0.1-dev6) status 0                                                                                                                                                  
+TIME cases.open                         mean    41.58 ms  slowest    55.33 ms  calls    5  answer 247 bytes                                                                                             
+TIME cases.attach                       mean   105.80 ms  slowest   144.31 ms  calls    5  answer 57 bytes                                                                                              
+TIME cases.next (case with 100 pieces)  mean    73.03 ms  slowest   145.56 ms  calls    5  answer 728 bytes                                                                                             
+TIME cases.next (new case)              mean    70.06 ms  slowest   108.37 ms  calls    5  answer 752 bytes                                                                                             
+== t_grounds (oorexx_cornerman_grounds_v0.1-dev10) status 0                                                                                                                                             
+TIME grounds.weigh (the example)        mean    22.10 ms  slowest    28.21 ms  calls    5  answer 1884 bytes                                                                                            
+TIME grounds.revise (the example)       mean    40.34 ms  slowest    51.78 ms  calls    5  answer 1781 bytes                                                                                            
+TIME grounds.compare (the example)      mean    27.42 ms  slowest    29.88 ms  calls    5  answer 1059 bytes                                                                                            
+TIME grounds.keep (the example)         mean    28.65 ms  slowest    37.85 ms  calls    5  answer 2069 bytes                                                                                            
+TIME grounds.matter                     mean    30.33 ms  slowest    40.10 ms  calls    5  answer 2661 bytes                                                                                            
+TIME grounds.weigh (50 claims, 300 ev.) mean  1718.70 ms  slowest  2284.42 ms  calls    5  answer 53639 bytes                                                                                           
+== t_sheet (oorexx_cornerman_sheet_v0.1-dev2) status 0                                                                                                                                                  
+TIME sheet.keep (3 facts, 3 decisions)  mean    12.45 ms  slowest    20.42 ms  calls    5  answer 962 bytes                                                                                             
+TIME sheet.set (1 fact)                 mean    26.50 ms  slowest    35.61 ms  calls    5  answer 907 bytes                                                                                             
+TIME sheet.read                         mean    19.56 ms  slowest    25.79 ms  calls    5  answer 1709 bytes                                                                                            
+TIME sheet.set (100 facts, chain of 100 mean   205.60 ms  slowest   267.54 ms  calls    5  answer 18420 bytes                                                                                           
+== l_vat (oorexx_cornerman_vat_v0.1-dev11) status 0                                                                                                                                                     
+TIME sale: 200 lines                    mean   254.53 ms  slowest   289.56 ms  calls    5  answer 12920 bytes                                                                                           
+SIZE request 8173 bytes                                                                                                                                                                                 
+TIME invoice: 200 lines                 mean    90.11 ms  slowest   110.39 ms  calls    5  answer 622 bytes                                                                                             
+SIZE request 5049 bytes                                                                                                                                                                                 
+== l_cases (oorexx_cornerman_cases_v0.1-dev6) status 0                                                                                                                                                  
+TIME next: a case with 300 things       mean   703.31 ms  slowest   798.16 ms  calls    5  answer 730 bytes                                                                                             
+TIME get: a case with 300 things        mean   963.36 ms  slowest  1169.66 ms  calls    5  answer 132962 bytes                                                                                          
+== l_grounds (oorexx_cornerman_grounds_v0.1-dev10) status 0                                                                                                                                             
+TIME weigh: 200 claims, 693 evidence    mean  5164.30 ms  slowest  6696.06 ms  calls    5  answer 197385 bytes                                                                                          
+SIZE request 65531 bytes; the 64 KB of a request stop before 1,000 pieces of evidence                                                                                                                   
+== l_sheet (oorexx_cornerman_sheet_v0.1-dev2) status 0                                                                                                                                                  
+TIME keep: 200 facts, 200 decisions     mean   680.66 ms  slowest   770.57 ms  calls    5  answer 28680 bytes                                                                                           
+SIZE request 24279 bytes                                                                                                                                                                                
+TIME set: first fact of the chain       mean   616.49 ms  slowest   850.76 ms  calls    5  answer 33320 bytes                                                                                           
+TIME read: the same sheet               mean   310.61 ms  slowest   478.69 ms  calls    5  answer 32750 bytes                                                                                           
+PROGRAMS failed 0                                                                                                                                                                                       
+T01 run.py ends with 0 PASS
+T02 ten programs ran PASS
+T03 there are 32 figures PASS
+T04 a refused call stops the program PASS
+ALL PASS
