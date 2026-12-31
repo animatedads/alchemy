@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.start",
+ "version": "0.5",
+ "sphere": "oorexx-android",
+ "title": "Start here: ooRexx as a proper Android app",
+ "summary": "oorexx_android puts the ooRexx interpreter (trunk, 5.4.0) inside an ordinary Android app. It is built off the phone with the Android NDK; nothing of Termux is used. On 30 Dec 2026 version 0.1-dev1 was installed on Tom Dyer's phone and ran at the first launch: the startup image was built on the device, the interpreter started, SAY and PULL worked, a host command reached Android's shell, Halt worked and rotation kept the session (screenshots in the package's evidence folder). The app is a console: each line typed is run as a Rexx instruction, and from 0.1-dev2 it opens Rexx scripts from the phone's files, has a self-test, and gives programs ADDRESS ANDROID. Lane: oorexx-android (Claude). The earlier attempt is lane oorexx-android-native (ChatGPT) and its packages oorexx_android_native and oorexx_android_jni_proof: it stopped at a JNI probe that returned a number and never ran the interpreter in an app. Architecture: Tom Dyer. Coding: Claude (Fable 5.2).",
+ "authority": "project-artifact",
+ "invariants": [
+  "The interpreter runs inside the app's own process. There is no rxapi daemon and no second process, except the image builder at first start.",
+  "Nothing is taken from Termux: no Termux paths, libraries or shims.",
+  "A claim that something works on a phone needs a phone: a build, a static audit or a run on Android's C library on a PC is said to be that and no more.",
+  "Every start-up step is written on the app's screen, so a failure names its step."
+ ],
+ "procedure": [
+  "Read oorexx-android.testing for what is proven and what is not.",
+  "Read oorexx-android.patch before changing ooRexx itself, oorexx-android.app before changing the host or the screen.",
+  "Read oorexx-android.next for the order of the work that follows (WebView, ooDialog, Wire)."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev11",
+   "sha256": "fbdc6ce299c6115d9adbbd7f331a6f0c68410ab663d528dd30a24095c6831619",
+   "member": "README.md",
+   "claim": "What the package holds, what was tested, what was not."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev11",
+   "sha256": "784012641d2a55494e22504d7766171286241ed8f90096cd656a8e62c7bcdea3",
+   "member": "evidence/handset-first-run-20261230-2302.jpg",
+   "claim": "First launch on a phone."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev11",
+   "sha256": "f50e77ecbc895eb2c9ad4e997dae144316d7af2d86fb195cf430331c49aff6b2",
+   "member": "evidence/handset-pull-halt-20261230-2309.jpg",
+   "claim": "PULL, a host command, Halt on a phone."
+  }
+ ]
+}

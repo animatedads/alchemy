@@ -1,0 +1,22 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.next",
+ "version": "0.5",
+ "sphere": "oorexx-android",
+ "title": "What follows: ooDialog and Wire on the phone, and the open items",
+ "summary": "Agreed order (Tom Dyer, 30 Dec 2026): the interpreter in an app first (done), then both ooDialog and Wire on the phone, each through a WebView first and native Android widgets second. ooDialog: oodWeb.cls stays untouched and js.cls answers with an Android renderer, as it answers with the Qt one on Linux (sphere oodialog-linux-qt6, articles qt6.architecture and qt6.renderer-contract); the first renderer is the existing page (oodialog-web.js) in a WebView with native ooRexx behind it, and it is done: see oorexx-android.oodialog. The native-widget renderer is not started. The threading carries over: the toolkit owns its thread, Rexx waits on a queue, and the UI thread never waits on Rexx. Wire: its web renderer in the WebView first; the wire-ui spheres require the Android renderer to sit downstream of a separately qualified ooRexx runtime, with no Grid, storage or Queue Fabric needed to boot, and a renderer counts only when its transcript passes the conformance comparator. Open items in the port: the 5 uninvestigated test failures; the 19 test groups that need the framework to know ANDROID; whether .RexxInfo~platform should stay ANDROID; the build and submit steps are bash and should become ooRexx tools that log through oorexx_logging; the phone's model and Android version are not recorded; targetSdkVersion is 34, which keeps the screen clear of the edge-to-edge rules of 35 and later, and a Play Store release would need 36 and that work; no app icon; an image is built at every app update.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Test against the ooDialog and Wire packages; do not rewrite them from this lane.",
+  "The WebView stage must reuse oodialog-web.js unchanged; a change it needs is a request to lane oodialog_wasm."
+ ],
+ "procedure": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev11",
+   "sha256": "fbdc6ce299c6115d9adbbd7f331a6f0c68410ab663d528dd30a24095c6831619",
+   "member": "README.md",
+   "claim": "Not tested, and the plan's first stage."
+  }
+ ]
+}
