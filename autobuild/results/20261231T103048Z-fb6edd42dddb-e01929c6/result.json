@@ -1,0 +1,82 @@
+{
+  "artifact_path": "autobuild/artifacts/mssqlshim/0.1-dev7/fb6edd42dddb18fdf0f98ba752bfb5c07e72f1787ba515f99682671940524a57.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "mssqlshim",
+    "version": "0.1-dev7"
+  },
+  "published_tree": "packages/mssqlshim_v0.1-dev7",
+  "run": {
+    "elapsed_ms": 57758.721,
+    "ended_at": "2026-12-31T10:31:46.724Z",
+    "started_at": "2026-12-31T10:30:48.966Z"
+  },
+  "run_id": "20261231T103048Z-fb6edd42dddb-e01929c6",
+  "runner": {
+    "started_at": "2026-12-31T05:45:57.473Z",
+    "started_ns": 1798695957473462068
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "fb6edd42dddb18fdf0f98ba752bfb5c07e72f1787ba515f99682671940524a57",
+    "size": 73572,
+    "source_branch": "autobuild-submit/20261231T103003Z-CLAUDE-mssqlshim-v0.1-dev7-09878e",
+    "source_commit": "f99ecaf1322b201178a7b57e36f086f55b078334",
+    "source_path": "autobuild/inbox/20261231T103003Z-CLAUDE-mssqlshim-v0.1-dev7-09878e/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261231T103003Z-CLAUDE-mssqlshim-v0.1-dev7-09878e",
+    "submission_id": "20261231T103003Z-CLAUDE-mssqlshim-v0.1-dev7-09878e",
+    "tree_sha256": "fb6edd42dddb18fdf0f98ba752bfb5c07e72f1787ba515f99682671940524a57"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/test_dialect.rex"
+      ],
+      "elapsed_ms": 27834.228,
+      "ended_at": "2026-12-31T10:31:16.805Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b6ndwy9v",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b6ndwy9v/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/nosqlserver_v0.94-dev19/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "dialect",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T10:30:48.971Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T103048Z-fb6edd42dddb-e01929c6/logs/01-dialect.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T103048Z-fb6edd42dddb-e01929c6/logs/01-dialect.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_wire.rex"
+      ],
+      "elapsed_ms": 29881.31,
+      "ended_at": "2026-12-31T10:31:46.699Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b6ndwy9v",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b6ndwy9v/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/nosqlserver_v0.94-dev19/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "wire",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2026-12-31T10:31:16.818Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261231T103048Z-fb6edd42dddb-e01929c6/logs/02-wire.stderr.txt",
+      "stdout_path": "autobuild/results/20261231T103048Z-fb6edd42dddb-e01929c6/logs/02-wire.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
