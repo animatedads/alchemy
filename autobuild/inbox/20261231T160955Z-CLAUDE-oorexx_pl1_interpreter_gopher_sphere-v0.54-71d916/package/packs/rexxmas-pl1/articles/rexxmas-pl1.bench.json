@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.bench",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-pl1",
+ "title": "Step forward and back, breakpoints, and a program that waits",
+ "version": "0.54",
+ "summary": "Since v0.4 a program can be stopped anywhere, looked at, stepped forward and stepped back. A stop is the outcome PAUSED. The engine cannot undo a statement and does not need to: a run is the same every time, because the program reaches no clock, file or network of the host. So back runs again from the start and stops one statement sooner. It costs the time of the run so far, and it is never wrong. The same replay lets a program wait for a person. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "b = .PlBench~new(engine, source, input, args), with src/PlBench.cls required. b~start stops before the first statement; b~step(n) goes n statements forward; b~back(n) n back; b~goto(n) stops when n statements are done; b~continue runs on to the next breakpoint, stop or the end. Each answers the result of the engine. b~at is the number of statements done, b~finished whether the program has ended, b~last the last result.",
+  "A stop is r[\"outcome\"] PAUSED with r[\"why\"], r[\"line\"] (the statement that is next), r[\"steps\"] (statements done) and r[\"frames\"]: an array, innermost first, of directories with procedure, line, block (PROC, BEGIN or ON-unit) and vars (name to text). r[\"output\"] is what was printed so far; notes, watch, trace and coverage are those of the run so far.",
+  "why is STEP (b~step, b~back, b~goto, e~pauseAtStep), LINE (a breakpoint), CHANGE:NAME old -> new, CONDITION:NAME (what), WAIT:SYSIN or WAIT:REPLY.",
+  "On the engine: e~breakAt(line, occurrence) pauses before the statement on a line, occurrence n only at the n-th arrival; e~stopOnChange(name) pauses after the statement that changed the variable; e~stopOnCondition(name) pauses where the condition is raised, before any ON-unit runs, and * means every condition but FINISH; e~clearBreaks takes all away. They hold in e~run and in b~continue, not while the bench replays to a step.",
+  "After a pause at a condition, b~continue goes on through it: the ON-unit runs, or the program ends by the condition. b~back from there stands before the statement at fault, with every variable as it was.",
+  "Declarations and PROCEDURE statements are no steps. A loop statement is one step and each statement of its body is one more for each pass. The THEN unit of an IF is a step of its own.",
+  "pl1.rex --break LINE and --pause N pause from the command line; the active blocks and their variables are printed and the exit code is 5.",
+  "A program that waits: with e~waitForInput = .true a GET on an empty SYSIN ends the run as PAUSED WAIT:SYSIN, and DISPLAY(text) REPLY(variable) with no answer left in e~replies (an array of text, in order) as PAUSED WAIT:REPLY. r[\"output\"] and r[\"display\"] hold what the program said. The host takes the answer and runs again with the longer input or one more reply; the program comes to the same place and goes on. Without waitForInput an empty SYSIN raises ENDFILE and a missing reply is REFUSE REPLY.",
+  "A file host or a commander is asked again on every replay. The close message of the file host gets ended = PAUSED: that is its word to undo what the paused run wrote. With files the engine holds itself there is nothing to undo.",
+  "tests/test_bench.rex shows all of it on a program of fifteen lines."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.54/src/PlBench.cls",
+   "sha256": "b4b88dba63b82b4deca6a0ad0ac2d2fca492f1b774ee33d867f704285948f113"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.54/src/PlEngine.cls",
+   "sha256": "1fd09b502c4f8f39e4d2a719dee2da7920a340180df637af5f309102cacdf944"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.54/tests/test_bench.rex",
+   "sha256": "22db83da1bbfe294bea1f9f5e7b9222f928383377dccf51da65119785274e147"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.54/bin/pl1.rex",
+   "sha256": "30636a9fd8015a261c30b2963fb8eee12762c606346715b6591a5b881eb1b076"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.tools",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.limits"
+ ]
+}
