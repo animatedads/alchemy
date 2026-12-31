@@ -1,0 +1,177 @@
+== E
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'E'. | A
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Int32'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.Int32'. | A
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.Int32'. | null
+Int32 128 | False | null
+Int32 -1 | False | null
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.Int32'. | null
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.Int32'. | A
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.Int32'. | B
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.Int32'. | B
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.Int32'. | B
+String A | True | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | True | B
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Int32'. | A
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'E'. | A
+== F
+F A | True | A
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.SByte'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.SByte'. | A
+SByte -128 | True | Neg
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.SByte'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.SByte'. | null
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.SByte'. | null
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.SByte'. | A
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.SByte'. | B
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.SByte'. | B
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.SByte'. | B
+String A | True | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'F'. | B
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.SByte'. | A
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'F'. | A
+== U8
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'U8'. | X
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Byte'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | True | X
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.Byte'. | null
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.Byte'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.Byte'. | null
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.Byte'. | null
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.Byte'. | X
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.Byte'. | null
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.Byte'. | null
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.Byte'. | null
+String A | False | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'U8'. | null
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Byte'. | X
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'U8'. | X
+== U64
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'U64'. | X
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt64'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.UInt64'. | X
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.UInt64'. | null
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt64'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt64'. | Top
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.UInt64'. | Top
+UInt64 1 | True | X
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.UInt64'. | null
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.UInt64'. | null
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.UInt64'. | null
+String A | False | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'U64'. | null
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt64'. | X
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'U64'. | X
+== I64
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'I64'. | null
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Int64'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.Int64'. | null
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.Int64'. | null
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.Int64'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.Int64'. | M
+Int64 -1 | True | M
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.Int64'. | null
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.Int64'. | null
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.Int64'. | null
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.Int64'. | null
+String A | False | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'I64'. | null
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.Int64'. | null
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'I64'. | null
+== U32
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'U32'. | null
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt32'. | null
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.UInt32'. | null
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.UInt32'. | null
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt32'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt32'. | null
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.UInt32'. | null
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.UInt32'. | null
+UInt16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt16'; the enum underlying type was 'System.UInt32'. | null
+UInt32 2 | False | null
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.UInt32'. | null
+String A | False | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'U32'. | null
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt32'. | null
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'U32'. | null
+== C
+F A | ArgumentException: Object must be the same type as the enum. The type passed in was 'F'; the enum type was 'C'. | null
+Double 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt16'. | X
+Boolean True | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Decimal 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Object  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Single 1.5 | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Byte 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Byte'; the enum underlying type was 'System.UInt16'. | null
+SByte -128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.SByte'; the enum underlying type was 'System.UInt16'. | null
+Int32 128 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt16'. | null
+Int32 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int32'; the enum underlying type was 'System.UInt16'. | null
+Int64 -1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int64'; the enum underlying type was 'System.UInt16'. | null
+UInt64 1 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt64'; the enum underlying type was 'System.UInt16'. | null
+UInt16 2 | False | null
+UInt32 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.UInt32'; the enum underlying type was 'System.UInt16'. | null
+Int16 2 | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Int16'; the enum underlying type was 'System.UInt16'. | null
+String A | False | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+E B | ArgumentException: Object must be the same type as the enum. The type passed in was 'E'; the enum type was 'C'. | null
+Char  | ArgumentException: Enum underlying type and the object must be same type or object must be a String. Type passed in was 'System.Char'; the enum underlying type was 'System.UInt16'. | null
+Boolean False | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+Int32[]  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+RuntimeType  | InvalidOperationException: Unknown enum type. | ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+DayOfWeek Monday | ArgumentException: Object must be the same type as the enum. The type passed in was 'System.DayOfWeek'; the enum type was 'C'. | null
+True B False True True B E False True False True True 7
+ArgumentNullException: Value cannot be null. (Parameter 'enumType')
+ArgumentException: Type provided must be an Enum. (Parameter 'enumType')
+B B Neg Neg Hi X Top Top -1 B B B B B B E
+ArgumentNullException: Value cannot be null. (Parameter 'enumType')
+ArgumentException: Type provided must be an Enum. (Parameter 'enumType')
+ArgumentException: The value passed in must be an enum base or an underlying type for an enum, such as an Int32. (Parameter 'value')
+1 -128 255 -1 0 0 705032705 97
+A A|False|False|False|False|True|True3|True|False|False|True|False|False
