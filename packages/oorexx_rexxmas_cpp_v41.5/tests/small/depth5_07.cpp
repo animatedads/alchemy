@@ -1,0 +1,2 @@
+ #include <future>
+int main(){ auto f1 = std::async(std::launch::deferred, [](int a, int b) { return a * b; }, 6, 7); auto f2 = std::async(std::launch::async, [] { return std::string("done"); }); std::vector<std::future<int>> fs; for (int i = 0; i < 3; ++i) fs.push_back(std::async(std::launch::deferred, [i] { return i * i; })); int s = 0; for (auto& f : fs) s += f.get(); std::cout << f1.get() << f2.get() << s << f1.valid() << '\n'; return 0; }

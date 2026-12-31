@@ -1,0 +1,1 @@
+int main(){ std::vector<std::vector<int>> v{{2,1},{1,9},{1,2,3}}; std::sort(v.begin(),v.end()); for(auto& r:v) std::cout<<r[0]<<r[1]<<" "; std::cout<<(std::vector<int>{1,2}==std::vector<int>{1,2})<<(std::make_pair(1,2)<std::make_pair(1,3)); std::map<int,int,std::greater<int>> m; m[1]=1; m[2]=2; for(auto& p:m) std::cout<<p.first; return 0; }
