@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.script",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "Scripts: functions, here-documents, read in a loop, and the words after a script",
+ "summary": "Lane as400-platform reported four gaps of the shell in REQ-00016797, met while writing a script for PASE on AlchemyOS4. They were gaps of every dialect (bash, zsh, the Korn shell), and v0.1-dev11 closes them in the shell files: a function name() { ...; } or function name { ...; } with its own $1 $2 and return; here-documents <<WORD, <<'WORD' and <<-WORD; read that goes on where the last read of the same input stopped, so that while read ...; done < file ends; and sh FILE A B, which gives the script its words. Before, a script of a customer with a function or a here-document ended the session with an error of ooRexx. Architecture: Tom Dyer. Code: Claude (Fable 5.2); the shell files were handed over from oorexx_slam_decision v0.24 (Claude (Opus 5.5)). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Functions are in world~functions (name to the parsed command that is the body) and world~depth counts calls inside one another; a copy of the world has them. A function comes before a command of its name. return [n] ends the function; outside a function it prints bash's message and the line goes on. More than 100 calls deep ends the line.",
+  "A here-document is taken out of the script by the lexer (ShellLexer~hereDocument): the lines after the current line up to a line that is WORD become the target of a redirection with the operator <<, and the rest of the current line is read as usual. A quoted WORD gives the text as it is; otherwise the text is read as inside double quotes, where a double quote is an ordinary letter. No line that is WORD: all that is left is the text, as bash takes it (bash also warns; here no warning).",
+  "Reading position: io['cursor'] is a ShellCursor shared by every command that reads the same input. A redirection <, << or <<< and each later part of a pipeline get a new one. read takes its line after cursor~used and moves it. Other commands (cat, wc) still see the whole input; that is a limit.",
+  "sh FILE A B, bash FILE A B, ksh FILE A B: world~args are A B while the script runs and the caller's again afterwards. sh -c 'script' name A B: $1 is A. The program door (./FILE A B) passes its words through the same command.",
+  "From v0.1-dev14 local name[=value] works inside a function in bash and zsh: the name is the function's own until it ends, and a function that it calls sees the local value; world~locals holds what each name was before. Outside a function local is as before, not modelled, because the decision engine's test_arrays relies on that. Not modelled: typeset as a local, $0 and FUNCNAME, a function in a sub-shell of another interpreter.",
+  "The decision engine is as it was: its own shell tests pass with these files (test_powershell 47, test_honest 332, test_arrays 20, test_distros 34, test_mac 35, test_shell, test_shell_options 88), and all 2,112 shell questions are still right.",
+  "Checked: tests/test_shell_script.rex, 56 checks in bash, zsh and ksh, this package only. The PASE test of the AlchemyOS4 patch (58 checks, scratch folder) passes with these files. The expected texts are from general knowledge of bash, not from a run in a real shell.",
+  "Also since sphere v0.9, in v0.1-dev10: tests/test_ha.rex holds a session open across CHGCRGPRI; the open connection is lost (08S01) and the application has to connect again, with its data source unchanged. 22 checks."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev32.zip",
+   "sha256": "1659b2348cd055ee49e8b2858e35af8948b6e3419c7567df6cd3184a674555d1"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.aix",
+  "steel-cage-machines.decision",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.ha"
+ ],
+ "version": "0.30"
+}
