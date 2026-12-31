@@ -1,0 +1,13 @@
+/* parameters declared like what is passed. Answers by hand: 6, ab cd, 3, 7 */
+P: PROC OPTIONS(MAIN);
+ DCL A(3) FIXED BIN INIT(1,2,3), N FIXED BIN INIT(3);
+ DCL W(2) CHAR(2) INIT('ab','cd');
+ DCL 1 R(3), 2 K FIXED DEC(5,0), 2 T CHAR(4);
+ DCL 1 Q, 2 X FIXED BIN INIT(3), 2 Y(2) PIC'99' INIT(1,2);
+ R(2).K = 7;
+ CALL F(A); CALL G(W); CALL H(Q); CALL I(R);
+ F: PROC(B); DCL B(N) FIXED BIN; PUT SKIP LIST(SUM(B)); END F;
+ G: PROC(C); DCL C(*) CHAR(*); PUT SKIP LIST(C(1), C(2)); END G;
+ H: PROC(S); DCL 1 S LIKE Q; PUT SKIP LIST(S.X); END H;
+ I: PROC(U); DCL 1 U(3), 2 K FIXED DEC(5,0), 2 T CHAR(4); PUT SKIP LIST(U(2).K); END I;
+END P;
