@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.dotnet",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev12",
+ "title": "What real .NET clients found, and what v0.1-dev4 changed for them",
+ "section": "qualification",
+ "summary": "Lane rexxmas-dotnet ran Microsoft's own clients against v0.1-dev1 on 31 December 2026 (REQ-00017501): .NET runtime 8.0.34 on Linux x64, System.Data.SqlClient 4.8.6, and Microsoft.Data.SqlClient 5.2.2 with Encrypt=False; one C# program of 39 steps. This article says what was measured and what is only expected.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), from v0.1-dev9 Claude (Sonnet 5.6); 2026-12-31)",
+ "invariants": [
+  "MEASURED on v0.1-dev1: 21 of 39 steps pass with System.Data.SqlClient, 13 of 39 with Microsoft.Data.SqlClient. Open, ChangeDatabase, CREATE, SELECT without parameters, column names and types, two result sets and the error numbers 208, 515, 544, 102, 2628, 4060, 1222 worked.",
+  "MEASURED with two changes made in a copy by that lane: 34 of 39 with each client, and both clients give the same lines.",
+  "Change 1, in v0.1-dev4: the login answer gives the collation (ENVCHANGE 7). Without it Microsoft's client throws NullReferenceException before it sends any command that has a parameter.",
+  "Change 2, in v0.1-dev4 as SQL Server does it: a NOT NULL column of INT, BIGINT, SMALLINT, TINYINT, BIT, FLOAT or DATETIME goes in the fixed type (38, 7F, 34, 30, 32, 3E, 3D) without a length byte. Microsoft's client takes the fixed form by itself when the flags say NOT NULL, so a length byte was read as data. A NOT NULL column that an outer join leaves empty is sent as nullable.",
+  "MEASURED on v0.1-dev6, 31 December 2026 about 10:15 UTC, trial.cs as it is in the package (REQ-00017605): 38 of 39 with System.Data.SqlClient and 38 of 39 with Microsoft.Data.SqlClient; both give the same lines. Prepare then run twice, SCOPE_IDENTITY() as a Decimal with the (decimal) cast, the metadata of every type (a VARCHAR says varchar), GetSchemaTable, arithmetic in a WHERE, 'bob' finds Bob, the three-part name, OUTPUT INSERTED.Id, the pool, 5000 characters of NVARCHAR(MAX) and the euro sign all pass.",
+  "ONE STEP PASSES AND IS NOT WHAT SQL SERVER DOES: a second connection that reads while the first has a transaction open gets error 1222 here after house~lockSeconds. SQL Server waits for ever by default, and the client gets its own timeout, error -2. From v0.1-dev7 SET LOCK_TIMEOUT n (milliseconds) is honoured and @@LOCK_TIMEOUT says it; -1 is the house's lockSeconds, never for ever.",
+  "The fifth, EXEC sp_who, stays error 2812: there are no stored procedures.",
+  "GetDataTypeName of a VARCHAR column said nvarchar; from v0.1-dev4 the column goes as varchar.",
+  "Not tried by anyone: MERGE, bulk copy, MARS, a refused login from .NET, more than three connections at once, long runs, Windows, Entity Framework, Dapper."
+ ],
+ "procedure": [
+  "tests/witness/trial.cs is the program; tests/witness/trial_build.txt says how to build and run it (it needs a .NET runtime and the two client packages from NuGet; Autobuild does not run it).",
+  "rexx mssql_server.rex /tmp/root PORT    then    dotnet trial.dll PORT \"User Id=sa;Password=x;Encrypt=False;\"",
+  "Send what it prints to lane mssql-front."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev12/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
