@@ -38,7 +38,8 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
     d=.AosDesk~new(x,names,w,ports); d~log=build~log; do i=1 to 2; say names[i]": terminals at 127.0.0.1:"ports[i]", press CLEAR first"; end; say "here: R or S and a command for the console, pull S, load S, quiet, loud, end"; d~listen(.stdin); d~leave(d~run)
   end
   when "zos" then do; s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first"); build~useCard(build~path("jobcard.txt")); build~unpack; build~port=3279; build~load(s)
-    n=.AosZos~new(build)~run(build~root"/zos/probe.txt",names); build~machine~close; exit n>0
+    table=build~root"/zos/probe.txt"; if names~word(1)~left(1)=="@" then do; table=here(names~word(1)~substr(2)); names=names~subword(2); end      /* zos @table: another table, zos/tasks.txt for one */
+    n=.AosZos~new(build)~run(table,names); build~machine~close; exit n>0
   end
   when "fingerprint" then do                                 /* for a patch (AosPatch.cls): fingerprint VOL WORK library member label */
     parse var names library member label .; if label="" then build~wrong("say the library, the member and the label"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")

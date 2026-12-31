@@ -44,7 +44,9 @@
   use arg command; h=build~heard; n=h~items; build~say(command); build~go(30); o=.array~new; do i=n+1 to h~items; l=h[i]; if l~strip\=="" & l~pos(command)=0 then o~append(l~strip); end; return o
 ::method job
   expose build
-  use arg name,cards; text=build~submit("ZP"name~left(6)~strip,cards,6000,"ANY"); c=.AosDeck~new(build)~codes(text); if c=="" then c="NOT-RUN JCL error"; return .array~of(c)
+  use arg name,cards; j="ZP"name~left(6)~strip; signal on syntax name STUCK; text=build~submit(j,cards,1500,"ANY"); c=.AosDeck~new(build)~codes(text); if c=="" then c="NOT-RUN JCL error"; return .array~of(c)
+STUCK: w=condition("A"); if w==.nil then w=condition("D"); else w=w[1]                 /* a job that does not end (it waits for a data set that the terminal holds, say) is cancelled, and the table goes on */
+  build~say("$C'"j"'"); build~go(20); build~say("$P'"j"'"); build~go(20); return .array~of("DOES-NOT-END" w)
 /* ---- the terminal: a 3270 of the Terminal Machine at the TN3270 port of the machine, as an LLM or a person has it. Nothing is read from inside the emulator ---- */
 ::method logon
   expose build user word

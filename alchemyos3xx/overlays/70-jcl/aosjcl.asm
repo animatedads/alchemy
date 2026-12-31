@@ -1482,8 +1482,14 @@ PARMNTFY CLI   0(R15),C'&&'        nobody to tell
 PARMREG  OI    SEEN,SREG           the step says how much storage
          B     PARMKEEP
 PARMPGM  CH    R0,=H'6'            REXX in batch: see PARM95A
-         BNE   PARMPGM0
+         BNE   PARMPGMT
          CLC   0(6,R15),=C'IRXJCL'
+         BNE   PARMPGM0
+         OI    SEEN,SIRX
+         B     PARMPGM0
+PARMPGMT CH    R0,=H'8'            TSO in batch runs execs too
+         BNE   PARMPGM0
+         CLC   0(6,R15),=C'IKJEFT'
          BNE   PARMPGM0
          OI    SEEN,SIRX
 PARMPGM0 LA    R1,PGMS
