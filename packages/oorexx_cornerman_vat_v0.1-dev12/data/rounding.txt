@@ -1,0 +1,65 @@
+# VAT rounding by state and use. Architecture: Tom Dyer. Data and code: Claude (Opus 5.6), 27 December 2026.
+# state|use|from|until|level|direction|unit|evidence|source
+# evidence: LAW (the text of the law was seen quoted), AUTHORITY (tax authority or ministry, seen quoted), SECONDARY (one article that
+# names a law or an authority; the original was not read), STANDARD (no national rule was found: the method of EN 16931 is used)
+# level: LINE_OR_RATE, RATE, NOT_SAID (the source gives no level: both are tried). direction: NEAREST, DOWN, UP, OWN_FAVOUR, NOT_SAID
+AT|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+BE|INVOICE|||RATE|NEAREST|0.01|SECONDARY|accountable.eu: once on the total of each rate. RSM Belgium: line by line was often done
+BG|INVOICE|2026-01-01||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: ZDDS. In euro from 1 January 2026
+CY|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+CZ|INVOICE|2019-04-01||NOT_SAID|NEAREST|0.01|SECONDARY|Act 235/2004 s 37 as changed on 1 April 2019; portal.pohoda.cz
+DE|INVOICE|||NOT_SAID|NEAREST|0.01|SECONDARY|vat-calculator.net: UStH 14.5
+DK|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: Momsloven s 57
+EE|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: KMS s 37; no explicit rule
+EL|INVOICE|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: Law 5144/2024, myDATA
+ES|INVOICE|||NOT_SAID|NEAREST|0.01|SECONDARY|vat-calculator.net: DGT opinion of 29 June 2018; the law is silent
+FI|INVOICE|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: guidance of Verohallinto
+FR|INVOICE|||LINE_OR_RATE|NOT_SAID|0.01|SECONDARY|vat-calculator.net: CGI annex II art 242 nonies A; the law is silent on the method
+HR|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+HU|INVOICE|||LINE_OR_RATE|NEAREST|1|SECONDARY|vat-calculator.net: practice, no explicit rule
+IE|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+IT|INVOICE|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: DPR 633/1972 art 21, Circolare 106/E/2001
+LT|INVOICE|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: PVM law; some software rounds each line
+LU|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+LV|INVOICE|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: PVN law, Regulation 40 of 2013
+MT|INVOICE|||RATE|NEAREST|0.01|STANDARD|no national rule found
+NL|INVOICE|||LINE_OR_RATE|NEAREST|0.01|LAW|Uitvoeringsbesluit OB 1968 art 5a (Stb. 2004, 267); one method, used consistently
+PL|INVOICE|||LINE_OR_RATE|NEAREST|0.01|LAW|VAT Act art 106e(11), as quoted by rp.pl
+PT|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: CIVA; used consistently
+RO|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: OUG 59/2005
+SE|INVOICE|||RATE|NEAREST|0.01|AUTHORITY|Skatteverket, as quoted by faronline.se: third decimal 5 to 9 goes up
+SI|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: DURS 4230-117/2007; by rate is recommended
+SK|INVOICE|||LINE_OR_RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: Act 222/2004
+*|EINVOICE|||RATE|NEAREST|0.01|STANDARD|EN 16931 BR-CO-17 and BR-DEC-20: tax amount of a rate, two decimals
+*|OSS_RETURN|||RATE|NEAREST|0.01|LAW|Implementing Regulation (EU) 282/2011 art 60: never to a whole unit, the exact amount
+BG|RETURN_VAT|2026-01-01||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+CZ|RETURN_VAT|||RATE|UP|1|SECONDARY|vat-calculator.net: Tax Procedure Act s 146
+DE|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: ELSTER. The net amounts are in whole euro, cents left out
+DK|RETURN_VAT|||RATE|DOWN|1|SECONDARY|vat-calculator.net
+EE|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+EL|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+ES|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: Modelo 303
+FR|RETURN_VAT|||RATE|NEAREST|1|SECONDARY|vat-calculator.net: CGI art 1724
+HU|RETURN_VAT|||RATE|NEAREST|1000|SECONDARY|vat-calculator.net: form 65; some pages are to the forint
+IT|RETURN_VAT|||RATE|NEAREST|1|SECONDARY|vat-calculator.net: Modello IVA
+LT|RETURN_VAT|||RATE|NEAREST|1|SECONDARY|vat-calculator.net: FR0600
+LV|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+NL|RETURN_VAT|||RATE|OWN_FAVOUR|1|SECONDARY|vat-calculator.net: Belastingdienst
+PL|RETURN_VAT|||RATE|NEAREST|1|LAW|Ordynacja podatkowa art 63, as quoted by rp.pl
+PT|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+RO|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net: form 300
+SE|RETURN_VAT|||RATE|DOWN|1|AUTHORITY|whole kronor, ore left out: Skatteverket, as quoted by faronline.se
+SI|RETURN_VAT|||RATE|NOT_SAID|1|SECONDARY|vat-calculator.net: DDV-O
+SK|RETURN_VAT|||RATE|NEAREST|0.01|SECONDARY|vat-calculator.net
+BE|CASH|||RATE|NEAREST|0.05|AUTHORITY|Circular 2019/C/123: 1, 2, 6, 7 cents down and 3, 4, 8, 9 up
+CZ|CASH|||RATE|NEAREST|1|LAW|Act 634/1992 s 3, as quoted by dauc.cz; outside the taxable amount, Act 235/2004
+DK|CASH|||RATE|NEAREST|0.50|SECONDARY|vat-calculator.net
+EE|CASH|2025-01-01||RATE|NEAREST|0.05|SECONDARY|vat-calculator.net: VAT is not touched
+FI|CASH|||RATE|NEAREST|0.05|AUTHORITY|SWD(2013) 175: binding rules for cash
+HU|CASH|2008-03-01||RATE|NEAREST|5|LAW|Act III of 2008
+IE|CASH|2015-10-28||RATE|NEAREST|0.05|SECONDARY|Wikipedia, Irish euro coins: both sides must accept it
+IT|CASH|||RATE|NEAREST|0.05|SECONDARY|Wikipedia, Euro coins
+LT|CASH|2025-05-01||RATE|NEAREST|0.05|SECONDARY|vat-calculator.net
+NL|CASH|||RATE|NEAREST|0.05|AUTHORITY|SWD(2013) 175: voluntary
+SE|CASH|||RATE|NEAREST|1|AUTHORITY|avrundningslagen s 2, as quoted by faronline.se; not on the tax or the taxable amount
+SK|CASH|||RATE|NEAREST|0.05|SECONDARY|vat-calculator.net: VAT is worked out before
