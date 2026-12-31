@@ -1,0 +1,26 @@
+version: 251660240
+@@version: 'Microsoft SQL Server 2019 (RTM) - 15.0.2'
+db: ('Witness',)
+rowcount insert: 1
+rowcount 2: 2
+identity: (3,)
+columns: [('Id', 56), ('Name', 231), ('Total', 106), ('Made', 42), ('IsOpen', 50), ('Ref', 36), ('Weight', 62), ('Due', 40), ('Big', 127), ('NoteLen', 56)]
+row: (1, 'Zoë €', Decimal('10.5'), datetime.datetime(2026, 12, 31, 4, 5, 6, 123456), True, UUID('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'), 1.5, datetime.date(2026, 2, 28), 9000000000, 5000)
+note length: 5000
+top: [('Cy', Decimal('60')), ('Bob', Decimal('40'))]
+agg: (3, Decimal('60.5'))
+rowcount update: 1
+bob: (Decimal('20.25'),)
+error: ('ProgrammingError', 208, 16, '("Invalid object name \'Nope\'.", None)')
+error: ('IntegrityError', 515, 16, '("Cannot insert the value NULL into column \'Name\', table \'Witness.dbo.Orders\'; column does not allow nulls. IN')
+error: ('OperationalError', 544, 16, '("Cannot insert explicit value for identity column in table \'Orders\' when IDENTITY_INSERT is set to OFF.", Non')
+error: ('ProgrammingError', 102, 15, '("Incorrect syntax near \'SELEC\'.", None)')
+error: ('OperationalError', 2628, 16, '("String or binary data would be truncated in table \'Witness.dbo.Orders\', column \'Name\'.", None)')
+set 1: [(1,)]
+nextset: True
+set 2: [('two',)]
+nulls: (None, None)
+tables: [('Orders',)]
+deleted in tx: 1
+after rollback: (3,)
+after commit: (2,)
