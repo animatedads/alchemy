@@ -1,0 +1,87 @@
+/* t01_model: the workspace without a screen.  Architecture: Tom Dyer.  Coding: Claude (Fable 5.2). */
+/* Views, forms, an edit, references, both ways of replication, a conflict, and the files read back. */
+dir = "t01data"
+call SysMkDir dir
+do stale over .array~of("PHONE", "OFFICE")
+  call SysFileDelete dir || "/" || stale || ".notnotes.json"
+end
+passed = 0; failed = 0
+ws = .NotNotesWorkspace~new(.ServiceSalesTracker~new, dir)
+call check "first open finds no files", ws~open, 0
+call check "nodes", ws~nodeIds~makeString("L", " "), "PHONE OFFICE"
+call check "views", ws~viewIds("PHONE")~makeString("L", "|"), "All Customers/1|Sales Orders by Customer/1|Service Visits by Customer/1"
+call check "columns", ws~viewColumns("PHONE", "All Customers/1")~makeString("L", "|"), "Company|Contact|Status|Phone"
+call check "seed on PHONE", rowText(ws, "PHONE", "All Customers/1"), "Acme Engineering,Alice Smith,Active,0161 555 0100;Central Hydraulics,Chris Green,Active,0161 555 0200"
+call check "seed on OFFICE", rowText(ws, "OFFICE", "All Customers/1"), "Northern Pumps,Nadia Khan,Prospect,0141 555 0300"
+form = ws~formFor("Service Visit/1")
+labels = ""
+do f over form~fields
+  labels = labels f~label
+end
+call check "form order", labels~strip, "Date Customer Type Summary Follow up"
+
+report = ws~replicateAll("PHONE")[1]
+call check "first replication", report~summary, "PHONE <-> OFFICE: 3 created, 2 unchanged"
+call check "OFFICE has three", ws~viewRows("OFFICE", "All Customers/1")~items, 3
+call check "second replication", ws~replicate("PHONE", "OFFICE")~summary, "PHONE <-> OFFICE: 6 unchanged"
+
+/* a sales order on OFFICE that points at a customer made on PHONE */
+edit = ws~beginEdit("OFFICE", "", "Sales Order/1")
+customer = edit~entry("Customer")
+call check "reference entry", customer~kind customer~choices~items, "REFERENCE 3"
+wanted = ""
+do choice over customer~choices
+  if choice~label == "Acme Engineering" then wanted = choice~documentId
+end
+customer~value = wanted
+edit~entry("OrderNumber")~value = "SO-3001"
+edit~entry("TotalSales")~value = "12500"
+order = ws~commitEdit(edit)
+call check "order saved", order~revision order~lastWriterNode, "1 OFFICE"
+call check "order view", rowText(ws, "OFFICE", "Sales Orders by Customer/1"), "Acme Engineering,SO-3001,12500"
+again = ws~beginEdit("OFFICE", order~documentId)
+call check "a made reference is fixed", again~entry("Customer")~kind again~entry("Customer")~value, "FIXED Acme Engineering"
+call check "an edit with nothing changed makes no revision", ws~commitEdit(again) == .nil, 1
+call check "order reaches PHONE", ws~replicate("OFFICE", "PHONE")~summary, "OFFICE <-> PHONE: 1 created, 7 unchanged"
+call check "resolved on PHONE", rowText(ws, "PHONE", "Sales Orders by Customer/1"), "Acme Engineering,SO-3001,12500"
+
+/* the same customer changed on both nodes: a conflict is shown, nothing is overwritten */
+acmeId = ws~viewRows("PHONE", "All Customers/1")[1]~documentId
+edit = ws~beginEdit("PHONE", acmeId); edit~entry("Phone")~value = "0161 555 0111"; ws~commitEdit(edit)
+edit = ws~beginEdit("OFFICE", acmeId); edit~entry("Status")~value = "On hold"; ws~commitEdit(edit)
+report = ws~replicate("PHONE", "OFFICE")
+call check "conflict", report~summary, "PHONE <-> OFFICE: 6 unchanged, 1 conflict"
+call check "conflict names the document", report~conflicts~makeString("L", " "), acmeId
+call check "PHONE kept its own", ws~node("PHONE")~document(acmeId)~field("Phone") ws~node("PHONE")~document(acmeId)~field("Status"), "0161 555 0111 Active"
+call check "OFFICE kept its own", ws~node("OFFICE")~document(acmeId)~field("Phone") ws~node("OFFICE")~document(acmeId)~field("Status"), "0161 555 0100 On hold"
+
+/* a second workspace on the same files: what was saved is what is read */
+ws2 = .NotNotesWorkspace~new(.ServiceSalesTracker~new, dir)
+call check "second open reads both files", ws2~open, 2
+call check "customers read back", rowText(ws2, "PHONE", "All Customers/1"), rowText(ws, "PHONE", "All Customers/1")
+call check "reference read back", rowText(ws2, "PHONE", "Sales Orders by Customer/1"), "Acme Engineering,SO-3001,12500"
+call check "revision read back", ws2~node("PHONE")~document(acmeId)~revision, 2
+edit = ws2~beginEdit("PHONE", "", "Customer/1"); edit~entry("CompanyName")~value = "Delta Valves"; made = ws2~commitEdit(edit)
+call check "a new id after reading does not reuse one", ws~node("PHONE")~document(made~documentId) == .nil, 1
+call check "every class answers module_version", .NotNotesWorkspace~new(.ServiceSalesTracker~new)~module_version .ServiceSalesTracker~new~module_version report~module_version, "0.1-dev1 0.1-dev1 0.1-dev1"
+say "MODELCHECK" passed "passed," failed "failed"
+return failed
+
+check: procedure expose passed failed
+  use arg what, got, want
+  if got == want then passed += 1
+  else do
+    failed += 1
+    say "FAILED:" what "- got [" || got || "] wanted [" || want || "]"
+  end
+  return
+
+rowText: procedure
+  use arg ws, nodeId, viewId
+  text = ""
+  do row over ws~viewRows(nodeId, viewId)
+    text = text || row~cells~makeString("L", ",") || ";"
+  end
+  return text~strip("T", ";")
+
+::requires "ServiceSalesTracker.cls"
