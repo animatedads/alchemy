@@ -1,0 +1,1 @@
+int main(){ std::atomic<int> n{0}, m=5; ++n; n+=3; n.fetch_add(2); std::cout<<n<<n.load()<<m.exchange(9)<<m--<<(m==8)<<(n<m); int e=8; std::cout<<m.compare_exchange_strong(e,1)<<m; std::atomic<bool> f{false}; f=true; if(f) std::cout<<"f"; std::atomic<long> l(7); int k=l+1; std::cout<<k; return 0; }

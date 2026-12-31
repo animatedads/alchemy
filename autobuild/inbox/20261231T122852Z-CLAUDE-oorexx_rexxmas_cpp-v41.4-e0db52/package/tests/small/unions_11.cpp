@@ -1,0 +1,2 @@
+ struct Pt { int x, y; }; struct Mix { char c; double d; short s; Pt p; char tail; }; union U { int i; float f; }; struct Arr { char a[5]; int b; }; struct Nest { char k; Pt q; };
+int main(){ std::cout << offsetof(Pt, x) << offsetof(Pt, y) << offsetof(Mix, c) << offsetof(Mix, d) << offsetof(Mix, s) << offsetof(Mix, p) << offsetof(Mix, tail) << sizeof(Mix) << offsetof(U, f) << offsetof(Arr, b) << offsetof(Nest, q) << alignof(Mix) << '\n'; return 0; }
