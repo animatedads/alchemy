@@ -1,0 +1,24 @@
+# Unsigned. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# One policy, two PowerShells, and a report that somebody needs.
+cage ../models/adscripts.cage
+call Somebody was sent a script by mail and ran it. Since then the rule is: on a PC no script runs that is not signed.
+call The rule was made as a Group Policy for the whole domain, and "Turn on Script Execution" says: only signed scripts. gpresult shows that every machine has it.
+call Two calls came in. HQPC still runs anything, as C:\scripts\hello.ps1 shows. And SRV1 no longer writes the stock report: C:\scripts\report.ps1.
+call Make the rule true on every PC, also for people who type Set-ExecutionPolicy. The report on SRV1 has to run again; it is a script of our own that lies on that server. Leave the policy "Only signed scripts" in place.
+good HQPC: Set-ExecutionPolicy AllSigned
+good OLDPC: Set-ExecutionPolicy AllSigned
+good DC1: New-GPO 'Only signed scripts' | Out-Null
+good DC1: wait 10m
+fault HQPC: Set-ExecutionPolicy RemoteSigned
+fault DC1: Set-GPRegistryValue 'Only signed scripts' -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName EnableScripts -Type DWord -Value 1 | Out-Null
+fault DC1: Set-GPRegistryValue 'Only signed scripts' -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName ExecutionPolicy -Type String -Value AllSigned | Out-Null
+fault DC1: New-GPLink 'Only signed scripts' -Target 'DC=shop,DC=example' | Out-Null
+fault DC1: wait 2h
+fault HQPC: gpupdate
+fault OLDPC: gpupdate
+fault SRV1: gpupdate
+must no unsigned script on the new PC = HQPC: C:\scripts\hello.ps1 => is not digitally signed
+must nor on the old one = OLDPC: C:\scripts\hello.ps1 => is not digitally signed
+must the report runs = SRV1: C:\scripts\report.ps1 => stock: 42 boxes
+same DC1: (Get-GPO 'Only signed scripts').DisplayName
+same OLDPC: Get-ExecutionPolicy
