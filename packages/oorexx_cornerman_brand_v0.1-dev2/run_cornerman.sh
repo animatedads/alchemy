@@ -1,0 +1,35 @@
+#!/bin/sh
+# run_cornerman.sh - Cornerman and Brand as two programs on 127.0.0.1.  Architecture: Tom Dyer.  Claude (Fable 5.2), after the cage builder's (Claude (Opus 5.6))
+# Needs ALCHEMY_REPO_ROOT, curl, openssl; for the page Python with Playwright (without it that part says NOT TESTED).
+# After run_cornerman.sh of Cornerman Bench.  REXXSQL_LIB names a folder with librexxsql.so; without it the library is built.  KEEP=1 keeps the work folder.
+here=$(cd "$(dirname "$0")" && pwd); : "${ALCHEMY_REPO_ROOT:=$(cd "$here/../.." && pwd)}"; export ALCHEMY_REPO_ROOT; P="$ALCHEMY_REPO_ROOT/packages"
+CM="$P/oorexx_cornerman_v0.1-dev45"; CRYPTO="$P/oorexx_crypto_v0.8.5"; HOLD="$P/oorexx_slam_sleeperhold_v0.3"; SMTP="$P/oorexx_smtp_secure_stack_v0.1-dev7.8"
+W=$(mktemp -d); if [ -n "$KEEP" ]; then echo "work $W"; fi
+end() { [ -n "$KEEP" ] || rm -rf "$W"; }; trap end EXIT
+if [ -z "$REXXSQL_LIB" ]; then
+  sh "$P/oorexx_rexxsql_backend_v0.1.1/tools/build_rexxsql.sh" "$W/lib" > "$W/sql.out" 2>&1 || { tail -5 "$W/sql.out"; echo "FAIL librexxsql"; exit 1; }
+  REXXSQL_LIB="$W/lib"
+fi
+R="$here/src:$CM:$CM/tests:$HOLD"
+for d in oorexx_spreadsheet_intentions/src oorexx_callback_auth/src oorexx_crypto_auth/src oorexx_https_server_v0.4.5/rexx \
+  oorexx_api_client_v0.4.1/src alchemy_secured_dispatch_v0.1-dev6/src oorexx_access_roles_v0.1-dev3/src \
+  oorexx_memory_fabric_xtp_candidate8/vendor/storage-zoning oorexx_cornerman_provider_gateway_v0.1-dev3 \
+  oorexx_access_permissions_v0.2/src alchemy_objects_v0.8/src oorexx_work_load_units_v0.12/src institutional_policy_v0.8/src \
+  security_effect_v0.14/src wire_ui_server_v0.17/src oorexx_logging_v0.7/src oorexx_posix_v0.1-dev1/src \
+  oorexx_posix_v0.1-dev1/src/providers oorexx_archive_v0.1-dev1/src oorexx_compress_v0.1-dev5/src oorexx_crypto_v0.8.5/src \
+  oorexx_rexxsql_backend_v0.1.1/src oorexx_native_database_backends/src runtime_reference_v0.4/src \
+  oorexx_foreign_runtime_v0.22.6/rexx oorexx_smtp_secure_stack_v0.1-dev7.8 oorexx_smtp_secure_stack_v0.1-dev7.8/src \
+  oorexx_socket_provider/src oorexx_storage_fabric_v0.1-dev23/src oorexx_rasenfalcon_auth_roles_v0.1-dev2/src \
+  oorexx_ldap_identity_v0.1-dev9/src oorexx_secret_broker_v0.2/src oorexx_ldap_identity_v0.1-dev9 oorexx_queue_fabric_v0.9-dev15/src \
+  oorexx_rexxmas_connector_v0.1/src oorexx_rexxmas_connector_openssl_v0.1/src brand_interaction_effect_v0.6/src
+do
+  [ -d "$P/$d" ] || { echo "FAIL $P/$d is not there"; exit 2; }
+  R="$R:$P/$d"
+done
+export REXX_PATH="$R"
+export LD_LIBRARY_PATH="$REXXSQL_LIB:$P/oorexx_foreign_runtime_v0.22.6/build:$CRYPTO/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RF_SMTP_BRIDGE_DIR="$SMTP/bridge"
+cd "$CM" || exit 2
+rexx tests/with_crypto.rex "$here/tests/cornerman.rex" "$W" "$HOLD" "$CRYPTO/native/openssl_direct.bridge.json" "$CM" "$here" > "$W/out" 2>&1
+grep -v "^OOREXX_HTTPS_READY\|^GUARD\|^crypto provider" "$W/out"
+if grep -q "passed, 0 failed" "$W/out"; then echo PASS; else echo FAIL; exit 1; fi

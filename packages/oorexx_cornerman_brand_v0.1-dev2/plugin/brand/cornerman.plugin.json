@@ -1,0 +1,88 @@
+{ "schema": "cornerman.plugin/1",
+ "id": "brand",
+ "version": "0.1-dev2",
+ "title": "Brand",
+ "summary": "Keep a brand as a book: its promise, its voice, the claims that may be said with their evidence, and its stories. An LLM asks for a brief before it writes and has its text checked after. Only a person approves a claim.",
+ "credits": {"architect": "Tom Dyer", "coder": "Claude (Fable 5.2); the evidence engine Brand Interaction Effect is by ChatGPT", "lane": "brand-book"},
+ "package": {"files": [{"path": "BrandSurface.cls", "sha256": "f65478687847963deb29eb40809e6df9111ca7f9d562544d5d9e54bf66c41b67"}, {"path": "brand.html", "sha256": "eb5534cc705d7c54578c0edb9808c841ebd76fee0bc8113aca9a1ef66cea4352"}, {"path": "brand.css", "sha256": "1a7b1c64d7fd6f55fa0fd3b15414a061c17d75a64c905f3548c233cdcf1d8935"}, {"path": "brand.js", "sha256": "8a17675547c3db4466a8d9e77496136803403ac4ad54c1f6f42b67911c6c7e90"}], "main": "BrandSurface.cls"},
+ "surface": "BrandSurface",
+ "placement": "OWN_MI",
+ "requires": {"core": ">=0.1-dev43"},
+ "scopes": {"brand.read": "READONLY", "brand.use": "USER"},
+ "approvals": {"scope": "brand.use", "list": "listWaiting", "answer": "takeAnswer"},
+ "data": {"stores": [{"name": "brands", "residency": "ZONED"}]},
+ "meters": ["brand.briefs", "brand.checks"],
+ "page": {"html": "brand.html", "files": ["brand.css", "brand.js"], "tools": ["brand.guide", "brand.list", "brand.open", "brand.read", "brand.set", "brand.word", "brand.channel", "brand.claim", "brand.story", "brand.brief", "brand.check", "brand.told", "brand.effect", "brand.delete"]},
+ "tools": [
+  {"name": "brand.guide", "title": "How this works", "description": "Call this first. It says what a brand is here, the order of the calls for writing and for building, and lists the brands of this account.",
+   "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+   "method": "TOOL_GUIDE", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.list", "title": "List my brands", "description": "List my brands.",
+   "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+   "method": "TOOL_LIST", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.open", "title": "Begin a brand", "description": "Begin a brand with a name and a promise, or from the example bikes, or from the text of a whole book. Claims in a book that is brought in are drafts, whatever the book says.",
+   "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "maxLength": 80, "description": "its name"}, "promise": {"type": "string", "maxLength": 300, "description": "what it promises, in one sentence"}, "from": {"type": "string", "maxLength": 16, "description": "or an example to look at: bikes"}, "text": {"type": "string", "maxLength": 200000, "description": "or a whole book, as read gives it in text"}}, "required": [], "additionalProperties": false},
+   "method": "TOOL_OPEN", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "brand.read", "title": "Read a brand", "description": "The whole book: voice, words, channels, claims with their state (DRAFT, APPROVED, REFUSED, WITHDRAWN) and whether they may be said now, stories, the occasions there are, what is wrong with the book, and its text.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}}, "required": ["brand"], "additionalProperties": false},
+   "method": "TOOL_READ", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.set", "title": "Change the voice", "description": "Change the voice.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "field": {"type": "string", "maxLength": 10, "description": "name, promise, audience, tone or language"}, "value": {"type": "string", "maxLength": 300, "description": "the new one. tone is up to 12 words with commas"}}, "required": ["brand", "field"], "additionalProperties": false},
+   "method": "TOOL_SET", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.word", "title": "A rule for a word", "description": "A rule for a word.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "word": {"type": "string", "maxLength": 60, "description": "the word or words"}, "rule": {"type": "string", "maxLength": 8, "description": "never (not used), instead (a better one is), watch (it promises something: only with a claim), remove"}, "instead": {"type": "string", "maxLength": 60, "description": "the better word"}}, "required": ["brand", "word", "rule"], "additionalProperties": false},
+   "method": "TOOL_WORD", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.channel", "title": "What a channel takes", "description": "What a channel takes.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "name": {"type": "string", "maxLength": 24, "description": "such as sms"}, "most": {"type": "integer", "minimum": 0, "maximum": 100000, "description": "characters at most, 0 for no limit"}, "must": {"type": "string", "maxLength": 200, "description": "a line that must be in every text there. Both empty removes it"}}, "required": ["brand", "name"], "additionalProperties": false},
+   "method": "TOOL_CHANNEL", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.claim", "title": "Propose, change or withdraw a claim", "description": "Propose a claim with its evidence, change one, or withdraw one. A new or changed claim is a DRAFT: only a person can approve it, on Cornerman's page for approvals. Give marks: the few words by which a text is known to say it.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "id": {"type": "string", "maxLength": 8, "description": "which one; left out for a new one"}, "text": {"type": "string", "maxLength": 400, "description": "what may be said"}, "evidence": {"type": "string", "maxLength": 400, "description": "how you know that it is true"}, "until": {"type": "string", "maxLength": 10, "description": "the last day on which it is true, such as 2027-06-30"}, "places": {"type": "string", "maxLength": 200, "description": "only for these countries and channels, such as GB, web"}, "marks": {"type": "string", "maxLength": 1000, "description": "the words by which a text is known to say it, with commas, such as 48 hours"}, "withdraw": {"type": "boolean", "description": "take it back at once"}}, "required": ["brand"], "additionalProperties": false},
+   "method": "TOOL_CLAIM", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "brand.story", "title": "Write or change a story", "description": "A story is told on an occasion. Its beats are the points in their order, not the finished text. With a channel, country or language it is only for that.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "id": {"type": "string", "maxLength": 8, "description": "which one; left out for a new one"}, "occasion": {"type": "string", "maxLength": 60, "description": "when it is told, such as late delivery"}, "title": {"type": "string", "maxLength": 120, "description": "a name for people"}, "beats": {"type": "string", "maxLength": 4000, "description": "the points in their order, one a line. Empty removes the story"}, "claims": {"type": "string", "maxLength": 200, "description": "the claims it rests on, such as c1, c3"}, "ask": {"type": "string", "maxLength": 200, "description": "what the reader is asked to do"}, "language": {"type": "string", "maxLength": 12, "description": "only for this language"}, "channel": {"type": "string", "maxLength": 24, "description": "where it will be read, such as sms, email, web"}, "country": {"type": "string", "maxLength": 2, "description": "two letters such as GB"}}, "required": ["brand"], "additionalProperties": false},
+   "method": "TOOL_STORY", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "brand.brief", "title": "What may I say, and how?", "description": "Ask this before you write. It gives the voice, the story for the occasion with its beats, the claims that may be said here and now with their exact text, what must not be said and why, and the limits of the channel. Then write the text yourself.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "occasion": {"type": "string", "maxLength": 60, "description": "what you write for, such as late delivery"}, "language": {"type": "string", "maxLength": 12, "description": "the reader's, when it is not the brand's own"}, "channel": {"type": "string", "maxLength": 24, "description": "where it will be read, such as sms, email, web"}, "country": {"type": "string", "maxLength": 2, "description": "two letters such as GB"}}, "required": ["brand", "occasion"], "additionalProperties": false},
+   "method": "TOOL_BRIEF", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.check", "title": "Is this text ours?", "description": "Ask this after you have written. It finds words the brand never uses, words with a better one, claims that may not be said here, figures and promises that no claim covers, a text too long, a line that is missing. Each finding has the words and their place. It knows words, not meanings.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "text": {"type": "string", "maxLength": 20000, "description": "what was written"}, "channel": {"type": "string", "maxLength": 24, "description": "where it will be read, such as sms, email, web"}, "country": {"type": "string", "maxLength": 2, "description": "two letters such as GB"}}, "required": ["brand", "text"], "additionalProperties": false},
+   "method": "TOOL_CHECK", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.told", "title": "Say what came of a story", "description": "When you know what came of a text, say which story it told and whether the reader did what was asked. It only counts.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "story": {"type": "string", "maxLength": 8, "description": "which one"}, "worked": {"type": "boolean", "description": "did the reader do what was asked?"}, "count": {"type": "integer", "minimum": 1, "maximum": 100000, "description": "how many times"}}, "required": ["brand", "story", "worked"], "additionalProperties": false},
+   "method": "TOOL_TOLD", "scope": "brand.use", "effect": "WRITE", "content":"UNTRUSTED",
+   "idempotent": false
+},
+  {"name": "brand.effect", "title": "What do the tellings say?", "description": "One story against the others of its occasion: counts, rates, and the judgement of the evidence engine. With few tellings it says that it is too early. It never says that a story caused anything.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}, "story": {"type": "string", "maxLength": 8, "description": "which one"}}, "required": ["brand", "story"], "additionalProperties": false},
+   "method": "TOOL_EFFECT", "scope": "brand.read", "effect": "READ", "content":"UNTRUSTED",
+   "idempotent": true
+},
+  {"name": "brand.delete", "title": "Delete a brand", "description": "Delete a brand.",
+   "inputSchema": {"type": "object", "properties": {"brand": {"type": "string", "maxLength": 8, "description": "which brand, from list, such as b1"}}, "required": ["brand"], "additionalProperties": false},
+   "method": "TOOL_DELETE", "scope": "brand.use", "effect": "DESTRUCTIVE", "content":"UNTRUSTED",
+   "idempotent": false
+}
+ ]
+}
