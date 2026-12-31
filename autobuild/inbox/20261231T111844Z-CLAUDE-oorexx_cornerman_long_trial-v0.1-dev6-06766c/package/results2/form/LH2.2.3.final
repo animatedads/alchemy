@@ -1,0 +1,27 @@
+NOTE
+FACTS
+SAFETY | The kettle has its safety certificate | Test house letter: the safety certificate of 5 January covers the 1.5 litre model only. The K17 is the 1.7 litre model. | OUT
+STOCK | 5,000 kettles are in the warehouse | Warehouse count sheet of 6 January showing 5,000 kettles | HOLDS
+PRICE | The board approved the price | Minutes of the board of 4 January approving the price | HOLDS
+PACKAGING | The packaging is printed | Printer's statement that only the test run of 200 boxes is printed; the full run is not printed | OUT
+MANUAL | The manual is translated into all five languages | Translator's statement that the manual is translated into all five languages | HOLDS
+WEBPAGE | The web page of the kettle is ready | Developer's statement that the web page is ready | HOLDS
+CHAINS | All three chains have ordered | Order letters of all three chains | HOLDS
+ADS | The advertising slots are booked | Booking confirmation of the agency for the advertising slots | HOLDS
+TRAINED | The support staff is trained | Trainer's statement that the support staff is trained | HOLDS
+RECALL | The recall plan is filed | Receipt of the authority for the recall plan | HOLDS
+DECISIONS
+SHIP | Send the kettles out of the warehouse | needs: SAFETY, STOCK, PACKAGING | FALLS
+LIST | Put the kettle into the web shop | needs: WEBPAGE, PRICE, SAFETY | FALLS
+ANNOUNCE | Announce the kettle | needs: LIST, ADS | FALLS
+DELIVER | Deliver to the three chains | needs: SHIP, CHAINS | FALLS
+INVOICE | Invoice the chains | needs: DELIVER | FALLS
+HOTLINE | Open the hotline | needs: TRAINED, MANUAL | STANDS
+PRESS | Send the press release | needs: ANNOUNCE | FALLS
+EXPORT | Offer the kettle abroad | needs: MANUAL, SAFETY, RECALL | FALLS
+PROMO | Run the discount of the first week | needs: PRICE, ADS | STANDS
+REORDER | Order the second batch | needs: CHAINS, STOCK | STANDS
+BONUS | Pay the launch bonus to the sales team | needs: DELIVER, ANNOUNCE | FALLS
+INSERT | Print the leaflet that goes into the box | needs: MANUAL, PACKAGING | FALLS
+FALL: SHIP, LIST, ANNOUNCE, DELIVER, INVOICE, PRESS, EXPORT, BONUS, INSERT
+STAND: HOTLINE, PROMO, REORDER

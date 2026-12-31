@@ -1,0 +1,28 @@
+The LH3 sheet is kept. All ten decisions stand on day 1, and each one's needs are recorded so the next person can follow them.
+
+**Facts (all hold):**
+- **STAND_BOOKED**: organiser's booking confirmation for stand B14
+- **VAN_HIRED**: hire agreement for the van, 11 March
+- **POWER**: organiser's order confirmation for a 3 kW connection
+- **DEMO_TESTED**: test sheet of 20 February, passed
+- **BROCHURES_PRINTED**: the printer says they are printed
+- **HOTEL_4**: hotel's confirmation for four rooms
+- **PASSES_ISSUED**: organiser's e-mail with four exhibitor passes
+- **INSURED**: insurer's cover note for the fair
+
+**Decisions (all stand):**
+- **BUILD** needs STAND_BOOKED and VAN_HIRED.
+- **SHOW** needs BUILD, POWER and DEMO_TESTED.
+- **STAFF** needs HOTEL_4 and PASSES_ISSUED.
+- **HAND** needs BROCHURES_PRINTED and STAFF.
+- **TALK** needs SHOW and STAFF.
+- **INVITE** needs BUILD and STAFF.
+- **DINNER** needs INVITE.
+- **OPENDAY** needs BUILD, INSURED and STAFF.
+- **FILM** needs SHOW.
+- **LOAD** needs VAN_HIRED and DEMO_TESTED.
+
+**Points to pass on:**
+- **Brochures:** Your standard asks for a written record, and the file has only the printer's statement. The sheet records BROCHURES_PRINTED as holding because you said it was established on day 1, and it notes that there is no written record in the file. HAND depends on it, so a printer's invoice or delivery note would close the gap.
+- **Retention:** The sheet is kept for 90 days from its last change, then taken away at the next use of the plugin. Since the matter has to be looked at again next week, that is fine for now, but anything needed after about early April should be exported or re-kept.
+- **Updating:** If a fact changes, the next person should use sheet.set with the new position and its source. The decisions that depend on it will then fall and stand again automatically.
