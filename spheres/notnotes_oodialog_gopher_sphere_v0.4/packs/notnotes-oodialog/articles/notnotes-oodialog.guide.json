@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.guide",
+ "version": "0.4",
+ "sphere": "notnotes-oodialog",
+ "title": "User guide: what each screen does, in the order you meet it",
+ "summary": "START. A list asks which application: Service Sales Tracker or Site Visits. Choose one and press OK. Cancel closes notNotes. MAIN WINDOW. Node is the copy you look at: PHONE or OFFICE. View is the list you look at. Find shows only the rows that contain what you type; clear it to see all. The status line says what just happened. NEW makes a document of the kind the view lists. OPEN, or a second touch on a chosen row, opens a document. REPLICATE copies changes both ways between the node shown and the other node. CLOSE leaves notNotes. A DOCUMENT. Fill the boxes and press Save. A box you cannot type in was fixed when the link was made: you cannot change a sales order's customer. Save with nothing changed does nothing. Cancel throws your typing away. APPROVAL. A saved sales order shows Approve and Reject. Each one saves the order with your decision. If the order is changed later, the line says that it changed since. No name or signature is kept. CONFLICT. If both nodes changed the same document, Replicate does not overwrite either copy. A box names the documents and asks if you want to compare the first one. The comparison marks with * the fields that differ. You cannot merge them here. YOUR DOCUMENTS are saved after every Save and Replicate. On Android they are kept outside the installed app, so installing notNotes again keeps them. Removing the ooRexx app removes them.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Two nodes in one program stand for two devices; nothing is sent over a network.",
+  "Neither copy of a conflicting document is overwritten."
+ ],
+ "procedure": [
+  "Replicate once after the first start to see each node receive the other's documents."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev4",
+   "sha256": "4c34f905b9b7d85013feab6715e33c43662d547670b6c3816276e7e32c9d347b",
+   "member": "README.md",
+   "claim": "What each version added and its limits."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev4",
+   "sha256": "68c5a4dddd04d4d82b03484925512ecda976c7d24142acf8a444bf32696c7f26",
+   "member": "src/NotNotesDialogs.cls",
+   "claim": "The screens."
+  }
+ ]
+}
