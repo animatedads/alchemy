@@ -1,0 +1,2 @@
+#import <Foundation/Foundation.h>
+int main() { @autoreleasepool { NSLog(@"%@", @[@1, @"two", @[@3.5]]); NSLog(@"%@", @{@"k": @"v w"}); NSLog(@"%@ %@ %@", nil, [NSNull null], @YES); NSLog(@"%5.2f|%-5d|%05d|%x|%c|%s|%%", 3.14159, 42, 42, 255, 'z', "cs"); NSLog(@"%@", [NSSet setWithObject:@"only"]); NSLog(@"%lu %ld %zu %p", 5UL, -5L, sizeof(int), (void *)0); } return 0; }
