@@ -72,7 +72,7 @@ TK5 comes with users and passwords that are in its manual. Change them before an
 
 `sh aos.sh zos TK5/mvs-tk5/dasd WORK` types what somebody who knows z/OS types, and puts the answer of this system beside the answer of z/OS: operator commands at the console, TSO commands and ISPF options
 at a 3270 terminal of the Terminal Machine over TN3270, and jobs. `zos/probe.txt` is the table; a line is `KIND | what is typed | what z/OS answers | area`. The report is `WORK/zos.report.txt`, its last line the score.
-`zos AREA..` runs some areas only (operator, sysplex, JES2, ISPF, TSO, RACF, network, JCL), `zos /TEXT` the lines with that text. The answers of z/OS in the table are from the manuals as Claude remembers them, not measured on z/OS: correct them where you know better.
+`zos AREA..` runs some areas only (operator, sysplex, JES2, ISPF, TSO, RACF, network, JCL), `zos /TEXT` the lines with that text. The result is `WORK/zos.report.txt`; the whole answer of every line that is not the same is in `WORK/zos.detail.txt`. It can be run again on the same work folder. The answers of z/OS in the table are from the manuals as Claude remembers them, not measured on z/OS: correct them where you know better.
 TK5 itself brings much of z/OS already, made by the MVS 3.8j community: ISPF 2.2 with a data set list and SDSF, RAKF, and mvsMF, with which the Zowe CLI and Zowe Explorer work (`--port 8080 --protocol http`).
 
 ### 60-zos
@@ -108,7 +108,11 @@ On a machine that is not this emulator `D XCF` and `D SYMBOLS` say `LOCAL`: the 
 
 **REXX in batch.** `//S1 EXEC PGM=IRXJCL,PARM='member arguments'` with `//SYSEXEC DD` works as on z/OS: our own `IRXJCL` in SYS2.LINKLIB finds the member in the libraries of SYSEXEC and gives it to BREXX/370, with the DD statements BREXX wants (STDOUT, STDERR, STDIN, RXLIB) when the JCL has them not. The step ends with what the exec ends with, and with 20 when the exec is not found (`AOSR001I` to `AOSR004I` say why). Two differences: what `SAY` writes is under the ddname STDOUT and not SYSTSPRT, and `PULL` reads STDIN and not SYSTSIN. The language is BREXX, so what BREXX does not have of TSO/E REXX is not here either.
 
-**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 49 of 91 the same, 38 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
+**VSAM.** `DEFINE CLUSTER(NAME(..) .. VOLUMES(TSO001))` works at once, at READY and in IDCAMS, as somebody from z/OS expects: the overlay gives TSO001, TSO002 and TSO003 a VSAM space of 10 cylinders each in SYS1.UCAT.TSO. MVS 3.8j gives a cluster room only from such a space (or with `UNIQUE`); before, the answer was `INSUFFICIENT SUBALLOCATION DATA SPACE`. `VOLUMES` must still be written: there is no SMS to choose one.
+
+**`CALL *(program)` is not here.** The terminal monitor of MVS 3.8j takes `CALL` into its own hands: a `CALL` of ours in STEPLIB, in the link list or in the place of the module itself never gets control (tried on 31 December 2026). It would need a change to the terminal monitor of IBM. Write `CALL 'library(program)'`.
+
+**The score** of `sh aos.sh zos` with `60-zos` and `70-jcl`, 31 December 2026: 50 of 91 the same, 37 work with another answer, 4 missing (`zos/report-2026-12-31.txt`); without them 17, 21 and 51 (`zos/baseline-2026-12-29.txt`).
 
 **Commands of TSO that are not here** (`aossays.asm`, SYS2.CMDLIB(AOSSAYS) with its aliases). `ALTLIB`, `TSOLIB`, `PRINTDS`, `ISRDDN`, `NETSTAT`, `PING`, `OMVS` and the RACF commands `LISTDSD`, `SEARCH`, `RLIST`, `LISTGRP`, `SETROPTS`
 answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on this system (RAKF and its data set, `LISTALC STATUS`, `PRINTOFF`, the 3172), and end with 12, in place of `COMMAND NOT FOUND`.

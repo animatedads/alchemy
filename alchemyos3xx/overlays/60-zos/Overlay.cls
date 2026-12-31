@@ -11,7 +11,11 @@
   o~appendAll(.array~of("//S3       EXEC ASMFCL,PARM.ASM='OBJECT,NODECK,NOLIST',PARM.LKED='LIST'","//ASM.SYSIN DD *")); o~appendAll(self~lines("aossays.asm"))
   o~appendAll(.array~of("/*","//LKED.SYSLMOD DD DSN=SYS2.CMDLIB,DISP=SHR","//LKED.SYSIN DD *"," ALIAS ALTLIB,TSOLIB,PRINTDS,ISRDDN,NETSTAT,PING,OMVS"," ALIAS LISTDSD,SEARCH,RLIST,LISTGRP,SETROPTS"," NAME AOSSAYS(R)","/*"))
   o~appendAll(.array~of("//S4       EXEC ASMFCL,PARM.ASM='OBJECT,NODECK,NOLIST',PARM.LKED='LIST'","//ASM.SYSIN DD *")); o~appendAll(self~lines("aosirx.asm")); o~appendAll(.array~of("/*","//LKED.SYSLMOD DD DSN=SYS2.LINKLIB(IRXJCL),DISP=SHR"))
+  /* VSAM space on the TSO volumes: DEFINE CLUSTER .. VOLUMES(TSO001) works as it is, as somebody from z/OS expects. MVS 3.8j gives a cluster room only from such a space */
+  v=self~build~submit("AOSVSAM",.array~of("//S1       EXEC PGM=IDCAMS","//SYSPRINT DD  SYSOUT=*","//SYSIN    DD  *"," DEFINE SPACE(VOLUMES(TSO001) CYLINDERS(10)) CATALOG(SYS1.UCAT.TSO)"," DEFINE SPACE(VOLUMES(TSO002) CYLINDERS(10)) CATALOG(SYS1.UCAT.TSO)"," DEFINE SPACE(VOLUMES(TSO003) CYLINDERS(10)) CATALOG(SYS1.UCAT.TSO)","/*"))
+  if \self~in(v,"VOLUME TSO003 IS 0") then self~build~wrong("no VSAM space on the TSO volumes")
   self~build~submit("AOSZOS",o); if \self~proof then self~build~wrong("ALLOCATE does not do what it should")
+::method units; return .array~of("0390","0190","0191","0192")   /* the TSO volumes too: the VSAM space and its catalog */
 ::method replies; return .array~of("$HASP493 S AOSZ")            /* when JES2 starts */
 ::method check; build=self~build; build~say("F AOSZ,D SMS"); build~go(20); ok=\build~said("IEE341I AOSZ"); if \ok then build~log~log(.Log~ERROR,"60-zos: AOSZ was not started when JES2 came")
   do c over .array~of("D IPLINFO","D SYMBOLS","D PARMLIB","D PROG,APF","D SMF","D XCF","D GRS","D SMS","D ASM","D OMVS","D PROG,LNKLST","D A,L","$D SPL","$D SPOOLDEF","$D MEMBER","$DJOBQ","$D JOBCLASS(A)","$DA"); build~say(c); build~go(30); end

@@ -11,7 +11,7 @@
 ::method init; expose build rows user word; use arg build; rows=.array~new; c=build~card~toString("L"," "); parse var c "USER=" user "," ; parse var c "PASSWORD=" word .; user=user~word(1); parse var word word ","
 ::method run                                               /* the table, the areas that are wanted (none: all). Answers how many are not the same */
   expose build rows user
-  use arg table,areas=""; self~read(table); out=.array~new; count=.directory~new; t=.nil
+  use arg table,areas=""; self~read(table); out=.array~new; detail=.array~new; count=.directory~new; t=.nil
   do r over rows; if areas\=="" then do; if areas~left(1)=="/" then do; if r[2]~upper~pos(areas~substr(2)~upper)=0 then iterate; end; else if areas~upper~wordpos(r[4]~word(1)~upper)=0 & areas~upper~wordpos(r[1])=0 then iterate; end
     select
       when r[1]=="O" then got=self~operator(r[2])
@@ -19,10 +19,11 @@
       otherwise do; if t==.nil then do; t=self~logon; end; if t==.nil then got=.array~of("NO LOGON AT THE TERMINAL"); else if r[1]=="I" then got=self~option(t,r[2]); else got=self~tso(t,r[2],r[1]=="F"); end
     end
     v=self~verdict(r[1],r[3],got); k=r[4]; if count[k]==.nil then count[k]=.array~of(0,0,0); count[k][wordpos(v,"SAME DIFFERS MISSING")]=count[k][wordpos(v,"SAME DIFFERS MISSING")]+1
+    if v\=="SAME" then do; detail~append("==" v r[1] r[2]); do l over got; if l~strip\=="" then detail~append("     " l~strip("T")); end; end   /* the whole answer of what is not the same: zos.detail.txt */
     first=""; do l over got; if l~strip\=="" & l~strip\=="READY" & first=="" then first=l~strip~space; end; line=v~left(8) r[1] r[2]~left(44)~strip("T")~left(44) "| z/OS:" r[3]~left(24) "| here:" first~left(70)~strip; out~append(line); build~note(line)
   end
   if t\==.nil then self~logoff(t); s=0; d=0; m=0; out~append(""); do k over count~allIndexes~sort; c=count[k]; out~append(k~left(20) "same" c[1]~right(3) "  differs" c[2]~right(3) "  missing" c[3]~right(3)); s=s+c[1]; d=d+c[2]; m=m+c[3]; end
-  score="z/OS at a 3270:" s "of" s+d+m "the same," d "work with another answer," m "missing"; out~append(score); build~write("zos.report.txt",out); do l over out~section(out~items-count~items); say l; end; return d+m
+  score="z/OS at a 3270:" s "of" s+d+m "the same," d "work with another answer," m "missing"; out~append(score); build~write("zos.report.txt",out); build~write("zos.detail.txt",detail); do l over out~section(out~items-count~items); say l; end; return d+m
 ::method read private
   expose rows user
   use arg table; f=.stream~new(table); if f~query("exists")=="" then self~build~wrong("no" table); lines=f~arrayin; f~close; i=0
