@@ -1,0 +1,45 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.machine",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev12",
+ "title": "How to put a machine of your own package into a cage",
+ "summary": "Write a class and name its kind in the first line of the file: .SteelCage~kind(\"dc\", .CageDc). A model loads it with uses FILE.cls; CAGE_FIRST=/your/src puts your folder first in the search path. The cage must find six methods: new(cage, name, mac, ip, vlan, words); nic, a VirtualHost or an endpoint by the switch's ADAPTER.md such as TcpEndpoint; gatewayIs(ip); do(line) gives the text that the machine shows; holds gives all its contents as text; about gives a few words for the plan. Four more may be left out. power(on): off, forget what was only in memory; on, start from the disk. address: the machine's own address, asked when the power returns. turn and beat: a server's own work and one tick of its TCP. ready: it is called once, in the order of the model, when the whole network stands, and is the first moment at which a machine may talk on it, for example a second domain controller that copies from the first. A server that is started later gets it at once. A kind that exists, such as linux, may be replaced. Copy src/BoxMachine.cls, or src/TcpBox.cls for a server that carries bytes: it also shows how to find the gateway, which TcpEndpoint does not do. pairWith is a fifth. Names: a machine whose nic is .CageLinuxNic or .CageWindowsNic finds the others by name (nic~cage), so ssh WEB works. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "A rematch builds every machine again and repeats the typed lines: no clock and no random number, or the state will differ.",
+  "holds never contains a password or its hash: a judge prints parts of it.",
+  "vlan is 0 inside a cloud."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/BoxMachine.cls",
+   "sha256": "c711c9386c481eeac004f551ccd65fc9cee7b5c55f7429fce9cba8f89e1c2297"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/TcpBox.cls",
+   "sha256": "d00ff754eb0761c053850e4de29eb08c7f6eb63d53fa7bc6fa279030ab58355e"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/plugin.rex",
+   "sha256": "9cb8fbf225fe70eb1cff5c900e4951f3ca2adbf3fa119674ed3a141df3a23279"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/tcp.rex",
+   "sha256": "b13bc29358c55aca17202e1f57f507c5053734349960280358796ec79ad1af97"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
