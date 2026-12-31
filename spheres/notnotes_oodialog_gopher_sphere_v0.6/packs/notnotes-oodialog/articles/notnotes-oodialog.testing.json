@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.testing",
+ "version": "0.6",
+ "sphere": "notnotes-oodialog",
+ "title": "How it is tested, the results of 0.1-dev6, and the traps met",
+ "summary": "tests/run_tests.rex takes everything from the shipped notNotes.rxa. Without a screen: t01_model 61, t04_signin 44, t06_design 51, t07_desk 24, t10_ask 29 checks, passed on native Linux ooRexx 5.4.0 and ooRexx/WASM 5.3.0. On ooDialog/WASM in Chromium: t02_ui, t03_sites, t05_signin, t08_studio at 412 by 800, t09_wide at 1280 by 860, passed. Autobuild runs the first five natively. Not tested: a phone, native views, Qt6, Java, Windows.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The page's runner stops a test after 30 seconds: split it, or use fewer password rounds (NotNotesPasswordBook~new(file, 2)).",
+  "Never name a dialog's method show, move or edit's like: they are ooDialog's own (a dialog whose show was overridden stayed hidden).",
+  "Wait for something the new screen alone has (a column's heading), not for a text the old one had too.",
+  "list-view events: SELECTCHANGED; combo and list boxes: SELCHANGE.",
+  "raise syntax 93.900 adds a full stop to its message: take the sentence from the condition's additional.",
+  "call void cannot take a message with arguments: write the message as an instruction."
+ ],
+ "procedure": [
+  "rexx tests/run_tests.rex : without a screen.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR : everything.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR t09_wide : one screen test."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev6",
+   "sha256": "baca6f037d9752d0680381f6d59046fd95352f1c6e874890eff00c901a7741d6",
+   "member": "tests/run_tests.rex",
+   "claim": "The runner."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev6",
+   "sha256": "bea9c701f05375145a527b5932152a5106aa6880d61ffe8228c4f1e10a5cf7e7",
+   "member": "tests/t08_studio.steps",
+   "claim": "An application made on the phone."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev6",
+   "sha256": "95f246037908752a4356ac23271f8cd54c1f95202cd699cb74c9cea6a3d9abfe",
+   "member": "tests/t09_wide.steps",
+   "claim": "The desktop."
+  }
+ ]
+}
