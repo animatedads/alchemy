@@ -1,12 +1,12 @@
 /* The JCL of z/OS on MVS 3.8j. A converter (aosjcl.asm) becomes a part of JES2: the routine of the reader that gets each card (RGET in HASPRDR) hands every card of every reader to it.
-   The source of JES2 on the system's own disk is not changed: the member is copied with our 27 cards (hasprdr.upd) into a temporary library, assembled, and linked into HASJES20.
+   The source of JES2 on the system's own disk is not changed: the member is copied with our 26 cards (hasprdr.patch, put in by the patch app AosPatch.cls) into a temporary library, assembled, and linked into HASJES20.
    The JES2 as it was stays as SYS1.LINKLIB(HASJESBK).   Architecture: Tom Dyer. Code: Claude (Fable 5.2). */
 ::class Overlay public subclass AosOverlay
 ::method title; return "z/OS: its JCL is taken (SET and symbols, IF/THEN/ELSE, INCLUDE, procedures of JCLLIB, DFSORT, DD keywords, program names) by a converter in the reader of JES2"
 ::method run
   o=.array~of("//KEEP     EXEC PGM=IEWL,PARM='LIST,LET,NCAL',REGION=1024K","//SYSPRINT DD  SYSOUT=*","//SYSUT1   DD  UNIT=SYSDA,SPACE=(CYL,(2,1))","//SYSLMOD  DD  DISP=SHR,DSN=SYS1.LINKLIB","//SYSLIN   DD  *"," INCLUDE SYSLMOD(HASJES20)"," ENTRY HASP"," NAME HASJESBK","/*", -
-    "//UPD      EXEC PGM=IEBUPDTE,PARM=MOD","//SYSPRINT DD  DUMMY","//SYSUT1   DD  DISP=SHR,DSN=SYS1.HASPSRC","//SYSUT2   DD  DSN=&&RDR,DISP=(NEW,PASS),UNIT=SYSDA,","//             SPACE=(CYL,(2,1,2)),DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)","//SYSIN    DD  DATA,DLM='@@'","./ CHANGE NAME=HASPRDR")
-  n=3920100; do l over self~lines("hasprdr.upd"); if l~word(1)=="RGETR" then n=3922000; o~append(l~left(72)"R"n); n=n+50; end
+    "//UPD      EXEC PGM=IEBUPDTE,PARM=MOD","//SYSPRINT DD  DUMMY","//SYSUT1   DD  DISP=SHR,DSN=SYS1.HASPSRC","//SYSUT2   DD  DSN=&&RDR,DISP=(NEW,PASS),UNIT=SYSDA,","//             SPACE=(CYL,(2,1,2)),DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)","//SYSIN    DD  DATA,DLM='@@'")
+  o~appendAll(.AosPatch~new(self~build,self~lines("hasprdr.patch"))~update)       /* the card of JES2 is found by its fingerprint on the running system, see AosPatch.cls */
   o~appendAll(.array~of("@@","//RDR      EXEC ASMFC,PARM.ASM='OBJECT,NODECK,NOLIST',REGION.ASM=4096K","//ASM.SYSLIB DD DSN=SYS1.HASPSRC,DISP=SHR,DCB=BLKSIZE=27920","//           DD DSN=SYS1.MACLIB,DISP=SHR","//           DD DSN=SYS1.AMODGEN,DISP=SHR", -
     "//ASM.SYSGO DD DSN=&&O1,DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(30,9)),","//             DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)","//ASM.SYSIN DD DSN=&&RDR(HASPRDR),DISP=(OLD,DELETE)", -
     "//JCL      EXEC ASMFC,PARM.ASM='OBJECT,NODECK,NOLIST',","//             COND=(0,NE,RDR.ASM)","//ASM.SYSGO DD DSN=&&O2,DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(9,9)),","//             DCB=(RECFM=FB,LRECL=80,BLKSIZE=800)","//ASM.SYSIN DD *")); o~appendAll(self~lines("aosjcl.asm"))
@@ -24,3 +24,4 @@
     "//SRT      EXEC PGM=ICEMAN","//SYSOUT   DD  SYSOUT=*","//SORTIN   DD  *","0003 CHARLIE","0001 ALPHA","0002 BRAVO","/*","//SORTOUT  DD  SYSOUT=*","//SYSIN    DD  *","  SORT FIELDS=(1,4,CH,D)","  OMIT COND=(1,4,CH,EQ,C'0001')","  OUTREC FIELDS=(C'SORTED ',6,7,X,1,4)","/*")
   t=self~build~submit("AOSJCLP",o,,"ANY"); ok=.true; do w over .array~of("AOSIF010I TRUE: (G.RC = 0 & RC < 4)","YES IEFBR14 RC= 0000","NO IEFBR14 *FLUSH*","AOSIF010I FALSE:G.RC > 0 | ABEND","NO2 IEFBR14 *FLUSH*","YES2 IEFBR14 RC= 0000","DEALLOC IEFBR14 RC= 0000","LAST IEFBR14 RC= 0000","OWN INSIDE IEFBR14 RC= 0000","AOSS000I RECORDS IN 3 , OUT 2","SORTED CHARLIE 0003","SORTED BRAVO 0002","THE JCL OF Z/OS RAN","//G EXEC PGM=IEBGENER","DCB=(RECFM=FB,LRECL=80,BLKSIZE=09440)","*** SET N=80"); ok=ok & self~in(t~space,w); end; if \ok then self~build~note(t~left(3000)); return ok
 ::requires "AosBuild.cls"
+::requires "AosPatch.cls"

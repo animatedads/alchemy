@@ -40,6 +40,10 @@ say "for terminals at 127.0.0.1:3270:  sh aos.sh serve" volumes work; exit bad>0
   when "zos" then do; s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first"); build~useCard(build~path("jobcard.txt")); build~unpack; build~port=3279; build~load(s)
     n=.AosZos~new(build)~run(build~root"/zos/probe.txt",names); build~machine~close; exit n>0
   end
+  when "fingerprint" then do                                 /* for a patch (AosPatch.cls): fingerprint VOL WORK library member label */
+    parse var names library member label .; if label="" then build~wrong("say the library, the member and the label"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
+    build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); exit .AosPatch~show(build,library~upper,member~upper,label)=0
+  end
   when "try" then do                                         /* a deck, then commands at the console: try VOL WORK OUT deck.jcl "cmd;cmd" . What the console said then is OUT/try.console.txt. Nothing is kept on disk */
     parse var names out deck typed; if deck="" then build~wrong("say where to, which deck, and the commands"); s=build~path("aos.state"); if .stream~new(s)~query("exists")=="" then build~wrong("no aos.state, say start first")
     build~useCard(build~path("jobcard.txt")); build~unpack; build~load(s); rc=.AosDeck~new(build)~run(here(out),.array~of(deck)); before=build~heard~items
@@ -57,6 +61,7 @@ absolute: return qualify(arg(1))
 here: h=value("AOS_HERE",,"ENVIRONMENT"); if arg(1)~left(1)=="/" | h=="" then return arg(1); return h"/"arg(1)
 ::options digits 20
 ::requires "AosBuild.cls"
+::requires "AosPatch.cls"
 ::requires "AosPl1.cls"
 ::requires "AosDeck.cls"
 ::requires "AosZos.cls"

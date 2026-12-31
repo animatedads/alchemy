@@ -124,7 +124,9 @@ answer with one line, `AOSA010I name IS NOT HERE:` and what does that work on th
 ### 70-jcl
 
 JES2 itself takes the JCL of z/OS. Every card of every reader (the card reader, the internal readers that TSO `SUBMIT`, FTP and mvsMF write to, remote readers) is got by one routine of JES2's reader, `RGET` in HASPRDR.
-The overlay copies that member from the system's own `SYS1.HASPSRC` into a temporary library with 27 cards of ours (`hasprdr.upd`), assembles it, and links it with the converter (`aosjcl.asm`) into `HASJES20`.
+The overlay copies that member from the system's own `SYS1.HASPSRC` into a temporary library with 26 cards of ours (`hasprdr.patch`), assembles it, and links it with the converter (`aosjcl.asm`) into `HASJES20`.
+
+**The patch app** (`src/AosPatch.cls`) does that without a line of the source of JES2 in this folder. `hasprdr.patch` names the library and the member, holds the label and the fingerprint of the one card that is replaced (SHA-256 of its columns 1 to 71), the label that card gets, and our cards. At build time the app reads the member from the running system, finds the card by its fingerprint, numbers our cards in front of it, and gives the card back as the system has it, with the new label. If no card has the fingerprint, or more than one, this system has another JES2 source than the patch was made for: the build stops and nothing is changed. `sh aos.sh fingerprint VOL WORK SYS1.HASPSRC HASPRDR RGET` says the fingerprint of the card with a label, for whoever makes a patch for another level. `tests/test_patch.rex` tries the app without MVS.
 `SYS1.HASPSRC` is not changed, nothing of JES2 is in this repository, and the JES2 as it was stays as `SYS1.LINKLIB(HASJESBK)`.
 
 A statement that needs no change goes on as it came, card for card. A changed one is printed in the listing as comment (`***` and the old text, a password blanked) with the new statement behind it.
