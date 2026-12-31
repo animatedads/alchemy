@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.native-drawing",
+ "version": "0.20",
+ "sphere": "oorexx-android",
+ "title": "The native renderer, stage 3: drawing, pictures, the mouse, scroll bars and sizing rules",
+ "summary": "Stage 3 of ooDialog's native renderer (0.1-dev22, 31 Dec 2026; on the stand-in only, not yet seen on a phone). Drawing: the contract's op gdi is done by a drawing layer (class OodNativeLayer in oodnative.cls), a transparent canvas over a control or behind a dialog's controls. Each verb (line, rect, fillRect, arc, angleArc, pixel, getPixel, clear, extent, text, flood, image, scroll, ownerDraw, size) becomes canvas commands; the layer keeps them and sends them in one crossing at gdiShow or before the next wait, so a frame appears whole. gdiBatch is answered. Units: a program's pixels are density-independent units; the canvas is told the density once (command Z) and scales every number. Colours reach the layer as #rrggbb or rgb(r, g, b) and must be turned to #rrggbb (Android refuses the second form). Pictures: image takes a data URL (PNG, JPEG, GIF, BMP, WebP) and keeps it by name through .Android~image; SVG is accepted and not drawn. The mouse: the layer takes the finger. Down, move and up are the left button; at most one MOUSEMOVE per 30 ms and the last never dropped; a second press within 450 ms and 24 units is LBUTTONDBLCLK in Windows' order. A long press (the view's touch event 'hold') is the right button pressed and let go, for a host that connected a right-button event; for such a host the left press is held back until the finger moves 6 units or lifts. An event on a control's layer also goes to the dialog if the dialog connected it. A touch that ends on an owner-drawn button is still its click. Scroll bar control: drawn on a canvas in Rexx, level or upright; SB codes 5 while dragged, 4 and 8 when let go; its position stays the program's. Sizing rules (ResizingAdmin, ops ra.init and ra.limits): a dialog with sizing rules fills the screen and is sized again when the screen turns or the keyboard comes; the controls follow by the program's rules (the page's raLayout, done in Rexx); the program gets RESIZE, SIZEMOVEENDED and RASIZEENDED; its minimum and maximum sizes are not kept. A dialog made with THICKFRAME is fitted to the screen's height as well as its width. New in .Android and the app: canvas commands Z N M D A B G J K H V Q; operations image.put, image.has and view.order (toFront also lifts the view above a button's own height, Material's elevation, or the button would be drawn and touched first); text.measure with a face and a size in dp; the table moves sideways under a level drag. Checks: OODGDICHECK 18 of 18; ooPaint's program with its demo builds in native views with nothing not made (5,831 canvas commands). The stand-in keeps a canvas's commands as the view's text and refuses a command or a colour the app would refuse; it paints nothing, so pictures, the layer taking the touch, the long press and the speed of a stroke are to be seen on the phone. Not made: bitmap buttons, backdrops, stretched pictures, hatching, the wheel, hover and leave, the cursor's shape, the mouse on controls other than a button or a static, custom draw, dropped files. Seen on the phone (0.1-dev22, 31 Dec 2026): ooPaint from its .rxa ran in native views, upright and turned, with its demo, palette, scroll bars and sizing rules; the stroke was a straight line from start to end, and a touch beside a modal dialog reached the dialog under it. Causes and fixes in 0.1-dev23: the 30 ms limit took the difference of two 17-digit times at 9 digits, which is always 0, so only the last move went out; the limit is gone, and instead every point Android gathered is taken together with the moves already waiting (.Android~takeWaiting) and the path is thinned to the points that give its shape (Ramer, Douglas and Peucker), each one MOUSEMOVE. A modal dialog's shade now takes the touch. The app's modes moved to its menu line: Console and one display, named WASM or Native by the mode (menu entry Mode: native views).",
+ "authority": "project-artifact",
+ "invariants": [
+  "A directory's own method names (items, size, keys) must not be used as entry names: ra~items answered the count, not the entry (found in this stage).",
+  "A canvas with no size has no picture: do not draw before it is placed with a width and a height (the app raises an error).",
+  "Give Android colours as #rrggbb only; convert with the renderer's colorOf.",
+  "Arithmetic on .DateTime~fullDate needs NUMERIC DIGITS 20: at the usual 9 digits the difference of two times is 0.",
+  "A check of a stream of events must send more than one of them: one move passed where two would have failed.",
+  "Add a canvas command to CanvasView and to the stand-in's list in tests/hosttest.cpp together."
+ ],
+ "procedure": [
+  "On the stand-in: OOD_RENDERER=native ANDROIDFAKE=1 hosttest FILESDIR tests/oodgdicheck.rex",
+  "On a phone: menu, Dialogs in native views (trial); then menu, Samples, sketch.rex; then open ooPaint.rxa and choose Paint the demo: its status line gives the seconds, to set against the same in the web view."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "8bb38e1236b0ff1f1ad374f0ba54d3247be50f0de35998fa37f4066ac93b9f7a",
+   "member": "assets/rexx/oodnative.cls",
+   "claim": "OodNativeLayer, the scroll bar, raInit and raLayout."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "9e5e0e3a057f794cc5d75087fdb4669fa4ad918d542410cfd9653f1013334cbc",
+   "member": "java/com/rasenfalcon/oorexx/CanvasView.java",
+   "claim": "The canvas's commands."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "6545bc630031cedf73c1ed28499e65c6297524b574dea1b68d24015de1cc36ff",
+   "member": "java/com/rasenfalcon/oorexx/NativeViews.java",
+   "claim": "image.put, view.order, the hold event, the table's sideways drag."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "08a47a8895c188f2f210f07fc942bca40b7a8219f6c37b1c269ef9b2f776aa95",
+   "member": "samples/sketch.rex",
+   "claim": "A sketch pad in ooDialog."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "97d3b96caa0ea63e79f5245fd3428a09575fa9528bb80742e51049a7b7d69baa",
+   "member": "tests/oodgdicheck.rex",
+   "claim": "The stage 3 check."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "6bb49afafba32893d4b1e9d5c3687c1193e50597ab3cc73850134daca4091d35",
+   "member": "tests/hosttest.cpp",
+   "claim": "The stand-in."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "329f601537e5dced0d48da3b168f7391b91ac2badcc1abb7c0684572f31a3405",
+   "member": "README.md",
+   "claim": "0.1-dev22 and 0.1-dev23."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev39",
+   "sha256": "df5b4c92177f83828feddf0ad9e46d5386fdaa0ccd1c97a46e096ce8b3576deb",
+   "member": "evidence/stage3-oopaint-native-turned-20261231.jpg",
+   "claim": "ooPaint in native views on the phone."
+  }
+ ]
+}
