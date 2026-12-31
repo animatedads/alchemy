@@ -1,0 +1,37 @@
+ /* answers worked out by hand: GET STRING and PUT STRING, COLUMN on input, the end of the string */
+ G: PROCEDURE OPTIONS(MAIN);
+   /* a record held in a string is taken apart and a print line is built. Answers by hand. */
+   DCL REC CHAR(40) INIT('00417WIDGET    0012000425A19991231');
+   DCL 1 F, 2 PART PIC'99999', 2 NAME CHAR(10), 2 QTY FIXED DEC(5), 2 COST FIXED DEC(5,2),
+            2 CLASS CHAR(1), 2 (YY, MM, DD) FIXED BIN(15);
+   DCL LINE CHAR(50);
+   DCL V CHAR(30) VARYING;
+   DCL (A, B) FIXED DEC(5), C CHAR(4);
+   DCL X FLOAT DEC(6);
+   GET STRING(REC) EDIT(F.PART, F.NAME, F.QTY, F.COST, F.CLASS, F.YY, F.MM, F.DD)
+                       (F(5), A(10), F(5), F(5,2), A(1), F(4), 2 F(2));
+   PUT SKIP LIST(F.PART, F.NAME, F.QTY, F.COST, F.CLASS, F.YY, F.MM, F.DD);
+   /* 00417 WIDGET 120 4.25 A 1999 12 31 */
+   PUT STRING(LINE) EDIT(F.NAME, F.QTY * F.COST, F.DD, '/', F.MM, '/', F.YY)
+                        (A(10), P'ZZZ,ZZ9V.99', X(2), P'99', A, P'99', A, P'9999');
+   PUT SKIP EDIT('[', LINE, ']')(A);
+   /* [WIDGET        510.00  31/12/1999                  ] */
+   GET STRING('12, 34 ''AB''') LIST(A, B, C);
+   PUT SKIP LIST(A, B, C);                       /* 12 34 AB */
+   GET STRING('  7  1.5E2') LIST(A, X);
+   PUT SKIP LIST(A, X);                          /* 7 1.50000E+02 */
+   PUT STRING(V) LIST(A, 'X');
+   PUT SKIP EDIT('[', V, ']', LENGTH(V))(A, A, A, F(3));
+   PUT STRING(V) EDIT('N=', A, ';')(A, F(3), A);
+   PUT SKIP EDIT('[', V, ']')(A);                /* [N=  7;] */
+   GET STRING(REC) EDIT(C, A)(X(5), A(4), COL(16), F(5));
+   PUT SKIP LIST(C, A);                          /* WIDG 120 */
+   GET STRING('A=5 B=6;') DATA(A, B);
+   PUT SKIP DATA(A, B);                          /* A=5 B=6; */
+   ON CONVERSION BEGIN; PUT SKIP LIST('CONV', ONSOURCE); ONSOURCE = '0'; END;
+   GET STRING('12X45') EDIT(A)(F(5));
+   PUT SKIP LIST(A);                             /* CONV 12X45 then 0 */
+   ON ERROR BEGIN; PUT SKIP LIST('ERROR', ONCODE); GO TO DONE; END;
+   GET STRING('123') EDIT(A, B)(F(2), F(2));     /* the string ends: ERROR */
+ DONE: PUT SKIP LIST('DONE');
+ END G;
