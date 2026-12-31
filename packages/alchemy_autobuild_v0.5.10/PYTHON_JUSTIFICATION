@@ -1,0 +1,8 @@
+# Why this package is Python.  Written by Claude (Sonnet 5.6), 2026-12-31.
+alchemy_autobuild.py | the installed Autobuild service is a Python process whose layers load each other by file path and patch module globals; a layer that changes how it discovers, syncs and reports has to be Python until the chain is flattened into a v0.6, whose language is the Architect's decision
+tests/test_v0510.py | drives the real Python runner against a real local Git remote with v0.5.6's Python harness, and builds the branch shape that was dropped
+tests/older_suites.py | runs the Python tests of v0.5.7 and v0.5.8 against this version with the version number in their expected texts changed
+tests/test_bootstrap.py | v0.5.6's tests of bootstrap.sh with this version's numbers; it shares the Python unittest runner with test_v0510.py
+tests/__init__.py | makes tests a package so python3 -m unittest can import it from run_tests.sh
+run_tests.sh | runs the Python acceptance of this layer and of v0.5.8, v0.5.7 and v0.5.6 tests against this version
+bootstrap.sh | writes the systemd unit that starts the Python service, and starts it once with --print-config to prove that it can
