@@ -1,0 +1,30 @@
+{
+  "schema": "plan42.program.v1",
+  "module": "ClassGreeterOoRexx",
+  "description": "Smoke test for Plan42 ooRexx class and method emission.",
+  "requires": ["rxregexp.cls"],
+  "nodes": [
+    {
+      "op": "routine",
+      "name": "main",
+      "params": ["who"],
+      "body": [
+        {"op":"declare", "name":"g", "type":"object", "value":{"op":"new", "class":"Greeter", "args":[{"op":"var", "name":"who"}]}},
+        {"op":"output", "expr":{"op":"method", "obj":{"op":"var", "name":"g"}, "name":"greet", "args":[]}}
+      ]
+    },
+    {
+      "op": "class",
+      "name": "Greeter",
+      "business_purpose": "Small ooRexx class smoke for generated Plan42 classes.",
+      "methods": [
+        {"op":"method", "name":"init", "params":["value"], "expose":["name"], "body":[
+          {"op":"assign", "name":"name", "value":{"op":"var", "name":"value"}}
+        ]},
+        {"op":"method", "name":"greet", "expose":["name"], "body":[
+          {"op":"return", "expr":{"op":"concat", "parts":[{"op":"literal", "value":"hello ", "type":"str"}, {"op":"var", "name":"name"}]}}
+        ]}
+      ]
+    }
+  ]
+}
