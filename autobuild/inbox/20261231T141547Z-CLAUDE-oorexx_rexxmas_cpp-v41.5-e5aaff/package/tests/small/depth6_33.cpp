@@ -1,0 +1,2 @@
+ bool save(const std::string& path, const std::vector<int>& v) { std::ofstream out(path); if (!out) return false; for (int x : v) out << x << '\n'; return out.good(); } std::vector<int> load(const std::string& path) { std::vector<int> v; std::ifstream in(path); if (!in.is_open()) return v; int x; while (in >> x) v.push_back(x); return v; }
+int main(){ bool ok = save("s6_i.txt", {3, 1, 2}); auto v = load("s6_i.txt"); auto none = load("s6_zz.txt"); std::cout << ok << v.size() << v[0] + v[2] << none.size() << '\n'; std::remove("s6_i.txt"); return 0; }

@@ -1,0 +1,2 @@
+ int count(int a) { return a + 1; } int find(int a) { return a * 2; } int clamp(int v) { return v > 9 ? 9 : v; } int unique(int a) { return -a; } int remove(int a) { return a + 40; } int reverse(int a) { return (a % 10) * 10 + a / 10; } int rotate(int a, int b) { return a * 10 + b; }
+int main(){ std::cout << count(3) << find(4) << clamp(50) << unique(1) << remove(2) << reverse(12) << rotate(1, 2) << '\n'; return 0; }

@@ -1,0 +1,2 @@
+ struct P { int n = 0; int val() const { return n; } void set(int x) { n = x; } }; struct W { P p; std::vector<int> items; int total() const { return p.val() + (int)items.size(); } };
+int main(){ std::vector<W> v(2); auto it = v.begin(); it->p.set(3); it->items.push_back(4); std::cout << it->p.val() << it->items.size() << it->total() << (it + 1)->total() << '\n'; W* w = &v[0]; std::cout << w->p.val() << w->items.begin()[0] << '\n'; return 0; }

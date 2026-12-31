@@ -1,0 +1,2 @@
+ #include <map>
+int main(){ std::map<std::string, std::vector<int>> idx; std::string text = "to be or not to be"; std::istringstream in(text); std::string w; for (int i = 0; in >> w; ++i) idx[w].push_back(i); for (const auto& [k, v] : idx) { std::cout << k << ':'; for (int p : v) std::cout << p; std::cout << ' '; } auto it = idx.lower_bound("c"); std::cout << it->first << (idx.upper_bound("to") == idx.end()) << idx.count("be") << idx.contains("zz") << (idx.begin()->second == idx["be"]) << '\n'; return 0; }

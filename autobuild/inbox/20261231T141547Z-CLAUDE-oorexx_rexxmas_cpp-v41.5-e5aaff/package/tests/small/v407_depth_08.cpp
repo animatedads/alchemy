@@ -1,0 +1,2 @@
+ auto sum() { return 0; } template <class H, class... T> auto sum(H h, T... t) { return h + sum(t...); } template <class T> T mx(T a) { return a; } template <class T, class... R> T mx(T a, R... r) { T m = mx(r...); return a > m ? a : m; } template <class... T> int cnt() { return sizeof...(T); } int tw(int x) { return 2 * x; }
+int main(){ std::cout << sum() << sum(1) << sum(1, 2.5, 3) << mx(3, 9, 4) << cnt<int, char, double>() << std::get<1>(std::make_tuple(tw(1), tw(2))) << '\n'; return 0; }
