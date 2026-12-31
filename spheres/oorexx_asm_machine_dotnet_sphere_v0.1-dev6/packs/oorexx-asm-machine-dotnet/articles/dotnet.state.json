@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "dotnet.state",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev6",
+ "title": "The state of the chip and of the heap, and why a step can be taken back",
+ "section": "architecture",
+ "summary": "State of CilCpu: PC, SP (depth of the evaluation stack), ES (its top cell), FRAME, SERIAL, LIVE.f, A.f.n (argument n of frame f), L.f.n (local variable), PREFIX, RESULT. State of CilHeap: NEXT, O.n (object n), E.n.i (element i of array n), LIT.token (the object of a string literal). Every value in the state is immutable: CilValue, CilCell, CilFrame, CilObject. A change makes a new object and calls set(), which puts old and new on the tape. From 0.1-dev4: an object is O.n of type class Name, its fields are F.n.Class::name, a static field is S.Class::name, the value of a box is V.n; the chip has INIT.class (the initializer of a class was started) and PENDING (a call of the surroundings that waits for ToString of an object of the program).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Never change an object that is in the state: make a new one and set it",
+  "A frame gets a number that is never used twice",
+  "A managed pointer names module, key, type and frame; when LIVE.f is gone it is DANGLING_POINTER",
+  "An element that was never stored has no key: it has the zero of its type",
+  "Kinds on the stack: I4 int32, I8 int64, I native int (8 bytes), O object reference (0 is null), & managed pointer; F is not modelled"
+ ],
+ "procedure": [
+  "m~cpu~stackValues",
+  "m~cpu~frames",
+  "m~cpu~local(0); m~cpu~argument(0)",
+  "m~cpu~heap~count; m~cpu~heap~describe(1)",
+  "m~step; m~back; m~forward; m~goTo(n)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilCore.cls",
+   "sha256": "d5b585770402cf4df6cc194f937cf4cb6bf268b8c031993d219f30ad4933959f",
+   "claim": "CilValue, CilCell, CilFrame, CilPlace, cilStore"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilCpu.cls",
+   "sha256": "fedc4bf52bb5348928d4e0a4553e1e7417b596bd227b0d31c58a44c8e8be8c68",
+   "claim": "the state and the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilHeap.cls",
+   "sha256": "7d324046c7387f550bb5804a8d719ca4fd9409e030812976c6ceefff6f4cb543",
+   "claim": "objects, elements, literals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/tests/test_cil.rex",
+   "sha256": "a7df14812bee288404ccf13c2028b4204f5e718b12cc05a4a7d5bcc15f2010b9",
+   "claim": "taken back: 60 steps, ldstr, an element, a prefix"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "247 suite checks, 74 checks on compiled assemblies and 20 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 9 assemblies of ilasm and 7 of the C# compiler run as on the runtime; 4 planted defects in the dev6 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "kind": "article",
+ "id": "dotnet.values",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev6",
+ "title": "Structs and enums: a value type is a value that never changes",
+ "section": "architecture",
+ "summary": "A struct of a program is a CilValue of kind S that holds a CilStruct: the name of its type and its fields. A CilStruct never changes; with(field, value) gives a new one. So a copy costs nothing and is still a copy: the two are one object until one of them is changed, and the change stores a new struct where the old one was. That store is a set() of a module, so a struct in a local variable, in an object, in an array, in a box, in another struct or in a list goes back on the tape like an integer. There is no address of a field. A managed pointer to a field of a struct is a CilPlace with a parent: get reads the field out of the struct the parent holds, put stores a new struct in the parent, and the parent may have a parent. newobj of a struct makes it in a key of its own (TMP.n, never used twice), gives the constructor a pointer to it and leaves it on the stack. A method of a struct gets a pointer to the value; for a struct on the stack or in a box the chip makes that pointer (thisOfValue). An enum is kept as its integer type (byte, int, long) wherever a value is kept; only a box and a type argument keep its name. The assembler reads structs (a class that extends System.ValueType, the type valuetype Name); enums are read from compiled programs only.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Nothing may change a CilStruct that is in the state; every change is with() and a store",
+  "All reads and stores through a pointer go through CilPlace~get and ~put",
+  "A struct that a constructor does not fill completely starts from zero at every newobj",
+  "A struct of the program in a box is of the interfaces the struct has; its methods are found through the box",
+  "The text of an enum value is refused by name: the names are not read yet"
+ ],
+ "procedure": [
+  "rexx cil.rex run examples/points.il",
+  "rexx cil.rex run tests/assemblies/csharp7.dll",
+  "m~cpu~at('L.1.0')~v~field('Point::X')",
+  "m~program~classes['Suit']~enumType",
+  "m~program~storageOf('valuetype Suit')"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilCore.cls",
+   "sha256": "d5b585770402cf4df6cc194f937cf4cb6bf268b8c031993d219f30ad4933959f",
+   "claim": "CilStruct, CilPlace with a parent, storageOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilCpu.cls",
+   "sha256": "fedc4bf52bb5348928d4e0a4553e1e7417b596bd227b0d31c58a44c8e8be8c68",
+   "claim": "fields through pointers, newobj of a struct, initobj, ldobj, stobj, cpobj, constrained., thisOfValue"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilImage.cls",
+   "sha256": "e1544203827c0813b2cb6e490df4e1861dd418f8b6457f7d64be56688fc09a4a",
+   "claim": "rowKind, enumType, value types in signatures"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/src/CilAssembler.cls",
+   "sha256": "decd5e04426b404a5b44b33448ac03441c9fa2385bb8b623070c72e3f9315ebb",
+   "claim": "structs in source"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/examples/points.il",
+   "sha256": "cbbb6b0edef065ca5a289cdf93a7cd08db127e21e7668460ea9b602ab76a5d42",
+   "claim": "the example, run on the .NET runtime too"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/tests/assemblies/csharp7.cs",
+   "sha256": "e395eafe031bb2ab081750458312e811e2e4d1316f6ac875e4d41399fae6b1bd",
+   "claim": "structs and enums as the C# compiler writes them"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev6/tests/test_cil.rex",
+   "sha256": "a7df14812bee288404ccf13c2028b4204f5e718b12cc05a4a7d5bcc15f2010b9",
+   "claim": "structs: copies, nesting, arrays, boxes, the tape"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "247 suite checks, 74 checks on compiled assemblies and 20 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 unexplained differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 92 programs, 22 exceptions and random operations; 9 assemblies of ilasm and 7 of the C# compiler run as on the runtime; 4 planted defects in the dev6 code were each caught",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}
