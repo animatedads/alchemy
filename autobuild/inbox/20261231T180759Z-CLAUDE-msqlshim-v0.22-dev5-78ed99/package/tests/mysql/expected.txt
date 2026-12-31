@@ -1,0 +1,22 @@
+msqlshim v0.22-dev3: what is expected, before the code. Architecture: Tom Dyer. Claude (Opus 5.6), 29 December 2026. Base: nosqlserver v0.94-dev13, unchanged.
+JUDGE: MySQL 8.0.46. The same statements go to both servers, and the answers, the numbers of errors and the ids are compared.
+T1  Text comes back byte for byte: ' \' '' \\ \n \0 % _ " ; -- # /* */ an emoji, and 300 random texts, as sent by two drivers and by prepared statements.
+T2  No text of a program gets out of its quotes: 200 injection texts find nothing and change nothing.
+T3  Ids count up; LAST_INSERT_ID and the driver's lastrowid are MySQL's; a deleted last id is not given out again, also after a restart; NULL, 0 and a value of one's own behave as in MySQL.
+T4  DEFAULT and CURRENT_TIMESTAMP are filled in. A missing value without a default is 1364, NULL in NOT NULL 1048, a text that is too long 1406, a duplicate key 1062, a table that is not there 1146, an unknown column 1054.
+T5  START TRANSACTION, BEGIN, COMMIT, ROLLBACK, autocommit=0, SAVEPOINT: own changes are seen by oneself, not by others before the commit, and are gone after a rollback or when the line breaks.
+T6  Two who write: the second waits, and gets 1205 after its time. Nobody's change is lost.
+T7  kill -9 of the server in the middle of a commit: all of the transaction or none.
+T8  CREATE TABLE as mysqldump writes it: ENGINE, CHARSET, COLLATE, KEY, UNIQUE KEY, COMMENT, AUTO_INCREMENT=n. What cannot be kept is refused with its name or stands in SHOW WARNINGS.
+T9  i-love-cats runs unchanged with every one of its 57 checks as on the real MySQL.
+T10 All tests of v0.21.2 pass.
+KNOWN TO DIFFER, and to be said in the README: comparison by _ci collations; REPEATABLE READ; ALTER TABLE; information_schema; passwords are not checked.
+
+v0.22-dev4, 31 December 2026, 14:25 UTC, before the change. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+P1 Ringer runs on nosqlserver v0.94-dev19 (REQ-00017425: dev18 repairs four of five faults). Every test of dev3 passes unchanged but for the release numbers; @@nosqlserver_release and @@nosqlserver_sql_level say 0.94-dev19.
+P2 Ringer's ESC escapes and its clearing of backup folders stay: tables made before dev18 need them.
+
+v0.22-dev5, 31 December 2026, 18:03 UTC, after the fault was reproduced (REQ-00017907, lane virtual-ad) and before the change to the number rewrite. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+P3 A SELECT that compares a column with a text on a table that does not exist answers ERROR 1146 and the line stays: with AND, and with ORDER BY.
+P4 The same on a table that exists, naming a column it does not have, answers ERROR 1054 and the line stays.
+P5 A fault inside Ringer is written to the log with where it happened, and the client gets ERROR 1105; the writing of the log line does not itself fail. No passing suite reaches this line: it is shown only by a planted fault.
