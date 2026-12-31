@@ -1,0 +1,66 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.start",
+ "version": "0.3",
+ "sphere": "notnotes-oodialog",
+ "title": "Start here: notNotes with an ooDialog front end, as one .rxa",
+ "summary": "notnotes_oodialog is notNotes (alchemy_notnotes_v0.1-dev15, used unchanged) with a front end written as an ordinary ooDialog program, packed as notNotes.rxa. Tom Dyer asked for it on 31 Dec 2026 as a test application for ooRexx on Android, to run on the WASM (web view) display. Lane: notnotes-oodialog (Claude). Status 31 Dec 2026: 0.1-dev1 and 0.1-dev2 have Autobuild PASS; 0.1-dev3 is submitted (see its receipt). Tom Dyer ran 0.1-dev1 on his phone in native views (views listed, a document saved) and called it a decent mobile app; dev2 and dev3 have not been run on a phone. dev2: documents are kept in notNotes-data under the app files folder on Android (argument and NOTNOTES_DATA come first), a Find box, console lines through oorexx_logging. dev3: a read-only conflict viewer (compareDocument, NotNotesCompareDialog) and a Manager approval on sales orders (approvalFor, Approve and Reject; the revision approved is kept as evidence and a later change is said). The work that follows is in the article notnotes-oodialog.next-work. notNotes core stays with lane notnotes-core (ChatGPT). Two layers. NotNotesFrontEnd.cls has no screen in it: NotNotesWorkspace makes the nodes an application names (PHONE and OFFICE), installs the application on each, keeps each node's documents in DATA_DIRECTORY/NODE.notnotes.json (notNotes' own rtoExportState written with json.cls, read back with rtoImportState), and gives a screen what it shows: viewIds, viewColumns, viewRows (texts), formFor (the fields of a definition in the order shown: notNotes keeps fields in a Directory, which has no order, so the order is a NotNotesForm, as a Notes form), beginEdit and commitEdit (a NotNotesEdit holds a document's fields as entries of kind TEXT, REFERENCE or FIXED; nothing reaches notNotes until commitEdit, which makes one revision and writes the node's file, or none when nothing changed), replicate and replicateAll (both ways, a NotNotesReplicationReport with the counts by status and the ids in conflict). NotNotesDialogs.cls shows that with three UserDialogs made in the program: NotNotesMainDialog (node, view, a list-view, New, Open, Replicate, Close), NotNotesDocumentDialog (a row per form field; a reference is a drop-down list), NotNotesChooseDialog. ServiceSalesTracker.cls is the application: the definitions of notNotes' own demo, forms, what New makes in each view, and the first documents. An application is a subclass of NotNotesApplication; nothing in the workspace or the dialogs names one application.",
+ "authority": "project-artifact",
+ "invariants": [
+  "AlchemyNotNotes.cls is not edited here; what the front end needs of it is a request to lane notnotes-core.",
+  "The front end is plain ooDialog: nothing of Android, the page or Qt in it, so one program tests every renderer.",
+  "A screen never changes a stored document directly: it fills a NotNotesEdit and commitEdit applies it. node~document answers the stored object itself, so editing it and then cancelling would have changed it.",
+  "A reference field already made is shown and not changed: notNotes can add a named link and cannot remove or replace one.",
+  "The dialogs call noAutoDetection: ooDialog sets a dialog's data after initDialog and would empty the controls filled there."
+ ],
+ "procedure": [
+  "Build: rexx tools/build_rxa.rex NOTNOTES_SRC RXA_TOOL notNotes.rxa (RXA_TOOL is oorexx_android's tools/rxa.rex).",
+  "On a phone: open notNotes.rxa in the ooRexx app, mode WASM.",
+  "On a desktop: unpack the archive, keeping its folders, and run rexx notNotes.rex [DATA_DIRECTORY] with an ooDialog.",
+  "A new application: subclass NotNotesApplication (definition, forms, composeFor, seed, nodeIds) and give it to NotNotesWorkspace~new."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "4f2479aead9d0e33d951b4cd1772b64188468fb9b4e72882b772f59792ccd644",
+   "member": "README.md",
+   "claim": "What it is, what was tested, the limits."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "eff846d3f9b978a617f69edc582b0b8ad60ff59e099a92e1924748c9edcb740f",
+   "member": "src/NotNotesFrontEnd.cls",
+   "claim": "The workspace."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "35fe4377cd85a6ef2940c6d45942d09c3fd85f206b4dd2bac38dfe8031dcec5c",
+   "member": "src/NotNotesDialogs.cls",
+   "claim": "The dialogs."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "9734aaaabdfd38df32d47c0289aa143c6f3b6233a96dff1ee877dd61f811d261",
+   "member": "src/ServiceSalesTracker.cls",
+   "claim": "The application."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "785c4490d22910ff032003c05fcd05c73e26e615d5ea2eb152749f38e894eded",
+   "member": "src/notNotes.rex",
+   "claim": "The program."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "162a53b62850b38241d31b3f211bc18c0ba527964d01ecc16cdcb6c603e88ee8",
+   "member": "tools/build_rxa.rex",
+   "claim": "The pack tool."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "0862b8aaac4b3ecb7bf6c222fe10347c81fc7c80032268fd50a8320f493163a2",
+   "member": "notNotes.rxa",
+   "claim": "The archive."
+  }
+ ]
+}

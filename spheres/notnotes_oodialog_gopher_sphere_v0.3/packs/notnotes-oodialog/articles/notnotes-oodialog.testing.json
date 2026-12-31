@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.testing",
+ "version": "0.3",
+ "sphere": "notnotes-oodialog",
+ "title": "How it is tested, the results of 0.1-dev3, and what only a phone can show",
+ "summary": "Two tests, run by tests/run_tests.rex. t01_model.rex is the workspace without a screen, 48 checks: views, first documents, form order, replication both ways, a reference, a conflict with both copies kept, files read back, the data folder order (with a stand-in for .Android), Find, the comparison of a conflict, and approval (a revision, replicated, read back, changed since, rejected). t02_ui.steps drives notNotes.rex on ooDialog/WASM in headless Chromium, 412 by 800, including Find, an approval and the conflict viewer. 31 Dec 2026, 0.1-dev3: both passed with every class taken from the shipped notNotes.rxa; the model test on native Linux ooRexx 5.4.0 and on ooRexx/WASM 5.3.0. Not tested: a phone (dev2 and dev3), native views. Autobuild runs the manifest and the model test; the screen test is run by hand. A trap met in dev3: the variable name result is overwritten by any message sent as an instruction (result~append), so never hold a collection in it.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Say which a result comes from: a phone, the WASM interpreter behind the page, or the native Linux build.",
+  "The screen test's first console line names the interpreter, so t02 has no .expect file: its steps are the test.",
+  "A test that fills a control and reads it back must wait until initDialog has run (wait for a text the dialog sets)."
+ ],
+ "procedure": [
+  "rexx tests/run_tests.rex : the model test, classes from src and ../alchemy_notnotes_v0.1-dev15/src.",
+  "rexx tests/run_tests.rex rxa : the same with every class from notNotes.rxa (what Autobuild runs).",
+  "rexx tests/run_tests.rex rxa OODIALOG_WASM_DIR : and the screen test; OODIALOG_WASM_DIR is oodialog-wasm of animatedads/oorexx."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "5ac3820a4d0998b2c5de2657b34a07e429a7b44da629bc35fca8c650e8b7115c",
+   "member": "tests/t01_model.rex",
+   "claim": "The 48 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "a741adc74b5d61cee6c4307ba3d63c702ff24d03cb7f9a145089e284bd4eaa19",
+   "member": "tests/t02_ui.steps",
+   "claim": "The screen steps."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "3aaa14bfe99680c9de4114d7ced349d2778515e48596f3de905f1e0aac7dc926",
+   "member": "tests/run_tests.rex",
+   "claim": "The runner."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "1776196c4020f9b3f6761913909be826ded03ae8ca91e152e3531ca07fd317c4",
+   "member": "evidence/wasm-1-main.png",
+   "claim": "The main window in the test's page."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "96d96be46d4a9f7fa9be8b46d4b00290f1e5cb61731b03e97ec9d227e1591db3",
+   "member": "evidence/wasm-2-new-order.png",
+   "claim": "A new order with its customer."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "5b23197afd02de6105322ffe0178a595f1d0443b67f8bb3bc7cfbd9e9b628b9e",
+   "member": "evidence/wasm-3-conflict.png",
+   "claim": "The conflict box."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev3",
+   "sha256": "4f2479aead9d0e33d951b4cd1772b64188468fb9b4e72882b772f59792ccd644",
+   "member": "README.md",
+   "claim": "Tested and not tested."
+  }
+ ]
+}
