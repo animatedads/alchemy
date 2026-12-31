@@ -1,0 +1,140 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.native-controls",
+ "version": "0.27",
+ "sphere": "oorexx-android",
+ "title": "The native renderer: the controls of 0.1-dev30, the answers of 0.1-dev31, and the suite measure",
+ "summary": "0.1-dev30 added four control kinds: frames and rectangles (drawn, touch goes through), the static image, the status bar (parts, simple mode, a touch as SBCLICK) and the tool bar (text buttons, separators, check and check groups; a picture-only button shows its picture's number). Tool tips are accepted and never shown. 0.1-dev31 answered messages of track bars, entry fields, lists, list-views, tree-views and date pickers; added list-view uid, uids, find, rect and icon, tree-view state and sorting, list and combo selectText, item numbers and item at a point; and made WM_CUT, WM_COPY and WM_PASTE work on the selection the program set with EM_SETSEL (not on what a finger selected). The suite measure: tests/oodsteps.rex runs one ooDialog/WASM test in native views and tools/oodnativesuite.rex runs them all, each in a fresh folder with the samples' bmp, res and rc folders beside it. Result at dev31: 18 of 62 give the expected output (31 different, 11 hung, 2 with no expected file). dev30's figure was 12 of 56; the 62 include six ooPaint tests the 56 did not, and every test that matched at dev30 still matches. Many differences are page-only steps (key presses, mouse moves, page script), not the renderer. None of dev30 or dev31 has been seen on a phone. 0.1-dev32 added the month calendar (shown as the chosen date; a touch opens Android's date dialog; one day; no bold days), bitmap buttons (normal and disabled pictures, STRETCH) and tool bar pictures from the NORMAL image list with its mask colour; one bitmap pixel is one dp. The measure is unchanged at 18 of 62. Checks: tools/oodchecks.rex runs nine, all passing on the stand-in. 0.1-dev33 added list-view and tree row pictures and the rebar, and fixed a tab control deadlock. 0.1-dev34 made edit boxes report gaining and losing the focus and a NOTIFY static text report CLICK; its measure is 23 of 62 the same (without the six ooPaint tests: 23 same, 27 different, 4 hung, 2 with no expected file; the ooPaint six all hang on mouse steps). Correction: the self-test figure given in 0.16 (25 passed, 2 failed) came from running it without ooRexx on PATH; it is 27 passed, 0 failed. tools/oodchecks.rex runs ten checks, all passing on the stand-in. 0.1-dev35 changed only the test stand-in and runner (mouse steps as touches, combo and message box answers, patterns): 27 of 62 the same, four of the six ooPaint tests among them. 0.1-dev36 made buttons, check and radio buttons, lists, combos, list-views and trees report the focus (the dialog keeps which control has it, since Android does not move its focus for a button) and a list-view's column title send COLUMNCLICK; the measure is unchanged at 27 of 62, and tools/oodchecks.rex now runs eleven checks, all passing on the stand-in. 0.1-dev37 added sorted list-view rows (lv.order), a tab title's rectangle, childWindowFromPoint and the focused control for the dialog, and POSITION and ENDTRACK when a track bar is let go; the measure is 31 of 62 the same and there are twelve checks, all passing on the stand-in. 0.1-dev38 added focus events, column header taps and message box answers; 0.1-dev39 lets several lines be chosen in a list made with MULTI (a tick box on each line, and the file box that picks several files); the measure is 34 of 62 the same and there are thirteen checks, all passing on the stand-in. 0.1-dev40 edits a label of a list-view or tree-view made with EDIT in a small box with OK and Cancel; 0.1-dev41 tells the program the keys of a hardware keyboard (letters typed on the on-screen keyboard are not key events); the measure is 35 of 62 the same and there are fifteen checks, all passing on the stand-in. 0.1-dev42 makes a long press the right button: the context menu, RCLICK, and a row's info tip when there is no menu; drag and scroll events are not made; the measure is 35 of 62 the same and there are sixteen checks, all passing on the stand-in. 0.1-dev43 (coded by Claude, Opus 5.6) answers windowFromPoint, which stopped a program before, and keeps the view of a list-view: the icon, small icon and list views are one list of names with that view\\'s pictures and no titles; the measure is 37 of 62 the same and there are seventeen checks, all passing on the stand-in. 0.1-dev44 (coded by Claude, Opus 5.6) makes the date and time picker whole: a TIME picker opens the time dialog of Android (before, it could only choose a date), LONG and setFormat are shown, a small menu offers typing (CANPARSE), no date (SHOWNONE) and the fields the program fills; the measure is 37 of 62 the same and there are eighteen checks, all passing on the stand-in. 0.1-dev45 (coded by Claude, Opus 5.6) repairs a fault: up to 0.1-dev44 the native renderer showed a password box as plain text; it is now hidden. NUMBER, UPPER, LOWER, setLimit, margins, undo, scrolling, and the selection a finger made are done too, and a read-only text can be scrolled; the measure is 37 of 62 the same and there are nineteen checks, all passing on the stand-in. 0.1-dev46 (coded by Claude, Opus 5.6) makes styles that were taken and ignored: SORT, a combo box that takes any text (an edit box with an arrow that opens the lines), 3STATE, VERTICAL track and progress bars, and the alignment of an edit box; the README lists those still ignored; the measure is 37 of 62 the same and there are twenty checks, all passing on the stand-in. 0.1-dev47 (coded by Claude, Opus 5.6) repairs a fault: up to 0.1-dev46 the pages of a tab or a property sheet, and control dialogs, were windows of their own over their owner in the native renderer; they are now inside it. The suite did not show it, because it compares what programs say and not where things stand; the measure is 38 of 62 the same and there are twenty-one checks, all passing on the stand-in. Nothing since dev26 has been seen on a phone.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A gap is named by the renderer (not made yet: ...), never answered silently.",
+  "A test driver injects events; it does not call a control's handler from its own thread, which deadlocks.",
+  "A measure's runner is checked before its differences are blamed on the renderer: dev31's first run lost the sample pictures and showed a false regression."
+ ],
+ "procedure": [
+  "Run tools/oodchecks.rex before any version goes out, then the suite measure.",
+  "Read the record in tests/nativesuite-own-0.1-dev31.txt for the tests that hang or differ."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "af00d12d13a196e887a0d42f3b62ead4b6cd7bc92b8081e91b6ac74afd2d057d",
+   "member": "assets/rexx/oodnative.cls",
+   "claim": "The controls, messages and operations."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "1fc964a19cea79deaea72f038073b9b86e496701178a6302de750fc15dcc93d8",
+   "member": "tests/oodsteps.rex",
+   "claim": "One test in native views."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "4fa6e42d647d568343177ae7dfcfb3404b53effa134b4bfb4e1237e773b9fac5",
+   "member": "tools/oodnativesuite.rex",
+   "claim": "The measure."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "7c11ff5cff89902a136cc2765073f41ab1f0da57de7e7cdbe540677ea7165301",
+   "member": "tools/oodchecks.rex",
+   "claim": "The twenty-one checks."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "a8e60a4465031448dadbe14633e476d912e56737606b6bec696832f2f2c8dbfd",
+   "member": "tests/oodinnercheck.rex",
+   "claim": "Dialogs inside a dialog: the pages of a tab."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "a7b07538121c11a0aab0e9ab4033ea2afd4d5727c6836a83de591bf23ab84934",
+   "member": "tests/oodstylecheck.rex",
+   "claim": "Styles: SORT, combo boxes, 3STATE, VERTICAL."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "8a7b17c7eaa171025da7088cfe5c2053d2946f24a283959d10b5e41774cd8c34",
+   "member": "tests/oodtextcheck.rex",
+   "claim": "Edit boxes: passwords, limits, selection, undo."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "1a472efa28cf3c231de35fe97c4e91a95f1bc020f816b47b92285cdc87ae1f12",
+   "member": "tests/ooddatecheck.rex",
+   "claim": "Date and time pickers."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "b5d62d22b5062f725d9edc3f2a775bb01725bdefbb4af1a1eb292270f124ad1c",
+   "member": "tests/oodviewcheck.rex",
+   "claim": "The views of a list, the window at a point."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "db3e013b7f39a82511f992676e7f0b9ba3e694bf212f023c937c837f5efc17bd",
+   "member": "tests/oodlongcheck.rex",
+   "claim": "A long press is the right button."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "bb741f0fd6e53f49242154e9108e8fcd231f9a07940620ba814603201cdfceb0",
+   "member": "tests/oodlabelcheck.rex",
+   "claim": "Editing labels."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "44385ce844c2c8250d0d5bac081a773fa7e35230fe540004992e83036656b27d",
+   "member": "tests/oodkeycheck.rex",
+   "claim": "Keys of a real keyboard."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "94af09116234eeb8b43958b4d23a49888fcb325ec0024dc145f6fcba60ab652d",
+   "member": "tests/oodmulticheck.rex",
+   "claim": "Several lines chosen in a list."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "f2de46ce8eb0bb3a52b4c813e03c4b4e1deeb8464c9facd803442bade8d6a324",
+   "member": "tests/oodopscheck.rex",
+   "claim": "Sorting, tab rectangles, child at a point, track bar."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "3ec9202a2d663e2135a6885715a127b346107f50c427c9bf67cf0e9680dd9b2a",
+   "member": "tests/oodfocuscheck.rex",
+   "claim": "Focus and column titles."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "98d9799d4f948a2f3d16838810f682ef784513af81ac1247710612138537011a",
+   "member": "tests/oodcalcheck.rex",
+   "claim": "Month calendar."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "425c6e97b59abb3a7d113d7be5160d4a5baeaf5a99cb398752b7bcb2d64e8800",
+   "member": "tests/oodbmpcheck.rex",
+   "claim": "Button and tool bar pictures."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "03bec8ea12c423004724448f0a6c975492c66f51b87e736878f3fd51716a3bfc",
+   "member": "tests/oodeditcheck.rex",
+   "claim": "Typed text with spaces."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "f461b0e5e10439e9801b08a6fea7d7f2d91b083ae09d2d7569f437f36d5248a7",
+   "member": "tests/nativesuite-own-0.1-dev31.txt",
+   "claim": "18 of 62 the same."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev47",
+   "sha256": "36dc27962705d850af32177590fbe37e87e7a7ee0eae3b20abf0bfd5ab158f1a",
+   "member": "README.md",
+   "claim": "0.1-dev30 and 0.1-dev31."
+  }
+ ]
+}
