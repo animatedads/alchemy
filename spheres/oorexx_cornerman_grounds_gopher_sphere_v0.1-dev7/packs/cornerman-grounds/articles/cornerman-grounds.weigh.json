@@ -1,0 +1,32 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-grounds.weigh",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-grounds",
+ "version": "0.1-dev7",
+ "title": "grounds.weigh: what may be said, and which decisions stand",
+ "summary": "claims, evidence and decisions in one request. A claim comes back SETTLED, SUPPORTED, REBUTTED, DISPUTED, HINT or UNDETERMINED, with holds (TRUE, FALSE, OPEN). A decision STANDS or FALLS, with the claim that brings it down. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 29 December 2026. Model: oorexx_reasoned_thought, by Claude (Opus 4.8) and ChatGPT.",
+ "invariants": [
+  "Classes of evidence, weakest first: STYLOMETRIC, TESTIMONY, DOCUMENTARY, PROVENANCE. The strongest live evidence decides; many weak pieces never make a strong one.",
+  "sayAt is the weakest class with which a claim may be said (TESTIMONY when left out); settleAt the weakest that settles it. settleAt weaker than sayAt is refused.",
+  "The same source counts once for a claim in one direction: the second piece is DUPLICATE.",
+  "Evidence proves what it binds: a piece with binds INVOICE counts only for a claim that accepts INVOICE. Else it is INELIGIBLE.",
+  "UNDERCUT attacks the step from a piece of evidence to the claim. Of a higher class it defeats that piece; of the same class the piece is DISPUTED; of a lower class nothing changes.",
+  "A piece in dispute holds its claim back even when new evidence came, by the rule of the model. The answer then has heldBackBy, without and a hint: take the piece back with withdraw if it is no longer relied on. Example: a certificate that turned out not to cover the product, and a new one that does.",
+  "A decision may rest on decisions. needsSettled names claims that must be SETTLED. Decisions in a circle fall, with the word CYCLE.",
+  "wouldChange: the weakest single new piece of evidence that gives the claim another status. fallsIf: for a decision that stands, the weakest evidence against each claim under it that brings it down. Both are tried in the tests and hold.",
+  "What is wrong is INVALID with 422, and every fault is named at once."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grounds_v0.1-dev7.zip",
+   "sha256": "2491a8f8f88c15ae54f43b8a948455d6432947c5793d62cb0db97987efe2f0af"
+  }
+ ],
+ "related": [
+  "cornerman-grounds.revise",
+  "cornerman-grounds.words",
+  "cornerman-grounds.limits"
+ ]
+}
