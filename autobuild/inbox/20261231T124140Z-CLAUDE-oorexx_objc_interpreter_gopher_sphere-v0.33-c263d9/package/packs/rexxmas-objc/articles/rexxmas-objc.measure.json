@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.measure",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Expressions, observing along paths, decimal numbers and measurements from v0.14",
+ "version": "0.33",
+ "summary": "v0.14 brings NSExpression and sums in predicates, observing along paths, a full NSOrderedSet, behaviours for NSDecimalNumber, measurements, transformers and formatters of one's own. The code is OcRest.cls and OcMeasure.cls. Architecture: Tom Dyer. Code: Claude (Opus 5.6). List of Apple's API: Muse (Muse Spark 1.3). Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "Observing: a path is watched from its first key on, together with the keys that key depends on, through others too. When a key in the middle changes, everything watched further on is taken down before and put up after. An observer hears of one change once, whatever way leads to it.",
+  "An insertion into a list is told as an insertion to whoever observes the list. Whoever observes a key that depends on the list is told a new value.",
+  "Predicates: predicateWithFormat: gives an NSComparisonPredicate or an NSCompoundPredicate; AND after AND makes one with several parts. Two whole numbers are divided as whole numbers: 7 / 2 is 3, note EXPRESSION_WHOLE. gnustep-base gives 3.5.",
+  "Units: the factors are those of Apple's pages, rounded as there: 1 mile is 1609.34 m, so 5279.99 feet. The page gives 0.157473 for a stone, which is upside down; it is followed, with the note UNIT_STONE.",
+  "A formatter that chooses metres or feet by the region of the machine is refused: stringFromMeters: and its like. stringFromValue:unit: is here.",
+  "NSDecimalNumber: 38 digits. Division by zero throws with the default behaviour and gives NaN when the handler says so. A text that is a number only in part gives that part, and NaN when there is none, note DECIMAL_TEXT.",
+  "Time zones are known from 1900 on, to the second. Names of zones are given from 1970 on, as ICU has them; before that GMT-5.",
+  "Wrong without a word in v0.13 and before: per cent after currency kept two digits, setAllHTTPHeaderFields: replaced instead of adding, an observer that lets go of itself was gone too early, zones had names before 1970."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.33/OcRest.cls",
+   "sha256": "2326b26f69892fc31c24bce719e707f7281edf95efcd8b77dabc23617b0ec96d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.33/OcMeasure.cls",
+   "sha256": "8e629ada1025eb6fd65b775b2039f91af28492620de7c4d96a71b9a93cb0d83b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.33/OcDate.cls",
+   "sha256": "e6f36255274213d7dd1e5cb162580d43c03d8b7cb5df29be5e2cbf079948bf9c"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.flow",
+  "rexxmas-objc.library",
+  "rexxmas-objc.limits"
+ ]
+}
