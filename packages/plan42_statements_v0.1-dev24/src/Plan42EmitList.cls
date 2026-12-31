@@ -1,0 +1,3154 @@
+/* Plan42EmitList.cls -- a list of things and its storage, by language.
+
+   Architecture: Tom Dyer.  Coding: Claude (Fable 5.2).
+
+   One fact ("I keep a list of cats", "The list is kept") gives a different
+   storage in each language, each the usual one where that language lives:
+     python3   a SQL table (sqlite3 from the standard library), and the same
+               table as MySQL text in schema_mysql.sql; a web page when the
+               screen shows the list
+     oorexx    a file, one line for each thing
+     rpg3      records: a physical file with a key, and a subfile on the screen
+   The emitter of the language calls the class here at the end of its emit. */
+
+::class P42ListBase public
+::method module_version
+  return "0.1-dev24"
+
+::method module_lastChanged
+  return "2026-12-30"
+
+::method label
+  use arg cls, name
+  do lf over cls~layout
+    /* the text goes into quoted code: an apostrophe is written as its mark */
+    if lf~what == "label" & lf~name == name then return lf~text~changestr("'", "&#39;")
+  end
+  return name~left(1)~upper || name~substr(2)
+
+::method title
+  use arg lst
+  do lf over lst~cls~layout
+    if lf~what == "title" then return lf~text
+  end
+  return "List of" lst~plural
+
+/* the least and the most letters of a text; 0 for a value that is no text */
+::method least
+  use arg f
+  if f~type \== "text" then return 0
+  if f~minLen == .nil then return 0
+  return f~minLen
+
+::method most
+  use arg f
+  if f~type \== "text" then return 0
+  if f~maxLen == .nil then return 0
+  return f~maxLen
+
+/* what the list says after an add, a change or a remove */
+::method saying
+  use arg lst, op
+  if lst~says~hasIndex(op) then return lst~says[op]
+  if op == "add" then return "Added."
+  if op == "change" then return "Changed."
+  if op == "close" then return "Closed."
+  return "Removed."
+
+/* dev18: the name of the k-th list a thing belongs to, and of a number in it */
+::method ownVar
+  use arg k
+  if k == 1 then return "owners"
+  return "owners"k
+
+::method ownNum
+  use arg k
+  if k == 1 then return "nO"
+  return "nO"k
+
+/* dev19: where to add a thing does an action on the thing it belongs to, a
+   test adds each thing to a new one: own1() makes it */
+::method ownUse
+  use arg lst, k
+  if lst~fresh~hasItem(k) then return "own"k"()"
+  return self~ownNum(k)
+
+::method has
+  use arg lst, op
+  return lst~ops~hasItem(op)
+
+/* dev23: .true when a list these things belong to, or whose things belong to
+   them, can be closed: then the open things are counted by themselves */
+::method countsOpen
+  use arg lst
+  if lst~closable then return .true
+  do o over lst~owners
+    if o~closable then return .true
+  end
+  return .false
+
+/* dev24: what the list can be asked by, each field once */
+::method shownBy
+  use arg lst
+  out = .array~new
+  seen = .directory~new
+  if lst~only \== .nil then do
+    out~append(lst~only~field)
+    seen[lst~only~field~name] = 1
+  end
+  do sw over lst~shows
+    if seen~hasIndex(sw~field~name) then iterate
+    seen[sw~field~name] = 1
+    out~append(sw~field)
+  end
+  return out
+
+/* dev24: the totals that the lists this one belongs to ask of it, each value once */
+::method ownerAsks
+  use arg lst
+  out = .array~new
+  seen = .directory~new
+  do o over lst~owners
+    do tot over o~ownerTotals
+      if tot~kid~cls~name \== lst~cls~name | seen~hasIndex(tot~field~name) then iterate
+      seen[tot~field~name] = 1
+      out~append(tot)
+    end
+  end
+  return out
+
+::method asArray
+  use arg one
+  if one == .nil then return .array~new
+  return .array~of(one)
+
+::method unclosed
+  use arg lst
+  if lst~hideClosed then return " if not t.closed"
+  return ""
+
+/* ------------------------------------------------------------------ python3 */
+::class P42ListPython public subclass P42ListBase
+
+::method lit
+  use arg f, value
+  if f~type == "text" then return '"'value'"'
+  return value
+
+::method row
+  use arg lst, values
+  out = ""
+  sep = ""
+  i = 0
+  do f over lst~given
+    i = i + 1
+    out = out || sep || self~lit(f, values[i])
+    sep = ", "
+  end
+  return out
+
+/* a row of another list (the owner's), in its own given values */
+::method rowOf
+  use arg other, values
+  return self~row(other, values)
+
+/* dev18: a list whose things belong to others is opened with their lists.
+   For a test, each of those is a list in memory, with one thing in it. */
+::method memoryOwners
+  use arg em, o
+  out = ""
+  do oo over o~owners
+    out = out || em~pascal(oo~cls~name)"List("self~memoryOwners(em, oo)"':memory:'), "
+  end
+  return out
+
+::method memoryNums
+  use arg o, var
+  out = ""
+  k = 0
+  do oo over o~owners
+    k = k + 1
+    out = out || var"."self~ownVar(k)".add("self~memoryNums(oo, var"."self~ownVar(k)) || self~row(oo, oo~rows[1])"), "
+  end
+  return out
+
+/* dev19: a new thing of the other list for each add of a test */
+::method freshLines
+  use arg em, lst, k, o
+  v = self~ownVar(k)
+  out = .array~new
+  out~append("")
+  out~append("")
+  out~append("made"k "= []")
+  out~append("")
+  out~append("")
+  out~append("def own"k"():")
+  out~append('    """A new' o~cls~name 'for each' lst~cls~name 'of the test: to add a' lst~cls~name 'does an action on it."""')
+  out~append("    number =" v".add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+  do name over lst~ownerSets[k]~allIndexes~sort
+    out~append("    put("v", '"em~snake(o~plural)"', number, '"em~snake(name)"'," lst~ownerSets[k][name]")")
+  end
+  out~append("    made"k".append(number)")
+  out~append("    return number")
+  out~append("")
+  out~append("")
+  return out
+
+/* the modules of the lists above the owners of a list */
+::method memoryImports
+  use arg em, o, T
+  do oo over o~owners
+    line = "from" em~snake(oo~cls~name)"_list import *"
+    if \T~hasItem(line) then T~append(line)
+    self~memoryImports(em, oo, T)
+  end
+
+::method sqlType
+  use arg f, c, mysql
+  if f~type == "text" then do
+    if mysql & f~maxLen > 255 then return "TEXT"
+    return "VARCHAR("f~maxLen")"
+  end
+  if c~ranges~hasIndex(f~name) then do
+    v = c~ranges[f~name]
+    if v~places > 0 then return "DECIMAL("v~width - 1","v~places")"
+    return "INTEGER"
+  end
+  if f~type == "whole" | f~type == "int32" then return "INTEGER"
+  if f~type == "int64" then return "BIGINT"
+  return "DOUBLE PRECISION"
+
+::method emit
+  use arg c, em, out
+  schemas = .directory~new
+  do lst over c~lists
+    cls = lst~cls
+    dir = ""
+    if cls~package \== "" then dir = cls~package"/"
+    one = em~pascal(cls~name)
+    mod = em~snake(cls~name)
+    table = em~snake(lst~plural)
+    listName = one"List"
+    cols = ""
+    marks = ""
+    sep = ""
+    do f over lst~columns
+      cols = cols || sep || em~snake(f~name)
+      marks = marks || sep"?"
+      sep = ", "
+    end
+    if lst~stamp then do
+      cols = cols", added"
+      marks = marks", ?"
+    end
+    /* dev18: a thing can belong to more than one other thing; each is a
+       number of its own.  The first one said is "the owner". */
+    own = ""
+    ownCol = ""
+    ownParams = ""
+    ownNums = ""
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      col = em~snake(o~cls~name)"_number"
+      if k == 1 then ownCol = col
+      own = own || self~ownVar(k)", "
+      cols = cols"," col
+      marks = marks", ?"
+      ownParams = ownParams || col", "
+      ownNums = ownNums || self~ownUse(lst, k)", "
+    end
+    /* dev23: the day and time a thing was closed; empty while it is open */
+    closable = lst~closable
+    get = "get"
+    if closable then do
+      cols = cols", closed"
+      marks = marks", ?"
+      get = "_open"
+    end
+    params = ""
+    sep = ""
+    sets = ""
+    do f over lst~given
+      params = params || sep || em~snake(f~name)
+      sets = sets || sep || em~snake(f~name) "= ?"
+      sep = ", "
+    end
+    order = "number"
+    if lst~order == "newest" then order = "number DESC"
+    else if lst~order == "field" then order = em~snake(lst~orderField)", number"
+
+    /* the table, in two dialects */
+    do mysql over .array~of(.false, .true)
+      S = .array~new
+      S~append("--" em~header)
+      S~append("-- line" lst~line": a list of" lst~plural)
+      S~append("CREATE TABLE IF NOT EXISTS" table "(")
+      if mysql then S~append("  number BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,")
+      else S~append("  number INTEGER PRIMARY KEY AUTOINCREMENT,")
+      n = 0
+      do f over lst~columns
+        n = n + 1
+        comma = ","
+        if n == lst~columns~items & \lst~stamp & lst~owner == .nil & \closable then comma = ""
+        S~append("  "em~snake(f~name) self~sqlType(f, c, mysql) "NOT NULL"comma)
+      end
+      if lst~stamp & (lst~owner \== .nil | closable) then S~append("  added VARCHAR(19) NOT NULL,")
+      else if lst~stamp then S~append("  added VARCHAR(19) NOT NULL")
+      k = 0
+      do o over lst~owners
+        k = k + 1
+        comma = ","
+        if k == lst~owners~items & \closable then comma = ""
+        S~append("  "em~snake(o~cls~name)"_number INTEGER NOT NULL"comma)
+      end
+      if closable then S~append("  closed VARCHAR(19) NOT NULL")
+      if mysql then S~append(") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;")
+      else S~append(");")
+      /* dev18: every table of a package is in its schema file.  Up to dev17
+         each list wrote the file again, and only the last table was in it. */
+      key = dir"schema.sql"
+      if mysql then key = dir"schema_mysql.sql"
+      if \schemas~hasIndex(key) then schemas[key] = .array~new
+      else schemas[key]~append("")
+      do line over S
+        if line~abbrev("--") & line~pos("-- line") == 0 & schemas[key]~items > 0 then iterate
+        schemas[key]~append(line)
+      end
+      made = .array~new
+      do line over S
+        if \line~abbrev("--") then made~append(line~strip)
+      end
+      if mysql then createMy = made
+      else create = made
+    end
+
+    L = .array~new
+    L~append('"""Package' cls~package': the list of' lst~plural', in a SQL table.')
+    L~append("")
+    L~append(em~header)
+    L~append('"""')
+    if lst~stamp | closable then L~append("import datetime")
+    L~append("import sqlite3")
+    L~append("")
+    L~append("from rule_broken import RuleBroken")
+    L~append("from" mod "import *")
+    L~append("")
+    L~append("")
+    L~append("class" listName":")
+    L~append('    """The same list on two databases: sqlite3 in a file of this machine, or a')
+    L~append("    MySQL server (on_mysql= the arguments of mysql.connector.connect). On the estate")
+    L~append('    the MySQL server is Ringer, the MySQL front of NoSQLServer."""')
+    L~append("")
+    place = '":memory:"'
+    if lst~kept then place = '"'table'.db"'
+    L~append("    def __init__(self," own"path="place", on_mysql=None):")
+    L~append("        self.plural = '"lst~plural"'")
+    L~append("        # the lists whose things belong to a thing of this list")
+    L~append("        self.holders = []")
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      v = self~ownVar(k)
+      L~append("        self."v "=" v)
+      if k == 1 then L~append("        # one list of" lst~plural "for an owner: a list that was opened again takes the place of the earlier one")
+      L~append("        "v".holders[:] = [held for held in "v".holders if held.plural != self.plural] + [self]")
+    end
+    L~append("        if on_mysql is None:")
+    L~append("            self.mark = '?'")
+    L~append("            self.db = sqlite3.connect(path)")
+    L~append("            self._run(")
+    do line over create
+      L~append('                "'line~strip("T", ";")' "')
+    end
+    L~append("            )")
+    L~append("        else:")
+    L~append("            import mysql.connector")
+    L~append("            self.mark = '%s'")
+    L~append("            self.db = mysql.connector.connect(**on_mysql)")
+    L~append("            self._run(")
+    do line over createMy
+      L~append('                "'line~strip("T", ";")' "')
+    end
+    L~append("            )")
+    L~append("        self.db.commit()")
+    L~append("        self.said = ''")
+    if lst~stamp | closable then do
+      L~append("        # the clock: a test puts its own in its place")
+      L~append("        self.clock = lambda: datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')")
+    end
+    L~append("")
+    L~append("    def _run(self, sql, values=()):")
+    L~append('        """One statement; the mark of a value is ? in sqlite3 and %s in MySQL."""')
+    L~append("        cursor = self.db.cursor()")
+    L~append("        cursor.execute(sql.replace('?', self.mark), values)")
+    L~append("        return cursor")
+    L~append("")
+    L~append("    def close(self):")
+    L~append("        self.db.close()")
+    L~append("")
+    L~append("    def count(self):")
+    L~append('        return self._run("SELECT COUNT(*) FROM' table'").fetchone()[0]')
+    L~append("")
+    L~append("    def _thing(self, row):")
+    L~append("        thing =" one".__new__("one")")
+    i = 0
+    do f over lst~columns
+      i = i + 1
+      if f~type \== "text" & self~sqlType(f, c, .false)~abbrev("DECIMAL") then L~append("        thing."em~snake(f~name) "= float(row["i"])")
+      else L~append("        thing."em~snake(f~name) "= row["i"]")
+    end
+    if lst~stamp then L~append("        thing.added = row["i + 1"]")
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      L~append("        thing."em~snake(o~cls~name)"_number = row["i + k + lst~stamp"]")
+    end
+    if closable then L~append("        thing.closed = row["i + lst~owners~items + lst~stamp + 1"]")
+    L~append("        return thing")
+    L~append("")
+    L~append("    def get(self, number):")
+    L~append('        row = self._run("SELECT number,' cols 'FROM' table 'WHERE number = ?", (number,)).fetchone()')
+    L~append("        if row is None:")
+    L~append('            raise RuleBroken("there is no' cls~name '" + str(number))')
+    L~append("        return self._thing(row)")
+    L~append("")
+    L~append("    def all(self):")
+    L~append('        """Every' cls~name 'with its number, the' lst~order 'first."""')
+    L~append('        rows = self._run("SELECT number,' cols 'FROM' table 'ORDER BY' order'").fetchall()')
+    L~append("        return [(row[0], self._thing(row)) for row in rows]")
+    if self~has(lst, "add") then do
+      L~append("")
+      if lst~owner \== .nil then do
+        L~append("    def add(self," ownParams || params"):")
+        k = 0
+        do o over lst~owners
+          k = k + 1
+          opened = "get"
+          if o~closable then opened = "_open"
+          L~append("        self."self~ownVar(k)"."opened"("em~snake(o~cls~name)"_number)")
+        end
+        /* what the other thing must be like, before anything is kept */
+        do r over lst~newRules
+          bad = "!="
+          if r~op == "not" then bad = "=="
+          if r~op == "over" then bad = ">"
+          if r~op == "under" then bad = "<"
+          L~append("        if self."self~ownVar(r~slot)".get("em~snake(r~owner~cls~name)"_number)."em~snake(r~field) bad r~value":")
+          L~append('            raise RuleBroken("'r~text'")')
+        end
+      end
+      else L~append("    def add(self," params"):")
+      L~append("        thing =" one"("params")")
+      /* dev19: the action on the thing it belongs to, with that action's own
+         rules.  It comes after every check of the new thing and before the
+         thing is kept: when it refuses, nothing is added. */
+      do w over lst~addActs
+        value = ""
+        if w~kind == "number" then value = "," w~value
+        if w~kind == "field" then value = ", thing."em~snake(w~field~name)
+        L~append("        self."self~ownVar(w~slot)".act("em~snake(w~owner~cls~name)'_number, "'em~snake(w~act~name)'"'value")  #" w~text)
+      end
+      values = ""
+      do f over lst~columns
+        values = values"thing."em~snake(f~name)", "
+      end
+      if lst~stamp then do
+        L~append("        thing.added = self.clock()")
+        values = values"thing.added, "
+      end
+      values = values || ownParams
+      if closable then do
+        L~append("        thing.closed = ''")
+        values = values"thing.closed, "
+      end
+      L~append('        done = self._run("INSERT INTO' table '('cols') VALUES ('marks')", ('values'))')
+      L~append("        self.db.commit()")
+      L~append('        self.said = "'self~saying(lst, "add")'"')
+      L~append("        return done.lastrowid")
+    end
+    if self~has(lst, "change") then do
+      L~append("")
+      L~append("    def change(self, number," params"):")
+      values = ""
+      do f over lst~given
+        values = values"thing."em~snake(f~name)", "
+      end
+      if cls~autos~items > 0 then do
+        /* dev18: a changed value can set off a change by itself; the other
+           values are those the thing had, and every value is kept */
+        L~append("        old = self."get"(number)")
+        L~append("        thing =" one"("params")")
+        values = ""
+        setsAll = ""
+        sep = ""
+        do f over lst~columns
+          if \lst~given~hasItem(f) then L~append("        thing."em~snake(f~name) "= old."em~snake(f~name))
+          values = values"thing."em~snake(f~name)", "
+          setsAll = setsAll || sep || em~snake(f~name) "= ?"
+          sep = ", "
+        end
+        L~append("        thing._settle()")
+        L~append('        self._run("UPDATE' table 'SET' setsAll 'WHERE number = ?", ('values'number))')
+      end
+      else do
+        L~append("        self."get"(number)")
+        L~append("        thing =" one"("params")")
+        L~append('        self._run("UPDATE' table 'SET' sets 'WHERE number = ?", ('values'number))')
+      end
+      L~append("        self.db.commit()")
+      L~append('        self.said = "'self~saying(lst, "change")'"')
+    end
+    if self~has(lst, "remove") then do
+      L~append("")
+      L~append("    def remove(self, number):")
+      L~append("        self.get(number)")
+      L~append("        for holder in self.holders:")
+      L~append("            if holder.count_of(number, self.plural) > 0:")
+      L~append('                raise RuleBroken("the' cls~name '" + str(number) + " still has " + holder.plural)')
+      L~append('        self._run("DELETE FROM' table 'WHERE number = ?", (number,))')
+      L~append("        self.db.commit()")
+      L~append('        self.said = "'self~saying(lst, "remove")'"')
+    end
+    if closable then do
+      L~append("")
+      L~append("    def _open(self, number):")
+      L~append('        """The' cls~name', refused when it is closed."""')
+      L~append("        thing = self.get(number)")
+      L~append("        if thing.closed:")
+      L~append('            raise RuleBroken("the' cls~name '" + str(number) + " is closed")')
+      L~append("        return thing")
+      L~append("")
+      L~append("    def close_one(self, number):")
+      L~append('        """Close one' cls~name': it stays in the list, with the day and time it was closed."""')
+      L~append("        thing = self._open(number)")
+      L~append("        for holder in self.holders:")
+      L~append("            if holder.open_count_of(number, self.plural) > 0:")
+      L~append('                raise RuleBroken("the' cls~name '" + str(number) + " still has open " + holder.plural)')
+      do w over lst~closeActs
+        value = ""
+        if w~kind == "number" then value = "," w~value
+        if w~kind == "field" then value = ", thing."em~snake(w~field~name)
+        L~append("        self."self~ownVar(w~slot)".act(thing."em~snake(w~owner~cls~name)"_number, '"em~snake(w~act~name)"'"value")  #" w~text)
+      end
+      L~append('        self._run("UPDATE' table 'SET closed = ? WHERE number = ?", (self.clock(), number))')
+      L~append("        self.db.commit()")
+      L~append('        self.said = "'self~saying(lst, "close")'"')
+    end
+    if lst~owner \== .nil then do
+      known = ""
+      names = ""
+      sep = ""
+      do o over lst~owners
+        known = known"'"o~plural"': '"em~snake(o~cls~name)"_number', "
+        names = names || sep || o~plural
+        sep = " or "
+      end
+      L~append("")
+      L~append("    def _column(self, whose):")
+      L~append('        """The number a' cls~name 'holds of the thing it belongs to:' names'."""')
+      L~append("        columns = {"known"}")
+      L~append("        if whose is None:")
+      L~append("            return '"ownCol"'")
+      L~append("        if whose not in columns:")
+      L~append('            raise RuleBroken("a' cls~name 'belongs to no " + str(whose))')
+      L~append("        return columns[whose]")
+      L~append("")
+      L~append("    def of(self, number, whose=None):")
+      L~append('        """Every' cls~name 'of one' lst~owner~cls~name', in the order of the list. whose= names another list it belongs to."""')
+      L~append('        rows = self._run("SELECT number,' cols 'FROM' table 'WHERE " + self._column(whose) + " = ? ORDER BY' order'", (number,)).fetchall()')
+      L~append("        return [(row[0], self._thing(row)) for row in rows]")
+      L~append("")
+      L~append("    def count_of(self, number, whose=None):")
+      L~append('        return self._run("SELECT COUNT(*) FROM' table 'WHERE " + self._column(whose) + " = ?", (number,)).fetchone()[0]')
+      if self~countsOpen(lst) then do
+        L~append("")
+        L~append("    def open_count_of(self, number, whose=None):")
+        if closable then L~append('        return self._run("SELECT COUNT(*) FROM' table 'WHERE " + self._column(whose) + " = ? AND closed = ?", (number, "")).fetchone()[0]')
+        else L~append("        return self.count_of(number, whose)")
+      end
+    end
+    /* dev18: a total over the list.  It is added up here and not by the
+       database, so it is the same sum on sqlite3 and on MySQL. */
+    do tot over lst~totals
+      L~append("")
+      L~append("    def total_"em~snake(tot~field~name)"(self):")
+      L~append('        """' || tot~text || '"""')
+      L~append("        return round(sum(thing."em~snake(tot~field~name) "for number, thing in self.all())," tot~places")")
+    end
+    /* dev24: the total of the things of one owner */
+    do tot over self~ownerAsks(lst)
+      L~append("")
+      L~append("    def total_"em~snake(tot~field~name)"_of(self, number, whose=None):")
+      L~append('        """' || tot~text || '"""')
+      L~append("        return round(sum(thing."em~snake(tot~field~name) "for n, thing in self.of(number, whose))," tot~places")")
+    end
+    /* dev24: the list shown by a value; picked here, not by the database */
+    by = self~shownBy(lst)
+    if by~items > 0 then do
+      names = ""
+      do f over by
+        names = names"'"em~snake(f~name)"', "
+      end
+      L~append("")
+      L~append("    def where(self, field, value):")
+      L~append('        """Every' cls~name 'where the field has the value, in the order of the list."""')
+      L~append("        if field not in ("names"):")
+      L~append("            raise RuleBroken('the list cannot be shown by ' + str(field))")
+      L~append("        return [(number, thing) for number, thing in self.all() if getattr(thing, field) == value]")
+    end
+    /* dev20: the day a thing is due, worked out from the day it was added */
+    if lst~due \== .nil then do
+      days = lst~due~days
+      if lst~due~how == "field" then days = "int(thing."em~snake(lst~due~field~name)")"
+      L~append("")
+      L~append("    def due(self, number):")
+      L~append('        """' || lst~due~text || '. The day, as 2027-01-31."""')
+      L~append("        thing = self.get(number)")
+      L~append("        day = datetime.date.fromisoformat(thing.added[:10]) + datetime.timedelta(days="days")")
+      L~append("        return day.isoformat()")
+      L~append("")
+      L~append("    def overdue(self, number):")
+      L~append('        """True from the day after the day the' cls~name 'is due, by the clock of the list."""')
+      if closable then L~append("        return not self.get(number).closed and self.clock()[:10] > self.due(number)")
+      else L~append("        return self.clock()[:10] > self.due(number)")
+    end
+    if lst~finds~items > 0 then do
+      where = ""
+      args = ""
+      sep = ""
+      do field over lst~finds
+        where = where || sep || em~snake(field) "LIKE ?"
+        args = args"part, "
+        sep = " OR "
+      end
+      L~append("")
+      L~append("    def find(self, text):")
+      L~append('        """Every' cls~name 'that has the text in its' lst~finds~toString("L", " or its ")', in the order of the list."""')
+      L~append("        part = '%' + str(text) + '%'")
+      L~append('        rows = self._run("SELECT number,' cols 'FROM' table 'WHERE' where 'ORDER BY' order'", ('args')).fetchall()')
+      L~append("        return [(row[0], self._thing(row)) for row in rows]")
+    end
+    if lst~mark \== .nil then do
+      sign = "=="
+      if lst~mark~op == "over" then sign = ">"
+      if lst~mark~op == "under" then sign = "<"
+      L~append("")
+      L~append("    def marked(self, thing):")
+      L~append('        """' || lst~mark~text || '"""')
+      test = ""
+      sep = ""
+      do m over lst~marks
+        sign = "=="
+        if m~op == "over" then sign = ">"
+        if m~op == "under" then sign = "<"
+        test = test || sep"thing."em~snake(m~field) sign m~value
+        sep = " or "
+      end
+      L~append("        return" test)
+    end
+    if lst~actions~items > 0 then do
+      names = ""
+      allSets = ""
+      allValues = ""
+      sep = ""
+      do act over lst~actions
+        names = names'"'em~snake(act~name)'", '
+      end
+      do f over lst~columns
+        allSets = allSets || sep || em~snake(f~name) "= ?"
+        allValues = allValues"thing."em~snake(f~name)", "
+        sep = ", "
+      end
+      L~append("")
+      L~append("    def act(self, number, action, *values):")
+      L~append('        """An action of the' cls~name 'on one' cls~name 'of the list; the list keeps what it changed."""')
+      L~append("        if action not in ("names"):")
+      L~append('            raise RuleBroken("a' cls~name 'has no action " + str(action))')
+      L~append("        thing = self."get"(number)")
+      L~append("        getattr(thing, action)(*values)")
+      L~append('        self._run("UPDATE' table 'SET' allSets 'WHERE number = ?", ('allValues'number))')
+      L~append("        self.db.commit()")
+      L~append('        self.said = ""')
+    end
+    out~append(em~file(dir || mod"_list.py", L))
+    if lst~shown then self~web(c, em, out, lst)
+
+    /* the test: derived from the same facts */
+    T = .array~new
+    T~append('"""Test of the list of' lst~plural':' em~header'"""')
+    T~append("import os")
+    T~append("")
+    T~append("from" mod"_list import *")
+    T~append("")
+    T~append("checks = 0")
+    T~append("")
+    T~append("")
+    T~append("def check(ok, what):")
+    T~append("    global checks")
+    T~append("    if not ok:")
+    T~append('        raise SystemExit("FAIL " + what)')
+    T~append("    checks += 1")
+    T~append("")
+    T~append("")
+    T~append("def refused(action, *args):")
+    T~append("    try:")
+    T~append("        action(*args)")
+    T~append("    except RuleBroken:")
+    T~append("        return True")
+    T~append("    return False")
+    T~append("")
+    T~append("")
+    T~append("def steps(make, wipe):")
+    T~append('    """The same steps on each database: make() opens the list, wipe() empties the place."""')
+    S = .array~new
+    S~append("wipe()")
+    do k over lst~fresh
+      S~append("made"k".clear()")
+    end
+    S~append("store = make()")
+    S~append('check(store.count() == 0, "a new list is empty")')
+    do tot over lst~totals
+      S~append('check(store.total_'em~snake(tot~field~name)'() == 0, "the total of the' tot~field~name 'of an empty list is 0")')
+    end
+    f1 = lst~given[1]
+    a1 = em~snake(f1~name)
+    if self~has(lst, "add") then do
+      do n = 1 to 3
+        S~append("n"n "= store.add("self~row(lst, lst~rows[n])")")
+      end
+      S~append('check(store.count() == 3, "three' lst~plural 'were added")')
+      S~append('check(n1 < n2 < n3, "each' cls~name 'has a number of its own")')
+      do tot over lst~totals
+        tf = em~snake(tot~field~name)
+        if tot~given then do
+          at = 0
+          k = 0
+          do g over lst~given
+            k = k + 1
+            if g == tot~field then at = k
+          end
+          S~append("check(abs(store.total_"tf"() - ("lst~rows[1][at] "+" lst~rows[2][at] "+" lst~rows[3][at]")) < 0.005," '"the total of the' tot~field~name 'is the sum of the three")')
+        end
+        S~append("check(abs(store.total_"tf"() - sum(t."tf "for n, t in store.all())) < 0.005," '"the total of the' tot~field~name 'is the sum over the list")')
+      end
+      /* dev24 */
+      do f over self~shownBy(lst)
+        fn = em~snake(f~name)
+        do sw over lst~shows~union(self~asArray(lst~only))
+          if sw~field~name \== f~name then iterate
+          S~append("check([n for n, t in store.where('"fn"'," sw~value")] == [n for n, t in store.all() if t."fn "==" sw~value"]," '"the list shows the' lst~plural 'where the' f~name 'is' sw~word'")')
+        end
+        S~append("check(refused(store.where, 'no_such_field', 1), 'the list is not shown by a value it has not got')")
+      end
+      /* dev19: the action that an add does on the other thing */
+      do w over lst~addActs
+        v = self~ownVar(w~slot)
+        do name over w~expect~allIndexes~sort
+          S~append("check(abs("v".get(made"w~slot"[0])."em~snake(name) "- ("w~expect[name]")) < 0.005," '"to add a' cls~name "did '"w~act~name"' on its" w~owner~cls~name": the" name "is" w~expect[name]'")')
+        end
+        if w~twice then do
+          nums = ""
+          do j = 1 to lst~owners~items
+            if j == w~slot then nums = nums"made"j"[0], "
+            else nums = nums || self~ownUse(lst, j)", "
+          end
+          S~append('check(refused(@ADD@,' nums || self~row(lst, lst~rows[1])"), ""'"w~act~name"' refuses a second time, so a second" cls~name "of the same" w~owner~cls~name 'is refused")')
+          S~append('check(store.count() == 3, "and it is not in the list")')
+        end
+      end
+      select
+        when lst~order == "newest" then S~append('check([n for n, t in store.all()] == [n3, n2, n1], "the newest' cls~name 'comes first")')
+        when lst~order == "oldest" then S~append('check([n for n, t in store.all()] == [n1, n2, n3], "the oldest' cls~name 'comes first")')
+        otherwise do
+          fo = em~snake(lst~orderField)
+          S~append("shown = [t."fo "for n, t in store.all()]")
+          S~append('check(shown == sorted(shown), "the list is in the order of the' lst~orderField'")')
+        end
+      end
+      i = 0
+      do f over lst~given
+        i = i + 1
+        S~append("check(store.get(n2)."em~snake(f~name) "==" self~lit(f, lst~rows[2][i])', "the' f~name 'that was added is read back")')
+      end
+      do f over lst~columns
+        if f~initial \== .nil then S~append("check(store.get(n1)."em~snake(f~name) "==" f~initial', "a new' cls~name 'starts with a' f~name 'of' f~initial'")')
+      end
+      if lst~bad \== .nil then do
+        S~append("check(refused(store.add," self~row(lst, lst~bad)'), "refused:' lst~badText'")')
+        S~append('check(store.count() == 3, "a refused' cls~name 'is not in the list")')
+      end
+      do f over lst~given
+        if self~least(f) > 0 then do
+          row = lst~rows[1]~copy
+          k = 0
+          do g over lst~given
+            k = k + 1
+            if g == f then row[k] = "  "
+          end
+          S~append("check(refused(store.add," self~row(lst, row)'), "refused: a' f~name 'of blanks only")')
+        end
+      end
+      if self~has(lst, "change") then do
+        S~append("store.change(n2," self~row(lst, lst~rows[4])")")
+        i = 0
+        do f over lst~given
+          i = i + 1
+          S~append("check(store.get(n2)."em~snake(f~name) "==" self~lit(f, lst~rows[4][i])', "the' f~name 'was changed")')
+        end
+        S~append("check(store.get(n1)."a1 "==" self~lit(f1, lst~rows[1][1])', "the other' lst~plural 'were not changed")')
+        if lst~bad \== .nil then do
+          S~append("check(refused(store.change, n2," self~row(lst, lst~bad)'), "a change is refused:' lst~badText'")')
+          S~append("check(store.get(n2)."a1 "==" self~lit(f1, lst~rows[4][1])', "a refused change changes nothing")')
+        end
+        S~append("check(refused(store.change, n3 + 50," self~row(lst, lst~rows[4])'), "a' cls~name 'that is not there cannot be changed")')
+        S~append('check(store.count() == 3, "a change adds nothing")')
+      end
+      if self~has(lst, "remove") then do
+        S~append("store.remove(n1)")
+        S~append('check(store.count() == 2, "one' cls~name 'was removed")')
+        S~append('check(refused(store.get, n1), "the removed' cls~name 'is gone")')
+        S~append('check(refused(store.remove, n1), "it cannot be removed twice")')
+        S~append('check(n3 in [n for n, t in store.all()], "the others stay")')
+      end
+      do field over lst~finds
+        k = 0
+        at = 0
+        do g over lst~given
+          k = k + 1
+          if g~name == field then at = k
+        end
+        if at == 0 then iterate
+        S~append('check(n3 in [n for n, t in store.find("'lst~rows[3][at]~substr(2)'")], "a' cls~name 'is found by a part of its' field'")')
+        S~append('check(store.find("no such text anywhere") == [], "nothing is found when no' cls~name 'has the text")')
+      end
+      if lst~mark \== .nil then do
+        edge = lst~mark~value
+        yes = edge
+        if lst~mark~op == "over" then yes = edge + 1
+        if lst~mark~op == "under" then yes = edge - 1
+        no = edge
+        if lst~mark~op == "is" then no = edge + 1
+        S~append("thing = store.get(n3)")
+        S~append("thing."em~snake(lst~mark~field) "=" yes)
+        S~append('check(store.marked(thing), "marked: the' lst~mark~field 'is' yes'")')
+        S~append("thing."em~snake(lst~mark~field) "=" no)
+        S~append('check(not store.marked(thing), "not marked: the' lst~mark~field 'is' no'")')
+      end
+      k = 0
+      do o over lst~owners
+        k = k + 1
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == k then nums = nums || self~ownNum(j) "+ 50, "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        whose = ""
+        if k > 1 then whose = ", '"o~plural"'"
+        S~append('check(refused(@ADD@,' nums || self~row(lst, lst~rows[1])'), "a' cls~name 'cannot belong to a' o~cls~name 'that is not there")')
+        if lst~fresh~hasItem(k) then do
+          S~append('check(sum(store.count_of(n' || whose') for n in made'k') == store.count(), "every' cls~name 'is found by the number of its' o~cls~name'")')
+          if self~has(o, "remove") then S~append('check(refused('self~ownVar(k)'.remove, made'k'[2]), "a' o~cls~name 'that still has' lst~plural 'cannot be removed")')
+        end
+        else do
+          S~append('check(store.count_of('self~ownNum(k) || whose') == store.count() and len(store.of('self~ownNum(k) || whose')) == store.count(), "every' cls~name 'of the' o~cls~name 'is found by its number")')
+          if self~has(o, "remove") then S~append('check(store.count() == 0 or refused('self~ownVar(k)'.remove,' self~ownNum(k)'), "a' o~cls~name 'that still has' lst~plural 'cannot be removed")')
+        end
+      end
+      do j = 1 to lst~owners~items
+        o = lst~owners[j]
+        do tot over o~ownerTotals
+          if tot~kid~cls~name \== cls~name then iterate
+          tf = em~snake(tot~field~name)
+          whose = ""
+          if j > 1 then whose = ", '"o~plural"'"
+          if lst~fresh~hasItem(j) then nums = "made"j
+          else nums = "["self~ownNum(j)"]"
+          S~append("check(all(abs(store.total_"tf"_of(n"whose") - sum(t."tf "for m, t in store.of(n"whose"))) < 0.005 for n in" nums")," '"the total of the' tot~field~name 'of one' o~cls~name 'is the sum over its' lst~plural'")')
+          S~append("check(abs(sum(store.total_"tf"_of(n"whose") for n in" nums") - sum(t."tf "for m, t in store.all())) < 0.005," '"the totals of the' o~plural 'add up to the total of them all")')
+        end
+      end
+      if lst~owners~items > 1 then S~append('check(refused(store.count_of, nO, "no such list"), "a' cls~name 'belongs to no list of that name")')
+      /* dev18: what the other thing must be like before a new thing is added */
+      do r over lst~newRules
+        if r~breaks == .nil then iterate
+        v = self~ownVar(r~slot)
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == r~slot then nums = nums"nB, "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        S~append("nB =" v".add("self~memoryNums(r~owner, v) || self~row(r~owner, r~owner~rows[1])")")
+        do name over lst~ownerSets[r~slot]~allIndexes~sort
+          S~append("put("v", '"em~snake(r~owner~plural)"', nB, '"em~snake(name)"'," lst~ownerSets[r~slot][name]")")
+        end
+        S~append("was = store.count()")
+        S~append("nOk = @ADD@("nums || self~row(lst, lst~rows[1])")")
+        S~append('check(store.count() == was + 1, "added: the' r~field 'of the' r~owner~cls~name 'is' lst~ownerSets[r~slot][r~field]'")')
+        S~append("put("v", '"em~snake(r~owner~plural)"', nB, '"em~snake(r~field)"'," r~breaks")")
+        S~append('check(refused(@ADD@,' nums || self~row(lst, lst~rows[1])'), "refused:' r~text'")')
+        S~append('check(store.count() == was + 1, "a refused' cls~name 'is not in the list")')
+      end
+      if lst~stamp then do
+        S~append('store.clock = lambda: "2027-01-02 03:04:05"')
+        S~append("nS = store.add("self~row(lst, lst~rows[1])")")
+        S~append('check(store.get(nS).added == "2027-01-02 03:04:05", "the day and the time it was added are remembered")')
+        if lst~due \== .nil then do
+          d = lst~due
+          S~append('check(store.due(nS) == "'d~dueOn[1]'", "added on' d~addedOn[1]', due' d~sample 'days after:' d~dueOn[1]'")')
+          S~append('store.clock = lambda: "'d~dueOn[1] '23:59:59"')
+          S~append('check(not store.overdue(nS), "on the day it is due a' cls~name 'is not overdue")')
+          S~append('store.clock = lambda: "'d~after '00:00:00"')
+          S~append('check(store.overdue(nS), "the day after, it is overdue")')
+          S~append('store.clock = lambda: "'d~addedOn[2] '23:59:59"')
+          S~append("nY = store.add("self~row(lst, lst~rows[1])")")
+          S~append('check(store.due(nY) == "'d~dueOn[2]'", "added on the last day of a year, due' d~sample 'days after:' d~dueOn[2]'")')
+          S~append('check(refused(store.due, nY + 50), "a' cls~name 'that is not there has no day it is due")')
+          S~append('store.clock = lambda: "2027-01-02 03:04:05"')
+        end
+        if self~has(lst, "change") then do
+          S~append('store.clock = lambda: "2028-01-01 00:00:00"')
+          S~append("store.change(nS," self~row(lst, lst~rows[2])")")
+          S~append('check(store.get(nS).added == "2027-01-02 03:04:05", "a change leaves the day it was added")')
+        end
+      end
+      do op over lst~says~allIndexes~sort
+        if op == "add" then do
+          S~append("nT = store.add("self~row(lst, lst~rows[1])")")
+          S~append('check(store.said == "'lst~says[op]'", "after an add the list says:' lst~says[op]'")')
+        end
+      end
+      do act over lst~actions
+        if act~args~items \== 1 then iterate
+        S~append("nA = store.add("self~row(lst, lst~rows[1])")")
+        S~append("held = vars(store.get(nA)).copy()")
+        S~append("try:")
+        S~append('    store.act(nA, "'em~snake(act~name)'", 1)')
+        S~append("    done = True")
+        S~append("except RuleBroken:")
+        S~append("    done = False")
+        S~append('check(done == (vars(store.get(nA)) != held), "'act~name': the list keeps what the action changed, and nothing when it is refused")')
+        S~append('check(refused(store.act, nA + 50, "'em~snake(act~name)'", 1), "'act~name' on a' cls~name 'that is not there is refused")')
+      end
+      if lst~actions~items > 0 then S~append('check(refused(store.act, 1, "no such action"), "an action the' cls~name 'does not have is refused")')
+      if self~countsOpen(lst) & (lst~closable | lst~owners~items > 0) then self~closeSteps(em, lst, S)
+      held = "t."a1
+      if closable then held = held", t.closed"
+      S~append("before = [(n," held") for n, t in store.all()]")
+      S~append("store.close()")
+      S~append("if kept:")
+      S~append("    store = make()")
+      S~append('    check([(n,' held') for n, t in store.all()] == before, "the list is kept: it is read back as it was")')
+      S~append("    n4 = store.add("self~row(lst, lst~rows[1])")")
+      S~append('    check(n4 > n3, "a number is not used twice, also after the program stopped")')
+      S~append("    store.close()")
+      S~append("wipe()")
+    end
+    do line over S
+      if lst~owner \== .nil then line = line~changestr("store.add(", "store.add("ownNums)~changestr("refused(store.add,", "refused(store.add," ownNums~strip)
+      T~append("    "line~changestr("@ADD@", "store.add"))
+    end
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      if k == 1 then do
+        T~append("")
+        T~append("")
+        T~append("def put(owners, table, number, field, value):")
+        T~append('    """The test puts a value in a thing of another list, to show a rule that reads it."""')
+        T~append('    owners._run("UPDATE " + table + " SET " + field + " = ? WHERE number = ?", (value, number))')
+        T~append("    owners.db.commit()")
+        T~append("")
+        T~append("")
+      end
+      T~append("# the" o~cls~name "that every" cls~name "of the test belongs to")
+      T~append("from" em~snake(o~cls~name)"_list import *")
+      self~memoryImports(em, o, T)
+      T~append(self~ownVar(k) "=" em~pascal(o~cls~name)"List("self~memoryOwners(em, o)"':memory:')")
+      T~append(self~ownNum(k) "=" self~ownVar(k)".add("self~memoryNums(o, self~ownVar(k)) || self~rowOf(o, o~rows[1])")")
+      do name over lst~ownerSets[k]~allIndexes~sort
+        T~append("put("self~ownVar(k)", '"em~snake(o~plural)"'," self~ownNum(k)", '"em~snake(name)"'," lst~ownerSets[k][name]")")
+      end
+      if lst~fresh~hasItem(k) then do line over self~freshLines(em, lst, k, o)
+        T~append(line)
+      end
+    end
+    T~append("")
+    T~append("")
+    T~append("def no_file():")
+    T~append("    if os.path.exists(path):")
+    T~append("        os.remove(path)")
+    T~append("")
+    T~append("")
+    T~append('path = "test_'table'.db"')
+    if lst~kept then do
+      T~append("kept = True")
+      T~append("steps(lambda:" listName"("own"path), no_file)")
+    end
+    else do
+      T~append("kept = False")
+      T~append("steps(lambda:" listName"("own~strip~strip("T", ",")"), no_file)")
+    end
+    T~append('where = "sqlite3"')
+    T~append("# the same steps on a MySQL server, when one is named: P42_MYSQL=host:port:database")
+    T~append('server = os.environ.get("P42_MYSQL", "")')
+    T~append("if server:")
+    T~append("    import mysql.connector")
+    T~append('    host, port, database = server.split(":")')
+    T~append('    link = {"host": host, "port": int(port), "user": os.environ.get("P42_MYSQL_USER", "plan42"), "password": os.environ.get("P42_MYSQL_PASSWORD", "")}')
+    T~append("")
+    T~append("    def no_table():")
+    T~append("        db = mysql.connector.connect(**link)")
+    T~append("        cursor = db.cursor()")
+    T~append('        cursor.execute("CREATE DATABASE IF NOT EXISTS " + database)')
+    T~append('        cursor.execute("USE " + database)')
+    T~append('        cursor.execute("DROP TABLE IF EXISTS' table'")')
+    T~append("        db.commit()")
+    T~append("        db.close()")
+    T~append("")
+    T~append("    kept = True")
+    T~append("    steps(lambda:" listName"("own"on_mysql=dict(link, database=database)), no_table)")
+    T~append('    where = "sqlite3 and MySQL (" + server + ")"')
+    T~append('print("PASS python3 list on " + where + ":", checks, "checks")')
+
+    out~append(em~file(dir"test_"mod"_list.py", T))
+    em~addRun(dir, "python3 test_"mod"_list.py")
+  end
+  do key over schemas~allIndexes~sort
+    out~append(em~file(key, schemas[key]))
+  end
+
+/* dev23: the steps of closing, added to the steps of a list test.  The lines
+   say store.add( without the numbers of the owners; they are put in later. */
+::method closeSteps
+  use arg em, lst, S
+  cls = lst~cls
+  if \self~has(lst, "add") then return
+  row = self~row(lst, lst~rows[1])
+  if lst~closable then do
+    S~append('store.clock = lambda: "2027-03-04 05:06:07"')
+    S~append("nC = store.add("row")")
+    S~append('check(store.get(nC).closed == "", "a new' cls~name 'is open")')
+    S~append("store.close_one(nC)")
+    S~append('check(store.get(nC).closed == "2027-03-04 05:06:07", "a closed' cls~name 'remembers when it was closed")')
+    S~append('check(nC in [n for n, t in store.all()], "a closed' cls~name 'stays in the list")')
+    S~append('check(refused(store.close_one, nC), "a' cls~name 'cannot be closed twice")')
+    S~append('check(refused(store.close_one, nC + 50), "a' cls~name 'that is not there cannot be closed")')
+    if self~has(lst, "change") then S~append("check(refused(store.change, nC," self~row(lst, lst~rows[4])'), "a closed' cls~name 'cannot be changed")')
+    do act over lst~actions
+      value = ""
+      if act~args~items == 1 then value = ", 1"
+      S~append('check(refused(store.act, nC, "'em~snake(act~name)'"'value'), "'act~name' is refused on a closed' cls~name'")')
+    end
+    if lst~due \== .nil then do
+      S~append('store.clock = lambda: "9999-12-31 00:00:00"')
+      S~append('check(not store.overdue(nC), "a closed' cls~name 'is not overdue")')
+      S~append('store.clock = lambda: "2027-03-04 05:06:07"')
+    end
+    do w over lst~closeActs
+      v = self~ownVar(w~slot)
+      do name over w~expect~allIndexes~sort
+        S~append("check(abs("v".get(made"w~slot"[-1])."em~snake(name) "- ("w~expect[name]")) < 0.005," '"to close a' cls~name "did '"w~act~name"' on its" w~owner~cls~name": the" name "is" w~expect[name]'")')
+      end
+      if w~again then do
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == w~slot then nums = nums"made"j"[-1], "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        S~append("nR = @ADD@("nums || row")")
+        S~append('check(nR > nC, "after the close, the same' w~owner~cls~name 'takes a new' cls~name'")')
+      end
+    end
+  end
+  /* what belongs to a list that can be closed, and what such a list holds */
+  k = 0
+  do o over lst~owners
+    k = k + 1
+    if \o~closable then iterate
+    v = self~ownVar(k)
+    nums = ""
+    do j = 1 to lst~owners~items
+      if j == k then nums = nums"nK, "
+      else nums = nums || self~ownUse(lst, j)", "
+    end
+    S~append("nK =" v".add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+    do name over lst~ownerSets[k]~allIndexes~sort
+      S~append("put("v", '"em~snake(o~plural)"', nK, '"em~snake(name)"'," lst~ownerSets[k][name]")")
+    end
+    S~append("nH = @ADD@("nums || row")")
+    S~append('check(refused('v'.close_one, nK), "a' o~cls~name 'with an open' cls~name 'cannot be closed")')
+    if lst~closable then do
+      S~append("store.close_one(nH)")
+      S~append(v".close_one(nK)")
+      S~append('check('v'.get(nK).closed != "", "a' o~cls~name 'whose' lst~plural 'are all closed can be closed")')
+    end
+    else if self~has(lst, "remove") then do
+      S~append("store.remove(nH)")
+      S~append(v".close_one(nK)")
+      S~append('check('v'.get(nK).closed != "", "a' o~cls~name 'with no' cls~name 'left can be closed")')
+    end
+    else iterate
+    S~append("was = store.count()")
+    S~append('check(refused(@ADD@,' nums || row'), "nothing is added to a closed' o~cls~name'")')
+    S~append('check(store.count() == was, "and it is not in the list")')
+  end
+
+/* the list as a web page: the standard library only (wsgiref) */
+::method web
+  use arg c, em, out, lst
+  cls = lst~cls
+  dir = ""
+  if cls~package \== "" then dir = cls~package"/"
+  one = em~pascal(cls~name)
+  mod = em~snake(cls~name)
+  title = self~title(lst)
+  W = .array~new
+  W~append('"""Package' cls~package': the list of' lst~plural 'as a web page.')
+  W~append("")
+  W~append(em~header)
+  W~append("")
+  if lst~owner \== .nil then W~append("Run:  python3" mod"_web.py     then open http://127.0.0.1:8001  (the lists it belongs to are on 8000)")
+  else W~append("Run:  python3" mod"_web.py     then open http://127.0.0.1:8000")
+  W~append("With MYSQL_HOST set (and MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE) the")
+  W~append("list is on that MySQL server; without it, in a sqlite3 file here.")
+  W~append("One user, on this machine only: there is no sign-in.")
+  W~append('"""')
+  W~append("import html")
+  W~append("import secrets")
+  W~append("from urllib.parse import parse_qs")
+  W~append("")
+  W~append("from" mod"_list import *")
+  W~append("")
+  W~append('TITLE = "'title'"')
+  W~append("# the words of each choice; a choice is kept as a whole number")
+  words = ""
+  do f over lst~columns
+    if \c~choices~hasIndex(f~name) then iterate
+    one1 = ""
+    do n = 1 to c~choices[f~name]~items
+      one1 = one1 || n": '"c~choices[f~name][n]"', "
+    end
+    words = words"'"em~snake(f~name)"': {"one1"}, "
+  end
+  W~append("CHOICES = {"words"}")
+  W~append("")
+  W~append("")
+  W~append("def shown(name, value):")
+  W~append("    return CHOICES.get(name, {}).get(value, value)")
+  W~append("")
+  W~append("")
+  W~append("def fields(values, said):")
+  W~append('    """The input fields of one' cls~name': the limits of each value are the limits of its field."""')
+  W~append('    out = ""')
+  i = 0
+  do f over lst~given
+    i = i + 1
+    name = em~snake(f~name)
+    lab = self~label(cls, f~name)
+    W~append("    value = html.escape(str(values.get('"name"', '')), quote=True)")
+    select
+      when self~most(f) > 200 then
+        W~append('    out += ''<p><label>'lab'<br><textarea name="'name'" rows="4" cols="60" maxlength="'f~maxLen'"'self~need(f)'>'' + value + ''</textarea></label></p>''')
+      when f~type == "text" then
+        W~append('    out += ''<p><label>'lab'<br><input name="'name'" size="'min(f~maxLen, 60)'" maxlength="'f~maxLen'"'self~need(f)' value="'' + value + ''"></label></p>''')
+      when c~choices~hasIndex(f~name) then do
+        W~append('    out += ''<p><label>'lab'<br><select name="'name'">''')
+        W~append("    for number, word in CHOICES['"name"'].items():")
+        W~append("        chosen = ' selected' if str(number) == value else ''")
+        W~append("        out += '<option value=""' + str(number) + '""' + chosen + '>' + html.escape(word) + '</option>'")
+        W~append("    out += '</select></label></p>'")
+      end
+      otherwise do
+        limits = ""
+        if c~ranges~hasIndex(f~name) then do
+          v = c~ranges[f~name]
+          step = 1
+          if v~places > 0 then step = "0."copies("0", v~places - 1)"1"
+          limits = ' min="'v~low'" max="'v~high'" step="'step'"'
+        end
+        W~append('    out += ''<p><label>'lab'<br><input type="number" name="'name'"'limits' required value="'' + value + ''"></label></p>''')
+      end
+    end
+  end
+  k = 0
+  do o over lst~owners
+    k = k + 1
+    key = "owner"
+    if k > 1 then key = "owner"k
+    W~append("    value = html.escape(str(values.get('"key"', '')), quote=True)")
+    W~append('    out += ''<p><label>Number of the' o~cls~name'<br><input type="number" name="'key'" min="1" required value="'' + value + ''"></label></p>''')
+  end
+  W~append("    return out")
+  W~append("")
+  W~append("")
+  W~append("def number_of(text):")
+  W~append("    try:")
+  W~append("        return float(text) if '.' in text else int(text)")
+  W~append("    except ValueError:")
+  W~append('        raise RuleBroken("a number is needed, not ''" + text + "''")')
+  W~append("")
+  W~append("")
+  W~append("def given(form):")
+  W~append('    """The typed values, as the' cls~name 'takes them."""')
+  W~append("    return [")
+  do f over lst~given
+    name = em~snake(f~name)
+    if f~type == "text" then W~append("        form.get('"name"', [''])[0],")
+    else W~append("        number_of(form.get('"name"', [''])[0]),")
+  end
+  W~append("    ]")
+  W~append("")
+  W~append("")
+  if lst~only == .nil then W~append("def make_app(store):")
+  else W~append("def make_app(store, only=True):")
+  W~append("    token = secrets.token_hex(16)")
+  W~append("")
+  W~append("    def page(body, said=''):")
+  W~append("        note = '<p class=""said"">' + html.escape(said) + '</p>' if said else ''")
+  W~append("        return ('<!doctype html><html><head><meta charset=""utf-8""><title>' + html.escape(TITLE) + '</title>'")
+  W~append("                '<style>.marked { color: #b00000; font-weight: bold; }</style></head>'")
+  W~append("                '<body><h1>' + html.escape(TITLE) + '</h1>' + note + body + '</body></html>')")
+  W~append("")
+  W~append("    def hidden():")
+  W~append("        return '<input type=""hidden"" name=""token"" value=""' + token + '"">'")
+  W~append("")
+  W~append("    def home(said='', values=None, find='', show=None):")
+  W~append("        body = ''")
+  if self~has(lst, "add") then do
+    W~append("        body += '<form method=""post"" action=""/add"">' + hidden() + fields(values or {}, said)")
+    W~append("        body += '<p><button>Add a" cls~name"</button></p></form>'")
+  end
+  if lst~finds~items > 0 then do
+    W~append("        body += ('<form method=""get"" action=""/""><input name=""find"" value=""' + html.escape(find, quote=True)")
+    W~append("                 + '""><button>Find</button> <a href=""/"">All</a></form>')")
+    W~append("        rows = store.find(find) if find else store.all()")
+  end
+  else W~append("        rows = store.all()")
+  if lst~hideClosed then W~append("        rows = [(n, t) for n, t in rows if not t.closed]")
+  /* dev24: what the screen shows; a link shows its own instead */
+  if lst~only \== .nil then do
+    W~append("        if only and show is None:")
+    W~append("            rows = [(n, t) for n, t in rows if t."em~snake(lst~only~field~name) "==" lst~only~value"]")
+  end
+  if lst~shows~items > 0 then do
+    W~append("        if show is not None:")
+    W~append("            wanted = [n for n, t in store.where(show[0], show[1])]")
+    W~append("            rows = [(n, t) for n, t in rows if n in wanted]")
+    done = .directory~new
+    links = ""
+    do sw over lst~shows
+      fn = em~snake(sw~field~name)
+      if c~choices~hasIndex(sw~field~name) then do
+        if done~hasIndex(fn) then iterate
+        done[fn] = 1
+        do n = 1 to c~choices[sw~field~name]~items
+          links = links || '<a href="/?field='fn'&amp;value='n'">'c~choices[sw~field~name][n]~changestr("'", "&#39;")'</a> '
+        end
+      end
+      else links = links || '<a href="/?field='fn'&amp;value='sw~value'">'sw~field~name sw~value'</a> '
+    end
+    W~append("        body += '<p class=""show"">" || links~changestr("\", "") || "<a href=""/"">All</a></p>'")
+  end
+  do tot over lst~totals
+    W~append("        body += '<p class=""total"">Total of "self~label(cls, tot~field~name)": ' + str(store.total_"em~snake(tot~field~name)"()) + '</p>'")
+  end
+  W~append("        body += '<p>' + str(len(rows)) + ' "lst~plural"</p><ul>'")
+  W~append("        for number, thing in rows:")
+  select
+    when lst~mark \== .nil & lst~dueMark then W~append("            body += '<li class=""marked"">' if store.marked(thing) or store.overdue(number) else '<li>'")
+    when lst~dueMark then W~append("            body += '<li class=""marked"">' if store.overdue(number) else '<li>'")
+    when lst~mark \== .nil then W~append("            body += '<li class=""marked"">' if store.marked(thing) else '<li>'")
+    otherwise W~append("            body += '<li>'")
+  end
+  W~append("            body += '<small>' + str(number) + '</small> '")
+  i = 0
+  do f over lst~columns
+    i = i + 1
+    name = em~snake(f~name)
+    if i == 1 then W~append("            body += '<b>' + html.escape(str(shown('"name"', thing."name"))) + '</b>'")
+    else W~append("            body += ' <span>"self~label(cls, f~name)": ' + html.escape(str(shown('"name"', thing."name"))) + '</span>'")
+  end
+  if lst~stamp then W~append("            body += ' <small>' + html.escape(str(thing.added)) + '</small>'")
+  if lst~dueShown then W~append("            body += ' <span class=""due"">Due: ' + store.due(number) + '</span>'")
+  do o over lst~owners
+    W~append("            body += ' <small>"o~cls~name" ' + str(thing."em~snake(o~cls~name)"_number) + '</small>'")
+  end
+  if lst~counts~items > 0 then do
+    W~append("            for holder in store.holders:")
+    W~append("                body += ' <span>' + str(holder.count_of(number, store.plural)) + ' ' + html.escape(holder.plural) + '</span>'")
+  end
+  do tot over lst~ownerTotals
+    tf = em~snake(tot~field~name)
+    W~append("            for holder in store.holders:")
+    W~append("                if holder.plural == '"tot~kid~plural"':")
+    W~append("                    body += ' <span>Total" self~label(tot~kid~cls, tot~field~name) "of" tot~kid~plural": ' + str(holder.total_"tf"_of(number, store.plural)) + '</span>'")
+  end
+  if lst~openCounts~items > 0 then do
+    names = ""
+    do kid over lst~openCounts
+      names = names"'"kid~plural"', "
+    end
+    W~append("            for holder in store.holders:")
+    W~append("                if holder.plural in ("names"):")
+    W~append("                    body += ' <span>' + str(holder.open_count_of(number, store.plural)) + ' open ' + html.escape(holder.plural) + '</span>'")
+  end
+  /* dev23: the buttons of an open thing; a closed one shows when */
+  buttons = W~items
+  do act over lst~actions
+    W~append("            body += ('<form method=""post"" action=""/act"" style=""display:inline"">' + hidden()")
+    W~append("                     + '<input type=""hidden"" name=""number"" value=""' + str(number) + '"">'")
+    W~append("                     + '<input type=""hidden"" name=""action"" value="""em~snake(act~name)""">'")
+    if act~args~items == 1 then W~append("                     + '<input name=""value"" size=""6"" required>'")
+    W~append("                     + '<button>"act~name~left(1)~upper || act~name~substr(2)"</button></form>')")
+  end
+  if self~has(lst, "change") then W~append("            body += ' <a href=""/change?number=' + str(number) + '"">Change</a>'")
+  if self~has(lst, "remove") then do
+    W~append("            body += ('<form method=""post"" action=""/remove"" style=""display:inline"">' + hidden()")
+    W~append("                     + '<input type=""hidden"" name=""number"" value=""' + str(number) + '""><button>Remove</button></form>')")
+  end
+  if lst~closable then do
+    W~append("            body += ('<form method=""post"" action=""/close"" style=""display:inline"">' + hidden()")
+    W~append("                     + '<input type=""hidden"" name=""number"" value=""' + str(number) + '""><button>Close</button></form>')")
+    held = .queue~new
+    do while W~items > buttons
+      held~push(W~remove(W~items))
+    end
+    W~append("            if not thing.closed:")
+    do while held~items > 0
+      W~append("    "held~pull)
+    end
+    W~append("            else:")
+    W~append("                body += ' <span class=""closed"">Closed: ' + html.escape(str(thing.closed)) + '</span>'")
+  end
+  W~append("            body += '</li>'")
+  W~append("        return page(body + '</ul>', said)")
+  W~append("")
+  W~append("    def app(environ, start_response):")
+  W~append("        method = environ.get('REQUEST_METHOD', 'GET')")
+  W~append("        path = environ.get('PATH_INFO', '/')")
+  W~append("        query = parse_qs(environ.get('QUERY_STRING', ''))")
+  W~append("        form = {}")
+  W~append("        status = '200 OK'")
+  W~append("        if method == 'POST':")
+  W~append("            size = int(environ.get('CONTENT_LENGTH') or 0)")
+  W~append("            form = parse_qs(environ['wsgi.input'].read(size).decode('utf-8'), keep_blank_values=True)")
+  W~append("            if not secrets.compare_digest(form.get('token', [''])[0], token):")
+  W~append("                start_response('400 Bad Request', [('Content-Type', 'text/plain; charset=utf-8')])")
+  W~append("                return [b'The form is not from this page. Load the page again.']")
+  W~append("        try:")
+  W~append("            if method == 'GET' and path == '/':")
+  if lst~shows~items == 0 then W~append("                text = home(find=query.get('find', [''])[0])")
+  else do
+    W~append("                show = None")
+    W~append("                if 'field' in query:")
+    W~append("                    show = (query['field'][0], number_of(query.get('value', [''])[0]))")
+    W~append("                text = home(find=query.get('find', [''])[0], show=show)")
+  end
+  if self~has(lst, "add") then do
+    W~append("            elif method == 'POST' and path == '/add':")
+    W~append("                try:")
+    if lst~owner \== .nil then do
+      nums = ""
+      do k = 1 to lst~owners~items
+        key = "owner"
+        if k > 1 then key = "owner"k
+        nums = nums"number_of(form.get('"key"', [''])[0]), "
+      end
+      W~append("                    store.add("nums"*given(form))")
+    end
+    else W~append("                    store.add(*given(form))")
+    W~append("                    text = home(store.said)")
+    W~append("                except RuleBroken as broken:")
+    W~append("                    text = home(str(broken), {k: v[0] for k, v in form.items()})")
+  end
+  if self~has(lst, "change") then do
+    W~append("            elif path == '/change':")
+    W~append("                number = int((form if method == 'POST' else query).get('number', ['0'])[0])")
+    W~append("                thing = store.get(number)")
+    W~append("                said = ''")
+    W~append("                values = dict(vars(thing))")
+    W~append("                if method == 'POST':")
+    W~append("                    try:")
+    W~append("                        store.change(number, *given(form))")
+    W~append("                        text = home(store.said)")
+    W~append("                        values = None")
+    W~append("                    except RuleBroken as broken:")
+    W~append("                        said = str(broken)")
+    W~append("                        values = {k: v[0] for k, v in form.items()}")
+    W~append("                if values is not None:")
+    W~append("                    text = page('<form method=""post"" action=""/change"">' + hidden()")
+    W~append("                                + '<input type=""hidden"" name=""number"" value=""' + str(number) + '"">'")
+    W~append("                                + fields(values, said) + '<p><button>Change</button> <a href=""/"">Back</a></p></form>', said)")
+  end
+  if lst~closable then do
+    W~append("            elif method == 'POST' and path == '/close':")
+    W~append("                try:")
+    W~append("                    store.close_one(int(form.get('number', ['0'])[0]))")
+    W~append("                    text = home(store.said)")
+    W~append("                except RuleBroken as broken:")
+    W~append("                    text = home(str(broken))")
+  end
+  if self~has(lst, "remove") then do
+    W~append("            elif method == 'POST' and path == '/remove':")
+    W~append("                store.remove(int(form.get('number', ['0'])[0]))")
+    W~append("                text = home(store.said)")
+  end
+  if lst~actions~items > 0 then do
+    W~append("            elif method == 'POST' and path == '/act':")
+    W~append("                number = int(form.get('number', ['0'])[0])")
+    W~append("                store.get(number)")
+    W~append("                values = [number_of(form['value'][0])] if 'value' in form else []")
+    W~append("                try:")
+    W~append("                    store.act(number, form.get('action', [''])[0], *values)")
+    W~append("                    text = home('Done.')")
+    W~append("                except RuleBroken as broken:")
+    W~append("                    text = home(str(broken))")
+  end
+  W~append("            else:")
+  W~append("                status = '404 Not Found'")
+  W~append("                text = page('<p>There is no such page.</p>')")
+  W~append("        except (RuleBroken, ValueError) as broken:")
+  W~append("            status = '404 Not Found'")
+  W~append("            text = page('<p><a href=""/"">Back</a></p>', str(broken))")
+  W~append("        start_response(status, [('Content-Type', 'text/html; charset=utf-8')])")
+  W~append("        return [text.encode('utf-8')]")
+  W~append("")
+  W~append("    app.token = token")
+  W~append("    return app")
+  W~append("")
+  W~append("")
+  W~append('if __name__ == "__main__":')
+  W~append("    from wsgiref.simple_server import make_server")
+  W~append("    import os")
+  W~append("    link = None")
+  W~append("    if os.environ.get('MYSQL_HOST'):")
+  W~append("        link = {'host': os.environ['MYSQL_HOST'], 'port': int(os.environ.get('MYSQL_PORT', '3306')),")
+  W~append("                'user': os.environ.get('MYSQL_USER', '"em~snake(lst~plural)"'), 'password': os.environ.get('MYSQL_PASSWORD', ''),")
+  W~append("                'database': os.environ.get('MYSQL_DATABASE', '"em~snake(self~title(lst))~lower"')}")
+  /* dev18: a list is opened with the lists its things belong to, and the
+     lists whose things belong to it are opened too, for the counts */
+  if lst~owner \== .nil then do
+    self~linkImports(em, lst, W)
+    W~append("    store =" one"List("self~linkOwners(em, lst, .nil)"on_mysql=link)")
+  end
+  else W~append("    store =" one"List(on_mysql=link)")
+  do kid over lst~owned
+    W~append("    from" em~snake(kid~cls~name)"_list import *")
+    self~linkImports(em, kid, W)
+    W~append("    "em~pascal(kid~cls~name)"List("self~linkOwners(em, kid, lst)"on_mysql=link)")
+  end
+  port = 8000
+  if lst~owner \== .nil then port = 8001
+  W~append("    with make_server('127.0.0.1'," port", make_app(store)) as server:")
+  W~append("        print(TITLE + ': http://127.0.0.1:"port"')")
+  W~append("        server.serve_forever()")
+  out~append(em~file(dir || mod"_web.py", W))
+
+  /* the page is tested by calling it, with no socket */
+  T = .array~new
+  T~append('"""Test of the web page of' lst~plural':' em~header'"""')
+  T~append("import io")
+  T~append("from urllib.parse import urlencode")
+  T~append("")
+  T~append("from" mod"_web import *")
+  T~append("")
+  T~append("checks = 0")
+  T~append("")
+  T~append("")
+  T~append("def check(ok, what):")
+  T~append("    global checks")
+  T~append("    if not ok:")
+  T~append('        raise SystemExit("FAIL " + what)')
+  T~append("    checks += 1")
+  T~append("")
+  T~append("")
+  T~append("def call(app, method, path, form=None, query=''):")
+  T~append("    body = urlencode(form or {}).encode('utf-8')")
+  T~append("    seen = {}")
+  T~append("    environ = {'REQUEST_METHOD': method, 'PATH_INFO': path, 'QUERY_STRING': query,")
+  T~append("               'CONTENT_LENGTH': str(len(body)), 'wsgi.input': io.BytesIO(body)}")
+  T~append("    text = b''.join(app(environ, lambda status, headers: seen.update(status=status))).decode('utf-8')")
+  T~append("    return seen['status'], text")
+  T~append("")
+  T~append("")
+  if lst~owner \== .nil then do
+    names = ""
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      v = self~ownVar(k)
+      T~append("from" em~snake(o~cls~name)"_list import *")
+      self~memoryImports(em, o, T)
+      T~append(v "=" em~pascal(o~cls~name)"List("self~memoryOwners(em, o)"':memory:')")
+      T~append(self~ownNum(k) "=" v".add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+      do name over lst~ownerSets[k]~allIndexes~sort
+        T~append(v'._run("UPDATE' em~snake(o~plural) 'SET' em~snake(name) '= ? WHERE number = ?", ('lst~ownerSets[k][name]',' self~ownNum(k)'))')
+        T~append(v".db.commit()")
+      end
+      if lst~fresh~hasItem(k) then do
+        T~append("")
+        T~append("")
+        T~append("def put(owners, table, number, field, value):")
+        T~append('    owners._run("UPDATE " + table + " SET " + field + " = ? WHERE number = ?", (value, number))')
+        T~append("    owners.db.commit()")
+        do line over self~freshLines(em, lst, k, o)
+          T~append(line)
+        end
+      end
+      names = names || v", "
+    end
+    T~append("store =" one"List("names"':memory:')")
+  end
+  else T~append("store =" one"List(':memory:')")
+  if lst~only == .nil then T~append("app = make_app(store)")
+  else T~append("app = make_app(store, only=False)")
+  hook = T~items
+  T~append("status, text = call(app, 'GET', '/')")
+  T~append("check(status == '200 OK' and TITLE in text, 'the page shows its title')")
+  f1 = lst~given[1]
+  if self~has(lst, "add") then do
+    form = "{'token': app.token"
+    bad = "{'token': app.token"
+    i = 0
+    do f over lst~given
+      i = i + 1
+      value = lst~rows[1][i]
+      if i == 1 & self~most(f) >= 10 then value = "<b>"value"</b>"
+      form = form", '"em~snake(f~name)"': '"value"'"
+      if lst~bad \== .nil then bad = bad", '"em~snake(f~name)"': '"lst~bad[i]"'"
+    end
+    T~append("status, text = call(app, 'POST', '/add'," form"})")
+    T~append("check(status == '200 OK' and store.count() == 1, 'a" cls~name "is added from the form')")
+    if lst~says~hasIndex("add") then T~append("check(html.escape('"lst~says["add"]"') in text, 'after an add the page says what the statements said')")
+    if self~most(f1) >= 10 then T~append("check('<b>"lst~rows[1][1]"' not in text and '&lt;b&gt;' in text, 'typed text is shown as text, not as a part of the page')")
+    if lst~bad \== .nil then do
+      T~append("status, text = call(app, 'POST', '/add'," bad"})")
+      T~append("check(store.count() == 1 and '"lst~badText"' in text, 'the page says why: "lst~badText"')")
+    end
+    T~append("status, text = call(app, 'POST', '/add'," form~changestr("app.token", "'x'")"})")
+    T~append("check(status.startswith('400') and store.count() == 1, 'a form from another page is refused')")
+    if lst~dueShown | lst~dueMark then do
+      T~append("first = store.all()[0][0]")
+      T~append("store.clock = lambda: store.due(first) + ' 12:00:00'")
+      T~append("status, text = call(app, 'GET', '/')")
+      if lst~dueShown then T~append("check('Due: ' + store.due(first) in text, 'the page shows the day a" cls~name "is due')")
+      if lst~dueMark then do
+        T~append("check('class=""marked""' not in text, 'on the day it is due a" cls~name "is not marked')")
+        T~append("store.clock = lambda: '9999-12-31 00:00:00'")
+        T~append("status, text = call(app, 'GET', '/')")
+        T~append("check('class=""marked""' in text, 'an overdue" cls~name "is marked on the page')")
+      end
+      T~append("store.clock = lambda: '2027-01-02 03:04:05'")
+    end
+    do tot over lst~totals
+      T~append("status, text = call(app, 'GET', '/')")
+      T~append("check('Total of' in text and str(store.total_"em~snake(tot~field~name)"()) in text, 'the page shows the total of the" tot~field~name"')")
+    end
+    T~append("number = store.all()[0][0]")
+    if self~has(lst, "change") then do
+      form = "{'token': app.token, 'number': number"
+      i = 0
+      do f over lst~given
+        i = i + 1
+        form = form", '"em~snake(f~name)"': '"lst~rows[4][i]"'"
+      end
+      T~append("status, text = call(app, 'GET', '/change', query='number=' + str(number))")
+      T~append("check(status == '200 OK' and 'Change' in text, 'the page to change a" cls~name "is shown')")
+      T~append("status, text = call(app, 'POST', '/change'," form"})")
+      T~append("check(str(store.get(number)."em~snake(f1~name)") == '"lst~rows[4][1]"', 'a" cls~name "is changed from the form')")
+      T~append("status, text = call(app, 'GET', '/change', query='number=999')")
+      T~append("check(status.startswith('404'), 'a" cls~name "that is not there has no page')")
+    end
+    do act over lst~actions
+      if act~args~items \== 1 then iterate
+      T~append("status, text = call(app, 'POST', '/act', {'token': app.token, 'number': number, 'action': '"em~snake(act~name)"', 'value': '1'})")
+      T~append("check(status == '200 OK', 'the button of "act~name" answers, with what was done or the rule that refused it')")
+    end
+    if self~has(lst, "remove") then do
+      T~append("status, text = call(app, 'GET', '/remove', query='number=' + str(number))")
+      T~append("check(store.count() == 1, 'a link alone removes nothing: it takes the form')")
+      T~append("status, text = call(app, 'POST', '/remove', {'token': app.token, 'number': number})")
+      T~append("check(store.count() == 0, 'a" cls~name "is removed from the form')")
+    end
+    if lst~closable then do
+      T~append("shut = store.add("self~row(lst, lst~rows[1])")")
+      T~append("status, text = call(app, 'POST', '/close', {'token': app.token, 'number': shut})")
+      T~append("check(status == '200 OK' and store.get(shut).closed != '', 'a" cls~name "is closed from the page')")
+      if lst~hideClosed then T~append("check('<small>' + str(shut) + '</small>' not in text, 'the page does not show a closed" cls~name"')")
+      else T~append("check('Closed: ' + store.get(shut).closed in text, 'the page shows when a" cls~name "was closed')")
+      T~append("when = store.get(shut).closed")
+      T~append("status, text = call(app, 'POST', '/close', {'token': app.token, 'number': shut})")
+      T~append("check(status == '200 OK' and 'is closed' in text and store.get(shut).closed == when, 'a" cls~name "cannot be closed twice')")
+    end
+  end
+  if lst~finds~items > 0 & self~has(lst, "add") then do
+    T~append("store.add("self~row(lst, lst~rows[3])")")
+    T~append("status, text = call(app, 'GET', '/', query='find=no+such+text')")
+    T~append("check('"lst~rows[3][1]"' not in text, 'the page finds: a text that no" cls~name "has shows none')")
+  end
+  /* dev24: what is shown is what the rule says */
+  if (lst~only \== .nil | lst~shows~items > 0) & self~has(lst, "add") then do
+    T~append("store.add("self~row(lst, lst~rows[1])")")
+    T~append("store.add("self~row(lst, lst~rows[2])")")
+    T~append("open_ones = [(n, t) for n, t in store.all()" || self~unclosed(lst) || "]")
+    if lst~only \== .nil then do
+      T~append("status, text = call(make_app(store), 'GET', '/')")
+      T~append("check(all(('<small>' + str(n) + '</small>' in text) == (t."em~snake(lst~only~field~name) "==" lst~only~value") for n, t in open_ones), 'the page shows only the" lst~plural "where the" lst~only~field~name "is" lst~only~word"')")
+    end
+    do sw over lst~shows
+      fn = em~snake(sw~field~name)
+      T~append("status, text = call(app, 'GET', '/', query='field="fn"&value="sw~value"')")
+      T~append("check(status == '200 OK' and all(('<small>' + str(n) + '</small>' in text) == (t."fn "==" sw~value") for n, t in open_ones), 'a link shows the" lst~plural "where the" sw~field~name "is" sw~word"')")
+    end
+    if lst~shows~items > 0 then do
+      T~append("status, text = call(app, 'GET', '/', query='field=no_such_field&value=1')")
+      T~append("check(status.startswith('404'), 'the page is not shown by a value the list has not got')")
+    end
+  end
+  if lst~owner \== .nil then do
+    keys = ""
+    nums = ""
+    do k = 1 to lst~owners~items
+      key = "owner"
+      if k > 1 then key = "owner"k
+      keys = keys", '"key"':" self~ownUse(lst, k)
+      nums = nums || self~ownUse(lst, k)", "
+    end
+    do k = hook + 1 to T~items
+      T[k] = T[k]~changestr("{'token': app.token", "{'token': app.token"keys)~changestr("{'token': 'x'", "{'token': 'x'"keys)~changestr("store.add(", "store.add("nums)
+    end
+    /* dev24: the page of the owner shows the total beside each one */
+    do k = 1 to lst~owners~items
+      o = lst~owners[k]
+      suffix = ""
+      if k > 1 then suffix = k
+      do tot over o~ownerTotals
+        if tot~kid~cls~name \== cls~name then iterate
+        tf = em~snake(tot~field~name)
+        how = ""
+        if o~only \== .nil then how = ", only=False"
+        T~append("from" em~snake(o~cls~name)"_web import make_app as owner_page")
+        T~append("status, text = call(owner_page(owners"suffix || how"), 'GET', '/')")
+        T~append("check(all('Total" self~label(tot~kid~cls, tot~field~name) "of" tot~kid~plural": ' + str(store.total_"tf"_of(n, '"o~plural"')) + '<' in text for n, t in owners"suffix".all()" || self~unclosed(o)"), 'the page of" o~plural "shows the total of the" tot~field~name "beside each one')")
+      end
+    end
+  end
+  T~append('print("PASS python3 web page:", checks, "checks")')
+  out~append(em~file(dir"test_"mod"_web.py", T))
+  em~addRun(dir, "python3 test_"mod"_web.py")
+
+/* dev18: the lists a list is opened with, on the database of the page.
+   "store" stands where the list of the page itself is one of them. */
+::method linkOwners
+  use arg em, lst, page
+  out = ""
+  do o over lst~owners
+    if o == page then out = out"store, "
+    else out = out || em~pascal(o~cls~name)"List("self~linkOwners(em, o, page)"on_mysql=link), "
+  end
+  return out
+
+::method linkImports
+  use arg em, lst, W
+  do o over lst~owners
+    line = "    from" em~snake(o~cls~name)"_list import *"
+    if \W~hasItem(line) then W~append(line)
+    self~linkImports(em, o, W)
+  end
+
+::method need
+  use arg f
+  if f~minLen > 0 then return " required"
+  return ""
+
+/* ------------------------------------------------------------------- oorexx */
+::class P42ListOoRexx public subclass P42ListBase
+
+/* dev23: the steps of closing, as the python test has them */
+::method closeSteps
+  use arg em, lst, T
+  cls = lst~cls
+  if \self~has(lst, "add") then return
+  row = self~row(lst, lst~rows[1])
+  if lst~closable then do
+    T~append('store~clock = "2027-03-04 05:06:07"')
+    T~append("nC = store~add("row")")
+    T~append('call check store~closed(nC) == "", "a new' cls~name 'is open"')
+    T~append("store~closeOne(nC)")
+    T~append('call check store~closed(nC) == "2027-03-04 05:06:07", "a closed' cls~name 'remembers when it was closed"')
+    T~append('call check store~all~hasItem(nC), "a closed' cls~name 'stays in the list"')
+    T~append('call check refused(store, "closeOne", nC), "a' cls~name 'cannot be closed twice"')
+    T~append('call check refused(store, "closeOne", nC + 50), "a' cls~name 'that is not there cannot be closed"')
+    if self~has(lst, "change") then T~append('call check refused(store, "change", nC,' self~row(lst, lst~rows[4])'), "a closed' cls~name 'cannot be changed"')
+    do act over lst~actions
+      value = ""
+      if act~args~items == 1 then value = ", 1"
+      T~append('call check refused(store, "act", nC, "'em~camel(act~name)'"'value'), "'act~name' is refused on a closed' cls~name'"')
+    end
+    if lst~due \== .nil then do
+      T~append('store~clock = "9999-12-31 00:00:00"')
+      T~append('call check \store~overdue(nC), "a closed' cls~name 'is not overdue"')
+      T~append('store~clock = "2027-03-04 05:06:07"')
+    end
+    do w over lst~closeActs
+      v = self~ownVar(w~slot)
+      do name over w~expect~allIndexes~sort
+        T~append("call check" v"~get(made"w~slot"~lastItem)~"em~camel(name) "=" w~expect[name]"," '"to close a' cls~name "did '"w~act~name"' on its" w~owner~cls~name": the" name "is" w~expect[name]'"')
+      end
+      if w~again then do
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == w~slot then nums = nums"made"j"~lastItem, "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        T~append("nR = store~@ADD@("nums || row")")
+        T~append('call check nR > nC, "after the close, the same' w~owner~cls~name 'takes a new' cls~name'"')
+      end
+    end
+  end
+  k = 0
+  do o over lst~owners
+    k = k + 1
+    if \o~closable then iterate
+    v = self~ownVar(k)
+    nums = ""
+    do j = 1 to lst~owners~items
+      if j == k then nums = nums"nK, "
+      else nums = nums || self~ownUse(lst, j)", "
+    end
+    T~append("nK =" v"~add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+    do name over lst~ownerSets[k]~allIndexes~sort
+      T~append(v"~get(nK)~"em~camel(name) "=" lst~ownerSets[k][name])
+    end
+    T~append("nH = store~@ADD@("nums || row")")
+    T~append('call check refused('v', "closeOne", nK), "a' o~cls~name 'with an open' cls~name 'cannot be closed"')
+    if lst~closable then do
+      T~append("store~closeOne(nH)")
+      T~append(v"~closeOne(nK)")
+      T~append('call check' v'~closed(nK) \== "", "a' o~cls~name 'whose' lst~plural 'are all closed can be closed"')
+    end
+    else if self~has(lst, "remove") then do
+      T~append("store~remove(nH)")
+      T~append(v"~closeOne(nK)")
+      T~append('call check' v'~closed(nK) \== "", "a' o~cls~name 'with no' cls~name 'left can be closed"')
+    end
+    else iterate
+    T~append("was = store~count")
+    T~append('call check refused(store, "@ADD@",' nums || row'), "nothing is added to a closed' o~cls~name'"')
+    T~append('call check store~count == was, "and it is not in the list"')
+  end
+
+::method lit
+  use arg f, value
+  if f~type == "text" then return '"'value'"'
+  return value
+
+::method row
+  use arg lst, values
+  out = ""
+  sep = ""
+  i = 0
+  do f over lst~given
+    i = i + 1
+    out = out || sep || self~lit(f, values[i])
+    sep = ", "
+  end
+  return out
+
+/* dev18: for a test, the lists a list is opened with, each in memory with one thing in it */
+::method memoryOwners
+  use arg em, o
+  out = ""
+  do oo over o~owners
+    out = out"."em~pascal(oo~cls~name)"List~new("self~memoryOwners(em, oo)"''), "
+  end
+  return out
+
+::method memoryNums
+  use arg o, var
+  out = ""
+  k = 0
+  do oo over o~owners
+    k = k + 1
+    out = out || var"~"self~ownVar(k)"~add("self~memoryNums(oo, var"~"self~ownVar(k)) || self~row(oo, oo~rows[1])"), "
+  end
+  return out
+
+::method emit
+  use arg c, em, out
+  do lst over c~lists
+    cls = lst~cls
+    dir = ""
+    if cls~package \== "" then dir = cls~package"/"
+    one = em~pascal(cls~name)
+    mod = em~snake(cls~name)
+    listName = one"List"
+    fileName = em~snake(lst~plural)".txt"
+    params = ""
+    sep = ""
+    do f over lst~given
+      params = params || sep || em~camel(f~name)
+      sep = ", "
+    end
+    closable = lst~closable
+    get = "get"
+    if closable then get = "openThing"
+    nOwn = lst~owners~items
+    L = .array~new
+    L~append("/*" em~header "*/")
+    L~append("/* Package" cls~package": the list of" lst~plural", in a file: one line for each" cls~name",")
+    L~append("   its number first, the values with a tab between them. The first line holds the next number. */")
+    L~append("")
+    L~append("::class" listName "public")
+    L~append("")
+    L~append("::attribute said")
+    L~append("/* the clock: a test puts a text of its own here */")
+    L~append("::attribute clock")
+    L~append("")
+    L~append("/* the lists whose things belong to a thing of this list */")
+    L~append("::attribute holders")
+    L~append("::attribute plural")
+    L~append("")
+    /* dev18: a thing can belong to more than one other thing: for each, the
+       list it is in (owners, owners2 ...) and the number held (ownerOf, ownerOf2 ...) */
+    more = ""
+    moreArgs = ""
+    moreNums = ""
+    do k = 2 to lst~owners~items
+      more = more "owners"k "ownerOf"k
+      moreArgs = moreArgs"owners"k", "
+      moreNums = moreNums "ownerNumber"k","
+    end
+    do k = 1 to lst~owners~items
+      L~append("::attribute" self~ownVar(k) "get")
+    end
+    if closable then more = more "closedAt"
+    L~append("")
+    L~append("::method init")
+    L~append("  expose path things next stamps said clock holders plural owners ownerOf"more)
+    L~append("  holders = .array~new")
+    L~append("  ownerOf = .directory~new")
+    do k = 2 to lst~owners~items
+      L~append("  ownerOf"k "= .directory~new")
+    end
+    L~append('  plural = "'lst~plural'"')
+    L~append("  stamps = .directory~new")
+    if closable then L~append("  closedAt = .directory~new")
+    L~append('  said = ""')
+    L~append('  clock = ""')
+    lead = ""
+    if lst~owner \== .nil then lead = "owners, "moreArgs
+    if lst~kept then L~append('  use arg' lead'path = "'fileName'"')
+    else L~append('  use arg' lead'path = ""')
+    do k = 1 to lst~owners~items
+      v = self~ownVar(k)
+      if k == 1 then L~append("  /* a list that was opened again takes the place of the earlier one */")
+      L~append("  do held over" v"~holders~copy")
+      L~append("    if held~plural == plural then" v"~holders~removeItem(held)")
+      L~append("  end")
+      L~append("  "v"~holders~append(self)")
+    end
+    L~append("  things = .directory~new")
+    L~append("  next = 1")
+    L~append('  if path \== "" then self~load')
+    L~append("")
+    L~append("::method load")
+    L~append("  expose path things next stamps ownerOf"more)
+    L~append("  file = .stream~new(path)")
+    L~append('  if file~query("exists") == "" then return')
+    L~append('  file~open("read")')
+    L~append('  lines = file~arrayIn("L")')
+    L~append("  file~close")
+    L~append("  do line over lines")
+    L~append("    parts = line~makearray(d2c(9))")
+    L~append('    if parts[1] == "next" then do')
+    L~append("      next = parts[2]")
+    L~append("      iterate")
+    L~append("    end")
+    args = ""
+    sep = ""
+    i = 1
+    places = .directory~new
+    do f over lst~columns
+      i = i + 1
+      places[f~name] = i
+    end
+    do f over lst~given
+      args = args || sep"self~plain(parts["places[f~name]"])"
+      sep = ", "
+    end
+    L~append("    thing = ."one"~new("args")")
+    do f over lst~columns
+      if f~initial \== .nil then L~append("    thing~"em~camel(f~name) "= parts["places[f~name]"]")
+    end
+    L~append("    things[parts[1]] = thing")
+    if lst~stamp then L~append("    stamps[parts[1]] = parts["lst~columns~items + 2"]")
+    if lst~owner \== .nil then L~append("    ownerOf[parts[1]] = parts["lst~columns~items + 2 + lst~stamp"]")
+    do k = 2 to lst~owners~items
+      L~append("    ownerOf"k"[parts[1]] = parts["lst~columns~items + 1 + k + lst~stamp"]")
+    end
+    if closable then do
+      /* one more field at the end of a line; a line without it is an open thing */
+      at = lst~columns~items + 2 + lst~stamp + nOwn
+      L~append("    closedAt[parts[1]] = ''")
+      L~append("    if parts~items >" at "then closedAt[parts[1]] = parts["at"]")
+    end
+    L~append("  end")
+    L~append("")
+    L~append("::method save")
+    L~append("  expose path things next stamps ownerOf"more)
+    L~append('  if path == "" then return')
+    L~append("  file = .stream~new(path)")
+    L~append('  file~open("write replace")')
+    L~append('  file~lineout("next" || d2c(9) || next)')
+    L~append("  do number = 1 to next - 1")
+    L~append("    if \things~hasIndex(number) then iterate")
+    L~append("    thing = things[number]")
+    line = "number"
+    do f over lst~columns
+      if f~type == "text" then line = line "|| d2c(9) || self~coded(thing~"em~camel(f~name)")"
+      else line = line "|| d2c(9) || thing~"em~camel(f~name)
+    end
+    if lst~stamp then line = line "|| d2c(9) || stamps[number]"
+    if lst~owner \== .nil then line = line "|| d2c(9) || ownerOf[number]"
+    do k = 2 to lst~owners~items
+      line = line "|| d2c(9) || ownerOf"k"[number]"
+    end
+    if closable then line = line "|| d2c(9) || closedAt[number]"
+    L~append("    file~lineout("line '|| d2c(9) || ".")')
+    L~append("  end")
+    L~append("  file~close")
+    L~append("")
+    L~append("/* a text on one line: the tab, the line ends and the mark itself are written with a mark */")
+    L~append("::method coded")
+    L~append("  use arg text")
+    L~append('  return text~changestr("\", "\\")~changestr(d2c(9), "\t")~changestr(d2c(10), "\n")~changestr(d2c(13), "\r")')
+    L~append("")
+    L~append("::method plain")
+    L~append("  use arg text")
+    L~append('  out = ""')
+    L~append("  do while text \== ''")
+    L~append('    parse var text before "\" +1 mark +1 text')
+    L~append("    out = out || before")
+    L~append("    select")
+    L~append('      when mark == "t" then out = out || d2c(9)')
+    L~append('      when mark == "n" then out = out || d2c(10)')
+    L~append('      when mark == "r" then out = out || d2c(13)')
+    L~append("      otherwise out = out || mark")
+    L~append("    end")
+    L~append("  end")
+    L~append("  return out")
+    L~append("")
+    L~append("::method count")
+    L~append("  expose things")
+    L~append("  return things~items")
+    L~append("")
+    L~append("::method get")
+    L~append("  expose things")
+    L~append("  use arg number")
+    L~append('  if \things~hasIndex(number) then raise syntax 93.900 array("there is no' cls~name '"number)')
+    L~append("  return things[number]")
+    L~append("")
+    L~append("/* the numbers of every" cls~name", the" lst~order "first */")
+    L~append("::method all")
+    L~append("  expose things next")
+    L~append("  out = .array~new")
+    if lst~order == "newest" then L~append("  do number = next - 1 to 1 by -1")
+    else L~append("  do number = 1 to next - 1")
+    L~append("    if things~hasIndex(number) then out~append(number)")
+    L~append("  end")
+    if lst~order == "field" then do
+      fo = em~camel(lst~orderField)
+      of = .nil
+      do f over lst~columns
+        if f~name == lst~orderField then of = f
+      end
+      less = "<"
+      if of \== .nil then do
+        if of~type == "text" then less = "<<"
+      end
+      L~append("  /* in the order of the" lst~orderField": an insertion sort that keeps the order of equal ones */")
+      L~append("  do i = 2 to out~items")
+      L~append("    moving = out[i]")
+      L~append("    j = i - 1")
+      L~append("    do while j >= 1")
+      L~append("      if \(things[moving]~"fo less "things[out[j]]~"fo") then leave")
+      L~append("      out[j + 1] = out[j]")
+      L~append("      j = j - 1")
+      L~append("    end")
+      L~append("    out[j + 1] = moving")
+      L~append("  end")
+    end
+    L~append("  return out")
+    if self~has(lst, "add") then do
+      L~append("")
+      L~append("::method add")
+      L~append("  expose things next stamps said clock owners ownerOf"more)
+      if lst~owner \== .nil then do
+        L~append("  use arg ownerNumber,"moreNums params)
+        do k = 1 to lst~owners~items
+          opened = "get"
+          if lst~owners[k]~closable then opened = "openThing"
+          num = "ownerNumber"
+          if k > 1 then num = "ownerNumber"k
+          L~append("  "self~ownVar(k)"~"opened"("num")")
+        end
+        /* what the other thing must be like, before anything is kept */
+        do r over lst~newRules
+          bad = "\="
+          if r~op == "not" then bad = "="
+          if r~op == "over" then bad = ">"
+          if r~op == "under" then bad = "<"
+          num = "ownerNumber"
+          if r~slot > 1 then num = "ownerNumber"r~slot
+          L~append("  if" self~ownVar(r~slot)"~get("num")~"em~camel(r~field) bad r~value 'then raise syntax 93.900 array("'r~text'")')
+        end
+      end
+      else L~append("  use arg" params)
+      L~append("  thing = ."one"~new("params")")
+      /* dev19: the action on the thing it belongs to; when it refuses, nothing is added */
+      do w over lst~addActs
+        value = ""
+        if w~kind == "number" then value = "," w~value
+        if w~kind == "field" then value = ", thing~"em~camel(w~field~name)
+        num = "ownerNumber"
+        if w~slot > 1 then num = "ownerNumber"w~slot
+        L~append("  "self~ownVar(w~slot)"~act("num', "'em~camel(w~act~name)'"'value")  /*" w~text "*/")
+      end
+      L~append("  number = next")
+      L~append("  next = next + 1")
+      L~append("  things[number] = thing")
+      if closable then L~append("  closedAt[number] = ''")
+      if lst~stamp then do
+        L~append("  now = clock")
+        L~append("  if now == '' then now = .DateTime~new~isoDate~left(19)~translate(' ', 'T')")
+        L~append("  stamps[number] = now")
+      end
+      if lst~owner \== .nil then L~append("  ownerOf[number] = ownerNumber")
+      do k = 2 to lst~owners~items
+        L~append("  ownerOf"k"[number] = ownerNumber"k)
+      end
+      L~append('  said = "'self~saying(lst, "add")'"')
+      L~append("  self~save")
+      L~append("  return number")
+    end
+    if self~has(lst, "change") then do
+      L~append("")
+      L~append("::method change")
+      L~append("  expose things said")
+      L~append("  use arg number," params)
+      L~append("  old = self~"get"(number)")
+      L~append("  thing = ."one"~new("params")")
+      do f over lst~columns
+        if f~initial \== .nil then L~append("  thing~"em~camel(f~name) "= old~"em~camel(f~name))
+      end
+      /* dev18: a changed value can set off a change by itself */
+      if cls~autos~items > 0 then L~append("  thing~settle")
+      L~append("  things[number] = thing")
+      L~append('  said = "'self~saying(lst, "change")'"')
+      L~append("  self~save")
+    end
+    if self~has(lst, "remove") then do
+      L~append("")
+      L~append("::method remove")
+      L~append("  expose things holders plural ownerOf"more)
+      L~append("  use arg number")
+      L~append("  self~get(number)")
+      L~append("  do holder over holders")
+      L~append('    if holder~countOf(number, plural) > 0 then raise syntax 93.900 array("the' cls~name '"number "still has" holder~plural)')
+      L~append("  end")
+      L~append("  ownerOf~remove(number)")
+      if closable then do
+        L~append("  self~forget(number)")
+      end
+      do k = 2 to lst~owners~items
+        L~append("  ownerOf"k"~remove(number)")
+      end
+      L~append("  things~remove(number)")
+      L~append("  self~save")
+    end
+    if closable then do
+      L~append("")
+      L~append("/* the day and the time the" cls~name "was closed; empty while it is open */")
+      L~append("::method closed")
+      L~append("  expose closedAt")
+      L~append("  use arg number")
+      L~append("  self~get(number)")
+      L~append("  return closedAt[number]")
+      L~append("")
+      L~append("::method openThing")
+      L~append("  use arg number")
+      L~append("  thing = self~get(number)")
+      L~append('  if self~closed(number) \== "" then raise syntax 93.900 array("the' cls~name '"number "is closed")')
+      L~append("  return thing")
+      L~append("")
+      L~append("::method forget private")
+      L~append("  expose closedAt")
+      L~append("  use arg number")
+      L~append("  closedAt~remove(number)")
+      L~append("")
+      L~append("/* a closed" cls~name "stays in the list */")
+      L~append("::method closeOne")
+      more2 = ""
+      do k = 2 to nOwn
+        more2 = more2 "owners"k "ownerOf"k
+      end
+      L~append("  expose closedAt holders plural clock said owners ownerOf"more2)
+      L~append("  use arg number")
+      L~append("  thing = self~openThing(number)")
+      L~append("  do holder over holders")
+      L~append('    if holder~openCountOf(number, plural) > 0 then raise syntax 93.900 array("the' cls~name '"number "still has open" holder~plural)')
+      L~append("  end")
+      do w over lst~closeActs
+        value = ""
+        if w~kind == "number" then value = "," w~value
+        if w~kind == "field" then value = ", thing~"em~camel(w~field~name)
+        held = "ownerOf"
+        if w~slot > 1 then held = "ownerOf"w~slot
+        L~append("  "self~ownVar(w~slot)"~act("held"[number], '"em~camel(w~act~name)"'"value")  /*" w~text "*/")
+      end
+      L~append("  now = clock")
+      L~append("  if now == '' then now = .DateTime~new~isoDate~left(19)~translate(' ', 'T')")
+      L~append("  closedAt[number] = now")
+      L~append('  said = "'self~saying(lst, "close")'"')
+      L~append("  self~save")
+    end
+    if lst~owner \== .nil then do
+      L~append("")
+      L~append("/* the numbers of every" cls~name "of one" lst~owner~cls~name", in the order of the list */")
+      L~append("::method of")
+      L~append("  expose ownerOf"more)
+      L~append('  use arg ownerNumber, whose = "'lst~owner~plural'"')
+      L~append("  select")
+      L~append('    when whose == "'lst~owner~plural'" then held = ownerOf')
+      do k = 2 to lst~owners~items
+        L~append('    when whose == "'lst~owners[k]~plural'" then held = ownerOf'k)
+      end
+      L~append('    otherwise raise syntax 93.900 array("a' cls~name 'belongs to no" whose)')
+      L~append("  end")
+      L~append("  out = .array~new")
+      L~append("  do number over self~all")
+      L~append("    if held[number] = ownerNumber then out~append(number)")
+      L~append("  end")
+      L~append("  return out")
+      L~append("")
+      L~append("::method countOf")
+      L~append('  use arg ownerNumber, whose = "'lst~owner~plural'"')
+      L~append("  return self~of(ownerNumber, whose)~items")
+      if self~countsOpen(lst) then do
+        L~append("")
+        L~append("::method openCountOf")
+        L~append('  use arg ownerNumber, whose = "'lst~owner~plural'"')
+        if closable then do
+          L~append("  n = 0")
+          L~append("  do number over self~of(ownerNumber, whose)")
+          L~append("    if self~closed(number) == '' then n = n + 1")
+          L~append("  end")
+          L~append("  return n")
+        end
+        else L~append("  return self~countOf(ownerNumber, whose)")
+      end
+    end
+    /* dev18: a total over the list */
+    do tot over lst~totals
+      L~append("")
+      L~append("/*" tot~text "*/")
+      L~append("::method total"em~pascal(tot~field~name))
+      L~append("  expose things")
+      L~append("  numeric digits 20")
+      L~append("  total = 0")
+      L~append("  do thing over things~allItems")
+      L~append("    total = total + thing~"em~camel(tot~field~name))
+      L~append("  end")
+      L~append("  return total")
+    end
+    /* dev24 */
+    do tot over self~ownerAsks(lst)
+      L~append("")
+      L~append("/*" tot~text "*/")
+      L~append("::method total"em~pascal(tot~field~name)"Of")
+      L~append("  expose things")
+      L~append('  use arg ownerNumber, whose = "'lst~owner~plural'"')
+      L~append("  numeric digits 20")
+      L~append("  total = 0")
+      L~append("  do number over self~of(ownerNumber, whose)")
+      L~append("    total = total + things[number]~"em~camel(tot~field~name))
+      L~append("  end")
+      L~append("  return total")
+    end
+    by = self~shownBy(lst)
+    if by~items > 0 then do
+      L~append("")
+      L~append("/* the numbers of every" cls~name "where the field has the value */")
+      L~append("::method where")
+      L~append("  expose things")
+      L~append("  use arg field, value")
+      L~append("  select")
+      do f over by
+        L~append("    when field == '"em~snake(f~name)"' then nop")
+      end
+      L~append("    otherwise raise syntax 93.900 array('the list cannot be shown by' field)")
+      L~append("  end")
+      L~append("  out = .array~new")
+      L~append("  do number over self~all")
+      L~append("    select")
+      do f over by
+        L~append("      when field == '"em~snake(f~name)"' then is = things[number]~"em~camel(f~name))
+      end
+      L~append("    end")
+      L~append("    if is = value then out~append(number)")
+      L~append("  end")
+      L~append("  return out")
+    end
+    if lst~finds~items > 0 then do
+      L~append("")
+      L~append("/* the numbers of every" cls~name "that has the text in its" lst~finds~toString("L", " or its ")" */")
+      L~append("::method find")
+      L~append("  expose things")
+      L~append("  use arg text")
+      L~append("  out = .array~new")
+      L~append("  do number over self~all")
+      L~append("    thing = things[number]")
+      test = ""
+      sep = ""
+      do field over lst~finds
+        test = test || sep"thing~"em~camel(field)"~caselessPos(text) > 0"
+        sep = " | "
+      end
+      L~append("    if" test "then out~append(number)")
+      L~append("  end")
+      L~append("  return out")
+    end
+    if lst~mark \== .nil then do
+      sign = "="
+      if lst~mark~op == "over" then sign = ">"
+      if lst~mark~op == "under" then sign = "<"
+      L~append("")
+      L~append("/*" lst~mark~text "*/")
+      L~append("::method marked")
+      L~append("  use arg thing")
+      test = ""
+      sep = ""
+      do m over lst~marks
+        sign = "="
+        if m~op == "over" then sign = ">"
+        if m~op == "under" then sign = "<"
+        test = test || sep"thing~"em~camel(m~field) sign m~value
+        sep = " | "
+      end
+      L~append("  return" test)
+    end
+    if lst~stamp then do
+      L~append("")
+      L~append("/* the day and the time the" cls~name "was added */")
+      L~append("::method added")
+      L~append("  expose stamps")
+      L~append("  use arg number")
+      L~append("  self~get(number)")
+      L~append("  return stamps[number]")
+    end
+    /* dev20: the day a thing is due, worked out from the day it was added */
+    if lst~due \== .nil then do
+      days = lst~due~days
+      if lst~due~how == "field" then days = "self~get(number)~"em~camel(lst~due~field~name)
+      L~append("")
+      L~append("/*" lst~due~text". The day, as 2027-01-31. */")
+      L~append("::method due")
+      L~append("  use arg number")
+      L~append('  day = .DateTime~fromIsoDate(self~added(number)~left(10)"T00:00:00.000000")~addDays('days')')
+      L~append("  return day~isoDate~left(10)")
+      L~append("")
+      L~append("/* .true from the day after the day the" cls~name "is due, by the clock of the list */")
+      L~append("::method overdue")
+      L~append("  expose clock")
+      L~append("  use arg number")
+      if closable then L~append("  if self~closed(number) \== '' then return .false")
+      L~append("  now = clock")
+      L~append("  if now == '' then now = .DateTime~new~isoDate")
+      L~append("  return now~left(10) >> self~due(number)")
+    end
+    if lst~actions~items > 0 then do
+      names = ""
+      do act over lst~actions
+        names = names em~camel(act~name)~upper
+      end
+      L~append("")
+      L~append("/* an action of the" cls~name "on one" cls~name "of the list; the list keeps what it changed */")
+      L~append("::method act")
+      L~append("  use arg number, action, ...")
+      L~append('  if wordPos(action~upper, "'names~strip'") == 0 then raise syntax 93.900 array("a' cls~name 'has no action" action)')
+      L~append("  thing = self~"get"(number)")
+      L~append("  thing~sendWith(action, arg(3, 'A'))")
+      L~append("  self~save")
+    end
+    L~append("")
+    L~append('::requires "'mod'.cls"')
+    out~append(em~file(dir || mod"_list.cls", L))
+
+    T = .array~new
+    T~append("/* Test of the list of" lst~plural":" em~header "*/")
+    T~append("checks = 0")
+    mark0 = T~items
+    lead = ""
+    ownNums = ""
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      v = self~ownVar(k)
+      T~append(v "= ."em~pascal(o~cls~name)"List~new("self~memoryOwners(em, o)"'')")
+      T~append(self~ownNum(k) "=" v"~add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+      /* the test puts each value that a rule of a new thing reads */
+      do name over lst~ownerSets[k]~allIndexes~sort
+        T~append(v"~get("self~ownNum(k)")~"em~camel(name) "=" lst~ownerSets[k][name])
+      end
+      if lst~fresh~hasItem(k) then T~append("made"k "= .array~new")
+      lead = lead || v", "
+      ownNums = ownNums || self~ownUse(lst, k)", "
+    end
+    from = T~items + 1
+    if lst~kept then do
+      T~append('path = "test_'fileName'"')
+      T~append("call SysFileDelete path")
+      T~append("store = ."listName"~new("lead"path)")
+    end
+    else T~append("store = ."listName"~new("lead~strip~strip("T", ",")")")
+    T~append('call check store~count == 0, "a new list is empty"')
+    do tot over lst~totals
+      T~append('call check store~total'em~pascal(tot~field~name)' = 0, "the total of the' tot~field~name 'of an empty list is 0"')
+    end
+    f1 = lst~given[1]
+    a1 = em~camel(f1~name)
+    if self~has(lst, "add") then do
+      do n = 1 to 3
+        T~append("n"n "= store~add("self~row(lst, lst~rows[n])")")
+      end
+      T~append('call check store~count == 3, "three' lst~plural 'were added"')
+      do tot over lst~totals
+        if \tot~given then iterate
+        at = 0
+        k = 0
+        do g over lst~given
+          k = k + 1
+          if g == tot~field then at = k
+        end
+        T~append('call check store~total'em~pascal(tot~field~name) '= ('lst~rows[1][at] "+" lst~rows[2][at] "+" lst~rows[3][at]'), "the total of the' tot~field~name 'is the sum of the three"')
+      end
+      /* dev24 */
+      do sw over lst~shows~union(self~asArray(lst~only))
+        T~append("found = 0")
+        T~append("do n over store~all")
+        T~append("  if store~get(n)~"em~camel(sw~field~name) "=" sw~value "then found = found + 1")
+        T~append("end")
+        T~append("call check store~where('"em~snake(sw~field~name)"'," sw~value")~items == found, " || '"the list shows the' lst~plural 'where the' sw~field~name 'is' sw~word'"')
+      end
+      /* dev19: the action that an add does on the other thing */
+      do w over lst~addActs
+        v = self~ownVar(w~slot)
+        do name over w~expect~allIndexes~sort
+          T~append("call check" v"~get(made"w~slot"[1])~"em~camel(name) "=" w~expect[name]"," '"to add a' cls~name "did '"w~act~name"' on its" w~owner~cls~name": the" name "is" w~expect[name]'"')
+        end
+        if w~twice then do
+          nums = ""
+          do j = 1 to lst~owners~items
+            if j == w~slot then nums = nums"made"j"[1], "
+            else nums = nums || self~ownUse(lst, j)", "
+          end
+          T~append('call check refused(store, "@ADD@",' nums || self~row(lst, lst~rows[1])"), ""'"w~act~name"' refuses a second time, so a second" cls~name "of the same" w~owner~cls~name 'is refused"')
+          T~append('call check store~count == 3, "and it is not in the list"')
+        end
+      end
+      T~append('call check n1 < n2 & n2 < n3, "each' cls~name 'has a number of its own"')
+      T~append('shown = store~all~toString("L", " ")')
+      select
+        when lst~order == "newest" then T~append('call check shown == n3 n2 n1, "the newest' cls~name 'comes first"')
+        when lst~order == "oldest" then T~append('call check shown == n1 n2 n3, "the oldest' cls~name 'comes first"')
+        otherwise do
+          fo = em~camel(lst~orderField)
+          less = ">"
+          do f over lst~columns
+            if f~name == lst~orderField & f~type == "text" then less = ">>"
+          end
+          T~append("ordered = .true")
+          T~append("numbers = store~all")
+          T~append("do i = 2 to numbers~items")
+          T~append("  if store~get(numbers[i - 1])~"fo less "store~get(numbers[i])~"fo "then ordered = .false")
+          T~append("end")
+          T~append('call check ordered, "the list is in the order of the' lst~orderField'"')
+        end
+      end
+      i = 0
+      do f over lst~given
+        i = i + 1
+        T~append("call check store~get(n2)~"em~camel(f~name) "==" self~lit(f, lst~rows[2][i])', "the' f~name 'that was added is read back"')
+      end
+      do f over lst~columns
+        if f~initial \== .nil then T~append("call check store~get(n1)~"em~camel(f~name) "=" f~initial', "a new' cls~name 'starts with a' f~name 'of' f~initial'"')
+      end
+      if lst~bad \== .nil then do
+        T~append('call check refused(store, "add",' self~row(lst, lst~bad)'), "refused:' lst~badText'"')
+        T~append('call check store~count == 3, "a refused' cls~name 'is not in the list"')
+      end
+      do f over lst~given
+        if f~type == "text" then do
+          if f~minLen > 0 then do
+            row = lst~rows[1]~copy
+            k = 0
+            do g over lst~given
+              k = k + 1
+              if g == f then row[k] = "  "
+            end
+            T~append('call check refused(store, "add",' self~row(lst, row)'), "refused: a' f~name 'of blanks only"')
+          end
+        end
+      end
+      if self~has(lst, "change") then do
+        T~append("store~change(n2," self~row(lst, lst~rows[4])")")
+        i = 0
+        do f over lst~given
+          i = i + 1
+          T~append("call check store~get(n2)~"em~camel(f~name) "==" self~lit(f, lst~rows[4][i])', "the' f~name 'was changed"')
+        end
+        T~append("call check store~get(n1)~"a1 "==" self~lit(f1, lst~rows[1][1])', "the other' lst~plural 'were not changed"')
+        if lst~bad \== .nil then do
+          T~append('call check refused(store, "change", n2,' self~row(lst, lst~bad)'), "a change is refused:' lst~badText'"')
+          T~append("call check store~get(n2)~"a1 "==" self~lit(f1, lst~rows[4][1])', "a refused change changes nothing"')
+        end
+        T~append('call check refused(store, "change", n3 + 50,' self~row(lst, lst~rows[4])'), "a' cls~name 'that is not there cannot be changed"')
+        T~append('call check store~count == 3, "a change adds nothing"')
+      end
+      if self~has(lst, "remove") then do
+        T~append("store~remove(n1)")
+        T~append('call check store~count == 2, "one' cls~name 'was removed"')
+        T~append('call check refused(store, "get", n1), "the removed' cls~name 'is gone"')
+        T~append('call check refused(store, "remove", n1), "it cannot be removed twice"')
+        T~append('call check store~all~hasItem(n3), "the others stay"')
+      end
+      do field over lst~finds
+        k = 0
+        at = 0
+        do g over lst~given
+          k = k + 1
+          if g~name == field then at = k
+        end
+        if at == 0 then iterate
+        T~append('call check store~find("'lst~rows[3][at]~substr(2)'")~hasItem(n3), "a' cls~name 'is found by a part of its' field'"')
+        T~append('call check store~find("no such text anywhere")~items == 0, "nothing is found when no' cls~name 'has the text"')
+      end
+      if lst~mark \== .nil then do
+        edge = lst~mark~value
+        yes = edge
+        if lst~mark~op == "over" then yes = edge + 1
+        if lst~mark~op == "under" then yes = edge - 1
+        no = edge
+        if lst~mark~op == "is" then no = edge + 1
+        T~append("thing = store~get(n3)~copy")
+        T~append("thing~"em~camel(lst~mark~field) "=" yes)
+        T~append('call check store~marked(thing), "marked: the' lst~mark~field 'is' yes'"')
+        T~append("thing~"em~camel(lst~mark~field) "=" no)
+        T~append('call check \store~marked(thing), "not marked: the' lst~mark~field 'is' no'"')
+      end
+      k = 0
+      do o over lst~owners
+        k = k + 1
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == k then nums = nums || self~ownNum(j) "+ 50, "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        whose = ""
+        if k > 1 then whose = ', "'o~plural'"'
+        T~append('call check refused(store, "@ADD@",' nums || self~row(lst, lst~rows[1])'), "a' cls~name 'cannot belong to a' o~cls~name 'that is not there"')
+        if lst~fresh~hasItem(k) then do
+          T~append("found = 0")
+          T~append("do n over made"k)
+          T~append('  found = found + store~countOf(n' || whose')')
+          T~append("end")
+          T~append('call check found == store~count, "every' cls~name 'is found by the number of its' o~cls~name'"')
+          if self~has(o, "remove") then T~append('call check refused('self~ownVar(k)', "remove", made'k'[3]), "a' o~cls~name 'that still has' lst~plural 'cannot be removed"')
+        end
+        else do
+          T~append('call check store~countOf('self~ownNum(k) || whose') == store~count, "every' cls~name 'of the' o~cls~name 'is found by its number"')
+          if self~has(o, "remove") then T~append('call check store~count == 0 | refused('self~ownVar(k)', "remove",' self~ownNum(k)'), "a' o~cls~name 'that still has' lst~plural 'cannot be removed"')
+        end
+      end
+      do j = 1 to lst~owners~items
+        o = lst~owners[j]
+        do tot over o~ownerTotals
+          if tot~kid~cls~name \== cls~name then iterate
+          whose = ""
+          if j > 1 then whose = ', "'o~plural'"'
+          if lst~fresh~hasItem(j) then T~append("p42These = made"j)
+          else T~append("p42These = .array~of("self~ownNum(j)")")
+          T~append("found = 0")
+          T~append("do n over p42These")
+          T~append("  found = found + store~total"em~pascal(tot~field~name)"Of(n"whose")")
+          T~append("end")
+          T~append("every = 0")
+          T~append("do n over store~all")
+          T~append("  every = every + store~get(n)~"em~camel(tot~field~name))
+          T~append("end")
+          T~append('call check found = every, "the totals of the' o~plural 'add up to the total of them all"')
+        end
+      end
+      if lst~owners~items > 1 then T~append('call check refused(store, "countOf", nO, "no such list"), "a' cls~name 'belongs to no list of that name"')
+      /* dev18: what the other thing must be like before a new thing is added */
+      do r over lst~newRules
+        if r~breaks == .nil then iterate
+        v = self~ownVar(r~slot)
+        nums = ""
+        do j = 1 to lst~owners~items
+          if j == r~slot then nums = nums"nB, "
+          else nums = nums || self~ownUse(lst, j)", "
+        end
+        T~append("nB =" v"~add("self~memoryNums(r~owner, v) || self~row(r~owner, r~owner~rows[1])")")
+        do name over lst~ownerSets[r~slot]~allIndexes~sort
+          T~append(v"~get(nB)~"em~camel(name) "=" lst~ownerSets[r~slot][name])
+        end
+        T~append("was = store~count")
+        T~append('nOk = store~@ADD@('nums || self~row(lst, lst~rows[1])')')
+        T~append('call check store~count == was + 1, "added: the' r~field 'of the' r~owner~cls~name 'is' lst~ownerSets[r~slot][r~field]'"')
+        T~append(v"~get(nB)~"em~camel(r~field) "=" r~breaks)
+        T~append('call check refused(store, "@ADD@",' nums || self~row(lst, lst~rows[1])'), "refused:' r~text'"')
+        T~append('call check store~count == was + 1, "a refused' cls~name 'is not in the list"')
+      end
+      if lst~stamp then do
+        T~append('store~clock = "2027-01-02 03:04:05"')
+        T~append("nS = store~add("self~row(lst, lst~rows[1])")")
+        T~append('call check store~added(nS) == "2027-01-02 03:04:05", "the day and the time it was added are remembered"')
+        if lst~due \== .nil then do
+          d = lst~due
+          T~append('call check store~due(nS) == "'d~dueOn[1]'", "added on' d~addedOn[1]', due' d~sample 'days after:' d~dueOn[1]'"')
+          T~append('store~clock = "'d~dueOn[1] '23:59:59"')
+          T~append('call check \store~overdue(nS), "on the day it is due a' cls~name 'is not overdue"')
+          T~append('store~clock = "'d~after '00:00:00"')
+          T~append('call check store~overdue(nS), "the day after, it is overdue"')
+          T~append('store~clock = "'d~addedOn[2] '23:59:59"')
+          T~append("nY = store~add("self~row(lst, lst~rows[1])")")
+          T~append('call check store~due(nY) == "'d~dueOn[2]'", "added on the last day of a year, due' d~sample 'days after:' d~dueOn[2]'"')
+          T~append('call check refused(store, "due", nY + 50), "a' cls~name 'that is not there has no day it is due"')
+          T~append('store~clock = "2027-01-02 03:04:05"')
+        end
+        if self~has(lst, "change") then do
+          T~append('store~clock = "2028-01-01 00:00:00"')
+          T~append("store~change(nS," self~row(lst, lst~rows[2])")")
+          T~append('call check store~added(nS) == "2027-01-02 03:04:05", "a change leaves the day it was added"')
+        end
+        T~append('store~clock = ""')
+        T~append("nN = store~add("self~row(lst, lst~rows[1])")")
+        T~append('call check store~added(nN)~length == 19 & store~added(nN)~left(2) == "20", "with no clock given, the day and time come from the machine"')
+      end
+      if lst~says~hasIndex("add") then do
+        T~append("nT = store~add("self~row(lst, lst~rows[1])")")
+        T~append('call check store~said == "'lst~says["add"]'", "after an add the list says:' lst~says["add"]'"')
+      end
+      do act over lst~actions
+        if act~args~items \== 1 then iterate
+        T~append("nA = store~add("self~row(lst, lst~rows[1])")")
+        held = ""
+        now = ""
+        do f over lst~columns
+          if f~initial \== .nil then do
+            held = held "store~get(nA)~"em~camel(f~name)
+            now = held
+          end
+        end
+        T~append("held =" held~strip)
+        T~append('was = refused(store, "act", nA, "'em~camel(act~name)'", 1)')
+        T~append("now =" held~strip)
+        T~append('call check was == (now == held), "'act~name': the list keeps what the action changed, and nothing when it is refused"')
+        T~append('call check refused(store, "act", nA + 50, "'em~camel(act~name)'", 1), "'act~name' on a' cls~name 'that is not there is refused"')
+      end
+      if lst~actions~items > 0 then T~append('call check refused(store, "act", 1, "nosuchaction"), "an action the' cls~name 'does not have is refused"')
+      if self~countsOpen(lst) & (lst~closable | nOwn > 0) then self~closeSteps(em, lst, T)
+      if lst~kept then do
+        if f1~type == "text" then do
+          T~append("/* a text with a tab, a line end and the mark in it comes back as it was */")
+          T~append('odd = "a" || d2c(9) || "b\c" || d2c(10) || "d"')
+          rowOdd = ""
+          sep = ""
+          k = 0
+          do f over lst~given
+            k = k + 1
+            if k == 1 then rowOdd = "odd"
+            else rowOdd = rowOdd", "self~lit(f, lst~rows[1][k])
+          end
+          if f1~maxLen >= 7 then T~append("nOdd = store~add("rowOdd")")
+        end
+        held = "store~get(number)~"a1
+        if closable then held = held '|| "/" || store~closed(number)'
+        T~append('before = ""')
+        T~append("do number over store~all")
+        T~append('  before = before number || ":" ||' held)
+        T~append("end")
+        T~append("store = ."listName"~new("lead"path)")
+        T~append('after = ""')
+        T~append("do number over store~all")
+        T~append('  after = after number || ":" ||' held)
+        T~append("end")
+        T~append('call check after == before, "the list is kept: it is read back from the file as it was"')
+        T~append("n4 = store~add("self~row(lst, lst~rows[1])")")
+        T~append('call check n4 > n3, "a number is not used twice, also after the program stopped"')
+        T~append("call SysFileDelete path")
+      end
+    end
+    do k = from to T~items
+      if lst~owner \== .nil then T[k] = T[k]~changestr("store~add(", "store~add("ownNums)~changestr('refused(store, "add",', 'refused(store, "add",' ownNums~strip)
+      T[k] = T[k]~changestr("@ADD@", "add")
+    end
+    T~append('say "PASS oorexx list:" checks "checks"')
+    T~append("exit 0")
+    T~append("")
+    T~append("check: procedure expose checks")
+    T~append("  use arg ok, what")
+    T~append("  if \ok then do")
+    T~append('    say "FAIL" what')
+    T~append("    exit 1")
+    T~append("  end")
+    T~append("  checks = checks + 1")
+    T~append("  return")
+    k = 0
+    do o over lst~owners
+      k = k + 1
+      if \lst~fresh~hasItem(k) then iterate
+      v = self~ownVar(k)
+      T~append("")
+      T~append("/* a new" o~cls~name "for each" cls~name "of the test: to add a" cls~name "does an action on it */")
+      T~append("own"k": procedure expose" v "made"k)
+      T~append("  number =" v"~add("self~memoryNums(o, v) || self~row(o, o~rows[1])")")
+      do name over lst~ownerSets[k]~allIndexes~sort
+        T~append("  "v"~get(number)~"em~camel(name) "=" lst~ownerSets[k][name])
+      end
+      T~append("  made"k"~append(number)")
+      T~append("  return number")
+    end
+    T~append("")
+    T~append("/* .true when the list refused the message */")
+    T~append("::routine refused")
+    T~append("  use arg store, message, ...")
+    T~append("  signal on syntax")
+    T~append("  store~sendWith(message, arg(3, 'A'))")
+    T~append("  return .false")
+    T~append("syntax:")
+    T~append('  if condition("O")~code == 93.900 then return .true')
+    T~append('  say "unexpected condition" rc "at line" sigl":" condition("C") condition("D")')
+    T~append("  return .false")
+    T~append("")
+    T~append('::requires "'mod'_list.cls"')
+    seenReq = .array~new
+    todo = .queue~new
+    do o over lst~owners
+      todo~queue(o)
+    end
+    do while todo~items > 0
+      o = todo~pull
+      if seenReq~hasItem(o) then iterate
+      seenReq~append(o)
+      T~append('::requires "'em~snake(o~cls~name)'_list.cls"')
+      do oo over o~owners
+        todo~queue(oo)
+      end
+    end
+    out~append(em~file(dir"test_"mod"_list.rex", T))
+    em~addRun(dir, "rexx test_"mod"_list.rex")
+  end
+
+/* --------------------------------------------------------------------- rpg3 */
+/* Records: a physical file with a key for the things, one more with a single
+   record for the next number and the count, a display file, and an RPG III
+   program that works on one record at a time (WRITE, CHAIN, UPDAT, DELET,
+   SETGT, READ).  Run as it stands on AlchemyOS4. */
+
+::class P42ListRpg3 public subclass P42ListBase
+
+::method emit
+  use arg c, em, out
+  do lst over c~lists
+    cls = lst~cls
+    em~freshNames
+    library = "P42"
+    if cls~package \== "" then library = cls~package~upper~space(0)~left(10)~strip
+    base = cls~name~upper~space(0)~translate("", "_")~space(0)~left(5)~strip
+    pf = base"P"
+    pfRec = base"PR"
+    nf = base"N"
+    nfRec = base"NR"
+    display = base"LD"
+    dRec = base"LR"
+    program = base"L"
+    do word over .array~of("NUM", "SNUM", "SCNT", "NEXTNO", "CNT", "CHECK", "COUNT")
+      em~reserve(word)
+    end
+    title = self~title(lst)
+    /* the columns: a name of six letters, a width, and what RPG III can hold */
+    cols = .array~new
+    row = 5
+    do f over lst~columns
+      col = .directory~new
+      col~f = f
+      col~name = em~short(f~name)
+      col~work = em~short("w" || f~name)
+      col~given = (f~initial == .nil)
+      col~text = (f~type == "text")
+      if col~text then do
+        col~length = f~maxLen
+        if col~length > 256 then do
+          col~length = 256
+          em~notes~append("list of" lst~plural": '"f~name"' is" f~maxLen "letters in the statements; a character field of RPG III holds 256 at most, so it is 256 here.")
+        end
+        col~decimals = ""
+        col~rows = (col~length + 75) % 76
+      end
+      else do
+        col~decimals = 0
+        col~length = 9
+        if c~ranges~hasIndex(f~name) then do
+          v = c~ranges[f~name]
+          col~decimals = v~places
+          col~length = em~wholeDigits(v) + v~places
+          col~low = v~low
+          col~high = v~high
+          col~signed = (v~low < 0)
+        end
+        col~rows = 1
+      end
+      cols~append(col)
+    end
+
+    /* ---- the physical files */
+    P = .array~new
+    P~append("     A*" em~header)
+    P~append("     A* Physical file" pf": one record for each" cls~name".")
+    P~append("     A                                      UNIQUE")
+    P~append(em~dds("", "R", pfRec, "", "", "", "", "", ""))
+    P~append(self~pfField("NUM", 7, 0))
+    do col over cols
+      P~append(self~pfField(col~name, col~length, col~decimals))
+    end
+    key = ""
+    if lst~order == "newest" then key = "DESCEND"
+    P~append(em~dds("", "K", "NUM", "", "", "", "", "", key))
+    if lst~order == "field" then em~notes~append("list of" lst~plural": the order of the" lst~orderField "needs a logical file, which AlchemyOS4 does not model; the records come in the order of their numbers.")
+    out~append(em~file(library"/"pf".pf", P))
+    N = .array~new
+    N~append("     A*" em~header)
+    N~append("     A* Physical file" nf": one record, the next number and the count.")
+    N~append(em~dds("", "R", nfRec, "", "", "", "", "", ""))
+    N~append(self~pfField("NEXTNO", 7, 0))
+    N~append(self~pfField("CNT", 7, 0))
+    out~append(em~file(library"/"nf".pf", N))
+
+    /* ---- the display file */
+    D = .array~new
+    D~append("     A*" em~header)
+    D~append("     A* Display file" display": one" cls~name "at a time, format" dRec".")
+    D~append("     A                                      DSPSIZ(24 80 *DS3)")
+    D~append(em~dds("", "R", dRec, "", "", "", "", "", ""))
+    D~append("     A                                      CA03(03 'Exit')")
+    D~append("     A                                      CF05(05 'Show')")
+    keys = "F3=Exit F5=Show"
+    if self~has(lst, "add") then do
+      D~append("     A                                      CF06(06 'Add')")
+      keys = keys "F6=Add"
+    end
+    D~append("     A                                      CF08(08 'Next')")
+    keys = keys "F8=Next"
+    if self~has(lst, "change") then do
+      D~append("     A                                      CF10(10 'Change')")
+      keys = keys "F10=Change"
+    end
+    if self~has(lst, "remove") then do
+      D~append("     A                                      CF11(11 'Remove')")
+      keys = keys "F11=Remove"
+    end
+    em~constant(D, "", 1, max(2, (80 - title~length) % 2 + 1), title)
+    D~append(em~dds("", "", "", "", "", "", 3, 5, "'Number:'"))
+    D~append(em~dds("", "", "SNUM", 7, 0, "B", 3, 24, "EDTCDE(Z)"))
+    plural = lst~plural~left(1)~upper || lst~plural~substr(2)
+    D~append(em~dds("", "", "", "", "", "", 3, 42, "'"plural":'"))
+    D~append(em~dds("", "", "SCNT", 7, 0, "O", 3, 62, "EDTCDE(1)"))
+    ind = 40
+    do col over cols
+      lab = self~label(cls, col~f~name)
+      if row + col~rows > 20 then do
+        em~notes~append("list of" lst~plural": '"col~f~name"' has no room on the screen of 24 rows; it is kept in the record and not shown.")
+        col~row = 0
+        iterate
+      end
+      D~append(em~dds("", "", "", "", "", "", row, 5, "'"lab":'"))
+      usage = "O"
+      if col~given then usage = "B"
+      if col~text then do
+        col~row = row + 1
+        col~col = 5
+        word = ""
+        if col~given then word = "CHECK(LC)"
+        D~append(em~dds("", "", col~name, col~length, "", usage, row + 1, 5, word))
+        row = row + 1 + col~rows + 1
+      end
+      else do
+        col~row = row
+        col~col = 24
+        code = "EDTCDE(1)"
+        if col~signed == .true then code = "EDTCDE(L)"
+        D~append(em~dds("", "", col~name, col~length, col~decimals, usage, row, 24, code))
+        row = row + 2
+      end
+      if col~given then do
+        ind = ind + 1
+        col~ind = ind
+        said = ""
+        if col~text then do
+          if col~f~minLen > 0 then said = em~sentence("the" col~f~name "must be from" col~f~minLen "to" col~length "letters")
+          if col~f~minLen > 1 then em~notes~append("list of" lst~plural": an empty '"col~f~name"' is refused; one that is shorter than" col~f~minLen "letters is not refused in RPG III yet.")
+        end
+        else if col~low \== .nil then said = em~sentence("the" col~f~name "must be from" col~low "to" col~high)
+        col~said = said
+        if said \== "" then em~constant(D, ind, 22, 2, said)
+      end
+    end
+    noSuch = "There is no" cls~name "with that number"
+    em~constant(D, 60, 22, 2, noSuch)
+    words = .directory~new
+    words["add"] = "Added"
+    words["change"] = "Changed"
+    words["remove"] = "Removed"
+    do op over lst~says~allIndexes
+      words[op] = lst~says[op]~left(76)~strip
+    end
+    em~constant(D, 61, 22, 2, words["add"])
+    em~constant(D, 62, 22, 2, words["change"])
+    em~constant(D, 63, 22, 2, words["remove"])
+    if lst~stamp then em~notes~append("list of" lst~plural": the day and the time a" cls~name "was added are not derived in RPG III yet.")
+    do own over lst~owners
+      em~notes~append("list of" lst~plural": that a" cls~name "belongs to a" own~cls~name "is not derived in RPG III yet; the two files stand alone.")
+    end
+    if lst~newRules~items > 0 then em~notes~append("list of" lst~plural": the rules of a new" cls~name "that read the thing it belongs to are not derived in RPG III yet.")
+    if lst~only \== .nil | lst~shows~items > 0 | lst~ownerTotals~items > 0 then em~notes~append("list of" lst~plural": to show by a value, and a total for each owner, are not derived in RPG III yet.")
+    if lst~totals~items > 0 then em~notes~append("list of" lst~plural": the total over the list is not derived in RPG III yet.")
+    if lst~due \== .nil then em~notes~append("list of" lst~plural": the day a" cls~name "is due is not derived in RPG III yet.")
+    if lst~addActs~items > 0 then em~notes~append("list of" lst~plural": the action that an add does on the thing it belongs to is not derived in RPG III yet.")
+    if lst~closable then em~notes~append("list of" lst~plural": to close a" cls~name "is not derived in RPG III yet.")
+    if lst~finds~items > 0 | lst~mark \== .nil then em~notes~append("list of" lst~plural": to find and to mark are not derived in RPG III yet.")
+    if lst~actions~items > 0 then em~notes~append("list of" lst~plural": actions on a" cls~name "of the list are not derived in RPG III yet; they are on the screen of one" cls~name".")
+    em~constant(D, "", 24, 2, keys)
+    out~append(em~file(library"/"display".dspf", D))
+
+    /* ---- the program */
+    R = .array~new
+    R~append("      *" em~header)
+    R~append("      * Program" program": the list of" lst~plural", in the records of" pf". RPG III.")
+    R~append("     F"display~left(7)" CF  E                    WORKSTN")
+    R~append("     F"pf~left(7)" UF  E           K        DISK                      A")
+    R~append("     F"nf~left(7)" UF  E                    DISK                      A")
+    off = ""
+    do col over cols
+      if col~ind \== .nil then off = off || col~ind
+    end
+    R~append(em~calc("", "EXSR", "COUNT"))
+    R~append(em~calc("*IN03", "DOWEQ", "'0'"))
+    R~append(em~calc("", "Z-ADD", "CNT", "SCNT"))
+    R~append(em~calc("", "EXFMT", dRec))
+    do while off \== ""
+      R~append(em~calc("", "SETOF", "", "", "", "", off~left(6)))
+      off = off~substr(7)
+    end
+    R~append(em~calc("", "SETOF", "", "", "", "", "406061"))
+    R~append(em~calc("", "SETOF", "", "", "", "", "6263"))
+    if self~has(lst, "add") then do
+      R~append("      * F6: add, with the next number")
+      R~append(em~calc("*IN06", "IFEQ", "'1'"))
+      R~append(em~calc("", "EXSR", "CHECK"))
+      R~append(em~calc("*IN40", "IFEQ", "'0'"))
+      R~append(em~calc("1", "CHAIN", nfRec, "", "", "", "52"))
+      R~append(em~calc("", "Z-ADD", "NEXTNO", "NUM"))
+      do col over cols
+        if \col~given then R~append(em~calc("", "Z-ADD", col~f~initial, col~name))
+      end
+      R~append(em~calc("", "WRITE", pfRec))
+      R~append(em~calc("", "ADD", "1", "NEXTNO"))
+      R~append(em~calc("", "ADD", "1", "CNT"))
+      R~append(em~calc("", "UPDAT", nfRec))
+      R~append(em~calc("", "Z-ADD", "NUM", "SNUM"))
+      R~append(em~calc("", "SETON", "", "", "", "", "61"))
+      R~append(em~calc("", "END", ""))
+      R~append(em~calc("", "END", ""))
+    end
+    if self~has(lst, "change") then do
+      R~append("      * F10: change the record; the typed values are kept over the read")
+      R~append(em~calc("*IN10", "IFEQ", "'1'"))
+      R~append(em~calc("", "EXSR", "CHECK"))
+      R~append(em~calc("*IN40", "IFEQ", "'0'"))
+      do col over cols
+        if \col~given then iterate
+        if col~text then R~append(em~calc("", "MOVE", col~name, col~work, col~length))
+        else R~append(em~calc("", "Z-ADD", col~name, col~work, col~length, col~decimals))
+      end
+      R~append(em~calc("SNUM", "CHAIN", pfRec, "", "", "", "50"))
+      R~append(em~calc("*IN50", "IFEQ", "'1'"))
+      R~append(em~calc("", "SETON", "", "", "", "", "60"))
+      R~append(em~calc("", "END", ""))
+      do col over cols
+        if \col~given then iterate
+        if col~text then R~append(em~calc("", "MOVE", col~work, col~name))
+        else R~append(em~calc("", "Z-ADD", col~work, col~name))
+      end
+      R~append(em~calc("*IN50", "IFEQ", "'0'"))
+      R~append(em~calc("", "UPDAT", pfRec))
+      R~append(em~calc("", "SETON", "", "", "", "", "62"))
+      R~append(em~calc("", "END", ""))
+      R~append(em~calc("", "END", ""))
+      R~append(em~calc("", "END", ""))
+    end
+    if self~has(lst, "remove") then do
+      R~append("      * F11: remove the record with the number")
+      R~append(em~calc("*IN11", "IFEQ", "'1'"))
+      R~append(em~calc("SNUM", "CHAIN", pfRec, "", "", "", "50"))
+      R~append(em~calc("*IN50", "IFEQ", "'1'"))
+      R~append(em~calc("", "SETON", "", "", "", "", "60"))
+      R~append(em~calc("", "ELSE", ""))
+      R~append(em~calc("", "DELET", pfRec))
+      R~append(em~calc("1", "CHAIN", nfRec, "", "", "", "52"))
+      R~append(em~calc("", "SUB", "1", "CNT"))
+      R~append(em~calc("", "UPDAT", nfRec))
+      do col over cols
+        if col~text then R~append(em~calc("", "MOVE", "*BLANKS", col~name))
+        else R~append(em~calc("", "Z-ADD", "0", col~name))
+      end
+      R~append(em~calc("", "SETON", "", "", "", "", "63"))
+      R~append(em~calc("", "END", ""))
+      R~append(em~calc("", "END", ""))
+    end
+    R~append("      * F5: show the record with the number")
+    R~append(em~calc("*IN05", "IFEQ", "'1'"))
+    R~append(em~calc("SNUM", "CHAIN", pfRec, "", "", "", "50"))
+    R~append(em~calc("*IN50", "IFEQ", "'1'"))
+    R~append(em~calc("", "SETON", "", "", "", "", "60"))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("", "END", ""))
+    R~append("      * F8: the next record of the list; behind the last one, the first")
+    R~append(em~calc("*IN08", "IFEQ", "'1'"))
+    R~append(em~calc("SNUM", "SETGT", pfRec))
+    R~append(em~calc("", "READ", pfRec, "", "", "", "    51"))
+    R~append(em~calc("*IN51", "IFEQ", "'1'"))
+    R~append(em~calc("*LOVAL", "SETLL", pfRec))
+    R~append(em~calc("", "READ", pfRec, "", "", "", "    51"))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("*IN51", "IFEQ", "'0'"))
+    R~append(em~calc("", "Z-ADD", "NUM", "SNUM"))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("", "SETON", "", "", "", "", "LR"))
+    R~append("      * the record with the next number and the count; made when it is not there")
+    R~append(em~calc("COUNT", "BEGSR", ""))
+    R~append(em~calc("1", "CHAIN", nfRec, "", "", "", "52"))
+    R~append(em~calc("*IN52", "IFEQ", "'1'"))
+    R~append(em~calc("", "Z-ADD", "1", "NEXTNO"))
+    R~append(em~calc("", "Z-ADD", "0", "CNT"))
+    R~append(em~calc("", "WRITE", nfRec))
+    R~append(em~calc("", "END", ""))
+    R~append(em~calc("", "ENDSR", ""))
+    R~append("      * the rules of the given values; the first broken one is said")
+    R~append(em~calc("CHECK", "BEGSR", ""))
+    do col over cols
+      if \col~given | col~said == "" then iterate
+      R~append(em~calc("*IN40", "IFEQ", "'0'"))
+      if col~text then do
+        R~append(em~calc(col~name, "IFEQ", "*BLANKS"))
+        R~append(em~calc("", "SETON", "", "", "", "", col~ind"40"))
+        R~append(em~calc("", "END", ""))
+      end
+      else do
+        R~append(em~calc(col~name, "IFLT", col~low))
+        R~append(em~calc("", "SETON", "", "", "", "", col~ind"40"))
+        R~append(em~calc("", "END", ""))
+        R~append(em~calc(col~name, "IFGT", col~high))
+        R~append(em~calc("", "SETON", "", "", "", "", col~ind"40"))
+        R~append(em~calc("", "END", ""))
+      end
+      R~append(em~calc("", "END", ""))
+    end
+    R~append(em~calc("", "ENDSR", ""))
+    out~append(em~file(library"/"program".rpg", R))
+
+    /* ---- the test, on AlchemyOS4 */
+    T = .array~new
+    T~append("/* Test of" program", its records in" pf "and its screen" display "on AlchemyOS4:" em~header "*/")
+    T~append("signal on syntax")
+    T~append('root = SysTempFileName("/tmp/p42-os4-??????")')
+    T~append("s = .As400System~new(root)")
+    T~append('j = s~newJob("D", "QSECOFR")')
+    T~append('made = s~attach(j, "'library'", "'library'")~toString')
+    T~append('if made~pos("NOT created") > 0 | made~pos("'program' *PGM") == 0 | made~pos("'pf' *FILE") == 0 then do')
+    T~append("  say made")
+    T~append('  say "FAIL a file or the program is not created"')
+    T~append("  exit 1")
+    T~append("end")
+    T~append('w = .As400Session~new(s, "DSP01")')
+    T~append('ignore = w~send("USER=QSECOFR")')
+    T~append('ignore = w~send("CMDLINE=CHGCURLIB' library'")')
+    T~append("checks = 0")
+    T~append('if w~state == "PROGRAM" then ignore = w~send("F3")')
+    T~append('ignore = w~send("CMDLINE=CALL' program'")')
+    T~append('call check w~state == "PROGRAM", "the program runs", w')
+    T~append('call check count(w) = 0, "a new list is empty", w')
+    first = .nil
+    do col over cols
+      if first == .nil & col~given & col~row > 0 then first = col
+    end
+    if self~has(lst, "add") & first \== .nil then do
+      do n = 1 to 3
+        T~append('answer = w~send("'self~typed(lst, cols, lst~rows[n])'; F6")')
+        T~append('call check said(w, "'words["add"]'") & number(w) = 'n', "'cls~name n 'is added and gets the number' n'", w')
+      end
+      T~append('call check count(w) = 3, "three' lst~plural 'were added", w')
+      T~append('answer = w~send("SNUM=2; F5")')
+      i = 0
+      do col over cols
+        if \col~given then do
+          if col~row > 0 then T~append('call check shown(w,' col~row',' col~col') =' col~f~initial', "a new' cls~name 'starts with a' col~f~name 'of' col~f~initial'", w')
+          iterate
+        end
+        i = i + 1
+        if col~row == 0 then iterate
+        if col~text then T~append('call check text(w,' col~row',' col~col',' col~length') == "'lst~rows[2][i]'", "the' col~f~name 'that was added is read back from its record", w')
+        else T~append('call check shown(w,' col~row',' col~col') =' lst~rows[2][i]', "the' col~f~name 'that was added is read back from its record", w')
+      end
+      /* the order of the list, by F8 from the first record */
+      T~append('answer = w~send("SNUM=0; F8")')
+      T~append('order = number(w)')
+      T~append('answer = w~send("F8")')
+      T~append('order = order number(w)')
+      T~append('answer = w~send("F8")')
+      T~append('order = order number(w)')
+      if lst~order == "newest" then T~append('call check order == "3 2 1", "the newest' cls~name 'comes first", w')
+      else if lst~order == "oldest" then T~append('call check order == "1 2 3", "the oldest' cls~name 'comes first", w')
+      else T~append('call check order == "1 2 3", "the records come in the order of their numbers", w')
+      /* a broken rule */
+      i = 0
+      do col over cols
+        if \col~given then iterate
+        i = i + 1
+        if col~row == 0 | col~said == "" then iterate
+        row = lst~rows[1]~copy
+        if col~text then row[i] = ""
+        else row[i] = col~high + 1
+        if \col~text then do
+          /* a number over the limit may not fit the field at all: the field refuses it then */
+          if (col~high + 1)~length > col~length - col~decimals then iterate
+        end
+        T~append('answer = w~send("'self~typed(lst, cols, row)'; F6")')
+        T~append('call check said(w, "'col~said'") & count(w) = 3, "refused, and not in the list:' col~said'", w')
+      end
+      if self~has(lst, "change") then do
+        T~append('answer = w~send("SNUM=2;' self~typed(lst, cols, lst~rows[4])'; F10")')
+        T~append('call check said(w, "'words["change"]'"), "the' cls~name '2 is changed", w')
+        T~append('answer = w~send("SNUM=1; F5")')
+        T~append('answer = w~send("SNUM=2; F5")')
+        i = 0
+        do col over cols
+          if \col~given then iterate
+          i = i + 1
+          if col~row == 0 then iterate
+          if col~text then T~append('call check text(w,' col~row',' col~col',' col~length') == "'lst~rows[4][i]'", "the changed' col~f~name 'is in the record", w')
+          else T~append('call check shown(w,' col~row',' col~col') =' lst~rows[4][i]', "the changed' col~f~name 'is in the record", w')
+        end
+        T~append('answer = w~send("SNUM=77;' self~typed(lst, cols, lst~rows[4])'; F10")')
+        T~append('call check said(w, "'noSuch'") & count(w) = 3, "a' cls~name 'that is not there cannot be changed", w')
+      end
+      if self~has(lst, "remove") then do
+        T~append('answer = w~send("SNUM=1; F11")')
+        T~append('call check said(w, "'words["remove"]'") & count(w) = 2, "the' cls~name '1 is removed", w')
+        T~append('answer = w~send("SNUM=1; F5")')
+        T~append('call check said(w, "'noSuch'"), "the removed' cls~name 'is gone", w')
+        T~append('answer = w~send("SNUM=1; F11")')
+        T~append('call check said(w, "'noSuch'") & count(w) = 2, "it cannot be removed twice", w')
+      end
+      T~append("/* the records are kept: the program ends, and is called again */")
+      T~append("was = count(w)")
+      T~append('answer = w~send("F3")')
+      T~append('ignore = w~send("CMDLINE=CALL' program'")')
+      T~append('call check count(w) = was, "the records are there when the program is called again", w')
+      T~append('answer = w~send("SNUM=3; F5")')
+      if first~text then T~append('call check text(w,' first~row',' first~col',' first~length') == "'lst~rows[3][1]'", "the' cls~name '3 is read back as it was", w')
+      else T~append('call check shown(w,' first~row',' first~col') =' lst~rows[3][1]', "the' cls~name '3 is read back as it was", w')
+      T~append('answer = w~send("'self~typed(lst, cols, lst~rows[1])'; F6")')
+      T~append('call check number(w) = 4, "a number is not used twice, also after the program ended", w')
+    end
+    T~append("s~powerDown")
+    T~append('say "PASS rpg3 records on AlchemyOS4:" checks "checks"')
+    T~append("exit 0")
+    T~append("")
+    T~append("syntax:")
+    T~append('  say "condition" rc "at line" sigl":" condition("C") condition("D")')
+    T~append('  say condition("O")~message')
+    T~append("  exit 9")
+    T~append("")
+    T~append("check: procedure expose checks")
+    T~append("  use arg ok, what, w")
+    T~append("  if \ok then do")
+    T~append("    do line over w~screen")
+    T~append('      if line~strip \== "" then say line')
+    T~append("    end")
+    T~append('    say "FAIL" what')
+    T~append("    exit 1")
+    T~append("  end")
+    T~append("  checks = checks + 1")
+    T~append("  return")
+    T~append("")
+    T~append("/* the number that stands in the field of a row */")
+    T~append("shown: procedure")
+    T~append("  use arg w, row, col")
+    T~append('  text = w~screen[row]~substr(col)~word(1)~translate(" ", "_,")~space(0)')
+    T~append('  if text~right(1) == "-" then text = "-" || text~left(text~length - 1)')
+    T~append('  if text == "" then text = 0')
+    T~append("  return text")
+    T~append("")
+    T~append("number: procedure")
+    T~append("  use arg w")
+    T~append("  return shown(w, 3, 24)")
+    T~append("")
+    T~append("count: procedure")
+    T~append("  use arg w")
+    T~append("  return shown(w, 3, 62)")
+    T~append("")
+    T~append("/* the text that stands in a field, which can go over more than one row */")
+    T~append("text: procedure")
+    T~append("  use arg w, row, col, length")
+    T~append('  all = ""')
+    T~append("  do r = row to 24")
+    T~append("    all = all || w~screen[r]~left(80)")
+    T~append("  end")
+    T~append('  return all~substr(col, length)~translate(" ", "_")~strip')
+    T~append("")
+    T~append("said: procedure")
+    T~append("  use arg w, message")
+    T~append("  return w~screen[22]~pos(message) > 0")
+    T~append("")
+    T~append('::requires "As400System.cls"')
+    T~append('::requires "As400Session.cls"')
+    out~append(em~file("test_"program~lower"_os4.rex", T))
+    em~addRun("", "rexx test_"program~lower"_os4.rex")
+  end
+
+::method pfField
+  use arg name, length, decimals
+  line = "     A" || " "~copies(12) || name~left(10) || " " || length~right(5)
+  if decimals == "" then return line"A"
+  return line"S" || decimals~right(2)
+
+/* the values of a row, as they are typed into the screen */
+::method typed
+  use arg lst, cols, values
+  out = ""
+  sep = ""
+  i = 0
+  do col over cols
+    if \col~given then iterate
+    i = i + 1
+    if col~row == 0 then iterate
+    out = out || sep || col~name"="values[i]
+    sep = "; "
+  end
+  return out
