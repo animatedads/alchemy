@@ -1,0 +1,73 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.branch-work",
+  "version": "0.28",
+  "sphere": "rx2cpp",
+  "section": "start",
+  "title": "Work on branch wip-2026-10-29 that is NOT on main (31 December 2026)",
+  "summary": "On branch wip-2026-10-29 and NOT merged to main. Commit 682c324e, records in ee63e78c. In compiled code .CONTEXT~EXECUTABLE~SOURCE now answers the source lines as the interpreter does (fee15ded, then 682c324e, which keeps the executable's identity after test_context.sh caught it). The whole gate of 682c324e passed against ooRexx trunk r14504: regression 147 of 147, ooTest groups at their baseline, self-build, pbench2 dumps identical; Debug 4.29x, Release 1.75x (an earlier build run beside it: 1.83x; not examined). Found and not repaired: two cases of wrong output with no error (PROCEDURE EXPOSE of a compound variable; an object with UNKNOWN and no MAKESTRING used as a string) and two refusals. The other articles describe main; where they say SOURCE is empty, that is still so on main.",
+  "procedure": [
+    "Read FOUND_2027-01.md before working on any of the finds; the programs are in experiments/found_2027-01/.",
+    "Merging to main is a separate step that Tom Dyer orders; this sphere does not record one."
+  ],
+  "invariants": [
+    "Nothing in this article is true of main until a merge is recorded.",
+    "A sphere publication receipt says the sphere is well formed; it says nothing about the compiler."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "branch",
+    "not merged",
+    "r14504",
+    "SOURCE",
+    "found"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 2161,
+      "line_end": 2188,
+      "claim": "What changed, the gate of 682c324e, not merged."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 2153,
+      "line_end": 2159,
+      "claim": "The plan."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/SONNET_PLAN_2026-12-31.md",
+      "claim": "Tasks, rules and known differences."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/FOUND_2027-01.md",
+      "claim": "What was found and not repaired."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/experiments/found_2027-01/expose_tail.rex",
+      "claim": "Wrong output: PROCEDURE EXPOSE of a compound variable."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/experiments/found_2027-01/unknown_string.rex",
+      "claim": "Wrong output: UNKNOWN and no MAKESTRING."
+    },
+    {
+      "artifact": "rx2cpp-ee63e78c.zip",
+      "sha256": "d353485ca9f48823b15883f242e718227dc863a5ab188e1142edfe3fc77fc32a",
+      "member": "oorexx2cpp/native/test_program_constructs10.sh",
+      "claim": "Fixtures of the work."
+    }
+  ]
+}
