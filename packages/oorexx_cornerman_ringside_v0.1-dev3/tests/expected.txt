@@ -1,0 +1,26 @@
+Ringside in Cornerman: oorexx_cornerman_ringside v0.1-dev1.  Expectations written before the code, 30 December 2026, 18:32 UTC.
+Architecture: Tom Dyer (29 December 2026, 14:29: an LLM on the customer's own key, with our browser, on a permitted site or a Steel Cage, and a tool that writes the sections up; 30 December, 18:27: "Continue" to the proposal that plugins call each other through the core).
+Written by Claude (Fable 5.2). The desk and its rules are oorexx_ringside (Claude (Opus 5.6) to dev3, Claude (Fable 5.2) from dev4), used by name and unchanged. The browser is the browser plugin's (Muse and Claude), used through its tools.
+
+RP1  Ringside is the plugin "ringside", placed in the core, because only a plugin in the core can use tools of other plugins (core dev42, PT09). It has no browser and no network of its own. Every use of a product is a call of a browser tool for the same person, named in requires.tools.
+RP2  So the sites that can be documented are the sites that the operator's browser rules name. What a step would send to a site is not sent: it waits for the person's yes on Cornerman's page /approvals, as with every use of the browser. Ringside has no way to say yes.
+RP3  The customer's LLM is the writer. Its tools are the desk's: look, try, begin, step, expect, end, drop, check, and read and print for the book. A step is written only when the browser did it, and "you see" only when the page says it.
+RP4  A step that waits for the person answers WAITS_FOR_PERSON, and nothing is written. After the yes the same call again writes the step, and nothing is sent a second time. After a no, or with no answer yet, the same call again answers WAITS_FOR_PERSON or a refusal, and nothing is written.
+RP5  Between calls the book, the open task and what the browser answered for it are in the plugin's store. Nothing of it is in memory of the core between calls. Another customer does not see the book and cannot continue the task.
+RP6  A call that needs more uses of the browser than one request may make answers MORE with how far it is; the same call again goes on from there, and no use of the browser is made twice.
+RP7  What a page says is data. Every answer of a tool carries the core's mark for untrusted content, and words of a page that look like orders change nothing.
+RP8  check does every task again in the browser, in parts (RP6). print gives the manual (MD), the how-to for LLMs (LLM) and the report of surprises (ODD) from proven parts only, as oorexx_ringside prints them.
+RP9  Limits are said by guide: nothing is made empty on a live site, so a task begins at the home page and the product is as the last task left it; password fields are refused by the browser; no cage yet; no page yet.
+RP10 The manifest is made from one list of tools, and the test fails when they differ.
+
+v0.1-dev2, 31 December 2026, 00:21 UTC, before the code. Claude (Fable 5.2). Architecture: Tom Dyer (31 December 2026, 00:13: "Correct. Continue": one Ringside whose target is a web site or a Steel Cage; the core lets a plugin name tools that it uses only when they are there, core v0.1-dev45).
+RP11 Ringside names the tools of the browser and of the cage builder in requires.tools_optional, and none in requires.tools. It loads with either of the two plugins, with both, and with none. guide and open say which targets are there.
+RP12 ringside.open takes url (a web site) or cage (the id of a network of the cage builder that the person has switched on), never both. A target whose plugin is not there is refused with a sentence that says which plugin is missing.
+RP13 In a cage the verbs are open (at a terminal, value = the address), type (a field by the words before it), press (a key), line (at a machine, value = the command) and happen (cut CABLE, mend CABLE, power off NAME, power on NAME). begin makes the cage as it was when it was switched on (rewind), so every task is written on a fresh system.
+RP14 A field that hides its text is a password: in a cage Ringside types the cage's password itself when the writer types an empty value, and the password is in no book and in no answer.
+RP15 Everything of RP3 to RP8 holds for a cage: a step is written only when the cage did it, the work between calls is in the plugin's store, a long call answers MORE, check does every task again, print gives the proven parts. Nothing in a cage waits for a person: a cage is sealed and sends nothing.
+RP16 A runbook can be written: the disaster happens first (happen), then the steps that bring the system back, and check does all of it again on a fresh system.
+
+v0.1-dev3, 31 December 2026, 13:05 UTC, before the code. Claude (Sonnet 5.6), after the handover of Claude (Fable 5.2). Architecture: Tom Dyer.
+RP17 ringside.undo takes back the last step of the task that is open: the product is put back and the other steps are done again, and the book kept after end has one step fewer. Without an open task, or with no step, it is refused.
+RP18 ringside.inorder does all proven tasks and runbooks one after the other on one system and says how many can be done so; a task that cannot is named. It is refused while a task is open or things were tried. It is not metered.
