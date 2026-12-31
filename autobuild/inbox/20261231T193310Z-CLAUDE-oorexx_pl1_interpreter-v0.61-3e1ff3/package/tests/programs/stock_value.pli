@@ -1,0 +1,44 @@
+ /*# flavour: zos */
+ /*# input: stock_value.sysin */
+ /*# note: DECIMAL_AS_BINARY */
+ /* a whole program: GET LIST into a structure, a sort of an array of structures, a report. */
+ /* The binary quantity makes the decimal cost binary: the values are not the exact ones.  */
+ INV: PROCEDURE OPTIONS(MAIN);
+   /* stock valuation: stream input with GET LIST, an array of structures, sorting, a report */
+   DCL 1 ITEM(20),
+         2 PART  CHAR(6),
+         2 DESCR CHAR(12) VARYING,
+         2 QTY   FIXED BIN(31),
+         2 COST  FIXED DEC(7,2),
+         2 CLASS CHAR(1);
+   DCL 1 SWAP LIKE ITEM;
+   DCL (N, I, J) FIXED BIN(15) INIT(0);
+   DCL VALUE FIXED DEC(11,2);
+   DCL CLASSTOT(3) FIXED DEC(11,2) INIT((3)0);
+   DCL CLASSES CHAR(3) INIT('ABC');
+   DCL MORE BIT(1) INIT('1'B);
+   ON ENDFILE(SYSIN) MORE = '0'B;
+   DO WHILE(MORE);
+     GET LIST(SWAP.PART, SWAP.DESCR, SWAP.QTY, SWAP.COST, SWAP.CLASS);
+     IF MORE THEN DO; N = N + 1; ITEM(N) = SWAP; END;
+   END;
+   DO I = 1 TO N - 1;
+     DO J = I + 1 TO N;
+       IF ITEM(J).QTY * ITEM(J).COST > ITEM(I).QTY * ITEM(I).COST THEN DO;
+         SWAP = ITEM(I); ITEM(I) = ITEM(J); ITEM(J) = SWAP;
+       END;
+     END;
+   END;
+   PUT EDIT('PART', 'DESCRIPTION', 'QTY', 'COST', 'VALUE')(A(8), A(14), A(8), A(10), A);
+   DO I = 1 TO N;
+     VALUE = ITEM(I).QTY * ITEM(I).COST;
+     J = INDEX(CLASSES, ITEM(I).CLASS);
+     IF J > 0 THEN CLASSTOT(J) = CLASSTOT(J) + VALUE;
+     PUT SKIP EDIT(ITEM(I).PART, ITEM(I).DESCR, ITEM(I).QTY, ITEM(I).COST, VALUE)
+                  (A(8), A(12), F(6), F(10,2), F(13,2));
+     IF J = 0 THEN PUT EDIT(' ?CLASS ', ITEM(I).CLASS)(A, A);
+   END;
+   PUT SKIP(2) EDIT(('CLASS ' || SUBSTR(CLASSES, I, 1), CLASSTOT(I) DO I = 1 TO 3))(SKIP, A, F(14,2));
+   PUT SKIP EDIT('TOTAL', SUM(CLASSTOT))(A(7), F(14,2));
+   PUT SKIP DATA(N);
+ END INV;
