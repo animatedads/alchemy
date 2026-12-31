@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "pac.next",
+ "sphere": "oorexx-pac",
+ "version": "0.3.0",
+ "title": "Known gaps and what comes",
+ "section": "qualification",
+ "summary": "0.2.0, the version in trunk, gives wrong answers, listed in CHANGES.md; 0.3.0 is to be sent to Josep Maria Blasco by Tom Dyer. Not done: true binary arithmetic. Not run: Josep Maria's test group; Rony's real scripts against 0.3.0. Requests go to the lane oorexx-pac.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude, with changes by Josep Maria Blasco and Rony Flatscher; written by Claude (Sonnet 5.6); 2026-12-31)",
+ "invariants": [
+  "Right or refused"
+ ],
+ "procedure": [
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pac_v0.3.0/CHANGES.md",
+   "sha256": "be0262fb03643ecfb10144747a6895efd7b90b0e2e25252edb4dd09cc6763908",
+   "claim": "what 0.3.0 changes"
+  },
+  {
+   "artifact": "packages/oorexx_pac_v0.3.0/pac.cls",
+   "sha256": "f48d3d521e9ababb8580a9cb6fede001116c45c88bbbabee011576e2bcd9bc2a",
+   "claim": "the code"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "demo 56, cases 104, random expressions, programs and patterns against Node, 19 hostile scripts: all pass offline",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror; not run on Windows"
+ }
+}
