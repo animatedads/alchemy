@@ -1,0 +1,24 @@
+# nshplan_requests.txt -- requests for NshPlans (NewShell plans as a service); line k is request rk.  Claude (Opus 5.5).
+define deploy SAFE: store~write('a', 'one'); return store~read('a') ;; SAFE: x = store~read('a'); store~write('b', x'+two'); return store~read('b') ;; ONCE: notify~tell('ops', 'deployed' store~read('b')); return 'told ops' ;; SAFE: store~write('c', 'done'); return store~read('c')
+step deploy 1
+step deploy 2
+step deploy 3
+step deploy 4
+status deploy
+define audit SAFE: store~write('audit.1', store~read('b')); return 'copied' ;; ONCE: notify~tell('security', 'audit of' store~read('audit.1')); return 'reported' ;; SAFE: store~write('audit.done', 'yes'); return 'closed'
+step audit 1
+step audit 2
+step audit 3
+status audit
+resolve audit 2 done
+step audit 3
+status audit
+step deploy 2
+define rotate SAFE: store~write('k.1', 'v1'); return 1 ;; SAFE: store~write('k.2', store~read('k.1')'v2'); return 2 ;; SAFE: store~write('k.3', store~read('k.2')'v3'); return 3 ;; SAFE: store~write('k.4', store~read('k.3')'v4'); return 4 ;; SAFE: return store~read('k.4')
+step rotate 1
+step rotate 2
+step rotate 3
+step rotate 4
+step rotate 5
+status rotate
+step rotate 3
