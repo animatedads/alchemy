@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* BACKWARDS is not done, so it is not taken and ignored */
+P: PROC OPTIONS(MAIN);
+ DCL F FILE;
+ OPEN FILE(F) INPUT RECORD BACKWARDS;
+END P;
