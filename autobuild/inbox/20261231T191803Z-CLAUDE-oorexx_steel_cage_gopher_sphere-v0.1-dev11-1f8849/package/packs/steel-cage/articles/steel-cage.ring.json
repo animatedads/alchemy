@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.ring",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev11",
+ "title": "Several switches, trunks and power",
+ "summary": "models/ring.cage: three switches in a ring. A VLAN is on all of them. cut CORE1-CORE2 leaves a way round, and ping still works; a second cut leaves none. power off CORE2 takes all its machines from the network, and nobody can type at it; a cable with a dark end cannot be mended. power on brings its configuration back. One port takes one cable: a second is refused with the name of the first. A rematch brings power, cables and files back. The frame path of switch v3.5 computes the spanning tree for every frame, so large networks are slow; lane virtual-ad measured that the repair in v3.6.2 makes whole test suites 3 to 5 times faster. Two core switches can stand in for each other (models/tagteam.cage): type HSRP at both, and write gateway ADDRESS after a machine whose way out is the shared address. power off CORE1, and the PC does not notice. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "Rewind after you have broken several things, instead of mending them one by one: it is what the cage is for."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/models/ring.cage",
+   "sha256": "3bedf8d0d02c927fa98ae61d20909ed2cb3f2749c855dd19f48cd45438635b9d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/ring.rex",
+   "sha256": "e5c92d7fa76f1813babd0c2a6133212dc1556a57aa44bac3292599409abcb9ff"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/SteelCage.cls",
+   "sha256": "3ca4481ea53dad6dd4dfc9ca3b4f97814d6cab05b9016978007fd2998764087c"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
