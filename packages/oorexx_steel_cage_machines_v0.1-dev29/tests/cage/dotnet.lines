@@ -1,0 +1,26 @@
+OFFICE: Get-ChildItem C:\tools | Select-Object -ExpandProperty Name
+OFFICE: C:\tools\csharp1.exe
+OFFICE: $LASTEXITCODE
+OFFICE: C:\tools\csharp3.exe one two-three 'four five'
+OFFICE: $LASTEXITCODE
+OFFICE: (C:\tools\csharp1.exe | Select-String gcd).Line
+OFFICE: cd C:\tools; .\csharp3.exe a | Out-Null; $?
+OFFICE: C:\tools\csharp3.exe crash
+OFFICE: $LASTEXITCODE
+OFFICE: C:\tools\csharp2.exe | Select-Object -First 3
+FILESRV: C:\tools\csharp1.exe
+OFFICE: $s = New-PSSession FILESRV
+OFFICE: Invoke-Command -Session $s { New-Item -ItemType Directory C:\tools | Out-Null }
+OFFICE: Copy-Item C:\tools\csharp3.exe -Destination C:\tools -ToSession $s
+OFFICE: Invoke-Command -Session $s { C:\tools\csharp3.exe sent from OFFICE; $LASTEXITCODE }
+FILESRV: C:\tools\csharp3.exe typed at FILESRV
+WEB: ls /opt/tools
+WEB: /opt/tools/csharp1.exe
+WEB: echo $?
+OFFICE: $env:PATH += ';C:\tools'; csharp3 through PATH
+OFFICE: Enter-PSSession FILESRV
+OFFICE: C:\tools\csharp3.exe inside the session
+cut FILESRV
+OFFICE: C:\tools\csharp3.exe after the cut
+OFFICE: hostname
+quit
