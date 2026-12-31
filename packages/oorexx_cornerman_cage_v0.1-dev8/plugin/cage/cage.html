@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Cornerman Cage, the page.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6), 29 December 2026.
+     It holds no network and no key.  All that it shows comes from the plugin's tools, the same ones that an LLM calls. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steel Cage</title><link rel="stylesheet" href="cage.css"></head><body>
+<header><h1>Steel Cage</h1><select id="pick" aria-label="Network"></select><button id="new" class="quiet">New</button>
+<span id="lamp" class="lamp" role="status"></span><span class="grow"></span>
+<button id="undo" class="quiet" title="Undo the last change of the drawing">Undo</button><button id="text" class="quiet">Text</button>
+<button id="rewind" class="quiet" hidden>Rewind</button><button id="power" class="go">Switch on</button></header>
+<p id="msg" role="alert" hidden></p>
+<main><nav id="shelf" aria-label="What can be placed"></nav>
+<div id="mid"><div id="board" tabindex="0" aria-label="The network"><svg id="wires" aria-hidden="true"></svg><div id="things"></div><div id="empty" hidden></div></div>
+<section id="desk" hidden><div id="tabs" role="tablist"></div><div id="panes"></div></section></div>
+<aside id="side" aria-label="Details"></aside></main>
+<dialog id="box"></dialog><script src="cage.js"></script></body></html>

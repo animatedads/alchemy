@@ -1,0 +1,14 @@
+kind dc
+rank 50
+title Domain controller
+group Active Directory
+icon directory
+console powershell
+base DC
+uses VirtualAd.cls
+first shop.example admin Lab-Admin-1 site HQ
+words shop.example site HQ = domain shop.example
+pair by itself: place a second one, and it fetches a copy of the domain from the first
+note The first one makes the domain shop.example. The administrator's password is Lab-Admin-1.
+try Get-ADDomain
+try Get-ADUser -Filter *
