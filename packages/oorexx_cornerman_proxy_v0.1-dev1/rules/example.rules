@@ -1,0 +1,17 @@
+# One proxy. docs/RULES.md has every setting. Make the user line with: rexx bin/newuser.rex NAME
+name newyork1-web
+tcp 127.0.0.1:3128
+# xtp NEWYORK1 web.proxy
+# xtp-keys /etc/rexxos/xtp.keys
+# user tom <hash>
+trackers trackers.txt
+
+# our own periods, before what the server says
+cache www.gov.uk text/html 900
+cache * text/css 86400
+
+# another proxy of ours, to see a page from there
+# route frankfurt1 xtp FRANKFURT1 web.proxy newyork1 <token>
+# route-for example.de frankfurt1
+
+no-capture =bank.example.com
