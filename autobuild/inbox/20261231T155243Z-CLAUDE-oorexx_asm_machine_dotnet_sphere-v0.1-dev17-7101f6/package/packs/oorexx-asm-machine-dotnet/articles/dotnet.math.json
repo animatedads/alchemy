@@ -1,0 +1,80 @@
+{
+ "kind": "article",
+ "id": "dotnet.math",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev17",
+ "title": "Math.Pow, Sin, Log and the other functions without an exact result: correctly rounded, in the arithmetic of Rexx; what a host runtime may give instead is counted",
+ "section": "architecture",
+ "summary": "From 0.1-dev9 the chip runs Math.Pow, Exp, Log, Log2, Log10, Sin, Cos, Tan, Asin, Acos, Atan, Atan2, Sinh, Cosh, Tanh, Asinh, Acosh, Atanh, Cbrt and Math.Log(a, newBase), and the same of MathF on float32. The result is the correctly rounded one: the float nearest to the true value of the function, a tie to the even one. It is one answer on every machine and is worked out by CilMath.cls in the decimal arithmetic of Rexx; no C library is called. Class: permitted variation. The .NET runtime takes these functions from the C library of its machine, and neither IEEE 754 nor ECMA-335 lays down their last bit, so a runtime may give the float beside this one. Measured on .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1 on Linux x64 with glibc 2.39: against .NET 8 (seed 77, 9120 calls) the runtime was one float away in 470 and 2 to 4 floats away in 4; against .NET 9, 10 and 11 (seeds 78 to 80, 5620 calls each) in 236, 222, 235 and 6, 5, 4. By function, float64, the run of seed 77, calls that differ: Cbrt 110 of 217, Acosh 44 of 249, Sinh 28 of 201, Asinh 27 of 213, Atanh 27 of 223, Tanh 25 of 247, Log10 17 of 229, Cosh 9 of 227; Pow, Exp, Log, Log2, Sin, Cos, Tan, Asin, Acos, Atan, Atan2 none (in the other runs Tan twice, Asin and Pow once). The C library decides this, not the version of .NET. Math.Cbrt(27) is 3 on the chip; the four runtimes on that machine print 3.0000000000000004. The special cases are class Exact: a NaN, an infinity or a zero going in or coming out, and arguments outside the domain, follow C Annex F and were read from the runtimes; 3068 of them are the same to the bit on the chip and on all four (tests/math_laid.net8, tests/math_laid.net10). One of them is personality-dependent: MathF.Log and MathF.Log2 of a number below zero give the NaN without the sign bit on .NET 8 and 9 and the NaN with it on .NET 10 and 11; CilMath~evaluate takes the runtime as an argument. How it is worked out: special() gives what is laid down or exact; value() gives a Rexx number with d good digits (d starts at 60, the working digits are d+10); cilMathRound rounds the value less its error and the value plus its error, and if the two floats differ 60 digits more are taken (the way of Ziv). This ends because the true value is never half-way between two floats: where a result can be a fraction of whole numbers (Pow of a whole power, Pow of a square to a power with halves) powSpecial works it out with whole numbers and no error. Sin, Cos and Tan take pi with as many digits as the whole part of the argument has, and 25 more. The hardest case found: Atan2 of the smallest float and 2, half-way to zero but for 1 part in 10**648, takes 10 rounds. A call costs about 1 ms. Two witnesses answer two questions. mpmath 1.3.0, which shares no code with the package: is the result correctly rounded? 3000 calls in tests/math.txt, and 25,500 more that were run and not shipped. The .NET runtimes: are the special cases what .NET gives? The runtime is not a witness for the last bit. Also new in CilNumbers: MathF.Sqrt, Abs, Floor, Ceiling, Truncate, Round, Max, Min, Sign; BitConverter.DoubleToInt64Bits, Int64BitsToDouble, SingleToInt32Bits, Int32BitsToSingle; Math.Sign(NaN) throws ArithmeticException. A second profile that gives what the C library of one machine gives was not built: it would copy the errors of one glibc into the chip, and the same program would still print something else on Windows or ARM.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "The chip gives the correctly rounded result. Do not change it toward what one runtime printed: on Linux that is glibc, one float off in up to half the calls of Cbrt",
+  "A new function: first ask whether its true value can be half-way between two floats. If it can, those cases are worked out exactly in special(), or the loop runs to 1200 digits and faults",
+  "Never start below 60 digits: an argument near 1 must be exact in decimal, or 1 - x loses what the result needs",
+  "The special cases are written only after the runtimes printed them (part G of the witness; CIL_WITNESS_RECORD writes the file)",
+  "Which NaN comes out is not laid down; it was read from the runtimes, and one case depends on the runtime personality",
+  "The witness for the last bit is mpmath (tests/witness/math_reference.py). It is Python because it must not be this package's own arithmetic; nothing of the package runs it",
+  "A function of Math is one step of the chip and goes back on the tape like any other; CilMath keeps only constants (pi, ln 2, ln 10) between calls"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp13.dll",
+  "rexx cil.rex run tests/assemblies/csharp13.dll -- beside     (four calls where Linux .NET is one float away)",
+  "numeric digits 20; say .CilMath~evaluate('Cbrt','403B000000000000'~x2d,.nil,8)~d2x     -- name, bits, bits or .nil, bytes [, runtime]: 27 gives 4008000000000000, which is 3",
+  "rexx tests/test_math.rex tests/math.txt 8",
+  "rexx tests/test_math.rex tests/math_laid.net10 11",
+  "rexx tests/test_math.rex tests/math.txt 8 38     (more digits forced)",
+  "python3 tests/witness/math_reference.py 3000 9 > math.txt",
+  "rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 11     (part G counts what this runtime gives instead)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/src/CilMath.cls",
+   "claim": "evaluate, special, powSpecial, value; cilMathRound and the arithmetic",
+   "sha256": "59add59954482100861ac61092f3bb07d89aebd39dde775147ce17ffec9ee8d0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/src/CilNumbers.cls",
+   "claim": "Math, MathF and BitConverter hand over to CilMath; Math.Log(a, newBase)",
+   "sha256": "06164a8bd1b7e1b59562170c05d686f92afef2ec54f74253c775ae7902448cde"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/test_math.rex",
+   "claim": "the comparison with mpmath and with the special cases of the runtimes",
+   "sha256": "1b4dc8493d51a905c9c880866a4a28b8b279646b32035dedb980de0663deb305"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/math.txt",
+   "claim": "3000 calls as mpmath 1.3.0 gives them",
+   "sha256": "4ee224e9ae77f92b368853816a79f05454ce02e7f5601ae87f0c48b5779613dd"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/math_laid.net8",
+   "claim": "3068 special cases as .NET 8.0.34 and 9.0.23 gave them",
+   "sha256": "fd1cb49ef7608a2fef83524faa41eeb0a8cdfcc2d94f2bd50e471399f302b051"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/math_laid.net10",
+   "claim": "the same as .NET 10.0.16 and 11.0.1 gave them",
+   "sha256": "fd249a00ada570b49a9758c9d5dd35c041d953647f28c6af0481d0685ab7737d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/witness/math_reference.py",
+   "claim": "how math.txt was made",
+   "sha256": "c444a12c0977e765c0797b158902c296bb4b32c3ac8f7c2d9012c186892dd087"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/witness/real_dotnet.rex",
+   "claim": "part G",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev17/tests/assemblies/csharp13.cs",
+   "claim": "103 lines the chip and four runtimes print alike; four that Linux prints one float away",
+   "sha256": "0fd96ad9ea9a3a50b05a7782852dd62dda4ca51ef2a5977273e78a65ca609cd6"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev17: 435 suite checks, 132 checks on compiled assemblies, 23 door checks and 10 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev11, the package alone under another name; the SqlClient lines equal the real client's on .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1; 7 defects planted in the dev17 code, 6 caught, 1 equivalent; random witness last run on dev16; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM; the permitted variation was counted on one machine only (Linux x64, glibc 2.39): Windows, macOS and ARM have other C libraries and were not measured"
+ }
+}
