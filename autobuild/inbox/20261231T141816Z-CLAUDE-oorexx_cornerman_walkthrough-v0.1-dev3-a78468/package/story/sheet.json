@@ -1,0 +1,7 @@
+{"matter":"K-2041","facts":[
+ {"id":"PAID","says":"the order is paid","have":"payment record","holds":true},
+ {"id":"BROKEN","says":"the item does not work","have":"the message of the customer","holds":true},
+ {"id":"IN_STOCK","says":"a replacement can be sent","have":"stock count of 28 December","holds":true},
+ {"id":"ACCOUNT_CONFIRMED","says":"the customer has confirmed the account","holds":false,"needsRecord":true}],
+ "decisions":[{"id":"REPLACE","says":"send a replacement","needs":["PAID","BROKEN","IN_STOCK"]},
+ {"id":"PAY_OUT","says":"pay the money to the account","needs":["PAID","BROKEN","ACCOUNT_CONFIRMED"]}]}
