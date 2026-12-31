@@ -1,0 +1,2649 @@
+/* PlParser.cls - lexer and parser of the Rexxmas PL/I interpreter.            */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+/* PL/I has no reserved words: a statement is an assignment when it has the   */
+/* shape of one, and only then is its first word looked at as a keyword.      */
+::options digits 80 novalue error
+
+/* ------------------------------------------------------------------ lexer */
+::class PlLexer public
+::method module_version
+  return "0.51"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute kinds
+::attribute texts
+::attribute lines
+::attribute problem
+
+::method init
+  expose kinds texts lines problem
+  use arg src
+  kinds = .array~new
+  texts = .array~new
+  lines = .array~new
+  problem = ""
+  self~scan(src)
+
+::method add
+  expose kinds texts lines
+  use arg k, t, l
+  kinds~append(k)
+  texts~append(t)
+  lines~append(l)
+
+::method scan
+  expose problem
+  use arg src
+  idStart = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_#@$"
+  idChars = idStart || "0123456789"
+  digs = "0123456789"
+  len = src~length
+  pos = 1
+  line = 1
+  do while pos <= len
+    c = src~subchar(pos)
+    select
+      when c == "0A"x then do
+        line = line + 1
+        pos = pos + 1
+      end
+      when c == " " | c == "09"x | c == "0D"x then pos = pos + 1
+      when c == "/" & src~subchar(pos + 1) == "*" then do
+        e = src~pos("*/", pos + 2)
+        if e = 0 then do
+          problem = line": a comment is opened and never closed"
+          return
+        end
+        line = line + src~substr(pos, e - pos)~countStr("0A"x)
+        pos = e + 2
+      end
+      when c == "'" | c == '"' then do
+        val = ""
+        p = pos + 1
+        do forever
+          e = src~pos(c, p)
+          if e = 0 then do
+            problem = line": a string constant is opened and never closed"
+            return
+          end
+          val = val || src~substr(p, e - p)
+          if src~subchar(e + 1) == c then do
+            val = val || c
+            p = e + 2
+          end
+          else do
+            p = e + 1
+            leave
+          end
+        end
+        startLine = line
+        line = line + val~countStr("0A"x)
+        sfx = src~substr(p, 2)~upper
+        kind = "STR"
+        select
+          when (sfx == "BX" | sfx == "B4") & idChars~pos(src~subchar(p + 2)) = 0 then do
+            if \val~datatype("X") | val~pos(" ") > 0 then do
+              problem = startLine": '"val"'BX is not a string of hexadecimal digits"
+              return
+            end
+            val = val~x2b
+            kind = "BIT"
+            p = p + 2
+          end
+          when sfx == "B3" & idChars~pos(src~subchar(p + 2)) = 0 then do
+            if val~verify("01234567") > 0 then do
+              problem = startLine": '"val"'B3 is not a string of octal digits"
+              return
+            end
+            bits = ""
+            do ch over val~makeArray("")
+              bits = bits || ch~d2x~x2b~right(3)
+            end
+            val = bits
+            kind = "BIT"
+            p = p + 2
+          end
+          when sfx~left(1) == "B" & idChars~pos(src~subchar(p + 1)) = 0 then do
+            if val~verify("01") > 0 then do
+              problem = startLine": '"val"'B is not a string of the digits 0 and 1"
+              return
+            end
+            kind = "BIT"
+            p = p + 1
+          end
+          when sfx~left(1) == "X" & idChars~pos(src~subchar(p + 1)) = 0 then do
+            if \val~datatype("X") | val~pos(" ") > 0 | val~length // 2 = 1 then do
+              problem = startLine": '"val"'X is not pairs of hexadecimal digits"
+              return
+            end
+            val = val~x2c
+            p = p + 1
+          end
+          otherwise nop
+        end
+        self~add(kind, val, startLine)
+        pos = p
+      end
+      when digs~pos(c) > 0 | (c == "." & digs~pos(src~subchar(pos + 1)) > 0) then do
+        e = src~verify(digs, "N", pos)
+        if e = 0 then e = len + 1
+        if src~subchar(e) == "." then do
+          c2 = src~subchar(e + 1)
+          if digs~pos(c2) > 0 then do
+            e = src~verify(digs, "N", e + 1)
+            if e = 0 then e = len + 1
+          end
+          else if idStart~pos(c2) = 0 then e = e + 1
+        end
+        if src~subchar(e)~upper == "E" then do
+          x = e + 1
+          if "+-"~pos(src~subchar(x)) > 0 then x = x + 1
+          if digs~pos(src~subchar(x)) > 0 then do
+            e = src~verify(digs, "N", x)
+            if e = 0 then e = len + 1
+          end
+        end
+        txt = src~substr(pos, e - pos)~upper
+        if src~subchar(e)~upper == "B" & idChars~pos(src~subchar(e + 1)) = 0 & txt~verify("01.") = 0 then do
+          txt = txt"B"
+          e = e + 1
+        end
+        self~add("NUM", txt, line)
+        pos = e
+      end
+      when idStart~pos(c) > 0 then do
+        e = src~verify(idChars, "N", pos)
+        if e = 0 then e = len + 1
+        self~add("ID", src~substr(pos, e - pos)~upper, line)
+        pos = e
+      end
+      otherwise
+        w = 1
+        c1 = c
+        if c == "C2"x & src~subchar(pos + 1) == "AC"x then do
+          c1 = "^"
+          w = 2
+        end
+        else if c == "~" | c == "AC"x then c1 = "^"
+        else if c == "!" then c1 = "|"
+        n = src~subchar(pos + w)
+        if n == "!" then n = "|"
+        two = c1 || n
+        select
+          when two == "**" | two == "||" | two == "->" | two == "<=" | two == ">=" | two == "^=" | two == "^<" | two == "^>" then do
+            self~add("OP", two, line)
+            pos = pos + w + 1
+          end
+          when two == "<>" then do
+            self~add("OP", "^=", line)
+            pos = pos + w + 1
+          end
+          when "+-*/=<>&|^(),;:.%"~pos(c1) > 0 then do
+            self~add("OP", c1, line)
+            pos = pos + w
+          end
+          otherwise
+            problem = line": the character '"c"' (hex" c~c2x") is not part of PL/I"
+            return
+        end
+    end
+  end
+  self~add("EOF", "", line)
+
+/* ----------------------------------------------------------------- parser */
+::class PlParser public
+::method module_version
+  return "0.51"
+::method module_lastChanged
+  return "2026-12-31"
+::attribute refusal
+::attribute endLabel
+::attribute closing
+::attribute members unguarded
+::attribute dialect unguarded
+
+::attribute formats    -- label to format list, of the FORMAT statements
+::attribute inDefault      -- reading the attributes of a DEFAULT statement
+::attribute defaultRules   -- the DEFAULT statements of the program: (leading letters or *, attributes)
+::method init
+  expose kinds texts lines p refusal endLabel closing members dialect
+  use arg src, members = .nil, dialect = .nil
+  self~formats = .directory~new
+  self~defaultRules = .array~new
+  self~inDefault = .false
+  refusal = .nil
+  endLabel = ""
+  closing = ""
+  p = 1
+  lx = .PlLexer~new(src)
+  kinds = lx~kinds
+  texts = lx~texts
+  lines = lx~lines
+  if lx~problem \== "" then do
+    parse value lx~problem with ln ": " what
+    self~failAt(ln, what)
+  end
+  self~percent
+
+::method failAt
+  expose refusal
+  use arg ln, what
+  refusal = .directory~new
+  refusal~code = "SYNTAX"
+  refusal~line = ln
+  refusal~what = what
+  raise syntax 98.900 array("PLREFUSE", "SYNTAX", ln, what)
+
+::method fail
+  expose lines p
+  use arg what
+  self~failAt(lines[p], what)
+
+/* ------------------------------------------------------ the preprocessor */
+/* It works on the tokens. %INCLUDE is spliced in. %DECLARE makes a          */
+/* preprocessor variable (FIXED or CHARACTER) and makes it active: from then */
+/* on its name in the program text is replaced by its value. %name = expr;   */
+/* gives it a value. %IF expr %THEN clause %ELSE clause; a clause is one     */
+/* statement or %DO; ... %END;. %DO I = a TO b BY c; ... %END; repeats its   */
+/* text. %ACTIVATE, %DEACTIVATE, %REPLACE name BY value;. Listing controls   */
+/* are dropped. %name: is a label and %GOTO goes to it, out of groups but not  */
+/* into one. %name: PROCEDURE ... %END is a preprocessor procedure: its own     */
+/* statements have no %, and it is used by its name once that is activated.     */
+::method percent
+  expose kinds texts lines pk pt pl pvars ptype pact pdepth pprocs pcalls pjumps pvalue prePos preEnd preLine
+  pprocs = .directory~new
+  pcalls = 0
+  pjumps = 0
+  pvalue = ""
+  prePos = 0
+  preEnd = 0
+  preLine = 0
+  self~preShape
+  pk = .array~new
+  pt = .array~new
+  pl = .array~new
+  pvars = .directory~new
+  ptype = .directory~new
+  pact = .directory~new
+  pdepth = 0
+  sig = self~preRun(1, kinds~items + 1)
+  if sig \== "" then do
+    parse var sig . ":" lab ":" ln
+    self~failAt(ln, "%GOTO" lab": there is no label of that name that it can reach; a jump into a %DO group is not supported")
+  end
+  kinds = pk
+  texts = pt
+  lines = pl
+
+/* before the statements are run: procedures are taken out of the text and */
+/* kept, and a statement that follows a label is given its %.              */
+::method preShape
+  expose kinds texts lines pprocs
+  i = 1
+  do while i < kinds~items
+    if \(kinds[i] == "OP" & texts[i] == "%" & kinds[i + 1] == "ID" & kinds[i + 2] == "OP" & texts[i + 2] == ":") then do
+      i = i + 1
+      iterate
+    end
+    if kinds[i + 3] == "ID" & "PROCEDURE PROC"~wordPos(texts[i + 3]) > 0 then do
+      self~preProcedure(i)
+      iterate
+    end
+    if \(kinds[i + 3] == "OP" & "% ;"~wordPos(texts[i + 3]) > 0) then do
+      kinds~insert("OP", i + 2)
+      texts~insert("%", i + 2)
+      lines~insert(lines[i], i + 2)
+    end
+    i = i + 3
+  end
+
+/* %name: PROCEDURE (p, q) RETURNS (type); statements %END; */
+::method preProcedure
+  expose kinds texts lines pprocs
+  use arg at
+  name = texts[at + 1]
+  if pprocs[name] \== .nil then self~failAt(lines[at], "the preprocessor procedure" name "is written twice")
+  pr = .directory~new
+  pr~params = .array~new
+  pr~types = .directory~new
+  pr~returns = .nil
+  j = at + 4
+  if kinds[j] == "OP" & texts[j] == "(" then do
+    j = j + 1
+    do while \(kinds[j] == "OP" & texts[j] == ")")
+      if kinds[j] == "ID" then pr~params~append(texts[j])
+      else if texts[j] \== "," then self~failAt(lines[at], "the parameters of" name "are not a list of names")
+      j = j + 1
+    end
+    j = j + 1
+  end
+  e = self~semiAt(j)
+  do k = j to e - 1
+    if texts[k] == "STATEMENT" then self~failAt(lines[at], name": the STATEMENT option of a preprocessor procedure is not supported")
+    if texts[k] == "FIXED" then pr~returns = "F"
+    if texts[k] == "CHARACTER" | texts[k] == "CHAR" then pr~returns = "C"
+  end
+  if pr~returns == .nil then self~failAt(lines[at], name": a preprocessor procedure needs RETURNS(FIXED) or RETURNS(CHARACTER)")
+  fin = e + 1
+  do while \self~isPct(fin, "END")
+    if kinds[fin] == "EOF" | fin >= kinds~items then self~failAt(lines[at], "the preprocessor procedure" name "has no %END")
+    if kinds[fin] == "OP" & texts[fin] == "%" then self~failAt(lines[fin], "inside the preprocessor procedure" name "a statement is written without %")
+    fin = fin + 1
+  end
+  /* the body: DECLAREs are kept apart, every statement is given its % */
+  bk = .array~new
+  bt = .array~new
+  bl = .array~new
+  start = .true
+  k = e + 1
+  do while k < fin
+    t = texts[k]
+    isWord = (kinds[k] == "ID")
+    if start & isWord & (t == "DECLARE" | t == "DCL") then do
+      z = self~semiAt(k)
+      waiting = .array~new
+      do m = k + 1 to z - 1
+        if kinds[m] \== "ID" then iterate
+        if "FIXED CHARACTER CHAR"~wordPos(texts[m]) > 0 then do
+          do nm over waiting
+            pr~types[nm] = texts[m]~left(1)
+          end
+          waiting = .array~new
+        end
+        else waiting~append(texts[m])
+      end
+      if waiting~items > 0 then self~failAt(lines[k], "in" name":" waiting[1] "is declared without FIXED or CHARACTER")
+      k = z + 1
+      iterate
+    end
+    then = (isWord & (t == "THEN" | t == "ELSE"))
+    label = (kinds[k] == "ID" & kinds[k + 1] == "OP" & texts[k + 1] == ":")
+    if (start | then) & \(kinds[k] == "OP" & t == ";") then do
+      bk~append("OP")
+      bt~append("%")
+      bl~append(lines[k])
+    end
+    bk~append(kinds[k])
+    bt~append(t)
+    bl~append(lines[k])
+    start = then
+    if kinds[k] == "OP" & (t == ";" | t == ":") then start = .true
+    k = k + 1
+  end
+  do p over pr~params
+    if pr~types[p] == .nil then self~failAt(lines[at], name": the parameter" p "needs a DECLARE with FIXED or CHARACTER")
+  end
+  bk~append("EOF")
+  bt~append("")
+  bl~append(lines[fin])
+  pr~kinds = bk
+  pr~texts = bt
+  pr~lines = bl
+  pprocs[name] = pr
+  z = self~semiAt(fin)
+  do m = z to at by -1
+    kinds~delete(m)
+    texts~delete(m)
+    lines~delete(m)
+  end
+
+/* run the procedure with its arguments; the answer is what RETURN gives */
+::method preCall
+  expose kinds texts lines pk pt pl pvars ptype pprocs pcalls pvalue prePos preEnd preLine
+  use arg name, args, ln
+  pr = pprocs[name]
+  if args~items \= pr~params~items then self~failAt(ln, name "has" pr~params~items "parameter(s) and is given" args~items)
+  pcalls = pcalls + 1
+  if pcalls > 20 then self~failAt(ln, "preprocessor procedures call one another 20 deep")
+  hold = .array~of(kinds, texts, lines, pk, pt, pl, prePos, preEnd, preLine)
+  saved = .array~new
+  do nm over pr~types~allIndexes
+    saved~append(.array~of(nm, pvars[nm], ptype[nm]))
+    ptype[nm] = pr~types[nm]
+    if pr~types[nm] == "F" then pvars[nm] = 0
+    else pvars[nm] = ""
+  end
+  do n = 1 to args~items
+    p = pr~params[n]
+    v = args[n]
+    if pr~types[p] == "F" then do
+      v = v~space(0)
+      if \v~dataType("W") then self~failAt(ln, name":" p "is FIXED and is given '"args[n]"', which is no whole number")
+      v = v / 1
+    end
+    pvars[p] = v
+  end
+  kinds = pr~kinds~copy
+  texts = pr~texts~copy
+  lines = pr~lines~copy
+  pk = .array~new
+  pt = .array~new
+  pl = .array~new
+  sig = self~preRun(1, kinds~items + 1)
+  if sig \== "R" then self~failAt(ln, "the preprocessor procedure" name "comes to its end without RETURN")
+  answer = pvalue
+  do s over saved
+    if s[2] == .nil then pvars~remove(s[1])
+    else pvars[s[1]] = s[2]
+    if s[3] == .nil then ptype~remove(s[1])
+    else ptype[s[1]] = s[3]
+  end
+  kinds = hold[1]
+  texts = hold[2]
+  lines = hold[3]
+  pk = hold[4]
+  pt = hold[5]
+  pl = hold[6]
+  prePos = hold[7]
+  preEnd = hold[8]
+  preLine = hold[9]
+  pcalls = pcalls - 1
+  if pr~returns == "F" then do
+    if \answer~dataType("W") then self~failAt(ln, name "RETURNS(FIXED) and gives '"answer"'")
+    answer = answer / 1
+  end
+  return answer
+
+/* the text of the tokens from a to one before b, with active names replaced */
+::method preArgText
+  expose kinds texts pk pt pl
+  use arg a, b
+  hold = .array~of(pk, pt, pl)
+  pk = .array~new
+  pt = .array~new
+  pl = .array~new
+  j = a
+  do while j < b
+    j = self~preEmit(j)
+  end
+  out = ""
+  last = ""
+  do n = 1 to pk~items
+    piece = pt[n]
+    if pk[n] == "STR" then piece = "'" || piece~changeStr("'", "''") || "'"
+    else if pk[n] == "BIT" then piece = "'" || piece || "'B"
+    if (last == "ID" | last == "NUM") & (pk[n] == "ID" | pk[n] == "NUM") then out = out" "
+    out = out || piece
+    last = pk[n]
+  end
+  pk = hold[1]
+  pt = hold[2]
+  pl = hold[3]
+  return out
+
+/* where the label stands, at the level of the statements from a to one before b */
+::method preFind
+  expose kinds texts
+  use arg lab, a, b
+  depth = 0
+  do j = a to min(b, kinds~items) - 1
+    if \self~isPct(j) then iterate
+    if kinds[j + 1] \== "ID" then iterate
+    if texts[j + 1] == "DO" then depth = depth + 1
+    else if texts[j + 1] == "END" then depth = depth - 1
+    else if depth = 0 & texts[j + 1] == lab & kinds[j + 2] == "OP" & texts[j + 2] == ":" then return j
+  end
+  return 0
+
+::method isPct
+  expose kinds texts
+  use arg i, word
+  if kinds[i] \== "OP" then return .false
+  if texts[i] \== "%" then return .false
+  if arg(2, "O") then return .true
+  return kinds[i + 1] == "ID" & texts[i + 1] == word
+
+/* the index of the ; that ends the statement beginning at i */
+::method semiAt
+  expose kinds texts lines
+  use arg i
+  e = i
+  do while \(kinds[e] == "OP" & texts[e] == ";")
+    if kinds[e] == "EOF" | e > kinds~items then self~failAt(lines[i], "a preprocessor statement has no ; to end it")
+    e = e + 1
+  end
+  return e
+
+/* a clause after %THEN or %ELSE, beginning at j: (first token of its text, one past its last, where to go on) */
+::method preClause
+  expose kinds texts lines
+  use arg j
+  if self~isPct(j, "DO") then if kinds[j + 2] == "OP" & texts[j + 2] == ";" then do
+    k = self~matchEnd(j + 3, j)
+    return .array~of(j + 3, k, self~semiAt(k) + 1)
+  end
+  if self~isPct(j) then do
+    e = self~preExtent(j)
+    return .array~of(j, e, e)
+  end
+  e = self~semiAt(j) + 1
+  return .array~of(j, e, e)
+
+/* the % of the %END that closes a %DO whose text begins at i */
+::method matchEnd
+  expose kinds texts lines
+  use arg i, at
+  depth = 1
+  do while kinds[i] \== "EOF" & i <= kinds~items
+    if self~isPct(i, "DO") then depth = depth + 1
+    else if self~isPct(i, "END") then do
+      depth = depth - 1
+      if depth = 0 then return i
+    end
+    i = i + 1
+  end
+  self~failAt(lines[at], "a %DO has no %END")
+
+/* one past the last token of the preprocessor statement that begins at i */
+::method preExtent
+  expose kinds texts lines
+  use arg i
+  if self~isPct(i, "IF") then do
+    j = i + 2
+    do while \self~isPct(j, "THEN")
+      if kinds[j] == "EOF" | j > kinds~items then self~failAt(lines[i], "%IF has no %THEN")
+      j = j + 1
+    end
+    c = self~preClause(j + 2)
+    e = c[3]
+    if self~isPct(e, "ELSE") then e = self~preClause(e + 2)[3]
+    return e
+  end
+  if self~isPct(i, "DO") then do
+    k = self~matchEnd(self~semiAt(i) + 1, i)
+    return self~semiAt(k) + 1
+  end
+  return self~semiAt(i) + 1
+
+::method preRun
+  expose kinds texts lines pk pt pl pvars ptype pact pdepth members pprocs pcalls pjumps pvalue
+  use arg i, stop
+  from = i
+  sig = ""
+  do while i < stop
+    if kinds[i] == "EOF" then do
+      if stop > kinds~items then self~preEmit(i)
+      return ""
+    end
+    if \self~isPct(i) then do
+      i = self~preEmit(i)
+      iterate
+    end
+    w = texts[i + 1]
+    if kinds[i + 1] \== "ID" then self~failAt(lines[i], "% is followed by '"w"', which is no preprocessor statement")
+    select
+      when kinds[i + 2] == "OP" & texts[i + 2] == ":" then do
+        /* a label: the statement follows it */
+        i = i + 3
+        if kinds[i] == "OP" & texts[i] == ";" then i = i + 1
+      end
+      when w == "GOTO" | w == "GO" then do
+        e = self~semiAt(i)
+        pjumps = pjumps + 1
+        if pjumps > 10000 then self~failAt(lines[i], "%GOTO has been carried out 10000 times")
+        sig = "G:"texts[e - 1]":"lines[i]
+        i = e + 1
+      end
+      when w == "RETURN" then do
+        if pcalls = 0 then self~failAt(lines[i], "%RETURN stands outside a preprocessor procedure")
+        e = self~semiAt(i)
+        if \(kinds[i + 2] == "OP" & texts[i + 2] == "(") then self~failAt(lines[i], "RETURN in a preprocessor procedure needs (value)")
+        pvalue = self~preExpr(i + 2, e, lines[i])
+        return "R"
+      end
+      when w == "INCLUDE" then do
+        e = self~semiAt(i)
+        mem = texts[i + 2]
+        if kinds[i + 3] == "OP" & texts[i + 3] == "(" then mem = texts[i + 4]
+        txt = .nil
+        if members \== .nil then txt = members[mem]
+        if txt == .nil then self~failAt(lines[i], "%INCLUDE" mem": no member of that name was given to the interpreter")
+        sub = .PlLexer~new(txt)
+        if sub~problem \== "" then self~failAt(lines[i], "in %INCLUDE" mem "line" sub~problem)
+        hold = .array~of(kinds, texts, lines)
+        kinds = sub~kinds
+        texts = sub~texts
+        lines = sub~lines
+        self~preShape
+        kinds = hold[1]
+        texts = hold[2]
+        lines = hold[3]
+        /* the member is put in place of the statement and read like the rest */
+        at = lines[i]
+        do j = e to i by -1
+          kinds~delete(j)
+          texts~delete(j)
+          lines~delete(j)
+        end
+        do j = sub~kinds~items - 1 to 1 by -1
+          kinds~insert(sub~kinds[j], i - 1)
+          texts~insert(sub~texts[j], i - 1)
+          lines~insert(at, i - 1)
+        end
+        stop = stop - (e - i + 1) + sub~kinds~items - 1
+        iterate
+      end
+      when "PAGE SKIP PRINT NOPRINT CONTROL NOCONTROL NOTE"~wordPos(w) > 0 then i = self~semiAt(i) + 1
+      when w == "DECLARE" | w == "DCL" then do
+        e = self~semiAt(i)
+        waiting = .array~new
+        do j = i + 2 to e - 1
+          if kinds[j] \== "ID" then iterate
+          t = texts[j]
+          if t == "FIXED" | t == "CHARACTER" | t == "CHAR" then do
+            do nm over waiting
+              ptype[nm] = t~left(1)
+              if t == "FIXED" then pvars[nm] = 0
+            end
+            waiting = .array~new
+            iterate
+          end
+          if t == "BUILTIN" then self~failAt(lines[i], "%DECLARE with BUILTIN is not supported")
+          if t == "ENTRY" then do
+            do nm over waiting
+              if pprocs[nm] == .nil then self~failAt(lines[i], "%DECLARE" nm "ENTRY: there is no preprocessor procedure of that name")
+              ptype[nm] = "P"
+              pvars~remove(nm)
+            end
+            leave
+          end
+          ptype[t] = "C"
+          pvars[t] = ""
+          pact[t] = 1
+          waiting~append(t)
+        end
+        i = e + 1
+      end
+      when "ACTIVATE ACT DEACTIVATE DEACT"~wordPos(w) > 0 then do
+        e = self~semiAt(i)
+        do j = i + 2 to e - 1
+          if kinds[j] \== "ID" | texts[j] == "RESCAN" | texts[j] == "NORESCAN" then iterate
+          if ptype[texts[j]] == .nil & pprocs[texts[j]] \== .nil then ptype[texts[j]] = "P"
+          if ptype[texts[j]] == .nil then self~failAt(lines[i], "%"w texts[j]": it is not declared with %DECLARE")
+          if w~left(1) == "A" then pact[texts[j]] = 1
+          else pact~remove(texts[j])
+        end
+        i = e + 1
+      end
+      when w == "REPLACE" then do
+        e = self~semiAt(i)
+        nm = texts[i + 2]
+        if kinds[i + 3] \== "ID" | texts[i + 3] \== "BY" then self~failAt(lines[i], "%REPLACE" nm "needs BY and a value")
+        toks = .array~new
+        do j = i + 4 to e - 1
+          toks~append(.array~of(kinds[j], texts[j]))
+        end
+        ptype[nm] = "R"
+        pvars[nm] = toks
+        pact[nm] = 1
+        i = e + 1
+      end
+      when w == "IF" then do
+        j = i + 2
+        do while \self~isPct(j, "THEN")
+          if kinds[j] == "EOF" | j > kinds~items then self~failAt(lines[i], "%IF has no %THEN")
+          j = j + 1
+        end
+        yes = self~preTruth(self~preExpr(i + 2, j, lines[i]))
+        c = self~preClause(j + 2)
+        after = c[3]
+        d = .nil
+        if self~isPct(after, "ELSE") then do
+          d = self~preClause(after + 2)
+          after = d[3]
+        end
+        before = kinds~items
+        if yes then sig = self~preRun(c[1], c[2])
+        else if d \== .nil then sig = self~preRun(d[1], d[2])
+        grown = kinds~items - before
+        i = after + grown
+        stop = stop + grown
+      end
+      when w == "DO" then do
+        e = self~semiAt(i)
+        k = self~matchEnd(e + 1, i)
+        after = self~semiAt(k) + 1
+        before = kinds~items
+        if e = i + 2 then sig = self~preRun(e + 1, k)
+        else do
+          var = texts[i + 2]
+          if ptype[var] \== "F" then self~failAt(lines[i], "%DO" var": the control variable must be declared %DECLARE" var "FIXED")
+          if \(kinds[i + 3] == "OP" & texts[i + 3] == "=") then self~failAt(lines[i], "%DO" var "needs = first TO last")
+          toAt = 0
+          byAt = 0
+          do j = i + 4 to e - 1
+            if kinds[j] == "ID" & texts[j] == "TO" then toAt = j
+            if kinds[j] == "ID" & texts[j] == "BY" then byAt = j
+          end
+          if toAt = 0 then self~failAt(lines[i], "%DO" var "needs TO: a %DO that has no end is not supported")
+          first = self~preExpr(i + 4, toAt, lines[i])
+          if byAt = 0 then do
+            last = self~preExpr(toAt + 1, e, lines[i])
+            step = 1
+          end
+          else do
+            last = self~preExpr(toAt + 1, byAt, lines[i])
+            step = self~preExpr(byAt + 1, e, lines[i])
+          end
+          if step = 0 then self~failAt(lines[i], "%DO" var": BY 0 never ends")
+          turns = 0
+          do v = first to last by step
+            turns = turns + 1
+            if turns > 10000 then self~failAt(lines[i], "%DO" var "has gone round 10000 times")
+            pvars[var] = v
+            grownIn = kinds~items
+            sig = self~preRun(e + 1, k)
+            shift = kinds~items - grownIn
+            k = k + shift
+            after = after + shift
+            if sig \== "" then leave
+          end
+        end
+        grown = kinds~items - before
+        i = after
+        stop = stop + grown
+      end
+      when "END THEN ELSE"~wordPos(w) > 0 then self~failAt(lines[i], "%"w "stands where no %IF or %DO is open")
+      when "PROCEDURE PROC"~wordPos(w) > 0 then self~failAt(lines[i], "a preprocessor PROCEDURE is written %name: PROCEDURE")
+      when ptype[w] \== .nil & kinds[i + 2] == "OP" & texts[i + 2] == "=" then do
+        e = self~semiAt(i)
+        v = self~preExpr(i + 3, e, lines[i])
+        if ptype[w] == "F" then do
+          if \v~dataType("W") then self~failAt(lines[i], "%"w "is FIXED and is given '"v"', which is no whole number")
+          v = v / 1
+        end
+        pvars[w] = v
+        i = e + 1
+      end
+      otherwise self~failAt(lines[i], "the preprocessor statement %"w "is not supported")
+    end
+    if sig \== "" then do
+      if sig == "R" then return sig
+      parse var sig . ":" lab ":" .
+      j = self~preFind(lab, from, stop)
+      if j = 0 then return sig
+      i = j
+      sig = ""
+    end
+  end
+  return ""
+
+/* put a token of the program text out; the name of an active preprocessor variable becomes its value */
+::method preEmit
+  expose kinds texts lines pk pt pl pvars ptype pact pdepth pprocs
+  use arg i
+  k = kinds[i]
+  t = texts[i]
+  if k == "ID" then if pact~hasIndex(t) then do
+    ty = ptype[t]
+    nxt = i + 1
+    if ty == "F" then v = pvars[t]
+    else if ty == "C" then v = pvars[t]
+    else if ty == "P" then do
+      /* a procedure: its arguments are the texts between the commas */
+      args = .array~new
+      if kinds[nxt] == "OP" & texts[nxt] == "(" then do
+        depth = 1
+        a = nxt + 1
+        j = a
+        do while depth > 0
+          if kinds[j] == "EOF" then self~failAt(lines[i], "the arguments of" t "have no )")
+          if kinds[j] == "OP" then do
+            if texts[j] == "(" then depth = depth + 1
+            if texts[j] == ")" then depth = depth - 1
+            if depth = 0 | (depth = 1 & texts[j] == ",") then do
+              args~append(self~preArgText(a, j))
+              a = j + 1
+            end
+          end
+          j = j + 1
+        end
+        nxt = j
+      end
+      v = self~preCall(t, args, lines[i])
+      ty = pprocs[t]~returns
+    end
+    if ty == "F" then do
+      if v < 0 then do
+        pk~append("OP")
+        pt~append("-")
+        pl~append(lines[i])
+      end
+      pk~append("NUM")
+      pt~append(v~abs)
+      pl~append(lines[i])
+      return nxt
+    end
+    if ty == "R" then do tk over pvars[t]
+      pk~append(tk[1])
+      pt~append(tk[2])
+      pl~append(lines[i])
+    end
+    else do
+      /* the value is program text: it is read as such, and looked through once more */
+      sub = .PlLexer~new(v)
+      if sub~problem \== "" then self~failAt(lines[i], "the value of the preprocessor name" t "is not program text: line" sub~problem)
+      pdepth = pdepth + 1
+      if pdepth > 20 then self~failAt(lines[i], "the preprocessor name" t "is replaced by text that names it again, without end")
+      at = lines[i]
+      hold = .array~of(kinds, texts, lines)
+      kinds = sub~kinds
+      texts = sub~texts
+      lines = .array~new
+      do j = 1 to kinds~items
+        lines~append(at)
+      end
+      j = 1
+      do while j < kinds~items
+        if kinds[j] == "ID" & pact~hasIndex(texts[j]) & texts[j] \== t then j = self~preEmit(j)
+        else do
+          pk~append(kinds[j])
+          pt~append(texts[j])
+          pl~append(at)
+          j = j + 1
+        end
+      end
+      kinds = hold[1]
+      texts = hold[2]
+      lines = hold[3]
+      pdepth = pdepth - 1
+    end
+    return nxt
+  end
+  pk~append(k)
+  pt~append(t)
+  pl~append(lines[i])
+  return i + 1
+
+::method preTruth
+  use arg v
+  if v~dataType("N") then return v \= 0
+  return v~pos("1") > 0
+
+/* the value of a preprocessor expression in the tokens from a to one before b */
+::method preExpr
+  expose prePos preEnd preLine
+  use arg a, b, ln
+  prePos = a
+  preEnd = b
+  preLine = ln
+  v = self~preOr
+  if prePos < preEnd then self~failAt(ln, "the preprocessor expression does not end where it should")
+  return v
+
+::method preIs
+  expose kinds texts prePos preEnd
+  use arg t
+  if prePos >= preEnd then return .false
+  return kinds[prePos] == "OP" & texts[prePos] == t
+
+::method preOr
+  expose prePos
+  v = self~preAnd
+  do while self~preIs("|")
+    prePos = prePos + 1
+    w = self~preAnd
+    v = self~preTruth(v) | self~preTruth(w)
+  end
+  return v
+
+::method preAnd
+  expose prePos
+  v = self~preCmp
+  do while self~preIs("&")
+    prePos = prePos + 1
+    w = self~preCmp
+    v = self~preTruth(v) & self~preTruth(w)
+  end
+  return v
+
+::method preCmp
+  expose prePos texts
+  v = self~preCat
+  do forever
+    op = ""
+    do c over .array~of("=", "^=", "<", ">", "<=", ">=")
+      if self~preIs(c) then op = c
+    end
+    if op == "" then return v
+    prePos = prePos + 1
+    w = self~preCat
+    num = v~dataType("N") & w~dataType("N")
+    select
+      when op == "=" then v = (num)~?(v = w, v == w)
+      when op == "^=" then v = (num)~?(v \= w, v \== w)
+      when op == "<" then v = (num)~?(v < w, v << w)
+      when op == ">" then v = (num)~?(v > w, v >> w)
+      when op == "<=" then v = (num)~?(v <= w, v <<= w)
+      otherwise v = (num)~?(v >= w, v >>= w)
+    end
+  end
+
+::method preCat
+  expose prePos
+  v = self~preSum
+  do while self~preIs("||")
+    prePos = prePos + 1
+    v = v || self~preSum
+  end
+  return v
+
+::method preSum
+  expose prePos preLine
+  v = self~preProd
+  do while self~preIs("+") | self~preIs("-")
+    minus = self~preIs("-")
+    prePos = prePos + 1
+    w = self~preProd
+    if \v~dataType("W") | \w~dataType("W") then self~failAt(preLine, "preprocessor arithmetic on '"v"' and '"w"': both must be whole numbers")
+    if minus then v = v - w
+    else v = v + w
+  end
+  return v
+
+::method preProd
+  expose prePos preLine
+  v = self~preUnary
+  do while self~preIs("*") | self~preIs("/")
+    div = self~preIs("/")
+    prePos = prePos + 1
+    w = self~preUnary
+    if \v~dataType("W") | \w~dataType("W") then self~failAt(preLine, "preprocessor arithmetic on '"v"' and '"w"': both must be whole numbers")
+    if div then do
+      if w = 0 then self~failAt(preLine, "the preprocessor divides by 0")
+      v = v % w
+    end
+    else v = v * w
+  end
+  return v
+
+::method preUnary
+  expose prePos
+  if self~preIs("-") then do
+    prePos = prePos + 1
+    return -self~preUnary
+  end
+  if self~preIs("+") then do
+    prePos = prePos + 1
+    return self~preUnary
+  end
+  if self~preIs("^") then do
+    prePos = prePos + 1
+    return \self~preTruth(self~preUnary)
+  end
+  return self~prePrimary
+
+::method prePrimary
+  expose kinds texts prePos preEnd preLine pvars ptype pprocs
+  if prePos >= preEnd then self~failAt(preLine, "the preprocessor expression ends too soon")
+  k = kinds[prePos]
+  t = texts[prePos]
+  prePos = prePos + 1
+  select
+    when k == "NUM" | k == "STR" | k == "BIT" then return t
+    when k == "OP" & t == "(" then do
+      v = self~preOr
+      if \self~preIs(")") then self~failAt(preLine, "a ) is missing in the preprocessor expression")
+      prePos = prePos + 1
+      return v
+    end
+    when k == "ID" & "SUBSTR LENGTH INDEX"~wordPos(t) > 0 & self~preIs("(") then do
+      prePos = prePos + 1
+      args = .array~new
+      do forever
+        args~append(self~preOr)
+        if self~preIs(",") then prePos = prePos + 1
+        else leave
+      end
+      if \self~preIs(")") then self~failAt(preLine, "a ) is missing after the arguments of" t)
+      prePos = prePos + 1
+      if t == "LENGTH" then return args[1]~length
+      if t == "INDEX" then return args[1]~pos(args[2])
+      if args~items = 2 then return args[1]~substr(args[2])
+      return args[1]~substr(args[2], args[3])
+    end
+    when k == "ID" & pprocs[t] \== .nil then do
+      args = .array~new
+      if self~preIs("(") then do
+        prePos = prePos + 1
+        do forever
+          args~append(self~preOr)
+          if self~preIs(",") then prePos = prePos + 1
+          else leave
+        end
+        if \self~preIs(")") then self~failAt(preLine, "a ) is missing after the arguments of" t)
+        prePos = prePos + 1
+      end
+      return self~preCall(t, args, preLine)
+    end
+    when k == "ID" then do
+      if ptype[t] == .nil | ptype[t] == "R" then self~failAt(preLine, t "is used in a preprocessor expression and is not declared with %DECLARE")
+      return pvars[t]
+    end
+    otherwise self~failAt(preLine, "'"t"' cannot stand in a preprocessor expression")
+  end
+
+::method isOp
+  expose kinds texts p
+  use arg t
+  if kinds[p] \== "OP" then return .false
+  return texts[p] == t
+
+::method isId
+  expose kinds texts p
+  use arg t
+  if kinds[p] \== "ID" then return .false
+  return texts[p] == t
+
+::method needOp
+  expose kinds texts p
+  use arg t
+  if \self~isOp(t) then self~fail("'"t"' is expected here, but '"texts[p]"' is found")
+  p = p + 1
+
+::method needId
+  expose kinds texts p
+  if kinds[p] \== "ID" then self~fail("a name is expected here, but '"texts[p]"' is found")
+  p = p + 1
+  return texts[p - 1]
+
+::method matchParen
+  expose kinds texts
+  use arg i
+  depth = 0
+  do forever
+    if kinds[i] == "EOF" then self~fail("a parenthesis is opened and never closed")
+    if kinds[i] == "OP" then do
+      t = texts[i]
+      if t == "(" then depth = depth + 1
+      else if t == ")" then do
+        depth = depth - 1
+        if depth = 0 then return i
+      end
+      else if t == ";" then self~fail("a parenthesis is opened and not closed before the ';'")
+    end
+    i = i + 1
+  end
+
+::method node
+  expose lines p
+  use arg kind
+  n = .directory~new
+  n~kind = kind
+  n~line = lines[p]
+  return n
+
+/* ------------------------------------------------------------ program */
+::method program
+  expose kinds p closing
+  prog = self~node("PROGRAM")
+  procs = .array~new
+  do while kinds[p] \== "EOF"
+    s = self~statement
+    if s == .nil then self~fail("END without a PROCEDURE, BEGIN, DO or SELECT to close")
+    if closing \== "" then self~fail("END" closing": no group of that name is open")
+    if s~kind == "PROC" then procs~append(s)
+    else if s~kind \== "NULL" then self~failAt(s~line, "a PL/I program is made of external procedures; this statement stands outside every PROCEDURE")
+  end
+  if procs~items = 0 then self~fail("there is no PROCEDURE statement in the source")
+  prog~procs = procs
+  prog~formats = self~formats
+  prog~defaultRules = self~defaultRules
+  return prog
+
+/* one statement given as text, for fault injection */
+::method injected
+  expose kinds p
+  list = .array~new
+  do while kinds[p] \== "EOF"
+    s = self~statement
+    if s == .nil then self~fail("END cannot be injected")
+    s~inner = 1
+    list~append(s)
+  end
+  return list
+
+::method condName
+  use arg w
+  select
+    when w == "ZDIV" then return "ZERODIVIDE"
+    when w == "FOFL" then return "FIXEDOVERFLOW"
+    when w == "OFL" then return "OVERFLOW"
+    when w == "UFL" then return "UNDERFLOW"
+    when w == "CONV" then return "CONVERSION"
+    when w == "SUBRG" then return "SUBSCRIPTRANGE"
+    when w == "STRG" then return "STRINGRANGE"
+    when w == "STRZ" then return "STRINGSIZE"
+    when w == "UNDF" then return "UNDEFINEDFILE"
+    when w == "COND" then return "CONDITION"
+    when w == "ANYCOND" then return "ANYCONDITION"
+    when w == "ATTN" then return "ATTENTION"
+    otherwise return w
+  end
+
+::method statement
+  expose kinds texts lines p endLabel
+  line = lines[p]
+  prefix = .nil
+  labels = .array~new
+  do forever
+    if kinds[p] == "OP" & texts[p] == "(" then do
+      q = self~matchParen(p)
+      if kinds[q + 1] == "OP" & texts[q + 1] == ":" then do
+        if prefix == .nil then prefix = .directory~new
+        do i = p + 1 to q - 1
+          if kinds[i] == "ID" then do
+            w = texts[i]
+            on = 1
+            if w~left(2) == "NO" & w \== "NOCHECK" then do
+              on = 0
+              w = w~substr(3)
+            end
+            prefix[self~condName(w)] = on
+          end
+        end
+        p = q + 2
+        iterate
+      end
+      leave
+    end
+    if kinds[p] == "ID" & kinds[p + 1] == "OP" & texts[p + 1] == ":" then do
+      labels~append(texts[p])
+      p = p + 2
+      iterate
+    end
+    /* CASE(2): a label with a subscript, one of an array of label constants */
+    if kinds[p] == "ID" & kinds[p + 1] == "OP" & texts[p + 1] == "(" then do
+      q = p + 2
+      sign = ""
+      if kinds[q] == "OP" & texts[q] == "-" then do
+        sign = "-"
+        q = q + 1
+      end
+      if kinds[q] == "NUM" & kinds[q + 1] == "OP" & texts[q + 1] == ")" & kinds[q + 2] == "OP" & texts[q + 2] == ":" then do
+        labels~append(texts[p] || "(" || sign || texts[q] || ")")
+        p = q + 3
+        iterate
+      end
+    end
+    leave
+  end
+  if self~isAssign(p) then n = self~assignment
+  else if kinds[p] \== "ID" then do
+    if self~isOp(";") then do
+      n = self~node("NULL")
+      p = p + 1
+    end
+    else self~fail("a statement cannot begin with '"texts[p]"'")
+  end
+  else do
+    kw = texts[p]
+    select
+      when kw == "END" then do
+        if labels~items > 0 then n = self~node("NULL")
+        else do
+          p = p + 1
+          endLabel = ""
+          if kinds[p] == "ID" then do
+            endLabel = texts[p]
+            p = p + 1
+          end
+          self~needOp(";")
+          return .nil
+        end
+      end
+      when kw == "IF" then n = self~ifStmt
+      when kw == "DO" then n = self~doStmt(labels)
+      when kw == "SELECT" then n = self~selectStmt(labels)
+      when kw == "PROCEDURE" | kw == "PROC" then n = self~procStmt(labels)
+      when kw == "BEGIN" then n = self~beginStmt(labels)
+      when kw == "DECLARE" | kw == "DCL" then n = self~dclStmt
+      when kw == "CALL" then do
+        n = self~node("CALL")
+        p = p + 1
+        n~ref = self~reference
+        self~needOp(";")
+      end
+      when kw == "RETURN" then do
+        n = self~node("RETURN")
+        p = p + 1
+        if self~isOp("(") then do
+          p = p + 1
+          n~rhs = self~expression
+          self~needOp(")")
+        end
+        self~needOp(";")
+      end
+      when kw == "GOTO" | kw == "GO" then do
+        n = self~node("GOTO")
+        p = p + 1
+        if kw == "GO" then do
+          if \self~isId("TO") then self~fail("GO is followed by TO")
+          p = p + 1
+        end
+        n~target = self~reference
+        self~needOp(";")
+      end
+      when kw == "LEAVE" | kw == "ITERATE" then do
+        n = self~node(kw)
+        p = p + 1
+        n~name = ""
+        if kinds[p] == "ID" then n~name = self~needId
+        self~needOp(";")
+      end
+      when kw == "STOP" | kw == "EXIT" then do
+        n = self~node("STOP")
+        p = p + 1
+        self~needOp(";")
+      end
+      when kw == "ON" then n = self~onStmt
+      when kw == "SIGNAL" then do
+        n = self~node("SIGNAL")
+        p = p + 1
+        n~cond = self~condition
+        self~needOp(";")
+      end
+      when kw == "REVERT" then do
+        n = self~node("REVERT")
+        p = p + 1
+        n~conds = self~conditions
+        self~needOp(";")
+      end
+      when kw == "REINIT" then do
+        n = self~node("REINIT")
+        p = p + 1
+        n~ref = self~reference
+        self~needOp(";")
+      end
+      when kw == "RESIGNAL" then do
+        n = self~node("RESIGNAL")
+        p = p + 1
+        self~needOp(";")
+      end
+      when kw == "FLUSH" then do
+        /* FLUSH FILE(f) or FLUSH FILE(*); no reference is kept for the second */
+        n = self~node("FLUSH")
+        p = p + 1
+        if \self~isId("FILE") then self~fail("FLUSH needs FILE(name) or FILE(*)")
+        p = p + 1
+        self~needOp("(")
+        if self~isOp("*") then p = p + 1
+        else n~ref = self~reference
+        self~needOp(")")
+        self~needOp(";")
+      end
+      when kw == "PUT" | kw == "GET" then n = self~streamStmt(kw)
+      when kw == "OPEN" | kw == "CLOSE" then n = self~openStmt(kw)
+      when kw == "READ" | kw == "WRITE" | kw == "REWRITE" | kw == "DELETE" then n = self~recordStmt(kw)
+      when kw == "ALLOCATE" | kw == "ALLOC" then do
+        n = self~node("ALLOCATE")
+        p = p + 1
+        n~refs = .array~new
+        do forever
+          it = .directory~new
+          it~ref = self~reference
+          if self~isId("SET") then do
+            p = p + 1
+            self~needOp("(")
+            it~setRef = self~reference
+            self~needOp(")")
+          end
+          n~refs~append(it)
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~needOp(";")
+      end
+      when kw == "FREE" then do
+        n = self~node("FREE")
+        p = p + 1
+        n~refs = .array~new
+        do forever
+          n~refs~append(self~reference)
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~needOp(";")
+      end
+      when kw == "DISPLAY" then do
+        n = self~node("DISPLAY")
+        p = p + 1
+        self~needOp("(")
+        n~rhs = self~expression
+        self~needOp(")")
+        if self~isId("REPLY") then do
+          p = p + 1
+          self~needOp("(")
+          n~reply = self~reference
+          self~needOp(")")
+        end
+        self~needOp(";")
+      end
+      when kw == "ELSE" then self~fail("ELSE without an IF before it")
+      when kw == "WHEN" | kw == "OTHERWISE" | kw == "OTHER" then self~fail(kw "outside a SELECT group")
+      when kw == "ENTRY" then do
+        /* a second way into the procedure it stands in */
+        if labels~items = 0 then self~fail("an ENTRY statement must have a label: that is the name of the entry point")
+        n = self~node("ENTRYPT")
+        p = p + 1
+        n~names = labels
+        n~params = .array~new
+        if self~isOp("(") then do
+          p = p + 1
+          do while \self~isOp(")")
+            n~params~append(self~needId)
+            if self~isOp(",") then p = p + 1
+          end
+          p = p + 1
+        end
+        do while \self~isOp(";")
+          w = self~needId
+          if w == "RETURNS" then do
+            self~needOp("(")
+            n~returns = self~attributes
+            self~needOp(")")
+          end
+          else if w == "OPTIONS" then self~skipParens
+          else self~fail("'"w"' is not an option of the ENTRY statement that this interpreter knows")
+        end
+        p = p + 1
+      end
+      when kw == "FORMAT" then do
+        if labels~items = 0 then self~fail("a FORMAT statement needs a label: R(label) names it")
+        n = self~node("FORMAT")
+        p = p + 1
+        n~list = self~formatList
+        self~needOp(";")
+        do l over labels
+          self~formats[l] = n~list
+        end
+      end
+      when kw == "LOCATE" then do
+        /* locate mode for output: the record is built where it will be written from */
+        n = self~node("LOCATE")
+        p = p + 1
+        n~into = self~reference
+        do while \self~isOp(";")
+          w = self~needId
+          self~needOp("(")
+          select
+            when w == "FILE" then n~file = self~reference
+            when w == "SET" then n~setRef = self~reference
+            when w == "KEYFROM" then n~keyE = self~expression
+            otherwise self~fail("'"w"' is not an option of LOCATE that this interpreter knows")
+          end
+          self~needOp(")")
+        end
+        p = p + 1
+        if n~file == .nil then self~fail("LOCATE needs FILE(...)")
+      end
+      when (kw == "DEFAULT" | kw == "DFT") & kinds[p + 1] == "ID" & texts[p + 1] == "RANGE" then do
+        /* DEFAULT RANGE(letters) attributes; the attributes of names that are */
+        /* given none. It holds for the whole program.                          */
+        n = self~node("NULL")
+        p = p + 2
+        self~needOp("(")
+        heads = ""
+        do forever
+          if self~isOp("*") then do
+            heads = "*"
+            p = p + 1
+          end
+          else do
+            if kinds[p] \== "ID" then self~fail("RANGE needs letters, as in RANGE(A:H) or RANGE(I, J, K) or RANGE(*)")
+            first = texts[p]
+            p = p + 1
+            if self~isOp(":") then do
+              p = p + 1
+              if kinds[p] \== "ID" then self~fail("RANGE(" || first || ": needs a letter after the colon")
+              abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+              firstC = abc~pos(first~left(1))
+              lastC = abc~pos(texts[p]~left(1))
+              p = p + 1
+              if firstC = 0 | lastC = 0 | lastC < firstC then self~fail("RANGE: the letters of a range must be in the order of the alphabet")
+              do c = firstC to lastC
+                heads = heads abc~substr(c, 1)
+              end
+            end
+            else heads = heads first
+          end
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~needOp(")")
+        self~inDefault = .true
+        given = self~attributes
+        self~inDefault = .false
+        self~defaultRules~append(.array~of(heads~strip, given))
+      end
+      when kw == "DELAY" & texts[p + 1] == "(" then do
+        /* DELAY(milliseconds): the interpreter does not wait, it says so */
+        n = self~node("DELAY")
+        p = p + 1
+        self~needOp("(")
+        n~expr = self~expression
+        self~needOp(")")
+      end
+      when "UNLOCK WAIT DELAY FETCH RELEASE DEFAULT DFT DEFINE PACKAGE ATTACH DETACH"~wordPos(kw) > 0 then,
+        self~fail("the" kw "statement is not supported")
+      otherwise
+        self~fail("'"kw"' does not begin a statement that this interpreter knows")
+    end
+  end
+  n~line = line
+  n~labels = labels
+  n~prefix = prefix
+  return n
+
+::method isAssign
+  expose kinds texts
+  use arg p0
+  i = p0
+  if kinds[i] \== "ID" then return .false
+  do forever
+    if kinds[i] \== "ID" then return .false
+    i = i + 1
+    do forever
+      if kinds[i] \== "OP" then leave
+      t = texts[i]
+      if t == "(" then do
+        i = self~matchParen(i) + 1
+        iterate
+      end
+      if t == "." | t == "->" then do
+        if kinds[i + 1] \== "ID" then return .false
+        i = i + 2
+        iterate
+      end
+      leave
+    end
+    if kinds[i] == "OP" & texts[i] == "," then do
+      i = i + 1
+      iterate
+    end
+    leave
+  end
+  if kinds[i] \== "OP" then return .false
+  if texts[i] \== "=" then return .false
+  if texts[p0] == "IF" & i > p0 + 1 then do
+    /* IF (A) = B THEN ... is an IF statement; IF(A) = B; is an assignment */
+    depth = 0
+    j = i
+    do while kinds[j] \== "EOF"
+      if kinds[j] == "OP" then do
+        if texts[j] == "(" then depth = depth + 1
+        else if texts[j] == ")" then depth = depth - 1
+        else if texts[j] == ";" then leave
+      end
+      else if kinds[j] == "ID" & depth = 0 then if texts[j] == "THEN" then return .false
+      j = j + 1
+    end
+  end
+  return .true
+
+::method unit
+  expose kinds
+  s = self~statement
+  if s == .nil then self~fail("a statement is expected here, not END")
+  return s
+
+::method body
+  expose kinds p endLabel closing
+  use arg ownLabels
+  list = .array~new
+  do forever
+    if closing \== "" then leave
+    if kinds[p] == "EOF" then self~fail("the source ends before the END of a group")
+    s = self~statement
+    if s == .nil then do
+      if endLabel \== "" then if \ownLabels~hasItem(endLabel) then closing = endLabel
+      leave
+    end
+    list~append(s)
+  end
+  if closing \== "" then if ownLabels~hasItem(closing) then closing = ""
+  return list
+
+::method assignment
+  expose p
+  n = self~node("ASSIGN")
+  n~targets = .array~new
+  do forever
+    n~targets~append(self~reference)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp("=")
+  n~rhs = self~expression
+  if self~isOp(",") then do
+    p = p + 1
+    if \self~isId("BY") then self~fail("after the expression only ', BY NAME' can follow")
+    p = p + 1
+    if \self~isId("NAME") then self~fail("after BY only NAME can follow")
+    p = p + 1
+    n~byName = 1
+  end
+  self~needOp(";")
+  return n
+
+::method ifStmt
+  expose p
+  n = self~node("IF")
+  p = p + 1
+  n~cond = self~expression
+  if \self~isId("THEN") then self~fail("THEN is expected after the condition of IF")
+  p = p + 1
+  n~thenS = self~unit
+  if n~thenS~line = n~line then n~thenS~inner = 1
+  if self~isId("ELSE") then if \self~isAssign(p) then do
+    p = p + 1
+    n~elseS = self~unit
+    if n~elseS~line = n~line then n~elseS~inner = 1
+  end
+  return n
+
+::method loopSpecs
+  expose p
+  specs = .array~new
+  do forever
+    sp = .directory~new
+    sp~fromE = self~expression
+    do forever
+      select
+        when self~isId("TO") then do
+          p = p + 1
+          sp~toE = self~expression
+        end
+        when self~isId("BY") then do
+          p = p + 1
+          sp~byE = self~expression
+        end
+        when self~isId("REPEAT") then do
+          p = p + 1
+          sp~repeatE = self~expression
+        end
+        when self~isId("WHILE") then do
+          p = p + 1
+          self~needOp("(")
+          sp~whileE = self~expression
+          self~needOp(")")
+        end
+        when self~isId("UNTIL") then do
+          p = p + 1
+          self~needOp("(")
+          sp~untilE = self~expression
+          self~needOp(")")
+        end
+        otherwise leave
+      end
+    end
+    specs~append(sp)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  return specs
+
+::method doStmt
+  expose kinds texts p
+  use arg labels
+  p = p + 1
+  if self~isOp(";") then do
+    n = self~node("GROUP")
+    p = p + 1
+    n~body = self~body(labels)
+    return n
+  end
+  n = self~node("LOOP")
+  nextParen = (kinds[p + 1] == "OP" & texts[p + 1] == "(")
+  select
+    when (self~isId("WHILE") | self~isId("UNTIL")) & nextParen then do
+      do while self~isId("WHILE") | self~isId("UNTIL")
+        w = texts[p]
+        p = p + 1
+        self~needOp("(")
+        e = self~expression
+        self~needOp(")")
+        if w == "WHILE" then n~whileE = e
+        else n~untilE = e
+      end
+    end
+    when (self~isId("FOREVER") | self~isId("LOOP")) & kinds[p + 1] == "OP" & texts[p + 1] == ";" then do
+      n~forever = 1
+      p = p + 1
+    end
+    otherwise
+      n~var = self~reference
+      self~needOp("=")
+      n~specs = self~loopSpecs
+  end
+  self~needOp(";")
+  n~body = self~body(labels)
+  return n
+
+::method selectStmt
+  expose kinds texts p endLabel closing
+  use arg labels
+  n = self~node("SELECT")
+  p = p + 1
+  if self~isOp("(") then do
+    p = p + 1
+    n~expr = self~expression
+    self~needOp(")")
+  end
+  self~needOp(";")
+  n~whens = .array~new
+  do forever
+    select
+      when self~isId("WHEN") then do
+        w = .directory~new
+        p = p + 1
+        self~needOp("(")
+        w~exprs = .array~new
+        do forever
+          w~exprs~append(self~expression)
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~needOp(")")
+        w~body = self~unit
+        n~whens~append(w)
+      end
+      when self~isId("OTHERWISE") | self~isId("OTHER") then do
+        p = p + 1
+        n~other = self~unit
+      end
+      when self~isId("END") then do
+        p = p + 1
+        if kinds[p] == "ID" then do
+          if \labels~hasItem(texts[p]) then closing = texts[p]
+          p = p + 1
+        end
+        self~needOp(";")
+        leave
+      end
+      when self~isOp(";") then p = p + 1
+      otherwise self~fail("inside SELECT only WHEN, OTHERWISE and END can stand; found '"texts[p]"'")
+    end
+    if closing \== "" then leave
+  end
+  return n
+
+::method skipParens
+  expose p
+  if self~isOp("(") then p = self~matchParen(p) + 1
+
+::method procStmt
+  expose kinds texts p
+  use arg labels
+  n = self~node("PROC")
+  if labels~items = 0 then self~fail("a PROCEDURE statement must have a label: that is the name of the procedure")
+  p = p + 1
+  n~names = labels
+  n~params = .array~new
+  n~main = 0
+  if self~isOp("(") then do
+    p = p + 1
+    do while \self~isOp(")")
+      n~params~append(self~needId)
+      if self~isOp(",") then p = p + 1
+    end
+    p = p + 1
+  end
+  do while \self~isOp(";")
+    w = self~needId
+    select
+      when w == "OPTIONS" then do
+        q = self~matchParen(p)
+        do i = p to q
+          if kinds[i] == "ID" & texts[i] == "MAIN" then n~main = 1
+        end
+        p = q + 1
+      end
+      when w == "RETURNS" then do
+        self~needOp("(")
+        n~returns = self~attributes
+        self~needOp(")")
+      end
+      when w == "RECURSIVE" then n~recursive = 1
+      when "REORDER ORDER EXTERNAL EXT INTERNAL SCOPE NOCHARGRAPHIC CHARGRAPHIC IRREDUCIBLE REDUCIBLE"~wordPos(w) > 0 then self~skipParens
+      otherwise self~fail("'"w"' is not an option of the PROCEDURE statement that this interpreter knows")
+    end
+  end
+  p = p + 1
+  n~body = self~body(labels)
+  return n
+
+::method beginStmt
+  expose p
+  use arg labels
+  n = self~node("BEGIN")
+  p = p + 1
+  do while \self~isOp(";")
+    w = self~needId
+    self~skipParens
+  end
+  p = p + 1
+  n~body = self~body(labels)
+  return n
+
+::method condition
+  expose p
+  c = .directory~new
+  c~name = self~condName(self~needId)
+  c~arg = ""
+  if self~isOp("(") then do
+    p = p + 1
+    c~arg = self~needId
+    self~needOp(")")
+  end
+  c~key = c~name
+  if c~arg \== "" then c~key = c~name":"c~arg
+  return c
+
+::method conditions
+  expose p
+  list = .array~new
+  do forever
+    list~append(self~condition)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  return list
+
+::method onStmt
+  expose kinds texts p
+  n = self~node("ON")
+  p = p + 1
+  n~conds = self~conditions
+  n~snap = 0
+  n~system = 0
+  if self~isId("SNAP") & \self~isAssign(p) then do
+    n~snap = 1
+    p = p + 1
+  end
+  if self~isId("SYSTEM") & kinds[p + 1] == "OP" & texts[p + 1] == ";" then do
+    n~system = 1
+    p = p + 2
+  end
+  else n~body = self~unit
+  return n
+
+/* ----------------------------------------------------------- stream I/O */
+::method isDoSpec
+  expose kinds texts
+  use arg i
+  j = self~matchParen(i)
+  depth = 0
+  do k = i + 1 to j - 1
+    if kinds[k] == "OP" then do
+      if texts[k] == "(" then depth = depth + 1
+      else if texts[k] == ")" then depth = depth - 1
+    end
+    else if kinds[k] == "ID" & depth = 0 then if texts[k] == "DO" then do
+      pk = kinds[k - 1]
+      if pk == "ID" | pk == "NUM" | pk == "STR" | pk == "BIT" then return .true
+      if pk == "OP" then if texts[k - 1] == ")" then return .true
+    end
+  end
+  return .false
+
+::method dataItem
+  expose p
+  if self~isOp("(") then if self~isDoSpec(p) then do
+    n = self~node("DOLIST")
+    p = p + 1
+    n~list = .array~new
+    do forever
+      n~list~append(self~dataItem)
+      if \self~isOp(",") then leave
+      p = p + 1
+    end
+    if \self~isId("DO") then self~fail("DO is expected in the repetitive data list")
+    p = p + 1
+    n~var = self~reference
+    self~needOp("=")
+    n~specs = self~loopSpecs
+    self~needOp(")")
+    return n
+  end
+  return self~expression
+
+::method dataList
+  expose p
+  self~needOp("(")
+  list = .array~new
+  do forever
+    list~append(self~dataItem)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(")")
+  return list
+
+::method formatList
+  expose kinds texts p
+  self~needOp("(")
+  list = .array~new
+  do forever
+    factor = .nil
+    if kinds[p] == "NUM" then do
+      factor = self~primary
+    end
+    else if self~isOp("(") then do
+      p = p + 1
+      factor = self~expression
+      self~needOp(")")
+    end
+    if self~isOp("(") then do
+      it = .directory~new
+      it~f = "GROUP"
+      it~n = factor
+      it~list = self~formatList
+    end
+    else do
+      it = .directory~new
+      w = self~needId
+      if w == "COL" then w = "COLUMN"
+      it~f = w
+      select
+        when w == "R" then do
+          self~needOp("(")
+          it~label = self~needId
+          self~needOp(")")
+        end
+        when w == "P" then do
+          if kinds[p] \== "STR" then self~fail("the P format item is followed by a picture in quotes")
+          it~pic = texts[p]
+          p = p + 1
+        end
+        when "A B F E X SKIP COLUMN PAGE LINE"~wordPos(w) > 0 then do
+          if self~isOp("(") then do
+            p = p + 1
+            it~w = self~expression
+            if self~isOp(",") then do
+              p = p + 1
+              it~d = self~expression
+            end
+            if self~isOp(",") then do
+              p = p + 1
+              it~s = self~expression
+            end
+            self~needOp(")")
+            if "F E"~wordPos(w) = 0 then if it~d \== .nil | it~s \== .nil then self~fail("the format item" w "takes one value in the parentheses")
+          end
+        end
+        otherwise self~fail("the format item" w "is not supported")
+      end
+      if factor \== .nil then do
+        g = .directory~new
+        g~f = "GROUP"
+        g~n = factor
+        g~list = .array~of(it)
+        it = g
+      end
+    end
+    list~append(it)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(")")
+  return list
+
+::method streamStmt
+  expose kinds texts p
+  use arg kw
+  n = self~node(kw)
+  p = p + 1
+  n~mode = ""
+  n~specs = .array~new
+  do while \self~isOp(";")
+    w = self~needId
+    select
+      when w == "FILE" then do
+        self~needOp("(")
+        n~file = self~reference
+        self~needOp(")")
+      end
+      when w == "STRING" then do
+        self~needOp("(")
+        n~stringE = self~expression
+        self~needOp(")")
+      end
+      when w == "SKIP" then do
+        n~skipE = 1
+        if self~isOp("(") then do
+          p = p + 1
+          n~skipE = self~expression
+          self~needOp(")")
+        end
+      end
+      when w == "PAGE" then n~page = 1
+      when w == "LINE" then do
+        self~needOp("(")
+        n~lineE = self~expression
+        self~needOp(")")
+      end
+      when w == "COPY" then self~skipParens
+      when w == "LIST" then do
+        n~mode = "LIST"
+        sp = .directory~new
+        sp~data = self~dataList
+        n~specs~append(sp)
+      end
+      when w == "DATA" then do
+        n~mode = "DATA"
+        sp = .directory~new
+        sp~data = .array~new
+        if self~isOp("(") then sp~data = self~dataList
+        n~specs~append(sp)
+      end
+      when w == "EDIT" then do
+        n~mode = "EDIT"
+        do while self~isOp("(")
+          sp = .directory~new
+          sp~data = self~dataList
+          sp~fmt = self~formatList
+          n~specs~append(sp)
+        end
+      end
+      otherwise self~fail("'"w"' is not an option of" kw "that this interpreter knows")
+    end
+  end
+  p = p + 1
+  return n
+
+::method openStmt
+  expose p
+  use arg kw
+  n = self~node(kw)
+  p = p + 1
+  n~files = .array~new
+  cur = .nil
+  do while \self~isOp(";")
+    if self~isOp(",") then do
+      p = p + 1
+      iterate
+    end
+    w = self~needId
+    select
+      when w == "FILE" then do
+        cur = .directory~new
+        cur~attrs = ""
+        self~needOp("(")
+        cur~file = self~reference
+        self~needOp(")")
+        n~files~append(cur)
+      end
+      when w == "TITLE" | w == "LINESIZE" | w == "PAGESIZE" then do
+        if cur == .nil then self~fail(w "must come after FILE(...)")
+        self~needOp("(")
+        e = self~expression
+        self~needOp(")")
+        if w == "TITLE" then cur~title = e
+        else if w == "LINESIZE" then cur~linesize = e
+        else cur~pagesize = e
+      end
+      otherwise
+        if cur == .nil then self~fail(w "must come after FILE(...)")
+        cur~attrs = cur~attrs w
+        self~skipParens
+    end
+  end
+  p = p + 1
+  return n
+
+::method recordStmt
+  expose p texts
+  use arg kw
+  n = self~node(kw)
+  p = p + 1
+  do while \self~isOp(";")
+    w = self~needId
+    if w == "OPTIONS" then do
+      /* implementation-defined: kept as text and handed to the file host */
+      q = self~matchParen(p)
+      txt = ""
+      do i = p + 1 to q - 1
+        txt = txt texts[i]
+      end
+      n~options = txt~strip
+      p = q + 1
+      iterate
+    end
+    self~needOp("(")
+    select
+      when w == "FILE" then n~file = self~reference
+      when w == "INTO" | w == "FROM" then n~into = self~reference
+      when w == "KEY" | w == "KEYFROM" then n~keyE = self~expression
+      when w == "KEYTO" then n~keyTo = self~reference
+      when w == "SET" then do
+        if kw \== "READ" then self~fail(kw "with SET is not supported; only READ ... SET (locate mode)")
+        n~setRef = self~reference
+      end
+      otherwise self~fail("'"w"' is not an option of" kw "that this interpreter knows")
+    end
+    self~needOp(")")
+  end
+  p = p + 1
+  if n~file == .nil then self~fail(kw "needs FILE(...)")
+  if kw == "READ" & n~into == .nil & n~setRef == .nil then self~fail("READ needs INTO(...) or SET(...)")
+  if (kw == "WRITE" | kw == "REWRITE") & n~into == .nil then self~fail(kw "needs FROM(...)")
+  return n
+
+/* --------------------------------------------------------- declarations */
+::method dclStmt
+  expose p
+  n = self~node("DCL")
+  p = p + 1
+  flat = .array~new
+  do forever
+    self~dclItem(flat, .nil)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(";")
+  n~decls = self~buildTree(flat)
+  return n
+
+::method dclItem
+  expose kinds texts lines p
+  use arg flat, level
+  lvl = level
+  if kinds[p] == "NUM" then do
+    lvl = texts[p]
+    p = p + 1
+  end
+  if self~isOp("(") then do
+    p = p + 1
+    sub = .array~new
+    do forever
+      self~dclItem(sub, lvl)
+      if \self~isOp(",") then leave
+      p = p + 1
+    end
+    self~needOp(")")
+    /* (R, S)(*) FLOAT: bounds written once for all the names in the parentheses */
+    shared = .nil
+    if self~isOp("(") then shared = self~bounds
+    a = self~attributes
+    if shared \== .nil then a~dims = shared
+    do d over sub
+      do key over a~allIndexes
+        if \d~hasIndex(key) then d[key] = a[key]
+      end
+      flat~append(d)
+    end
+    return
+  end
+  d = .directory~new
+  d~line = lines[p]
+  d~level = lvl
+  if self~isOp("*") then do
+    d~name = "*"
+    p = p + 1
+  end
+  else d~name = self~needId
+  if self~isOp("(") then d~dims = self~bounds
+  a = self~attributes
+  do key over a~allIndexes
+    if \d~hasIndex(key) then d[key] = a[key]
+  end
+  flat~append(d)
+
+/* expr REFER(member): the member of the structure that holds the bound or */
+/* length once the storage is there. Its name, or .nil when none is written */
+::method referOption
+  expose kinds texts p
+  if kinds[p] \== "ID" then return .nil
+  if texts[p]~upper \== "REFER" then return .nil
+  p = p + 1
+  self~needOp("(")
+  name = ""
+  do while \self~isOp(")")
+    if kinds[p] == "ID" then name = texts[p]~upper
+    p = p + 1
+  end
+  self~needOp(")")
+  if name == "" then self~fail("REFER needs the name of a member in its parentheses")
+  return name
+
+::method bounds
+  expose p
+  self~needOp("(")
+  list = .array~new
+  do forever
+    b = .directory~new
+    if self~isOp("*") then do
+      b~star = 1
+      p = p + 1
+    end
+    else do
+      b~hi = self~expression
+      if self~isOp(":") then do
+        p = p + 1
+        b~lo = b~hi
+        b~hi = self~expression
+      end
+      b~refer = self~referOption
+    end
+    list~append(b)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(")")
+  return list
+
+::method attributes
+  expose kinds texts p
+  a = .directory~new
+  do forever
+    if self~isOp("(") then do
+      if a~arith \== 1 | a~hasIndex("PREC") then leave
+      p = p + 1
+      if kinds[p] \== "NUM" then self~fail("a precision is a whole number written out, as in FIXED DECIMAL(7,2)")
+      a~prec = texts[p]
+      p = p + 1
+      if self~isOp(",") then do
+        p = p + 1
+        sign = 1
+        if self~isOp("-") then do
+          sign = -1
+          p = p + 1
+        end
+        if kinds[p] \== "NUM" then self~fail("a scale factor is a whole number written out")
+        a~scaleQ = sign * texts[p]
+        p = p + 1
+      end
+      self~needOp(")")
+      iterate
+    end
+    if kinds[p] \== "ID" then leave
+    w = texts[p]
+    p = p + 1
+    select
+      when w == "FIXED" | w == "FLOAT" then do
+        a~scale = w
+        a~arith = 1
+      end
+      when w == "BINARY" | w == "BIN" then do
+        a~base = "BIN"
+        a~arith = 1
+      end
+      when w == "DECIMAL" | w == "DEC" then do
+        a~base = "DEC"
+        a~arith = 1
+      end
+      when w == "REAL" then a~arith = 1
+      when w == "COMPLEX" | w == "CPLX" then self~fail("COMPLEX arithmetic is not supported")
+      when w == "CHARACTER" | w == "CHAR" | w == "BIT" then do
+        a~str = (w == "BIT")~?("BIT", "CHAR")
+        if self~isOp("(") then do
+          p = p + 1
+          if self~isOp("*") then do
+            a~lenStar = 1
+            p = p + 1
+          end
+          else do
+            a~lenE = self~expression
+            a~lenRefer = self~referOption
+          end
+          self~needOp(")")
+        end
+      end
+      when w == "VARYING" | w == "VAR" then a~varying = 1
+      when w == "NONVARYING" | w == "NONVAR" then nop
+      when w == "PICTURE" | w == "PIC" then do
+        if kinds[p] \== "STR" then self~fail("PICTURE is followed by the picture in quotes")
+        a~pic = texts[p]
+        p = p + 1
+      end
+      when w == "POINTER" | w == "PTR" then a~ptr = 1
+      when w == "LABEL" then a~lbl = 1
+      when w == "ENTRY" then do
+        a~isEntry = 1
+        self~skipParens
+      end
+      when w == "RETURNS" then do
+        self~needOp("(")
+        a~returns = self~attributes
+        self~needOp(")")
+      end
+      when w == "FILE" then a~file = 1
+      when "STREAM RECORD INPUT OUTPUT UPDATE PRINT SEQUENTIAL SEQL DIRECT KEYED BUFFERED BUF UNBUFFERED UNBUF"~wordPos(w) > 0 then do
+        a~file = 1
+        if a~fileAttrs == .nil then a~fileAttrs = w
+        else a~fileAttrs = a~fileAttrs w
+      end
+      when w == "ENVIRONMENT" | w == "ENV" then do
+        a~file = 1
+        if self~isOp("(") then do
+          e = self~matchParen(p)
+          a~env = ""
+          do k = p + 1 to e - 1
+            a~env = a~env texts[k]
+          end
+          a~env = a~env~strip
+          p = e + 1
+        end
+      end
+      when w == "OPTIONS" then self~skipParens
+      when w == "BUILTIN" then a~builtin = 1
+      when w == "GENERIC" then do
+        /* GENERIC(entry WHEN(descriptor, ...), ..., entry OTHERWISE): one name for several */
+        /* procedures; the one whose descriptors fit the arguments is called                */
+        self~needOp("(")
+        choices = .array~new
+        do forever
+          if kinds[p] \== "ID" then self~fail("GENERIC needs the name of a procedure before WHEN")
+          ch = .directory~new
+          ch~procName = texts[p]
+          p = p + 1
+          if kinds[p] == "ID" & (texts[p] == "OTHERWISE" | texts[p] == "OTHER") then do
+            ch~other = 1
+            p = p + 1
+          end
+          else do
+            if \(kinds[p] == "ID" & texts[p] == "WHEN") then self~fail("GENERIC:" ch~procName "needs WHEN(...) or OTHERWISE")
+            p = p + 1
+            self~needOp("(")
+            ch~descs = .array~new
+            words = ""
+            depth = 0
+            do forever
+              if self~isOp(")") & depth = 0 then leave
+              if self~isOp(",") & depth = 0 then do
+                ch~descs~append(words~strip)
+                words = ""
+              end
+              else if self~isOp("(") then depth = depth + 1
+              else if self~isOp(")") then depth = depth - 1
+              else if depth = 0 then words = words texts[p]
+              p = p + 1
+            end
+            if words~strip \== "" | ch~descs~items > 0 then ch~descs~append(words~strip)
+            p = p + 1
+          end
+          choices~append(ch)
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~needOp(")")
+        a~generic = choices
+      end
+      when w == "EXTERNAL" | w == "EXT" then do
+        a~ext = 1
+        self~skipParens
+      end
+      when w == "STATIC" then a~stg = "STATIC"
+      when w == "AUTOMATIC" | w == "AUTO" then a~stg = "AUTO"
+      when w == "BASED" then do
+        a~stg = "BASED"
+        if self~isOp("(") then do
+          p = p + 1
+          a~basedRef = self~reference
+          self~needOp(")")
+        end
+      end
+      when w == "CONTROLLED" | w == "CTL" then a~stg = "CTL"
+      when w == "DEFINED" | w == "DEF" then do
+        if self~isOp("(") then do
+          p = p + 1
+          a~defRef = self~reference
+          self~needOp(")")
+        end
+        else a~defRef = self~reference
+      end
+      when w == "POSITION" | w == "POS" then do
+        self~needOp("(")
+        a~posE = self~expression
+        self~needOp(")")
+      end
+      when w == "INITIAL" | w == "INIT" then a~initList = self~initList
+      when w == "DIMENSION" | w == "DIM" then a~dims = self~bounds
+      when w == "LIKE" then a~like = self~reference
+      when w == "CONDITION" | w == "COND" then a~cond = 1
+      when w == "UNSIGNED" then self~fail("UNSIGNED FIXED BINARY is not supported")
+      when w == "REFER" then self~fail("REFER (self-defining structures) is not supported")
+      when w == "AREA" | w == "OFFSET" | w == "TASK" | w == "EVENT" | w == "GRAPHIC" | w == "WIDECHAR" | w == "FORMAT" | w == "ORDINAL" | w == "HANDLE" | w == "UNION" | w == "CELL" then,
+        self~fail("the attribute" w "is not supported")
+      when w == "VALUE" & self~inDefault then do
+        /* VALUE(FIXED BINARY(31), CHARACTER(8)): the precision or length for */
+        /* what is given none; it gives no other attribute                    */
+        self~needOp("(")
+        list = .array~new
+        self~inDefault = .false
+        do forever
+          one = self~attributes
+          good = .false
+          if one~str \== .nil then good = (one~lenE \== .nil & one~lenRefer == .nil & one~arith \== 1)
+          else if one~scale \== .nil & one~base \== .nil then good = one~hasIndex("PREC")
+          if good then if one~str \== .nil then good = (one~lenE~kind == "NUM")
+          if \good then self~fail("in VALUE, give FIXED or FLOAT with BINARY or DECIMAL and a precision, or CHARACTER or BIT with a length written as a number; nothing else is known here")
+          list~append(one)
+          if \self~isOp(",") then leave
+          p = p + 1
+        end
+        self~inDefault = .true
+        self~needOp(")")
+        a~values = list
+      end
+      when w == "VARIABLE" then a~variable = 1
+      when w == "ALIGNED" then a~aligned = 1
+      when w == "UNALIGNED" | w == "UNAL" then a~unaligned = 1
+      when "ALIGNED UNALIGNED UNAL CONNECTED CONN NONCONNECTED SIGNED INTERNAL INT ASSIGNABLE NONASSIGNABLE ABNORMAL NORMAL BYADDR BYVALUE NATIVE BIGENDIAN LITTLEENDIAN HEXADEC IEEE"~wordPos(w) > 0 then nop
+      otherwise
+        self~fail("the attribute '"w"' is not known to this interpreter")
+    end
+  end
+  return a
+
+::method initList
+  expose kinds texts p
+  self~needOp("(")
+  list = .array~new
+  do forever
+    it = .directory~new
+    if self~isOp("*") then do
+      it~star = 1
+      p = p + 1
+    end
+    else if self~isOp("(") then do
+      q = self~matchParen(p)
+      nk = kinds[q + 1]
+      nt = texts[q + 1]
+      isFactor = .true
+      if nk == "OP" then do
+        if nt == "," | nt == ")" then isFactor = .false
+        else if nt == "*" then do
+          if kinds[q + 2] == "OP" & (texts[q + 2] == "," | texts[q + 2] == ")") then isFactor = .true
+          else isFactor = .false
+        end
+        else if nt \== "(" then isFactor = .false
+      end
+      if isFactor then do
+        p = p + 1
+        it~factor = self~expression
+        self~needOp(")")
+        /* (3)(1)'AB': the second factor repeats the string, not the item */
+        strRep = .false
+        if self~isOp("(") then do
+          q2 = self~matchParen(p)
+          if kinds[q2 + 1] == "STR" | kinds[q2 + 1] == "BIT" then strRep = .true
+        end
+        if self~isOp("(") & \strRep then it~sub = self~initList
+        else do
+          one = .directory~new
+          if self~isOp("*") then do
+            one~star = 1
+            p = p + 1
+          end
+          else one~expr = self~expression
+          it~sub = .array~of(one)
+        end
+      end
+      else it~expr = self~expression
+    end
+    else it~expr = self~expression
+    list~append(it)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(")")
+  return list
+
+::method buildTree
+  use arg flat
+  roots = .array~new
+  stack = .array~new
+  do d over flat
+    if d~level == .nil | d~level = 1 then do
+      roots~append(d)
+      stack = .array~new
+      if d~level \== .nil then stack~append(d)
+      iterate
+    end
+    do while stack~items > 0
+      if stack[stack~items]~level < d~level then leave
+      stack~remove(stack~items)
+    end
+    if stack~items = 0 then self~failAt(d~line, "level" d~level d~name "has no level 1 above it")
+    par = stack[stack~items]
+    if par~kids == .nil then par~kids = .array~new
+    par~kids~append(d)
+    stack~append(d)
+  end
+  return roots
+
+/* ---------------------------------------------------------- expressions */
+::method expression
+  expose p
+  l = self~andExpr
+  do while self~isOp("|")
+    n = self~node("BIN")
+    p = p + 1
+    n~op = "|"
+    n~lhs = l
+    n~rhs = self~andExpr
+    l = n
+  end
+  return l
+
+::method andExpr
+  expose p
+  l = self~cmpExpr
+  do while self~isOp("&")
+    n = self~node("BIN")
+    p = p + 1
+    n~op = "&"
+    n~lhs = l
+    n~rhs = self~cmpExpr
+    l = n
+  end
+  return l
+
+::method cmpExpr
+  expose kinds texts p
+  l = self~catExpr
+  do while kinds[p] == "OP"
+    t = texts[p]
+    if "= ^= < > <= >= ^< ^>"~wordPos(t) = 0 then leave
+    if t == "^<" then t = ">="
+    else if t == "^>" then t = "<="
+    n = self~node("BIN")
+    p = p + 1
+    n~op = t
+    n~lhs = l
+    n~rhs = self~catExpr
+    l = n
+  end
+  return l
+
+::method catExpr
+  expose p
+  l = self~addExpr
+  do while self~isOp("||")
+    n = self~node("BIN")
+    p = p + 1
+    n~op = "||"
+    n~lhs = l
+    n~rhs = self~addExpr
+    l = n
+  end
+  return l
+
+::method addExpr
+  expose texts p
+  l = self~mulExpr
+  do while self~isOp("+") | self~isOp("-")
+    n = self~node("BIN")
+    n~op = texts[p]
+    p = p + 1
+    n~lhs = l
+    n~rhs = self~mulExpr
+    l = n
+  end
+  return l
+
+::method mulExpr
+  expose texts p
+  l = self~prefixExpr
+  do while self~isOp("*") | self~isOp("/")
+    n = self~node("BIN")
+    n~op = texts[p]
+    p = p + 1
+    n~lhs = l
+    n~rhs = self~prefixExpr
+    l = n
+  end
+  return l
+
+::method prefixExpr
+  expose texts p
+  if self~isOp("+") | self~isOp("-") | self~isOp("^") then do
+    n = self~node("UN")
+    n~op = texts[p]
+    p = p + 1
+    n~rhs = self~prefixExpr
+    return n
+  end
+  l = self~primary
+  if self~isOp("**") then do
+    n = self~node("BIN")
+    p = p + 1
+    n~op = "**"
+    n~lhs = l
+    n~rhs = self~prefixExpr
+    return n
+  end
+  return l
+
+::method primary
+  expose kinds texts p
+  k = kinds[p]
+  t = texts[p]
+  select
+    when k == "NUM" then do
+      n = self~node("NUM")
+      p = p + 1
+      self~numConst(n, t)
+      return n
+    end
+    when k == "STR" then do
+      n = self~node("STR")
+      p = p + 1
+      n~val = t
+      return n
+    end
+    when k == "BIT" then do
+      n = self~node("BITC")
+      p = p + 1
+      n~val = t
+      return n
+    end
+    when k == "OP" & t == "(" then do
+      p = p + 1
+      e = self~expression
+      self~needOp(")")
+      if (kinds[p] == "STR" | kinds[p] == "BIT") & e~kind == "NUM" then do
+        if \e~val~datatype("W") then self~fail("a repetition factor is a whole number")
+        n = self~node((kinds[p] == "STR")~?("STR", "BITC"))
+        n~val = texts[p]~copies(e~val)
+        p = p + 1
+        return n
+      end
+      n = self~node("PAREN")
+      n~rhs = e
+      return n
+    end
+    when k == "ID" then return self~reference
+    otherwise self~fail("a value is expected here, but '"t"' is found")
+  end
+
+::method numConst
+  use arg n, t
+  if t~right(1) == "B" then do
+    bits = t~left(t~length - 1)
+    parse var bits ip "." fp
+    v = 0
+    do ch over ip~makeArray("")
+      v = v * 2 + ch
+    end
+    w = 1
+    do ch over fp~makeArray("")
+      w = w / 2
+      v = v + ch * w
+    end
+    n~val = v
+    n~scale = "FIXED"
+    n~base = "BIN"
+    n~p = ip~length + fp~length
+    n~q = fp~length
+    return
+  end
+  if t~pos("E") > 0 then do
+    parse var t mant "E" .
+    n~val = t * 1
+    n~scale = "FLOAT"
+    n~base = "DEC"
+    n~p = mant~space(0)~changeStr(".", "")~length
+    n~q = 0
+    return
+  end
+  parse var t ip "." fp
+  if t~right(1) == "." then t = ip
+  if t~left(1) == "." then t = "0"t
+  n~val = t
+  n~scale = "FIXED"
+  n~base = "DEC"
+  n~p = ip~length + fp~length
+  n~q = fp~length
+
+::method argList
+  expose p
+  self~needOp("(")
+  list = .array~new
+  if self~isOp(")") then do
+    p = p + 1
+    return list
+  end
+  do forever
+    if self~isOp("*") then do
+      list~append(self~node("STAR"))
+      p = p + 1
+    end
+    else list~append(self~expression)
+    if \self~isOp(",") then leave
+    p = p + 1
+  end
+  self~needOp(")")
+  return list
+
+::method reference
+  expose kinds texts p
+  n = self~node("REF")
+  parts = .array~new
+  do forever
+    part = .directory~new
+    part~name = self~needId
+    if self~isOp("(") then part~args = self~argList
+    parts~append(part)
+    if self~isOp(".") & kinds[p + 1] == "ID" then do
+      p = p + 1
+      iterate
+    end
+    leave
+  end
+  n~parts = parts
+  /* OPS(I)(A, B): an element of an array of entry variables, called with arguments */
+  if self~isOp("(") then if parts[parts~items]~args \== .nil then n~callArgs = self~argList
+  if self~isOp("->") then do
+    p = p + 1
+    inner = self~reference
+    t = inner
+    do while t~ptr \== .nil
+      t = t~ptr
+    end
+    t~ptr = n
+    return inner
+  end
+  return n
