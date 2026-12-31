@@ -1,0 +1,30 @@
+ /*# note: STRING_CUT */
+ /* answers worked out by hand: string, bit and arithmetic built-in functions */
+ B: PROCEDURE OPTIONS(MAIN);
+   DCL V CHAR(20) VARYING INIT('  Hello, World  ');
+   DCL F CHAR(8) INIT('AB');
+   DCL (I, J) FIXED BIN(15);
+   DCL W CHAR(10) VARYING;
+   PUT SKIP LIST(LENGTH(V), LENGTH(F), LENGTH(TRIM(V)), LENGTH(V || F));     /* 16 8 12 24 */
+   PUT SKIP LIST(INDEX(V, 'o'), INDEX(V, 'o', 8), INDEX(V, 'xyz'), VERIFY('12A4', '0123456789')); /* 7 11 0 3 */
+   PUT SKIP EDIT('[', SUBSTR(V, 3, 5), '][', SUBSTR(V, 10), ']')(A);         /* [Hello][World  ] */
+   SUBSTR(V, 3, 5) = 'HOWDY';
+   PUT SKIP EDIT('[', V, ']')(A);                                            /* [  HOWDY, World  ] */
+   W = 'ABCDEFGHIJKLMNOP';
+   PUT SKIP LIST(LENGTH(W), W);                                              /* 10 ABCDEFGHIJ */
+   W = '';
+   PUT SKIP LIST(LENGTH(W), W = '', W = ' ');                                /* 0 '1'B '1'B */
+   W = W || 'X';  W = W || F;
+   PUT SKIP EDIT('[', W, ']')(A);                                            /* [XAB      ] */
+   PUT SKIP EDIT('[', TRANSLATE('a-b-c', '/', '-'), '][', REPEAT('ab', 2), '][', COPY('ab', 2), ']')(A); /* [a/b/c][ababab][abab] */
+   PUT SKIP EDIT('[', LEFT('abc', 5), '][', RIGHT('abc', 5), '][', RIGHT('abcdef', 2), '][', CENTER('ab', 6), ']')(A); /* [abc  ][  abc][ef][  ab  ] */
+   PUT SKIP LIST(BOOL('1100'B, '1010'B, '0110'B), ^'1100'B, '11'B & '10'B, '11'B | '0001'B); /* 0110 0011 10 1101 */
+   PUT SKIP LIST(SUBSTR('110011'B, 2, 3), INDEX('0001000'B, '1'B), LENGTH('101'B || '1'B), BIT(5, 4), BINARY('0101'B)); /* 100 4 4 0101 5 */
+   PUT SKIP LIST(CHAR(12.50), CHAR(-3), LENGTH(CHAR(7)));
+   I = 7; J = -2;
+   PUT SKIP EDIT('[', I, '][', J, ']')(A);
+   PUT SKIP EDIT('[', I || J, ']')(A);
+   PUT SKIP LIST(HIGH(1) > 'Z', LOW(2) = '', 'ABC' < 'ABD', 'AB' = 'AB  ', 'a' > 'A');  /* 1 0 1 1 (a>A: ascii 1) */
+   PUT SKIP LIST(MOD(-7, 3), MOD(7, -3), REM(-7, 3), TRUNC(-2.7), FLOOR(-2.7), CEIL(-2.2), ROUND(2.5, 0), ROUND(-2.5, 0), SIGN(-4), ABS(-4.5)); /* 2 -2 -1 -2 -3 -2 3 -3 -1 4.5 */
+   PUT SKIP LIST(MAX(3, 7.5, -1), MIN(3, 7.5, -1), DIVIDE(10, 4, 5, 2), MULTIPLY(1.5, 1.5, 5, 1), ADD(1.25, 1.2, 4, 1), SUBTRACT(5, 7, 3, 0)); /* 7.5 -1.0 2.50 2.2 2.4 -2 */
+ END B;
