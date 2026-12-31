@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+#include <float.h>
+#include <math.h>
+int main(){ @autoreleasepool{ NSDictionary*d=@{@"n":@5,@"l":@[@"a",@"b"],@"y":@YES,@"r":@1.5}; NSError*e=nil; NSData*x=[NSPropertyListSerialization dataWithPropertyList:d format:NSPropertyListXMLFormat_v1_0 options:0 error:&e]; NSDictionary*b=[NSPropertyListSerialization propertyListWithData:x options:NSPropertyListImmutable format:NULL error:&e]; printf("%d %d\n",[b isEqual:d],[b[@"l"][1] isEqual:@"b"]); NSString*s=[[NSString alloc] initWithData:x encoding:NSUTF8StringEncoding]; printf("%d %d\n",[s rangeOfString:@"<integer>5</integer>"].location!=NSNotFound,[s hasPrefix:@"<?xml"]); [d writeToFile:@"/tmp/oc_t.plist" atomically:YES]; NSDictionary*r=[NSDictionary dictionaryWithContentsOfFile:@"/tmp/oc_t.plist"]; printf("%d\n",[r isEqual:d]); [[NSFileManager defaultManager] removeItemAtPath:@"/tmp/oc_t.plist" error:NULL]; } return 0; }

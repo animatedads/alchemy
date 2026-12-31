@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <ctype.h>
+#include <math.h>
+int main(){ @autoreleasepool{ NSString*t=@"{\"n\":\"Zo\\u00eb \\ud83d\\ude00\",\"v\":[1,2.5,true,null,{\"x\":-1e3}],\"big\":12345678901}"; NSError*e; NSDictionary*d=[NSJSONSerialization JSONObjectWithData:[t dataUsingEncoding:NSUTF8StringEncoding] options:0 error:&e]; printf("%s %lu\n",[d[@"n"] UTF8String],(unsigned long)[d[@"n"] length]); for(id x in d[@"v"]) printf("%s ",x==[NSNull null]?"null":[x isKindOfClass:[NSNumber class]]?"num":"obj"); printf("%lld %g\n",[d[@"big"] longLongValue],[d[@"v"][4][@"x"] doubleValue]); id r=[NSJSONSerialization JSONObjectWithData:[@"[1,2" dataUsingEncoding:4] options:0 error:&e]; printf("%d %d\n",r==nil,e!=nil); printf("%d %d\n",[NSJSONSerialization isValidJSONObject:@[@(INFINITY)]],[NSJSONSerialization isValidJSONObject:@{@1:@2}]); NSData*o=[NSJSONSerialization dataWithJSONObject:@[@"é/",@1.5,@YES] options:0 error:&e]; printf("%lu\n",(unsigned long)o.length>8?1ul:0ul); } return 0; }

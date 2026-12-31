@@ -1,0 +1,1 @@
+{ total += WEIGHT * (int)i; }

@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+enum { W = 8, H = 6 };
+static int around(char g[H][W], int y, int x) { int n = 0; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dy || dx) n += g[(y + dy + H) % H][(x + dx + W) % W] == '#'; return n; }
+int main(void) { char g[H][W]; memset(g, '.', sizeof g); g[0][1] = g[1][2] = g[2][0] = g[2][1] = g[2][2] = '#'; for (int t = 0; t < 4; t++) { char n[H][W]; for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { int k = around(g, y, x); n[y][x] = (k == 3 || (k == 2 && g[y][x] == '#')) ? '#' : '.'; } memcpy(g, n, sizeof g); } for (int y = 0; y < H; y++) printf("%.*s\n", W, g[y]); return 0; }

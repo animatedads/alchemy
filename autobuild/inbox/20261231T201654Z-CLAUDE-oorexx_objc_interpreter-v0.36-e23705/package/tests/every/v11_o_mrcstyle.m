@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <stdio.h>
+@interface Buf : NSObject { char *_p; size_t _n; } - (id)initWithBytes:(const void *)b length:(size_t)n; - (int)sum; @end @implementation Buf - (id)initWithBytes:(const void *)b length:(size_t)n { self = [super init]; if (self) { _p = malloc(n); memcpy(_p, b, n); _n = n; } return self; } - (int)sum { int s = 0; for (size_t i = 0; i < _n; i++) s += (unsigned char)_p[i]; return s; } - (void)dealloc { free(_p); printf("freed %zu\n", _n); [super dealloc]; } @end
+int main(void) { NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init]; int v[3] = {1, 256, 3}; Buf *b = [[Buf alloc] initWithBytes:v length:sizeof v]; printf("%d %lu\n", [b sum], (unsigned long)[b retainCount]); NSData *d = [NSData dataWithBytes:v length:sizeof v]; const int *back = [d bytes]; printf("%d\n", back[1]); struct { short a; char c[2]; } s; [d getBytes:&s length:sizeof s]; printf("%d %d\n", s.a, s.c[0]); [b release]; id x = [[[NSObject alloc] init] autorelease]; printf("%d\n", x != nil); union { id o; void *p; } u; u.o = x; printf("%d\n", u.p == (void *)x); [pool drain]; return 0; }
