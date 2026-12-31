@@ -1,0 +1,1883 @@
+/* TSqlDialect.cls - T-SQL, the SQL of Microsoft SQL Server, on NoSQLServer.  Part of mssqlshim.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), 31 December 2026.
+ *
+ * One TSqlSession for one connection.  run(text, parameters) takes a batch and gives an array of TSqlAnswer:
+ *   kind ROWS  - columns (TSqlLabel) and rows (arrays in the order of the columns)
+ *   kind DONE  - count (.nil when SQL Server gives none), word (SELECT INSERT UPDATE DELETE or "")
+ *   kind ERROR - fault (TSqlFault: number, class, state, message)
+ *   kind INFO  - fault, a message that is no error (PRINT, a change of database)
+ * What SQL Server would do is the measure.  What this server cannot do it refuses with error 50000 and says what. */
+::requires "TSqlText.cls"
+::requires "TSqlHouse.cls"
+::requires "TSqlFunctions.cls"
+
+::class TSqlLabel public
+::attribute name
+::attribute type
+::attribute length
+::attribute precision
+::attribute scale
+::attribute nullable
+::attribute identity
+::method init
+  expose name type length precision scale nullable identity
+  use arg name, type = "", length = 0, precision = 0, scale = 0
+  nullable = .true; identity = .false
+::method from class
+  use arg name, column
+  l = self~new(name, column~type, column~length, column~precision, column~scale)
+  l~nullable = column~nullable; l~identity = column~identity
+  return l
+
+::class TSqlAnswer public
+::attribute kind
+::attribute columns
+::attribute rows
+::attribute count
+::attribute word
+::attribute fault
+::method init
+  expose kind columns rows count word fault
+  use arg kind
+  columns = .nil; rows = .nil; count = .nil; word = ""; fault = .nil
+::method done class
+  use arg word = "", count = .nil
+  a = self~new("DONE"); a~word = word; a~count = count
+  return a
+::method error class
+  use arg fault
+  a = self~new("ERROR"); a~fault = fault
+  return a
+::method info class
+  use arg number, message
+  a = self~new("INFO"); a~fault = .TSqlFault~new(number, 0, message)
+  return a
+::method table class
+  use arg columns, rows
+  a = self~new("ROWS"); a~columns = columns; a~rows = rows; a~count = rows~items; a~word = "SELECT"
+  return a
+
+::class TSqlSession public
+::attribute user get
+::attribute database get
+::attribute house get
+::attribute rowCount get
+::attribute tranCount get
+::attribute spid
+::method init
+  expose house user database variables noCount rowCount identity tranCount copy copyDb identityInsert spid
+  use arg house, user = "sa", database = "master"
+  variables = .directory~new; noCount = .false; rowCount = 0; identity = .nil; tranCount = 0; copy = .nil; copyDb = ""; identityInsert = ""; spid = 51
+  if \house~exists(database) then database = "master"
+  database = house~nameOf(database)
+  .TSqlFunctions~install
+
+/* The line was cut, or the client went: open work is gone. */
+::method close
+  expose house tranCount copy
+  if copy \== .nil then house~discard(copy)
+  copy = .nil; tranCount = 0
+  house~free(self)
+
+/* ---- a batch ---- */
+::method run
+  expose house tranCount
+  use arg text, parameters = (.directory~new)
+  answers = .array~new
+  if \house~take(self) then do
+    answers~append(.TSqlAnswer~error(.TSqlFault~new(1222, 16, "Lock request time out period exceeded.")))
+    return answers
+  end
+  self~newBatch                                          /* a variable lives for one batch, as in SQL Server (v0.1-dev4: it lived on) */
+  self~batch(text, parameters, answers)
+  if tranCount = 0 then house~free(self)
+  return answers
+
+::method newBatch private
+  expose variables
+  variables = .directory~new
+
+::method batch private
+  expose variables
+  use arg text, parameters, answers
+  do name over parameters
+    variables[name~upper] = parameters[name]
+  end
+  statements = self~statements(text, answers)
+  if statements == .nil then return
+  do statement over statements
+    if \self~one(statement, answers) then leave
+  end
+
+/* One statement.  Gives .false when the batch must stop. */
+::method one private
+  use arg statement, answers
+  fault = self~guarded(statement, answers)
+  if fault == .nil then return .true
+  answers~append(.TSqlAnswer~error(fault))
+  /* SQL Server ends the statement and goes on with the batch after these; after all others the batch ends */
+  return wordPos(fault~number, "2627 2601 515 547 2628 8152 8115 245 8134 544") > 0
+
+::method guarded private
+  use arg statement, answers
+  signal on syntax
+  self~perform(statement, answers)
+  return .nil
+syntax:
+  co = condition("O")
+  add = co~additional
+  if add \== .nil then if add~items > 0 then do
+    if add[1]~isA(.TSqlFault) then return add[1]
+    inner = .TSqlFault~fromText(add[1]~string)
+    if inner \== .nil then return inner
+  end
+  return .TSqlFault~new(50000, 16, "Fault inside this server:" co~message "(" || co~program~substr(co~program~lastPos("/") + 1) "line" co~position || ")")
+
+::method fail private
+  use arg number, class, message
+  raise syntax 93.900 array(.TSqlFault~new(number, class, message))
+
+::method refuse private
+  use arg what
+  raise syntax 93.900 array(.TSqlFault~new(50000, 16, "Not supported by this server:" what))
+
+/* The statements of a batch.  They are parted by ; and by a word that begins a statement. */
+::method statements private
+  use arg text, answers
+  signal on syntax
+  clean = .TSqlText~clean(text)
+  list = .array~new
+  do piece over .TSqlText~split(clean, ";")
+    if piece = "" then iterate
+    self~partByWords(piece, list)
+  end
+  return list
+syntax:
+  co = condition("O")
+  add = co~additional
+  if add \== .nil then if add~items > 0 then if add[1]~isA(.TSqlFault) then do
+    answers~append(.TSqlAnswer~error(add[1])); return .nil
+  end
+  answers~append(.TSqlAnswer~error(.TSqlFault~new(50000, 16, "Fault inside this server:" co~message "(" || co~program~substr(co~program~lastPos("/") + 1) "line" co~position || ")"))); return .nil
+
+::method partByWords private
+  use arg piece, list
+  starters = "SELECT INSERT UPDATE DELETE DECLARE SET CREATE DROP ALTER TRUNCATE USE PRINT EXEC EXECUTE BEGIN COMMIT ROLLBACK SAVE IF GO"
+  masked = .TSqlText~mask(piece)~upper
+  depth = 0
+  start = 1
+  n = masked~length
+  i = 1
+  do while i <= n
+    c = masked~subChar(i)
+    if c == "(" then depth += 1
+    else if c == ")" then depth -= 1
+    else if depth = 0 & i > start & c \== " " & masked~subChar(max(1, i - 1)) == " " then do
+      e = verify(masked, "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "N", i)
+      if e = 0 then e = n + 1
+      if e <= i then do; i += 1; iterate; end
+      w = masked~substr(i, e - i)
+      if wordPos(w, starters) > 0 then if self~begins(masked~substr(start, i - start)~strip, w, masked~substr(e)~strip) then do
+        list~append(piece~substr(start, i - start)~strip)
+        start = i
+      end
+      i = e
+      iterate
+    end
+    i += 1
+  end
+  last = piece~substr(start)~strip
+  if last \= "" & last~upper \== "GO" then list~append(last)
+
+/* Does this word begin a new statement, with this text before it and this text after it? */
+::method begins private
+  use arg before, w, after
+  if before = "" then return .false
+  first = before~word(1)
+  lastWord = before~word(before~words)
+  if first == "GO" then return .true
+  if first == "IF" then do                              /* IF condition statement: the statement belongs to the IF */
+    if before~words = 1 then return .false
+    p = before~pos("(")
+    if p > 0 then do
+      q = .TSqlText~closing(before, p)
+      if q = 0 then return .false
+      rest = before~substr(q + 1)~strip
+      if rest = "" | rest == "IS NULL" | rest == "IS NOT NULL" then return .false
+      if wordPos(rest~word(1), "IS = < > <> >= <= AND OR") > 0 & rest~words <= 3 & pos(" ", rest) > 0 & wordPos(rest~word(rest~words), "NULL") = 0 & \datatype(rest~word(rest~words), "N") & rest~right(1) \== "'" then return .false
+      return .true
+    end
+    return before~words >= 4
+  end
+  select
+    when w == "SELECT" then do
+      if first == "INSERT" & .TSqlText~word(before, "VALUES") = 0 & .TSqlText~word(before, "SELECT") = 0 then return .false
+      if wordPos(lastWord, "UNION ALL EXCEPT INTERSECT EXISTS IN AS") > 0 then return .false
+      if first == "DECLARE" | first == "SET" then return .true
+      return .true
+    end
+    when w == "SET" then do
+      if first == "UPDATE" & .TSqlText~word(before, "SET") = 0 then return .false
+      return .true
+    end
+    when w == "BEGIN" then return wordPos(after~word(1), "TRAN TRANSACTION") > 0
+    when w == "UPDATE" | w == "DELETE" then return wordPos(lastWord, "ON FOR") = 0
+    when w == "INSERT" then return wordPos(lastWord, "FOR") = 0
+    when w == "IF" then return wordPos(first, "DROP CREATE") = 0 | before~words > 2      /* DROP TABLE IF EXISTS */
+    when w == "DECLARE" | w == "USE" | w == "PRINT" | w == "EXEC" | w == "EXECUTE" | w == "COMMIT" | w == "ROLLBACK" | w == "TRUNCATE" | w == "GO" | w == "SAVE" then return .true
+    when w == "CREATE" | w == "DROP" | w == "ALTER" then return .true
+    otherwise return .false
+  end
+
+/* ---- one statement ---- */
+::method perform private
+  expose noCount rowCount
+  use arg statement, answers
+  upper = .TSqlText~mask(statement)~upper
+  first = upper~word(1)
+  second = upper~word(2)
+  select
+    when first == "SELECT" then do
+      other = self~otherDatabase(upper)
+      if other == .nil then self~select(statement, answers)
+      else self~selectIn(other, statement, answers)
+    end
+    when first == "INSERT" then self~insert(statement, answers)
+    when first == "UPDATE" then self~change(statement, "UPDATE", answers)
+    when first == "DELETE" then self~change(statement, "DELETE", answers)
+    when first == "SET" then self~set(statement, answers)
+    when first == "DECLARE" then self~declare(statement)
+    when first == "USE" then self~use(statement~word(2), answers)
+    when first == "PRINT" then answers~append(.TSqlAnswer~info(0, self~value(statement~substr(6))~string))
+    when first == "IF" then self~if(statement, answers)
+    when first == "BEGIN" & wordPos(second, "TRAN TRANSACTION") > 0 then self~begin
+    when first == "COMMIT" then self~commit
+    when first == "ROLLBACK" then self~rollback
+    when first == "SAVE" then self~refuse("SAVE TRANSACTION.")
+    when first == "CREATE" & second == "TABLE" then self~createTable(statement)
+    when first == "CREATE" & second == "DATABASE" then self~createDatabase(statement~word(3))
+    when first == "CREATE" & (second == "INDEX" | upper~wordPos("INDEX") > 0 & upper~wordPos("INDEX") <= 4) then self~createIndex(statement)
+    when first == "DROP" & second == "TABLE" then self~dropTable(statement)
+    when first == "DROP" & second == "DATABASE" then self~dropDatabase(statement)
+    when first == "DROP" & second == "INDEX" then nop
+    when first == "TRUNCATE" & second == "TABLE" then self~truncate(statement, answers)
+    when first == "EXEC" | first == "EXECUTE" then self~exec(statement, answers)
+    when first == "ALTER" then self~refuse("ALTER.")
+    when first == "WITH" then self~refuse("a statement that begins with WITH.")
+    when first == "MERGE" then self~refuse("MERGE.")
+    when first == "GO" then nop
+    otherwise self~fail(102, 15, "Incorrect syntax near '" || statement~word(1) || "'.")
+  end
+
+/* ---- names, the engine, the catalogue ---- */
+::method folder private
+  expose house database copy copyDb
+  if copy \== .nil & copyDb == database~upper then return copy
+  return house~folder(database)
+
+::method db private
+  expose house user
+  return house~engineOf(self~folder, user)
+
+::method catalog private
+  expose house
+  return house~catalog(self~folder)
+
+/* A SELECT that reads another database: SELECT ... FROM Shop.dbo.Orders while the line is in master.
+   It is done when every table after FROM and JOIN is written with three parts and they all name the same
+   database; then the statement runs as if the line were in that database.  Tables of two databases in one
+   statement stay refused (by tableName).  Gives the name of that database, or .nil. */
+::method otherDatabase private
+  expose house database
+  use arg upper
+  found = .nil
+  words = upper~translate("   ", "(),")
+  do i = 1 to words~words - 1
+    if wordPos(words~word(i), "FROM JOIN") = 0 then iterate
+    name = words~word(i + 1)
+    if name == "SELECT" then iterate
+    parts = name~makeArray(".")
+    if parts~items \= 3 then return .nil
+    if found == .nil then found = parts[1]
+    else if found \== parts[1] then return .nil
+  end
+  if found == .nil then return .nil
+  if found == database~upper then return .nil
+  if \house~exists(found) then self~fail(208, 16, "Invalid object name '" || found || "'.")
+  return found
+
+::method selectIn private
+  expose house database
+  use arg other, statement, answers
+  home = database
+  database = house~nameOf(other)
+  signal on syntax
+  do prefix over .array~of(other || ".DBO.", other || "..")       /* the name of the database goes; the rest is a statement of that database */
+    from = 1
+    do forever
+      p = .TSqlText~mask(statement)~upper~pos(prefix, from)
+      if p = 0 then leave
+      before = " "; if p > 1 then before = statement~subChar(p - 1)
+      if .TSqlText~nameChar(before) | before == "." then from = p + 1
+      else statement = statement~left(p - 1) || statement~substr(p + prefix~length)
+    end
+  end
+  self~select(statement, answers)
+  database = home
+  return
+syntax:
+  database = home
+  raise propagate
+
+/* dbo.Orders, shop.dbo.Orders and Orders are one table of this database. */
+::method tableName private
+  expose database
+  use arg written
+  name = written~strip
+  parts = name~makeArray(".")
+  if parts~items = 3 then do
+    if parts[1]~upper \== database~upper then self~refuse("a table of another database (" || name || "). USE that database first.")
+    name = parts[3]
+  end
+  else if parts~items = 2 then name = parts[2]
+  if name~left(1) == "#" then self~refuse("temporary tables (" || name || ").")
+  return name
+
+::method table private
+  use arg written
+  name = self~tableName(written)
+  t = self~catalog[name~upper]
+  if t == .nil then self~fail(208, 16, "Invalid object name '" || written~strip || "'.")
+  return t
+
+/* ---- values that the session knows ---- */
+::method now private
+  expose house
+  return house~now
+
+/* A statement with every variable and every function of the session put in as a literal, and in upper case
+   outside of quotes.  What the engine gets. */
+::method ground private
+  expose variables rowCount identity tranCount database user spid
+  use arg text
+  masked = .TSqlText~mask(text)
+  out = .MutableBuffer~new
+  n = text~length
+  i = 1
+  do while i <= n
+    c = masked~subChar(i)
+    if c == "@" then do
+      e = verify(masked, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@#$", "N", i)
+      if e = 0 then e = n + 1
+      name = text~substr(i, e - i)~upper
+      select
+        when name == "@@ROWCOUNT" then out~append(rowCount)
+        when name == "@@IDENTITY" then out~append(.TSqlText~literal(identity))
+        when name == "@@TRANCOUNT" then out~append(tranCount)
+        when name == "@@SPID" then out~append(spid)
+        when name == "@@VERSION" then out~append("'" || self~version || "'")
+        when name == "@@SERVERNAME" then out~append("'MSSQLSHIM'")
+        when name == "@@ERROR" then out~append(0)
+        when name~left(2) == "@@" then self~refuse(name || ".")
+        when variables~hasIndex(name) then out~append(self~literalOf(variables[name]))
+        otherwise self~fail(137, 15, 'Must declare the scalar variable "' || text~substr(i, e - i) || '".')
+      end
+      i = e
+      iterate
+    end
+    if c == "~" | c == "'" then do; out~append(text~subChar(i)); i += 1; iterate; end
+    out~append(text~subChar(i)~upper)
+    i += 1
+  end
+  g = out~string
+  g = self~swap(g, "SCOPE_IDENTITY()", .TSqlText~literal(identity))
+  g = self~swap(g, "GETDATE()", "'" || self~now~left(23) || "'")
+  g = self~swap(g, "SYSDATETIME()", "'" || self~now || "'")
+  g = self~swap(g, "GETUTCDATE()", "'" || self~now~left(23) || "'")
+  g = self~swap(g, "SYSUTCDATETIME()", "'" || self~now || "'")
+  g = self~swap(g, "CURRENT_TIMESTAMP", "'" || self~now~left(23) || "'")
+  g = self~swap(g, "DB_NAME()", "'" || database || "'")
+  g = self~swap(g, "SUSER_SNAME()", "'" || user || "'")
+  g = self~swap(g, "SUSER_NAME()", "'" || user || "'")
+  g = self~swap(g, "ORIGINAL_LOGIN()", "'" || user || "'")
+  g = self~swap(g, "SYSTEM_USER", "'" || user || "'")
+  g = self~swap(g, "USER_NAME()", "'dbo'")
+  g = self~swap(g, "SCHEMA_NAME()", "'dbo'")
+  g = self~swap(g, "NEWID()", "'" || self~newId || "'")
+  g = self~swap(g, "ISNULL(", "COALESCE(")
+  g = self~swap(g, "SUBSTRING(", "SUBSTR(")
+  g = self~swap(g, "DBO.", "")
+  g = self~convert(g)
+  g = self~iif(g)
+  g = self~casts(g)
+  g = self~hints(g)
+  g = self~plus(g)
+  g = self~modulo(g)
+  g = self~divide(g)
+  return g
+
+::method version
+  return "Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) Ganger (mssqlshim 0.1-dev4) on NoSQLServer (a lookalike; not a product of Microsoft)"
+
+::method literalOf private
+  use arg value
+  if value == .nil then return "NULL"
+  if value~isA(.TSqlTyped) then do
+    if value~value == .nil then return "NULL"
+    if value~text then return "'" || value~value~changeStr("'", "''") || "'"
+    return value~value
+  end
+  return .TSqlText~literal(value)
+
+/* A word or a call outside of quotes, whole, swapped for another text. */
+::method swap private
+  use arg text, what, with
+  from = 1
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos(what, from)
+    if p = 0 then return text
+    before = " "
+    if p > 1 then before = masked~subChar(p - 1)
+    after = masked~subChar(p + what~length)
+    whole = \.TSqlText~nameChar(before) | what~right(1) == "."
+    if what~right(1) == "." then whole = \.TSqlText~nameChar(before) | before == "."
+    if what~right(1) \== "(" & what~right(1) \== ")" & what~right(1) \== "." & after \== "" then if .TSqlText~nameChar(after) then whole = .false
+    if whole then do
+      text = text~left(p - 1) || with || text~substr(p + what~length)
+      from = p + with~length
+    end
+    else from = p + 1
+  end
+
+::method newId private
+  hex = ""
+  do 32; hex ||= "0123456789ABCDEF"~subChar(random(1, 16)); end
+  return hex~left(8) || "-" || hex~substr(9, 4) || "-4" || hex~substr(14, 3) || "-A" || hex~substr(18, 3) || "-" || hex~substr(21, 12)
+
+/* CONVERT(type, value [, style]) is CAST(value AS type). */
+::method convert private
+  use arg text
+  do forever
+    masked = .TSqlText~mask(text)
+    p = 0; from = 1
+    do forever
+      q = masked~pos("CONVERT(", from)
+      if q = 0 then leave
+      if q = 1 then do; p = q; leave; end
+      if \.TSqlText~nameChar(masked~subChar(q - 1)) then do; p = q; leave; end
+      from = q + 1
+    end
+    if p = 0 then return text
+    close = .TSqlText~closing(text, p + 7)
+    if close = 0 then self~fail(102, 15, "Incorrect syntax near 'CONVERT'.")
+    parts = .TSqlText~split(text~substr(p + 8, close - p - 8))
+    if parts~items < 2 then self~fail(102, 15, "Incorrect syntax near 'CONVERT'.")
+    text = text~left(p - 1) || "CAST(" || parts[2] "AS" parts[1] || ")" || text~substr(close + 1)
+  end
+
+/* IIF(condition, a, b) is CASE WHEN condition THEN a ELSE b END. */
+::method iif private
+  use arg text
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos("IIF(")
+    if p = 0 then return text
+    if p > 1 then if .TSqlText~nameChar(masked~subChar(p - 1)) then return text
+    close = .TSqlText~closing(text, p + 3)
+    parts = .TSqlText~split(text~substr(p + 4, close - p - 4))
+    if parts~items \= 3 then self~fail(102, 15, "Incorrect syntax near 'IIF'.")
+    text = text~left(p - 1) || "CASE WHEN" parts[1] "THEN" parts[2] "ELSE" parts[3] "END" || text~substr(close + 1)
+  end
+
+/* CAST(value AS type) is worked out by this package (TSQLCAST in TSqlFunctions): the engine casts to VARCHAR only. */
+::method casts private
+  use arg text
+  from = 1
+  do forever
+    masked = .TSqlText~mask(text)
+    p = 0
+    do forever
+      q = masked~pos("CAST(", from)
+      if q = 0 then leave
+      before = " "
+      if q > 1 then before = masked~subChar(q - 1)
+      if \.TSqlText~nameChar(before) then do; p = q; leave; end
+      from = q + 1
+    end
+    if p = 0 then return text
+    close = .TSqlText~closing(text, p + 4)
+    if close = 0 then self~fail(102, 15, "Incorrect syntax near 'CAST'.")
+    inner = text~substr(p + 5, close - p - 5)
+    im = .TSqlText~mask(inner)
+    a = 0; f = 1
+    do forever
+      x = .TSqlText~word(im, "AS", f)
+      if x = 0 then leave
+      a = x; f = x + 2
+    end
+    if a = 0 then self~fail(102, 15, "Incorrect syntax near 'CAST'.")
+    type = inner~substr(a + 2)~space(0)
+    arguments = ""
+    if type~pos("(") > 0 then parse var type type "(" arguments ")"
+    text = text~left(p - 1) || "TSQLCAST(" || inner~left(a - 1)~strip || ", '" || type || "', '" || arguments || "')" || text~substr(close + 1)
+    from = p + 8
+  end
+
+/* WITH (NOLOCK) and its kin say nothing here. */
+::method hints private
+  use arg text
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos(" WITH (")
+    if p = 0 then return text
+    close = masked~pos(")", p)
+    inner = masked~substr(p + 7, close - p - 7)~translate(" ", ",")
+    known = .true
+    do w over inner~makeArray(" ")
+      if wordPos(w, "NOLOCK READUNCOMMITTED READCOMMITTED ROWLOCK UPDLOCK HOLDLOCK TABLOCK TABLOCKX READPAST XLOCK PAGLOCK REPEATABLEREAD SERIALIZABLE") = 0 then known = .false
+    end
+    if \known then return text
+    text = text~left(p - 1) || text~substr(close + 1)
+  end
+
+/* a + b joins two texts when one side is a quoted text or a text column of a table that the statement names. */
+::method plus private
+  use arg text
+  if text~pos("+") = 0 then return text
+  from = 1
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos("+", from)
+    if p = 0 then return text
+    left = masked~left(p - 1)~strip("T")
+    right = masked~substr(p + 1)~strip("L")
+    joins = left~right(1) == "'" | right~left(1) == "'"
+    if \joins then joins = self~textWord(self~lastName(left), masked) | self~textWord(self~firstName(right), masked)
+    if \joins then if left~right(1) == ")" then joins = self~textCall(left)
+    if joins then do
+      text = text~left(p - 1) || "||" || text~substr(p + 1)
+      from = p + 2
+    end
+    else from = p + 1
+  end
+
+::method lastName private
+  use arg text
+  s = text~length
+  do while s >= 1
+    if \.TSqlText~nameChar(text~subChar(s)) & text~subChar(s) \== "." then leave
+    s -= 1
+  end
+  return text~substr(s + 1)
+
+::method firstName private
+  use arg text
+  e = verify(text, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#$.", "N")
+  if e = 0 then return text
+  if text~subChar(e) == "(" then return ""
+  return text~left(e - 1)
+
+::method textWord private
+  use arg name, statement
+  if name = "" | datatype(name, "N") then return .false
+  if name~pos(".") > 0 then name = name~substr(name~lastPos(".") + 1)
+  c = self~catalog
+  do key over c
+    if .TSqlText~word(statement, key) > 0 | statement~pos(" " || key || " ") > 0 | statement~pos("." || key) > 0 then do
+      col = c[key]~column(name)
+      if col \== .nil then return col~isText
+    end
+  end
+  return .false
+
+/* Does the text end with a call that gives a text? */
+::method textCall private
+  use arg left
+  depth = 0
+  do i = left~length to 1 by -1
+    c = left~subChar(i)
+    if c == ")" then depth += 1
+    else if c == "(" then do
+      depth -= 1
+      if depth = 0 then do
+        name = self~lastName(left~left(i - 1))
+        return wordPos(name, "UPPER LOWER LTRIM RTRIM TRIM SUBSTR REPLACE LEFT RIGHT CONCAT REPLICATE SPACE STR REVERSE STUFF") > 0 | (name == "TSQLCAST" & left~substr(i)~pos("CHAR'") > 0)
+      end
+    end
+  end
+  return .false
+
+/* a % b is the remainder. */
+::method modulo private
+  use arg text
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos("%")
+    if p = 0 then return text
+    left = masked~left(p - 1)~strip("T")
+    right = masked~substr(p + 1)~strip("L")
+    a = self~lastName(left)
+    b = self~firstName(right)
+    if a = "" | b = "" then self~refuse("% between two expressions that are not a name or a number.")
+    ls = left~length - a~length
+    re = p + (masked~substr(p + 1)~length - right~length) + b~length
+    text = text~left(ls) || "TSQLMOD(" || a || "," b || ")" || text~substr(re + 1)
+  end
+
+/* a / b is worked out by this package (TSQLDIV): two whole numbers give a whole number, and a zero below is error 8134.
+   What stands before the stroke, joined by *, is divided as a whole: 3 * 5 / 2 is 7. */
+::method divide private
+  use arg text
+  do forever
+    masked = .TSqlText~mask(text)
+    p = masked~pos("/")
+    if p = 0 then return text
+    ls = self~atomBefore(masked, p - 1)
+    do forever                                           /* a chain of * to the left */
+      before = masked~left(ls - 1)~strip("T")
+      if before~right(1) \== "*" then leave
+      ls = self~atomBefore(masked, before~length - 1)
+    end
+    re = self~atomAfter(masked, p + 1)
+    if ls = 0 | re = 0 then self~refuse("a division whose two sides this server cannot find.")
+    text = text~left(ls - 1) || "TSQLDIV(" || text~substr(ls, p - ls)~strip || "," text~substr(p + 1, re - p)~strip || ")" || text~substr(re + 1)
+  end
+
+/* Where the operand begins that ends at or before a position: a name, a number, a call, a group in parentheses. */
+::method atomBefore private
+  use arg masked, end
+  do while end >= 1
+    if masked~subChar(end) \== " " then leave
+    end -= 1
+  end
+  if end < 1 then return 0
+  s = end
+  c = masked~subChar(s)
+  if c == ")" then do
+    depth = 0
+    do while s >= 1
+      ch = masked~subChar(s)
+      if ch == ")" then depth += 1
+      else if ch == "(" then do; depth -= 1; if depth = 0 then leave; end
+      s -= 1
+    end
+    if s < 1 then return 0
+    do while s > 1
+      if \.TSqlText~nameChar(masked~subChar(s - 1)) then leave
+      s -= 1
+    end
+    return s
+  end
+  if c == "'" then do
+    s -= 1
+    do while s >= 1
+      if masked~subChar(s) == "'" then leave
+      s -= 1
+    end
+    return s
+  end
+  do while s >= 1
+    ch = masked~subChar(s)
+    if \.TSqlText~nameChar(ch) & ch \== "." then leave
+    s -= 1
+  end
+  if s = end then return 0
+  return s + 1
+
+::method atomAfter private
+  use arg masked, start
+  n = masked~length
+  do while start <= n
+    if masked~subChar(start) \== " " then leave
+    start += 1
+  end
+  if start > n then return 0
+  e = start
+  if masked~subChar(e) == "-" then e += 1
+  do while e <= n
+    ch = masked~subChar(e)
+    if \.TSqlText~nameChar(ch) & ch \== "." then leave
+    e += 1
+  end
+  if e <= n then if masked~subChar(e) == "(" then do
+    depth = 0
+    do while e <= n
+      ch = masked~subChar(e)
+      if ch == "(" then depth += 1
+      else if ch == ")" then do; depth -= 1; if depth = 0 then return e; end
+      e += 1
+    end
+    return 0
+  end
+  if e = start then return 0
+  return e - 1
+
+/* The value of one expression. */
+::method value private
+  use arg expression
+  g = self~ground(expression~strip)
+  if g~left(1) == "'" & .TSqlText~mask(g)~pos("'", 2) = g~length then return g~substr(2, g~length - 2)~changeStr("''", "'")
+  if datatype(g, "N") then return g
+  if g == "NULL" then return .nil
+  r = self~db~execute("SELECT" g "AS C1 FROM SYSIBM.SYSDUMMY1")
+  if r~status \== .Error~SUCCESS then self~engineFault(r, expression)
+  if r~rows~items = 0 then return .nil
+  return r~rows[1]~values["C1"]
+
+/* ---- SET, DECLARE, USE, IF, EXEC ---- */
+::method set private
+  expose noCount variables identityInsert
+  use arg statement, answers
+  rest = statement~substr(4)~strip
+  if rest~left(1) == "@" then do
+    parse var rest name "=" expression
+    name = name~strip~upper
+    if \variables~hasIndex(name) then self~fail(137, 15, 'Must declare the scalar variable "' || name~lower || '".')
+    variables[name] = self~typedLike(variables[name], self~value(expression))
+    return
+  end
+  upper = rest~upper
+  if upper~word(1) == "NOCOUNT" then do; noCount = (upper~word(2) == "ON"); return; end
+  if upper~word(1) == "IDENTITY_INSERT" then do
+    t = self~table(rest~word(2))
+    if upper~word(3) == "ON" then identityInsert = t~name~upper
+    else identityInsert = ""
+    return
+  end
+  if upper~word(1) == "ROWCOUNT" then if rest~word(2) \= 0 then self~refuse("SET ROWCOUNT with a number other than 0.")
+  /* ANSI_NULLS, QUOTED_IDENTIFIER, XACT_ABORT, DATEFORMAT, LANGUAGE, TRANSACTION ISOLATION LEVEL, LOCK_TIMEOUT ... are taken and change nothing */
+
+::method typedLike private
+  use arg old, value
+  if old \== .nil then if old~isA(.TSqlTyped) then return .TSqlTyped~new(value, old~text)
+  return value
+
+::method declare private
+  expose variables
+  use arg statement
+  do item over .TSqlText~split(statement~substr(8))
+    parse var item name type
+    value = .nil
+    masked = .TSqlText~mask(type)
+    p = masked~pos("=")
+    if p > 0 then do
+      value = self~value(type~substr(p + 1))
+      type = type~left(p - 1)
+    end
+    if name~left(1) \== "@" then self~fail(102, 15, "Incorrect syntax near '" || name || "'.")
+    type = type~strip~upper
+    if type~word(1) == "AS" then type = type~subWord(2)
+    if type~word(1) == "TABLE" then self~refuse("table variables.")
+    base = type
+    if base~pos("(") > 0 then base = base~left(base~pos("(") - 1)
+    variables[name~upper] = .TSqlTyped~new(value, wordPos(base~strip, "CHAR VARCHAR NCHAR NVARCHAR DATETIME DATETIME2 DATE TIME UNIQUEIDENTIFIER TEXT NTEXT SYSNAME") > 0)
+  end
+
+::method use private
+  expose house database
+  use arg name, answers
+  name = name~strip
+  if \house~exists(name) then self~fail(911, 16, "Database '" || name || "' does not exist. Make sure that the name is entered correctly.")
+  if self~inTransaction then self~refuse("USE inside a transaction.")
+  database = house~nameOf(name)
+  answers~append(.TSqlAnswer~info(5701, "Changed database context to '" || database || "'."))
+
+::method inTransaction private
+  expose tranCount
+  return tranCount > 0
+
+::method if private
+  use arg statement, answers
+  rest = statement~substr(3)~strip
+  upper = .TSqlText~mask(rest)~upper
+  negate = .false
+  if upper~word(1) == "NOT" then do; negate = .true; rest = rest~subWord(2); upper = upper~subWord(2); end
+  select
+    when upper~left(6) == "EXISTS" then do
+      p = rest~pos("(")
+      close = .TSqlText~closing(rest, p)
+      if p = 0 | close = 0 then self~fail(102, 15, "Incorrect syntax near 'EXISTS'.")
+      inner = .array~new
+      self~select(rest~substr(p + 1, close - p - 1), inner)
+      truth = inner[1]~rows~items > 0
+      body = rest~substr(close + 1)~strip
+    end
+    when upper~left(10) == "OBJECT_ID(" then do
+      close = .TSqlText~closing(rest, 10)
+      parts = .TSqlText~split(rest~substr(11, close - 11))
+      name = parts[1]~strip~strip("B", "'")
+      found = self~catalog~hasIndex(self~tableName(name)~upper)
+      after = rest~substr(close + 1)~strip
+      au = after~upper
+      if au~left(11) == "IS NOT NULL" then do; truth = found; body = after~substr(12)~strip; end
+      else if au~left(7) == "IS NULL" then do; truth = \found; body = after~substr(8)~strip; end
+      else self~refuse("IF OBJECT_ID(...) without IS NULL or IS NOT NULL.")
+    end
+    otherwise self~refuse("IF with a condition other than EXISTS (SELECT ...) or OBJECT_ID(...) IS [NOT] NULL.")
+  end
+  if negate then truth = \truth
+  tu = body~upper
+  if tu~word(1) == "BEGIN" & wordPos(tu~word(2), "TRAN TRANSACTION") = 0 then self~refuse("BEGIN ... END after IF. Write one statement.")
+  if .TSqlText~word(.TSqlText~mask(tu), "ELSE") > 0 then self~refuse("ELSE.")
+  if body = "" then self~fail(102, 15, "Incorrect syntax near 'IF'.")
+  if truth then self~perform(body, answers)
+
+::method exec private
+  expose variables
+  use arg statement, answers
+  rest = statement~subWord(2)
+  name = rest~word(1)~upper
+  if name~pos(".") > 0 then name = name~substr(name~lastPos(".") + 1)
+  if name \== "SP_EXECUTESQL" then self~fail(2812, 16, "Could not find stored procedure '" || rest~word(1) || "'.")
+  parts = .TSqlText~split(rest~subWord(2))
+  if parts~items = 0 | parts[1] = "" then self~fail(201, 16, "Procedure or function 'sp_executesql' expects parameter '@statement', which was not supplied.")
+  text = self~value(parts[1])
+  saved = variables~copy
+  if parts~items >= 2 then do
+    names = .array~new
+    do d over .TSqlText~split(self~value(parts[2]))
+      names~append(d~word(1)~upper)
+      base = d~word(2)~upper
+      if base~pos("(") > 0 then base = base~left(base~pos("(") - 1)
+      variables[d~word(1)~upper] = .TSqlTyped~new(.nil, wordPos(base, "CHAR VARCHAR NCHAR NVARCHAR DATETIME DATETIME2 DATE TIME UNIQUEIDENTIFIER TEXT NTEXT SYSNAME") > 0)
+    end
+    do i = 3 to parts~items
+      item = parts[i]
+      masked = .TSqlText~mask(item)
+      p = masked~pos("=")
+      if item~left(1) == "@" & p > 0 then do; n = item~left(p - 1)~strip~upper; v = self~valueIn(item~substr(p + 1), saved); end
+      else do; n = names[i - 2]; v = self~valueIn(item, saved); end
+      if n == .nil then self~fail(8178, 16, "The parameterized query expects a parameter which was not supplied.")
+      variables[n] = self~typedLike(variables[n], v)
+    end
+  end
+  self~batch(text, .directory~new, answers)
+  variables = saved
+
+::method valueIn private
+  expose variables
+  use arg expression, scope
+  mine = variables
+  variables = scope
+  v = self~value(expression)
+  variables = mine
+  return v
+
+/* ---- transactions ---- */
+::method begin
+  expose house tranCount copy copyDb database
+  if tranCount = 0 then do
+    copy = house~copyFor(database)
+    copyDb = database~upper
+  end
+  tranCount += 1
+
+::method commit
+  expose house tranCount copy copyDb
+  if tranCount = 0 then self~fail(3902, 16, "The COMMIT TRANSACTION request has no corresponding BEGIN TRANSACTION.")
+  tranCount -= 1
+  if tranCount = 0 then do
+    house~publish(copyDb, copy)
+    copy = .nil; copyDb = ""
+  end
+
+::method rollback
+  expose house tranCount copy copyDb
+  if tranCount = 0 then self~fail(3903, 16, "The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION.")
+  house~discard(copy)
+  copy = .nil; copyDb = ""; tranCount = 0
+
+/* For the wire: the transaction requests of a client are the same three. */
+::method transaction
+  expose house tranCount
+  use arg what
+  answers = .array~new
+  if \house~take(self) then do
+    answers~append(.TSqlAnswer~error(.TSqlFault~new(1222, 16, "Lock request time out period exceeded.")))
+    return answers
+  end
+  self~one(what, answers)
+  if tranCount = 0 then house~free(self)
+  return answers
+
+/* ---- databases ---- */
+::method createDatabase private
+  expose house
+  use arg name
+  if name = "" | verify(name~upper, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") > 0 then self~fail(102, 15, "Incorrect syntax near '" || name || "'.")
+  if house~exists(name) then self~fail(1801, 16, "Database '" || name || "' already exists. Choose a different database name.")
+  house~create(name)
+
+::method dropDatabase private
+  expose house database
+  use arg statement
+  name = statement~word(statement~words)
+  ifExists = statement~upper~wordPos("EXISTS") > 0
+  if \house~exists(name) then do
+    if ifExists then return
+    self~fail(3701, 11, "Cannot drop the database '" || name || "', because it does not exist or you do not have permission.")
+  end
+  if name~upper == "MASTER" then self~fail(3708, 16, "Cannot drop the database 'master' because it is a system database.")
+  if name~upper == database~upper then self~fail(3702, 16, 'Cannot drop database "' || name || '" because it is currently in use.')
+  house~drop(name)
+
+/* ---- CREATE TABLE ---- */
+::method createTable private
+  expose house
+  use arg statement
+  p = statement~pos("(")
+  if p = 0 then self~fail(102, 15, "Incorrect syntax near '" || statement~word(statement~words) || "'.")
+  written = statement~left(p - 1)~subWord(3)~strip
+  name = self~tableName(written)
+  if name = "" then self~fail(102, 15, "Incorrect syntax near '('.")
+  if self~catalog~hasIndex(name~upper) then self~fail(2714, 16, "There is already an object named '" || name || "' in the database.")
+  close = .TSqlText~closing(statement, p)
+  if close = 0 then self~fail(102, 15, "Incorrect syntax near '('.")
+  t = .TSqlTable~new(name)
+  ddl = .array~new
+  keys = .array~new
+  do item over .TSqlText~split(statement~substr(p + 1, close - p - 1))
+    if item = "" then iterate
+    upper = .TSqlText~mask(item)~upper
+    first = upper~word(1)
+    if first == "CONSTRAINT" then do; cname = item~word(2); item = item~subWord(3); upper = upper~subWord(3); first = upper~word(1); end
+    else cname = ""
+    select
+      when first == "PRIMARY" then keys~append("PRIMARY KEY (" || self~keyColumns(item) || ")")
+      when first == "UNIQUE" then do
+        if cname == "" then cname = "UQ_" || name || "_" || (keys~items + 1)
+        keys~append("CONSTRAINT" cname~upper "UNIQUE (" || self~keyColumns(item) || ")")
+      end
+      when first == "FOREIGN" then self~refuse("FOREIGN KEY (it would not be enforced as SQL Server enforces it).")
+      when first == "CHECK" then self~refuse("CHECK constraints.")
+      when first == "INDEX" then nop
+      otherwise do
+        col = self~columnOf(item, t, keys, name)
+        t~columns~append(col)
+        ddl~append(col~name~upper self~engineType(col) || self~notNull(col))
+      end
+    end
+  end
+  if t~columns~items = 0 then self~fail(102, 15, "Incorrect syntax near ')'.")
+  do k over keys; ddl~append(k~upper); end
+  r = self~db~execute("CREATE TABLE" name~upper "(" || ddl~makeString("L", ", ") || ")")
+  if r~status \== .Error~SUCCESS then self~engineFault(r, name)
+  self~catalog[name~upper] = t
+  house~saveCatalog(self~folder)
+
+::method notNull private
+  use arg col
+  if col~nullable then return ""
+  return " NOT NULL"
+
+::method keyColumns private
+  use arg item
+  p = item~pos("(")
+  close = .TSqlText~closing(item, p)
+  if p = 0 | close = 0 then self~fail(102, 15, "Incorrect syntax near 'KEY'.")
+  names = .array~new
+  do c over .TSqlText~split(item~substr(p + 1, close - p - 1))
+    names~append(c~word(1)~upper)                       /* ASC and DESC say nothing here */
+  end
+  return names~makeString("L", ", ")
+
+::method columnOf private
+  use arg item, t, keys, tableName
+  name = item~word(1)
+  rest = item~subWord(2)
+  upper = .TSqlText~mask(rest)~upper
+  type = upper~word(1)
+  arguments = ""
+  p = type~pos("(")
+  if p > 0 then do
+    q = upper~pos(")")
+    arguments = upper~substr(upper~pos("(") + 1, q - upper~pos("(") - 1)~space(0)
+    type = type~left(p - 1)
+    after = rest~substr(q + 1)
+  end
+  else do
+    after = rest~subWord(2)
+    if after~strip~left(1) == "(" then do
+      q = after~pos(")")
+      arguments = after~substr(after~pos("(") + 1, q - after~pos("(") - 1)~space(0)~upper
+      after = after~substr(q + 1)
+    end
+  end
+  col = .TSqlColumn~new(name, type)
+  select
+    when type == "INT" | type == "INTEGER" then col~type = "INT"
+    when type == "BIGINT" | type == "SMALLINT" | type == "TINYINT" | type == "BIT" then nop
+    when type == "DECIMAL" | type == "NUMERIC" | type == "DEC" then do
+      col~type = "DECIMAL"; col~precision = 18; col~scale = 0
+      if arguments \== "" then do
+        parse var arguments pp "," ss
+        col~precision = pp; if ss \== "" then col~scale = ss
+      end
+    end
+    when type == "MONEY" then do; col~type = "MONEY"; col~precision = 19; col~scale = 4; end
+    when type == "SMALLMONEY" then do; col~type = "MONEY"; col~precision = 10; col~scale = 4; end
+    when type == "FLOAT" | type == "REAL" then col~type = "FLOAT"
+    when type == "CHAR" | type == "NCHAR" | type == "VARCHAR" | type == "NVARCHAR" then do
+      col~length = 1
+      if arguments == "MAX" then col~length = -1
+      else if arguments \== "" then col~length = arguments
+      if type~right(4) == "CHAR" & type~pos("VAR") = 0 & col~length = -1 then self~fail(102, 15, "Incorrect syntax near 'MAX'.")
+    end
+    when type == "TEXT" then do; col~type = "VARCHAR"; col~length = -1; end
+    when type == "NTEXT" | type == "SYSNAME" | type == "XML" then do; col~type = "NVARCHAR"; col~length = -1; if type == "SYSNAME" then col~length = 128; end
+    when type == "DATETIME" | type == "SMALLDATETIME" then col~type = "DATETIME"
+    when type == "DATETIME2" | type == "DATE" | type == "TIME" | type == "UNIQUEIDENTIFIER" then nop
+    otherwise self~refuse("the type" type "of column" name || ".")
+  end
+  words = .TSqlText~mask(after)~upper
+  if words~wordPos("IDENTITY") > 0 | words~pos("IDENTITY(") > 0 then do
+    if wordPos(col~type, "INT BIGINT SMALLINT TINYINT DECIMAL") = 0 then self~fail(2749, 16, "Identity column '" || name || "' must be of data type int, bigint, smallint, tinyint, or decimal or numeric with a scale of 0, and constrained to be nonnullable.")
+    if t~identityColumn \== .nil then self~fail(2744, 16, "Multiple identity columns specified for table '" || tableName || "'. Only one identity column per table is allowed.")
+    col~identity = .true; col~nullable = .false
+    p = words~pos("IDENTITY(")
+    if p > 0 then do
+      parse value words~substr(p + 9) with seed "," step ")" .
+      t~nextIdentity = seed~strip; t~increment = step~strip
+    end
+  end
+  if words~pos("NOT NULL") > 0 then col~nullable = .false
+  if words~pos("PRIMARY KEY") > 0 then do; col~nullable = .false; keys~append("PRIMARY KEY (" || name~upper || ")"); end
+  else if words~wordPos("UNIQUE") > 0 then keys~append("CONSTRAINT UQ_" || tableName~upper || "_" || name~upper "UNIQUE (" || name~upper || ")")
+  p = .TSqlText~word(words, "DEFAULT")
+  if p > 0 then do
+    d = after~substr(p + 7)~strip
+    du = .TSqlText~mask(d)~upper
+    cut = 0
+    do w over .array~of("NOT NULL", "NULL", "PRIMARY KEY", "UNIQUE", "IDENTITY", "CONSTRAINT", "COLLATE", "REFERENCES", "CHECK")
+      q = .TSqlText~word(du, w)
+      if q > 0 & (cut = 0 | q < cut) then cut = q
+    end
+    if cut > 0 then d = d~left(cut - 1)~strip
+    do while d~left(1) == "(" & .TSqlText~closing(d, 1) = d~length; d = d~substr(2, d~length - 2)~strip; end
+    col~default = d
+  end
+  if words~wordPos("REFERENCES") > 0 then self~refuse("REFERENCES (it would not be enforced as SQL Server enforces it).")
+  if words~wordPos("CHECK") > 0 then self~refuse("CHECK constraints.")
+  return col
+
+::method engineType private
+  use arg col
+  select
+    when col~type == "INT" then return "INTEGER"
+    when col~type == "BIGINT" then return "BIGINT"
+    when col~type == "SMALLINT" | col~type == "TINYINT" | col~type == "BIT" then return "SMALLINT"
+    when col~type == "DECIMAL" | col~type == "MONEY" then return "DECIMAL(" || col~precision || "," || col~scale || ")"
+    when col~type == "FLOAT" then return "DECIMAL"
+    when col~type == "CHAR" | col~type == "NCHAR" then return "CHAR(" || col~length || ")"
+    when col~type == "VARCHAR" | col~type == "NVARCHAR" then do
+      if col~length = -1 then return "VARCHAR"
+      return "VARCHAR(" || col~length || ")"
+    end
+    when col~type == "DATETIME" then return "VARCHAR(23)"
+    when col~type == "DATETIME2" then return "VARCHAR(27)"
+    when col~type == "DATE" then return "VARCHAR(10)"
+    when col~type == "TIME" then return "VARCHAR(16)"
+    when col~type == "UNIQUEIDENTIFIER" then return "CHAR(36)"
+    otherwise return "VARCHAR"
+  end
+
+::method createIndex private
+  use arg statement
+  upper = statement~upper
+  if upper~wordPos("UNIQUE") > 0 then self~refuse("CREATE UNIQUE INDEX (write UNIQUE in CREATE TABLE; that one is enforced).")
+  p = upper~wordPos("ON")
+  if p = 0 then self~fail(102, 15, "Incorrect syntax near 'INDEX'.")
+  rest = statement~subWord(p + 1)
+  written = rest~left(rest~pos("(") - 1)
+  ignore = self~table(written)
+  /* an index changes no answer; the engine finds its own way to the rows */
+
+::method dropTable private
+  expose house
+  use arg statement
+  rest = statement~subWord(3)
+  ifExists = .false
+  if rest~upper~left(9) == "IF EXISTS" then do; ifExists = .true; rest = rest~subWord(3); end
+  do written over .TSqlText~split(rest)
+    name = self~tableName(written)
+    t = self~catalog[name~upper]
+    if t == .nil then do
+      if ifExists then iterate
+      self~fail(3701, 11, "Cannot drop the table '" || written || "', because it does not exist or you do not have permission.")
+    end
+    r = self~db~execute("DROP TABLE" name~upper)
+    if r~status \== .Error~SUCCESS then self~engineFault(r, name)
+    self~catalog~remove(name~upper)
+    house~saveCatalog(self~folder)
+  end
+
+::method truncate private
+  expose house rowCount
+  use arg statement, answers
+  t = self~table(statement~subWord(3))
+  r = self~db~execute("DELETE FROM" t~name~upper)
+  if r~status \== .Error~SUCCESS then self~engineFault(r, t~name)
+  if t~identityColumn \== .nil then do; t~nextIdentity = 1; house~saveCatalog(self~folder); end
+
+/* ---- what the engine refused, in the words and numbers of SQL Server ---- */
+::method engineFault private
+  expose database
+  use arg r, about = "", t = .nil
+  m = r~message~string
+  u = m~upper
+  inner = .TSqlFault~fromText(m)
+  if inner \== .nil then raise syntax 93.900 array(inner)
+  select
+    when u~pos("TABLE NOT FOUND") > 0 then do
+      name = m~substr(m~lastPos(":") + 1)~strip
+      if t \== .nil then name = t~name
+      else do
+        known = self~catalog[name~upper]
+        if known \== .nil then name = known~name
+        else if name~upper~left(4) == "SYS_" | name~upper~left(19) == "INFORMATION_SCHEMA_" then name = name~changeStr("_", ".", 1)~lower
+      end
+      self~fail(208, 16, "Invalid object name '" || name~lower || "'.")
+    end
+    when u~pos("PRIMARY KEY CONSTRAINT FAILED") > 0 then do
+      name = about; if t \== .nil then name = t~name
+      self~fail(2627, 14, "Violation of PRIMARY KEY constraint 'PK_" || name || "'. Cannot insert duplicate key in object 'dbo." || name || "'.")
+    end
+    when u~pos("UNIQUE CONSTRAINT FAILED") > 0 then do
+      name = about; if t \== .nil then name = t~name
+      self~fail(2627, 14, "Violation of UNIQUE KEY constraint. Cannot insert duplicate key in object 'dbo." || name || "'.")
+    end
+    when u~pos("NOT NULL CONSTRAINT FAILED") > 0 then do
+      c = m~substr(m~lastPos(":") + 1)~strip~strip("T", ".")
+      name = about
+      if t \== .nil then do
+        name = t~name
+        col = t~column(c); if col \== .nil then c = col~name
+      end
+      self~fail(515, 16, "Cannot insert the value NULL into column '" || c || "', table '" || database || ".dbo." || name || "'; column does not allow nulls. " || r~operationType~string~word(1)~upper "fails.")
+    end
+    when u~pos("VALUE TOO LONG FOR COLUMN") > 0 then do
+      c = m~substr(m~pos("column") + 7)
+      c = c~left(c~pos(":") - 1)~strip
+      name = about
+      if t \== .nil then do
+        name = t~name
+        col = t~column(c); if col \== .nil then c = col~name
+      end
+      self~fail(2628, 16, "String or binary data would be truncated in table '" || database || ".dbo." || name || "', column '" || c || "'.")
+    end
+    when u~pos("VALUE OUT OF RANGE FOR COLUMN") > 0 then self~fail(8115, 16, "Arithmetic overflow error converting numeric to data type numeric.")
+    when u~pos("UNKNOWN COLUMN") > 0 | u~pos("UNKNOWN OR AMBIGUOUS") > 0 then do
+      c = m~substr(m~lastPos(":") + 1)~strip~strip("T", ".")
+      z = c~space(0)~pos("/0")
+      if z > 0 then if verify(c~space(0)~substr(z + 2, 1), "0123456789.") > 0 | c~space(0)~length = z + 1 then self~fail(8134, 16, "Divide by zero error encountered.")
+      if m~pos(":") = 0 then c = about
+      self~fail(207, 16, "Invalid column name '" || c~lower || "'.")
+    end
+    when u~pos("INVALID INTEGER") > 0 | u~pos("INVALID DECIMAL") > 0 | u~pos("NOT A VALID") > 0 then self~fail(245, 16, "Conversion failed when converting a value to a number (" || m || ").")
+    when u~pos("DIVI") > 0 & u~pos("ZERO") > 0 then self~fail(8134, 16, "Divide by zero error encountered.")
+    when u~pos("UNSUPPORTED PREDICATE OPERATOR") > 0 | u~pos("NOT IMPLEMENTED") > 0 | u~pos("UNEXPECTED PREDICATE TOKEN") > 0 then self~refuse("arithmetic in this place (" || m || ").")
+    when r~error == .Error~SQLUNSUPPORTED then self~refuse(m)
+    when r~error == .Error~SQLPARSEERROR then self~fail(102, 15, "Incorrect syntax (" || m || ").")
+    otherwise self~fail(50000, 16, m)
+  end
+
+/* ---- INSERT ---- */
+::method insert private
+  expose house rowCount identity identityInsert noCount
+  use arg statement, answers
+  rest = statement~subWord(2)
+  if rest~upper~word(1) == "INTO" then rest = rest~subWord(2)
+  masked = .TSqlText~mask(rest)~upper
+  /* the table, then perhaps (columns) */
+  e = verify(masked, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#$.", "N")
+  if e = 0 then self~fail(102, 15, "Incorrect syntax near '" || rest || "'.")
+  t = self~table(rest~left(e - 1))
+  rest = rest~substr(e)~strip
+  names = .array~new
+  if rest~left(1) == "(" then do
+    close = .TSqlText~closing(rest, 1)
+    do n over .TSqlText~split(rest~substr(2, close - 2))
+      col = t~column(n)
+      if col == .nil then self~fail(207, 16, "Invalid column name '" || n || "'.")
+      names~append(col)
+    end
+    rest = rest~substr(close + 1)~strip
+    given = .true
+  end
+  else given = .false
+  output = .nil
+  if rest~upper~word(1) == "OUTPUT" then do
+    masked = .TSqlText~mask(rest)~upper
+    p = .TSqlText~word(masked, "VALUES"); if p = 0 then p = .TSqlText~word(masked, "SELECT"); if p = 0 then p = .TSqlText~word(masked, "DEFAULT")
+    if p = 0 then self~fail(102, 15, "Incorrect syntax near 'OUTPUT'.")
+    output = .TSqlText~split(rest~substr(7, p - 7))
+    rest = rest~substr(p)
+  end
+  idc = t~identityColumn
+  if \given then do c over t~columns
+    if c~identity & identityInsert \== t~name~upper then iterate
+    names~append(c)
+  end
+  first = rest~upper~word(1)
+  rows = .array~new                                      /* each row: an array of literals, in the order of names */
+  select
+    when first == "VALUES" then do
+      do group over .TSqlText~split(rest~substr(7))
+        if group~left(1) \== "(" | .TSqlText~closing(group, 1) \= group~length then self~fail(102, 15, "Incorrect syntax near 'VALUES'.")
+        items = .TSqlText~split(group~substr(2, group~length - 2))
+        if items~items \= names~items then do
+          if items~items > names~items then self~fail(110, 15, "There are fewer columns in the INSERT statement than values specified in the VALUES clause. The number of values in the VALUES clause must match the number of columns specified in the INSERT statement.")
+          self~fail(109, 15, "There are more columns in the INSERT statement than values specified in the VALUES clause. The number of values in the VALUES clause must match the number of columns specified in the INSERT statement.")
+        end
+        row = .array~new
+        do i = 1 to items~items
+          if items[i]~upper == "DEFAULT" then row~append(self~defaultOf(names[i]))
+          else row~append(self~fitLiteral(names[i], self~ground(items[i])))
+        end
+        rows~append(row)
+      end
+    end
+    when first == "DEFAULT" then do
+      names = .array~new
+      rows~append(.array~new)
+    end
+    when first == "SELECT" then do
+      inner = .array~new
+      self~select(rest, inner)
+      got = inner[1]
+      if got~columns~items \= names~items then self~fail(120, 15, "The select list for the INSERT statement contains fewer or more items than the insert list. The number of SELECT values must match the number of INSERT columns.")
+      do r over got~rows
+        row = .array~new
+        do i = 1 to r~items
+          row~append(self~fitLiteral(names[i], self~literalFor(names[i], r[i])))
+        end
+        rows~append(row)
+      end
+    end
+    otherwise self~fail(102, 15, "Incorrect syntax near '" || rest~word(1) || "'.")
+  end
+  /* identity and defaults for the columns that were not named */
+  explicit = .false
+  do c over names
+    if c~identity then explicit = .true
+  end
+  if explicit & identityInsert \== t~name~upper then self~fail(544, 16, "Cannot insert explicit value for identity column in table '" || t~name || "' when IDENTITY_INSERT is set to OFF.")
+  all = names~copy
+  do c over t~columns
+    if all~hasItem(c) then iterate
+    all~append(c)
+  end
+  next = t~nextIdentity
+  made = .array~new
+  groups = .array~new
+  do row over rows
+    full = row~copy
+    do i = names~items + 1 to all~items
+      c = all[i]
+      if c~identity then do; full~append(next); made~append(next); next += t~increment; end
+      else full~append(self~defaultOf(c))
+    end
+    if explicit then do i = 1 to names~items
+      if names[i]~identity then if datatype(full[i], "W") then do
+        made~append(full[i])
+        if full[i] >= next then next = full[i] + t~increment
+      end
+    end
+    groups~append("(" || full~makeString("L", ", ") || ")")
+  end
+  if rows~items = 0 then do
+    rowCount = 0
+    if \noCount then answers~append(.TSqlAnswer~done("INSERT", 0))
+    return
+  end
+  cols = .array~new
+  do c over all; cols~append(c~name~upper); end
+  r = self~db~execute("INSERT INTO" t~name~upper "(" || cols~makeString("L", ", ") || ") VALUES" groups~makeString("L", ", "))
+  if idc \== .nil & next \= t~nextIdentity then do      /* a number is never given twice, also when the row was refused */
+    t~nextIdentity = next
+    house~saveCatalog(self~folder)
+  end
+  if r~status \== .Error~SUCCESS then do
+    rowCount = 0
+    self~engineFault(r, t~name, t)
+  end
+  rowCount = rows~items
+  if made~items > 0 then identity = made[made~items]
+  if output \== .nil then do
+    if idc == .nil then self~refuse("OUTPUT on a table without an IDENTITY column.")
+    list = .array~new
+    do o over output
+      ou = o~upper
+      if ou~left(9) \== "INSERTED." then self~refuse("OUTPUT of anything but INSERTED.column.")
+      list~append(o~substr(10))
+    end
+    self~select("SELECT" list~makeString("L", ", ") "FROM" t~name "WHERE" idc~name "IN (" || made~makeString("L", ", ") || ")", answers)
+    return
+  end
+  if \noCount then answers~append(.TSqlAnswer~done("INSERT", rowCount))
+
+::method defaultOf private
+  use arg col
+  if col~default == "" then return "NULL"
+  return self~fitLiteral(col, self~ground(col~default))
+
+/* A value that came out of a SELECT, as a literal for a column. */
+::method literalFor private
+  use arg col, value
+  if value == .nil then return "NULL"
+  if col~isNumber then if datatype(value, "N") then return value
+  return "'" || value~string~changeStr("'", "''") || "'"
+
+/* A literal as the column keeps it: a BIT is 0 or 1, a date has one form, a GUID is upper case. */
+::method fitLiteral private
+  use arg col, literal
+  if literal == "NULL" then return literal
+  quoted = literal~left(1) == "'" & .TSqlText~mask(literal)~pos("'", 2) = literal~length
+  if \quoted & \datatype(literal, "N") then return literal          /* an expression: the engine works it out */
+  if quoted then inner = literal~substr(2, literal~length - 2)~changeStr("''", "'")
+  else inner = literal
+  select
+    when col~type == "BIT" then do
+      u = inner~upper~strip
+      if u == "TRUE" then return 1
+      if u == "FALSE" then return 0
+      if \datatype(u, "N") then self~fail(245, 16, "Conversion failed when converting the varchar value '" || inner || "' to data type bit.")
+      return (u \= 0)
+    end
+    when wordPos(col~type, "INT BIGINT SMALLINT TINYINT") > 0 then do
+      if \datatype(inner~strip, "N") then self~fail(245, 16, "Conversion failed when converting the varchar value '" || inner || "' to data type" col~type~lower || ".")
+      v = inner~strip
+      numeric digits 40
+      if v \= trunc(v) then v = trunc(v)
+      max = 2147483647; min = -2147483648
+      if col~type == "BIGINT" then do; max = 9223372036854775807; min = -9223372036854775808; end
+      if col~type == "SMALLINT" then do; max = 32767; min = -32768; end
+      if col~type == "TINYINT" then do; max = 255; min = 0; end
+      if v > max | v < min then self~fail(8115, 16, "Arithmetic overflow error converting expression to data type" col~type~lower || ".")
+      return v + 0
+    end
+    when wordPos(col~type, "DECIMAL MONEY FLOAT") > 0 then do
+      if \datatype(inner~strip, "N") then self~fail(8114, 16, "Error converting data type varchar to numeric.")
+      return inner~strip
+    end
+    when col~type == "DATETIME" | col~type == "DATETIME2" | col~type == "DATE" | col~type == "TIME" then return "'" || .TSqlFunctions~moment(inner, col~type) || "'"
+    when col~type == "UNIQUEIDENTIFIER" then do
+      u = inner~strip~upper
+      if u~length \= 36 | verify(u, "0123456789ABCDEF-") > 0 then self~fail(8169, 16, "Conversion failed when converting from a character string to uniqueidentifier.")
+      return "'" || u || "'"
+    end
+    otherwise return "'" || inner~changeStr("'", "''") || "'"
+  end
+
+/* ---- UPDATE and DELETE ---- */
+::method change private
+  expose rowCount noCount
+  use arg statement, verb, answers
+  upper = .TSqlText~mask(statement)~upper
+  if upper~word(2) == "TOP" | upper~word(2)~left(4) == "TOP(" then self~refuse(verb "TOP.")
+  if .TSqlText~word(upper, "OUTPUT") > 0 then self~refuse("OUTPUT in" verb || ".")
+  if verb == "DELETE" then do
+    rest = statement~subWord(2)
+    if rest~upper~word(1) == "FROM" then rest = rest~subWord(2)
+    t = self~table(rest~word(1))
+    tail = rest~subWord(2)
+    if tail \= "" & tail~upper~word(1) \== "WHERE" then self~refuse("DELETE with FROM and a join, or with an alias.")
+    sql = "DELETE FROM" t~name~upper self~ground(tail)
+  end
+  else do
+    t = self~table(statement~word(2))
+    p = .TSqlText~word(upper, "SET")
+    if p = 0 | upper~word(3) \== "SET" then self~refuse("UPDATE with an alias or a hint.")
+    w = .TSqlText~word(upper, "WHERE", p)
+    f = .TSqlText~word(upper, "FROM", p)
+    if f > 0 then self~refuse("UPDATE ... FROM.")
+    if w = 0 then do; sets = statement~substr(p + 3); tail = ""; end
+    else do; sets = statement~substr(p + 3, w - p - 3); tail = statement~substr(w); end
+    list = .array~new
+    do item over .TSqlText~split(sets)
+      q = .TSqlText~mask(item)~pos("=")
+      if q = 0 then self~fail(102, 15, "Incorrect syntax near '" || item || "'.")
+      col = t~column(item~left(q - 1)~strip)
+      if col == .nil then self~fail(207, 16, "Invalid column name '" || item~left(q - 1)~strip || "'.")
+      if col~identity then self~fail(8102, 16, "Cannot update identity column '" || col~name || "'.")
+      v = item~substr(q + 1)~strip
+      if v~upper == "DEFAULT" then v = self~defaultOf(col)
+      else v = self~fitLiteral(col, self~ground(v))
+      list~append(col~name~upper "=" v)
+    end
+    sql = "UPDATE" t~name~upper "SET" list~makeString("L", ", ") self~ground(tail)
+  end
+  r = self~db~execute(sql)
+  if r~status \== .Error~SUCCESS then do; rowCount = 0; self~engineFault(r, t~name, t); end
+  rowCount = r~affectedRows
+  if \noCount then answers~append(.TSqlAnswer~done(verb, rowCount))
+
+/* ---- SELECT ---- */
+::method select private
+  expose rowCount variables
+  use arg statement, answers
+  masked = .TSqlText~mask(statement)~upper
+  /* UNION ALL and UNION: each part by itself */
+  u = .TSqlText~word(masked, "UNION")
+  if u > 0 then do
+    if .TSqlText~word(masked, "ORDER", u) > 0 then self~refuse("ORDER BY after UNION.")
+    all = masked~substr(u + 5)~word(1) == "ALL"
+    one = .array~new; two = .array~new
+    self~select(statement~left(u - 1), one)
+    rest = statement~substr(u + 5)~strip
+    if all then rest = rest~subWord(2)
+    self~select(rest, two)
+    a = one[1]; b = two[1]
+    if a~columns~items \= b~columns~items then self~fail(205, 16, "All queries combined using a UNION, INTERSECT or EXCEPT operator must have an equal number of expressions in their target lists.")
+    rows = a~rows~copy
+    do r over b~rows; rows~append(r); end
+    if \all then do
+      seen = .set~new; kept = .array~new
+      do r over rows
+        key = ""
+        do v over r; if v == .nil then key ||= "00"~x2c || "N"; else key ||= "00"~x2c || v; end
+        if \seen~hasIndex(key) then do; seen~put(key); kept~append(r); end
+      end
+      rows = kept
+    end
+    rowCount = rows~items
+    answers~append(.TSqlAnswer~table(a~columns, rows))
+    return
+  end
+  if .TSqlText~word(masked, "EXCEPT") > 0 | .TSqlText~word(masked, "INTERSECT") > 0 then self~refuse("EXCEPT and INTERSECT.")
+  if .TSqlText~word(masked, "INTO") > 0 & (.TSqlText~word(masked, "FROM") = 0 | .TSqlText~word(masked, "INTO") < .TSqlText~word(masked, "FROM")) then self~refuse("SELECT ... INTO.")
+  body = statement~substr(7)~strip
+  bm = .TSqlText~mask(body)~upper
+  distinct = ""
+  if bm~word(1) == "DISTINCT" then do; distinct = "DISTINCT "; body = body~subWord(2); bm = bm~subWord(2); end
+  else if bm~word(1) == "ALL" then do; body = body~subWord(2); bm = bm~subWord(2); end
+  top = ""
+  if bm~word(1) == "TOP" | bm~left(4) == "TOP(" then do
+    rest = body~substr(4)~strip
+    if rest~left(1) == "(" then do
+      close = .TSqlText~closing(rest, 1)
+      top = self~value(rest~substr(2, close - 2))
+      body = rest~substr(close + 1)~strip
+    end
+    else do
+      top = self~value(rest~word(1))
+      body = rest~subWord(2)
+    end
+    if \datatype(top, "W") then self~fail(1060, 15, "The number of rows provided for a TOP or FETCH clauses row count parameter must be an integer.")
+    bm = .TSqlText~mask(body)~upper
+    if bm~word(1) == "PERCENT" | bm~word(1) == "WITH" then self~refuse("TOP with PERCENT or WITH TIES.")
+  end
+  f = .TSqlText~word(bm, "FROM")
+  if f = 0 then do; list = body; tail = ""; end
+  else do; list = body~left(f - 1); tail = body~substr(f); end
+  if list~strip = "" then self~fail(102, 15, "Incorrect syntax near 'FROM'.")
+  tail = self~schemaViews(tail)
+  sources = self~sources(tail)
+  items = .array~new                                     /* each: expression, label, column or .nil */
+  assign = .array~new
+  do item over .TSqlText~split(list)
+    if item = "" then self~fail(102, 15, "Incorrect syntax near ','.")
+    im = .TSqlText~mask(item)
+    select
+      when item == "*" | item~right(2) == ".*" then do
+        if sources == .nil then self~refuse("* over a table in parentheses or without FROM.")
+        prefix = ""
+        if item \== "*" then prefix = item~left(item~length - 2)~upper
+        found = .false
+        do s over sources
+          if prefix \== "" & s[2]~upper \== prefix & s[1]~name~upper \== prefix then iterate
+          found = .true
+          do c over s[1]~columns
+            items~append(.array~of(s[2] || "." || c~name, c~name, c))
+          end
+        end
+        if \found then self~fail(4104, 16, 'The multi-part identifier "' || item || '" could not be bound.')
+      end
+      when item~left(1) == "@" & im~pos("=") > 0 then do
+        p = im~pos("=")
+        assign~append(item~left(p - 1)~strip~upper)
+        items~append(.array~of(item~substr(p + 1)~strip, "", .nil))
+      end
+      otherwise do
+        expression = item; label = .nil
+        up = im~upper
+        a = self~lastAs(up)
+        if a > 0 then do; expression = item~left(a - 1)~strip; label = item~substr(a + 4)~strip~strip("B", "'"); end
+        else do
+          p = im~pos("=")
+          if p > 1 & .TSqlText~isName(item~left(max(0, p - 1))~strip) & im~subChar(p + 1) \== "=" & pos(im~subChar(max(1, p - 1)), "<>!") = 0 then do
+            label = item~left(p - 1)~strip; expression = item~substr(p + 1)~strip
+          end
+          else do
+            q = self~bareAlias(item, im)
+            if q > 0 then do; label = item~substr(q)~strip~strip("B", "'"); expression = item~left(q - 1)~strip; end
+          end
+        end
+        col = .nil
+        if .TSqlText~isName(expression) & sources \== .nil then col = self~columnIn(expression, sources)
+        if label == .nil then do
+          if col \== .nil then label = col~name
+          else if .TSqlText~isName(expression) then label = expression~substr(expression~lastPos(".") + 1)
+          else label = ""
+        end
+        items~append(.array~of(expression, label, col))
+      end
+    end
+  end
+  if assign~items > 0 & assign~items \= items~items then self~fail(141, 15, "A SELECT statement that assigns a value to a variable must not be combined with data-retrieval operations.")
+  parts = .array~new
+  do i = 1 to items~items
+    parts~append(self~ground(items[i][1]) "AS C" || i)
+  end
+  tail = self~ground(tail)
+  tail = self~orderBy(tail, items)
+  if tail = "" then tail = "FROM SYSIBM.SYSDUMMY1"
+  sql = "SELECT" distinct || parts~makeString("L", ", ") tail
+  if top \== "" then do
+    if .TSqlText~word(.TSqlText~mask(tail), "OFFSET") > 0 then self~fail(10741, 15, "A TOP can not be used in the same query or sub-query as a OFFSET.")
+    sql = sql "FETCH FIRST" top "ROWS ONLY"
+    if top = 0 then sql = "SELECT" distinct || parts~makeString("L", ", ") tail
+  end
+  r = self~db~execute(sql)
+  if r~status \== .Error~SUCCESS then self~engineFault(r, list~strip)
+  rows = .array~new
+  if top \== 0 then do row over r~rows
+    v = row~values
+    line = .array~new(items~items)
+    do i = 1 to items~items
+      x = v["C" || i]
+      if x \== .nil then x = x~string
+      line[i] = x
+    end
+    rows~append(line)
+  end
+  if assign~items > 0 then do
+    if rows~items > 0 then do i = 1 to assign~items
+      if \variables~hasIndex(assign[i]) then self~fail(137, 15, 'Must declare the scalar variable "' || assign[i]~lower || '".')
+      variables[assign[i]] = self~typedLike(variables[assign[i]], rows[rows~items][i])
+    end
+    rowCount = rows~items
+    return
+  end
+  labels = .array~new
+  do i = 1 to items~items
+    if items[i][3] \== .nil then labels~append(.TSqlLabel~from(items[i][2], items[i][3]))
+    else labels~append(self~guess(items[i][2], items[i][1], rows, i))
+  end
+  /* what the engine keeps as a text and SQL Server shows another way */
+  do i = 1 to labels~items
+    l = labels[i]
+    if l~type == "CHAR" | l~type == "NCHAR" then do row over rows
+      if row[i] \== .nil then row[i] = row[i]~left(l~length)
+    end
+    if l~type == "FLOAT" then do row over rows
+      if row[i] \== .nil then if datatype(row[i], "N") then row[i] = row[i] + 0
+    end
+  end
+  rowCount = rows~items
+  answers~append(.TSqlAnswer~table(labels, rows))
+
+/* Total * 2 Doubled: where a name stands at the end of an item, with no AS, as the name of the column.  0 when none. */
+::method bareAlias private
+  use arg item, im
+  if item~words < 2 then return 0
+  q = im~lastPos(" ")
+  last = item~substr(q + 1)
+  lm = im~substr(q + 1)
+  if lm~left(1) == "'" then nop
+  else if \.TSqlText~isName(last) | last~pos(".") > 0 then return 0
+  if wordPos(last~upper, "END NULL AND OR NOT IS IN LIKE BETWEEN THEN ELSE WHEN CASE ASC DESC") > 0 then return 0
+  head = im~left(q - 1)~strip
+  if head = "" then return 0
+  if pos(head~right(1), "+-*/%=<>|,(") > 0 then return 0
+  if wordPos(head~word(head~words)~upper, "AND OR NOT IS IN LIKE BETWEEN THEN ELSE WHEN CASE AS DISTINCT") > 0 then return 0
+  depth = 0
+  do i = 1 to head~length
+    c = head~subChar(i)
+    if c == "(" then depth += 1
+    else if c == ")" then depth -= 1
+  end
+  if depth \= 0 then return 0
+  return q + 1
+
+/* The last AS of an item that stands outside of parentheses (CAST(x AS INT) has one inside). */
+::method lastAs private
+  use arg up
+  found = 0
+  from = 1
+  do forever
+    p = .TSqlText~word(up, "AS", from)
+    if p = 0 then return found
+    found = p - 1
+    if found < 1 then found = 0
+    from = p + 2
+    if up~subChar(max(1, p - 1)) \== " " then found = 0
+  end
+
+/* The type of a column that is worked out: by its values. */
+::method guess private
+  use arg name, expression, rows, i
+  l = .TSqlLabel~new(name)
+  kind = ""
+  width = 1
+  scale = 0
+  eu = expression~upper~strip
+  if eu~left(6) == "COUNT(" & .TSqlText~closing(eu, 6) = eu~length then kind = "INT"
+  else if eu == "SCOPE_IDENTITY()" | eu == "@@IDENTITY" then do      /* SQL Server gives NUMERIC(38,0): (decimal)cmd.ExecuteScalar() must work */
+    l~type = "DECIMAL"; l~precision = 38; l~scale = 0
+    return l
+  end
+  else do row over rows
+    v = row[i]
+    if v == .nil then iterate
+    if self~wholeNumber(v) & kind \== "TEXT" & kind \== "DECIMAL" then do
+      numeric digits 40
+      if abs(v) > 2147483647 then kind = "BIGINT"
+      else if kind == "" then kind = "INT"
+    end
+    else if self~plainNumber(v) & kind \== "TEXT" then do
+      kind = "DECIMAL"
+      if v~pos(".") > 0 then scale = max(scale, v~length - v~pos("."))
+    end
+    else kind = "TEXT"
+    width = max(width, v~length)
+  end
+  if kind == "TEXT" then do
+    stamps = 0; n = 0
+    do row over rows
+      v = row[i]
+      if v == .nil then iterate
+      n += 1
+      if (v~length = 23 | v~length = 27) & v~subChar(5) == "-" & v~subChar(11) == " " & v~subChar(14) == ":" & v~subChar(20) == "." then stamps += 1
+    end
+    if n > 0 & stamps = n then do
+      l~type = "DATETIME"
+      if width = 27 then l~type = "DATETIME2"
+      return l
+    end
+  end
+  select
+    when kind == "INT" | kind == "BIGINT" then l~type = kind
+    when kind == "DECIMAL" then do; l~type = "DECIMAL"; l~precision = 38; l~scale = min(scale, 37); end
+    otherwise do
+      l~type = "NVARCHAR"; l~length = 4000
+      if width > 4000 then l~length = -1
+    end
+  end
+  return l
+
+/* A number as a number is written: 7, -7, 10.50, 0.5.  Not 007, not 1E3, not ' 7'. */
+::method wholeNumber private
+  use arg v
+  t = v
+  if t~left(1) == "-" then t = t~substr(2)
+  if t == "" | verify(t, "0123456789") > 0 then return .false
+  return t == "0" | t~left(1) \== "0"
+::method plainNumber private
+  use arg v
+  t = v
+  if t~left(1) == "-" then t = t~substr(2)
+  parse var t whole "." fraction
+  if whole == "" | verify(whole, "0123456789") > 0 | verify(fraction, "0123456789") > 0 then return .false
+  return whole == "0" | whole~left(1) \== "0"
+
+/* The tables after FROM with the names they go by: an array of (table, alias).  .nil when one of them is no plain table. */
+::method sources private
+  use arg tail
+  if tail = "" then return .nil
+  masked = .TSqlText~mask(tail)~upper
+  stop = masked~length + 1
+  do w over .array~of("WHERE", "GROUP", "ORDER", "HAVING", "OFFSET")
+    p = .TSqlText~word(masked, w)
+    if p > 0 & p < stop then stop = p
+  end
+  from = tail~left(stop - 1)~substr(5)~strip
+  fm = .TSqlText~mask(from)~upper
+  if fm~pos("(") > 0 & fm~pos("(") < 3 then return .nil
+  list = .array~new
+  text = from
+  do forever
+    tm = .TSqlText~mask(text)~upper
+    cut = 0; skip = 0
+    p = .TSqlText~word(tm, "JOIN")
+    c = 0
+    depth = 0
+    do i = 1 to tm~length
+      ch = tm~subChar(i)
+      if ch == "(" then depth += 1
+      else if ch == ")" then depth -= 1
+      else if ch == "," & depth = 0 then do; c = i; leave; end
+    end
+    if p > 0 & (c = 0 | p < c) then do; cut = p; skip = 4; end
+    else if c > 0 then do; cut = c; skip = 1; end
+    if cut = 0 then piece = text
+    else piece = text~left(cut - 1)
+    pu = piece~upper
+    do w over .array~of(" ON ", " INNER", " LEFT", " RIGHT", " FULL", " CROSS", " OUTER")
+      q = .TSqlText~mask(pu)~pos(w)
+      if q > 0 then do; piece = piece~left(q - 1); pu = piece~upper; end
+    end
+    piece = piece~strip
+    if piece~left(1) == "(" then return .nil
+    if piece \= "" then do
+      name = piece~word(1)
+      alias = piece~word(2)
+      if alias~upper == "AS" then alias = piece~word(3)
+      t = self~table(name)
+      if alias = "" then alias = t~name
+      list~append(.array~of(t, alias))
+    end
+    if cut = 0 then leave
+    text = text~substr(cut + skip)
+  end
+  return list
+
+::method columnIn private
+  use arg expression, sources
+  name = expression
+  prefix = ""
+  if name~pos(".") > 0 then do
+    prefix = name~left(name~lastPos(".") - 1)~upper
+    if prefix~pos(".") > 0 then prefix = prefix~substr(prefix~lastPos(".") + 1)
+    name = name~substr(name~lastPos(".") + 1)
+  end
+  found = .nil
+  do s over sources
+    if prefix \== "" & s[2]~upper \== prefix & s[1]~name~upper \== prefix then iterate
+    c = s[1]~column(name)
+    if c \== .nil then do
+      if found \== .nil then self~fail(209, 16, "Ambiguous column name '" || name || "'.")
+      found = c
+    end
+  end
+  return found
+
+/* ORDER BY a name that the select list gave, or a number: the engine sorts by what it gave back. */
+::method orderBy private
+  use arg tail, items
+  masked = .TSqlText~mask(tail)
+  p = .TSqlText~word(masked, "ORDER")
+  if p = 0 then return tail
+  rest = tail~substr(p)
+  rm = .TSqlText~mask(rest)
+  o = .TSqlText~word(rm, "OFFSET")
+  after = ""
+  if o > 0 then do; after = " " || rest~substr(o); rest = rest~left(o - 1); end
+  by = rest~subWord(3)
+  fm = masked~left(p - 1)
+  joined = .TSqlText~word(fm, "JOIN") > 0 | .TSqlText~split(fm)~items > 1
+  if .TSqlText~word(fm, "GROUP") > 0 then joined = .false
+  out = .array~new
+  do item over .TSqlText~split(by)
+    dir = ""
+    w = item~word(item~words)
+    if w == "ASC" | w == "DESC" then do; dir = " " || w; item = item~subWord(1, item~words - 1); end
+    key = item~space(0)
+    if datatype(key, "W") then do
+      if key < 1 | key > items~items then self~fail(108, 15, "The ORDER BY position number" key "is out of range of the number of items in the select list.")
+      if joined then item = self~ground(items[key][1])
+      else item = "C" || key
+    end
+    else do i = 1 to items~items
+      same = items[i][2]~upper == key | self~ground(items[i][1])~space(0) == key
+      if \same then if items[i][3] \== .nil then same = items[i][3]~name~upper == key
+      if \same then if items[i][1]~pos(".") > 0 then same = items[i][1]~substr(items[i][1]~lastPos(".") + 1)~upper == key
+      if same then do
+        if joined then item = self~ground(items[i][1])     /* the engine sorts joined rows by the column itself */
+        else item = "C" || i
+        leave
+      end
+    end
+    out~append(item || dir)
+  end
+  return tail~left(p - 1) || "ORDER BY" out~makeString("L", ", ") || after
+
+/* INFORMATION_SCHEMA.TABLES, INFORMATION_SCHEMA.COLUMNS, sys.tables, sys.databases: written as tables just before they are read. */
+::method schemaViews private
+  expose house database
+  use arg tail
+  masked = .TSqlText~mask(tail)~upper
+  views = .array~of("INFORMATION_SCHEMA.TABLES", "INFORMATION_SCHEMA.COLUMNS", "SYS.TABLES", "SYS.DATABASES")
+  do v over views
+    p = masked~pos(v)
+    if p = 0 then iterate
+    name = v~changeStr(".", "_")
+    c = self~catalog
+    if c~hasIndex(name) then do
+      ignore = self~db~execute("DROP TABLE" name)
+      c~remove(name)
+    end
+    select
+      when v == "INFORMATION_SCHEMA.TABLES" then do
+        ddl = "CREATE TABLE" name "(TABLE_CATALOG NVARCHAR(128), TABLE_SCHEMA NVARCHAR(128), TABLE_NAME NVARCHAR(128), TABLE_TYPE VARCHAR(10))"
+        rows = .array~new
+        do key over c~allIndexes~sort
+          if \c[key]~system then rows~append("('" || database || "', 'dbo', '" || c[key]~name || "', 'BASE TABLE')")
+        end
+      end
+      when v == "INFORMATION_SCHEMA.COLUMNS" then do
+        ddl = "CREATE TABLE" name "(TABLE_CATALOG NVARCHAR(128), TABLE_SCHEMA NVARCHAR(128), TABLE_NAME NVARCHAR(128), COLUMN_NAME NVARCHAR(128), ORDINAL_POSITION INT, COLUMN_DEFAULT NVARCHAR(4000), IS_NULLABLE VARCHAR(3), DATA_TYPE NVARCHAR(128), CHARACTER_MAXIMUM_LENGTH INT, NUMERIC_PRECISION INT, NUMERIC_SCALE INT)"
+        rows = .array~new
+        do key over c~allIndexes~sort
+          if c[key]~system then iterate
+          n = 0
+          do col over c[key]~columns
+            n += 1
+            len = "NULL"; if col~isText then len = col~length
+            prec = "NULL"; sc = "NULL"
+            if col~type == "DECIMAL" | col~type == "MONEY" then do; prec = col~precision; sc = col~scale; end
+            else if col~type == "INT" then do; prec = 10; sc = 0; end
+            else if col~type == "BIGINT" then do; prec = 19; sc = 0; end
+            else if col~type == "SMALLINT" then do; prec = 5; sc = 0; end
+            else if col~type == "TINYINT" then do; prec = 3; sc = 0; end
+            def = "NULL"; if col~default \== "" then def = "'(" || col~default~changeStr("'", "''") || ")'"
+            nul = "'NO'"; if col~nullable then nul = "'YES'"
+            rows~append("('" || database || "', 'dbo', '" || c[key]~name || "', '" || col~name || "', " || n || ", " || def || ", " || nul || ", '" || col~type~lower || "', " || len || ", " || prec || ", " || sc || ")")
+          end
+        end
+      end
+      when v == "SYS.TABLES" then do
+        ddl = "CREATE TABLE" name "(name NVARCHAR(128), object_id INT, schema_id INT, type CHAR(2), type_desc NVARCHAR(60))"
+        rows = .array~new
+        n = 0
+        do key over c~allIndexes~sort
+          n += 1
+          if \c[key]~system then rows~append("('" || c[key]~name || "', " || (100000 + n) || ", 1, 'U', 'USER_TABLE')")
+        end
+      end
+      otherwise do
+        ddl = "CREATE TABLE" name "(name NVARCHAR(128), database_id INT)"
+        rows = .array~new
+        n = 0
+        do d over house~names
+          n += 1
+          rows~append("('" || d || "', " || n || ")")
+        end
+      end
+    end
+    saved = self~hideSystem(name, ddl, rows)
+    tail = tail~left(p - 1) || name || tail~substr(p + v~length)
+    masked = .TSqlText~mask(tail)~upper
+  end
+  return tail
+
+::method hideSystem private
+  expose noCount rowCount
+  use arg name, ddl, rows
+  keepCount = noCount; keepRows = rowCount
+  noCount = .true
+  sink = .array~new
+  self~createTable(ddl)
+  self~catalog[name]~system = .true
+  if rows~items > 0 then self~insert("INSERT INTO" name "VALUES" rows~makeString("L", ", "), sink)
+  noCount = keepCount; rowCount = keepRows
+  return .true
+
+/* A value with what is known of its kind: a text stays a text, also when it reads like a number. */
+::class TSqlTyped public
+::attribute value
+::attribute text
+::method init
+  expose value text
+  use arg value, text = .false
