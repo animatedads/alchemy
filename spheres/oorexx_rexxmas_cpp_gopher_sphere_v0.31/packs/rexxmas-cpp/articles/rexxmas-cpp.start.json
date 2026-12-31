@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-cpp",
+ "title": "What it does and how to run it",
+ "version": "0.31",
+ "summary": "oorexx_rexxmas_cpp v41.7 runs one C++ file, C++20 or so, written entirely in ooRexx: no compiler is called. What C++ leaves undefined is refused in words, and what the interpreter does not have is refused by name. Architecture: Tom Dyer. Interpreter up to v31.0: Muse. v32.0: Claude (Fable 5.2) on a candidate of Claude (Opus 5.6). v33.0 to v36.0 and this article: Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "rexx cpp.rex FILE.cpp [input], in the package folder. Program output on standard output, std::cerr on standard error. The exit status is what main returns; 1 with a line that starts with error: when the program is refused.",
+  "e = .CppEngine~new; r = e~run(source, input). e~output is what it printed, r~value what main returned. A refusal is a SYNTAX condition; its message is the reason.",
+  "The calendar clock is the host''s to give (v39.6): e~setClock(\"start\", nanoseconds since 1970) or e~setClock(\"real\") before e~run; rexx cpp.rex --clock real FILE.cpp on the command line. Without it std::chrono::system_clock counts from 0 and time() is refused by name. The clock moves only with the steps of the program, 100 ns each, so a run is repeatable once e~clockStart is known.",
+  "Since v40.0: std::complex with the arithmetic of libstdc++ and libgcc to the last digit; std::future, std::promise, std::packaged_task and std::shared_future with a state of their own (a deferred task runs at get); it->method() through any iterator; a goto into a block, an if, a while, a do and a for (v40.1). Where g++ gives one answer for a constant and another at run time (a product of two std::complex, std::hypot), and where the copies of a traced class in a container are not modelled, the interpreter refuses by name: see tests/manual/library/OPEN_library.txt in the package.",
+  "Measured on 29 to 31 December 2026 (v40.4 to v41.0): six samples, 179 lines of C++ that no test had seen, each a small program. As the interpreter was when each sample was taken: 127 agreed with g++ 13.3, 34 were refused, 18 were wrong. With v41.0 the same lines: 156 agree, 23 are refused by name, none is wrong. Samples three and four, on classes, containers, algorithms and control flow, found no wrong answer; samples five and six, on threads, format, chrono, files and streams read in, found five in 50 lines and seven more kinds beside them. The wrong answers were of four kinds: the order in which arguments and operands are evaluated, the order in which containers end their elements, string compare, the printing of a null pointer. The third and fourth samples found no wrong answer among their own lines; the fifth, the first on threads, chrono and std::format, found two in 25 lines and three more beside it. A clean sample says nothing of ground that was not sampled.",
+  "Since v40.5 the order of evaluation is that of g++: the arguments of a call last first, the right operand of an operator of a class before the left, the object of a member call before its arguments, a braced list first to last. Threads (v40.8, v40.9): a std::thread runs at its join; a moved one is not joinable; unique_lock with defer_lock, adopt_lock and try_to_lock, std::lock, call_once, thread ids. std::format follows the format specification of the standard since v40.9; before it most specifications were dropped without a word. Files (v41.0) are held in memory, and no file of the host is touched: std::ofstream and std::ifstream with the open modes, a file that is not there, close, rdbuf, std::remove; a std::fstream has one place for reading and writing (v41.2), and a read straight after a write with no seek or flush between is refused as undefined; a file read while a std::ofstream still holds it open and has written is refused by name.",
+  "Needs ooRexx 5.3. SHA-256 of a freeze uses oorexx_crypto and oorexx_foreign_runtime when they are on REXX_PATH.",
+  "src/CppInterpreter.cls is the whole interpreter. Every class answers module_version and module_lastChanged.",
+  "An interpreted program reaches no file, clock or network of the host: files are a dummy store, the clock counts steps."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v41.7/cpp.rex", "sha256": "465833dd30c88ae2ee1fab3fd8e87d9de03c8034ca73fdaeaf7091970f9881f2"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v41.7/src/CppInterpreter.cls", "sha256": "401227a763d8e7438bd24e07a676d9556051f39a67620116c973b248129fc5c1"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v41.7/README.md", "sha256": "867a04b2e6b487429b1dcb9acfd9471d144a9d8ea7ed907935a2898dccd0c221"}
+ ],
+ "related": ["rexxmas-cpp.tools", "rexxmas-cpp.expect", "rexxmas-cpp.language", "rexxmas-cpp.inside", "rexxmas-cpp.tests", "rexxmas-cpp.limits"]
+}
