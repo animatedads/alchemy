@@ -1,0 +1,48 @@
+ /*# flavour: zos */
+ /*# note: POINTER_IN_RECORD */
+ /*# expect: REFUSE BAD_POINTER */
+ PB: PROCEDURE OPTIONS(MAIN);
+   /* pointers as bytes. The addresses are made up by the interpreter:     */
+   /* X'00100000' for the first storage a pointer is wanted of, then every */
+   /* 16 after it. NULL is X'FF000000' on this machine.                    */
+   DCL 1 NODE BASED(P),
+         2 KEY  CHAR(1),
+         2 NEXT POINTER,
+         2 CNT  FIXED BINARY(15);
+   DCL (P, HEAD, Q) POINTER;
+   DCL IMAGE CHAR(STORAGE(NODE)) BASED(P);
+   DCL 1 PAIR, 2 A POINTER, 2 B POINTER;
+   DCL BOTH CHAR(8) DEFINED PAIR;
+   DCL X FIXED BINARY(15) INIT(7);
+   DCL 1 REC, 2 TAG CHAR(3), 2 LINK POINTER;
+   DCL F FILE RECORD;
+   ALLOCATE NODE SET(HEAD);
+   HEAD->KEY = 'A'; HEAD->NEXT = NULL(); HEAD->CNT = 1;
+   ALLOCATE NODE SET(Q);
+   Q->KEY = 'B'; Q->NEXT = HEAD; Q->CNT = 2;
+   PUT SKIP LIST('STORAGE OF NODE', STORAGE(NODE), 'OF PAIR', STG(PAIR), 'OF REC', STORAGE(REC));
+   PUT SKIP LIST(UNSPEC(HEAD), UNSPEC(Q));
+   P = Q;
+   PUT SKIP LIST(UNSPEC(IMAGE));
+   PUT SKIP LIST(Q->NEXT->KEY, Q->NEXT = HEAD);
+   A = ADDR(X); B = NULL();
+   PUT SKIP LIST(UNSPEC(BOTH));
+   /* a pointer copied as characters is the same pointer */
+   SUBSTR(BOTH, 5, 4) = SUBSTR(BOTH, 1, 4);
+   PUT SKIP LIST(B = A, B = ADDR(X));
+   /* a pointer written to a file and read back in the same run */
+   TAG = 'ONE'; LINK = HEAD;
+   OPEN FILE(F) OUTPUT;
+   WRITE FILE(F) FROM(REC);
+   CLOSE FILE(F);
+   LINK = NULL();
+   OPEN FILE(F) INPUT;
+   READ FILE(F) INTO(REC);
+   CLOSE FILE(F);
+   PUT SKIP LIST(TAG, LINK = HEAD, LINK->KEY);
+   FREE HEAD->NODE; FREE Q->NODE;
+   /* bytes that were never a pointer */
+   SUBSTR(BOTH, 1, 4) = 'WILD';
+   PUT SKIP LIST('THE BYTES ARE IN A, AND THE PROGRAM GOES ON UNTIL A IS USED');
+   Q = A;
+ END PB;
