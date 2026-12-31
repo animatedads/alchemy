@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "aos.jcl",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev4",
+ "title": "The JCL of z/OS and DFSORT",
+ "section": "use",
+ "summary": "A converter in the reader of JES2 takes SET, symbols, IF/THEN/ELSE, INCLUDE, JCLLIB and more; AOSSORT does the DFSORT statements that the sort of MVS has not.",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6, Opus 5.6), 31 December 2026",
+ "invariants": [
+  "SORTIN is held in storage whole; AOSS005E when it does not fit",
+  "What AOSSORT does not know it refuses with AOSS002E and code 16",
+  "BPXBATCH and IRXJCL are never there"
+ ],
+ "procedure": [
+  "sh aos.sh run VOLUMES WORK OUT A.jcl",
+  "sh tests/jcl/sorttest.sh VOLUMES WORK OUT",
+  "sh tests/jcl/jclconv.sh VOLUMES WORK OUT"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev4/README.md",
+   "sha256": "fd5449a25fd0b7a8fc319ac66f970f1c71be86f4e0d35b2daeb8fc5c3fa7ccdc",
+   "claim": "70-jcl"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev4/overlays/70-jcl/aossort.asm",
+   "sha256": "7221e62c43e60e79c995fd679fb3419321dae903614195a3e3614f622adb92d4",
+   "claim": "AOSSORT"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}
