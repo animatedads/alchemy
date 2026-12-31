@@ -1,0 +1,23 @@
+post: D 1,234,567.80 cash; C 1,234,567.80 equity
+-- open
+post: D 950.00 rent; C 950.00 cash
+-- rent
+bad: Unbalanced, bad is out by 0.05
+-- bad
+audit: D 1,500,000.01 cash is over 1,500,000.00
+-- big
+cash      1,233,617.80
+equity    (1,234,567.80)
+rent            950.00
+undo: D 950.00 rent; C 950.00 cash
+cash      1,234,567.80
+equity    (1,234,567.80)
+rent              0.00
+1 1
+post: D 950.00 rent; C 950.00 cash
+1,233,617.80
+D 1,234,567.80 till | D 1,234,567.80 cash | -1230
+late: NSInternalInconsistencyException, the books of 2026 are closed
+-- late
+2027 1 1
+auditor saw 2

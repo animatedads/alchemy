@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <ctype.h>
+#include <math.h>
+int main(){ @autoreleasepool{ NSCalendar*c=[[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian]; c.timeZone=[NSTimeZone timeZoneForSecondsFromGMT:0]; NSDateComponents*d=[NSDateComponents new]; d.year=2024; d.month=1; d.day=31; NSDate*a=[c dateFromComponents:d]; NSDateComponents*p=[NSDateComponents new]; p.month=1; NSDateFormatter*f=[NSDateFormatter new]; f.locale=[[NSLocale alloc] initWithLocaleIdentifier:@"en_US_POSIX"]; f.timeZone=c.timeZone; f.dateFormat=@"EEE d MMM yyyy"; for(int i=0;i<3;i++){ a=[c dateByAddingComponents:p toDate:a options:0]; printf("%s; ",[f stringFromDate:a].UTF8String); } puts(""); NSDate*x=[f dateFromString:@"Thu 25 Dec 2025"],*y=[f dateFromString:@"Fri 25 Dec 2026"]; printf("%ld %ld\n",(long)[c components:NSCalendarUnitDay fromDate:x toDate:y options:0].day,(long)[c component:NSCalendarUnitWeekday fromDate:y]); f.dateFormat=@"dd/MM/yy"; printf("%g\n",[f dateFromString:@"01/01/70"].timeIntervalSince1970); printf("%d\n",[[x earlierDate:y] isEqualToDate:x]); } return 0; }

@@ -1,0 +1,57 @@
+[[:^alpha:]](?i:c\P{L}{1,2}).: 0 groups
+ [ca 1]
+ [bbb1bAaa]
+ (6 5) [A bcAA<1c.1->]
+ [ab1  1]
+ [1A-bbcca]
+\d{2}?: 0 groups
+ [ca 1]
+ [bbb1bAaa]
+ [A bcAA1c.1-]
+ [ab1  1]
+ [1A-bbcca]
+\.: 0 groups
+ [ca 1]
+ [bbb1bAaa]
+ (8 1) [A bcAA1c<.>1-]
+ [ab1  1]
+ [1A-bbcca]
+\p{L}++(?i): 0 groups
+ (0 2) [<ca> 1]
+ (0 3) (4 4) [<bbb>1<bAaa>]
+ (0 1) (2 4) (7 1) [<A> <bcAA>1<c>.1-]
+ (0 2) [<ab>1  1]
+ (1 1) (3 5) [1<A>-<bbcca>]
+[[:digit:]b]\1\c: wrong, 1 2048
+\x61{\B(?<!.[ab]): wrong, 1 2048
+\Qa.\E{0,}?[[:^alpha:]]: 0 groups
+ (1 2) [c<a >1]
+ [bbb1bAaa]
+ [A bcAA1c.1-]
+ [ab1  1]
+ [1A-bbcca]
+a: 0 groups
+ (1 1) [c<a> 1]
+ (6 1) (7 1) [bbb1bA<a><a>]
+ [A bcAA1c.1-]
+ (0 1) [<a>b1  1]
+ (7 1) [1A-bbcc<a>]
+b: 0 groups
+ [ca 1]
+ (0 1) (1 1) (2 1) (4 1) [<b><b><b>1<b>Aaa]
+ (2 1) [A <b>cAA1c.1-]
+ (1 1) [a<b>1  1]
+ (3 1) (4 1) [1A-<b><b>cca]
+\B: 0 groups
+ (1 0) [c<>a 1]
+ (1 0) (2 0) (3 0) (4 0) (5 0) (6 0) (7 0) [b<>b<>b<>1<>b<>A<>a<>a]
+ (3 0) (4 0) (5 0) (6 0) (7 0) (11 0) [A b<>c<>A<>A<>1<>c.1-<>]
+ (1 0) (2 0) (4 0) [a<>b<>1 <> 1]
+ (1 0) (4 0) (5 0) (6 0) (7 0) [1<>A-b<>b<>c<>c<>a]
+(?:(?-i:\s{1,2})a-{0,}{|(?:.)): wrong, 1 2048
+^[[:digit:]b]{2}?\w|\b[[:digit:]b]\A: 0 groups
+ [ca 1]
+ (0 3) [<bbb>1bAaa]
+ [A bcAA1c.1-]
+ [ab1  1]
+ [1A-bbcca]

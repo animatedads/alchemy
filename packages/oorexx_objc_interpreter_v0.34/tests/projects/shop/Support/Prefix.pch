@@ -1,0 +1,7 @@
+#import <Foundation/Foundation.h>
+#ifndef NS_ASSUME_NONNULL_BEGIN
+#define NS_ASSUME_NONNULL_BEGIN
+#define NS_ASSUME_NONNULL_END
+#endif
+#define weakify(x) __weak __typeof__(x) x##_weak_ = (x)
+#define strongify(x) __strong __typeof__(x) x = x##_weak_
