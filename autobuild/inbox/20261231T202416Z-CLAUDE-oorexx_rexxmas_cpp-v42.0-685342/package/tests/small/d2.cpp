@@ -1,0 +1,1 @@
+int main(){ std::string r; int s=17; r+=char(48+s%10); r+=char(50); std::cout<<r<<r.size(); std::string d="123"; int t=0; for(size_t i=0;i<5;i++) t+=(i<d.size()?d[i]-48:0); std::cout<<" "<<t; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::quoted("a \"b\" \\ c")<<' '; std::istringstream i("\"x y\" z"); std::string a,b; i>>std::quoted(a)>>b; std::cout<<a<<'|'<<b; std::ostringstream o; o<<std::quoted(std::string("q"),'\''); std::cout<<o.str(); std::istringstream j("plain rest"); j>>std::quoted(a); std::cout<<a; return 0; }

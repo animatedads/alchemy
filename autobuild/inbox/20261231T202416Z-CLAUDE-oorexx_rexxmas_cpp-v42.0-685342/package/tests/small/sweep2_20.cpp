@@ -1,0 +1,2 @@
+ int max(int a, int b) { return a < b ? a : b; } int min(int a, int b) { return a < b ? b : a; } int swap(int a, int b) { return a * 10 + b; } int sort(int a) { return -a; } int size(int a) { return a + 1; } int begin(int a) { return a; } int end(int a) { return a; } int next(int a) { return a + 10; } int prev(int a) { return a - 10; } int distance(int a, int b) { return a - b; }
+int main(){ std::cout << max(3, 9) << min(3, 9) << swap(1, 2) << sort(5) << size(7) << begin(2) << end(3) << next(4) << prev(5) << distance(1, 9) << '\n'; return 0; }
