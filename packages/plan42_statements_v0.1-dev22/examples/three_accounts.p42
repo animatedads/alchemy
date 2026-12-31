@@ -1,0 +1,38 @@
+-- The three kinds of bank account in one text: what a right answer to
+-- docs/PROMPT_THREE_ACCOUNTS.md looks like. Written out by Claude
+-- (Fable 5.2), plan42-harvest chat, 29 Dec 2026.
+
+Make me a class bank account in the package bank.
+A bank account has a balance and a limit.
+The balance is a number from -1000000 to 1000000 with 2 decimal places.
+The limit is a number from -1000000 to 0 with 2 decimal places.
+The amount is a number from 0 to 50000 with 2 decimal places.
+A new bank account starts with a balance of 0.
+I can put money into a bank account. The balance goes up by the amount. Call it deposit.
+I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+I must remember: the balance must not go under the limit.
+An amount must be more than zero.
+
+Bankprofits is a bank account.
+
+Use bank account to create a fixed term deposit.
+Variable no withdrawals date will be added.
+Variable early withdrawal fee will be added.
+The early withdrawal fee is a number from 0 to 1000 with 2 decimal places.
+A new fixed term deposit starts with a early withdrawal fee of 25.
+Withdrawals have the balance deducted the value of early withdrawal fee.
+Early withdrawal fee will be added to the balance of bankprofits.
+
+Use bank account to create a credit card.
+I must remember: the balance must not go over zero.
+Variable cash limit will be added.
+Variable payment limit will be added.
+The cash limit is a number from 0 to 50000 with 2 decimal places.
+The payment limit is a number from 0 to 50000 with 2 decimal places.
+A new credit card starts with a cash limit of 500.
+A new credit card starts with a payment limit of 2000.
+A cash withdrawal is a kind of withdrawal.
+In a cash withdrawal the amount must not be more than the cash limit.
+A payment withdrawal is a kind of withdrawal.
+In a payment withdrawal the amount must not be more than the payment limit.
+A credit card does not permit withdrawals.
