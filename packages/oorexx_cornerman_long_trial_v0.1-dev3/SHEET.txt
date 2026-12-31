@@ -1,0 +1,14 @@
+The matter sheet -- a plain tool for round 3 of the long trial. Written before its code, 31 December 2026. Claude (Fable 5.2).
+Architecture: Tom Dyer ("Continue", 03:40, to: a plain matter sheet tool that keeps facts, decisions and needs and nothing else;
+worth a trial against the kept matter?). It lives in the trial package. It is not a plugin of Cornerman yet.
+It has no classes of evidence, no kinds, no sources that count. A fact HOLDS or is OUT because the caller says so.
+SH01 sheet_keep: matter, facts (each id, says, have, holds true or false), decisions (each id, says, needs: ids of facts or of
+     decisions). The answer has each fact with HOLDS or OUT and each decision with STANDS or FALLS and, for FALLS, because: the
+     needs that do not hold. A decision STANDS only when every need HOLDS or STANDS.
+SH02 Refused, and nothing is kept: an id twice; a need that is no fact and no decision; needs in a circle; a decision without
+     needs; a matter that is kept already.
+SH03 sheet_set: matter, facts (each id, holds, and have when it changed). It changes holds and have of facts that are there and
+     nothing else. The answer names fell (decisions that stood and fall now), standAgain, and the whole sheet.
+SH04 sheet_set cannot add a fact, a decision or a need, and cannot change a need: such a field is refused and the sheet is as before.
+SH05 sheet_read: the sheet as it is, with its version and one line for each change: the day, and the facts that changed.
+SH06 The sheet of one store is not seen from another.
