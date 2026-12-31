@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("hello world"); std::string s; in >> s; auto p = in.tellg(); std::cout << p; in >> s; std::cout << in.tellg(); in.clear(); in.seekg(p); in >> s; std::cout << s; return 0; }

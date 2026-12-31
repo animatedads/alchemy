@@ -1,0 +1,1 @@
+int main(){ auto d = std::div(-7, 2); std::cout << d.quot << d.rem; std::div_t t = std::div(7, -2); std::cout << t.quot << t.rem; auto q = std::lldiv(100LL, 7LL); std::cout << q.quot << q.rem; auto z = div(9, 4); std::cout << z.quot; return 0; }
