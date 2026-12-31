@@ -1,0 +1,28 @@
+ B: PROCEDURE OPTIONS(MAIN);
+   DCL S CHAR(4) CONTROLLED;
+   DCL I FIXED BIN(15);
+   PUT SKIP LIST(ALLOCATION(S));        /* 0 */
+   ALLOCATE S; S = 'ONE';
+   ALLOCATE S; S = 'TWO';
+   ALLOCATE S; S = 'THRE';
+   PUT SKIP LIST(ALLOCATION(S), S);     /* 3 THRE */
+   FREE S;
+   PUT SKIP LIST(ALLOCATION(S), S);     /* 2 TWO  */
+   FREE S;
+   PUT SKIP LIST(ALLOCATION(S), S);     /* 1 ONE  */
+   CALL SUB;
+   PUT SKIP LIST(ALLOCATION(S), S);     /* 2 NEW  */
+   FREE S; FREE S;
+   PUT SKIP LIST(ALLOCATION(S));        /* 0 */
+   BEGIN;
+     DCL N FIXED BIN(15) INIT(3);
+     DCL T(N) FIXED BIN(15) CONTROLLED;
+     ALLOCATE T;
+     N = 5;
+     ALLOCATE T;
+     PUT SKIP LIST(HBOUND(T,1));        /* 5 */
+     FREE T;
+     PUT SKIP LIST(HBOUND(T,1));        /* 3 */
+   END;
+   SUB: PROCEDURE; ALLOCATE S; S = 'NEW'; END SUB;
+ END B;
