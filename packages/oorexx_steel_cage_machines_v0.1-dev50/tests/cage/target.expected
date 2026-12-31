@@ -1,0 +1,44 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> OK instance NEW1 10.3.1.30 in back az-a
+cage> new1
+user
+cage> Linux new1 6.8.0-virtual x86_64
+cage> made on the new server
+cage> logout
+Connection to 10.3.1.30 closed.
+cage> 
+cage> +----+------+
+| id | name |
++----+------+
+|  1 | bolt |
+|  2 | nut  |
++----+------+
+cage> 
+cage> 
+(1 rows affected)
+id customer
+-- --------
+1 Ann
+
+(1 rows affected)
+cage> 
+cage> +----------+---------+--------+----------+
+| WAREHOUSE| ITEM    | ONHAND | PRICE    |
++----------+---------+--------+----------+
+| GLA      | WIDGET  | 40     | 12.50    |
+| EDI      | BOLT    | 1200   | 0.35     |
+| GLA      | GASKET  | 25     | 4.99     |
+| EDI      | WASHER  | 9000   | 0.02     |
++----------+---------+--------+----------+
+SQLRowCount returns -1
+4 rows fetched
+cage> SQLRowCount returns 1
+cage> ITEM    ONHAND
+WIDGET      39
+1 records
+cage> Fault link-down injected on OS4-cable 
+cage> [08001][unixODBC][IBM][System i Access ODBC Driver]Communication link failure. comm rc=10060 - CWBCO1048 - A firewall blockage or time-out occurred trying to connect to the IBM i
+[ISQL]ERROR: Could not SQLConnect
+cage> All faults cleared on OS4-cable
+cage> 4
+cage> 
