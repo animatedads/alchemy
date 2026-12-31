@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.connect",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev2",
+ "title": "Connecting a real program: connection strings, encryption, logins",
+ "section": "use",
+ "summary": "What a program on a real .NET runtime, or any other TDS client, needs to get a line to the server.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; not compared with a real SQL Server, no .NET program run (architecture Tom Dyer; code and this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "There is no TLS. The server says 'encryption not supported' at the first step (PRELOGIN).",
+  "System.Data.SqlClient asks for no encryption by default, so it connects as it is.",
+  "Microsoft.Data.SqlClient 4.0 and later asks for encryption by default: write Encrypt=False in the connection string, or the line ends at the first step.",
+  "Every name and password is taken, unless server~logins is a Directory of name -> password; then a wrong one is error 18456 'Login failed for user'.",
+  "Initial Catalog (Database=) must be a database that is there, or the login fails with 4060 and 18456. master is always there.",
+  "The server answers SQL batches, sp_executesql (what a SqlCommand with parameters sends), the transaction requests of SqlTransaction, and attention. sp_prepare, sp_prepexec, sp_execute and cursors are error 2812: ODBC and JDBC drivers use them, ADO.NET does not.",
+  "No MARS, no bulk copy, no Windows login."
+ ],
+ "procedure": [
+  "Server=127.0.0.1,1433;Database=Shop;User Id=sa;Password=x;Encrypt=False",
+  "server = .TdsServer~new(root, host, port);  server~logins = .directory~new~~put('secret', 'ann');  server~serve",
+  "server~stop ends serve from another thread."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev2/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
