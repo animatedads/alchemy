@@ -1,0 +1,2 @@
+ struct T { int n; T(int x = 0) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { o.n = -1; std::cout << "M" << n << " "; } T& operator=(const T& o) { n = o.n; std::cout << "=" << n << " "; return *this; } T& operator=(T&& o) noexcept { n = o.n; o.n = -1; std::cout << "m" << n << " "; return *this; } ~T() { std::cout << "d" << n << " "; } };
+int main(){ T a(1); T b = a; T c = std::move(a); b = c; c = T(9); T d = T(T(4)); std::cout << a.n << b.n << c.n << d.n << "| "; return 0; }

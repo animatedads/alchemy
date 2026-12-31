@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::lround(2.5)<<std::llround(-2.5)<<std::lrint(2.5)<<std::nearbyint(3.5)<<std::isnan(std::nan(""))<<std::isinf(1.0 / 0.0)<<std::isfinite(1.0)<<std::signbit(-0.0)<<std::abs(-7)<<std::labs(-7L)<<(std::numeric_limits<double>::infinity() > 1e308)<<std::isnan(std::sqrt(-1.0))<<std::expm1(0)<<std::log1p(0)<<std::exp2(3)<<std::ldexp(1, 4); return 0; }

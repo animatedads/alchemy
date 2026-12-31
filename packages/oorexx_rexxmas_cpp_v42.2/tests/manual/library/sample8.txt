@@ -1,0 +1,23 @@
+C c; std::cout << c.a() << c.b(); ||| struct A { int a() { return 1; } }; struct B { int b() { return 2; } }; struct C : A, B {};
+D d; d.v = 5; std::cout << d.left() << d.right(); ||| struct A { int v = 0; }; struct B : virtual A { int left() { return v; } }; struct C : virtual A { int right() { return v + 1; } }; struct D : B, C {};
+D d; std::cout << ':'; ||| struct A { A() { std::cout << 'A'; } ~A() { std::cout << 'a'; } }; struct B : virtual A { B() { std::cout << 'B'; } ~B() { std::cout << 'b'; } }; struct C : virtual A { C() { std::cout << 'C'; } ~C() { std::cout << 'c'; } }; struct D : B, C { D() { std::cout << 'D'; } ~D() { std::cout << 'd'; } };
+C* c = new C; B* b = c; std::cout << b->f() << dynamic_cast<A*>(b)->g(); delete c; ||| struct A { virtual ~A() {} virtual int g() { return 1; } }; struct B { virtual ~B() {} virtual int f() { return 2; } }; struct C : A, B { int f() override { return 3; } int g() override { return 4; } };
+try { O o; } catch (int e) { std::cout << 'c' << e; } ||| struct M { char n; M(char c) : n(c) { std::cout << n; } ~M() { std::cout << '~' << n; } }; struct O { M x{'x'}; M y{'y'}; O() { throw 3; } ~O() { std::cout << 'O'; } };
+try { O o; } catch (int e) { std::cout << 'c' << e; } ||| struct M { char n; M(char c) : n(c) { if (c == 'y') throw 7; std::cout << n; } ~M() { std::cout << '~' << n; } }; struct O { M x{'x'}; M y{'y'}; M z{'z'}; ~O() { std::cout << 'O'; } };
+try { D d; } catch (int e) { std::cout << 'c' << e; } ||| struct B { B() { std::cout << 'B'; } ~B() { std::cout << 'b'; } }; struct D : B { D() { throw 1; } ~D() { std::cout << 'd'; } };
+auto f = make(); std::cout << f() << f(); ||| auto make() { int x = 4; return [x]() mutable { return ++x; }; }
+constexpr P p{3, 4}; static_assert(p.sq() == 25); std::cout << p.sq(); ||| struct P { int x, y; constexpr P(int a, int b) : x(a), y(b) {} constexpr int sq() const { return x * x + y * y; } };
+V a{1}, b{2}; V c = a + b; V d = a + 3; V e = 4 + b; std::cout << c.v << d.v << e.v; ||| struct V { int v; V(int x) : v(x) {} }; V operator+(const V& l, const V& r) { return V(l.v + r.v); }
+V a{1}; std::cout << (a == 1) << (1 == a) << (a != 2); ||| struct V { int v; bool operator==(int o) const { return v == o; } };
+F a{1, 2}; std::cout << static_cast<double>(a) << (a < F{2, 3}); ||| struct F { int n, d; explicit operator double() const { return double(n) / d; } friend bool operator<(const F& a, const F& b) { return a.n * b.d < b.n * a.d; } };
+std::vector<int> v{1,2,3}; auto it = v.begin(); v.erase(v.begin() + 1); std::cout << *it;
+std::vector<int> v{1,2,3}; v.reserve(10); auto it = v.begin(); v.push_back(4); std::cout << *it;
+std::vector<int> v{1,2,3}; auto it = v.insert(v.begin() + 1, 9); std::cout << *it << v.size();
+std::map<int,int> m{{1,1},{2,2}}; auto it = m.find(1); m.erase(2); m[3] = 3; std::cout << it->second;
+std::list<int> l{1,2,3}; auto it = l.begin(); ++it; l.push_front(0); l.erase(l.begin()); std::cout << *it;
+std::deque<int> d{1,2,3}; int& r = d[1]; d.push_back(4); d.push_front(0); std::cout << r;
+std::vector<int> v{1,2,3,4}; for (auto it = v.begin(); it != v.end(); ) { if (*it % 2 == 0) it = v.erase(it); else ++it; } for (int x : v) std::cout << x;
+std::cout << std::is_const_v<const int> << std::is_const_v<int> << std::is_const<const double>::value << std::is_const_v<std::remove_const_t<const int>>;
+std::cout << std::is_convertible_v<const int, int> << std::is_convertible_v<int, const int> << std::is_convertible_v<char*, const char*> << std::is_convertible_v<int, double>;
+std::cout << std::is_constructible_v<std::string, const char*> << std::is_constructible_v<int, const int&> << std::is_assignable_v<int&, const int>;
+std::cout << std::is_same_v<std::decay_t<const int&>, int> << std::is_same_v<std::remove_const_t<const int>, int> << std::is_same_v<std::remove_cv_t<const volatile int>, int>;
