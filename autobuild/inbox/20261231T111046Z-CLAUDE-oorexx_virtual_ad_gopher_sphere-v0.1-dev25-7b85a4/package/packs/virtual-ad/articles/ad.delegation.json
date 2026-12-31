@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "ad.delegation",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev25",
+ "title": "Passing a login on to a second server: Kerberos delegation",
+ "section": "use",
+ "summary": "Somebody starts a job on SRV1 from a PC, and the job reads SQL1. Three ways allow it; one of them gives SRV1 everything.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "Resource-based: the account of the service lets the server in. The list belongs to the account that the service runs as",
+  "Constrained: the server has a list of service names, and needs any protocol (TrustedToAuthForDelegation) for people who come by remoting",
+  "Unconstrained (TrustedForDelegation): the ticket of everybody who comes by lies on the server, good for every service",
+  "AccountNotDelegated: nobody takes this account along",
+  "A refusal is remembered 15 minutes for one person and one service. klist purge -li 0x3e7 by an administrator, or a restart, forgets it",
+  "Remoting itself is never the second hop",
+  "A right to write to an account is enough for its resource-based list, not for the other two ways",
+  "Not shown: in Windows a server with one of the first two ways can also ask for somebody who has never been there",
+  "Not modelled: other domains, Protected Users, constrained delegation without any protocol, LDAP by the first two ways"
+ ],
+ "procedure": [
+  "DC1: Set-ADComputer SQL1 -PrincipalsAllowedToDelegateToAccount (Get-ADComputer SRV1)",
+  "DC1: Set-ADComputer SRV1 -Add @{'msDS-AllowedToDelegateTo'='MSSQLSvc/SQL1.shop.example:1433'}",
+  "DC1: Set-ADAccountControl SRV1$ -TrustedToAuthForDelegation $true",
+  "DC1: Set-ADUser Administrator -AccountNotDelegated $true",
+  "DC1: Get-ADComputer -Filter {TrustedForDelegation -eq $true}",
+  "SRV1: klist purge -li 0x3e7",
+  "sh bin/cage.sh matches/shortcut.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdController.cls",
+   "sha256": "8402e90bb50a5ac2f50729acd6ede9b8418c9d39f4b48468e76583f02631eb61",
+   "claim": "PROXY and FORWARD: who gets a ticket for somebody else"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdClient.cls",
+   "sha256": "83bb23b648e6d4e3b04054d55e96cf75e8210d9f2ee339ffc0f629e54ddae446",
+   "claim": "the machine that asks, and what it remembers"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/tests/test_deleg.rex",
+   "sha256": "490bed808730b105783ebba583648d84f0c30b725621a5ba2201b9dfbb99606a",
+   "claim": "59 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/matches/shortcut.match",
+   "sha256": "baa59c298de686884104dedd739376e30f8d6362f676c43ee8148c7f60140892",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T110002Z-2bbd84f5d934-afd4096d: 1727 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}

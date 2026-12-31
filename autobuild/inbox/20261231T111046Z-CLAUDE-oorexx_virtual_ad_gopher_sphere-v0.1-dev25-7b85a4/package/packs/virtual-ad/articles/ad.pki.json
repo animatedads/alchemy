@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "ad.pki",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev25",
+ "title": "A certificate authority, certificate stores, and signed scripts",
+ "section": "use",
+ "summary": "A machine of kind ca issues code signing certificates to people of the domain. Scripts are signed with real Authenticode, and AllSigned lets them through when text, chain, time and publisher are right.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; Windows machine and PowerShell Claude (Fable 5.2); cage Claude (Opus 5.6); 2026-12-30)",
+ "invariants": [
+  "The root of the authority comes to each machine with the refresh of policy",
+  "A new authority offers no template; Domain Admins may enroll until certtmpl says more",
+  "A signed script needs: the unchanged text, a trusted root, a certificate in its time or a time stamp, and its signer in TrustedPublisher",
+  "Without -TimestampServer a script stops when the certificate ends, after a year",
+  "The private keys are those of data/labkeys.txt, public, 40 for a lab: never use one outside",
+  "OpenSSL verifies the certificates, signify 0.9.3 the signature blocks; no Windows has seen them",
+  "AdShellDoors adds two doors to the class PsShell when oorexx_steel_cage_machines has none (REQ-00017457)",
+  "Not modelled: revocation, other templates, .pfx, certutil, a tree of authorities"
+ ],
+ "procedure": [
+  "ca CA1 10.0.10.70 vlan 10 port 6 shop.example",
+  "CA1: Add-CATemplate CodeSigning",
+  "CA1: certtmpl CodeSigning enroll GG-Signers",
+  "HQPC: Get-Certificate -Template CodeSigning -CertStoreLocation Cert:\\CurrentUser\\My",
+  "HQPC: Set-AuthenticodeSignature FILE.ps1 (Get-ChildItem Cert:\\CurrentUser\\My -CodeSigningCert) -TimestampServer http://CA1/ts",
+  "HQPC: gpme POLICY computer trusted-publisher FILE.cer",
+  "sh bin/cage.sh matches/yearafter.match"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdPki.cls",
+   "sha256": "f7d529ca0d60abaa1fe79968bff58a32c97c0850aca45928c9d33c59262ab43c",
+   "claim": "DER, X.509, RSA, Authenticode"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/src/AdCerts.cls",
+   "sha256": "ae539717ec56c2115171386f7d202417894c8249cabb27e9ad9d7f2ae36168ee",
+   "claim": "stores, cmdlets, the judge, the authority"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/models/adpki.cage",
+   "sha256": "020f0535dee70e09696914f699d7363f7206fed30fd259867efc96e6096a786b",
+   "claim": "a shop with an authority"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/tests/test_pki.rex",
+   "sha256": "3a936d21291a80901e4ce6ad715148cdbe1433e7d7f58a1b82694dfa272fefa2",
+   "claim": "79 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev25/matches/yearafter.match",
+   "sha256": "aec12250ef82c6da45ce25cb9aa069c3fc2d661d375251ecb9d0ec97a295db92",
+   "claim": "the match"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-31, run 20261231T110002Z-2bbd84f5d934-afd4096d: 1727 checks",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
