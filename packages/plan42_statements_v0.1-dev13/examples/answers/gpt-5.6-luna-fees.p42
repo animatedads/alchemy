@@ -1,0 +1,41 @@
+-- The answer of GPT-5.6 Luna to docs/PROMPT_THREE_ACCOUNTS.md, 29 Dec 2026 13:20, as Tom Dyer pasted it. Not changed.
+Make me a class bank account in the package bank.
+A bank account has a balance and an overdraft limit.
+The balance is a number from -1000000 to 1000000 with 2 decimal places.
+The overdraft limit is a number from -1000000 to zero with 2 decimal places.
+A new bank account starts with a balance of zero.
+The amount is a number from zero to 50000 with 2 decimal places.
+I can pay money into a bank account. The balance goes up by the amount. Call it deposit.
+I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+An amount must be more than zero.
+The balance must not go under the overdraft limit.
+bankprofits is a bank account.
+Use bank account to create a fixed term deposit.
+Variable withdrawal date will be added.
+The early withdrawal fee is a number from zero to 1000 with 2 decimal places.
+A new fixed term deposit starts with an early withdrawal fee of 25.
+Withdrawals have the balance deducted the value of early withdrawal fee.
+Early withdrawal fee will be added to the balance of bankprofits.
+I cannot say: a fixed term deposit has a date before which no withdrawals should be made.
+Use bank account to create a credit card.
+Variable cash limit will be added.
+Variable payment limit will be added.
+Variable line of credit will be added.
+The cash limit is a number from zero to 50000 with 2 decimal places.
+The payment limit is a number from zero to 50000 with 2 decimal places.
+A new credit card starts with a cash limit of 500.
+A new credit card starts with a payment limit of 2000.
+The balance must not go over zero.
+A credit card does not permit withdrawals.
+A cash withdrawal is a kind of withdrawal.
+A payment withdrawal is a kind of withdrawal.
+In a cash withdrawal the amount must not be more than the cash limit.
+In a payment withdrawal the amount must not be more than the payment limit.
+I cannot say: a credit card is backed against a line of credit.
+Variable transfer fee will be added.
+I can transfer money from a bank account. The balance goes down by the amount. Call it transfer.
+A transfer fee must be more than zero.
+I cannot say: transfers under 100 cost 0.30.
+I cannot say: transfers of 100 and more cost 0.15 plus 1 percent of the transfer.
+I cannot say: the transfer fee is paid to bankprofits.
+A credit card does not permit transfers.
