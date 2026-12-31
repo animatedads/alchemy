@@ -1,0 +1,17 @@
+      * LISTCUST - a flat file with two kinds of records, as the System/36 had them.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+     FCUST    IP  F      32            DISK
+     FQPRINT  O   F     132            PRINTER
+     ICUST    AA  01   1 CA
+     I                                        2   7 NAME
+     I                                        8  120AMOUNT
+     ICUST    BB  02   1 CB
+     I                                        2  21 NOTE
+     C   01      AMOUNT    ADD  TOTAL     TOTAL   70
+     OQPRINT  D  1     01
+     O                         NAME      10
+     O                         AMOUNTZ   20
+     O        D  1     02
+     O                         NOTE      24
+     O        T  1     LR
+     O                                   10 'TOTAL'
+     O                         TOTAL Z   20

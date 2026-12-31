@@ -1,0 +1,27 @@
+     A* A stock list.  Lines are numbered in the heading; the rest is spaced.
+     A                                      REF(STOCK)
+     A          R HEAD
+     A                                  2  2'Stock list'
+     A                                      HIGHLIGHT
+     A                                  2 36DATE(*YY) EDTCDE(Y)
+     A                                  2 54'Page'
+     A                                  2 59PAGNBR EDTCDE(Z)
+     A                                  4  2'Part    Name'
+     A                                      UNDERLINE
+     A                                  4 35'Stock'
+     A                                      UNDERLINE
+     A                                  4 45'Price'
+     A                                      UNDERLINE
+     A                                  4 59'Value'
+     A                                      UNDERLINE
+     A          R LINE                      SPACEB(1)
+     A            PART      R              2
+     A            NAME      R             10
+     A            QTY       R             31
+     A            PRICE     R             42
+     A            VALUE          9S 2     54EDTCDE(J)
+     A  40                                69'order more'
+     A          R TOTAL                     SPACEB(2)
+     A                                     2'Total'
+     A            SUM            9S 2     53EDTWRD(' ,   ,  $0.  -')
+     A                                      HIGHLIGHT
