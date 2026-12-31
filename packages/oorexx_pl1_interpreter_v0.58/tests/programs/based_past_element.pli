@@ -1,0 +1,8 @@
+P: PROC OPTIONS(MAIN);
+ DCL Q PTR; DCL A(4) CHAR(2) INIT('AB','CD','EF','GH');
+ DCL V CHAR(4) BASED(Q);
+ Q = ADDR(A(2));
+ PUT SKIP LIST(V);
+ V = 'WXYZ';
+ PUT SKIP LIST(A(1), A(2), A(3), A(4));
+END P;
