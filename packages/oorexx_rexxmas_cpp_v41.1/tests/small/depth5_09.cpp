@@ -1,0 +1,2 @@
+ class Queue { std::mutex m; std::deque<int> d; public: void push(int v) { std::lock_guard<std::mutex> g(m); d.push_back(v); } bool pop(int& v) { std::lock_guard<std::mutex> g(m); if (d.empty()) return false; v = d.front(); d.pop_front(); return true; } std::size_t size() { std::lock_guard<std::mutex> g(m); return d.size(); } };
+int main(){ Queue q; std::thread prod([&q] { for (int i = 1; i <= 3; ++i) q.push(i * 10); }); prod.join(); int sum = 0, v; while (q.pop(v)) sum += v; std::cout << sum << q.size() << '\n'; return 0; }

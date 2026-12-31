@@ -1,0 +1,1 @@
+int main(){ std::cout << std::isnormal(0.0) << std::isnormal(1.0f) << std::isnormal(1e-40f) << std::fpclassify(1e-40f) << std::fpclassify(5) << FP_NAN << FP_INFINITE << FP_ZERO << FP_SUBNORMAL << FP_NORMAL; return 0; }

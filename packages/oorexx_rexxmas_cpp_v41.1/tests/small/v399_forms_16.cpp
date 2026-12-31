@@ -1,0 +1,1 @@
+int main(){ std::cout << std::strtol("ff", nullptr, 16) << std::strtol("0x1A", nullptr, 0) << std::strtol("077", nullptr, 0) << std::strtoul("12", nullptr, 3) << std::strtod("1e2", nullptr); return 0; }

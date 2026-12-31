@@ -1,0 +1,1 @@
+int main(){ int e; std::cout << std::frexp(-0.3, &e) << ' ' << e << ' ' << std::frexp(0.0, &e) << e << ' ' << std::frexp(1.0f, &e) << e; float ip; std::cout << std::modf(-2.5f, &ip) << ip << ' ' << std::scalbn(3.0, -2) << std::logb(0.1) << std::ilogb(1.0) << std::ilogb(0.99); return 0; }

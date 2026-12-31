@@ -1,0 +1,14 @@
+auto add = [](int a, int b, int c) { return a*100 + b*10 + c; }; auto f = std::bind_front(add, 1); std::cout << f(2,3) << ' ' << std::bind_front(add, 4, 5)(6) << ' ' << std::bind_front(add, 7, 8, 9)() << '\n'; ||| #include <functional>
+struct K { int n; int get(int x) const { return n + x; } }; K k{5}; auto g = std::bind_front(&K::get, k); auto h = std::bind_front(&K::get, &k); k.n = 9; std::cout << g(1) << ' ' << h(1) << '\n'; ||| #include <functional>
+int n = 1; auto inc = [](int& x, int by) { x += by; return x; }; auto f = std::bind_front(inc, std::ref(n)); f(2); auto g = std::bind_front(inc, n); g(10); std::cout << n << g(1) << '\n'; ||| #include <functional>
+std::function<int(int)> f = std::bind_front(std::plus<int>(), 10); std::vector<int> v{1,2,3}; std::transform(v.begin(), v.end(), v.begin(), std::bind_front(std::multiplies<>(), 3)); std::cout << f(5) << v[0] << v[2] << '\n'; ||| #include <functional>
+std::cout << std::bind_front(sub, 10)(3) << std::bind_front(&sub, 10, 4)() << '\n'; ||| int sub(int a, int b) { return a - b; }
+std::function<int(int)> f = [](int x){ return x+1; }, g = [](int x){ return x*2; }; f.swap(g); std::cout << f(5) << ' ' << g(5) << '\n'; std::swap(f, g); std::cout << f(5) << ' ' << g(5) << '\n'; ||| #include <functional>
+std::function<int()> f = []{ return 1; }, g; f.swap(g); std::cout << (f ? 1 : 0) << (g ? 1 : 0) << g() << '\n'; swap(f, g); std::cout << f() << static_cast<bool>(g) << '\n'; ||| #include <functional>
+std::vector<int> v{1,2,3}; std::reverse_iterator<std::vector<int>::iterator> r = v.rbegin(); std::cout << *r << ' '; ++r; std::cout << *r << ' ' << (r == v.rend()) << ' ' << *r.base() << '\n'; ||| #include <iterator>
+std::vector<int> v{1,2,3}; std::vector<int>::reverse_iterator r = v.rbegin(); std::vector<int>::const_reverse_iterator e = v.crend(); for (; r != e; ++r) std::cout << *r; std::cout << '\n'; ||| #include <vector>
+std::string s = "abc"; for (std::string::reverse_iterator it = s.rbegin(); it != s.rend(); ++it) std::cout << *it; std::string::const_reverse_iterator c = s.crbegin(); std::cout << *c << '\n'; ||| #include <string>
+std::map<int,int> m{{1,2},{3,4}}; for (std::map<int,int>::reverse_iterator it = m.rbegin(); it != m.rend(); ++it) std::cout << it->first << it->second; std::cout << '\n'; ||| #include <map>
+std::list<int> l{1,2,3}; std::list<int>::const_reverse_iterator it = l.crbegin(); ++it; std::cout << *it << '\n'; std::deque<int> d{4,5}; for (std::deque<int>::reverse_iterator r = d.rbegin(); r != d.rend(); r++) std::cout << *r; std::cout << '\n'; ||| #include <list>
+std::set<std::string> s{"b","a"}; std::set<std::string>::const_reverse_iterator it = s.rbegin(); std::cout << *it << '\n'; ||| #include <set>
+std::vector<int> v{1,2,3,4}; std::vector<int>::reverse_iterator r = v.rbegin() + 1; std::cout << *r << r[1] << (v.rend() - r) << *(r.base()) << '\n'; auto b = r.base(); v.erase(b); std::cout << v.size() << v.back() << '\n'; ||| #include <vector>

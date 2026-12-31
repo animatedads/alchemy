@@ -1,0 +1,2 @@
+ #include <iomanip>
+int main(){ std::ostringstream o; o << std::setw(6) << std::setfill('.') << 42 << std::left << std::setw(6) << 7 << std::right << std::hex << std::showbase << 255 << std::dec << std::noshowbase << std::boolalpha << true << std::fixed << std::setprecision(2) << 3.14159 << std::scientific << 1234.5 << std::defaultfloat << std::setprecision(6) << 0.1 + 0.2 << std::showpos << 5 << std::noshowpos << std::uppercase << std::hex << 255 << std::oct << 8; std::cout << o.str() << '\n'; return 0; }

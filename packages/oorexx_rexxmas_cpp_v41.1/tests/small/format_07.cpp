@@ -1,0 +1,2 @@
+ #include <format>
+int main(){ std::cout << std::format("[{:.3}] [{:.10}] [{:.1}] [{:.0}] [{:10.3}] [{:.3}] [{:.3}]", 3.14159, 0.1, 15.0, 15.0, 2.0 / 3, 1e10, 123456.0) << std::format("[{}] [{:5}] [{:<5}] [{:+}] [{:.2f}] [{:e}] [{:06}]", std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()) << '\n'; return 0; }
