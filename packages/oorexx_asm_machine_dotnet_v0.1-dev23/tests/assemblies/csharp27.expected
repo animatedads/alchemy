@@ -1,0 +1,23 @@
+rows 1 of 9
+rows 1
+1|Rober|20.50|04:05:06.1240000|04:05:06.1230000|True|True|2.25|2026-02-28 00:00
+2||20.50|04:05:06.1240000|04:05:06.1230000|True|True|2.25|2026-02-28 00:00
+A=1
+next True 2 True
+B=two C=3
+next True 1 False False
+next False 0 False
+next False
+no tx InvalidOperationException: ExecuteNonQuery requires the command to have a transaction when the connection assigned to the command is in a pending local transaction.  The Transaction property of the command has not been initialized.
+parallel InvalidOperationException: SqlConnection does not support parallel transactions.
+deleted 1
+after rollback 2
+commit done InvalidOperationException: This SqlTransaction has completed; it is no longer usable.
+rollback done InvalidOperationException: This SqlTransaction has completed; it is no longer usable.
+deleted 1
+after commit 1
+stale 0
+after dispose 1
+after close 1
+closed commit InvalidOperationException: This SqlTransaction has completed; it is no longer usable.
+end
