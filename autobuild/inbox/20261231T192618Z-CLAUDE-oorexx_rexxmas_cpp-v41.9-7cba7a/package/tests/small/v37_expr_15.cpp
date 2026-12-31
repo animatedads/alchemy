@@ -1,0 +1,2 @@
+ consteval int sq(int x){ return x * x; } constexpr bool is_ce(){ return std::is_constant_evaluated(); } constexpr int f(int n){ return n <= 1 ? 1 : n * f(n - 1); }
+int main(){ constexpr int v = f(5); constinit static int ci = f(3); static_assert(v == 120); int arr[f(3)]; std::cout<<v<<ci<<sizeof(arr)/sizeof(int)<<sq(5); std::array<int, f(3)> a{}; std::cout<<a.size(); constexpr std::array<int, 3> t{1, 2, 3}; constexpr int s = t[0] + t[2]; std::cout<<s; return 0; }

@@ -1,0 +1,2 @@
+ struct T{int v;}; struct W{void get(int& o){o=3;}}; bool parse(const std::string& s,int& out){ out=std::stoi(s); return true; } template<class A,class B> void both(A& a,B& b){a=1;b=2;}
+int main(){ int u; if(parse("12",u)) std::cout<<u; W w; int k; w.get(k); std::cout<<k; auto l=[](int& r){r=7;}; int z; l(z); std::cout<<z; int a[2]; l(a[1]); std::cout<<a[1]; T t; parse("5",t.v); std::cout<<t.v; int p,q; both(p,q); std::cout<<p+q; return 0; }

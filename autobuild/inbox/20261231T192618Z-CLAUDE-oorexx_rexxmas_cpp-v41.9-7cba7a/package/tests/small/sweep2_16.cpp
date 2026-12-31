@@ -1,0 +1,2 @@
+ namespace app { int abs(int a) { return a * 2; } std::string to_string(int a) { return std::string(a, '#'); } int accumulate(int a, int b) { return a * b; } int isdigit(char) { return 42; } int toupper(char c) { return c + 1; } int find_if(int a) { return a + 5; } int count_if(int a) { return a + 6; } }
+int main(){ std::cout << app::abs(-3) << app::to_string(5) << app::accumulate(2, 3) << app::isdigit('x') << app::toupper('a') << app::find_if(1) << app::count_if(2) << '\n'; return 0; }
