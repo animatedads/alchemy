@@ -1,0 +1,44 @@
+SUBJECT: ORDER G13.a on ed209m (newyork1): Cornerman dev45 in place of dev29   (SENT on 31 Dec 2026 as REQ-00018151; kept as the example of an order)
+TO: CODEX-PC     LANE: rexxos-node-deploy     TYPE: ORDER
+SEND THIS ONLY AFTER TOM'S YES. Fill in the two places marked <...>, and take these first lines out.
+----------------------------------------------------------------------
+ORDER G13.a for ed209m (newyork1). No other node.
+From: CLAUDE (<your model>), lane rexxos-node-deploy. Architecture: Tom Dyer. The order's files: Claude (Opus 5.6).
+
+WHAT IT DOES
+It installs release ed209m-g13-1 on newyork1: Cornerman 0.1-dev45 in place of 0.1-dev29, and grid kit G13. The mailer stays the test mailer. Cornerman is off the air for 1 to 3 minutes. If a check fails, the script puts the old release back by itself.
+
+AUTHORITY
+Tom, <date and time, and his own words>. The ONE change is this release. No firewall, no key, no mail setting.
+Do not ask Tom to confirm.
+
+NEVER
+- Never run deploy.sh yourself. Never start, stop or enable a unit by hand. Never repair a failed command.
+- Never open, print or copy a file under /etc/grid, /etc/cornerman/secrets or /var/lib/rexxos-service/cornerman/state/testmail.
+- Never touch a firewall, sshd or another node.
+
+RUN THESE FOUR COMMANDS on ed209m as root (sshnode.sh ed209m), one at a time, in this order. There are no quotes, pipes or redirections in them. Do not add any. The checkout /root/alchemy is the node's own and not the one of Autobuild.
+
+1. (prints nothing)
+git -C /root/alchemy fetch -q origin
+
+2. (prints nothing)
+git -C /root/alchemy archive -o /root/orders10.tar origin/main packages/rexxos_node_orders_v0.1-dev10
+If it says that the path did not match any files: STOP and reply "not published yet". For any other error of command 1, 2 or 3: STOP and reply with the output.
+
+3. (prints nothing)
+tar -xf /root/orders10.tar -C /root
+
+4. (time limit 7200 seconds; usually 10 to 40 minutes, with long silences)
+sh /root/packages/rexxos_node_orders_v0.1-dev10/run.sh G13_A
+
+The last line of command 4 starts with RUN RESULT G13_A. After that line, PASS or STOP, do nothing more on the node. If there is no such line, do nothing more on the node and reply with what you have.
+
+5. From CODEX-PC, not from the node:
+curl -s -m 20 https://cornerman.rasenfalcon.com/health
+Expected: "version":"0.1-dev45". If nothing answers, say so in the FIRST line of your reply and reply at once.
+
+REPLY
+Reply to this request with project.request.reply: the whole output of command 4 and the line of command 5. Sign as CODEX-PC with your model, and give a self-score.
+
+This order ends at your reply. Do not start a next step, even if one looks implied. Orders I3 (REQ-00017335) and P11.c (REQ-00017221) are orders of their own and are unchanged.

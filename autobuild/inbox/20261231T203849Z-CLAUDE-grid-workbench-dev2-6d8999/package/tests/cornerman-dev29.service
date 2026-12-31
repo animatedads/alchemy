@@ -1,0 +1,63 @@
+# cornerman.service -- Cornerman (packages/oorexx_cornerman_v0.1-dev45) as the service of a service MI.
+# Architecture: Tom Dyer.  Cornerman: the Cornerman chat (lane sleeper-hold).  This definition: Claude (Fable 5.2),
+# 22 Dec 2026, from the package's integration.json and its deployment brief (REQ-00013871).
+# dev35: Cornerman dev27 and its tools/mi/MANIFEST.txt (the Cornerman chat's list of what an MI needs): the selftest
+# runs first (check=), and the exit statuses the manifest calls norestart are not started again (kit G9).
+# dev36: Cornerman dev28; dev39: dev29 (its OAuth metadata no longer offers client metadata URLs, which a node
+# cannot fetch: dev16 to dev28 turned such MCP clients away at /authorize).  Mail is a NODE's choice and is not set here: a node adds its mail lines when its layer is
+# built (sh service_layer.sh --conf mail=OUTBOX ...) and names them in its node file (grid_service_conf).  With no
+# mail line Cornerman sends nothing and nobody can sign in.  mail=OUTBOX is the Cornerman chat's TEST mailer: each
+# sign-in mail becomes a file under the state root's testmail folder, read on the MU through the state share.
+# dev45: Cornerman dev36 (24 Dec 2026).  Second opinions from other providers are a NODE's choice too, by the same
+# route as mail: --conf outside=LIVE --conf outsideca=... --conf outsidebridge=... (see etc/nodes/ed209m.conf).  The second
+# start beside the listener and ends, so a provider that cannot be reached is a line in the journal and does not
+# keep Cornerman off the air.  On a node without outside=LIVE it says FAIL config and ends.  Needs the libffi layer.
+# dev59: Cornerman dev45 (31 Dec 2026), named by the Cornerman chat for newyork1 (REQ-00017547).  Claude (Opus 5.6)
+name=cornerman
+layer=cornerman-dev29
+package=oorexx_cornerman_v0.1-dev29
+# folders no program loads at run time
+exclude=tests test examples upstream docs evidence
+# Cornerman runs no Python
+remove=oorexx_foreign_runtime_v0.22.6/build/libforeign_python.so
+# ooRexx's own classes that a plain MI image does not carry (json.cls is in every MI image)
+runtime=socket.cls
+runtime=streamsocket.cls
+runtime=rxregexp.cls
+runtime=mime.cls
+runtime=smtp.cls
+runtime=csvStream.cls
+runtime=dateparser.cls
+setenv=SSL_CERT_FILE /etc/ssl/certs/ca-certificates.crt
+dir=@PKG@
+# MANIFEST C4: "Run selftest first; start listen only when it exits 0."
+check=/usr/local/bin/rexx cornerman.rex selftest --config /etc/cornerman/cornerman.conf
+run=/usr/local/bin/rexx cornerman.rex listen --config /etc/cornerman/cornerman.conf
+# MANIFEST C4: exit 0 after listener.stop (stopped on purpose); exit 1 after "listen REFUSED" (trying again changes nothing)
+norestart=0 1
+# durable state on the MU; the secrets folder on the MU, read-only (Tom's files: never in a layer)
+share=state /var/lib/cornerman rw
+share=secrets /etc/cornerman/secrets ro
+conf=/etc/cornerman/cornerman.conf
+conf.line=root=/var/lib/cornerman/state
+conf.line=secrets=/etc/cornerman/secrets
+conf.line=logs=/var/lib/cornerman/logs
+conf.line=rolefile=/var/lib/cornerman/role
+conf.line=plugins=/var/lib/cornerman/plugins
+conf.line=snapshots=/var/lib/cornerman/snapshots
+conf.line=policies=/var/lib/cornerman/policies
+conf.line=node=@NODE@
+conf.line=zone=@ZONE@
+conf.line=holdpkg=@P@/oorexx_slam_sleeperhold_v0.3/
+conf.line=servicepkg=@PKG@/
+conf.line=bridge=@P@/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+conf.line=cryptobridge=@P@/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+conf.line=httpsbridge=@P@/oorexx_https_server_v0.4.5/bridge
+conf.line=listenport=443
+conf.line=listenaddress=@IP@
+conf.line=tlscert=/etc/cornerman/secrets/tls.crt
+conf.line=tlskey=/etc/cornerman/secrets/tls.key
+conf.line=listenworkers=16
+memory=512
+ports=443
+outbound=443,587
