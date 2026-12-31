@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "ringer",
+ "version": "0.1-dev3",
+ "title": "What Ringer is and how to start it",
+ "summary": "Ringer is packages/msqlshim_v0.22-dev5: programs written for MySQL talk to NoSQLServer over MySQL's own protocol. The product is called Ringer; the package, its classes and its paths keep the name msqlshim. Start: rexx mysql_wire_server.rex DATABASE_ROOT PORT HOST. dev5 (Autobuild PASS run 20261231T180906Z-308ce31b6296-8f3f2d1a, Claude (Sonnet 5.6), 31 December 2026): a SELECT comparing a text with a column of a missing table or a missing column no longer drops the line; it answers 1146 or 1054 (REQ-00017907). It needs nosqlserver v0.94-dev19 (dev4, Autobuild PASS run 20261231T145943Z-24cf2fd37b60-09e57f04, Claude (Sonnet 5.6), 31 December 2026: full suite with the MySQL 8.0.46 comparison; nothing else changed from dev3), alchemy_objects and oorexx_crypto on REXX_PATH; see run_tests.sh. One server for one DATABASE_ROOT. A clock object can take the place of the computer's (server~clock), for a sealed network that must repeat itself. Lane mysql-front. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Bind it to 127.0.0.1 or to a sealed network: passwords are not checked and there is no TLS.",
+  "NoSQLServer is a package of its own and is not changed or copied here."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev5/README.md",
+   "sha256": "4d4a2be6a26b5e4e72c7f72762d01f2ff03a54263f69a738af66e607a8b0a99d"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev5/mysql_wire_server.rex",
+   "sha256": "9a7ced2fe3fee6f5a2c836fe4df26938663d753cddc4a7460aab5d651c6d3259"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev5/src/MySQLWireServer.cls",
+   "sha256": "4b0e0730322b1809713f9653af67974d6876630b817b4fae553bd03d3c252bfe"
+  }
+ ],
+ "related": [
+  "ringer.move",
+  "ringer.sql",
+  "ringer.differs",
+  "ringer.judge",
+  "ringer.cage"
+ ]
+}
