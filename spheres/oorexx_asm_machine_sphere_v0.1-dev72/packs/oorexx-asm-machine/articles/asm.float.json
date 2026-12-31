@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "asm.float",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev72",
+ "title": "ppc64: floating point (Book I chapter 4), double and single, with FPSCR",
+ "section": "start",
+ "summary": "Since 0.1-dev57. Code: Claude (Fable 5.2) in the chat of the AS/400 platform, as a patch (REQ-00016785) over 0.1-dev54 with the two patches of 0.1-dev56; put in and checked in this lane, nothing changed in its code. src/Ppc64Float.cls: PowerFloat is the arithmetic, exact to the last bit, done with whole numbers, in the four rounding modes; Ppc64FloatOps are the instructions, which the chip inherits. IN, each also with its dot form (CR1 gets FX FEX VX OX): LFS LFSU LFSX LFSUX, STFS STFSU STFSX STFSUX, STFIWX, LFIWAX, LFIWZX (LFD and STFD with their forms since 0.1-dev56); FMR FNEG FABS FNABS FCPSGN; FADD FSUB FMUL FDIV FSQRT and with S; FMADD FMSUB FNMADD FNMSUB and with S, fused, one rounding; FRSP; FCTIW FCTIWZ FCTIWU FCTIWUZ FCTID FCTIDZ FCTIDU FCTIDUZ; FCFID FCFIDU FCFIDS FCFIDUS; FRIN FRIZ FRIP FRIM; FCMPU FCMPO FSEL; MFFS MTFSF MTFSFI MTFSB0 MTFSB1 MCRFS. FPSCR is a register of 32 bits, each known or not, as CR is: cpu~register(\"FPSCR\"), state key K.FPSCR.BITS. A program that is called starts with round to nearest, nothing enabled, and status bits that nobody has set: to branch on them is refused. A started process has an FPSCR of 0. WHAT HAS NO VALUE: the result of an operand that was never loaded; what the book leaves undefined (the upper half after FCTIW and its kin, FPRF after a conversion to a whole number, FR after an overflow, the word that STFS stores for a number that no single holds, everything after a single-precision instruction with an operand that no single holds). REFUSED BY NAME: an exception that the program has enabled (VE OE UE ZE XE) and that happens, because there is no trap; NI set to 1; the estimates FRE FRES FRSQRTE FRSQRTES; FTDIV FTSQRT; the newer moves from FPSCR; decimal, quad precision and all vectors, the scalar forms of VSX included. SO A PROGRAM MUST BE BUILT FOR A PROCESSOR WITHOUT VSX AND ALTIVEC (-mcpu=ppc64-altivec with zig; -mcpu=970 -mno-altivec with gcc). With it, arithmetic on float and double and printf with %f %e %g of a C library (musl) run. CHECKED: tests/test_ppc_fpu.rex 84 checks from the book; tests/witness/float_ppc.py 7000 3: QEMU through Unicorn 2.1.4 (its 32-bit model MPC7400) 5,682 compared, 0 differ, and this processor (x86-64) 2,287 compared, 0 differ; tests/test_libc_float.rex: the text that the same C source prints on x86-64. NOT ASKED OF QEMU: FCFID, FCTID, FCTIWU, FRIN and their kin, FCPSGN, LFIWAX, LFIWZX (that model lacks them); this processor was asked for results and flags. Where QEMU 5.0 and the book differ the chip follows the book; the README names the eight cases. SINCE 0.1-dev59 A SHORT WAY (the same code author, a patch over 0.1-dev57): when the operands of FADD, FSUB, FMUL, FDIV or a fused form are normal doubles and the result is one too, the bits are made without taking the operands apart, and FPSCR is changed as a number when every bit of it is known and nothing but XX is raised; everything else takes the long way, which is unchanged. PowerFloat~short = 0 turns it off. tests/test_ppc_fpu.rex compares the two ways on 28,800 results in the four rounding modes. A program that mostly computes ran in about three quarters of the time; the text is the same.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The floating-point facility of Power ISA 3.0 B, Book I chapter 4, in double and single precision: 57 instructions more, each with its dot form where the book has one",
+  "FPSCR as a register of 32 bits, each known or not; the exception bits stay once set; VX and FEX are sums",
+  "The arithmetic is done with whole numbers and is exact to the last bit in the four rounding modes",
+  "An enabled exception that happens, NI, the estimates and all vectors are refused by name",
+  "A C program with musl that computes with double and float and prints with %f %e %g gives the text of x86-64"
+ ],
+ "procedure": [
+  "rexx tests/test_ppc_fpu.rex",
+  "rexx tests/test_libc_float.rex",
+  "python3 tests/witness/float_ppc.py 7000 3"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/src/Ppc64Float.cls",
+   "sha256": "a99400c1b4676f0773d2bdb829f00a9bf2d5462828072a888e403712b919957a",
+   "claim": "PowerResult, PowerFloat, Ppc64FloatOps"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/src/Ppc64.cls",
+   "sha256": "902e4b4793876d1e7da05c4a1ecfec4e0f5672a4d409d50bd4d7e4642402810f",
+   "claim": "Ppc64 inherits Ppc64FloatOps; register FPSCR"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/isa/ppc64.isa",
+   "sha256": "ad2d3e426842ad27b165a86ef7de3d50bd8c6752024e3cea186dc94e03917f14",
+   "claim": "the 68 forms of the floating-point facility"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/tests/test_ppc_fpu.rex",
+   "sha256": "aeee66e806c95c17653164c389f18778573f9d1cb47417969268683dd368c905",
+   "claim": "85 checks; the short way against the long way on 28,800 results"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/tests/witness/float_ppc.py",
+   "sha256": "3af6641512455bef2c681c7d665aba5cec43aaa6f2184f03d77545dbf654b2d8",
+   "claim": "QEMU 5,682 compared, this processor 2,287 compared, 0 differ"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev72/tests/witness/random_ppc.rex",
+   "sha256": "cf6c64ac7453c3e1373877e1f3afcf8ba98d031650ef71f262ed80738766ec8b",
+   "claim": "F0 to F31 in columns of their own; FPSCR set and taken back"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
