@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "What is not there",
+ "version": "0.31",
+ "summary": "The interpreter has the language, the runtime, GCD and the everyday part of Foundation, with 3,199 selectors and functions. Missing things are refused by name, not guessed. What a customer asks for is a better guide to the next additions than my own list. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 25 December 2026.",
+ "invariants": [
+  "Release order inside collections is GNUstep's; Apple documents none.",
+  "A block that waits inside another runs on top of it, so in rare programs a DEADLOCK is named that threads would get out of; the words say so.",
+  "Not here: NSConnection, NSURLCache, NSXMLDocument, NSDecimal as a struct, UIKit, AppKit. Refused as NOT_HERE or UNKNOWN_TYPE, never blamed on the program. NSBundle is there and empty.",
+  "Half a character, one of the two units of an emoji, is refused as UNSUPPORTED. The clock is made up. Property lists: the old form is read, not written. An archive written by a real Mac cannot be read: the bytes of archives are made up here.",
+  "Not in the language: assembler, vector types, complex numbers, a number as an object. A function called through a pointer of the wrong signature is not noticed. Not observed: a path with a collection operator (list.@count).",
+  "Files exist only inside the run. Formatters know en_US; time zones are GMT and seconds from it.",
+  "In a uMI with 64 MiB, 60 to 170 calls inside each other; more ends with STACK_DEPTH. On Linux 2,000.",
+  "From v0.29: another program begins when all its input is known, and its output is there when it ends; a dialogue with one is DEADLOCK here. fork, exec, posix_spawn, fdopen of a pipe and sockets are not here.",
+  "From v0.30: authentication challenges, resume data, background sessions, web sockets and App Transport Security are not here. Whether a host may ever let a customer's program start real programs is not decided (Tom Dyer, 30 December 2026: later); until then no.",
+  "From v0.31: DECLARED_LATER refuses a class or protocol that is used above its declaration, and with ARC a message to a class that only @class has named; a word of C as a name is refused as PARSE. Not seen yet: a message to an object whose class only @class has named."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.31.1/README.md",
+   "sha256": "df2c51e2f7286d34341c464a0362cc6e115a9bcd88a7fd85be6653c07437fd77"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.31.1/OcFoundation.cls",
+   "sha256": "31cce798b8c7766e1aaf75d9277ddc98c4d26cdacb9e3d126d8974ade88dfee8"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.31.1/OcParse.cls",
+   "sha256": "6bfe8fe63102eab9e852baf2d466aa96460a7722a82cb7540e70deacf4279f21"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside"
+ ]
+}
