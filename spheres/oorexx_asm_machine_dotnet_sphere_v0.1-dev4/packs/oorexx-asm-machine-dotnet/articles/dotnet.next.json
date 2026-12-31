@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "dotnet.next",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev4",
+ "title": "Not done yet, and the order of what comes",
+ "section": "qualification",
+ "summary": "dev5: exception blocks: .try, catch, finally, throw, leave, endfinally (the clauses behind a method body are read over today). Then value types of a program (struct, enum), floating point, generics and the collections, delegates, an explicit implementation of an interface, string.Format. The assembler does not write a PE file. No garbage collector. A machine with a heap cannot be frozen with AsmState yet. For the door of Steel Cage: standard input, the lines of a stack trace, and dotnet app.dll as a tool of the Linux machines.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "Requests go to the lane rexxmas-dotnet"
+ ],
+ "procedure": [
+  "rexx cil.rex modelled",
+  "RECOVERY_dev4.md"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev4/RECOVERY_dev4.md",
+   "sha256": "e0dc2c2de8bdea68cbf483fe759a15bac82405b23c0ba3e18f376fe415a6b91e",
+   "claim": "where it stands, what to know, what comes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev4/README.md",
+   "sha256": "f05739eeebfe1f6ce5d38450f8976410fccf0c28cf07a0cc7ddabf94fb4a6a6c",
+   "claim": "not yet"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "207 suite checks, 45 checks on compiled assemblies and 16 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 85 programs, 22 exceptions and random operations; 7 assemblies of ilasm and 4 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}

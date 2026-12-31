@@ -1,0 +1,23 @@
+# tests/assemblies
+
+Compiled assemblies for tests/test_image.rex. Architecture: Tom Dyer. Written by Claude (Fable 5.2), 30 December 2026.
+
+None was written by this package: that is the point of them.
+
+| file | made from | by |
+|---|---|---|
+| hello.dll factorial.dll primes.dll guess.dll | examples/*.il of this package | ilasm 8.0.0 (Microsoft, from NuGet) |
+| answers.dll | the 85 programs of tests/answers.txt as they are in 0.1-dev4 | ilasm 8.0.0 |
+| shapes.dll | examples/shapes.il | ilasm 8.0.0 |
+| rnd.dll | 600 random operations, seed 1, of tests/witness/real_dotnet.rex | ilasm 8.0.0 |
+| csharp1.dll csharp2.dll csharp3.dll csharp4.dll | csharp1.cs csharp2.cs csharp3.cs csharp4.cs | the C# compiler of Microsoft.Net.Compilers.Toolset 4.8.0, with -optimize+ |
+
+rnd.expected and csharp1.expected to csharp4.expected are what the .NET runtime 8.0.34 printed for them
+(csharp2 with the input "tom"; it ends with exit code 3; csharp3 with the arguments one, two-three and "four five";
+it ends with exit code 21).
+
+The files that ilasm wrote are libraries (it was run with -dll), so a Windows machine does not start them by their path.
+The files of the C# compiler are programs.
+
+When tests/answers.txt gets new lines, answers.dll is made again: tests/witness/real_dotnet.rex leaves answers.dll in
+its work folder.

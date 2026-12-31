@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "dotnet.source",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev4",
+ "title": "The assembler: what of the notation of ilasm is read",
+ "section": "architecture",
+ "summary": "CilAssembler reads .assembly and .module (and reads over their blocks), .namespace, .class, .method with its return type, name and parameters, and in a method .entrypoint, .maxstack, .locals [init], labels and instructions. Statements may run over several lines as ildasm writes them. It gives a CilProgram: an AsmProgram with the methods, the strings, the types and the methods of other assemblies by their tokens (06 MethodDef, 0A MemberRef, 70 string, 01 TypeRef, 02 TypeDef, 04 Field). Two passes: addresses first, operands second. From 0.1-dev4: .class with extends and implements, .field, virtual, newslot and abstract methods, .ctor and .cctor.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "A short branch that does not reach is BRANCH_TOO_FAR; the assembler does not choose the long form itself, as ilasm does not",
+  "A floating-point number is written as its bytes: ldc.r8 (18 2D 44 54 FB 21 09 40)",
+  "Exception blocks (.try), generics and data are refused by name",
+  "A call of a method of the program must name a method that exists; a method of another assembly is written with [assembly]"
+ ],
+ "procedure": [
+  "rexx cil.rex list examples/guess.il",
+  "program=.DotNetMachines~newAssembler(cpu)~assemble(lines)",
+  "program~methodList; program~strings; program~outsideMethods"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev4/src/CilAssembler.cls",
+   "sha256": "99cb09e2ed64fb7438dfbfd5813eceec77595fdf16333136bc057d5ff73d4a8e",
+   "claim": "the two passes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev4/examples/guess.il",
+   "sha256": "dfd3888ddcc97a4f9dcdb5fabd9991f15c9e8254f15f39a0060d661b5727d135",
+   "claim": "a program with input, a pointer parameter and joined text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev4/tests/test_cil.rex",
+   "sha256": "06b7db4a10c9d51fc435c6454789c3aa41db1a3f9891691f629b321dd52f8f82",
+   "claim": "refused on paper; source in the layout of ildasm"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "207 suite checks, 45 checks on compiled assemblies and 16 checks plugged into a Windows machine of oorexx_steel_cage_machines 0.1-dev28 pass; 219 of 219 published instructions agree with the table of the .NET runtime, 2 differences explained; 0 differences from ilasm 8.0.0 and the .NET runtime 8.0.34 in 85 programs, 22 exceptions and random operations; 7 assemblies of ilasm and 4 of the C# compiler run as on the runtime",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows"
+ }
+}
