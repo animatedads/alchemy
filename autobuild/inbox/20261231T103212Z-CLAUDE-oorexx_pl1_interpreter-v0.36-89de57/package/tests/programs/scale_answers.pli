@@ -1,0 +1,34 @@
+ /*# note: QUOTIENT_SCALE */
+ /* answers worked out by hand: the precision rules of fixed-point arithmetic, and the conditions */
+ D: PROCEDURE OPTIONS(MAIN);
+   DCL A FIXED DEC(5,2) INIT(10.25);
+   DCL B FIXED DEC(3) INIT(3);
+   DCL D FIXED DEC(7,4);
+   DCL E FIXED DEC(15,2);
+   DCL N FIXED BIN(31) INIT(7);
+   DCL X FLOAT DEC(6);
+   DCL T(4) FIXED DEC(5,2) INIT(1.10, (2)2.20, 3.30);
+   DCL PCT FIXED DEC(5,2);
+   DCL TAB(0:3, -1:1) FIXED BIN(15) INIT((12)0);
+   DCL (I, J) FIXED BIN(15);
+   D = A / B;            PUT SKIP LIST(D);          /* 3.4166 */
+   D = A * B / 4;        PUT SKIP LIST(D);          /* 7.6875 */
+   E = A * 100 + B;      PUT SKIP LIST(E);          /* 1028.00 */
+   PCT = B / 8 * 100;    PUT SKIP LIST(PCT);        /* 37.50 */
+   PCT = 100 * B / 8;    PUT SKIP LIST(PCT);        /* 37.50 */
+   PCT = N / 2;          PUT SKIP LIST(PCT);        /* 3.00: binary integers divide to 3.5 in FIXED BIN(31,?)... */
+   PCT = N / 2.0;        PUT SKIP LIST(PCT);
+   X = A; X = X / 3;     PUT SKIP LIST(X);          /* 3.41667E+00 */
+   E = SUM(T);           PUT SKIP LIST(E);          /* 8.80 */
+   E = 1 / 3;            PUT SKIP LIST(E);          /* 0.33 */
+   E = 25 + 01 / 3;      PUT SKIP LIST(E);          /* 25.33 */
+   DO I = 0 TO 3; DO J = -1 TO 1; TAB(I, J) = I * 10 + J; END; END;
+   PUT SKIP LIST(TAB(0,-1), TAB(3,1), SUM(TAB), LBOUND(TAB, 2), HBOUND(TAB, 1), DIM(TAB, 2)); /* -1 31 180 -1 3 3 */
+   ON SIZE BEGIN; PUT SKIP LIST('SIZE'); GO TO NEXT; END;
+   I = 32767;
+   (SIZE): I = I + 1;
+ NEXT: PUT SKIP LIST(I);                              /* 32767: the store did not happen */
+   ON ZERODIVIDE BEGIN; PUT SKIP LIST('ZDIV'); GO TO OUT; END;
+   D = A / (B - B);
+ OUT: PUT SKIP LIST('END');
+ END D;
