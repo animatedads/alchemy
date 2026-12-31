@@ -1,0 +1,1 @@
+int main(){ std::string s="abc"; do std::cout<<s<<" "; while(std::next_permutation(s.begin(),s.end())); std::cout<<s<<" "; std::vector<int> v{1,2,2}; int n=0; do ++n; while(std::next_permutation(v.begin(),v.end())); std::cout<<n<<" "; std::vector<int> w{3,1,2}; std::cout<<std::prev_permutation(w.begin(),w.end()); for(int x:w) std::cout<<x; return 0; }

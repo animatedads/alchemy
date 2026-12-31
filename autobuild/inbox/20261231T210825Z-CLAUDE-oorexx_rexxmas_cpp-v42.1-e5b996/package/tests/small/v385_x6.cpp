@@ -1,0 +1,2 @@
+#include <bits/stdc++.h>
+int main(){ std::variant<int, std::string> a = 8, b = 8, c = std::string("x"), d = std::string("x"); std::cout<<(a == b)<<(a != b)<<(a == c)<<(c == d)<<(a < c)<<(c <= d)<<(c > a); auto m = std::make_any<double>(1.5); std::cout<<std::any_cast<double>(m); auto n = std::make_any<int>(2.9); std::cout<<std::any_cast<int>(n); auto o = std::make_optional(std::string("hi")); std::cout<<o->size()<<*std::make_optional(4)<<std::make_optional(2.5).value(); std::optional<std::vector<int>> ov = std::make_optional(std::vector<int>{1, 2}); std::cout<<ov->size(); }
