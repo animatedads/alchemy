@@ -1,0 +1,82 @@
+/* test_wire.rex - the lookalike over TDS, with the client of this package on a real socket.
+ * The same statements were run with a client that is not ours (python-tds 1.17.1): tests/witness/.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), 31 December 2026.      usage: rexx test_wire.rex [port] */
+parse arg port
+if port = "" then port = 14000 + random(1, 900)
+root = SysTempFileName("/tmp/mssqlshim-wire-??????")
+.local~checks = 0; .local~bad = 0
+server = .TdsServer~new(root, "127.0.0.1", port); server~quiet = .true
+server~start("serve")
+call SysSleep 0.7
+say "login"
+c = .TdsClient~new("127.0.0.1", port)
+r = c~login("sa", "any password", "")
+call check "a login is taken, and the database is master", r~ok & r~database == "master", r~database
+call check "the server says so as SQL Server does (5701, 5703)", r~infos~items = 2 & r~infos[1]~number = 5701 & r~infos[1]~message == "Changed database context to 'master'.", r~infos~items
+x = .TdsClient~new("127.0.0.1", port); r = x~login("sa", "", "Nowhere"); call check "a database that is not there: 4060, then 18456", \r~ok & r~errors[1]~number = 4060 & r~errors[2]~number = 18456, r~errors~items; x~close
+say "every type there and back"
+r = c~query("CREATE DATABASE Wire"); r = c~query("USE Wire"); call check "USE changes the database of the line", r~ok & r~database == "Wire", r~database
+r = c~query("CREATE TABLE T (Id INT IDENTITY PRIMARY KEY, Name NVARCHAR(20) NOT NULL, Amt DECIMAL(10,2), Made DATETIME2, Old DATETIME, Flag BIT, G UNIQUEIDENTIFIER, F FLOAT, D DATE, Big BIGINT, Small SMALLINT, Tiny TINYINT, Note NVARCHAR(MAX), Fix CHAR(3), M MONEY, Tm TIME)")
+call check "CREATE TABLE: no error, no count", r~ok & r~counts~items = 0, r~errors~items r~counts~items
+r = c~query("INSERT INTO T (Name, Amt, Made, Old, Flag, G, F, D, Big, Small, Tiny, Note, Fix, M, Tm) VALUES (N'Zoë € 𝄞', -12.5, '2026-12-31 04:05:06.1234567', '2026-12-31 04:05:06.123', 1, 'A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11', -0.375, '2026-02-28', -9000000000, -5, 200, '" || copies("long ", 2000) || "', 'ab', 1234.5, '23:59:58.5')")
+call check "INSERT says 1 row", r~ok & r~counts[1] = 1, r~counts~makeString("L", ",")
+r = c~query("SELECT * FROM T")
+types = .array~new; names = .array~new; do col over r~results[1]["columns"]; types~append(col~type); names~append(col~name); end
+call check "the names of the columns", names~makeString("L", " ") == "Id Name Amt Made Old Flag G F D Big Small Tiny Note Fix M Tm", names~makeString("L", " ")
+call check "the types of the columns", types~makeString("L", " ") == "INT NVARCHAR DECIMAL DATETIME2 DATETIME BIT UNIQUEIDENTIFIER FLOAT DATE BIGINT SMALLINT TINYINT NVARCHAR NVARCHAR DECIMAL TIME", types~makeString("L", " ")
+row = r~rows[1]
+want = .array~of(1, "Zoë € 𝄞", "-12.50", "2026-12-31 04:05:06.1234567", "2026-12-31 04:05:06.123", 1, "A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11", "-0.375", "2026-02-28", "-9000000000", -5, 200, copies("long ", 2000), "ab ", "1234.5000", "23:59:58.5000000")
+do i = 1 to want~items
+  call check "column" names[i] "comes back as it went in", row[i] == want[i], row[i]~left(60)
+end
+col = r~results[1]["columns"]; call check "Id is marked IDENTITY and not nullable; Amt is nullable", col[1]~identity & \col[1]~nullable & col[3]~nullable, col[1]~identity col[1]~nullable col[3]~nullable
+r = c~query("INSERT INTO T (Name) VALUES ('nulls'); SELECT Amt, Made, Old, Flag, G, F, D, Big, Small, Tiny, Note, Fix, M, Tm FROM T WHERE Id = 2")
+n = 0; do v over r~rows[1]; if v == .nil then n += 1; end; call check "NULL in every type", r~rows[1]~size = 14 & n = 14, n
+say "several results, many rows, errors"
+r = c~query("SELECT 1 AS A; SELECT 'two' AS B, 3 AS C"); call check "two results in one answer", r~results~items = 2 & r~results[2]["rows"][1][1] == "two" & r~counts~items = 2, r~results~items
+list = .array~new; do i = 1 to 300; list~append("('row " || i || "')"); end
+r = c~query("INSERT INTO T (Name) VALUES" list~makeString("L", ", ")); call check "300 rows in one statement (a message of many packets)", r~ok & r~counts[1] = 300, r~counts~makeString("L", ",")
+r = c~query("SELECT Id, Name, Note FROM T ORDER BY Id"); call check "302 rows come back over many packets", r~rows~items = 302 & r~rows[302][2] == "row 300", r~rows~items
+r = c~query("SELECT * FROM Nope"); f = r~errors[1]; call check "an error has SQL Server's number, class and words", f~number = 208 & f~severity = 16 & f~message == "Invalid object name 'Nope'.", f~number f~message
+r = c~query("INSERT INTO T (Name) VALUES (NULL); SELECT 'after' AS A"); call check "after a refused row the batch goes on", r~errors[1]~number = 515 & r~rows[1][1] == "after", r~errors~items
+r = c~query("SELECT 1"); call check "after an error the line is good", r~value = 1, r~value
+say "sp_executesql with parameters"
+r = c~execute("SELECT Name, @n + 1 AS X, @t AS T, @d AS D, @b AS B, @big AS G FROM T WHERE Id = @n", .array~of(.array~of("@n", "INT", 1), .array~of("@t", "NVARCHAR", "007"), .array~of("@d", "DECIMAL", "-12.25"), .array~of("@b", "BIT", 1), .array~of("@big", "BIGINT", 9000000000)))
+call check "the answer, with a return status of 0", r~ok & r~returnStatus = 0 & r~rows[1]~makeString("L", "|") == "Zoë € 𝄞|2|007|-12.2500000000|1|9000000000", r~rows[1]~makeString("L", "|")
+r = c~execute("INSERT INTO T (Name) VALUES (@name)", .array~of(.array~of("@name", "NVARCHAR", "O'Brien; DROP T")))
+r = c~query("SELECT COUNT(*) FROM T WHERE Name = 'O''Brien; DROP T'"); call check "a parameter is a value, whatever is in it", r~value = 1, r~value
+r = c~execute("SELECT @x", .array~of(.array~of("@x", "NVARCHAR", .nil))); call check "a NULL parameter", r~ok & r~rows[1][1] == .nil, r~ok
+r = c~execute("SELECT * FROM Nope"); call check "an error inside sp_executesql", r~errors[1]~number = 208, r~errors~items
+say "transactions by the client's own requests"
+c2 = .TdsClient~new("127.0.0.1", port); r = c2~login("eve", "", "Wire"); call check "a second line, straight into a database", r~ok & r~database == "Wire", r~database
+server~house~lockSeconds = 0.5
+r = c~begin; call check "begin", r~ok, r~errors~items
+r = c~query("DELETE FROM T WHERE Id > 2"); call check "a delete inside", r~counts[1] = 301, r~counts~makeString("L", ",")
+r = c2~query("SELECT COUNT(*) FROM T"); call check "the other line waits, then gets 1222", r~errors~items = 1 & r~errors[1]~number = 1222, r~errors~items
+r = c~rollback; call check "rollback", r~ok, r~errors~items
+r = c2~query("SELECT COUNT(*) FROM T"); call check "the other line sees all rows again", r~value = 303, r~value
+r = c~begin; r = c~query("DELETE FROM T WHERE Id > 2"); r = c~commit; call check "commit", r~ok, r~errors~items
+r = c2~query("SELECT COUNT(*) FROM T"); call check "the other line sees the commit", r~value = 2, r~value
+r = c~query("BEGIN TRAN; DELETE FROM T"); c~close; call SysSleep 0.5
+r = c2~query("SELECT COUNT(*) FROM T"); call check "a line that is cut takes its open work with it, and the lock", r~ok & r~value = 2, r~value
+say "names and passwords"
+server~logins = .directory~new~~put("secret", "ann")
+x = .TdsClient~new("127.0.0.1", port); r = x~login("ann", "wrong", ""); call check "a wrong password: 18456", \r~ok & r~errors[1]~number = 18456 & r~errors[1]~message == "Login failed for user 'ann'.", r~errors~items; x~close
+x = .TdsClient~new("127.0.0.1", port); r = x~login("bob", "secret", ""); call check "a name that is not known: 18456", \r~ok & r~errors[1]~number = 18456, r~errors~items; x~close
+x = .TdsClient~new("127.0.0.1", port); r = x~login("ann", "secret", "Wire"); call check "the right password", r~ok, r~errors~items
+r = x~query("SELECT SUSER_SNAME(), @@SPID"); call check "SUSER_SNAME is the name of the login", r~rows[1][1] == "ann" & r~rows[1][2] > 50, r~rows[1]~makeString("L", "|"); x~close
+c2~close
+server~stop
+call SysSleep 0.3
+call tsqlRemoveTree root
+say; say .checks "checks," .bad "failed"
+exit .bad > 0
+check: procedure
+  use arg what, good, got
+  .local~checks = .checks + 1
+  if good then return
+  .local~bad = .bad + 1
+  say "FAILED" what; say "       got:" got
+  return
+::requires "TdsServer.cls"
+::requires "TdsClient.cls"
