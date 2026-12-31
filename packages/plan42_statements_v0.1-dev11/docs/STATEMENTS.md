@@ -1,0 +1,442 @@
+# Plan42 statements 0.1-dev11: the sentence shapes
+
+Architecture: Tom Dyer. Code and this note: Claude (Fable 5.2), plan42-harvest
+chat, 29 Dec 2026. First go; for Tom to correct.
+
+Plan42 statements -> facts (the intermediate) -> code in language X.
+
+A statement is one sentence, ended by a full stop. A NAME may be several words (bank account).
+Value ranges known: a signed double, a signed 32 bit whole number, a signed
+64 bit whole number. Words in CAPITALS are
+names the author chooses. Everything else is from the dictionary below. A
+sentence in no known shape gets a question back and nothing is derived.
+
+| Shape | Fact it adds |
+|---|---|
+| Make [me] a class NAME [in the package P]. | a class exists |
+| Make the class part of the package P. | the last class belongs to P |
+| A NAME has a X, a Y and a Z. / ... a X and a Y and a Z. | the class holds X, Y, Z; the class is made if it was not |
+| Put X in the NAME. | the class holds X |
+| The X, the Y and the Z are whole numbers. / ... are numbers. / The X is text. | what kind of value |
+| A NAME X is a number, the value range is a signed double. | the class holds X; its kind and its value range |
+| The X is a number from A to B with N decimal places. | the limits of X: see below |
+| A new NAME starts with a X of N. | the starting value of X |
+| I can DO WORDS a NAME. | an action on one thing |
+| The X goes up by the A. / The X goes down by the A. | what the last action changes |
+| Call it NAME. | a shorter name for the last action |
+| The X must not go under the Y. / ... over the Y. | a rule about the thing |
+| A A must be more than N. | a rule about a value given to actions |
+| I can DO WORDS from one NAME to another. | an action on two things |
+| Use NAME to create a NAME2. | NAME2 is a kind of NAME |
+| Variable X will be added. | the last thing holds X |
+| The X is a date. | X is a date; it is kept as a number, year month day |
+| Before the D, ACTIONS have the X deducted the value of Y. | in this kind, on a day before the date D, the action also takes Y from X; a "Y will be added to ..." line after it follows the same date |
+| ACTIONS have the X deducted the value of Y. | in this kind, the action also takes Y from X |
+| Y will be added to the X of THING. | the same action also adds Y to X of a named thing |
+| THING is a NAME. | one named thing of that class |
+| The X must not go under N. / ... over N. | a rule with a number as its limit |
+| A NAME2 is a kind of ACTION. | the same action under another name, for the last kind |
+| In a ACTION the A must not be more than the X. | a rule inside one action |
+| A NAME does not permit ACTIONS. | the kind refuses the action |
+| The X is the A plus / minus / times / divided by the B ... | X is worked out from other values each time it is read; it is not stored. An operand is "the Y", "the Y of the OTHER", a number, or "N percent of the Y" |
+| A NAME is backed by a OTHER. (also: backed against) | a NAME holds one OTHER, given when the NAME is made |
+| The X must not go under / over the Y of the OTHER. | a rule against a value of the thing that backs this one |
+| The screen shows the X, the Y and the Z. / Put the X beside the Y. / Put the X under the Y. / Call the X TEXT on the screen. / The title of the screen is TEXT. | the screen, as the author wants it |
+| ACTIONS under N cost F. | one line of the table of fees of the action: from 0 up to N |
+| ACTIONS of N and more cost F. / ... cost F plus P percent of the A. / ... cost P percent of the A. | one more line of the table, from N up; the last line of a table has no upper end |
+| The fee of a ACTION is paid to THING. | the named thing gets the fee |
+| I cannot say: RULE | nothing; the report says the rule is not in the code |
+| First DO WORDS the first NAME, then DO WORDS the second NAME. | its steps |
+
+In front of any statement:
+
+| Lead | Meaning |
+|---|---|
+| Need: / Need to | the same as "I must remember": the short form a model uses in its own notes |
+| Wait: | the same as "Correction:" |
+| Could: / Maybe: | the same as "Idea:" |
+| Good. | the same as "Keep the idea." |
+| Not sure: / But: / Hmm: / a line that ends with ? | a doubt: the engine answers it from the facts under ANSWER, and derivation goes on |
+| I must remember: / I must remember to | the fact, plus an obligation: the report says where it landed |
+| Correction: | replaces the earlier fact about the same thing; the old one is kept, marked replaced |
+| Idea: / Try: | a tentative fact; not in the code until "Keep the idea." |
+
+## The dictionary (100 words)
+
+a, an, and, another, are, be, by, call, can, class, correction, down,
+first, from, go, goes, has, i, idea, in, is, it, keep, make, me, more, must,
+new, not, number, numbers, of, one, over, package, part, put, remember,
+range, second, signed, starts, text, than, the, then, to, try, under, up,
+value, whole, with, zero, bit, double, 32, 64, decimal, place, places,
+use, create, variable, will, added, have, deducted, kind, does, permit, cannot, say,
+cost, plus, percent, fee, paid, date, dates, before,
+need, wait, could, maybe, good, sure, but, what, hold,
+clarify, yes, no, start, over, backed, by, against
+
+## What derivation does
+
+* A limit on a value is one fact with four uses. It is the stored kind. It
+  is validation: checked when a thing is made with the value, in every
+  action given the value, and in every action that changes it. It is input:
+  a read routine takes text a person typed and refuses what is not a number,
+  has too many decimal places, or is outside the limits. It is display: a
+  show routine gives the value at the width and decimal places the limits
+  need.
+
+* A rule is stated once. It is checked in every action that could break it.
+* A test is derived from the rules and effects, per language, and run.
+* What was not said is listed as OPEN, with the choice that was made.
+
+## A table of fees
+
+    I can send money from a bank account. The balance goes down by the amount. Call it transfer.
+    Transfers under 100 cost 0.30.
+    Transfers of 100 and more cost 0.15 plus 1 percent of the amount.
+    The fee of a transfer is paid to bankprofits.
+
+* The lines of a table must cover every value from 0 up, with no gap, and the
+  last line must be "of N and more". If not, the reader asks, and nothing is derived.
+* The action takes the fee from the same value it takes the amount from. Every
+  rule on that value is checked against the amount plus the fee, before anything changes.
+* The named thing gets the fee through its own action that adds to that value,
+  so its own rules are checked first.
+* A kind has the fee of the action it was made from. "A credit card does not
+  permit transfers." takes the action, and so the fee, away from that kind.
+* Nobody said how to round. The fee is rounded to the decimal places of the
+  value, a half going up, and the report says so under OPEN.
+* The tests are worked out from the facts: values 40, 70, 0, 25 and 150.5
+  (150.5 gives 1.655, which must become 1.66).
+* RPG III: an IFGE / ELSE chain, MULT with half adjust, a FEE field on the
+  screen, and a field for the named thing.
+* Java and C leave out a class with a fee or a named thing, and say so.
+* A full stop ends a statement only before a blank or the end of the line, so 0.30 is a number.
+
+## Plan, clarify, execute
+
+The estate's strategy, and the Intention Service's states and reply forms
+(packages/oorexx_intention_service: UNKNOWN, CLARIFY, CONFIRM, READY; numbered
+choices; a reply that is not understood is never taken in silence; nothing is
+dispatched before it is confirmed).
+
+    rexx bin/plan42.rex PLAN.p42 OUT plan                   first call's answer in; clarify.txt out
+    rexx bin/plan42.rex PLAN_WITH_REPLY.p42 OUT rpg3 execute   second call's answer added; code out
+
+| State | Means | What moves it on |
+|---|---|---|
+| UNKNOWN | a statement has no known shape | say it again in a known shape |
+| CLARIFY | a point is open | `Clarify N: K.` or `Clarify N: STATEMENT.` |
+| CONFIRM | every point is settled; the picture waits | `Yes.` |
+| READY | confirmed | `execute` derives and tests |
+
+* Every point the engine used to decide by itself is now a numbered point with
+  numbered choices. Choice 1 is what the engine would do if nobody replied.
+* `clarify.txt` is the whole text of the second call: the open points, the
+  picture (what each class holds and what each action does and is checked
+  against), and how to reply.
+* The reply is added to the end of the plan. The numbers of the points are
+  those of the plan without its replies, so a reply that adds a statement does
+  not move them.
+* `Clarify N: STATEMENT.` reads the statement into the plan. If it has no known
+  shape the point stays open and the report says why.
+* `Yes.` with a point still open does not make the plan READY.
+* `Start over.` drops the replies before it.
+* `execute` derives nothing unless the state is READY (return code 4).
+* `run` is the bench: it takes choice 1 of every point without asking. The
+  examples are tested with it. It is not for work that somebody will use.
+
+Two choices change the code: how a fee is rounded (a half up, or down), and
+where the day comes from (the clock unless given, or always given).
+
+examples/clarify holds one whole cycle: 1_plan.p42, 2_second_call.txt (what the
+engine wrote), 3_plan_with_reply.p42.
+
+## The screen, said in sentences
+
+    The title of the screen is Savings Account Enquiry.
+    The screen shows the amount, the balance and the interest.
+    Put the rate beside the balance.
+    Put the balance after a year under the interest.
+    Call the rate Rate per cent on the screen.
+
+| Statement | What it does |
+|---|---|
+| The screen shows the X, the Y and the Z. (also: The screen of a NAME shows ...) | these values first, in this order; the others follow |
+| Put the X beside the Y. | X stands on Y's line, in the right half |
+| Put the X under the Y. | X comes straight after Y |
+| Call the X TEXT on the screen. | the label of X; the letters stay as written |
+| The title of the screen is TEXT. | the first line |
+
+* Without these lines every value has a line of its own, in the order the
+  engine met it, and the fields stand after the longest label.
+* A label that has no room is cut, and the report says so and how to say a
+  shorter one.
+* The test reads each value at its own line and column.
+* The Screen Designer's own reader (oorexx_screen_designer, plugins/screens) is
+  a second referee: bin/screen_check.rex gives it the derived display file,
+  and with "picture" draws the screen as the designer sees it. It found three
+  labels that ran into their fields in screens that AlchemyOS4 had shown
+  without complaint; the layout now makes room.
+* Not done: a screen for anything but the 5250 (the Screen Designer also has a
+  BMS target for the 3270); more than two values on a line; a list of rows.
+
+## Objective-C (language "objc")
+
+    rexx bin/plan42.rex examples/full.p42 OUT objc run
+
+One .m file for a package, in Apple's style: a value is a property, a kind is
+a subclass, an action is a method that answers BOOL and gives its reason
+through NSError **, a named single thing is a class method that answers the
+shared instance, a worked-out value is a readonly property, and a thing made
+with a value outside its limits is not made (the initializer answers nil).
+
+The test is a main() in the same file and runs on the estate's own
+Objective-C interpreter (oorexx_objc_interpreter 0.6); nothing is compiled.
+Every example passes there, kinds, fees, named things, dates, backing and
+worked-out values included.
+
+* The day is always given to an action that has a date; Objective-C has no
+  default for a value that is left out.
+* Not done: an action on two things.
+
+## The same facts as business rules (language "rules")
+
+    rexx bin/plan42.rex examples/full.p42 OUT rules run
+
+One decision endpoint for each action of each class, as a declaration for
+oorexx_cornerman_rules over the rule engine oorexx_business_rules (ChatGPT):
+
+* fields: each value the action reads, with its limits from the statements;
+* outputs: `permitted` (PERMITTED or REFUSED), `because` (every rule that
+  refused), and `new_X` for each value the action changes;
+* rules: one FEEL rule for each rule of the statements. A table of fees and
+  "before the date" are derived names (`fee`, `due`) that the other rules read;
+* `otherwise`: PERMITTED when no rule speaks.
+
+So a rule said once in a sentence is the same rule in Python, ooRexx, RPG III
+and in a decision endpoint that a web page or an agent can ask.
+
+The test replays the cases that came from running the facts through the
+engine's own RulesDecide and compares the answer and each new value. For
+examples/full.p42: 9 endpoints, 45 cases, 69 checks, all agree. The engine's
+own check (bin/rules.rex check) says COMPATIBLE for all 9.
+
+* The limits of a given value are on its field, so the engine refuses a
+  request outside them itself; there is no rule for them.
+* The engine's FEEL profile has no rounding. A fee is not rounded in the
+  declaration; the test allows 0.006.
+* A decision endpoint decides; it does not change another thing. A fee paid to
+  a named thing is left out, and the report says so.
+* Not done: an action on two things; worked-out values; publishing the
+  declarations to a running Cornerman.
+
+## The progress log
+
+    ESTATE_PACKAGES=/path/to/packages rexx bin/plan42.rex PLAN.p42 OUT rpg3 run
+
+The run is never a black box. bin/plan42.rex logs each stage, and each derived
+test when it starts and ends, through the estate's logging framework
+(ToolProgress of oorexx_logging_stream_target 0.1 over oorexx_logging 0.7), to
+the error stream:
+
+    20261230T18:47:33.821671 INFO  plan42: testing python3: python3 test_bank_account.py
+
+The report on the output stream is unchanged, so programs that read it still
+work. Where the framework is not reachable the lines are plain text and the
+first line says so. PLAN42_QUIET=1 turns the log off.
+
+## Doubts the engine answers
+
+A model that is not sure how a shape behaves had to guess. Now it can ask, in
+the text, and the report answers from the facts:
+
+    Does a credit card permit cash withdrawals?
+    What does a transfer do in a bank account?
+    What does a credit card hold?
+
+* "Does a NAME permit ACTIONS?" answers Yes, or No with the line that says so.
+* "What does a ACTION do in a NAME?" answers every change in order, the fee and
+  who gets it, a "before the date" part, and every rule the action is checked against.
+* "What does a NAME hold?" answers each value, its kind, and its start.
+* Any other doubt is answered "I cannot answer this", with the three it can.
+* A doubt adds no fact. It never stops derivation.
+
+## Reading the thinking (bin/thinking.rex)
+
+    rexx bin/thinking.rex TRACE OUT.p42 [ANSWER.p42]
+
+Takes the statements a model quoted to itself in its thinking. A quoted text
+counts when it has a known shape, read after the statements already meant. The
+first word of the sentence around it says what it is: Could, Maybe, Hmm, But,
+If, Or mean an option that was weighed; anything else means a statement.
+
+On DeepSeek's thinking (examples/traces/deepseek_thinking.txt, 270 lines, 203
+quoted texts): 37 of the 38 lines of its answer are in the thinking, word for
+word. Four statements that are not in the answer also came out: three examples
+quoted from the prompt, and one option it turned down. The order is the order
+of last mention, which is not an order that can be derived. So the thinking
+holds the program, and the model's "meant" and "weighed" are not yet marked
+well enough to take it without the answer.
+
+A line of the thinking that is itself a statement counts as a line of a draft.
+On a second trace (examples/traces/second_run_thinking.txt, the same task with
+the corrected prompt, 168 lines) the model wrote its whole draft out in the
+thinking: all 38 lines of the answer are there, word for word.
+
+Both traces spend the largest part of their words on one thing: where to say
+"bankprofits is a bank account". The engine does not need it before its use; a
+text with that line last passes every test. The rule in the prompt cost the
+thinking and bought nothing, and the prompt now says so.
+
+## A value worked out from other values
+
+    The interest is the balance times the rate divided by 100.
+    The bonus is 5 percent of the interest plus 1.
+    The balance after a year is the balance plus the interest plus the bonus.
+
+* The steps are taken in the order written, left to right. The picture in
+  clarify.txt shows the formula with brackets, so the author can see the order.
+* A worked-out value may use another worked-out value.
+* Rounding: to the decimal places said for the value ("The interest is a
+  number ... with 2 decimal places."), or 2. When the formula has times,
+  divided by or percent, how to round is a numbered point (a half up, or down).
+* Python: a property. ooRexx: a method. Both are read like a stored value.
+* RPG III: a field on the screen, worked out before each showing in a work
+  field of 15 digits with 5 decimal places, then moved with half adjust.
+* The tests read each worked-out value after each action; the expected value
+  comes from running the facts.
+* A start value may now have a decimal point (3.75).
+* Java and C leave the class out, and say so.
+* Not done: brackets said by the author; a value worked out from the values of
+  many things (a total); dividing by a value that is zero is not refused.
+
+## Backed by another thing
+
+    Make me a class line of credit in the package bank.
+    A line of credit has a credit limit.
+    A credit card is backed by a line of credit.
+    The balance must not go under the credit limit of the line of credit.
+
+* The other class must be made first. If not, the reader asks.
+* Python and ooRexx: the constructor takes the other thing and refuses anything
+  that is not one; the rule reads `self.line_of_credit.credit_limit`.
+* RPG III: the other thing has no screen of its own here; each of its number
+  values is a field that is typed on the holder's screen.
+* The tests give the backing thing a value of its own (-60 where the holder's
+  own limits are -100), so a test shows which of two limits refused.
+* Java and C leave the class out, and say so.
+* Python: the refusal class of a package is now in a file of its own
+  (rule_broken.py), so a class that reads two other classes has one refusal class.
+* Not done: an action that changes the backing thing; more than one thing of
+  the other class (a list).
+
+## A date
+
+    The no withdrawals date is a date.
+    Before the no withdrawals date, withdrawals have the balance deducted the value of early withdrawal fee.
+    Early withdrawal fee will be added to the balance of bankprofits.
+
+* The action works out what is due: the fee on a day before the date, 0 on
+  the date and after. Rules are checked against the amount plus what is due.
+* When nothing is due, nothing is paid to the named thing.
+* Nobody said what day it is. Python and ooRexx take the day of the clock,
+  unless the caller gives a day; the RPG III screen has a TODAY field that is
+  typed. The report says so under OPEN.
+* A date is a number, year month day (20270630). It is not checked to be a
+  real day of the calendar.
+* The tests give the day: two turns on the day before the date, the rest on the date.
+* Not done: "does not permit ACTIONS before the D".
+
+## Kinds
+
+A kind of thing is one fact; each language gives it its own shape. In
+Python and ooRexx it is a subclass, and the action that does more is
+written again in it, with every rule checked against all that the action
+now takes. In RPG III there are no classes: the screen of the thing gets a
+field KIND, the kind's own number fields and the other thing's field are on
+the same screen, and each action branches on KIND. Java and C say that
+kinds are not derived yet.
+
+## RPG III with a display file (emitter rpg3)
+
+One thing with actions becomes one screen. Its number fields are shown; a
+field given when the thing is made can be typed over. Each value an action
+is given is an input field. Each action is a function key from F6. Each rule
+is a message on line 22, switched by an indicator. A limit on a value gives
+the field's length and decimal positions, its RANGE at the display and its
+edit code. Names are cut to the 6 characters RPG III allows. Every DDS and
+RPG line is laid out by column, and a long constant is carried on with `-`.
+
+The derived test attaches the library to AlchemyOS4 (oorexx_as400_platform
+0.1-dev42, used as it is), calls the program, types into the screen and reads
+it back. Run it with REXX_PATH reaching the platform:
+
+    rexx bin/plan42.rex examples/bank3.p42 OUT rpg3 run
+
+## A list of things, and where it is kept (dev7)
+
+    I keep a list of NAMES.
+    I can add a NAME to the list.
+    I can change a NAME in the list.
+    I can remove a NAME from the list.
+    The newest NAME comes first.      (or: The oldest NAME comes first.)
+    The list is in the order of the X.
+    The list is kept.
+    The screen shows the list of NAMES.
+    The X is text from LOW to HIGH letters.
+    A NAME remembers the day and the time it was added.          (dev9)
+    After I add | change | remove a NAME the screen says TEXT.   (dev9)
+
+More than one list (dev11; python3 and oorexx):
+
+    A NAME belongs to a OTHER.
+    The screen shows how many NAMES a OTHER has.
+    I can find a NAME by the X.
+    A NAME is marked on the screen when the X is over | under N.
+
+Every action of the class can be done to a thing in the list, and the list
+keeps the change (dev9; python3 and oorexx).
+
+The author says that there is a list and that it is kept. The author does
+not say how. Each language keeps it in the way that is usual where it lives:
+
+| language | storage | what is derived |
+|---|---|---|
+| python3 | SQL | a table and a list class that run on sqlite3 (standard library) or on a MySQL server, `schema.sql`, `schema_mysql.sql`, and a web page when the screen shows the list. On the estate the MySQL server is Ringer (msqlshim over NoSQLServer) |
+| oorexx | a file | one line for each thing, its number first, a tab between the values; the first line holds the next number |
+| rpg3 | records | a physical file with a key, a second one with one record for the next number and the count, a display file, and a program that works on one record at a time: WRITE, CHAIN, UPDAT, DELET, SETGT, READ |
+
+In every one of them each thing gets a number when it is added, a number is
+never used twice, to add or to change a thing checks the limits of its
+values, and a thing that is not there cannot be changed or removed. The
+derived tests check exactly that, and for a kept list they stop and start
+again and read the list back.
+
+When nobody said the order, or whether the list is kept, the plan has a
+point to clarify for each; choice 1 is oldest first and not kept.
+
+A limit is said once and lands three times. "The name is text from 1 to 100
+letters." is the width of the column or field, the `maxlength` of the input
+on the web page, and the check when the thing is made. RPG III holds a text
+of 256 letters at most; a longer one is 256 there and the report says so.
+
+Try it:
+
+    rexx bin/plan42.rex examples/i_love_cats.p42 OUT python3,oorexx,rpg3 run
+    P42_MYSQL=127.0.0.1:33306:p42_test rexx bin/plan42.rex examples/i_love_cats.p42 OUT python3 run     (with Ringer on that port: the same steps on both databases)
+    python3 OUT/python3/cats/cat_web.py        (then http://127.0.0.1:8000)
+
+`docs/PROMPT_I_LOVE_CATS.md` is the prompt for a model; the reference answer
+is `examples/i_love_cats.p42`.
+`docs/PROMPT_CAT_SHELTER.md` is the harder one: the brief leaves the names,
+limits, actions and rules to the model. My own answer is `examples/shelter.p42`.
+
+## Not done in this first go
+
+* More than one base for a kind; kinds in Java and C; classes that hold
+  others (a bank account has transactions), loops, text operations.
+* Reading existing code back into statements (the harvest direction).
+* Emitters beyond python3, Java, C, ooRexx and RPG III. COBOL 68 for
+  AlchemyOS3xx is next.
+* A call to the Intention Service itself.
+* A step that is refused after an earlier step changed something is not
+  undone.
