@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+@interface Rec:NSObject{ int _raw; } @property(nonatomic,copy) NSString*name; @property(nonatomic) double w; @property(nonatomic,readonly) NSInteger total; @end
+@implementation Rec -(NSInteger)total{ return 7; } -(void)go{} @end
+int main(){ @autoreleasepool{ unsigned n; objc_property_t*p=class_copyPropertyList([Rec class],&n); NSMutableArray*a=[NSMutableArray array]; for(unsigned i=0;i<n;i++)[a addObject:[NSString stringWithFormat:@"%s:%s",property_getName(p[i]),property_getAttributes(p[i])]]; free(p); for(NSString*s in [a sortedArrayUsingSelector:@selector(compare:)]) puts(s.UTF8String); Rec*r=[Rec new]; r.name=@"nm"; Ivar v=class_getInstanceVariable([Rec class],"_name"); puts([object_getIvar(r,v) UTF8String]); object_setIvar(r,v,@"other"); puts(r.name.UTF8String); puts(ivar_getTypeEncoding(v)); Method*m=class_copyMethodList([Rec class],&n); NSMutableSet*q=[NSMutableSet set]; for(unsigned i=0;i<n;i++)[q addObject:NSStringFromSelector(method_getName(m[i]))]; free(m); puts([[[q.allObjects sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@" "] UTF8String]); } return 0; }

@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+@interface NSNumber(Rom) -(NSString*)roman; @end @implementation NSNumber(Rom) -(NSString*)roman{ static const struct{ int v; const char*s; } t[]={{1000,"M"},{900,"CM"},{500,"D"},{400,"CD"},{100,"C"},{90,"XC"},{50,"L"},{40,"XL"},{10,"X"},{9,"IX"},{5,"V"},{4,"IV"},{1,"I"}}; int n=self.intValue; NSMutableString*r=[NSMutableString string]; for(size_t i=0;i<sizeof(t)/sizeof(t[0]);i++) while(n>=t[i].v){ [r appendFormat:@"%s",t[i].s]; n-=t[i].v; } return r; } @end
+@interface NSString(Rom) @property(readonly) NSInteger arabic; @end @implementation NSString(Rom) -(NSInteger)arabic{ NSDictionary*d=@{@"I":@1,@"V":@5,@"X":@10,@"L":@50,@"C":@100,@"D":@500,@"M":@1000}; NSInteger t=0,p=0; for(NSInteger i=(NSInteger)self.length-1;i>=0;i--){ NSInteger v=[d[[self substringWithRange:NSMakeRange(i,1)]] integerValue]; t+=v<p?-v:v; p=v; } return t; } @end
+int main(){ @autoreleasepool{ for(NSNumber*n in @[@1994,@49,@3888]) printf("%s %ld\n",n.roman.UTF8String,(long)n.roman.arabic); } return 0; }

@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+struct B{unsigned a:3; int b:5; char c;}; struct C{int x:20,y:20; long z:3; short s:9;}; struct D{char c; int:0; char d; unsigned e:1;}; union U{int a; unsigned b:3; short c[3];}; struct E{unsigned a:3; unsigned :4; unsigned b:26;}; struct F{BOOL b:1; int k;}; struct G{unsigned long q:40; unsigned r:20;unsigned char u:3;};
+@interface T:NSObject -(int)a:(const char*)x b:(double)y; @end @implementation T -(int)a:(const char*)x b:(double)y{return 1;} @end
+int main(){ printf("%s %s %s %s %s %s\n",@encode(const int),@encode(const char*),@encode(char*),@encode(int*),@encode(const int*),@encode(NSRange)); printf("%zu %zu %zu %zu %zu %zu %zu\n",sizeof(struct B),sizeof(struct C),sizeof(struct D),sizeof(union U),sizeof(struct E),sizeof(struct F),sizeof(struct G)); printf("%s %s %s %s\n",@encode(id),@encode(NSString*),@encode(void(^)(int)),@encode(int[4])); return 0;}

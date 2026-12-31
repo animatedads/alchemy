@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+@interface V : NSObject @property NSRect r; @property NSRange g; @property int n; @end
+@implementation V @end
+@interface W : NSObject @end @implementation W - (void)observeValueForKeyPath:(NSString *)k ofObject:(id)o change:(NSDictionary *)c context:(void *)x { NSRange a = [c[NSKeyValueChangeOldKey] rangeValue], b = [c[NSKeyValueChangeNewKey] rangeValue]; printf("%s %lu %lu\n", k.UTF8String, (unsigned long)a.length, (unsigned long)b.length); } @end
+int main() { @autoreleasepool { V *v = [V new]; v.r = NSMakeRect(1, 2, 3, 4); NSValue *b = [v valueForKey:@"r"]; printf("%.0f %.0f\n", [b rectValue].size.width, NSMaxX([b rectValue])); [v setValue:[NSValue valueWithRect:NSMakeRect(5, 6, 7, 8)] forKey:@"r"]; printf("%.0f\n", v.r.origin.x); [v setValue:[NSValue valueWithRange:NSMakeRange(2, 9)] forKey:@"g"]; printf("%lu\n", (unsigned long)v.g.length); W *w = [W new]; [v addObserver:w forKeyPath:@"g" options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:NULL]; v.g = NSMakeRange(0, 1); [v removeObserver:w forKeyPath:@"g"]; } return 0; }

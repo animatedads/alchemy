@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#import <objc/runtime.h>
+#include <stdio.h>
+@interface Timer2 : NSObject @property (nonatomic, copy) void (^tick)(Timer2 *t); @property int n; @end @implementation Timer2 - (void)dealloc { printf("dealloc\n"); } - (void)fire { if (_tick) _tick(self); } @end
+static NSArray *makers(void) { NSMutableArray *a = [NSMutableArray new]; for (int i = 0; i < 3; i++) { __block int c = i; [a addObject:[^{ return c += 10; } copy]]; } return a; } typedef int (^IB)(void);
+int main(void) { @autoreleasepool { NSArray *m = makers(); IB b = m[1]; b(); b(); printf("%d %d\n", b(), ((IB)m[2])()); @autoreleasepool { Timer2 *t = [Timer2 new]; __block int total = 0; t.tick = ^(Timer2 *me) { total += ++me.n; }; [t fire]; [t fire]; printf("%d\n", total); __weak Timer2 *w = t; t.tick = ^(Timer2 *me) { printf("%d\n", w.n); }; [t fire]; } int (^sum)(int, ...) = ^(int n, ...) { va_list v; va_start(v, n); int s = 0; while (n--) s += va_arg(v, int); va_end(v); return s; }; printf("%d\n", sum(3, 1, 2, 3)); struct { int x; int (^f)(int); } s = { 5, ^(int y) { return y * y; } }; printf("%d\n", s.f(s.x)); void (^__block rec)(int) = nil; rec = ^(int n) { if (n) { printf("%d ", n); rec(n - 1); } else printf("\n"); }; rec(3); rec = nil; } return 0; }

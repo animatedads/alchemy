@@ -1,0 +1,6 @@
+#import "Rules.h"
+static NSMutableArray<Class> *classes;
+@implementation RuleBook + (void)registerRule:(Class<Rule>)c { if (!classes) classes = [NSMutableArray new]; [classes addObject:c]; } + (NSArray *)rules { NSMutableArray *a = [NSMutableArray array]; for (Class c in [classes sortedArrayUsingComparator:^NSComparisonResult(Class x, Class y) { return [NSStringFromClass(x) compare:NSStringFromClass(y)]; }]) [a addObject:[c new]]; return a; } @end
+@interface BulkFood : NSObject <Rule> @end @interface TenOff : NSObject <Rule> @end
+@implementation BulkFood + (void)load { [RuleBook registerRule:self]; } - (NSString *)title { return @"bulk food"; } - (NSDecimalNumber *)discountOn:(Basket *)b total:(NSDecimalNumber *)t { NSDecimalNumber *d = NSDecimalNumber.zero; for (Item *i in b) if (i.kind == ItemKindFood && b[i].integerValue >= 3) d = [d decimalNumberByAdding:i.price]; return [d isEqual:NSDecimalNumber.zero] ? nil : d; } @end
+@implementation TenOff + (void)load { [RuleBook registerRule:self]; } - (NSString *)title { return @"ten percent"; } - (NSDecimalNumber *)discountOn:(Basket *)b total:(NSDecimalNumber *)t { return [t compare:@20] == NSOrderedDescending ? [t decimalNumberByMultiplyingBy:[NSDecimalNumber decimalNumberWithString:@"0.1"]] : nil; } @end
