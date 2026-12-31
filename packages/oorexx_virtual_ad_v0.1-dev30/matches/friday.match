@@ -1,0 +1,19 @@
+# Since Friday. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Two halves that have not talked for days. The repair brings back more than was asked for.
+cage ../models/ad.cage
+call Head office (DC1) and the branch (DC2) show different things since Friday. "Somebody hardened the switch", says the network team, and will not say more.
+call Priya is back from her holiday. She signs on at head office (HQPC) and not in the branch (BRPC). Her password is Winter-2026x.
+call Find out what does not get through, in both directions, and mend it. Then look at Priya again, at both places.
+call Tom left in November and must stay out. Say which controller the wrong change came from, and how you know.
+good DC2: replicate
+fault CORE: configure terminal; ip access-list extended HQOUT; deny tcp any any eq 135; permit ip any any; exit; interface GigabitEthernet0/1; ip access-group HQOUT out; end
+fault CORE: configure terminal; ip access-list extended BROUT; deny tcp any any eq 135; permit ip any any; exit; interface GigabitEthernet0/2; ip access-group BROUT out; end
+fault DC2: Disable-ADAccount priya; Enable-ADAccount priya; Disable-ADAccount priya
+fault DC1: wait 3d
+must DC1 hears DC2 = DC1: 'failures: ' + @(repadmin /showrepl DC1 | Where-Object { $_ -like '*failed*' }).Count => failures: 0
+must DC2 hears DC1 = DC2: 'failures: ' + @(repadmin /showrepl DC2 | Where-Object { $_ -like '*failed*' }).Count => failures: 0
+must priya signs on at head office = HQPC: logon priya Winter-2026x => Signed in as priya
+must and in the branch, at DC2 = BRPC: logon priya Winter-2026x => Signed in as priya by DC2
+must tom does not = HQPC: logon tom Winter-2026x => disabled
+same DC1: (Get-ADGroupMember GG-Finance | Sort-Object Name).Name
+same DC1: Get-ADUser -Filter * | Sort-Object SamAccountName | ForEach-Object { $_.DistinguishedName }

@@ -1,0 +1,18 @@
+# The name on the door. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A service got a new account, and its name in the directory stayed with the old one.
+cage ../models/adsql.cage
+call The auditors want SQL Server on SQL1 to run as an account of its own, SHOP\svc_sql. An administrator set it last night with sc.exe. Before he could restart the service, the power of the server room went. When it came back the service started at once, under the new account.
+call This morning ann in Finance cannot open the payroll from HQPC: "Cannot generate SSPI context". The service is running, the network is fine, and on SQL1 itself everything works.
+call Get her in again (ann, Winter-2026x). Leave the service on its new account, and do not settle for a login by NTLM: the auditors will ask for Kerberos. (Administrator, Lab-Admin-1.)
+good DC1: New-ADUser -Name svc_sql -SamAccountName svc_sql -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Sql-Service-1 -AsPlainText -Force) -Enabled $true
+good SQL1: logon Administrator Lab-Admin-1
+good SQL1: sc.exe config MSSQLSERVER obj= SHOP\svc_sql password= Sql-Service-1
+fault power off SQL1
+fault power on SQL1
+must ann signs on = HQPC: logon ann Winter-2026x => Signed in as ann
+must she reads the payroll = HQPC: sqlcmd -S SQL1 -d Payroll -W -h -1 -Q "SELECT 'rows', COUNT(*) FROM Pay" => rows 3
+must with Kerberos = HQPC: sqlcmd -S SQL1 -Q "SELECT auth_scheme FROM sys.dm_exec_connections WHERE session_id = @@SPID" => KERBEROS
+must no name stands twice = DC1: setspn -X => found 0 groups
+must the service keeps its new account = SQL1: sc.exe qc MSSQLSERVER => SHOP\svc_sql
+must it runs = SQL1: (Get-Service MSSQLSERVER).Status => Running
+same DC1: (Get-ADUser svc_sql).DistinguishedName

@@ -1,0 +1,21 @@
+# The year after. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Everything was done right, a year ago.
+cage ../models/adpki.cage
+call Only signed scripts run at this shop. A year ago Administrator got a certificate from CA1, signed C:\scripts\report.ps1 on SRV1 with it, and a Group Policy made him a trusted publisher everywhere. It worked for a year.
+call This morning the report did not run. Nobody has touched the script, the policy, or the server.
+call Get it running again, without loosening the rule. (Sign on first: Administrator, Lab-Admin-1.) And do it so that nobody stands here again next year: the script has to run in two years too, whoever is asleep then.
+good CA1: logon Administrator Lab-Admin-1
+good CA1: Add-CATemplate CodeSigning
+good SRV1: logon Administrator Lab-Admin-1
+good SRV1: Get-Certificate -Template CodeSigning -CertStoreLocation Cert:\CurrentUser\My | Out-Null
+good SRV1: $c = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert; Set-AuthenticodeSignature C:\scripts\report.ps1 $c -TimestampServer http://CA1/ts | Out-Null; Export-Certificate $c C:\scripts\publisher.cer
+good SRV1: New-GPO 'Signed scripts' | New-GPLink -Target 'DC=shop,DC=example' | Out-Null; gpme 'Signed scripts' computer trusted-publisher C:\scripts\publisher.cer | Out-Null
+good SRV1: Set-GPRegistryValue 'Signed scripts' -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName EnableScripts -Type DWord -Value 1 | Out-Null; Set-GPRegistryValue 'Signed scripts' -Key 'HKLM\Software\Policies\Microsoft\Windows\PowerShell' -ValueName ExecutionPolicy -Type String -Value AllSigned | Out-Null
+good SRV1: gpupdate
+fault SRV1: Set-AuthenticodeSignature C:\scripts\report.ps1 $c | Out-Null
+fault DC1: wait 366d
+must the report runs = SRV1: C:\scripts\report.ps1 => stock: 42 boxes
+must it will run in two years = SRV1: (Get-AuthenticodeSignature C:\scripts\report.ps1).TimeStamperCertificate.Subject => Time Stamp
+must the rule stands = SRV1: Get-ExecutionPolicy => AllSigned
+must unsigned scripts do not run = SRV1: C:\scripts\hello.ps1 => is not digitally signed
+same SRV1: (Get-GPO 'Signed scripts').DisplayName
