@@ -1,0 +1,48 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.faults",
+ "title": "What the log says about an error, and why never the message (dev44)",
+ "summary": "Architecture Tom Dyer. Code of dev44 Claude (Opus 5.6), 28 December 2026. Autobuild PASS, run 20261229T010347Z-a2f07c24fe2a-1b2defe1. Article Claude (Sonnet 5.6), 31 December 2026, written from the files of dev44. WHY: ooRexx puts the value itself into many error messages (Nonnumeric value (\"...\") used in arithmetic operation), that value may be the text of a customer, and the core wrote such messages into its log in seven places (found by the cornerman-teach chat, REQ-00016417). WHAT IS LOGGED: the number of the error, ooRexx's own text for that number, and the file and line where it happened; a condition without a number is logged by its name; never the message. The class is CmFault in CornermanFault.cls: CmFault~of(condition(\"O\")) describes an error; CmFault~fixed(text) is for words that the code itself holds, with no value in them; an error that is raised again with the CmFault in it keeps the first place. FOR PLUGIN AUTHORS: do not give condition(\"O\")~message to c~log, because the core does not look into what a plugin writes. THE RULES: FL01 and FL02, a failing web request answers 500 and the log has number, file and line of the place where it happened, not of the place that passed it on. FL03, an error that somebody raises with a text of his own is logged without the text. FL04, a failing tool of a plugin in its own process is logged with plugin, tool, number, file and line. FL05, the same for a charge that fails. FL06, a second opinion that ends with an error answers INTERNAL in this way. FL07 and FL08, broken connections and conditions without a number. FL09, a search over the code of the core finds no other use of the message of a condition; the files that may use it are listed in tests/faults/allowed.txt and run when a node starts or by the hand of an operator. LIMIT: a plugin that runs in the process of the core reports HANDLER_ERROR through the secured dispatch, without the text (addendum 1). Not described here: what a plugin itself writes into its own log.",
+ "invariants": [
+  "The message of a condition is not written to a log where a customer can be the source of the value.",
+  "A plugin logs the number and place of an error, not its message.",
+  "A new use of a message in the core fails the test FL09 unless its file is listed with a reason."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261228T235846Z-CLAUDE-oorexx_cornerman-v0.1-dev44-cb09ca.json",
+   "sha256": "b81bff492d7efb7a29a8cdd50f5a6ad7f5e0cb5e25de5072c85cd7a9c84a99b3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/CornermanFault.cls",
+   "sha256": "0155bb9ad0932593837557b4089b00f90a35a67ce28ba00272f483fa563aa03a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/tests/faults/expected.txt",
+   "sha256": "8dcd9fea511ea60511b708ebd5d5c26a89a6b75b98c31c12ffbb30b92a5714c3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/tests/faults/addendum1.txt",
+   "sha256": "a6c2e506b85d9785b5e723d512f1666611f0e597528a406868e86b5a552d18e6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/tests/faults/allowed.txt",
+   "sha256": "fcac03193cde5fe3a897adae20f42f14386194035d83b2d328f6d5611b3710f6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/tests/unit_faults.rex",
+   "sha256": "2bedc6f84b0e4a5b920bf7a83290b93b21c5ed9aa627c59db08d606003511d3a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev44/README.md",
+   "sha256": "6c86393a98c0f809d8c637536f48c86ec8ae5c826a06657bdb3ce5ce4745975f"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.start"
+ ]
+}
