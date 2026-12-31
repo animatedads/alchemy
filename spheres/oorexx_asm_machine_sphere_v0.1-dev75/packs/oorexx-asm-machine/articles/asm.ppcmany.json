@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "asm.ppcmany",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev75",
+ "title": "ppc64: a sprint does several instructions in one call of the chip",
+ "section": "architecture",
+ "summary": "Since 0.1-dev65. Code: Claude (Fable 5.2). More of the speed work Tom Dyer ordered on 29 December 2026. The loop of the machine cost about as much as an instruction on the short way; in a sprint the chip now goes on by itself.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A chip may have executeMany(instruction, max, back): it does the instruction and, where it can, those that follow, and returns how many. The machine asks for it in a sprint when there is no device and no breakpoint.",
+  "The ppc64 chip goes on only on its short way, with instructions whose plan it has met before. It stops before an instruction that is not plain, before a call, a return and a branch to itself, at the end of the program and at the limit of steps, exactly.",
+  "run and step are unchanged: one instruction, one record on the tape.",
+  "A refusal, ENDLESS_LOOP and the end of a called program are found at the same step as by run.",
+  "Measured on the same computer one after the other: a sieve with qsort and snprintf (713,707 instructions), sprint 12.6 s in 0.1-dev64, 8.7 s in 0.1-dev65, about 82,000 instructions a second.",
+  "BDZLR and its kin are on the short way."
+ ],
+ "procedure": [
+  "Use machine~sprint(limit) where the tape is not needed.",
+  "Use machine~run or machine~step where every step must be recorded.",
+  "Set cpu~shortWay = .false to compare with the general way."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/src/Ppc64.cls",
+   "sha256": "af33728726910b3f507ec4bc6823e6560d25a2f659738bc202b0a21da45abae5",
+   "claim": "executeMany, quick, mayFollow"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/src/AsmMachineCore.cls",
+   "sha256": "321fc2dac5cfaace4e83ee4cfc420c9559b1e5afe7a83134030526af6e02bbd2",
+   "claim": "sprint"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/tests/test_ppc_quick.rex",
+   "sha256": "c2ec949e2b6da51c0f5410f0de9454b6ca6886d47de80d294895d07218192f3b",
+   "claim": "18 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

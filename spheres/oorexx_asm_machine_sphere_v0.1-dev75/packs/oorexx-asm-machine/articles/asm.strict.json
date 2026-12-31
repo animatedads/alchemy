@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "asm.strict",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev75",
+ "title": "ILE RPG: nothing in the columns is passed over; the columns under a refusal; %DEC of characters; keys that go down",
+ "section": "start",
+ "summary": "Since 0.1-dev43, from the replay of the 84 sources that Haiku 5.5 and Sonnet 5.6 wrote in the Cornerman trial of 27 December 2026 (REQ-00016129), and asked for by the AS/400 platform (REQ-00016095). A translator that passes over what it does not expect makes a program that hangs; a refusal that shows the columns lets a small model mend its line.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "An operation that takes no result field and sets no indicator (IFxx, DOWxx, DOUxx, WHENxx, IF, DOW, SELECT, ELSE, the END family, ITER, LEAVE, EXSR, BEGSR, ENDSR, GOTO, TAG, MONITOR) refuses what stands in those columns and says how an indicator is tested. SETON, SETOFF and COMP keep their indicators. RPG III has the same, with its columns",
+  "A refusal of a calculation in fixed form has in its hint the columns as IBM's editor heads them, CL0N01Factor1+++++++Opcode&ExtFactor2+++++++Result++++++++Len++D+HiLoEq, and the line under them",
+  "%DEC, %DECH, %INT and %INTH of characters by IBM's rules: blanks anywhere, a sign before or behind, one decimal point that is a period or a comma; anything else, and blanks alone, is status 105; too many whole digits is status 103",
+  "DDS of a display file: CAnn and CFnn without a response indicator are valid keys; control comes back and no indicator is set. In the marker such a key has the indicator 00",
+  "DDS of a physical file: DESCEND on a key field. The key word in FILES gets a D behind its type, as 2.3.SD, agreed with the AS/400 platform. READ, READE, READP, SETLL, SETGT and CHAIN go by it. IBM's values of page 71 come as 99 98 97 20 0 -98",
+  "tests/witness/cornerman_sources.rex DIRECTORY [expected] runs the sources of oorexx_cornerman_rpg_sources: made or refused, and whether a made program ends. On 0.1-dev43: 10 made, 64 refused, none runs for ever. More made is not better: most of the sources are wrong",
+  "Not modelled: the extender (E), %KDS, INFDS (so a program cannot ask which key without an indicator was pressed), ABSVAL, DIGIT, ZONE",
+  "Not looked at: entries that are passed over in specifications other than calculations"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_strict.rex",
+  "CORNERMAN_SOURCES=<package> sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/src/IbmRpg.cls",
+   "sha256": "cc196fd3f8dbffa83c571a307afefc3c1b7388607ab8ff0aca748348cf759843",
+   "claim": "RpgTranslator: unused, noResult, xCharNumber, the ruler in translate, fileOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/src/IbmDds.cls",
+   "sha256": "63f4272d8692684cd17b4a2b74fbb170d882bd667e3ee3192c570427977bf4bf",
+   "claim": "DdsDisplay: keysOf; DdsFile: DESCEND, down, marker"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/src/IbmMi.cls",
+   "sha256": "5b1458597d98c546a7bc78ae8574ef22a8843de8046221eb5f8d3041b7493c7f",
+   "claim": "MiCpu: comparable with D; keys with the indicator 00"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/tests/witness/cornerman_sources.rex",
+   "sha256": "b4bcca54036c33fa545ec72ae395479fee83b93ed04e42d38d02a19278e54ab6",
+   "claim": "the tool"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/tests/data/cornerman_sources.expected",
+   "sha256": "eb7257c1c0033277624b732d476822189f4cada69995f7d9aa4cf8c824032072",
+   "claim": "what each of the 84 sources does"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev75/tests/test_rpg4_strict.rex",
+   "sha256": "65c41470774e9f1480ba73d831e84ea28501194fa33e8fabb38a499c1b51242b",
+   "claim": "39 checks then, 47 since 0.1-dev57"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
