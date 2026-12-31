@@ -1,0 +1,76 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.outside",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Second opinions that reach the provider: outside=LIVE, the egress and outsidecheck (dev30)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261223T015733Z-dd431ce0a5c2-e48bcb92. Expectations sealed before code (REQ-00014147): OU01-OU17, PV09. THE GAP: up to dev29 cornerman.rex gave every node the test transport (ShRecordedTransport), so no confirmed second opinion could reach a provider. CONFIG: outside=LIVE; outsideca (a PEM file of CAs, required); outsidetimeout (180 s, for each read or write); outsidecalls (8 at once); outsidebridge. Without outside=LIVE, opinion.prepare and opinion.send answer OUTSIDE_OFF. HOW: all service work runs on one activity (dev25) and a provider may take minutes. opinion.send marks the quote DISPATCHED on disk and answers at once. CmEgress makes the call on an activity of its own with oorexx_api_client_v0.4.1 (ChatGPT; used, not changed; HTTP/1.1, no redirects) and touches no database. The owning activity records the answer on its next turn through receive (dev22). The model asks opinion.status. STATES: SENT holds the reply text as testimony. FAILED NOT_SENT: nothing reached the provider. FAILED PROVIDER_ERROR n: the provider refused. UNCERTAIN: the request may have reached the provider and may have been billed but no whole answer came (time limit, cut connection, an answer that is not JSON, a service that stopped during the call); it is never sent again. MONEY: the day cap counts DISPATCHED and UNCERTAIN quotes at their estimate and is checked again at send. COMMAND: rexx cornerman.rex outsidecheck --config FILE makes one TLS connection to each provider in providers.src, sends no request and no key, and exits 0 when all pass. LIMITS: no real provider was called; neither the workspace nor Autobuild can reach one. The tests use a loopback provider with a scratch CA. The first real call will be on a node with a real key. A slow drip of bytes can hold a call for longer than outsidetimeout.",
+ "invariants": [
+  "A quote is marked DISPATCHED on disk before anything can leave the node, and is sent at most once.",
+  "The egress never touches a database; the activity that owns the service records every outcome.",
+  "No log line holds the key, the packet, the reply or the provider error text.",
+  "A call whose fate is unknown is UNCERTAIN, never FAILED."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T015220Z-CLAUDE-cornerman-dev30-r2-7c048c.json",
+   "sha256": "3a3a95147ecfbc825ee56b68c32350849cb7fadfdfa5b730f39642b1318ffcb1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/CornermanEgress.cls",
+   "sha256": "f0d7ab400b292590febfd2e8555d8a6a85f992c4151d870d1523c3b8d17b3b7b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/SleeperHoldOpinion.cls",
+   "sha256": "af460e270406d776e94b66c7b77f36cc9a7ff550793db4702b396c55f8ae32a3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/CornermanService.cls",
+   "sha256": "50525974d0f97bf969f063ad5cfe7f0d24eec5be6dc0e7140b0eb962e9b2f5ac"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/CornermanListener.cls",
+   "sha256": "e072b00d7d7b5f6d26277d8a72db3deb6881798e678cd4e989f84e3cf19d4397"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/CornermanSelfTest.cls",
+   "sha256": "39d74e5324fd00a2bb082584bd5224b936b90cfd24ed077a7dc4fc00abe88a11"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/cornerman.rex",
+   "sha256": "54dfc802d2e5fc0560d7e0f9ef65740c0d1f44a3035fb1efdb23f22adf2088d7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/tools/mi/MANIFEST.txt",
+   "sha256": "98fd6b675271480e97a60722efaa5716a19aa2be32aaceda63a2bb0e1765dca9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/tests/outside/expected.txt",
+   "sha256": "44119bcdaaf8aa8b480d5920cd0f44cb76a0cb91db6ac0c4e670b09242e19291"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/tests/outside/SEAL.sha256",
+   "sha256": "d2ecd974488a1bf7a62bc16f2d863e2c9bd33ebf6cc0fe3c16000088f386b363"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/tests/unit_outside.rex",
+   "sha256": "041aec9cbf411939a12979c971a92f898453f11d07243b6496111105f0ae9cca"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/tests/outside_fixture.rex",
+   "sha256": "9274788b3ec125d9abbe87dbd74846a7f77772d0c0d99059e8f784f0426fd016"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev30/README.md",
+   "sha256": "e5aef2b6775241db958731e7968be8d643a64012b334c660c05fb0d1d8bcb6c8"
+  }
+ ],
+ "related": [
+  "cornerman.listener",
+  "cornerman.mi",
+  "cornerman.clientmeta",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
