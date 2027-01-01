@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "asm.rpg92",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev93",
+ "title": "RPG: types, structures, procedures and files of ILE RPG",
+ "section": "architecture",
+ "summary": "Since 0.1-dev92. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Dates, forms, floating point, powers and XML-INTO are worked out by the runtime program MIRPGRT, which IbmMi.cls gives to IbmRpgRun.cls. The translator puts operands into one block of 700 bytes and calls it.",
+  "A data structure has its real layout: a varying subfield is 2 bytes of length and its characters, and an array of structures is one piece.",
+  "An array expression is worked out element by element: the attribute each of the translator holds the variable with the place.",
+  "P, PR and PI lines of the fixed form become the statements of the free form that say the same (IbmRpgFree.cls, taken).",
+  "An error that leaves a procedure is status 202 for its caller, as on IBM i."
+ ],
+ "procedure": [
+  "Before dev92 the caller of a procedure saw the status of the error itself: a program that waits for 102 there must wait for 202.",
+  "An INFDS subfield at a place that has no meaning here is refused by name, and so are UCS2, GRAPH, OBJECT, packed numbers over 31 digits, XML-SAX, DATA-INTO, DATA-GEN and multiple-device operations.",
+  "Data areas of RPG live in the state of this machine."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/src/IbmRpgRun.cls",
+   "sha256": "e5396f41d3c58d765cf1d68d217d0f5e483a681ea98d8ac334da406f1081710a",
+   "claim": "RpgRuntime"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/src/IbmRpg.cls",
+   "sha256": "7d9530e7ff2ef7af7ae87c86bb05302237d6106c105bc17666865cfc7aec0261",
+   "claim": "eachElement"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/src/IbmRpgFree.cls",
+   "sha256": "32010e6f053dd460478fda2340bd08f13f0175760d90cad132459fbe29dbe61c",
+   "claim": "taken"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/tests/test_rpg_dev92.rex",
+   "sha256": "288ac4092ea8bb0da37cf6b7369ace0b39927159a5e05ccc41600d4a8bc8fdd1",
+   "claim": "the tests"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/tests/rpg_dev92.txt",
+   "sha256": "9e98c9be9f0ceb886d395c8b816f464de2d714768a36024e2b7ed7cacec1cd93",
+   "claim": "the cases"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

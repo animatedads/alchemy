@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "asm.rpg85",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev93",
+ "title": "ILE RPG: conditional compilation, array INZ, EVALR",
+ "section": "architecture",
+ "summary": "Since 0.1-dev85. Code: Claude (Sonnet 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "/DEFINE /UNDEFINE /IF /ELSEIF /ELSE /ENDIF /EOF, with DEFINED(name) and NOT DEFINED(name); lines not compiled become empty, so line numbers stay.",
+  "INZ for a stand-alone array of the main part; EVALR into characters of fixed length. IBM i's recorded output of OpenRPG is the judge: 93 the same, 0 differ."
+ ],
+ "procedure": [
+  "/COPY, other conditions and the compiler's own names are refused by name."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/src/IbmRpg.cls",
+   "sha256": "7d9530e7ff2ef7af7ae87c86bb05302237d6106c105bc17666865cfc7aec0261",
+   "claim": "conditional, defined"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev93/tests/test_rpg_dev85.rex",
+   "sha256": "e01ecfed1365838322eeed3fef3767bd6512020c5a9be25facb7dc6dc7a72832",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
