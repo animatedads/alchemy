@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::popcount(255u)<<std::has_single_bit(64u)<<std::bit_ceil(33u)<<std::bit_floor(33u)<<std::bit_width(33u)<<std::countl_zero(1u)<<std::countr_zero(8u)<<std::countl_one(0xF0000000u)<<std::countr_one(7u)<<std::rotl(0x80000001u, 1)<<std::rotr(1u, 1); return 0; }

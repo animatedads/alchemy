@@ -1,0 +1,2 @@
+ #include <string>
+int main(){ std::cout << std::stoi("  42abc") << std::stol("-7") << std::stoul("ff", nullptr, 16) << std::stod("1e3") << std::stoi("0x1A", nullptr, 0) << std::stoi("077", nullptr, 8) << ' ' << std::to_string(42) << std::to_string(-1.5) << std::to_string(1e20) << std::to_string(true) << ' '; std::size_t pos; int v = std::stoi("12 34", &pos); std::cout << v << pos << std::atoi("9x") << std::atof("2.5e1") << '\n'; return 0; }

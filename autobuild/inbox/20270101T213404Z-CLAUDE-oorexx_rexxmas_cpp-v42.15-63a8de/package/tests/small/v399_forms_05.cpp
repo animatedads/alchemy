@@ -1,0 +1,1 @@
+int main(){ std::cout << isalpha('a') + 0 << ' ' << (isdigit('5') ? 1 : 0) << ' ' << !!isspace('\n') << ' ' << (int)isupper('a') << ' ' << (bool)islower('z'); int n = std::isalnum('9'); bool b = std::ispunct(','); std::cout << n << b; return 0; }
