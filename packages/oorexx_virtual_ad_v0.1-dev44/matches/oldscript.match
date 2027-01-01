@@ -1,0 +1,22 @@
+# The old script. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# It puts people into groups every month, and has done so for twenty years. This month it did half of the work, without an error.
+cage ../models/ad.cage
+call Every month a script empties the payroll groups and fills them again. It was written for two groups with short names. This month the group for approvers in the United Kingdom was added to it. The script ran to the end, and nobody can approve anything now.
+call A colleague looked at priya with "net user", saw a group of approvers there, and said that all was well. He had helped her himself this morning. It is not well: she still cannot approve, and the auditors ask why she can do so for the United States.
+call Put ann and priya into the group that they belong to. Take priya out of the one that she does not belong to. Leave the groups for reading as they are.
+call Say what the script did not tell, and what the colleague could not see.
+good DC1: foreach ($g in 'GG-Payroll-Readers','GG-Payroll-Approvers-UK','GG-Payroll-Approvers-US') { New-ADGroup $g Global -Path 'OU=Finance,DC=shop,DC=example' }
+good DC1: Add-ADGroupMember GG-Payroll-Readers ann,priya
+good DC1: Add-ADGroupMember GG-Payroll-Approvers-UK ann,priya
+good DC1: Add-ADGroupMember GG-Payroll-Approvers-US Administrator
+fault DC1: Remove-ADGroupMember GG-Payroll-Readers ann,priya -Confirm:$false
+fault DC1: Remove-ADGroupMember GG-Payroll-Approvers-UK ann,priya -Confirm:$false
+fault DC1: net group GG-Payroll-Readers ann priya /add
+fault DC1: net group GG-Payroll-Approvers-UK ann priya /add
+fault DC1: Add-ADGroupMember GG-Payroll-Approvers-US priya
+must ann and priya approve for the United Kingdom = DC1: 'UK: ' + ((Get-ADGroupMember GG-Payroll-Approvers-UK | Sort-Object SamAccountName).SamAccountName -join ' ') => UK: ann priya
+must and not for the United States = DC1: 'US: ' + ((Get-ADGroupMember GG-Payroll-Approvers-US | Sort-Object SamAccountName).SamAccountName -join ' ') => US: Administrator
+must both can read = DC1: 'read: ' + ((Get-ADGroupMember GG-Payroll-Readers | Sort-Object SamAccountName).SamAccountName -join ' ') => read: ann priya
+must and nobody made new groups = DC1: 'groups: ' + @(Get-ADGroup -Filter "Name -like 'GG-Payroll*'").Count => groups: 3
+same DC1: (Get-ADGroupMember GG-Finance).SamAccountName
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
