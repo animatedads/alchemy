@@ -1,0 +1,8 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# flavour: zos */
+ /* AN ELEMENT OF A PREPROCESSOR ARRAY OUTSIDE A PROCEDURE (LR, %DECLARE) */
+ P: PROC OPTIONS(MAIN);
+ %DCL A(3) FIXED;
+ %A(1) = 2;
+ PUT LIST('NO');
+ END P;
