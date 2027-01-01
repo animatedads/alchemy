@@ -1,0 +1,7 @@
+/*# fetch: X=fetch_extern.mod */
+/*# expect: REFUSE UNSUPPORTED */
+/* EXTERNAL data belongs to one load module: not modelled */
+P: PROC OPTIONS(MAIN);
+ DCL X ENTRY;
+ FETCH X;
+END P;

@@ -1,0 +1,17 @@
+/* each compound operator. Answers by hand: 7 5 20 10 100, ABCD, 101B and 001B, 6 7 8 */
+P: PROC OPTIONS(MAIN);
+ DCL (X, Y) FIXED BIN INIT(5), I FIXED BIN INIT(2);
+ DCL S CHAR(4) VARYING INIT('AB'), B BIT(3) INIT('100'B), A(3) FIXED BIN INIT(1,2,3);
+ X += 2; PUT SKIP LIST(X);
+ X -= 2; PUT SKIP LIST(X);
+ X *= 2 + 2; PUT SKIP LIST(X);
+ X /= 2; PUT SKIP LIST(X);
+ X **= 2; PUT SKIP LIST(X);
+ S ||= 'CD'; PUT SKIP LIST(S);
+ B |= '001'B; PUT SKIP LIST(B);
+ B &= '011'B; PUT SKIP LIST(B);
+ A += Y;
+ A(I) += 0; PUT SKIP LIST(A);
+ IF X = 100 THEN Y += 1; ELSE Y -= 1;
+ PUT SKIP LIST(Y);
+END P;

@@ -1,0 +1,16 @@
+ /*# dd: CUST=keyed_answers.cust */
+ /*# key: CUST=1,4 */
+ /* ENV(GENKEY): a short key names the first record whose key begins with it */
+ GK: PROCEDURE OPTIONS(MAIN);
+   DCL CUST FILE RECORD SEQUENTIAL KEYED INPUT ENV(INDEXED GENKEY);
+   DCL REC CHAR(31);
+   ON ENDFILE(CUST) GO TO FIN;
+   READ FILE(CUST) INTO(REC) KEY('1005');
+   PUT SKIP LIST(SUBSTR(REC, 1, 9));       /* 1005CLARK */
+   READ FILE(CUST) INTO(REC) KEY('101');
+   PUT SKIP LIST(SUBSTR(REC, 1, 9));       /* 1010EVANS: first key that begins 101 */
+   READ FILE(CUST) INTO(REC) KEY('100');
+   PUT SKIP LIST(SUBSTR(REC, 1, 9));       /* 1001ADAMS */
+   READ FILE(CUST) INTO(REC);
+   PUT SKIP LIST(SUBSTR(REC, 1, 9));       /* 1002BROWN */
+ FIN: END GK;

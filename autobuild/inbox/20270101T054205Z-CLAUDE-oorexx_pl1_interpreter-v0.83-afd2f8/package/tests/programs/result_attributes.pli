@@ -1,0 +1,16 @@
+ /*# flavour: zos */
+ /* RESULT ATTRIBUTES OF BUILT-INS AND MIXED EXPRESSIONS, SEEN BY THE LENGTH OF THEIR CHARACTER FORM */
+ B1: PROC OPTIONS(MAIN);
+ DCL X FIXED DEC(7,3) INIT(-1234.567), Y FIXED DEC(4,1) INIT(12.5), B FIXED BIN(15) INIT(100), F FLOAT DEC(6) INIT(2.5), I FIXED BIN(15) INIT(3), S FIXED BIN(10,3) INIT(1.125);
+ CALL T('MOD', CHAR(MOD(X,Y)));          CALL T('CEIL', CHAR(CEIL(X)));       CALL T('FLOOR', CHAR(FLOOR(X)));     CALL T('TRUNC', CHAR(TRUNC(X)));
+ CALL T('ROUND 1', CHAR(ROUND(X,1)));    CALL T('ROUND -2', CHAR(ROUND(X,-2))); CALL T('MAX', CHAR(MAX(X,Y)));     CALL T('DEC', CHAR(DECIMAL(B)));
+ CALL T('BIN', CHAR(BINARY(Y)));         CALL T('FIXED', CHAR(FIXED(F,5,2)));  CALL T('FLOAT', CHAR(FLOAT(B)));    CALL T('PREC', CHAR(PREC(X,9,2)));
+ CALL T('ADD', CHAR(ADD(X,Y,8,2)));      CALL T('MULTIPLY', CHAR(MULTIPLY(Y,Y,6,1))); CALL T('DIVIDE', CHAR(DIVIDE(Y,3,7,3))); CALL T('SIGN', CHAR(SIGN(X)));
+ CALL T('ABS', CHAR(ABS(X)));            CALL T('BIT 5', BIT(5));              CALL T('BIT Y', BIT(Y));            CALL T('BIT B', BIT(B));
+ CALL T('CHAR 5,3', CHAR(5,3));          CALL T('Y||B', Y || B);               CALL T('I||I', I || I);             CALL T('B+1', CHAR('101'B + 1));
+ CALL T('C*2', CHAR('12' * 2));          CALL T('-2**2', CHAR(-2**2));         CALL T('2**-1', CHAR(2**-1));       CALL T('F**2', CHAR(F**2));
+ CALL T('F**I', CHAR(F**I));             CALL T('Y**2', CHAR(Y**2));           CALL T('S', CHAR(S));               CALL T('I/2', CHAR(I/2));
+ CALL T('COMPARE', ('1'B = 1) || ('A' < 'AB') || ('10'B = '1'B) || (Y > X) || ('9' < 10) || ('101'B < '11') || (S = 1.125));
+ CALL T('PRIORITY', CHAR(2 + 3 * 4 ** 2 / 8 - 1)); CALL T('LOGIC', '1'B | '0'B & '0'B);  CALL T('NOT', ^'10'B || ^5);
+ T: PROC(NAME, V); DCL (NAME, V) CHAR(*); PUT SKIP EDIT(NAME, '<' || V || '>')(A, COL(12), A); END T;
+ END B1;
