@@ -1,0 +1,53 @@
+{
+ "id": "ob.waiting",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.33",
+ "title": "Scripts that do not come to an end",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); from dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "A page's program may have more to do than its script time allows; react.dev's would need about a minute here. Of a script only the microtasks run before the next script; timers and messages come after load, and each message is a task of its own. No new task begins after four fifths of the script time: the rest goes on with the next step on the page, with less time, and a notice says so. The hard limit stays behind it for a single task that is too long. A page of 50 words or more that its scripts empty is shown as it was sent, with a notice. performance.now() of a page goes on in full with timers and by a fiftieth with work, as programs that work in slices of 5 ms are made for a faster engine. A page with more than 500,000 bytes of script gets more free heap.",
+ "invariants": [
+  "react.dev, all scripts on, opened alone: 18.7 seconds and cut off by the limit with dev18, 14.9 with dev19 and left in good order; after other pages in the same process it can still meet the limit.",
+  "The engine alone runs all that waits after each script, as before; a host asks for the page's order with setTasksWait(1), setPageClockRate(n) and drainEventLoopUntil(seconds).",
+  "Date.now() is the real clock.",
+  "A program must close its browser or session at its end. A script that waits for something (await, a generator) has a thread, and without close the process stays. The programs here do it since dev20."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev38/oorexx_web_browser_v0.1-dev30/src/Browser.cls",
+   "sha256": "4ab0d36f865f1aae4f1bf6c43f38971afe39860e4a3facf41852170fda42400e"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev38/oorexx_js_engine_v0.9-dev19/src/JSInterpreter.cls",
+   "sha256": "99b53800a044cf4a3e0970adc7403533be26044d9856af3d65f6901d2d1f8a40"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev38/oorexx_web_browser_v0.1-dev30/tests/test_waiting.rex",
+   "sha256": "7d639b4732a54ac913e693de8349e2fcb1b5b874f4a67055ca92c5693b616a48"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
