@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.next",
+ "version": "0.38",
+ "sphere": "oorexx-android",
+ "title": "What follows: ooDialog and Wire on the phone, and the open items",
+ "summary": "State at 0.1-dev58 (31 Dec 2026). ooDialog has two displays in the app: the page runtime in a WebView and the native renderer (oodnative.cls); the console is always a tab beside them. Open work: the remaining differences in the suite measure (file dialog, bitmaps, menus and bars first); key press events (connectKeyPress, connectFKeyPress) are not made in the native renderer; mc.grid is not made. Four tests hang on page-only steps (DOM script, made-up pointer and key events, file drops). Wire's renderer is not started. The full plan and the rules for whoever takes over are in the package's HANDOVER.md.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Test against the ooDialog and Wire packages; do not rewrite them from this lane.",
+  "A claim that something works on a phone needs a phone."
+ ],
+ "procedure": [
+  "Read the package's HANDOVER.md before changing anything.",
+  "Anything that needs clarifying goes to the Rasen Falcon lane clarify (Tom Dyer, 31 Dec 2026); it does not replace Tom's approval."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "3ef29f647bd6c546a60ee9b31e4255b057f6b6c395666f70c70bb7a6a765e5db",
+   "member": "HANDOVER.md",
+   "claim": "The order of work and the rules."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "9ba6405d46b8cea5a27260b21a36a08eb50429ef327ce3c2c22bdd6a80f3293c",
+   "member": "README.md",
+   "claim": "One section per version."
+  }
+ ]
+}
