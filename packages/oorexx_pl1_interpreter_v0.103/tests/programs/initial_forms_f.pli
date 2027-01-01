@@ -1,0 +1,13 @@
+ /*# flavour: f */
+ /* INITIAL */
+ P: PROC OPTIONS(MAIN);
+ DCL A(6) CHAR(4) INIT((2)'AB', (2)(1)'CD', *, 'EF'), B(5) FIXED DEC(3) INIT(1, (2) (2, 3)), C(3) FIXED DEC(3) INIT(1, 2, 3, 4, 5), D(4) BIT(3) INIT((4)(1)'101'B),
+     N FIXED BIN INIT(3), E(N) FIXED DEC(3) INIT((N) 7), F(3) FIXED DEC(5,2) INIT(1.5, -2, +3E0), G CHAR(3) INIT(12), H(2,2) CHAR(1) INIT('A','B','C','D'),
+     PZ PIC'ZZ9.99' INIT(4.5), 1 S(2), 2 T CHAR(1) INIT('X','Y'), 2 U FIXED BIN INIT(1, 2), K FIXED DEC(3) INIT((N + 1) ), V CHAR(10) VAR INIT('');
+ DCL LAB(2) LABEL INIT(L1, L2), J FIXED BIN INIT(2), M(4) FIXED DEC(3) INIT((0) 9, 8, (2) *, 6);
+ A(6) = 'ZZ'; PUT SKIP EDIT(A(1), A(2), A(3), A(5))(A, X(1)); PUT SKIP EDIT(B, C)(F(3)); PUT SKIP EDIT(D)(B, X(1)); PUT SKIP EDIT(E, F)(F(6,2));
+ PUT SKIP LIST(G, H(2,1), PZ, S(2).T, S(2).U); PUT SKIP LIST(K, LENGTH(V), M(1), M(4));
+ GO TO LAB(J);
+ L1: PUT SKIP LIST('L1');
+ L2: PUT SKIP LIST('L2');
+ END P;

@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /* ALLOCATE of a structure with level numbers: the extents and INITIAL written there */
+ A: PROC OPTIONS(MAIN);
+ DCL 1 S CONTROLLED, 2 A(*) FIXED BIN(31), 2 G, 3 B CHAR(*), 3 C(2) CHAR(3) INIT('p', 'q'), (I, N) FIXED BIN(31) INIT(3);
+ ALLOCATE 1 S, 2 A(N) INIT((N) 4), 2 G, 3 B CHAR(N + 2) INIT('hello world'), 3 C; PUT LIST(DIM(A), LENGTH(B), SUM(A), '<' || B || '>', C);
+ ALLOCATE 1 S, 2 A(0:1), 2 G, 3 B CHAR(*), 3 C(2); S.A = 1; S.B = 'abcdefgh'; PUT SKIP LIST(LBOUND(A, 1), HBOUND(A, 1), LENGTH(B), B, ALLOCATION(S)); FREE S; PUT SKIP LIST(DIM(A), B);
+ ALLOCATE 1 S, 2 A(2), 2 G, 3 B CHAR(1), 3 C, 1 S2; DCL 1 S2 CTL, 2 Z CHAR(1); PUT SKIP LIST(ALLOCATION(S), ALLOCATION(S2));
+ END A;

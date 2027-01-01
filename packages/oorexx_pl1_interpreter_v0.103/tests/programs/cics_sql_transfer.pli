@@ -1,0 +1,19 @@
+/*# flavour: zos */
+/*# cics: cics_sql_transfer.cics */
+/*# program: MOVEIT=cics_sql_transfer.pl1 */
+/*# sql: cics_sql_transfer.sql */
+/* a dialogue that moves money with SQL in a linked program; SYNCPOINT makes the work of both good or takes it back. */
+/* The dialogue was written down before the run                                                                      */
+ TELLER: PROC OPTIONS(MAIN);
+ DCL 1 A, 2 (WHENCE, WHITHER) CHAR(3), 2 AMOUNT FIXED DEC(7,2), 2 SAID CHAR(20), TYPED CHAR(12), D PIC '9999V99' DEFINED(TYPED) POSITION(7), OUT CHAR(40), N FIXED BIN(31) INIT(0), RC FIXED BIN(31);
+ EXEC CICS HANDLE AID CLEAR(ENOUGH);
+ IF EIBCALEN = 0 THEN OUT = 'FROM TO AMOUNT';
+ ELSE DO;
+   EXEC CICS RECEIVE INTO(TYPED);
+   WHENCE = TYPED; WHITHER = SUBSTR(TYPED, 4); AMOUNT = D; SAID = '';
+   EXEC CICS LINK PROGRAM('MOVEIT') COMMAREA(A); OUT = SAID;
+ END;
+ EXEC CICS SEND TEXT FROM(OUT) ERASE;
+ EXEC CICS RETURN TRANSID('MOVE') COMMAREA(OUT) LENGTH(1);
+ ENOUGH: EXEC CICS READQ TS QUEUE('DONE') INTO(A) NUMITEMS(N) RESP(RC); OUT = TRIM(N) || ' MOVED'; EXEC CICS SEND TEXT FROM(OUT);
+ END TELLER;

@@ -1,0 +1,47 @@
+/*# input: word_ledger.in */
+/* an index of words: a hash table of chains in BASED storage, a list of lines under each word, a sort of */
+/* pointers by two keys; the answers were worked out by a program in another language before the run       */
+ INDEXER: PROC OPTIONS(MAIN);
+ DCL 1 WORD BASED(P), 2 NEXT POINTER, 2 COUNT FIXED BIN(31), 2 LINES POINTER, 2 LEN FIXED BIN(31),
+       2 TEXT CHAR(SIZE REFER(LEN));
+ DCL 1 LINE BASED(Q), 2 MORE POINTER, 2 NUMBER FIXED BIN(31);
+ DCL BUCKET(0:6) POINTER INIT((7) NULL()), ALLW(50) POINTER, (P, Q, T) POINTER, SIZE FIXED BIN(31);
+ DCL (I, J, K, N, TOTAL, AT, H) FIXED BIN(31) INIT(0), REC CHAR(100) VARYING, INPUT FILE RECORD INPUT, EOF BIT(1) INIT('0'B);
+ ON ENDFILE(SYSIN) EOF = '1'B;
+ GET EDIT(REC)(L);
+ DO N = 1 BY 1 WHILE(^EOF);
+   DO WHILE(REC ^= '');
+     AT = INDEX(REC, ' '); IF AT = 0 THEN AT = LENGTH(REC) + 1;
+     CALL ENTER(SUBSTR(REC, 1, AT - 1));
+     IF AT >= LENGTH(REC) THEN REC = ''; ELSE REC = SUBSTR(REC, AT + 1);
+   END;
+   GET EDIT(REC)(L);
+ END;
+ DO I = 2 TO K;                      /* insertion by count down, text up */
+   T = ALLW(I);
+   DO J = I - 1 TO 1 BY -1 WHILE(AFTER(ALLW(J), T)); ALLW(J + 1) = ALLW(J); END;
+   ALLW(J + 1) = T;
+ END;
+ DO I = 1 TO K;
+   P = ALLW(I); PUT SKIP EDIT(TEXT, WORD.COUNT, ' ')(A(8), F(3), A);
+   DO Q = LINES REPEAT MORE WHILE(Q ^= NULL()); PUT EDIT(' ', TRIM(NUMBER))(A); END;
+ END;
+ PUT SKIP EDIT(TRIM(K), ' words, ', TRIM(TOTAL), ' in all')(A);
+ ENTER: PROC(W); DCL W CHAR(*), L POINTER;
+   TOTAL = TOTAL + 1; H = 0;
+   DO J = 1 TO LENGTH(W); H = MOD(H * 31 + RANK(SUBSTR(W, J, 1)), 7); END;
+   DO P = BUCKET(H) REPEAT NEXT WHILE(P ^= NULL()); IF TEXT = W THEN LEAVE; END;
+   IF P = NULL() THEN DO;
+     SIZE = LENGTH(W); ALLOCATE WORD; TEXT = W; WORD.COUNT = 0; LINES = NULL(); NEXT = BUCKET(H); BUCKET(H) = P;
+     K = K + 1; ALLW(K) = P;
+   END;
+   WORD.COUNT = WORD.COUNT + 1; L = NULL();
+   DO Q = LINES REPEAT MORE WHILE(Q ^= NULL()); IF NUMBER = N THEN RETURN; L = Q; END;
+   ALLOCATE LINE; NUMBER = N; MORE = NULL();
+   IF L = NULL() THEN LINES = Q; ELSE L->MORE = Q;
+ END ENTER;
+ AFTER: PROC(A, B) RETURNS(BIT(1)); DCL (A, B) POINTER;
+   IF A->WORD.COUNT ^= B->WORD.COUNT THEN RETURN(A->WORD.COUNT < B->WORD.COUNT);
+   RETURN(A->TEXT > B->TEXT);
+ END AFTER;
+ END INDEXER;
