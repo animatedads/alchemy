@@ -1,0 +1,9 @@
+# The same shop, with a certificate authority. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch   CORE
+vlan     10  HQ
+uses     VirtualAd.cls
+dc       DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 load ./people.ps1
+ca       CA1     10.0.10.70 vlan 10 port 6    shop.example
+adpc     HQPC    10.0.10.50 vlan 10 port 3   shop.example Windows 11 with PowerShell 7.4. Folder C:\scripts from ./scripts.
+adpc     OLDPC   10.0.10.51 vlan 10 port 4   shop.example Windows 10 with Windows PowerShell 5.1. Folder C:\scripts from ./scripts.
+adpc     SRV1    10.0.10.60 vlan 10 port 5   shop.example Windows Server 2022 with Windows PowerShell 5.1. Folder C:\scripts from ./scripts.
