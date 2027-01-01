@@ -1,0 +1,12 @@
+P: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 N FIXED BIN(31) INIT(9), 2 C CHAR(1) INIT('X'), 2 M FIXED BIN(31) INIT(100000);
+ DCL B(2) FIXED BIN(15) BASED(Q), Q PTR;
+ DCL 1 T(3), 2 K CHAR(1) INIT('A','B','C'), 2 V CHAR(1) INIT('1','2','3');
+ DCL W CHAR(4) BASED(R), R PTR;
+ Q = ADDR(S.N);
+ R = ADDR(T(2).K);
+ PUT SKIP LIST(W);
+ R = ADDR(T(1).V);
+ W = 'wxyz';
+ PUT SKIP LIST(T(1).K, T(1).V, T(2).K, T(2).V, T(3).K, T(3).V);
+END P;

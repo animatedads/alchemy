@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# note: QUOTIENT_SCALE */
+ T: PROC OPTIONS(MAIN);
+ DCL A FIXED DEC(15,8) INIT(7), B FIXED DEC(15,8) INIT(2), R FLOAT DEC(6);
+ R = A / B; PUT LIST(R, DIVIDE(A, B, 15, 4));
+ END T;
