@@ -1,0 +1,25 @@
+wait .ood-dlg >> text=Choose a kind
+sleep 800
+click .ood-menubar >> text=Tools
+click .ood-menu >> text=Plugin views
+wait .ood-dlg >> text=Showing Programs (AS/400, MVS)
+sleep 800
+mouse down .ood-dlg >> .ood-lv @ 40 30
+mouse up .ood-dlg >> .ood-lv @ 40 30
+sleep 800
+click .ood-dlg >> button:text-is("Run")
+sleep 95000
+wait .ood-dlg >> text=SHOP is at the terminal
+sleep 500
+shot sd07_run
+type CUSTNO=1042
+click .ood-dlg >> button:text-is("Send")
+sleep 4000
+shot sd07_send
+press Control+A
+type PF3
+click .ood-dlg >> button:text-is("Send")
+wait .ood-dlg >> text=SHOP ran to its end
+shot sd07_end
+click .ood-menubar >> text=File
+click .ood-menu >> text=Exit

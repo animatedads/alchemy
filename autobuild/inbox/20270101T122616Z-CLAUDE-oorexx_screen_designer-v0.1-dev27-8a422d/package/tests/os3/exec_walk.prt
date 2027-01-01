@@ -1,0 +1,698 @@
+                                             WW        WW   AAAAAAAAAA   LL            KK        KK
+                                            WW        WW  AAAAAAAAAAAA  LL            KK       KK
+                                           WW        WW  AA        AA  LL            KK      KK
+                                          WW        WW  AA        AA  LL            KK     KK
+                                         WW        WW  AA        AA  LL            KK    KK
+                                        WW        WW  AAAAAAAAAAAA  LL            KKKKKKK
+                                       WW   WW   WW  AAAAAAAAAAAA  LL            KKKKKKK
+                                      WW  WWWW  WW  AA        AA  LL            KK    KK
+                                     WW WW  WW WW  AA        AA  LL            KK     KK
+                                    WWWW    WWWW  AA        AA  LL            KK      KK
+                                   WWW      WWW  AA        AA  LLLLLLLLLLLL  KK       KK
+                                  WW        WW  AA        AA  LLLLLLLLLLLL  KK        KK
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  $HASP373 WALK     STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I WALK - STARTED - TIME=10.01.57
+10.01.57 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.57 JOB    1  WALK       PUT                 IEBUPDTE  RC= 0000
+10.02.05 JOB    1  WALK       GO                  IKJEFT01  RC= 0000
+10.02.05 JOB    1  IEF404I WALK - ENDED - TIME=10.02.05
+10.02.05 JOB    1  $HASP395 WALK     ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+        93 CARDS READ
+
+
+       612 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.13 MINUTES EXECUTION TIME
+    1     //WALK     JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //PUT      EXEC PGM=IEBUPDTE,PARM=NEW
+    3     //SYSPRINT DD DUMMY
+    4     //SYSUT2   DD DSN=&&EXECS,DISP=(NEW,PASS),UNIT=SYSDA,
+          //            SPACE=(TRK,(15,15,20)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+    5     //SYSIN    DD DATA,DLM=@@
+    6     //GO       EXEC PGM=IKJEFT01,DYNAMNBR=20,REGION=8192K,TIME=(0,20),
+          //             COND=(0,NE)
+    7     //SYSEXEC  DD DSN=&&EXECS,DISP=(OLD,PASS)
+    8     //SYSTSPRT DD SYSOUT=*
+    9     //SYSTSIN  DD *
+          //
+IEF236I ALLOC. FOR WALK PUT
+IEF237I DMY  ALLOCATED TO SYSPRINT
+IEF237I 291  ALLOCATED TO SYSUT2
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I WALK PUT - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.WALK.EXECS            PASSED        *--------9
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /PUT     / START 26361.1001
+IEF374I STEP /PUT     / STOP  26361.1001 CPU    0MIN 00.04SEC SRB    0MIN 00.00SEC VIRT    32K SYS   192K
+************************************************************************************************************************************
+*     1. Jobstep of job: WALK        Stepname: PUT         Program name: IEBUPDTE   Executed on 27.12.26 from 10.01.57 to 10.01.57 *
+*         elapsed time  00:00:00,09                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,04               Virtual Storage used:     32K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,04   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     77                                                                           *
+*     DMY.......0 291.......9 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,06                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR WALK GO
+IEF237I 291  ALLOCATED TO SYSEXEC
+IEF237I JES2 ALLOCATED TO SYSTSPRT
+IEF237I JES2 ALLOCATED TO SYSTSIN
+IEF142I WALK GO - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.WALK.EXECS            PASSED        *--------7
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1002 CPU    0MIN 07.10SEC SRB    0MIN 00.05SEC VIRT  1156K SYS   228K
+************************************************************************************************************************************
+*     2. Jobstep of job: WALK        Stepname: GO          Program name: IKJEFT01   Executed on 27.12.26 from 10.01.57 to 10.02.05 *
+*         elapsed time  00:00:07,86                      CPU-Identifier:  TK5R           Page-in:      3                           *
+*             CPU time  00:00:07,15               Virtual Storage used:   1156K         Page-out:      0                           *
+*           corr. CPU:  00:00:07,15   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     291.......7 DMY.......0 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):         11,91                                             *
+************************************************************************************************************************************
+IEF237I 291  ALLOCATED TO SYS00001
+IEF285I   SYS26361.T100205.RA000.WALK.R0000001         KEPT          *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.WALK.EXECS            DELETED
+IEF285I   VOL SER NOS= WORK02.
+IEF375I  JOB /WALK    / START 26361.1001
+IEF376I  JOB /WALK    / STOP  26361.1002 CPU    0MIN 07.14SEC SRB    0MIN 00.05SEC
+RX $$START
+     3 *-* CALL WALK
+     2 *-*  g = 1
+       >L>    "1"
+     3 *-*  do while g < 4;
+       >V>    "1"
+       >L>    "4"
+       >O>    "1"
+     3 *-*  do while g < 4;
+     3 *-*   g = g + 1; end
+       >V>     "1"
+       >L>     "1"
+       >O>     "2"
+       >V>     "2"
+       >L>     "4"
+       >O>     "1"
+     3 *-*  do while g < 4;
+     3 *-*   g = g + 1; end
+       >V>     "2"
+       >L>     "1"
+       >O>     "3"
+       >V>     "3"
+       >L>     "4"
+       >O>     "1"
+     3 *-*  do while g < 4;
+     3 *-*   g = g + 1; end
+       >V>     "3"
+       >L>     "1"
+       >O>     "4"
+       >V>     "4"
+       >L>     "4"
+       >O>     "0"
+     4 *-*  say 'SEEN G' g
+       >L>    "SEEN G"
+       >V>    "4"
+       >O>    "SEEN G 4"
+SEEN G 4
+     5 *-*  t = 0
+       >L>    "0"
+     6 *-*  do i = 1 to 3
+       >L>    "1"
+       >L>    "3"
+     6 *-*  do i = 1 to 3
+     7 *-*   t = t + i                                                                     end
+
+       >V>     "0"
+       >V>     "1"
+       >O>     "1"
+       >>>     "3"
+     6 *-*  do i = 1 to 3
+     7 *-*   t = t + i                                                                     end
+
+       >V>     "1"
+       >V>     "2"
+       >O>     "3"
+       >>>     "3"
+     6 *-*  do i = 1 to 3
+     7 *-*   t = t + i                                                                     end
+
+       >V>     "3"
+       >V>     "3"
+       >O>     "6"
+       >>>     "3"
+     9 *-*  say 'SEEN T' t 'I' i
+       >L>    "SEEN T"
+       >V>    "6"
+       >O>    "SEEN T 6"
+       >L>    "I"
+       >O>    "SEEN T 6 I"
+       >V>    "4"
+       >O>    "SEEN T 6 I 4"
+SEEN T 6 I 4
+    10 *-*  do j = 5 to 1 by -2
+       >L>    "5"
+       >L>    "1"
+       >L>    "2"
+       >O>    "-2"
+    10 *-*  do j = 5 to 1 by -2
+    11 *-*   do k = 1 to 2
+       >L>     "1"
+       >L>     "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.5.1"
+       >V>      "5"
+       >V>      "1"
+       >O>      "5"
+       >>>      "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.5.2"
+       >V>      "5"
+       >V>      "2"
+       >O>      "10"
+       >>>      "2"
+    14 *-*   last = j                                                                      end
+
+       >V>     "5"
+       >>>     "3"
+    10 *-*  do j = 5 to 1 by -2
+    11 *-*   do k = 1 to 2
+       >L>     "1"
+       >L>     "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.3.1"
+       >V>      "3"
+       >V>      "1"
+       >O>      "3"
+       >>>      "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.3.2"
+       >V>      "3"
+       >V>      "2"
+       >O>      "6"
+       >>>      "2"
+    14 *-*   last = j                                                                      end
+
+       >V>     "3"
+       >>>     "1"
+    10 *-*  do j = 5 to 1 by -2
+    11 *-*   do k = 1 to 2
+       >L>     "1"
+       >L>     "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.1.1"
+       >V>      "1"
+       >V>      "1"
+       >O>      "1"
+       >>>      "2"
+    11 *-*   do k = 1 to 2
+    12 *-*    m.j.k = j * k                                                                 end
+
+       >C>      "M.1.2"
+       >V>      "1"
+       >V>      "2"
+       >O>      "2"
+       >>>      "2"
+    14 *-*   last = j                                                                      end
+
+       >V>     "1"
+       >>>     "-1"
+    16 *-*  say 'SEEN J' j 'K' k 'LAST' last 'M.3.2' m.3.2
+       >L>    "SEEN J"
+       >V>    "-1"
+       >O>    "SEEN J -1"
+       >L>    "K"
+       >O>    "SEEN J -1 K"
+       >V>    "3"
+       >O>    "SEEN J -1 K 3"
+       >L>    "LAST"
+       >O>    "SEEN J -1 K 3 LAST"
+       >V>    "1"
+       >O>    "SEEN J -1 K 3 LAST 1"
+       >L>    "M.3.2"
+       >O>    "SEEN J -1 K 3 LAST 1 M.3.2"
+       >V>    "M.3.2"
+       >O>    "SEEN J -1 K 3 LAST 1 M.3.2 M.3.2"
+SEEN J -1 K 3 LAST 1 M.3.2 M.3.2
+    17 *-*  do n = 1 to 9
+       >L>    "1"
+       >L>    "9"
+    17 *-*  do n = 1 to 9
+    18 *-*   if n = 2
+       >V>     "1"
+       >L>     "2"
+       >O>     "0"
+    19 *-*   if n = 4
+       >V>     "1"
+       >L>     "4"
+       >O>     "0"
+    20 *-*   kept = n                                                                      end
+
+       >V>     "1"
+       >>>     "9"
+    17 *-*  do n = 1 to 9
+    18 *-*   if n = 2
+       >V>     "2"
+       >L>     "2"
+       >O>     "1"
+    18 *-*   then iterate
+       >>>     "9"
+    17 *-*  do n = 1 to 9
+    18 *-*   if n = 2
+       >V>     "3"
+       >L>     "2"
+       >O>     "0"
+    19 *-*   if n = 4
+       >V>     "3"
+       >L>     "4"
+       >O>     "0"
+    20 *-*   kept = n                                                                      end
+
+       >V>     "3"
+       >>>     "9"
+    17 *-*  do n = 1 to 9
+    18 *-*   if n = 2
+       >V>     "4"
+       >L>     "2"
+       >O>     "0"
+    19 *-*   if n = 4
+       >V>     "4"
+       >L>     "4"
+       >O>     "1"
+    19 *-*   then leave
+    22 *-*  say 'SEEN N' n 'KEPT' kept
+       >L>    "SEEN N"
+       >V>    "4"
+       >O>    "SEEN N 4"
+       >L>    "KEPT"
+       >O>    "SEEN N 4 KEPT"
+       >V>    "3"
+       >O>    "SEEN N 4 KEPT 3"
+SEEN N 4 KEPT 3
+    23 *-*  z = 7
+       >L>    "7"
+    24 *-*  do q = 3 to 1
+       >L>    "3"
+       >L>    "1"
+    27 *-*  say 'SEEN Z' z 'Q' q
+       >L>    "SEEN Z"
+       >V>    "7"
+       >O>    "SEEN Z 7"
+       >L>    "Q"
+       >O>    "SEEN Z 7 Q"
+       >V>    "3"
+       >O>    "SEEN Z 7 Q 3"
+SEEN Z 7 Q 3
+    28 *-*  do e = 1 to 3; end
+       >L>    "1"
+       >L>    "3"
+    28 *-*  do e = 1 to 3; end
+       >>>    "3"
+    28 *-*  do e = 1 to 3; end
+       >>>    "3"
+    28 *-*  do e = 1 to 3; end
+       >>>    "3"
+    29 *-*  say 'SEEN E' e
+       >L>    "SEEN E"
+       >V>    "4"
+       >O>    "SEEN E 4"
+SEEN E 4
+    30 *-*  u = 0
+       >L>    "0"
+    31 *-*  do until u >= 2
+    31 *-*  do until u >= 2
+    32 *-*   u = u + 1                                                                     end
+
+       >V>     "0"
+       >L>     "1"
+       >O>     "1"
+       >V>     "1"
+       >L>     "2"
+       >O>     "0"
+    31 *-*  do until u >= 2
+    32 *-*   u = u + 1                                                                     end
+
+       >V>     "1"
+       >L>     "1"
+       >O>     "2"
+       >V>     "2"
+       >L>     "2"
+       >O>     "1"
+    34 *-*  say 'SEEN U' u
+       >L>    "SEEN U"
+       >V>    "2"
+       >O>    "SEEN U 2"
+SEEN U 2
+    35 *-*  do a = 1 to 2 while a + u < 9
+       >L>    "1"
+       >L>    "2"
+       >V>    "1"
+       >V>    "2"
+       >O>    "3"
+       >L>    "9"
+       >O>    "1"
+    35 *-*  do a = 1 to 2 while a + u < 9
+    36 *-*   b = a * 10                                                                    end
+
+       >V>     "1"
+       >L>     "10"
+       >O>     "10"
+       >>>     "2"
+       >V>     "2"
+       >V>     "2"
+       >O>     "4"
+       >L>     "9"
+       >O>     "1"
+    35 *-*  do a = 1 to 2 while a + u < 9
+    36 *-*   b = a * 10                                                                    end
+
+       >V>     "2"
+       >L>     "10"
+       >O>     "20"
+       >>>     "2"
+       >V>     "3"
+       >V>     "2"
+       >O>     "5"
+       >L>     "9"
+       >O>     "1"
+    38 *-*  say 'SEEN A' a 'B' b
+       >L>    "SEEN A"
+       >V>    "3"
+       >O>    "SEEN A 3"
+       >L>    "B"
+       >O>    "SEEN A 3 B"
+       >V>    "20"
+       >O>    "SEEN A 3 B 20"
+SEEN A 3 B 20
+    39 *-*  f = fact(4)
+       >L>    "4"
+    61 *-*   fact: procedure
+    62 *-*   arg n
+       >>>     "4"
+    63 *-*   if n <= 1
+       >V>     "4"
+       >L>     "1"
+       >O>     "0"
+    64 *-*   return n * fact(n - 1)
+       >V>     "4"
+       >V>     "4"
+       >L>     "1"
+       >O>     "3"
+    61 *-*    fact: procedure
+    62 *-*    arg n
+       >>>      "3"
+    63 *-*    if n <= 1
+       >V>      "3"
+       >L>      "1"
+       >O>      "0"
+    64 *-*    return n * fact(n - 1)
+       >V>      "3"
+       >V>      "3"
+       >L>      "1"
+       >O>      "2"
+    61 *-*     fact: procedure
+    62 *-*     arg n
+       >>>       "2"
+    63 *-*     if n <= 1
+       >V>       "2"
+       >L>       "1"
+       >O>       "0"
+    64 *-*     return n * fact(n - 1)
+       >V>       "2"
+       >V>       "2"
+       >L>       "1"
+       >O>       "1"
+    61 *-*      fact: procedure
+    62 *-*      arg n
+       >>>        "1"
+    63 *-*      if n <= 1
+       >V>        "1"
+       >L>        "1"
+       >O>        "1"
+    63 *-*      then return 1
+       >L>        "1"
+       >O>        "2"
+       >O>        "6"
+       >O>        "24"
+    40 *-*  say 'SEEN F' f
+       >L>    "SEEN F"
+       >V>    "24"
+       >O>    "SEEN F 24"
+SEEN F 24
+    41 *-*  call swap 'x', 'y'
+       >L>    "x"
+       >L>    "y"
+    65 *-*   swap: procedure expose out
+    66 *-*   arg one, two
+       >>>     "X"
+       >>>     "Y"
+    67 *-*   hidden = one
+       >V>     "X"
+    68 *-*   out = two || one
+       >V>     "Y"
+       >V>     "X"
+       >O>     "YX"
+    69 *-*   return 'done'
+       >L>     "done"
+    42 *-*  say 'SEEN OUT' out 'RESULT' result
+       >L>    "SEEN OUT"
+       >V>    "YX"
+       >O>    "SEEN OUT YX"
+       >L>    "RESULT"
+       >O>    "SEEN OUT YX RESULT"
+       >V>    "done"
+       >O>    "SEEN OUT YX RESULT done"
+SEEN OUT YX RESULT done
+    43 *-*  parse value '10/20 30' with c1 '/' c2 c3
+       >L>    "10/20 30"
+       >>>    "10"
+       >>>    "20"
+       >>>    "30"
+    44 *-*  say 'SEEN C1' c1 'C2' c2 'C3' c3
+       >L>    "SEEN C1"
+       >V>    "10"
+       >O>    "SEEN C1 10"
+       >L>    "C2"
+       >O>    "SEEN C1 10 C2"
+       >V>    "20"
+       >O>    "SEEN C1 10 C2 20"
+       >L>    "C3"
+       >O>    "SEEN C1 10 C2 20 C3"
+       >V>    "30"
+       >O>    "SEEN C1 10 C2 20 C3 30"
+SEEN C1 10 C2 20 C3 30
+    45 *-*  interpret 'w = g * 2'
+       >L>    "w = g * 2"
+     1 *-*   w = g * 2
+       >V>     "4"
+       >L>     "2"
+       >O>     "8"
+    46 *-*  say 'SEEN W' w
+       >L>    "SEEN W"
+       >V>    "8"
+       >O>    "SEEN W 8"
+SEEN W 8
+    47 *-*  p. = 0;
+       >L>    "0"
+    47 *-*  p.g = 'set'
+       >C>    "P.4"
+       >L>    "set"
+    48 *-*  say 'SEEN P.4' p.4
+       >L>    "SEEN P.4"
+       >C>    "P.4"
+       >V>    "set"
+       >O>    "SEEN P.4 set"
+SEEN P.4 set
+    49 *-*  do outer = 1 to 3
+       >L>    "1"
+       >L>    "3"
+    49 *-*  do outer = 1 to 3
+    50 *-*   do inner = 1 to 3
+       >L>     "1"
+       >L>     "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "1"
+       >L>      "2"
+       >O>      "0"
+    52 *-*    both = outer || inner                                                         end
+                                      end
+       >V>      "1"
+       >V>      "1"
+       >O>      "11"
+       >>>      "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "2"
+       >L>      "2"
+       >O>      "1"
+    51 *-*    then iterate outer
+       >>>      "3"
+    49 *-*  do outer = 1 to 3
+    50 *-*   do inner = 1 to 3
+       >L>     "1"
+       >L>     "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "1"
+       >L>      "2"
+       >O>      "0"
+    52 *-*    both = outer || inner                                                         end
+                                      end
+       >V>      "2"
+       >V>      "1"
+       >O>      "21"
+       >>>      "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "2"
+       >L>      "2"
+       >O>      "1"
+    51 *-*    then iterate outer
+       >>>      "3"
+    49 *-*  do outer = 1 to 3
+    50 *-*   do inner = 1 to 3
+       >L>     "1"
+       >L>     "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "1"
+       >L>      "2"
+       >O>      "0"
+    52 *-*    both = outer || inner                                                         end
+                                      end
+       >V>      "3"
+       >V>      "1"
+       >O>      "31"
+       >>>      "3"
+    50 *-*   do inner = 1 to 3
+    51 *-*    if inner = 2
+       >V>      "2"
+       >L>      "2"
+       >O>      "1"
+    51 *-*    then iterate outer
+       >>>      "3"
+    55 *-*  say 'SEEN OUTER' outer 'INNER' inner 'BOTH' both
+       >L>    "SEEN OUTER"
+       >V>    "4"
+       >O>    "SEEN OUTER 4"
+       >L>    "INNER"
+       >O>    "SEEN OUTER 4 INNER"
+       >V>    "2"
+       >O>    "SEEN OUTER 4 INNER 2"
+       >L>    "BOTH"
+       >O>    "SEEN OUTER 4 INNER 2 BOTH"
+       >V>    "31"
+       >O>    "SEEN OUTER 4 INNER 2 BOTH 31"
+SEEN OUTER 4 INNER 2 BOTH 31
+    56 *-*  long = copies('abcdefghij', 20)
+       >L>    "abcdefghij"
+       >L>    "20"
+       >F>    "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefg
+hijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+    57 *-*  say 'SEEN LONG' long
+       >L>    "SEEN LONG"
+       >V>    "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefg
+hijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+       >O>    "SEEN LONG abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefg
+hijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+SEEN LONG abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijab
+cdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+    58 *-*  say '    12 *-* fake'
+       >L>    "    12 *-* fake"
+    12 *-* fake
+    59 *-*  drop b
+    60 *-*  exit 0
+       >L>    "0"
+END
+                                             WW        WW   AAAAAAAAAA   LL            KK        KK
+                                            WW        WW  AAAAAAAAAAAA  LL            KK       KK
+                                           WW        WW  AA        AA  LL            KK      KK
+                                          WW        WW  AA        AA  LL            KK     KK
+                                         WW        WW  AA        AA  LL            KK    KK
+                                        WW        WW  AAAAAAAAAAAA  LL            KKKKKKK
+                                       WW   WW   WW  AAAAAAAAAAAA  LL            KKKKKKK
+                                      WW  WWWW  WW  AA        AA  LL            KK    KK
+                                     WW WW  WW WW  AA        AA  LL            KK     KK
+                                    WWWW    WWWW  AA        AA  LL            KK      KK
+                                   WWW      WWW  AA        AA  LLLLLLLLLLLL  KK       KK
+                                  WW        WW  AA        AA  LLLLLLLLLLLL  KK        KK
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  WALK      ALCHEMYOS             ROOM ....  10.02.05 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+
