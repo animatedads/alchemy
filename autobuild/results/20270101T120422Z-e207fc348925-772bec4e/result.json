@@ -1,0 +1,86 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_oodialog_extensions/0.1-dev2/e207fc34892536728cfc303fba3fe28d0e02a1b200ca5a8d06f4bd9ab247dd78.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_oodialog_extensions",
+    "version": "0.1-dev2"
+  },
+  "published_tree": "packages/oorexx_oodialog_extensions_v0.1-dev2",
+  "run": {
+    "elapsed_ms": 1817.078,
+    "ended_at": "2027-01-01T12:04:24.610Z",
+    "started_at": "2027-01-01T12:04:22.793Z"
+  },
+  "run_id": "20270101T120422Z-e207fc348925-772bec4e",
+  "runner": {
+    "started_at": "2027-01-01T11:48:30.356Z",
+    "started_ns": 1798804110356970781
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "e207fc34892536728cfc303fba3fe28d0e02a1b200ca5a8d06f4bd9ab247dd78",
+    "size": 34501,
+    "source_branch": "autobuild-submit/20270101T115419Z-CLAUDE-oorexx_oodialog_extensions-v0.1-dev2-a3fa18",
+    "source_commit": "1a6dab1fcbd5794c0ab97456dc69f83bd305bd75",
+    "source_path": "autobuild/inbox/20270101T115419Z-CLAUDE-oorexx_oodialog_extensions-v0.1-dev2-a3fa18/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270101T115419Z-CLAUDE-oorexx_oodialog_extensions-v0.1-dev2-a3fa18",
+    "submission_id": "20270101T115419Z-CLAUDE-oorexx_oodialog_extensions-v0.1-dev2-a3fa18",
+    "tree_sha256": "e207fc34892536728cfc303fba3fe28d0e02a1b200ca5a8d06f4bd9ab247dd78"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 63.924,
+      "ended_at": "2027-01-01T12:04:22.863Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-u397oiv7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "ESTATE_PACKAGES": "/home/hc3/alchemy-autobuild/slots/3/repo/packages",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-01T12:04:22.799Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270101T120422Z-e207fc348925-772bec4e/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20270101T120422Z-e207fc348925-772bec4e/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/run_all.rex"
+      ],
+      "elapsed_ms": 1717.843,
+      "ended_at": "2027-01-01T12:04:24.589Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/3/staging/run-u397oiv7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/3/repo",
+        "ESTATE_PACKAGES": "/home/hc3/alchemy-autobuild/slots/3/repo/packages",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "models",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-01T12:04:22.871Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270101T120422Z-e207fc348925-772bec4e/logs/02-models.stderr.txt",
+      "stdout_path": "autobuild/results/20270101T120422Z-e207fc348925-772bec4e/logs/02-models.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
