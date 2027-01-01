@@ -1,0 +1,2 @@
+ constexpr long double operator"" _km(long double x){return x*1000;} constexpr unsigned long long operator""_km(unsigned long long x){return x*1000;} constexpr unsigned long long operator""_m(unsigned long long x){return x;} size_t operator""_len(const char* s,size_t n){return n;} char operator""_up(char c){return std::toupper(c);}
+int main(){ std::cout<<3_km<<" "<<1.5_km<<" "<<"abc"_len<<" "<<(2_km+500_m)<<" "<<'x'_up; return 0; }

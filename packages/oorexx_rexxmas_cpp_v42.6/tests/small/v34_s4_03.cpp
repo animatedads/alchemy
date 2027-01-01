@@ -1,0 +1,1 @@
+int main(){ std::map<std::string,int> m; for(auto w:{"b","a","b"}) ++m[w]; for(auto it=m.begin();it!=m.end();++it) std::cout<<it->first<<it->second; for(auto it=m.begin();it!=m.end();) it= it->second>1? m.erase(it):std::next(it); std::cout<<m.size()<<m.begin()->first; return 0; }
