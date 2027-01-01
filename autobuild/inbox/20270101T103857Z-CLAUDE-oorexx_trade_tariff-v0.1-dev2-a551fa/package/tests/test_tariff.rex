@@ -1,0 +1,36 @@
+/* test_tariff.rex -- TT01 to TT14 of tests/expected.txt. Makes the book in a folder of its own. No network.
+ *  Architecture: Tom Dyer. Code: Claude (Opus 5.6), 2027-01-01. */
+parse arg whole .; parse source . . me; base = me~left(me~lastPos("/tests/") - 1); fails = 0; w = "/tmp/tariff-test."SysQueryProcess("PID"); address system 'mkdir -p "'w'"'; D = "2027-01-01"
+b = .TariffBook~open(w"/book", base"/data"); m = .TariffMeasures~new(b, base"/data"); call ok "TT01 the book is made, and its day is known", b~made & b~day == D, b~day
+b2 = .TariffBook~open(w"/book", base"/data"); call ok "TT02 the second opening makes nothing", \b2~made, ""
+s = .Stream~new(w"/book.ready"); x = s~open("write replace"); s~lineOut("another list"); s~close; b = .TariffBook~open(w"/book", base"/data"); call ok "TT03 a book of another list is made again", b~made, ""
+all = 0; first = 0; five = 0
+sets = .Array~of("goods_test3"); if whole == "whole" then sets = .Array~of("goods_dev", "goods_test", "goods_test2", "goods_test3")
+do g over sets; do z over .Stream~new(base"/tests/"g".txt")~makeArray
+  if z~left(1) == "#" then iterate; parse var z ask "|" want; all = all + 1; r = b~find(ask, 5); at = 0; do i = 1 to r~items; if want~wordPos(r[i]["code"]) > 0 then do; at = i; leave; end; end
+  first = first + (at = 1); five = five + (at > 0); end; end
+if whole == "whole" then call ok "TT04 of 228 goods at least 188 first and 212 in the first five", all = 228 & first >= 188 & five >= 212, all first five
+else call ok "TT04 of 50 goods at least 41 first and 47 in the first five", all = 50 & first >= 41 & five >= 47, all first five
+r = b~find("electric kettle"); call ok "TT05 an answer says what led to it", r[1]["code"] == "8516" & r[1]["words"][1] == "kettles, electric" & r[1]["how"] == "WORDS", ""
+l = ""; do q over .Array~of("o'clock kettle", '" & NOT "', "%%%", "", "zzqqxx", copies("kettle ", 300), "'; DROP TABLE WORDS; --"); r = b~find(q); l = l r~items; end; r = b~find("kettles"); call ok "TT06 odd questions are answered and harm nothing", r~items > 0 & l~word(4) = 0, l
+p = b~path("6109 10 00 10"); call ok "TT07 the way down to a code", p~items = 4 & p[1]~code == "6100000000" & p[4]~says == "T-shirts" & b~isFinal(p[4]) & \b~isFinal(p[2]), p~items
+k = b~below("6109"); call ok "TT08 what is below a code", k~items = 2 & k[1]~code == "6109100000" & b~below("9999") == .nil, k~items
+a = m~details("8516797090", "IMPORT", "CN", D); call ok "TT09 a kettle from China: 2%, nothing forbidden", a["status"] == "FOUND" & a["duties"]~items = 1 & a["duties"][1]["duty"] == "2%" & a["controls"]~items = 0, a["status"]
+a = m~details("6109100010", "EXPORT", "RU", D); call ok "TT10 T-shirts to Russia: one of two certificates or no export", a["controls"]~items = 1 & a["controls"][1]["conditions"][1]["ways"]~items >= 2 & a["controls"][1]["conditions"][1]["otherwise"] == "Export is not allowed", a["controls"]~items
+c = m~details("6109100010", "EXPORT", "FR", D); call ok "TT11 to France nothing of the kind", c["controls"]~items = 0, c["controls"]~items
+a = m~details("2903998020", "IMPORT", "TR", D); c = m~details("3907619020", "IMPORT", "CN", D); call ok "TT12 a code that ended on 31 December is gone, one that began on 1 January is there", a["status"] == "NOT_FOUND" & c["status"] == "FOUND" & c["duties"]~items > 0, a["status"] c["status"]
+a = m~details("7208100000", "IMPORT", "KP", D); l = 0; do z over a["lower"]; l = l + (z["quota"] == "058110"); end; c = m~details("8516", "IMPORT", "CN", D)
+call ok "TT13 an ended quota is not offered, and a heading is not final", l = 0 & c["status"] == "NOT_FINAL", l c["status"]
+l = ""; do q over .Array~of("2026-12-31", "tomorrow", "2027-02-30"); a = m~details("8516797090", "IMPORT", "CN", q); l = l a["status"]; end; call ok "TT14 a day before the list, or no day, is refused; countries go by letters or name", l == " DAY_BEFORE_THE_LIST INVALID_DAY INVALID_DAY" & m~country("turkey") == "TR" & m~country("fr") == "FR" & m~country("Atlantis") == .nil, l
+n = 0; found = 0; do z over b~below("6109"); a = m~details(z~code, "IMPORT", "VN", D); n = n + a["coming"]~items; end; call ok "TT15 what changes later stands apart, with its day", n >= 0 & lateOnly(m, D), n
+call ok "TT16 ready says whether there is a book of this list, and makes none", .TariffBook~ready(w"/book") & \.TariffBook~ready(w"/none") & \SysFileExists(w"/none"), ""
+address system 'rm -rf "'w'"'; say "NOT" fails "FAIL"; exit fails > 0
+ok: procedure expose fails
+  use arg label, good, why; if good then say "PASS" label; else do; say "FAIL" label "|" why; fails = fails + 1; end; return
+lateOnly: procedure
+  use arg m, D; k = 0
+  do c over .Array~of("0303849000", "2009897930", "0702000007", "0805102200"); do l over .Array~of("VN", "ZA", "UA", "AU"); a = m~details(c, "IMPORT", l, D); if a["status"] == "NOT_FOUND" then iterate
+    do g over .Array~of("duties", "lower", "extra", "controls"); do z over a[g]; if z["from"] >> D then return .false; end; end; do z over a["coming"]; k = k + 1; if z["from"] <<= D then return .false; end; end; end
+  return k > 0
+::requires "TariffBook.cls"
+::requires "TariffMeasures.cls"
