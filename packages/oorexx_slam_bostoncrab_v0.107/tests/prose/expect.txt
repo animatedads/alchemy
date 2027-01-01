@@ -1,0 +1,1896 @@
+== persons
+1 I like my dog.  
+2 You gave me a book.  
+3 We ate our bread.  
+4 My dog is happy.  
+5 I am not sad.  
+6 You are late.  
+7 We saw the river.  
+8 I saw myself in the water.  
+9 We saw the boats.  
+10 It rained.  
+P01 like~01781131-v {"tense": "present"}
+P02 give~02321848-v {"recipient": {"entity": "E01"}}
+P04 be {"tense": "present"}
+P05 be {"tense": "present"}
+P06 be {"tense": "present"}
+E01 {"person": "writer"}
+E03 {"person": "reader"}
+E05 {"person": "we"}
+E10 {"demo": "it"}
+== short
+1 Kim does not like the cat.  
+2 Kim is not here.  
+3  UNREAD they are not here .   [no one for "they" to refer to] 
+4 It will not rain.  
+5 Kim can not swim.  
+P01 like~01781131-v {"tense": "present"}
+P02 be {"tense": "present"}
+E03 {"demo": "it"}
+== present
+1 Kim likes the dog.  
+2 The dog runs.  
+3 The tests pass on Linux.  
+4  UNREAD the release notes . 
+5 Kim walks to the river.  
+6 Kim put the key on the shelf.  
+7 The list is here.  
+8 The books are here.  
+P01 like~01781131-v {"tense": "present"}
+P02 run {"tense": "present"}
+P03 pass~02530710-v {"tense": "present"}
+P04 walk {"tense": "present"}
+P06 be {"tense": "present"}
+P07 be {"tense": "present"}
+== ownwords
+1 Kim saw a toad on the grass.  
+2 The boat was in the harbour.  
+3 Kim had 12 keys.  
+4 The clock started ticking.  
+5 Kim placed the soil in the jar.  
+== names
+1 Jeff Sherrar slept.  
+2 Jeff ran.  
+3 Jeff ate the apple.  
+4 Jeff Miller sat.  
+5 Jeff Miller ate the bread.  
+6  UNREAD jeff slept .   [more than one "jeff"] 
+7 South Korea sold 200 cakes for 3 million dollars.  
+P06 sell~02247246-v {"for": {"to": {"entity": "E07"}, "via": {"concept": "rel-for"}}}
+E01 {"fullName": "jeff sherrar"}
+E03 {"fullName": "jeff miller"}
+E05 {"fullName": "south korea"}
+== places
+1 Tom was captured in Paris.  
+2 Tom turned away. Tom ran.  
+== after
+1 Tom ate the apple. After Tom ate the apple, Tom ran.  
+2 Kim opened the door. After Kim opened the door, Tom ran.  
+3 Tom arrived. When Tom arrived, Kim was at home.  
+4 Because Kim was sad, Kim slept. Kim was sad.  
+5 Kim slept. While Kim slept, Tom cooked the meal. While Kim slept, Tom washed the plates.  
+P02 run {"link": "after", "linked": [{"proposition": "P01"}]}
+P04 run {"link": "after", "linked": [{"proposition": "P03"}]}
+P06 be {"link": "when", "linked": [{"proposition": "P05"}]}
+P07 sleep~00014735-v {"link": "because", "linked": [{"proposition": "P08"}]}
+P10 cook~01669533-v {"link": "while", "linked": [{"proposition": "P09"}]}
+P11 wash~01272763-v {"link": "while", "linked": [{"proposition": "P09"}]}
+== before
+1 Before the glass fell, Kim caught the glass. Before the glass fell.  
+2 Before Kim slept. Before Kim slept, Kim ate.  
+P01 catch {"link": "before", "linked": [{"proposition": "P02"}]}
+P02 fall~01976312-v {"supposed": true}
+P03 sleep~00014735-v {"supposed": true}
+P04 eat {"link": "before", "linked": [{"proposition": "P03"}]}
+== nottold
+1 When it rains. When it rains, Kim sleeps.  
+2  UNREAD unless the wall falls , kim sleeps . 
+3 Kim knew when Tom left.  
+4 When did Kim leave?  
+P01 rain~02762516-v {"supposed": true, "tense": "present"}
+P02 sleep~00014735-v {"link": "when", "linked": [{"proposition": "P01"}], "supposed": true, "tense": "present"}
+P03 leave {"open": "when"}
+P04 know~00596016-v {"content": {"proposition": "P03"}}
+P05 leave {"asked": true, "supposed": true}
+E01 {"demo": "it"}
+== think
+1 I think that Tom would be a good fit.  
+2 I hope that Tom will be happy.  
+3 I am sure that Tom ate the apple.  
+4 Kim saw the dog run.  
+5 Kim remembered what Tom told Kim.  
+P01 be {"kind": {"concept": "fit~14429707-n", "oewn": "14429707-n"}}
+P02 think {"content": {"proposition": "P01"}, "tense": "present"}
+P04 hope {"content": {"proposition": "P03"}, "tense": "present"}
+P06 be {"content": {"proposition": "P05"}, "tense": "present"}
+P08 see {"content": {"proposition": "P07"}}
+P09 tell {"alsoFits": [{"also": [{"entity": "E05"}], "role": "patient", "word": "her"}], "open": "what"}
+P10 remember {"content": {"proposition": "P09"}}
+E01 {"person": "writer"}
+== kinds
+1 Paris is a city in Spain.  
+2 Kim is a member of our family.  
+3 Kim is my best friend.  
+4 Kim is Tom's friend.  
+5 Kim is happy about the job.  
+6 The dog is here.  
+P01 be {"kind": {"concept": "city", "oewn": "08542298-n"}, "place": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}, "tense": "present"}
+P02 be {"about": {"entity": "E05"}, "kind": {"concept": "member", "oewn": "10326901-n"}, "tense": "present"}
+P03 be {"ident": {"entity": "E07"}, "tense": "present"}
+P04 be {"ident": {"entity": "E09"}, "tense": "present"}
+P05 be {"about": {"to": {"entity": "E10"}, "via": {"concept": "rel-topic"}}, "tense": "present"}
+P06 be {"tense": "present"}
+E04 {"person": "we"}
+E06 {"person": "writer"}
+== until
+1 Kim is in a meeting from 9:30 until 3:00.  
+2 Kim slept until 3:00.  
+3 Kim ate the bread without butter.  
+P01 be {"tense": "present", "until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P02 sleep~00014735-v {"until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P03 eat {"without": {"to": {"entity": "E04"}, "via": {"concept": "rel-without"}}}
+== refused
+1 Kim is in the whole week.  
+2 Kim slept the whole day.  
+3  UNREAD the fact is .   [unread copula: ] 
+4  UNREAD kim had .   [unread words: what was had] 
+5  UNREAD even though kim slept .   [half a sentence: even] 
+6  UNREAD tom is grobbled . 
+7  UNREAD you appear to be feeling better .   [unread words: to be feeling better] 
+8 My legs are full of scratches.  
+9 Kim ran. UNREAD after being treated , kim ran .   [unread front: after being treated; the clause after the comma is read] 
+P01 be {"tense": "present"}
+P03 be {"about": {"kinds": [{"concept": "abrasion", "oewn": "14310051-n"}]}, "tense": "present"}
+E04 {"person": "writer"}
+== lost
+1  UNREAD here are the top ten most requested books .   [unread words: ten most requested books] 
+2 The rest are boys.  
+3  UNREAD myanmar has six regions . 
+P01 be {"kind": {"concept": "boy"}, "tense": "present"}
+== ing
+1 28 children were riding on the bus.  
+2 Kim took the cat camping.  
+3 Kim had a bad experience buying the book.  
+4 The situation seems sad.  
+5 The deal looks much better.  
+6  UNREAD every thing here is good . 
+7  UNREAD this place is clean and well run .   [unread words: run] 
+8 Calls are forwarded to Kim now.  
+9 You are an idiot.  
+10 The fries are cold.  
+11 The news surprised Kim.  
+12 The hill is much higher.  
+P03 take {"content": {"proposition": "P02"}}
+P05 have {"content": {"proposition": "P04"}}
+P06 seem {"tense": "present"}
+P07 look {"passedOver": ["much"], "tense": "present"}
+P08 forward~01959367-v {"tense": "present"}
+P09 be {"kind": {"concept": "idiot", "oewn": "10217144-n"}, "tense": "present"}
+P10 be {"tense": "present"}
+P12 be {"passedOver": ["much"], "tense": "present"}
+E09 {"person": "reader"}
+== which
+1 Tom saw a site. The site charges money.  
+2 A dog bit Kim. The dog ran.  
+3 Kim met a man. The man sells cars.  
+4 Tom read a book. The book was red.  
+5 Kim picked an apple. Tom ate the apple.  
+6 Kim is a man. Kim sells hats.  
+7 A horse bit Tom. This is the horse.  
+8 A cat liked milk. The cat ran.  
+9 Kim knew a goat. The goat died in its sleep.  
+P02 charge {"describes": {"entity": "E02"}, "tense": "present"}
+P03 bite~01448551-v {"describes": {"entity": "E04"}}
+P06 sell~02247246-v {"describes": {"entity": "E06"}, "tense": "present"}
+P07 read~00626756-v {"describes": {"entity": "E07"}}
+P09 pick {"describes": {"entity": "E08"}}
+P11 be {"kind": {"concept": "man", "oewn": "10306910-n"}, "tense": "present"}
+P12 sell~02247246-v {"describes": {"entity": "E05"}, "tense": "present"}
+P13 bite~01448551-v {"describes": {"entity": "E09"}}
+P14 be {"ident": {"entity": "E09"}, "tense": "present"}
+P15 like~01781131-v {"describes": {"entity": "E11"}}
+P18 die {"alsoFits": [{"also": [{"entity": "E11"}, {"entity": "E12"}, {"entity": "E09"}], "role": "owner", "word": "its"}], "describes": {"entity": "E13"}}
+E10 {"demo": "this"}
+== whichknown
+1 Kim had a dog.  
+2 Tom had a dog.  
+3 The dog bit Tom.  
+4 The dog bit Tom. The dog ran.  
+P04 bite~01448551-v {"describes": {"entity": "E04"}}
+== whichnot
+1  UNREAD kim likes people who are kind .   [unread words: who are kind] 
+2  UNREAD kim never met a dog that ran .   [unread words: that ran] 
+3  UNREAD kim would like a dog who sings .   [unread words: who sings] 
+4 Kim said that the dog ran.  
+P02 say {"content": {"proposition": "P01"}}
+== bare
+1 I described a picture. The picture is good.  
+2 Tom read a book. The book was red.  
+3 Tom picked an apple. Kim ate the apple.  
+P01 describe {"describes": {"entity": "E02"}}
+P02 be {"tense": "present"}
+P03 read~00626756-v {"describes": {"entity": "E04"}}
+P05 pick {"describes": {"entity": "E05"}}
+E01 {"person": "writer"}
+== this
+1 This is good.  
+2 That would be fun.  
+3 I sent this to Tom.  
+4 These are good books.  
+5 The dogs are small.  
+6 I lost my book.  
+7 I hope that my book helps.  
+P01 be {"tense": "present"}
+P04 be {"kind": {"concept": "book", "oewn": "06422547-n"}, "tense": "present"}
+P05 be {"tense": "present"}
+P08 hope {"content": {"proposition": "P07"}, "tense": "present"}
+E01 {"demo": "this"}
+E02 {"demo": "that"}
+E03 {"person": "writer"}
+E04 {"demo": "this"}
+E06 {"demo": "these"}
+== degrees
+1 The dog is quite small.  
+2 The place was nice and very clean.  
+3 Kim did the job very well.  
+4 Kim likes the dog a lot.  
+5 Kim is very happy here.  
+6 Bread is the answer here.  
+7 Bread was too much.  
+P01 be {"passedOver": ["quite"], "tense": "present"}
+P03 do {"passedOver": ["very well"]}
+P04 like~01781131-v {"passedOver": ["a lot"], "tense": "present"}
+P05 be {"tense": "present"}
+P06 be {"ident": {"entity": "E06"}, "place": {"concept": "here"}, "tense": "present"}
+P07 be {"alsoFits": [{"also": [{"entity": "E06"}, {"entity": "E01"}, {"entity": "E04"}], "role": "holder", "word": "it"}]}
+== openers
+1 The dog is sad.  
+2 The dog is sad.  
+3 Kim ran.  
+4 Kim left two years ago.  
+5  UNREAD that was years ago .   [unread words: years ago] 
+P01 be {"passedOver": ["yeah"], "tense": "present"}
+P02 be {"passedOver": ["in short"], "tense": "present"}
+P03 run {"passedOver": ["however"]}
+P04 leave {"passedOver": ["two years ago"]}
+== nothing
+1 Kim does not have anything to eat.  
+2 Kim did not see anything.  
+3 Kim does not have anything to do with bread and cheese.  
+P02 have {"tense": "present"}
+P05 have {"tense": "present"}
+== able
+1 Kim will be able to swim.  
+2 I hope that you will be able to attend the meeting.  
+3 Kim is ready to eat the bread.  
+P02 be {"content": {"proposition": "P01"}}
+P04 be {"content": {"proposition": "P03"}}
+P05 hope {"content": {"proposition": "P04"}, "tense": "present"}
+P07 be {"content": {"proposition": "P06"}, "tense": "present"}
+E02 {"person": "writer"}
+E03 {"person": "reader"}
+== shared
+1 Kim is happy. Kim will add a book to our collection.  
+2 Kim is happy. Kim does not have car.  
+3 The box is heavy and small.  
+4 Kim ran. Tom slept.  
+5 Dogs are fast. Dogs bite.  
+6 Kim is good with dogs and cats.  
+P01 be {"tense": "present"}
+P03 be {"tense": "present"}
+P04 have {"tense": "present"}
+P05 be {"tense": "present"}
+P08 be {"tense": "present"}
+P09 bite {"tense": "present"}
+P10 be {"tense": "present"}
+E03 {"person": "we"}
+== afterhe
+1 Tom ate the apple. After Tom ate the apple, Tom ran.  
+2 The dog ate the bone. After the dog ate the bone, the dog slept.  
+3 I ate. After I ate, I slept.  
+P02 run {"link": "after", "linked": [{"proposition": "P01"}]}
+P04 sleep~00014735-v {"link": "after", "linked": [{"proposition": "P03"}]}
+P06 sleep~00014735-v {"link": "after", "linked": [{"proposition": "P05"}]}
+E05 {"person": "writer"}
+== message
+1 The message is late.  
+2  UNREAD each pack of books costs 76 dollars . 
+3 Every pot had the same number of flowers.  
+P01 be {"tense": "present"}
+== nobody
+1 He was drinking.  
+2 They kill people.  
+3 I love them.  
+4 She trained her dog.  
+5 Her dog is ruthless.  
+P02 kill {"tense": "present"}
+P03 love {"tense": "present"}
+P05 be {"tense": "present"}
+E03 {"person": "writer"}
+== notnobody
+1 Tom met Kim.  
+2  UNREAD he grobbled the hat . 
+3 Tom ran.  
+P02 run {"alsoFits": [{"also": [{"entity": "E02"}], "role": "agent", "word": "he"}]}
+== open
+1 I do not know if Tom ran.  
+2 Kim asked if the dog was red.  
+3 Kim knows where the dog slept.  
+4 I love what Kim did.  
+5 Please tell me what you think.  
+P01 run {"open": "if"}
+P02 know~00596016-v {"content": {"proposition": "P01"}, "tense": "present"}
+P03 be {"open": "if"}
+P04 ask {"content": {"proposition": "P03"}}
+P05 sleep~00014735-v {"open": "where"}
+P06 know~00596016-v {"content": {"proposition": "P05"}, "tense": "present"}
+P07 do {"open": "what"}
+P08 love {"content": {"proposition": "P07"}, "tense": "present"}
+P09 think {"open": "what"}
+P10 tell {"asked": true, "content": {"proposition": "P09"}, "recipient": {"entity": "E01"}, "supposed": true, "tense": "present"}
+E01 {"person": "writer"}
+E05 {"person": "reader"}
+== asked
+1 Please call Tom.  
+2 Please do not eat the bread.  
+3 Please let me know if you have any questions.  
+4 If you have any questions. If you have any questions, please call Tom.  
+5 My book is attached.  
+6 My book is here.  
+7 I hope that this helps.  
+P01 call {"asked": true, "supposed": true, "tense": "present"}
+P02 eat {"asked": true, "supposed": true, "tense": "present"}
+P03 have {"open": "if"}
+P04 tell {"asked": true, "content": {"proposition": "P03"}, "recipient": {"entity": "E04"}, "supposed": true, "tense": "present"}
+P05 have {"supposed": true, "tense": "present"}
+P06 call {"asked": true, "tense": "present"}
+P07 be {"tense": "present"}
+P08 be {"alsoFits": [{"also": [{"entity": "E03"}], "role": "holder", "word": "it"}], "tense": "present"}
+P10 hope {"content": {"proposition": "P09"}, "tense": "present"}
+E01 {"person": "reader"}
+E04 {"person": "writer"}
+E06 {"demo": "this"}
+== more
+1 My book is less expensive than the hat.  
+2 Kim is more careful than Tom.  
+3 Kim is taller than most other dogs.  
+4 Kim has too many dogs.  
+5 Kim cost much money.  
+P01 be {"more": "less", "tense": "present", "than": {"entity": "E03"}}
+P02 be {"more": "more", "tense": "present", "than": {"entity": "E05"}}
+P03 be {"compare": "more", "scale": {"concept": "tall"}, "tense": "present", "than": {"kinds": [{"concept": "dog"}, {"word": "most"}, {"concept": "other", "oewn": "02076759-a"}]}}
+P04 have {"tense": "present"}
+E01 {"person": "writer"}
+== first
+1 It is my first book.  
+2 Kim had a second chance.  
+3 Kim ate the revised cake.  
+4 Tom saw the broken window.  
+P01 be {"ident": {"entity": "E03"}, "tense": "present"}
+E02 {"person": "writer"}
+== perhaps
+1 Perhaps the dog was sad.  
+2 Maybe Kim ran.  
+3 Every person was happy.  
+4 Kim lived there for two years.  
+5 The dog is worth a look.  
+6 The rays feel soft and warm.  
+P01 be {"hedge": "perhaps", "supposed": true}
+P02 run {"hedge": "maybe", "supposed": true}
+P05 be {"tense": "present", "worth": {"to": {"entity": "E05"}, "via": {"concept": "rel-worth"}}}
+P06 feel {"tense": "present"}
+E03 {"demo": "there"}
+== nodoer
+1 Kim knows that Sal was seen.  
+2 I see that we are scheduled to have lunch.  
+3 Please note that the books were taken.  
+4 Kim likes living in the house.  
+P02 know~00596016-v {"content": {"proposition": "P01"}, "tense": "present"}
+P05 see {"content": {"proposition": "P04"}, "tense": "present"}
+P07 note~01022014-v {"asked": true, "content": {"proposition": "P06"}, "supposed": true, "tense": "present"}
+P09 like~01781131-v {"tense": "present"}
+E03 {"person": "writer"}
+E04 {"person": "we"}
+E06 {"person": "reader"}
+== notinside
+1  UNREAD kim does not seem to know that they are food .   [unread words: they are food] 
+2  UNREAD kim seems to lope one stride and trot the next .   [unread words: one stride and trot the next] 
+3 Most other dogs ran.  
+4  UNREAD not every person likes bread . 
+== hedge
+1 Probably Tom is sad.  
+2 Reportedly Kim ate the cake.  
+3 Probably Tom ran.  
+P01 be {"hedge": "probably", "supposed": true, "tense": "present"}
+P02 eat {"hedge": "reportedly", "supposed": true}
+P03 run {"hedge": "probably", "supposed": true}
+== unseen
+1 If you do not practice. If you do not practice, nothing happens.  
+2  UNREAD kim has ties with the bank . 
+3 I find that hard to believe.  
+4  UNREAD good to hear from you . 
+5  UNREAD kim ate much more .   [unread words: more] 
+6  UNREAD the department blows , service department is worse .   [unread words: , service department is worse] 
+P01 practice {"supposed": true, "tense": "present"}
+P02 happen {"tense": "present"}
+P04 find {"tense": "present"}
+E01 {"person": "reader"}
+E03 {"person": "writer"}
+E04 {"demo": "that"}
+== unseensaid
+1 Kim sat with his dogs as well.  
+2 Kim marked the box for the ease of use.  
+3 Tom saw a 2-year-old dog.  
+4 The parks have all types of rides.  
+5 We need a man to help us.  
+6 Tom needs a man to help Tom.  
+7 I look forward to hearing from you.  
+8 These are the steps.  
+9 Kim is happy about the job.  
+10 Tom painted the house.  
+P01 sit {"passedOver": ["as well"]}
+P02 mark~00509113-v {"for": {"to": {"entity": "E05"}, "via": {"concept": "rel-for"}}}
+P04 have {"about": {"kinds": [{"concept": "drive", "oewn": "00308457-n"}]}, "tense": "present"}
+P06 necessitate {"tense": "present"}
+P07 help {"alsoFits": [{"also": [{"entity": "E10"}, {"entity": "E01"}, {"entity": "E07"}], "role": "patient", "word": "him"}]}
+P08 necessitate {"tense": "present"}
+P10 look {"content": {"proposition": "P09"}, "tense": "present"}
+P11 be {"ident": {"entity": "E16"}, "tense": "present"}
+P12 be {"about": {"to": {"entity": "E17"}, "via": {"concept": "rel-topic"}}, "tense": "present"}
+E09 {"person": "we"}
+E12 {"person": "writer"}
+E13 {"person": "reader"}
+E15 {"demo": "these"}
+== either
+1 Kim wants tea or milk.  
+2 Kim or Tom ran.  
+3 The box is on the table or the chair.  
+4 Kim did not eat bread or cake.  
+5 If you have questions or problems. If you have questions or problems, please let me know .  
+P01 desire {"supposed": true, "tense": "present"}
+P02 run {"supposed": true}
+P03 be {"supposed": true, "tense": "present"}
+P04 eat {"supposed": true}
+P05 have {"supposed": true, "tense": "present"}
+P06 tell {"asked": true, "tense": "present"}
+E14 {"person": "reader"}
+E16 {"person": "writer"}
+== none
+1 Nobody ran.  
+2 Nothing happens.  
+3 No dog ran.  
+4 Kim knows that nobody ran.  
+5 Nobody fired any gun.  
+6 No red dogs ran.  
+7  UNREAD no dog did not run . 
+8 Kim ate the bread with no butter.  
+P02 happen {"tense": "present"}
+P05 know~00596016-v {"content": {"proposition": "P04"}, "tense": "present"}
+== most
+1 Most dogs like bread.  
+2 Most other dogs ran.  
+3 Any dog would be the same.  
+4 I would recommend bread to anyone.  
+5 Kim did not see anyone.  
+6 Most of the dogs ran.  
+P01 like~01781131-v {"tense": "present"}
+E03 {"person": "writer"}
+== loose
+1 Until they die, they stay here. Until they die.  
+2 Until Tom left, Kim waited. Tom left.  
+3 When we see Tom, Tom is friendly. When we see Tom.  
+4 Before you leave, please call Tom. Before you leave.  
+5 If you like bread. If you like bread, please call me.  
+6 Although Tom slept, Kim ran. Tom slept.  
+P01 stay {"link": "until", "linked": [{"proposition": "P02"}], "supposed": true, "tense": "present"}
+P02 die {"supposed": true, "tense": "present"}
+P03 wait~02644022-v {"link": "until", "linked": [{"proposition": "P04"}]}
+P05 be {"alsoFits": [{"also": [{"entity": "E02"}], "role": "holder", "word": "she"}], "link": "when", "linked": [{"proposition": "P06"}], "supposed": true, "tense": "present"}
+P06 see {"alsoFits": [{"also": [{"entity": "E02"}], "role": "patient", "word": "her"}], "supposed": true, "tense": "present"}
+P07 call {"asked": true, "link": "before", "linked": [{"proposition": "P08"}], "supposed": true, "tense": "present"}
+P08 leave {"supposed": true, "tense": "present"}
+P09 like~01781131-v {"supposed": true, "tense": "present"}
+P10 call {"asked": true, "tense": "present"}
+P11 run {"link": "although", "linked": [{"proposition": "P12"}]}
+E04 {"person": "we"}
+E05 {"person": "reader"}
+E07 {"person": "writer"}
+== where
+1 Some people were at the bank. The people were kind.  
+2 Some books are in the box. The books are red.  
+3 Some dogs were living in the house. The dogs ran.  
+P01 be {"describes": {"entity": "E01"}}
+P03 be {"describes": {"entity": "E03"}, "tense": "present"}
+P04 be {"tense": "present"}
+P05 live {"describes": {"entity": "E05"}}
+== largest
+1 Kim is the tallest.  
+2 This is the largest dog.  
+3 The dogs are the same.  
+4 One cake was too much.  
+5 The car is just not worth the cake.  
+6 The box is full of red cakes.  
+P01 be {"tense": "present"}
+P02 be {"ident": {"entity": "E03"}, "tense": "present"}
+P03 be {"tense": "present"}
+P05 be {"passedOver": ["just"], "tense": "present", "worth": {"to": {"entity": "E05"}, "via": {"concept": "rel-worth"}}}
+P06 be {"about": {"kinds": [{"concept": "cake", "oewn": "07644479-n"}, {"concept": "red"}]}, "tense": "present"}
+E02 {"demo": "this"}
+== whatwe
+1 I am proud of what we did.  
+2 Kim agrees with what Tom said.  
+3 Kim laughed about how Tom ran.  
+P01 do {"open": "what"}
+P02 be {"about": {"proposition": "P01"}, "tense": "present"}
+P03 say {"open": "what"}
+P04 agree {"about": {"proposition": "P03"}, "tense": "present"}
+P05 run {"open": "how"}
+P06 laugh {"about": {"proposition": "P05"}}
+E01 {"person": "writer"}
+E02 {"person": "we"}
+== goingto
+1 Kim will eat bread.  
+2 You will not like bread.  
+3 Kim is going to the bank.  
+4  UNREAD the dog was going to eat .   [unread copula: going to eat] 
+P03 move {"tense": "present"}
+E03 {"person": "reader"}
+== hoped
+1 Kim hoped that Tom ran.  
+2 Kim hated the bread.  
+3 I hope that you read the book.  
+4 Please make sure that the bread is good.  
+5 Kim already ate a cake.  
+6 Kim did it.  
+P02 hope {"content": {"proposition": "P01"}}
+P05 hope {"content": {"proposition": "P04"}, "tense": "present"}
+P07 make-sure {"asked": true, "content": {"proposition": "P06"}, "supposed": true, "tense": "present"}
+P08 eat {"passedOver": ["already"]}
+E04 {"person": "writer"}
+E05 {"person": "reader"}
+== together
+1 Kim and Tom will be happy.  
+2 Kim wants to take a cruise around the world.  
+3 It was the best food that I ever had.  
+P03 desire {"tense": "present"}
+P04 have {"passedOver": ["ever"]}
+P05 be {"content": {"proposition": "P04"}, "ident": {"entity": "E08"}}
+E06 {"demo": "it"}
+E07 {"person": "writer"}
+== notread
+1  UNREAD kim had a chance to send it .   [no one for "it" to refer to] 
+2  UNREAD it sounds as though his health is bad .   [unread words: his health is bad] 
+3  UNREAD kim is available by phone .   [unread words: by phone] 
+4  UNREAD the cake coming soon . 
+5  UNREAD kim is at the corner of bell and hope .   [unread words: and hope] 
+6  UNREAD if you have limited options , try the bank . 
+7  UNREAD kim saw tom every-few days .   [unread words: every-few days] 
+8  UNREAD kim wanted to try someplace new .   [unread words: someplace new] 
+9  UNREAD here are the four steps to success .   [unread words: to success] 
+== notlost
+1 Kim has a 10-gallon box.  
+2 Tom is willing to meet Kim halfway.  
+3 Kim needs to include every red cake.  
+4 Every red dog ran.  
+5 Kim had long ears.  
+6 Kim will need to talk to Tom about his cake.  
+7 Tom gave Kim a book to read in the garden.  
+8 The list is here with the missing cakes.  
+P01 have {"tense": "present"}
+P03 be {"content": {"proposition": "P02"}, "tense": "present"}
+P05 necessitate {"tense": "present"}
+P09 necessitate {"about": {"to": {"entity": "E05"}, "via": {"concept": "rel-topic"}}, "alsoFits": [{"also": [{"entity": "E03"}], "role": "owner", "word": "his"}]}
+P11 give~02321848-v {"recipient": {"entity": "E01"}}
+P12 be {"tense": "present"}
+== adverbs
+1 It means that they went too far.  
+2 Kim is still at home.  
+3 Kim always liked Tom.  
+4 Kim ate the cake quickly.  
+5 I will never work with Tom again.  
+6 Kim is still baking bread.  
+7 There is still a dog in the house.  
+8 The box can be opened easily.  
+9 Kim put the book down.  
+P01 move {"passedOver": ["too far"]}
+P02 mean {"content": {"proposition": "P01"}, "tense": "present"}
+P03 be {"passedOver": ["still"], "tense": "present"}
+P04 like~01781131-v {"passedOver": ["always"]}
+P05 eat {"passedOver": ["quickly"]}
+P06 work {"passedOver": ["again"]}
+P07 bake {"passedOver": ["still"], "tense": "present"}
+P08 be {"passedOver": ["still"], "tense": "present"}
+P09 open-act {"passedOver": ["easily"]}
+P10 put {"passedOver": ["down"]}
+E07 {"person": "writer"}
+== adverbs2
+1 She is a very fun girl.  
+2 The box is free and pretty good.  
+3 Kim is still completely stupid.  
+4 Kim will not be late.  
+5 The car is just not worth the box.  
+6 Kim did not really eat.  
+7 Kim got to the bank just before 3:00.  
+8 About 200 soldiers were killed.  
+9 She and Kim are only the beginning.  
+10 Kim still likes the place a lot.  
+11 Clear water filled the bowl.  
+P01 be {"kind": {"concept": "girl"}, "tense": "present"}
+P02 be {"tense": "present"}
+P03 be {"passedOver": ["still", "completely"], "tense": "present"}
+P05 be {"passedOver": ["just"], "tense": "present", "worth": {"to": {"entity": "E02"}, "via": {"concept": "rel-worth"}}}
+P06 eat {"passedOver": ["really"]}
+P07 arrive {"passedOver": ["just"]}
+P08 kill {"passedOver": ["about"]}
+P09 be {"alsoFits": [{"also": [{"entity": "E06"}], "role": "holder", "word": "they"}], "ident": {"entity": "E08"}, "passedOver": ["only"], "tense": "present"}
+P10 like~01781131-v {"passedOver": ["still", "a lot", "however"], "tense": "present"}
+== tobe
+1 Kim wants to be seen.  
+2 The dogs like to be handled.  
+3 Kim wants to be a doctor.  
+4 The box needs to be red and new.  
+5 Kim did not want to be late.  
+P02 desire {"tense": "present"}
+P04 like~01781131-v {"tense": "present"}
+P05 be {"kind": {"concept": "doctor", "oewn": "10040615-n"}}
+P06 desire {"tense": "present"}
+P08 necessitate {"tense": "present"}
+== object
+1 I recall that the object was red.  
+2 I am a doctor.  
+3 The doctor is late.  
+4  UNREAD kim likes developing mailing lists .   [unread words: developing mailing lists] 
+5 Kim had cakes.  
+6 Kim ate all three of the cakes.  
+P02 remember {"content": {"proposition": "P01"}, "tense": "present"}
+P03 be {"kind": {"concept": "doctor", "oewn": "10040615-n"}, "tense": "present"}
+P04 be {"tense": "present"}
+E01 {"person": "writer"}
+== redorblue
+1 The box is red or blue.  
+2 No red dogs ran.  
+3 Kim had five dogs.  
+4 Most of the dogs ran.  
+5 Some of the dogs ran.  
+P01 be {"supposed": true, "tense": "present"}
+== heard
+1 We did not hear anything.  
+2 Kim did not feel sad.  
+3 Kim should have left then.  
+4  UNREAD i even wrote to tom and no thing .   [unread words: and no thing] 
+5 I hope that that helps you a lot.  
+6  UNREAD i learned more about this doing my own work .   [unread words: doing my own work] 
+P03 leave {"passedOver": ["then"]}
+P04 help {"passedOver": ["a lot"]}
+P05 hope {"content": {"proposition": "P04"}, "tense": "present"}
+E01 {"person": "we"}
+E04 {"person": "writer"}
+E05 {"demo": "that"}
+E06 {"person": "reader"}
+== one-verb
+1 Kim left.  
+2 Kim did not leave.  
+3 Kim will hold the dog.  
+4 Kim held the dog.  
+5 Tom did not hear Kim.  
+6 Tom will tell Kim that the dog left.  
+7 The mouse did not squeak.  
+8 The leaves fell.  
+9 Kim leaves the house.  
+10 Kim did not hit the ball.  
+P07 tell {"content": {"proposition": "P06"}, "recipient": {"entity": "E01"}}
+P10 leave {"tense": "present"}
+== the-weather
+1 It rained.  
+2 Kim saw a woman.  
+3 It is snowing.  
+4 Unless it rains, Kim will go. Unless it rains.  
+5 Because it was raining, Kim stayed. It was raining.  
+6 It rained for the whole day.  
+7  UNREAD it rained cats and dogs .   [unread words: it, the weather] 
+8 It started to rain.  
+9 It was a hot day.  
+10 Kim bought a ball.  
+11 The ball rolled.  
+P03 snow~02764935-v {"tense": "present"}
+P04 move {"link": "unless", "linked": [{"proposition": "P05"}], "supposed": true}
+P05 rain~02762516-v {"supposed": true, "tense": "present"}
+P06 stay {"link": "because", "linked": [{"proposition": "P07"}]}
+P11 be {"kind": {"concept": "day~15180180-n", "oewn": "15180180-n"}}
+E01 {"demo": "it"}
+== the-best
+1 It was the best food that I ever had.  
+2 Kim is the kindest person that I know.  
+3 Kim read a note.  
+4 The note is the note that Kim read.  
+5 This was the worst meal that my wife ever ate.  
+6 Kim ate the best cake that Kim ever tasted.  
+7 It is the only note that Tom has.  
+8 Kim is the best cook that I ever met.  
+P01 have {"passedOver": ["ever"]}
+P02 be {"content": {"proposition": "P01"}, "ident": {"entity": "E03"}}
+P04 be {"content": {"proposition": "P03"}, "ident": {"entity": "E05"}, "tense": "present"}
+P07 be {"alsoFits": [{"also": [{"entity": "E05"}, {"entity": "E03"}, {"entity": "E01"}], "role": "holder", "word": "this"}], "content": {"proposition": "P06"}, "ident": {"entity": "E06"}, "tense": "present"}
+P08 eat {"passedOver": ["ever"]}
+P09 be {"content": {"proposition": "P08"}, "ident": {"entity": "E09"}}
+P10 taste~02198732-v {"alsoFits": [{"also": [{"entity": "E08"}, {"entity": "E05"}], "role": "agent", "word": "she"}], "passedOver": ["ever"]}
+P11 eat {"content": {"proposition": "P10"}}
+P13 be {"content": {"proposition": "P12"}, "ident": {"entity": "E13"}, "tense": "present"}
+P14 meet {"passedOver": ["ever"]}
+P15 be {"content": {"proposition": "P14"}, "ident": {"entity": "E14"}, "tense": "present"}
+E02 {"person": "writer"}
+E07 {"demo": "this"}
+E11 {"demo": "it"}
+== what-time
+1 Kim left at six o'clock.  
+2 The shop closed at 5 pm.  
+3 Kim slept until 3:00.  
+4 Kim looked at six houses.  
+5 Kim ran that day.  
+6 That day was hot.  
+7 Yesterday was fine.  
+8 It is Monday.  
+9 Kim worked the whole morning.  
+10 Kim worked the four days.  
+P01 leave {"time": {"to": {"clock": 360}, "via": {"concept": "rel-at"}}}
+P02 close {"time": {"to": {"clock": 1020}, "via": {"concept": "rel-at"}}}
+P03 sleep~00014735-v {"until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P08 be {"ident": {"entity": "E05"}, "tense": "present"}
+E04 {"demo": "it"}
+== not-somebody
+1 A man found a key.  
+2 The key was red.  
+3 The key is the only key.  
+4 You are right.  
+5 This was good.  
+P03 be {"ident": {"entity": "E03"}, "tense": "present"}
+P04 be {"tense": "present"}
+E04 {"person": "reader"}
+E05 {"demo": "this"}
+== all-of-them
+1 Kim baked three cakes.  
+2 Tom ate all three of the cakes.  
+3 All three of the cakes were good.  
+4 Kim liked all the cakes.  
+5 Kim ate all the soup.  
+== not-all-of-them
+1 Kim baked four pies.  
+2 Tom ate all three of the pies.  
+COUNT     (conflict) Tom ate all three of the pies. - the text says 3; the story world has 4  in all.
+== the-last-one
+1 Kim ate the last cake.  
+2 Tom saw the last bus.  
+3  UNREAD the third ran .   [no one for "the agent" to refer to] 
+4 Tom read the longest book that Tom could find.  
+5 Kim lost the only key that Tom had.  
+P03 find {"alsoFits": [{"also": [{"entity": "E01"}], "role": "agent", "word": "he"}]}
+P04 read~00626756-v {"content": {"proposition": "P03"}}
+P06 lose~02292463-v {"content": {"proposition": "P05"}}
+== could
+1 Kim could swim.  
+2 Kim could not find the key.  
+3 Kim can swim.  
+4 Kim could open the door.  
+== ordinary-words
+1 Kim put the ice in the bin.  
+2 Kim is a doctor.  
+3 Kim saw a whale and a seal.  
+4 Kim ate the lettuce and a brownie.  
+5 The mat was damp.  
+6 Kim hurt her chin.  
+7 The flies ate the shrimp.  
+8 Kim lost a glove.  
+P02 be {"kind": {"concept": "doctor", "oewn": "10040615-n"}, "tense": "present"}
+P06 hurt {"alsoFits": [{"also": [{"entity": "E05"}, {"entity": "E04"}], "role": "owner", "word": "her"}]}
+== questions
+1 Kim opened the door.  
+2 Did Kim open the door? Who opened the door? What did Kim open? Where is Kim? Is Kim happy? Has Kim left? Was the door open? Why did Kim leave? When is the party? How old is Tom? Which door did Kim open? What was stolen? Kim left? Could Kim swim?  
+P02 open-act {"asked": true, "supposed": true}
+P03 open-act {"asked": true, "supposed": true}
+P04 open-act {"asked": true, "supposed": true}
+P05 be {"asked": true, "supposed": true, "tense": "present"}
+P06 be {"asked": true, "supposed": true, "tense": "present"}
+P07 leave {"asked": true, "supposed": true}
+P08 be {"asked": true, "supposed": true}
+P09 leave {"asked": true, "supposed": true}
+P10 be {"asked": true, "supposed": true, "tense": "present"}
+P11 be {"asked": true, "supposed": true, "tense": "present"}
+P12 open-act {"asked": true, "supposed": true}
+P13 steal-crime {"asked": true, "supposed": true}
+P14 leave {"asked": true, "supposed": true}
+P15 swim {"asked": true, "supposed": true}
+== more-questions
+1 How many dogs were barking? How many keys were found? How many cakes did Kim eat? How many dogs are there in the garden? What time does the shop open? What are you looking at? What did Kim give Tom? Does anyone know a good doctor? Do the dogs know Tom? Did Kim really leave? Did Kim and Tom leave? Will we sing? What happened? If Kim forgets the key. UNREAD do you open the door , if you are asked ? 
+P01 bark {"asked": true, "supposed": true}
+P02 be {"asked": true, "supposed": true}
+P03 eat {"asked": true, "supposed": true}
+P04 be {"asked": true, "supposed": true, "tense": "present"}
+P05 open-act {"asked": true, "supposed": true, "tense": "present"}
+P06 look-at {"asked": true, "supposed": true, "tense": "present"}
+P07 give~02321848-v {"asked": true, "recipient": {"entity": "E05"}, "supposed": true}
+P08 know~00596016-v {"asked": true, "supposed": true, "tense": "present"}
+P09 know~00596016-v {"asked": true, "supposed": true, "tense": "present"}
+P10 leave {"asked": true, "passedOver": ["really"], "supposed": true}
+P11 leave {"asked": true, "supposed": true}
+P12 sing {"asked": true, "supposed": true}
+P13 happen {"asked": true, "passedOver": ["so"], "supposed": true}
+P14 forget {"passedOver": ["and"], "supposed": true, "tense": "present"}
+E04 {"person": "reader"}
+E09 {"person": "we"}
+== asked-aloud
+1 Kim opened the door.  
+2 "Could Kim swim?" Tom asked.  
+3 "Who opened the door?" Tom asked.  
+4 "What are you doing?" Kim asked.  
+== outside
+1 Kim bought a dog.  
+2 It was cold outside.  
+3 Is the dog warm inside? The dog is outside.  
+4 Kim played outside.  
+5 Kim waited outside the house.  
+6 Kim is okay.  
+7 The party is on Monday.  
+P03 be {"asked": true, "supposed": true, "tense": "present"}
+P04 be {"tense": "present"}
+P07 be {"tense": "present"}
+P08 be {"tense": "present", "time": {"to": {"entity": "E06"}, "via": {"concept": "rel-on"}}}
+E03 {"demo": "it"}
+== asked-inside
+1 Kim knows where Tom is.  
+2 Kim knows who ate the cake.  
+3 Do you know what time it is? Kim forgot how many keys there were.  
+4 Kim does not know how to swim.  
+5 Kim showed Tom where the key was.  
+6 Kim knows how old Tom is.  
+7 That is what Kim said.  
+8 Please tell me who left.  
+9 I do not know which dog barked.  
+P01 be {"open": "where"}
+P02 know~00596016-v {"content": {"proposition": "P01"}, "tense": "present"}
+P03 eat {"open": "who"}
+P04 know~00596016-v {"content": {"proposition": "P03"}, "tense": "present"}
+P05 be {"open": "what time"}
+P06 know~00596016-v {"asked": true, "content": {"proposition": "P05"}, "supposed": true, "tense": "present"}
+P07 be {"open": "how many keys"}
+P08 forget {"content": {"proposition": "P07"}}
+P09 swim {"open": "how"}
+P10 know~00596016-v {"content": {"proposition": "P09"}, "tense": "present"}
+P11 be {"open": "where"}
+P12 show {"content": {"proposition": "P11"}, "recipient": {"entity": "E02"}}
+P13 be {"open": "how old"}
+P14 know~00596016-v {"content": {"proposition": "P13"}, "tense": "present"}
+P15 say {"open": "what"}
+P16 be {"content": {"proposition": "P15"}, "tense": "present"}
+P17 leave {"open": "who"}
+P18 tell {"asked": true, "content": {"proposition": "P17"}, "recipient": {"entity": "E08"}, "supposed": true, "tense": "present"}
+P19 bark {"open": "which dog"}
+P20 know~00596016-v {"content": {"proposition": "P19"}, "tense": "present"}
+E04 {"person": "reader"}
+E05 {"demo": "it"}
+E07 {"demo": "that"}
+E08 {"person": "writer"}
+== trip-to
+1 Your trip to Paris was good.  
+2 The road to the house was long.  
+3 How was the train to London? Kim gave the book to a man.  
+P03 be {"asked": true, "supposed": true}
+E01 {"person": "reader"}
+== in-order
+1 Kim talked about painting the door at night.  
+2 Kim thought about going to Paris with Tom.  
+3 Kim left after eating the cake in the kitchen.  
+4 Kim ran down the street to the shop.  
+5 Ten children got on the bus at the bus stop.  
+P02 talk~00964479-v {"about": {"to": {"proposition": "P01"}, "via": {"concept": "rel-topic"}}}
+P04 think {"about": {"to": {"proposition": "P03"}, "via": {"concept": "rel-topic"}}}
+== could-have
+1 Kim could have won.  
+2 Kim should have been happy.  
+3 Kim must have been sleeping.  
+4 The door may have been opened.  
+5 Tom does not know how Kim could have opened a box.  
+6 Kim bought a box.  
+7 The box was red.  
+8 Kim could win.  
+P05 open-act {"open": "how"}
+P06 know~00596016-v {"content": {"proposition": "P05"}, "tense": "present"}
+== been-to
+1 Kim was in the garden.  
+2 Kim has been to Paris.  
+3 Tom has never been to London.  
+4 Have you been to the shop? Kim must have been to Paris.  
+5 Mara has not been to London.  
+P04 move {"asked": true, "supposed": true}
+E06 {"person": "reader"}
+== happier
+1 Kim is happier.  
+2 Tom is safer than Kim.  
+3 Do you feel safer? Kim felt happier in the garden.  
+4 Kim feels better than Tom.  
+5 Tom is taller than Kim.  
+6 The water is warmer.  
+7 A bigger dog ran.  
+P01 be {"more": "more", "tense": "present"}
+P02 be {"more": "more", "tense": "present", "than": {"entity": "E01"}}
+P03 feel {"asked": true, "more": "more", "supposed": true, "tense": "present"}
+P04 feel {"more": "more"}
+P05 feel {"more": "more", "tense": "present", "than": {"entity": "E02"}}
+P06 be {"compare": "more", "scale": {"concept": "tall"}, "tense": "present", "than": {"entity": "E01"}}
+P07 be {"more": "more", "tense": "present"}
+E03 {"person": "reader"}
+== the-house-where
+1 Tom lived in a house. The house was old.  
+2 Kim sleeps in a room. Tom painted the room.  
+3 Kim grew up in a town. Tom likes the town.  
+4 Tom works in a shop. Kim went to the shop.  
+5 Mara left on a day. Kim remembers the day.  
+6 When Tom left, Kim was at the station. Tom left.  
+7 Kim asked the man where the key was.  
+P01 live {"describes": {"entity": "E02"}}
+P03 sleep~00014735-v {"describes": {"entity": "E04"}, "tense": "present"}
+P05 grow-up {"describes": {"entity": "E05"}}
+P06 like~01781131-v {"tense": "present"}
+P07 work {"describes": {"entity": "E06"}, "tense": "present"}
+P09 leave {"describes": {"entity": "E08"}}
+P10 remember {"tense": "present"}
+P11 be {"link": "when", "linked": [{"proposition": "P12"}]}
+P13 be {"open": "where"}
+P14 ask {"content": {"proposition": "P13"}, "recipient": {"entity": "E10"}}
+== found-out
+1 Kim found out who did it.  
+2 Tom found out that Kim was late.  
+3 Kim wants to know who did it.  
+4 Kim wants to find out where the key is.  
+5 Kim found the truth out.  
+6 Kim called out to Tom.  
+P01 do {"open": "who"}
+P02 find-out {"content": {"proposition": "P01"}}
+P04 find-out {"content": {"proposition": "P03"}}
+P05 do {"open": "who"}
+P06 know~00596016-v {"content": {"proposition": "P05"}}
+P07 desire {"tense": "present"}
+P08 be {"open": "where"}
+P09 find-out {"content": {"proposition": "P08"}}
+P10 desire {"tense": "present"}
+== born
+1 Kim was born in London.  
+2 Where was Kim born? Kim was born on Monday.  
+P02 be {"asked": true, "supposed": true}
+P03 be {"time": {"to": {"entity": "E03"}, "via": {"concept": "rel-on"}}}
+== plain-words
+1 The sea was cold.  
+2 Tom lives in a house by the sea.  
+3 The rain stopped.  
+4 Kim dreamed about a dolphin.  
+5 The actor kissed the prince.  
+6 Tom swept the floor with a broom.  
+7 The donkey chased the dog.  
+8 Tom broke his wrist.  
+9 Trees drop seeds.  
+10 Dogs drop bones.  
+11  UNREAD kim ate nuts like acorns .   [unread words: like acorns] 
+12 The dogs like bones.  
+13  UNREAD the way natural things eat leaves . 
+14 The way home was long.  
+P02 live {"tense": "present"}
+P04 dream {"about": {"to": {"entity": "E06"}, "via": {"concept": "rel-topic"}}}
+P08 break {"alsoFits": [{"also": [{"entity": "E12"}, {"entity": "E11"}, {"entity": "E08"}], "role": "owner", "word": "his"}]}
+P09 drop {"tense": "present"}
+P10 drop {"tense": "present"}
+P11 like~01781131-v {"tense": "present"}
+== like-him
+1 Kim is like Tom.  
+2 Kim is not like Mara.  
+3 Kim looks like Mara.  
+4 Mara sings like Tom.  
+5 Kim walked home like Tom.  
+6 Tom likes Kim.  
+7 Did Kim like Tom? Who sings like Tom? Kim is just like Tom.  
+P01 be {"like": {"to": {"entity": "E02"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P02 be {"like": {"to": {"entity": "E03"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P03 look {"like": {"to": {"entity": "E03"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P04 sing {"like": {"to": {"entity": "E02"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P05 walk {"like": {"to": {"entity": "E02"}, "via": {"concept": "rel-like"}}}
+P06 like~01781131-v {"tense": "present"}
+P07 like~01781131-v {"asked": true, "supposed": true}
+P08 sing {"asked": true, "like": {"to": {"entity": "E02"}, "via": {"concept": "rel-like"}}, "supposed": true, "tense": "present"}
+P09 be {"like": {"to": {"entity": "E02"}, "via": {"concept": "rel-like"}}, "passedOver": ["just"], "tense": "present"}
+== like-a-dog
+1 Kim had a cat.  
+2 Kim ran like a dog.  
+3 The cat was red.  
+4 The cake tastes like an apple.  
+5 Kim looks like a man. I know the man.  
+6 I would like a cake.  
+7 Dogs like bones.  
+8 Kim knows what the house looks like.  
+P02 run {"like": {"to": {"entity": "E03"}, "via": {"concept": "rel-like"}}}
+P04 taste~02198732-v {"like": {"to": {"entity": "E05"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P05 look {"like": {"to": {"entity": "E06"}, "via": {"concept": "rel-like"}}, "tense": "present"}
+P06 know~00596016-v {"describes": {"entity": "E06"}, "tense": "present"}
+P08 like~01781131-v {"tense": "present"}
+P09 look {"open": "what", "passedOver": ["like"]}
+P10 know~00596016-v {"content": {"proposition": "P09"}, "tense": "present"}
+E07 {"person": "writer"}
+== like-not-read
+1  UNREAD kim feels like a pizza .   [unread words: like a pizza] 
+2  UNREAD kim looks like she is tired .   [unread words: is tired] 
+3  UNREAD dogs eat things like bones .   [unread words: like bones] 
+4  UNREAD there is no thing like it .   [unread words: like it] 
+5  UNREAD kim , like tom , left . 
+6  UNREAD the way tom sings is strange . 
+7  UNREAD the day tom left was hot . 
+== dates
+1 Kim was born in 1950.  
+2 Tom lived in Paris in 1950.  
+3 Kim moved to London in May 1950.  
+4 Kim left on 5 May 1950.  
+5 Tom left on May 5, 1950.  
+6 Kim left in January.  
+7 Kim lived in Paris before 1950.  
+8 Kim read 1950 books.  
+9 Kim may leave.  
+10 The war began in 1939. The war ended in 1945.  
+P01 be {"time": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}}
+P02 live {"time": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}}
+P03 move {"time": {"to": {"entity": "E06"}, "via": {"concept": "rel-in"}}}
+P04 leave {"time": {"to": {"entity": "E07"}, "via": {"concept": "rel-on"}}}
+P05 leave {"time": {"to": {"entity": "E08"}, "via": {"concept": "rel-on"}}}
+P10 get-down {"time": {"to": {"entity": "E12"}, "via": {"concept": "rel-in"}}}
+P11 end~02615799-v {"time": {"to": {"entity": "E13"}, "via": {"concept": "rel-in"}}}
+== because-of
+1 Kim stayed because of the rain.  
+2 Tom ate an apple instead of a cake.  
+3 Kim stood in front of the house.  
+4 Because Kim was tired, Kim slept. Kim was tired.  
+P01 stay {"because": {"to": {"entity": "E02"}, "via": {"concept": "rel-cause"}}}
+P02 eat {"instead": {"to": {"entity": "E05"}, "via": {"concept": "rel-instead"}}}
+P04 sleep~00014735-v {"link": "because", "linked": [{"proposition": "P05"}]}
+P05 be {"alsoFits": [{"also": [{"entity": "E03"}], "role": "holder", "word": "she"}]}
+== think-of
+1 What do you think of Kim? What did Tom think of the cake? What part of the cake did Tom eat? Kim thinks of Tom.  
+P01 think {"about": {"entity": "E02"}, "asked": true, "supposed": true, "tense": "present"}
+P02 think {"about": {"entity": "E04"}, "asked": true, "supposed": true}
+P03 eat {"asked": true, "supposed": true}
+P04 think {"about": {"entity": "E03"}, "tense": "present"}
+E01 {"person": "reader"}
+== by-what
+1 Kim sat by the river.  
+2 Kim waited by the door.  
+3 Kim set the cup by the bed.  
+4  UNREAD kim held the dog by the ear .   [unread words: by] 
+5  UNREAD kim won by two points .   [unread words: by] 
+6  UNREAD this is fine by me .   [unread words: by] 
+7 Kim opened the door.  
+8 Kim stood beside Tom.  
+== turned-round
+1  UNREAD every person but kim left .   [unread words: but kim] 
+2  UNREAD no dogs or cats slept .   [unread words: no ... or] 
+3 No dog barked.  
+4  UNREAD almost every person left .   [unread words: almost every] 
+5  UNREAD kim has yet to leave .   [unread words: yet to] 
+6  UNREAD kim has no more keys .   [unread words: no more] 
+7  UNREAD kim is a former cook .   [unread words: a former cook] 
+8  UNREAD kim sang as tom cooked .   [unread words: tom cooked] 
+9 Every person was happy. Kim was sad.  
+== not-quite
+1 Kim almost fell.  
+2 Kim hardly slept.  
+3 Kim is nearly ready.  
+4 Kim ate nearly two apples.  
+5 Kim does not always eat bread.  
+6 Kim is not always happy.  
+7 Kim never eats bread.  
+P01 fall~01976312-v {"notQuite": "almost", "passedOver": ["almost"], "supposed": true}
+P02 sleep~00014735-v {"notQuite": "hardly", "passedOver": ["hardly"], "supposed": true}
+P03 be {"notQuite": "nearly", "passedOver": ["nearly"], "supposed": true, "tense": "present"}
+P04 eat {"passedOver": ["nearly"]}
+P05 eat {"notQuite": "not always", "passedOver": ["always"], "supposed": true, "tense": "present"}
+P06 be {"notQuite": "not always", "passedOver": ["always"], "supposed": true, "tense": "present"}
+P07 eat {"tense": "present"}
+== said-after
+1 Tom said that Kim left.  
+2 Tom said that the dog was old.  
+3 Tom said that Kim left.  
+4 Kim denies that Tom left.  
+P02 say {"content": {"proposition": "P01"}}
+P04 say {"alsoFits": [{"also": [{"entity": "E02"}], "role": "agent", "word": "he"}], "content": {"proposition": "P03"}}
+P06 say {"content": {"proposition": "P05"}}
+P08 deny {"content": {"proposition": "P07"}, "tense": "present"}
+== only-one
+1 Only Kim ate the bread.  
+2 Only the dog barked.  
+3 That is another question.  
+4 There is a letter for Kim.  
+5 There were changes to the list.  
+6  UNREAD kim left ten minutes later .   [unread words: minutes later] 
+7 Kim finished within two days.  
+P01 eat {"only": true}
+P02 bark {"only": true}
+P03 be {"another": true, "kind": {"concept": "question~07208256-n", "oewn": "07208256-n"}, "tense": "present"}
+P04 be {"for": {"to": {"entity": "E01"}, "via": {"concept": "rel-for"}}, "tense": "present"}
+E04 {"demo": "that"}
+== phrasal
+1 Kim gave smoking up.  
+2 Kim called the meeting off.  
+3 Kim put off the meeting.  
+4 Kim looked after Tom.  
+5 Kim passed away.  
+6 Kim took her hat off.  
+7 Kim took her hat off the table.  
+8 The bus broke down.  
+9 Kim broke the window.  
+10 Kim blew the bridge up.  
+11 Kim turned the light off.  
+12 Kim lent Tom a book.  
+P07 take-off {"alsoFits": [{"also": [{"entity": "E03"}], "role": "owner", "word": "her"}]}
+P13 lend {"recipient": {"entity": "E03"}}
+== suits-it
+1 Kim looked up the word.  
+2 Kim looked up the word.  
+3 Kim looked up the hill.  
+4 Kim looked for the key.  
+5 Kim ran into Tom.  
+6 Kim ran into the house.  
+7 Kim ran out of milk.  
+8 Kim ran out of the house.  
+9 Kim gave in.  
+10 Kim carried on.  
+11 Kim returned the book.  
+12 Kim returned to Paris.  
+13 Kim went on.  
+14 Kim went on the road.  
+15 Kim dropped in the river.  
+== grew
+1 Kim grew tomatoes.  
+2 Kim grew tired.  
+3 The tree grew.  
+4 Kim is 6 feet tall.  LOST six
+5 Kim has two feet.  
+P04 be {"amount": 6, "counted": {"kinds": [{"concept": "foot-long"}]}, "measure": {"concept": "tall"}, "tense": "present"}
+P05 have {"tense": "present"}
+== told-him
+1 Kim told Tom a story.  
+2 Kim told Tom that Mara left.  
+3 Kim told Tom that the door was open.  
+4 Kim told Tom to leave.  
+5 Kim owes Tom ten dollars.  
+6 Kim beat Tom.  
+P01 tell {"recipient": {"entity": "E03"}}
+P03 tell {"content": {"proposition": "P02"}, "recipient": {"entity": "E03"}}
+P05 tell {"content": {"proposition": "P04"}, "recipient": {"entity": "E03"}}
+P08 owe {"recipient": {"entity": "E03"}, "tense": "present"}
+== said-of
+1 The road is long.  
+2 The meeting was long.  
+3 Kim has long hair.  
+4 Kim is short.  
+5 Kim read a short story.  
+6 Kim sat on a hard chair.  
+7 Kim asked a hard question.  
+8 The house is old.  
+9 Kim is old.  
+10 The river is deep.  
+11 The room is light.  
+12 The bag is light.  
+13 The dog is thin.  
+14 The ice is thin.  
+15 The water is clear.  
+16 The answer is clear.  
+P01 be {"attr": {"concept": "long~01436368-a", "oewn": "01436368-a"}, "tense": "present"}
+P02 be {"attr": {"concept": "long", "oewn": "01440837-a"}}
+P03 have {"tense": "present"}
+P04 be {"attr": {"concept": "short~02395180-a", "oewn": "02395180-a"}, "tense": "present"}
+P08 be {"attr": {"concept": "old~01642580-a", "oewn": "01642580-a"}, "tense": "present"}
+P09 be {"attr": {"concept": "old~01648062-a", "oewn": "01648062-a"}, "tense": "present"}
+P10 be {"attr": {"concept": "deep~00693335-a", "oewn": "00693335-a"}, "tense": "present"}
+P11 be {"attr": {"concept": "light~00270855-a", "oewn": "00270855-a"}, "tense": "present"}
+P12 be {"attr": {"concept": "light~01189951-a", "oewn": "01189951-a"}, "tense": "present"}
+P13 be {"attr": {"concept": "thin~00991420-a", "oewn": "00991420-a"}, "tense": "present"}
+P14 be {"attr": {"concept": "thin~02420960-a", "oewn": "02420960-a"}, "tense": "present"}
+P15 be {"attr": {"concept": "clear~00433163-a", "oewn": "00433163-a"}, "tense": "present"}
+P16 be {"attr": {"concept": "clear~00429900-a", "oewn": "00429900-a"}, "tense": "present"}
+E01 {"attrs": [{"concept": "long~01436368-a", "oewn": "01436368-a"}]}
+E02 {"attrs": [{"concept": "long", "oewn": "01440837-a"}]}
+E03 {"attrs": [{"concept": "short~02395180-a", "oewn": "02395180-a"}, {"concept": "old~01648062-a", "oewn": "01648062-a"}]}
+E04 {"attrs": [{"concept": "long~01436368-a", "oewn": "01436368-a"}]}
+E05 {"attrs": [{"concept": "short", "oewn": "01445077-a"}]}
+E06 {"attrs": [{"concept": "hard", "oewn": "01154418-a"}]}
+E07 {"attrs": [{"concept": "difficult", "oewn": "00748528-a"}]}
+E08 {"attrs": [{"concept": "old~01642580-a", "oewn": "01642580-a"}]}
+E09 {"attrs": [{"concept": "deep~00693335-a", "oewn": "00693335-a"}]}
+E10 {"attrs": [{"concept": "light~00270855-a", "oewn": "00270855-a"}]}
+E11 {"attrs": [{"concept": "light~01189951-a", "oewn": "01189951-a"}]}
+E12 {"attrs": [{"concept": "thin~00991420-a", "oewn": "00991420-a"}]}
+E13 {"attrs": [{"concept": "thin~02420960-a", "oewn": "02420960-a"}]}
+E14 {"attrs": [{"concept": "clear~00433163-a", "oewn": "00433163-a"}]}
+E15 {"attrs": [{"concept": "clear~00429900-a", "oewn": "00429900-a"}]}
+== said-of-asked
+1 The road was wet.  
+2 Is the road long? Kim is not short.  
+3 Who is short? Kim saw a road.  
+4 The road was long.  
+5 Kim is short of money.  
+6 The chair is hard to move.  
+7 The wall was 2 feet long.  LOST two
+8 The meeting was 2 hours long.  LOST two
+9 The river is 10 feet deep.  LOST ten
+P01 be {"attr": {"concept": "wet"}}
+P02 be {"asked": true, "attr": {"concept": "long~01436368-a", "oewn": "01436368-a"}, "supposed": true, "tense": "present"}
+P03 be {"attr": {"concept": "short~02395180-a", "oewn": "02395180-a"}, "tense": "present"}
+P04 be {"asked": true, "attr": {"concept": "short", "oewn": "01445077-a"}, "supposed": true, "tense": "present"}
+P06 be {"alsoFits": [{"also": [{"entity": "E01"}], "role": "holder", "word": "it"}], "attr": {"concept": "long~01436368-a", "oewn": "01436368-a"}}
+P07 be {"about": {"entity": "E04"}, "attr": {"concept": "short", "oewn": "01445077-a"}, "tense": "present"}
+P09 be {"attr": {"concept": "difficult", "oewn": "00748528-a"}, "content": {"proposition": "P08"}, "tense": "present"}
+P10 be {"amount": 2, "counted": {"kinds": [{"concept": "foot-long"}]}, "measure": {"concept": "long~01436368-a", "oewn": "01436368-a"}}
+P11 be {"amount": 2, "counted": {"kinds": [{"concept": "hour-unit"}]}, "measure": {"concept": "long", "oewn": "01440837-a"}}
+P12 be {"amount": 10, "counted": {"kinds": [{"concept": "foot-long"}]}, "measure": {"concept": "deep~00693335-a", "oewn": "00693335-a"}, "tense": "present"}
+E01 {"attrs": [{"concept": "wet"}]}
+E02 {"attrs": [{"concept": "short", "oewn": "01445077-a"}]}
+E03 {"attrs": [{"concept": "long~01436368-a", "oewn": "01436368-a"}]}
+E05 {"attrs": [{"concept": "difficult", "oewn": "00748528-a"}]}
+== compared
+1 Kim is taller than Tom.  
+2 Kim is older than Tom.  
+3 The road is longer than the river.  
+4 Kim is shorter than Tom.  
+5 Kim has more books than Tom.  
+6 Kim is 8 pounds lighter than Tom.  LOST eight
+P01 be {"compare": "more", "scale": {"concept": "tall"}, "tense": "present", "than": {"entity": "E02"}}
+P02 be {"compare": "more", "scale": {"concept": "old~01648062-a", "oewn": "01648062-a"}, "tense": "present", "than": {"entity": "E02"}}
+P03 be {"compare": "more", "scale": {"concept": "long~01436368-a", "oewn": "01436368-a"}, "tense": "present", "than": {"entity": "E04"}}
+P04 be {"compare": "fewer", "scale": {"concept": "short~02395180-a", "oewn": "02395180-a"}, "tense": "present", "than": {"entity": "E02"}}
+P05 have {"compare": "more", "counted": {"kinds": [{"concept": "book", "oewn": "06422547-n"}]}, "tense": "present", "than": {"entity": "E02"}}
+P06 be {"by": 8, "compare": "fewer", "counted": {"kinds": [{"concept": "pound", "oewn": "13742201-n"}]}, "scale": {"concept": "light~01189951-a", "oewn": "01189951-a"}, "tense": "present", "than": {"entity": "E02"}}
+== done-to
+1 Kim caught the ball.  
+2 Kim caught the bus.  
+3 Kim caught a cold.  
+4 Kim missed Tom.  
+5 Kim missed the bus.  
+6 Kim missed the meeting.  
+7 Kim lost the keys.  
+8 Kim lost the race.  
+9 Kim spent five dollars.  
+10 Kim spent two hours in Paris.  
+11 Kim broke the window.  
+12 Kim broke the rule.  
+P01 catch {"event": {"concept": "catch", "oewn": "01441809-v"}}
+P02 catch~02022224-v {"event": {"concept": "catch~02022224-v", "oewn": "02022224-v"}}
+P03 catch~00544096-v {"event": {"concept": "catch~00544096-v", "oewn": "00544096-v"}}
+P04 miss~01809490-v {"event": {"concept": "miss~01809490-v", "oewn": "01809490-v"}}
+P05 miss~02026505-v {"event": {"concept": "miss~02026505-v", "oewn": "02026505-v"}}
+P06 miss~02619707-v {"event": {"concept": "miss~02619707-v", "oewn": "02619707-v"}}
+P07 lose~02292463-v {"event": {"concept": "lose~02292463-v", "oewn": "02292463-v"}}
+P08 lose~01102003-v {"event": {"concept": "lose~01102003-v", "oewn": "01102003-v"}}
+P09 spend~02271905-v {"event": {"concept": "spend~02271905-v", "oewn": "02271905-v"}}
+P10 spend {"event": {"concept": "spend", "oewn": "02714280-v"}}
+P11 break {"event": {"concept": "break", "oewn": "00335806-v"}}
+P12 transgress {"event": {"concept": "transgress", "oewn": "02572443-v"}}
+== done-to-more
+1 Kim raised a child.  
+2 Kim raised her hand.  
+3 Kim raised money.  
+4 Kim raised the price.  
+5 Kim fired Tom.  
+6 Kim fired the gun.  
+7 Kim shot a film.  
+8 Kim took the bus.  
+9 Kim took the book.  
+10 Kim saved Tom.  
+11 Kim saved ten dollars.  
+12 Kim painted the door.  
+13 Kim painted a picture.  
+14 Kim served Tom.  
+15 Kim served dinner.  
+P01 rear {"event": {"concept": "rear", "oewn": "02545454-v"}}
+P02 raise {"alsoFits": [{"also": [{"entity": "E02"}], "role": "owner", "word": "her"}], "event": {"concept": "raise", "oewn": "01978076-v"}}
+P03 raise~02311261-v {"event": {"concept": "raise~02311261-v", "oewn": "02311261-v"}}
+P04 raise~00158311-v {"event": {"concept": "raise~00158311-v", "oewn": "00158311-v"}}
+P05 displace {"event": {"concept": "displace", "oewn": "02407967-v"}}
+P06 open-fire {"event": {"concept": "open-fire", "oewn": "01138209-v"}}
+P07 film {"event": {"concept": "film", "oewn": "01004785-v"}}
+P08 take~01846632-v {"event": {"concept": "take~01846632-v", "oewn": "01846632-v"}}
+P09 take {"event": {"concept": "take", "oewn": "01216829-v"}}
+P10 salvage {"event": {"concept": "salvage", "oewn": "02556565-v"}}
+P11 save {"event": {"concept": "save", "oewn": "02270824-v"}}
+P12 paint~01365439-v {"event": {"concept": "paint~01365439-v", "oewn": "01365439-v"}}
+P13 paint~01688794-v {"event": {"concept": "paint~01688794-v", "oewn": "01688794-v"}}
+P14 serve~01183592-v {"event": {"concept": "serve~01183592-v", "oewn": "01183592-v"}}
+P15 serve~01182648-v {"event": {"concept": "serve~01182648-v", "oewn": "01182648-v"}}
+== done-to-own
+1 Kim runs a shop.  
+2 Kim ran a race.  
+3 Kim plays the piano.  
+4 Kim played a game.  
+5 Kim held a meeting.  
+6 Kim held the book.  
+7 Kim had breakfast.  
+8 Kim had a cold.  
+9 Kim had a dog.  
+10 Did Kim catch the bus? Kim saw a bus.  
+11 Kim caught the bus.  
+12 Kim booked a room.  
+P01 operate {"event": {"concept": "operate", "oewn": "02448714-v"}, "tense": "present"}
+P02 run {"event": {"concept": "run"}}
+P03 play-music {"event": {"concept": "play-music"}, "tense": "present"}
+P04 play {"event": {"concept": "play"}}
+P05 hold~01737358-v {"event": {"concept": "hold~01737358-v", "oewn": "01737358-v"}}
+P06 hold {"event": {"concept": "hold"}}
+P07 consume~01159300-v {"event": {"concept": "consume~01159300-v", "oewn": "01159300-v"}}
+P08 have-illness {"event": {"concept": "have-illness"}}
+P09 have {"event": {"concept": "have"}}
+P10 catch~02022224-v {"asked": true, "event": {"concept": "catch~02022224-v", "oewn": "02022224-v"}, "supposed": true}
+P11 see {"event": {"concept": "see"}}
+P12 catch~02022224-v {"alsoFits": [{"also": [{"entity": "E11"}, {"entity": "E10"}, {"entity": "E09"}], "role": "patient", "word": "it"}], "event": {"concept": "catch~02022224-v", "oewn": "02022224-v"}}
+P13 reserve {"event": {"concept": "reserve", "oewn": "02503969-v"}}
+== done-to-take
+1 Kim took a photo.  
+2 Kim took Tom's picture.  
+3 Kim took medicine.  
+4 Kim took a walk.  
+5 Kim took a bath.  
+6 Kim took a test.  
+7 Kim took the book.  
+8 Kim took a seat.  
+P01 film {"event": {"concept": "film", "oewn": "01004785-v"}}
+P02 film {"event": {"concept": "film", "oewn": "01004785-v"}}
+P03 consume~01159300-v {"event": {"concept": "consume~01159300-v", "oewn": "01159300-v"}}
+P04 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}}
+P05 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}}
+P06 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}}
+P07 take {"event": {"concept": "take", "oewn": "01216829-v"}}
+P08 take {"event": {"concept": "take", "oewn": "01216829-v"}}
+== done-to-make
+1 Kim made a cake.  
+2 Kim made dinner.  
+3 Kim made tea.  
+4 Kim made a table.  
+5 Kim made the bed.  
+6 Kim made money.  
+7 Kim made ten dollars.  
+8 Kim made a mistake.  
+9 Kim made a decision.  
+10 Kim made a noise.  
+11 Kim made a friend.  
+P01 cook {"event": {"concept": "cook", "oewn": "01668067-v"}}
+P02 cook {"event": {"concept": "cook", "oewn": "01668067-v"}}
+P03 cook {"event": {"concept": "cook", "oewn": "01668067-v"}}
+P04 produce~01624592-v {"event": {"concept": "produce~01624592-v", "oewn": "01624592-v"}}
+P05 make~00276867-v {"event": {"concept": "make~00276867-v", "oewn": "00276867-v"}}
+P06 gain~02294200-v {"event": {"concept": "gain~02294200-v", "oewn": "02294200-v"}}
+P07 gain~02294200-v {"event": {"concept": "gain~02294200-v", "oewn": "02294200-v"}}
+P08 make~02566500-v {"event": {"concept": "make~02566500-v", "oewn": "02566500-v"}}
+P09 make~02566500-v {"event": {"concept": "make~02566500-v", "oewn": "02566500-v"}}
+P10 make~02566500-v {"event": {"concept": "make~02566500-v", "oewn": "02566500-v"}}
+P11 make~02566500-v {"event": {"concept": "make~02566500-v", "oewn": "02566500-v"}}
+== who-it
+1 Kim gave the dog a bone.  
+2 The dog ate the bone.  
+3 The cat saw the box.  
+4 The cat was big.  
+5 The horse pulled the cart.  
+6 The horse rolled.  
+7 The fox chased the hen.  
+8 The fox slept.  
+P01 give~02321848-v {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}, "recipient": {"entity": "E03"}}
+P02 eat {"agent": {"entity": "E03"}, "alsoFits": [{"also": [{"entity": "E02"}], "role": "agent", "word": "it"}], "patient": {"entity": "E02"}}
+P03 see {"agent": {"entity": "E04"}, "patient": {"entity": "E05"}}
+P04 be {"alsoFits": [{"also": [{"entity": "E05"}, {"entity": "E02"}, {"entity": "E03"}], "role": "holder", "word": "it"}], "holder": {"entity": "E04"}}
+P05 pull {"agent": {"entity": "E06"}, "patient": {"entity": "E07"}}
+P06 roll {"agent": {"entity": "E06"}, "alsoFits": [{"also": [{"entity": "E07"}, {"entity": "E04"}, {"entity": "E05"}], "role": "agent", "word": "it"}]}
+P07 chase {"agent": {"entity": "E08"}, "patient": {"entity": "E09"}}
+P08 sleep~00014735-v {"agent": {"entity": "E08"}, "alsoFits": [{"also": [{"entity": "E09"}, {"entity": "E06"}, {"entity": "E04"}], "role": "agent", "word": "it"}]}
+== who-she
+1 Kim met Mara.  
+2 Kim left.  
+3 Kim gave Mara a book.  
+4 Kim thanked Mara.  
+5 Tom washed him.  
+6 Tom washed Tom.  
+7 Kim asked Tom to help Kim.  
+P01 meet {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}}
+P02 leave {"agent": {"entity": "E01"}, "alsoFits": [{"also": [{"entity": "E02"}], "role": "agent", "word": "she"}]}
+P03 give~02321848-v {"agent": {"entity": "E01"}, "patient": {"entity": "E03"}, "recipient": {"entity": "E02"}}
+P04 thank {"agent": {"entity": "E01"}, "alsoFits": [{"also": [{"entity": "E02"}], "role": "agent", "word": "she"}], "patient": {"entity": "E02"}}
+P05 wash~01272763-v {"agent": {"entity": "E04"}, "patient": {"entity": "E05"}}
+P06 wash~01272763-v {"agent": {"entity": "E04"}, "patient": {"entity": "E04"}}
+P07 help {"agent": {"entity": "E04"}, "alsoFits": [{"also": [{"entity": "E02"}], "role": "patient", "word": "her"}], "patient": {"entity": "E01"}}
+P08 ask {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}}
+== who-did
+1 Kim left.  
+2 Tom then left.  
+3 Kim went to the park.  
+4 Tom went to the park too.  
+5 Kim ate an apple.  
+6  UNREAD tom did too .   ["did" stands for what was told before; whether the same thing is meant is not told] 
+7 Tom did his homework.  
+8 Kim did not run.  
+9  UNREAD tom did .   ["did" stands for what was told before, and no statement before tells of a deed] 
+P01 leave {"agent": {"entity": "E01"}}
+P02 leave {"agent": {"entity": "E02"}, "asBefore": {"proposition": "P01"}, "passedOver": ["then"]}
+P03 move {"agent": {"entity": "E01"}}
+P04 move {"agent": {"entity": "E02"}, "asBefore": {"proposition": "P03"}, "passedOver": ["too"]}
+P05 eat {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}}
+P06 do {"agent": {"entity": "E02"}, "alsoFits": [{"also": [{"entity": "E01"}], "role": "owner", "word": "his"}], "patient": {"entity": "E05"}}
+P07 run {"agent": {"entity": "E01"}}
+== done-to-noun
+1 Kim took a shower.  
+2 Kim took a break.  
+3 Kim took a pill.  
+4 Kim took a drink.  
+5 Kim took a deep breath.  
+6 Kim had a bath.  
+7 Kim had a break.  
+8 Kim took a shower at the gym.  
+P01 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "shower~00258447-n", "oewn": "00258447-n"}}
+P02 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "respite", "oewn": "01064921-n"}}
+P03 consume~01159300-v {"event": {"concept": "consume~01159300-v", "oewn": "01159300-v"}, "thing": {"concept": "pill~03943040-n", "oewn": "03943040-n"}}
+P04 consume~01159300-v {"event": {"concept": "consume~01159300-v", "oewn": "01159300-v"}, "thing": {"concept": "drink~07901198-n", "oewn": "07901198-n"}}
+P05 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "breath", "oewn": "00836693-n"}}
+P06 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "bath", "oewn": "00258637-n"}}
+P07 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "respite", "oewn": "01064921-n"}}
+P08 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "shower~00258447-n", "oewn": "00258447-n"}}
+== done-to-noun-not
+1 Kim fixed the shower.  
+2 Kim has a shower in the house.  
+3 The house has a shower.  
+4 Kim took the pills from the box.  
+5 Kim took a drink from the fridge.  
+P01 repair {"event": {"concept": "repair", "oewn": "00261534-v"}, "thing": {"concept": "shower", "oewn": "04216003-n"}}
+P02 have {"event": {"concept": "have"}, "tense": "present", "thing": {"concept": "shower", "oewn": "04216003-n"}}
+P03 have {"event": {"concept": "have"}, "tense": "present", "thing": {"concept": "shower", "oewn": "04216003-n"}}
+P04 take {"event": {"concept": "take", "oewn": "01216829-v"}, "thing": {"concept": "pill~03943040-n", "oewn": "03943040-n"}}
+P05 take {"event": {"concept": "take", "oewn": "01216829-v"}, "thing": {"concept": "drink~07901198-n", "oewn": "07901198-n"}}
+== who-did-not
+1 Kim left.  
+2 Tom left too.  
+3 Kim went to the park.  
+4 Tom did not go to the park.  
+5 Kim ate an apple.  
+6  UNREAD so did tom .   ["did" stands for what was told before; whether the same thing is meant is not told] 
+7 Kim ate an apple.  
+8  UNREAD tom did not .   ["did" stands for what was told before; whether the same thing is meant is not told] 
+P01 leave {"agent": {"entity": "E01"}}
+P02 leave {"agent": {"entity": "E02"}, "asBefore": {"proposition": "P01"}, "passedOver": ["too"]}
+P03 move {"agent": {"entity": "E01"}}
+P04 move {"agent": {"entity": "E02"}, "asBefore": {"proposition": "P03"}}
+P05 eat {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}}
+P06 eat {"agent": {"entity": "E01"}, "patient": {"entity": "E05"}}
+== who-did-alone
+1  UNREAD tom did not .   ["did" stands for what was told before, and no statement before tells of a deed] 
+2  UNREAD kim left but tom did not .   [unread words: but tom did not] 
+== done-to-everyday
+1 Kim got the bus.  
+2 Kim got a cold.  
+3 Kim passed the exam.  
+4 Kim passed the salt.  
+5 Kim passed the shop.  
+6 Kim kept a dog.  
+7 Kim kept the book.  
+8 Kim drew the curtains.  
+9 Kim drew a card.  
+10 Kim paid attention.  
+11 Kim paid Tom a visit.  
+12 Kim met the deadline.  
+13 Kim saw a doctor.  
+14 Kim set the table.  
+15 Kim set a record.  
+16 Kim set the alarm.  
+P01 catch~02022224-v {"event": {"concept": "catch~02022224-v", "oewn": "02022224-v"}}
+P02 catch~00544096-v {"event": {"concept": "catch~00544096-v", "oewn": "00544096-v"}}
+P03 pass~02530710-v {"event": {"concept": "pass~02530710-v", "oewn": "02530710-v"}}
+P04 pass~02235554-v {"event": {"concept": "pass~02235554-v", "oewn": "02235554-v"}}
+P05 travel-by {"event": {"concept": "travel-by", "oewn": "02055618-v"}}
+P06 keep~02207710-v {"event": {"concept": "keep~02207710-v", "oewn": "02207710-v"}}
+P07 keep~02207166-v {"event": {"concept": "keep~02207166-v", "oewn": "02207166-v"}}
+P08 pull {"event": {"concept": "pull", "oewn": "01450719-v"}}
+P09 draw~01999243-v {"event": {"concept": "draw~01999243-v", "oewn": "01999243-v"}}
+P10 give~00734247-v {"event": {"concept": "give~00734247-v", "oewn": "00734247-v"}}
+P11 give~01062366-v {"event": {"concept": "give~01062366-v", "oewn": "01062366-v"}, "recipient": {"entity": "E13"}}
+P12 fit {"event": {"concept": "fit", "oewn": "01185870-v"}}
+P13 see~02493953-v {"event": {"concept": "see~02493953-v", "oewn": "02493953-v"}}
+P14 fix {"event": {"concept": "fix", "oewn": "00407168-v"}}
+P15 set~01064417-v {"event": {"concept": "set~01064417-v", "oewn": "01064417-v"}}
+P16 set~00299337-v {"event": {"concept": "set~00299337-v", "oewn": "00299337-v"}}
+== done-to-everyday-not
+1 Kim got a dog.  
+2 Kim got a letter.  
+3 Kim passed the bridge.  
+4 Kim passed the ball to Tom.  
+5 Kim drew a dog.  
+6 Kim paid the doctor.  
+7 Kim met Tom.  
+8 Kim saw the doctor in the park.  
+9 Kim set the book on the table.  
+P01 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P02 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P03 pass {"event": {"concept": "pass", "oewn": "02054081-v"}}
+P04 pass {"event": {"concept": "pass", "oewn": "02054081-v"}}
+P05 draw~01694189-v {"event": {"concept": "draw~01694189-v", "oewn": "01694189-v"}}
+P06 pay {"event": {"concept": "pay", "oewn": "02256551-v"}}
+P07 meet {"event": {"concept": "meet", "oewn": "02026953-v"}}
+P08 see {"event": {"concept": "see"}}
+P09 set {"event": {"concept": "set"}}
+== done-to-result
+1 Kim got angry.  
+2 Kim turned red.  
+3 Kim became angry.  
+4 Kim turned left.  
+5 Kim turned the key.  
+P01 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P02 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P03 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P04 turn~01911251-v {"event": {"concept": "turn~01911251-v", "oewn": "01911251-v"}}
+P05 turn~01911251-v {"event": {"concept": "turn~01911251-v", "oewn": "01911251-v"}}
+== two-objects
+1 Kim showed Tom the house.  
+2 Kim left Tom a note.  
+3 Kim bought Tom a book.  
+4 Kim made Tom a cake.  
+5 Kim brought Tom a chair.  
+6 Kim read the children a story.  
+7 Kim wrote Tom a letter.  
+8 Kim found Tom a seat.  
+9 Kim passed Tom the salt.  
+10 Kim got the dog a bone.  
+P01 show {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}, "recipient": {"entity": "E03"}}
+P02 leave {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}, "recipient": {"entity": "E03"}}
+P03 buy {"agent": {"entity": "E01"}, "patient": {"entity": "E05"}, "recipient": {"entity": "E03"}}
+P04 cook {"agent": {"entity": "E01"}, "patient": {"entity": "E06"}, "recipient": {"entity": "E03"}}
+P05 bring {"agent": {"entity": "E01"}, "patient": {"entity": "E07"}, "recipient": {"entity": "E03"}}
+P06 read~00626756-v {"agent": {"entity": "E01"}, "patient": {"entity": "E08"}, "recipient": {"entity": "E09"}}
+P07 write~01702148-v {"agent": {"entity": "E01"}, "patient": {"entity": "E10"}, "recipient": {"entity": "E03"}}
+P08 find {"agent": {"entity": "E01"}, "patient": {"entity": "E11"}, "recipient": {"entity": "E03"}}
+P09 pass~02235554-v {"agent": {"entity": "E01"}, "patient": {"entity": "E12"}, "recipient": {"entity": "E03"}}
+P10 get~02215637-v {"agent": {"entity": "E01"}, "patient": {"entity": "E13"}, "recipient": {"entity": "E14"}}
+== two-objects-not
+1 Kim left the room.  
+2 Kim left Tom.  
+3 Kim found the keys.  
+4 Kim showed the house to Tom.  
+5  UNREAD kim made the room a mess .   [unread words: a mess] 
+6  UNREAD kim left the house an hour later .   [unread words: an hour later] 
+P01 leave {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}}
+P02 leave {"agent": {"entity": "E01"}, "patient": {"entity": "E03"}}
+P03 find {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}}
+P04 show {"agent": {"entity": "E01"}, "patient": {"entity": "E05"}}
+== done-to-result-got
+1 Kim got tired.  
+2 Kim got lost.  
+3 Kim got married.  
+4 The glass got broken.  
+5 Kim got dressed.  
+6 Kim got wet.  
+7 Kim got up.  
+8 Kim got to the shop.  
+P01 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P02 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P03 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P04 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P05 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P06 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P07 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P08 arrive {"event": {"concept": "arrive", "oewn": "02009962-v"}}
+== done-to-new-words
+1 Kim paid the bill.  
+2 Kim changed the tyre.  
+3 Kim took a nap.  
+4 Kim joined the queue.  
+5 Kim has flu.  
+6 Kim mended the fence.  
+P01 pay {"event": {"concept": "pay", "oewn": "02256551-v"}}
+P02 change~00126072-v {"event": {"concept": "change~00126072-v", "oewn": "00126072-v"}}
+P03 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}}
+P04 join~02439823-v {"event": {"concept": "join~02439823-v", "oewn": "02439823-v"}}
+P05 have-illness {"event": {"concept": "have-illness"}, "tense": "present"}
+P06 repair {"event": {"concept": "repair", "oewn": "00261534-v"}}
+== done-to-arrive
+1 Kim got home.  
+2 Kim got to the shop.  
+3 Kim got to school.  
+4 Tom arrived at the park.  
+P01 arrive {"event": {"concept": "arrive", "oewn": "02009962-v"}}
+P02 arrive {"event": {"concept": "arrive", "oewn": "02009962-v"}}
+P03 arrive {"event": {"concept": "arrive", "oewn": "02009962-v"}}
+P04 arrive {"event": {"concept": "arrive", "oewn": "02009962-v"}}
+== done-to-arrive-not
+1 Kim got a home.  
+2 Kim got to Tom.  
+3 Kim got to work.  
+4 Kim got a letter.  
+P01 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P02 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P03 work {"event": {"concept": "work", "oewn": "02418610-v"}}
+P04 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+P05 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+== done-to-gist
+1 Kim got the joke.  
+2 Kim saw the point.  
+P01 understand {"event": {"concept": "understand", "oewn": "00592510-v"}}
+P02 understand {"event": {"concept": "understand", "oewn": "00592510-v"}}
+== done-to-gist-not
+1 Kim saw the shop.  
+2 Kim understood that Tom left.  
+P01 see {"event": {"concept": "see"}}
+P02 leave {"event": {"concept": "leave"}}
+P03 understand~00590283-v {"content": {"proposition": "P02"}, "event": {"concept": "understand~00590283-v", "oewn": "00590283-v"}}
+== done-to-work
+1 The plan worked.  
+2 Kim worked the machine.  
+3 Kim changed trains.  
+4 The price fell.  
+5 Kim fell ill.  
+6 The milk went bad.  
+P01 work~02531113-v {"event": {"concept": "work~02531113-v", "oewn": "02531113-v"}}
+P02 work~02441810-v {"event": {"concept": "work~02441810-v", "oewn": "02441810-v"}}
+P03 transfer~02092508-v {"event": {"concept": "transfer~02092508-v", "oewn": "02092508-v"}}
+P04 decrease {"event": {"concept": "decrease", "oewn": "00151509-v"}}
+P05 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P06 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+== done-to-work-not
+1 Tom worked.  
+2 Kim worked the night.  
+3 Kim changed the train.  
+4 Kim changed her mind.  
+5 Kim fell.  
+6 Kim went to the shop.  
+P01 work {"event": {"concept": "work", "oewn": "02418610-v"}}
+P02 work {"event": {"concept": "work", "oewn": "02418610-v"}}
+P03 change~00126072-v {"event": {"concept": "change~00126072-v", "oewn": "00126072-v"}}
+P04 change~00126072-v {"alsoFits": [{"also": [{"entity": "E01"}], "role": "owner", "word": "her"}], "event": {"concept": "change~00126072-v", "oewn": "00126072-v"}}
+P05 fall~01976312-v {"event": {"concept": "fall~01976312-v", "oewn": "01976312-v"}}
+P06 move {"event": {"concept": "move"}}
+== done-to-got-passive
+1 Kim got caught.  
+2 Kim got invited.  
+3 The car got stolen.  
+4 Tom caught Kim.  
+P01 catch {"event": {"concept": "catch", "oewn": "01441809-v"}}
+P02 invite~01065717-v {"event": {"concept": "invite~01065717-v", "oewn": "01065717-v"}}
+P03 steal-crime {"event": {"concept": "steal-crime"}}
+P04 catch {"event": {"concept": "catch", "oewn": "01441809-v"}}
+== done-to-got-passive-not
+1 Kim got married.  
+2 Kim got tired.  
+3 Kim got a letter.  
+4  UNREAD kim did not get caught .   [unread words: caught] 
+P01 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P02 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P03 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}}
+== two-objects-asked
+1 Someone asked Kim a question.  
+2 Kim asked Tom a question.  
+3 Kim asked the price.  
+P01 ask {"patient": {"entity": "E01"}, "recipient": {"entity": "E02"}}
+P02 ask {"agent": {"entity": "E02"}, "patient": {"entity": "E03"}, "recipient": {"entity": "E04"}}
+P03 ask {"agent": {"entity": "E02"}, "patient": {"entity": "E05"}}
+== done-to-by-force
+1 The news surprised Kim.  
+2 A dog bit Kim.  
+3 The rain cancelled the match.  
+4 The bus was missed.  
+P01 surprise {"event": {"concept": "surprise", "oewn": "00727236-v"}}
+P02 bite~01448551-v {"event": {"concept": "bite~01448551-v", "oewn": "01448551-v"}}
+P03 cancel {"event": {"concept": "cancel", "oewn": "02483178-v"}}
+P04 miss~02026505-v {"event": {"concept": "miss~02026505-v", "oewn": "02026505-v"}}
+== done-to-by-force-not
+1 Kim was surprised.  
+2 Kim was interested in the plan.  
+3 Kim missed the bus.  
+4 Kim ate a bit.  
+P01 be {"event": {"concept": "be"}}
+P02 be {"event": {"concept": "be"}}
+P03 miss~02026505-v {"event": {"concept": "miss~02026505-v", "oewn": "02026505-v"}}
+P04 eat {"event": {"concept": "eat"}}
+== done-to-so-is
+1 Kim is happy.  
+2 Tom is happy too.  
+3 Kim is a nurse.  
+4 Tom is a nurse too.  
+5 Kim is in the park. Tom is in the park too.  
+P01 be {"event": {"concept": "be"}, "tense": "present"}
+P02 be {"asBefore": {"proposition": "P01"}, "event": {"concept": "be"}, "passedOver": ["too"], "tense": "present"}
+P03 be {"event": {"concept": "be"}, "kind": {"concept": "nurse", "oewn": "10386665-n"}, "tense": "present"}
+P04 be {"asBefore": {"proposition": "P03"}, "event": {"concept": "be"}, "kind": {"concept": "nurse", "oewn": "10386665-n"}, "passedOver": ["too"], "tense": "present"}
+P05 be {"event": {"concept": "be"}, "tense": "present"}
+P06 be {"asBefore": {"proposition": "P05"}, "event": {"concept": "be"}, "passedOver": ["too"], "tense": "present"}
+== done-to-can-too
+1 Kim can swim.  
+2 Tom can swim too.  
+3 Kim can swim.  
+4 Tom can swim too.  
+P01 swim {"event": {"concept": "swim", "oewn": "01964770-v"}}
+P02 swim {"asBefore": {"proposition": "P01"}, "event": {"concept": "swim", "oewn": "01964770-v"}, "passedOver": ["too"]}
+P03 swim {"event": {"concept": "swim", "oewn": "01964770-v"}}
+P04 swim {"asBefore": {"proposition": "P03"}, "event": {"concept": "swim", "oewn": "01964770-v"}, "passedOver": ["too"]}
+== done-to-and-so
+1 Kim left. Tom left too.  
+2 Kim went to the park.  
+3 Tom went to the park too.  
+P01 leave {"event": {"concept": "leave"}}
+P02 leave {"asBefore": {"proposition": "P01"}, "event": {"concept": "leave"}, "passedOver": ["too"]}
+P03 move {"event": {"concept": "move"}}
+P04 move {"asBefore": {"proposition": "P03"}, "event": {"concept": "move"}, "passedOver": ["too"]}
+== done-to-so-is-not
+1 Kim left.  
+2  UNREAD so is tom . 
+3 Kim is happy with his job.  
+4  UNREAD so is tom . 
+5 Kim is not happy.  
+6  UNREAD so is tom . 
+7 Kim is happy.  
+8  UNREAD zorbs flargle quin . 
+9  UNREAD so is tom . 
+10 Kim can swim.  
+11  UNREAD tom will too . 
+P01 leave {"event": {"concept": "leave"}}
+P02 be {"alsoFits": [{"also": [{"entity": "E02"}], "role": "owner", "word": "his"}], "event": {"concept": "be"}, "tense": "present"}
+P03 be {"event": {"concept": "be"}, "tense": "present"}
+P04 be {"event": {"concept": "be"}, "tense": "present"}
+P05 swim {"event": {"concept": "swim", "oewn": "01964770-v"}}
+== done-to-age
+1 Kim is 10 years old.  LOST ten
+2 Tom became 12 years old.  LOST turned twelve
+3 Tom is 9 years old.  LOST nine
+4 Kim was 12 years old.  LOST twelve
+5 Tom was 12 years old too.  
+P01 be {"amount": 10, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "event": {"concept": "be"}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}, "tense": "present"}
+P02 become {"amount": 12, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "event": {"concept": "become", "oewn": "00149403-v"}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}}
+P03 be {"alsoFits": [{"also": [{"entity": "E01"}], "role": "holder", "word": "he"}], "amount": 9, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "event": {"concept": "be"}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}, "tense": "present"}
+P04 be {"amount": 12, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "event": {"concept": "be"}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}}
+P05 be {"amount": 12, "asBefore": {"proposition": "P04"}, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "event": {"concept": "be"}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}, "passedOver": ["too"]}
+== done-to-age-not
+1  UNREAD the total is ten .   [unread copula: ten] 
+2  UNREAD is kim ten ? UNREAD kim is ten minutes late .   [unread copula: ten minutes late] 
+3 Kim turned red.  
+4 Kim turned ten pages.  
+P01 become {"event": {"concept": "become", "oewn": "00149403-v"}}
+P02 turn~01911251-v {"event": {"concept": "turn~01911251-v", "oewn": "01911251-v"}}
+== done-to-noun-contest
+1 Kim won the match.  
+2 Kim watched the match.  
+3 Kim lost the match.  
+4 Kim lit a match.  
+P01 win {"event": {"concept": "win", "oewn": "01102556-v"}, "thing": {"concept": "match~07485811-n", "oewn": "07485811-n"}}
+P02 watch {"event": {"concept": "watch"}, "thing": {"concept": "match~07485811-n", "oewn": "07485811-n"}}
+P03 lose~01102003-v {"event": {"concept": "lose~01102003-v", "oewn": "01102003-v"}, "thing": {"concept": "match~07485811-n", "oewn": "07485811-n"}}
+P04 light~00292635-v {"event": {"concept": "light~00292635-v", "oewn": "00292635-v"}, "thing": {"concept": "match~03733928-n", "oewn": "03733928-n"}}
+== done-to-noun-law
+1 Parliament passed the bill.  
+2 Kim paid the bill.  
+P01 legislate {"event": {"concept": "legislate", "oewn": "02472093-v"}, "thing": {"concept": "bill~06548844-n", "oewn": "06548844-n"}}
+P02 pay {"event": {"concept": "pay", "oewn": "02256551-v"}, "thing": {"concept": "bill~06528946-n", "oewn": "06528946-n"}}
+== done-to-noun-distance
+1 Kim walked a long way.  
+2 Tom drove a long way.  
+P01 walk {"event": {"concept": "walk"}, "thing": {"concept": "way", "oewn": "05091940-n"}}
+P02 drive~01934845-v {"event": {"concept": "drive~01934845-v", "oewn": "01934845-v"}, "thing": {"concept": "way", "oewn": "05091940-n"}}
+== done-to-noun-free
+1 Kim got a free ticket.  
+2 Kim is free.  
+3 Kim likes light colours.  
+4 The bag is light.  
+5 The glass is clear.  
+6 The answer is clear.  
+P01 get~02215637-v {"event": {"concept": "get~02215637-v", "oewn": "02215637-v"}, "thing": {"concept": "ticket", "oewn": "06530710-n"}}
+P02 be {"event": {"concept": "be"}, "tense": "present"}
+P03 like~01781131-v {"event": {"concept": "like~01781131-v", "oewn": "01781131-v"}, "tense": "present"}
+P04 be {"event": {"concept": "be"}, "tense": "present"}
+P05 be {"event": {"concept": "be"}, "tense": "present"}
+P06 be {"event": {"concept": "be"}, "tense": "present"}
+== who-had-done
+1 Because Kim helped, Tom thanked Kim. Kim helped.  
+2 Because Tom lied, Kim blamed Tom. Tom lied.  
+3 Because Tom was grateful, Tom thanked Mara. Tom was grateful.  
+P01 thank {"agent": {"entity": "E01"}, "link": "because", "linked": [{"proposition": "P02"}], "patient": {"entity": "E02"}}
+P02 help {"agent": {"entity": "E02"}, "alsoFits": [{"also": [{"entity": "E01"}], "role": "agent", "word": "she"}]}
+P03 blame~00844217-v {"agent": {"entity": "E02"}, "link": "because", "linked": [{"proposition": "P04"}], "patient": {"entity": "E01"}}
+P04 lie {"agent": {"entity": "E01"}}
+P05 thank {"agent": {"entity": "E01"}, "link": "because", "linked": [{"proposition": "P06"}], "patient": {"entity": "E03"}}
+P06 be {"alsoFits": [{"also": [{"entity": "E03"}], "role": "holder", "word": "he"}], "holder": {"entity": "E01"}}
+== who-not-himself
+1 Tom gave Kim a book.  
+2 Kim thanked Tom.  
+3 Kim saw Mara.  
+4 Mara thanked Kim.  
+P01 give~02321848-v {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}, "recipient": {"entity": "E03"}}
+P02 thank {"agent": {"entity": "E03"}, "alsoFits": [{"also": [{"entity": "E01"}], "role": "agent", "word": "he"}], "patient": {"entity": "E01"}}
+P03 see {"agent": {"entity": "E03"}, "patient": {"entity": "E04"}}
+P04 thank {"agent": {"entity": "E04"}, "alsoFits": [{"also": [{"entity": "E03"}], "role": "agent", "word": "she"}], "patient": {"entity": "E03"}}
+== done-to-noun-shower
+1 Kim has a shower.  
+2 Tom had a shower.  
+3 Every day, Kim has a shower.  
+P01 have {"event": {"concept": "have"}, "tense": "present", "thing": {"concept": "shower", "oewn": "04216003-n"}}
+P02 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "thing": {"concept": "shower~00258447-n", "oewn": "00258447-n"}}
+P03 take~02605633-v {"event": {"concept": "take~02605633-v", "oewn": "02605633-v"}, "tense": "present", "thing": {"concept": "shower~00258447-n", "oewn": "00258447-n"}, "time": {"every": {"concept": "day~15180180-n", "oewn": "15180180-n"}}}
+== two-objects-bought
+1 Kim bought Tom a book.  
+2 Tom read the book.  
+3 Kim bought a pen.  
+P01 buy {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}, "recipient": {"entity": "E03"}}
+P02 read~00626756-v {"agent": {"entity": "E03"}, "patient": {"entity": "E02"}}
+P03 buy {"agent": {"entity": "E01"}, "patient": {"entity": "E04"}}
+== who-breaks
+1 The ball hit the window.  
+2 The window broke.  
+3 Kim hit the table with the cup.  
+4 The cup broke.  
+P01 hit {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}}
+P02 break {"agent": {"entity": "E02"}, "alsoFits": [{"also": [{"entity": "E01"}], "role": "agent", "word": "it"}]}
+P03 hit {"agent": {"entity": "E03"}, "patient": {"entity": "E04"}}
+P04 break {"agent": {"entity": "E05"}, "alsoFits": [{"also": [{"entity": "E02"}, {"entity": "E04"}, {"entity": "E01"}], "role": "agent", "word": "it"}]}
+== who-shouts
+1 The dog bit the man.  
+2 The man shouted.  
+P01 bite~01448551-v {"agent": {"entity": "E01"}, "patient": {"entity": "E02"}}
+P02 shout {"agent": {"entity": "E02"}, "alsoFits": [{"also": [{"entity": "E01"}], "role": "agent", "word": "he"}]}
+== done-to-noun-on-its-own
+1 The bill passed.  
+2 The match was postponed.  
+3 The match ended.  
+P01 legislate {"event": {"concept": "legislate", "oewn": "02472093-v"}}
+P02 postpone {"event": {"concept": "postpone", "oewn": "02648898-v"}, "thing": {"concept": "match~07485811-n", "oewn": "07485811-n"}}
+P03 end~02615799-v {"event": {"concept": "end~02615799-v", "oewn": "02615799-v"}}
+== called-off
+1 The match was cancelled.  
+2 The meeting was not cancelled.  
+3 Kim saw the cancelled flight.  
+== first-of
+1 Kim read the first page of the book.  
+2 Kim read the second page of the book.  
+3 The first day of the week is Monday.  
+P03 be {"ident": {"entity": "E07"}, "tense": "present"}
+== first-two-of
+1 Kim read the first two pages of the book.  
+2 The last two pages of the book are blue.  
+3 Tom had ten apples.  
+4 The first of the apples was red.  
+5 The second of the apples was green.  
+6 Tom ate the first of the apples.  
+P02 be {"tense": "present"}
+== kept-where
+1 Kim kept the book on the shelf.  
+2 Kim keeps the milk in the fridge.  
+3 Where does Kim keep the milk? Kim kept the money.  
+4 Kim keeps the letter.  
+5 Kim keeps a dog.  
+6 Please keep the dog away.  
+P02 keep~02208876-v {"tense": "present"}
+P03 keep~02208876-v {"asked": true, "supposed": true, "tense": "present"}
+P05 keep~02207166-v {"tense": "present"}
+P06 keep~02207710-v {"tense": "present"}
+P07 keep {"asked": true, "supposed": true, "tense": "present"}
+E09 {"person": "reader"}
+== left-so
+1 Kim kept the door open.  
+2 Kim left the gate open.  
+3 Kim found the window broken.  
+4 Kim kept Tom busy.  
+5 Kim kept quiet.  
+6 Tom stayed calm.  
+== by-the-referee
+1 The referee cancelled the match.  
+2 The umpire stopped the match.  
+== first-two-again
+1 The first two red pages of the book are torn.  
+2 Kim read the last two pages of the book.  
+3 Kim liked the first two red pages of the book.  
+4 Tom read the first page of the book.  
+5 Tom read the second page of the book.  
+P01 be {"tense": "present"}
+== first-two-eaten
+1 Tom had ten apples.  
+2 Tom ate the first two apples.  
+3 Kim ate the last three apples.  
+4 Tom liked the first two apples.  
+== stood-so
+1 The shelves stood empty again.  
+2 The door stood open.  
+P01 stand {"passedOver": ["again"]}
+== stood-by
+1 Kim stood by the door.  
+2 Kim stood still.  
+3 Kim keeps the bike in the garden.  
+P03 keep~02208876-v {"tense": "present"}
