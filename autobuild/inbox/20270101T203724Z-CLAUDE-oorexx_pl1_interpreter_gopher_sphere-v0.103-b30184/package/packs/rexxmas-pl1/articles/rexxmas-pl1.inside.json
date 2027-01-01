@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.inside",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-pl1",
+ "title": "How it is built",
+ "version": "0.103",
+ "summary": "Seven files of ooRexx, about 5700 lines. The parser makes a tree of directories; the engine walks it. A value is a PlVal, a Rexx number or string together with its PL/I type, and every operation goes through the type, at 80 digits. Storage is made of objects, one for each variable, so a pointer is a reference to such an object and can never reach beyond it. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "src/PlParser.cls: PlLexer and PlParser. src/PlRuntime.cls: PlType, PlVal, PlVar, PlArray, PlStruct, PlEntry, PlLabel, PlBased, PlCtl, PlFile, PlJump, PlFrame, PlPic, PlOutStream, PlInStream. src/PlArith.cls, src/PlStreamIO.cls, src/PlBuiltins.cls, src/PlAddress.cls: mixin classes of the engine. src/PlEngine.cls: PlEngine. src/PlDialect.cls: the flavours.",
+  "A block activation is a PlFrame with its variables, its static parent (where the block is written), its caller, its ON-units and its enabled conditions. A name is looked up along the static parents; an ON-unit along the callers.",
+  "Every statement runs through step, which counts it, tells the listener, runs injections and then sends the message X and the kind of the statement (XASSIGN, XIF, XLOOP). A statement answers .nil, or a PlJump: GOTO, LEAVE, ITERATE or RETURN, which travels up through the statement lists until a list or a loop takes it.",
+  "A jump out of an ON-unit or out of a function in the middle of an expression cannot travel as an answer. It is kept in pending and a Rexx syntax condition 98.900 with the tag PLJUMP is raised; the guard in step of the nearest statement turns it back into an ordinary PlJump. Refusals travel the same way with the tag PLREFUSE and the end of the program with PLEND, and those are caught only in run. No CATCH is used.",
+  "A fixed-point number is a Rexx number that is always cut to its scale: decimal by TRUNC, binary by multiplying with 2**q. The greatest magnitude of each type is worked out once and kept in the type.",
+  "Record bytes are made only at READ and WRITE (serialize, deserialize). A field whose bytes are no value keeps the bytes in hex in its bad attribute until it is used.",
+  "Every class answers module_version (0.103) and module_lastChanged. The directories of the tree are read with messages (node~kind), so no field is named after a method of Directory (entry, items, index, init).",
+  "Traps met while writing it, for the next writer: \"'\"x\"'\" is a hexadecimal literal in ooRexx and b[1]\":\"b[2] a binary one, join with ||; the format method leaves the exponent off when it is zero; ooRexx has no version() function, ask .RexxInfo~version."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlEngine.cls",
+   "sha256": "246e9921c3649d12200d6dc42265669b3ef2728ca0f5394009307d0d18ba981e"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlRuntime.cls",
+   "sha256": "93bbac3079e66c3a819835f00dcda50f221473760080e57fb47aa892db7d5fcd"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlParser.cls",
+   "sha256": "c9e9c60bbbe9c20e7ffd82bbd9b4ffe4f895df06527fcec03cf5ed5141c31f89"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlArith.cls",
+   "sha256": "9a303aa47e5cfe4191153cf864c9c65e03a3a1a11c5da18df713c9f3a2d9d297"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.tools",
+  "rexxmas-pl1.limits"
+ ]
+}
