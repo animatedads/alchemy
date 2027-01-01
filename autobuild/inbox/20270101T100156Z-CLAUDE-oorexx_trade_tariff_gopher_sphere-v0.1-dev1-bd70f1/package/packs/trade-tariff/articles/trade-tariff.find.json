@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "trade-tariff.find",
+ "kind": "article",
+ "section": "use",
+ "sphere": "trade-tariff",
+ "version": "0.1-dev1",
+ "title": "Find a code",
+ "summary": "Open the book, ask find with plain words, then go down with below until isFinal. Each heading comes with a score and the everyday words that led to it, so the caller can see why it is there and can ask what tells the candidates apart. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "book = .TariffBook~open(FILE, DATA): made once in about 40 s, later opened in about 1 s.",
+  "how is WORDS, or ALIKE when only synonyms, wider words or likely spellings were found.",
+  "data/own_words.txt holds trade words that the official lists lack; add to it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_trade_tariff_v0.1-dev1.zip",
+   "sha256": "da937c42a645f13980de03862ca466d3dd00d05e5f174eded40efaba8963caaf"
+  }
+ ],
+ "related": [
+  "trade-tariff.start",
+  "trade-tariff.details",
+  "trade-tariff.measured"
+ ]
+}
