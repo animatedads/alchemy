@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "bench.starter",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev16",
+ "title": "Places on other nodes through rexxos_umi_starter",
+ "section": "architecture",
+ "summary": "BenchUmiPlaces makes the bench's places from the starter's file places.conf, read by the starter's own reader (dev6): PLACE lines over XTP, or TCP for tests. One line in the bench's configuration: bench.places=BenchUmiPlaces.cls BenchUmiPlaces FILE NUMBER HEAP. NUMBER is how many runs may go at one time, HEAP the heap of a micro-MI in MiB: 64 for C++ and Objective-C. A run goes only to a starter of its own zone. The links have threads of their own, so BenchUmiPlaces closes them when the stop file of Cornerman's host appears; without that the process would stay and hold its port.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev16 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "A UK or EU run never goes to another zone, not even when no place is left",
+  "A lost run is sent again elsewhere: a run changes nothing"
+ ],
+ "procedure": [
+  "bash tests/run_starter.sh (needs QEMU, the grid emulator and the guest bundle)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev16/src/BenchUmiPlaces.cls",
+   "sha256": "2f109ae8f9fe6246adb3564019817f89aa1cacdf7c8b6bf7d38d59cce22a7b76",
+   "claim": "places from the starter's file"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev16/tests/run_starter.sh",
+   "sha256": "f287c3b29d89fb4d66b8ef777e09f0dd5c372e15880bc2f497e687f873a689ab",
+   "claim": "three programs and QEMU"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "435 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}

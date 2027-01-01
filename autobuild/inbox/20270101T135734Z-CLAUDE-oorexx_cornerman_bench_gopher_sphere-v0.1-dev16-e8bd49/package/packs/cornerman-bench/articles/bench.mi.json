@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "bench.mi",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev16",
+ "title": "The Bench as a service MI",
+ "section": "operations",
+ "summary": "The package oorexx_cornerman_bench_mi holds the service definition for service_layer.sh of rexxos_node_deploy, the start check and tests that boot it. The MI runs one program, Cornerman's plugin host with the plugin bench. Its only configuration file is /etc/bench/bench.conf; a node adds the core's end of the link with --conf to=IP:PORT. bench.places with a - and the lines bench.place= give the starter's PLACE lines in that same file, and mac=auto is worked out from listen=. The start check (check.rex) looks at folders, keys, place line, engines and crypto, and the host starts only when all is there. On 1 January 2027 the MI (package dev10, with Bench dev16) was booted under QEMU with the RexxOS kernel, called by Cornerman dev45 over the link, and its runs went over encrypted XTP to the starter: 53 of 53. Nothing is installed on a node.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev16 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "The zone of the place line is the zone of the node, so a starter must serve that zone: a Cornerman of zone US needs a place in US",
+  "The core on the node must be Cornerman dev38 or later",
+  "C++ is in the layer and is not offered: by decision, and because a place gives 64 MiB and it needs 160",
+  "KVM and a node's forward between two MIs were not tested",
+  "No key is in the layer; the check never writes one out"
+ ],
+ "procedure": [
+  "sh service_layer.sh --net 4 --node newyork1 --zone US --conf to=10.209.3.2:7462 build services/bench.service",
+  "The console says BENCH CHECK PASS and host READY plugin bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev16/src/BenchHome.cls",
+   "sha256": "1ad2d46d9073760a7ce91df910f8e530db0478d3cb55883736e8a67d61967313",
+   "claim": "bench.place and mac=auto"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev16/README.md",
+   "sha256": "1ae9449e88053cf309536d1db0e3400a07ca07148a4ec5aa9bfa38d37aa388e7",
+   "claim": "the state"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "435 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
