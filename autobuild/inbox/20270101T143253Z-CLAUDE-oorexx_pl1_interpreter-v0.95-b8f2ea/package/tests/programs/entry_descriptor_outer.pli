@@ -1,0 +1,3 @@
+/*# expect: REFUSE ENTRY */
+/* the DECLARE of an entry in an inner block against the procedure of the outer one */
+ M: PROC OPTIONS(MAIN); CALL B; T: PROC(K); DCL K FIXED BIN(31); PUT LIST(K); END T; B: PROC; DCL T ENTRY(CHAR(4)); CALL T('0006'); END B; END M;

@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* INITIAL of STATIC is a constant */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(2), A FIXED BIN(31) STATIC INIT(N + 1); PUT LIST(A);
+ END M;

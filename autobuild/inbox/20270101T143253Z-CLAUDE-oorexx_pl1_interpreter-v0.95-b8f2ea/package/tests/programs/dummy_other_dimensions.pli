@@ -1,0 +1,3 @@
+/*# expect: REFUSE ARGUMENTS */
+/* no converted copy where the number of dimensions differs */
+ M: PROC OPTIONS(MAIN); DCL A(2,2) FIXED DEC(3) INIT(1,2,3,4); CALL S(A); S: PROC(X); DCL X(2) FIXED BIN(31); PUT LIST(X); END S; END M;
