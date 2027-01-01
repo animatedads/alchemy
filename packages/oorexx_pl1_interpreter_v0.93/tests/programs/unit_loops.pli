@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE ON_UNIT_LOOP */
+ P: PROC OPTIONS(MAIN);
+ /* no ON ERROR SYSTEM at the head of the unit: the real program loops */
+ DCL (A, Z INIT(0)) FIXED BIN;
+ ON ERROR BEGIN; A = 1 / Z; END;
+ A = 1 / Z;
+ END P;

@@ -1,0 +1,5 @@
+ /* the bytes of FLOAT on the workstation: IEEE 754, short and long, at and around the powers of two */
+ F: PROC OPTIONS(MAIN);
+ DCL (A(7) INIT(1, 2, 4, -1024, 1.5, .5, 1.75)) FLOAT BIN(53), (B(7) INIT(1, 2, 4, -1024, 1.5, .5, 1.75)) FLOAT BIN(21), I FIXED BIN(31), L FLOAT BIN(53), S FLOAT BIN(21);
+ DO I = 1 TO 7; L = A(I); S = B(I); PUT SKIP LIST(UNSPEC(L)); PUT SKIP LIST(UNSPEC(S)); END;
+ END F;

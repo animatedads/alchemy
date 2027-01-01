@@ -1,0 +1,7 @@
+/*# expect: REFUSE TYPE */
+/* an ordinal takes only values of its own type */
+P: PROC OPTIONS(MAIN);
+ DEFINE ORDINAL C (RED, GREEN, BLUE);
+ DCL X ORDINAL C INIT(RED);
+ X = 1;
+END P;

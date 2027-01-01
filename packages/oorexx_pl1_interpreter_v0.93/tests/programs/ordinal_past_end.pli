@@ -1,0 +1,7 @@
+/*# expect: REFUSE UNDEFINED */
+/* the manual gives no value before the first member */
+P: PROC OPTIONS(MAIN);
+ DEFINE ORDINAL C (RED, GREEN, BLUE);
+ DCL X ORDINAL C INIT(RED);
+ X = ORDINALPRED(X);
+END P;
