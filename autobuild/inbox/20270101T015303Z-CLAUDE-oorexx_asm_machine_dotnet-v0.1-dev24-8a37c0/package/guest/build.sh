@@ -1,0 +1,6 @@
+#!/bin/sh
+# build.sh OUT - the four sources -> OUT, with the C# compiler that CIL_WITNESS_CSC names and the reference assemblies of CIL_WITNESS_REF.
+# The package ships guest.dll; tests/witness/real_dotnet.rex builds it again and compares it when the compiler is there.
+cd "$(dirname "$0")" || exit 2
+R=""; for f in "$CIL_WITNESS_REF"/*.dll; do case "$f" in */System.Linq.dll) ;; *) R="$R -r:$f";; esac; done
+"${CIL_WITNESS_DOTNET_ROOT:?a folder with dotnet}"/dotnet "$CIL_WITNESS_CSC" -nologo -deterministic -optimize+ -debug- -nowarn:CS0436,CS1701,CS8632 -target:library -out:"${1:-guest.dll}" $R Kernel.cs Tuples.cs Collections.cs Linq.cs
