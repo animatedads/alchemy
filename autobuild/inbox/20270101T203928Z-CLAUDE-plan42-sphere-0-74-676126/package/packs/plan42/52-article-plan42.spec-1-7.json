@@ -1,0 +1,100 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-7",
+ "version": "0.9",
+ "sphere": "plan42",
+ "title": "Node specification 1.7: NEG, POS, annotations, augmented assignment, and eleven python3 faults the targets' own tests found",
+ "authority": "Architecture: Tom Dyer. Code dev22: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 1.7 (package dev22). Each Python harvest target ran its own tests on its python3 lowering (oorexx_plan42_harvest 0.1-dev6, p42h_behaviour.rex). On dev21, 4,093 of the 11,547 tests that pass on the source failed on the lowering; on dev22, none, in all nine targets. Every Python row of a harvest table made before dev22 can hold these wrong lifts.",
+ "instruction": "Tom Dyer, 24 Dec 2026 05:55: continue (the dev21 update's open list; gap G15).",
+ "decided": [
+  "NEG {value} is -x and POS {value} is +x. python3 writes the operators; every other target writes 0 - x and x. A numeric literal is still folded.",
+  "declare annotation is the Python annotation as text, written verbatim by python3 and ignored elsewhere. declare bind:false binds no value: python3 writes x: T alone; other targets write nothing (Bash: local name, with no value).",
+  "assign augmented names the operator of x op= y; value keeps left op right for targets without in-place operators. python3 writes x op= y.",
+  "RAISE and ASSERT message is an expression slot on every target; a bare string there is a name.",
+  "Python raise f(a) with one argument is RAISE; raise f() and raise f(a, b) are RAISE_VALUE.",
+  "Python's zip, enumerate, reversed and dict keys/values/items are ordinary calls, not the list-returning library functions.",
+  "python.body_order on a class records the source order of methods and other statements; python3 follows it.",
+  "Raw Python text taken from an elif reads if.",
+  "The python3 lowering imports pathlib.Path and typing.Any only where the output reads them unbound.",
+  "A spec using any 1.7 node or field is labelled 1.7; a 1.6 spec is still read."
+ ],
+ "faults_fixed": [
+  "py2plan42 (dev9): -x was 0 - x (TypeError on a timedelta: pyyaml); +x was dropped (+Counter, +Decimal change the value).",
+  "python3 lowering (June framework): x: T with no value was x: Any = None, which binds the name (ValueError beside __slots__: click; a default in a dataclass); other annotations were written as Any.",
+  "py2plan42 (dev19, Claude (Opus 5.5)): x += y was x = x + y (a list not extended in place; a tuple on the right raises: more-itertools factor); zip, enumerate, reversed and dictionary views were list functions (zip over an infinite iterator never ended: more-itertools).",
+  "py2plan42 and python3 lowering: raise f() was written raise f (tenacity); raise Exit(code) was written raise Exit('code'), and assert x, why as assert x, 'why' (click).",
+  "python3 lowering: class bodies were written methods first, so a default naming a class attribute failed (structlog).",
+  "py2plan42: a raw elif kept the keyword elif; the text did not parse and the branch was lost (dateutil).",
+  "python3 lowering: pathlib and typing.Any were imported into every module (click test_light_imports)."
+ ],
+ "measured": {
+  "behaviour_check_nine_targets": {
+   "tests_passing_on_source": 11547,
+   "dev21_not_passing_on_lowering": 4093,
+   "dev22_not_passing_on_lowering": 0,
+   "dev21_clean_targets": "3 of 9 (tomli, csvkit, requests)",
+   "dev22_clean_targets": "9 of 9"
+  },
+  "python_harvest_files_whose_python3_lowering_compiles": {
+   "dev21": "434 of 434",
+   "dev22": "434 of 434"
+  },
+  "conformance": "21 of 21 on every required route",
+  "unit_tests": {
+   "dev21": 176,
+   "dev22": 200
+  },
+  "autobuild": "run 20261224T071701Z-5d51eaf85f60-ecf20186: PASS, 5 of 5 tests (200 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "CPython stdlib targets are not behaviour-checked: their tests need test.support and their pinned commit is newer than the interpreter. pytest and frictionless-py are skipped.",
+  "The python3 lowering always writes from __future__ import annotations; a program that reads annotations at run time can see it. No target's tests did.",
+  "The C lowering has no behaviour check: the C targets' tests need their build systems.",
+  "normalise_inline_block in plan42c.py (REQ-00014139) is unchanged."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; compatibility reports it high.",
+  "A lowering is checked against the source's own tests where the tests can run."
+ ],
+ "related": [
+  "plan42.spec-1-6",
+  "plan42.spec-1-5",
+  "plan42.spec-1-4",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "bfb53b65ff18642d72c393d3dddf9a985b553ae25d450a66afb76e9de49adce8"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/docs/PLAN42_SPEC_1_7_DEV22.md",
+   "sha256": "63aabfdfc65e2b2505b9ec8ac1b0739fe4f0a54d3a94c3db07c925598670e41e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/tools/plan42_v14.py",
+   "sha256": "7ecf9c680e976f740a721635169fbfa78d6f0b54fcbcb95a1c6262495ba1e6d4"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/tools/py2plan42.py",
+   "sha256": "40f5768e666cb10eb0122e3e7ffdf429fec4603150acc64b834b6784a854b7e8"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/tools/plan42c.py",
+   "sha256": "917c4f8082ed14519e4597e1eb4ca15e4e724bc756081ec68cdf87ed0f2a4c28"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/frontend/py_v17.py",
+   "sha256": "dc20aa82df1dc08193309d833f98e208ecd3b0a68ff1617877559a7c654a914e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py",
+   "sha256": "94d5727dd235a0df4b26098e38a3812e0b4c483f2381bfd1920100efd0535ca1"
+  }
+ ]
+}
