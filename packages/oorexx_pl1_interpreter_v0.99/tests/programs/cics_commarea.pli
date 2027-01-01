@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# cics: cics_commarea.cics */
+/* the COMMAREA goes from task to task, and a store through the pointer changes it */
+ M: PROC(P) OPTIONS(MAIN); DCL P POINTER, 1 C BASED(P), 2 CA CHAR(2), 2 CN FIXED BIN(15);
+ IF EIBCALEN > 0 THEN DO; PUT SKIP LIST(CA, CN); CN = CN + 1; CA = 'zz'; PUT LIST(CA, CN); EXEC CICS RETURN TRANSID('A') COMMAREA(C); END;
+ DCL 1 D, 2 A CHAR(2) INIT('ab'), 2 N FIXED BIN(15) INIT(5);
+ PUT SKIP LIST(P = NULL()); EXEC CICS RETURN TRANSID('A') COMMAREA(D) LENGTH(4);
+ END M;

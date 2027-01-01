@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* READ with FROM: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD, C CHAR(3); READ FILE(F) FROM(C);
+ END M;

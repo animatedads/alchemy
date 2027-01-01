@@ -1,0 +1,5 @@
+/*# expect: REFUSE ENTRY */
+/* one dimension declared, two in the procedure */
+ M: PROC OPTIONS(MAIN);
+ DCL E ENTRY((*) FIXED BIN(31)) VARIABLE, A(2) FIXED BIN(31) INIT(1,2); E = P; CALL E(A); P: PROC(X); DCL X(*,*) FIXED BIN(31); PUT LIST(1); END P;
+ END M;

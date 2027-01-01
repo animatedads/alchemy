@@ -1,0 +1,13 @@
+ /*# flavour: f */
+ /*# expect: REFUSE FLAVOUR */
+ FL: PROCEDURE OPTIONS(MAIN);
+   /* a name the program declares itself is its own, also in (F);     */
+   /* TRIM as a built-in function came with the compilers after it    */
+   DCL S CHAR(6) INIT('  AB  ');
+   PUT SKIP LIST(REVERSE('ABC'));
+   PUT SKIP LIST(TRIM(S));
+ REVERSE: PROC(X) RETURNS(CHAR(3));
+   DCL X CHAR(3);
+   RETURN(SUBSTR(X, 3, 1) || SUBSTR(X, 2, 1) || SUBSTR(X, 1, 1));
+ END REVERSE;
+ END FL;

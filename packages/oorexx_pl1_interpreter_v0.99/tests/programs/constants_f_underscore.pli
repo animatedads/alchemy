@@ -1,0 +1,7 @@
+ /*# flavour: f */
+ /*# expect: REFUSE SYNTAX */
+ /* PL/I (F) has no break character in numbers */
+ K: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31);
+ I = 1_000; PUT LIST(I);
+ END K;

@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/* two members without a name */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A CHAR(1) INIT('a'), 2 * CHAR(2) INIT('--'), 2 B CHAR(1) INIT('b'), 2 * CHAR(1) INIT('+'); PUT LIST(A, B, STG(S), STRING(S));
+ END M;
