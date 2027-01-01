@@ -1,0 +1,37 @@
+ /*# flavour: zos */
+ /*# dd: OLDF=file_merge.old */
+ /*# dd: NEWF=file_merge.new */
+ /* a whole program: two sorted files matched on a key. The high key of nines ends the */
+ /* loop only where digits sort after letters, as they do on the mainframe            */
+ MRG: PROCEDURE OPTIONS(MAIN);
+   DCL (OLDF, NEWF) FILE RECORD INPUT;
+   DCL OUTF FILE RECORD OUTPUT;
+   DCL (O, N) CHAR(4);
+   DCL HIGHKEY CHAR(4) INIT((4)'9');
+   DCL 1 TALLY, 2 (SAME, ONLYOLD, ONLYNEW) FIXED BIN(15) INIT(0, 0, 0);
+   DCL OUTREC CHAR(10);
+   ON ENDFILE(OLDF) O = HIGHKEY;
+   ON ENDFILE(NEWF) N = HIGHKEY;
+   OPEN FILE(OLDF), FILE(NEWF), FILE(OUTF);
+   READ FILE(OLDF) INTO(O);
+   READ FILE(NEWF) INTO(N);
+   DO WHILE(O ^= HIGHKEY | N ^= HIGHKEY);
+     SELECT;
+       WHEN(O = N) DO;
+         SAME = SAME + 1; OUTREC = O || ' SAME';
+         READ FILE(OLDF) INTO(O); READ FILE(NEWF) INTO(N);
+       END;
+       WHEN(O < N) DO;
+         ONLYOLD = ONLYOLD + 1; OUTREC = O || ' GONE';
+         READ FILE(OLDF) INTO(O);
+       END;
+       OTHERWISE DO;
+         ONLYNEW = ONLYNEW + 1; OUTREC = N || ' NEW';
+         READ FILE(NEWF) INTO(N);
+       END;
+     END;
+     WRITE FILE(OUTF) FROM(OUTREC);
+   END;
+   CLOSE FILE(OLDF), FILE(NEWF), FILE(OUTF);
+   PUT SKIP DATA(TALLY);
+ END MRG;
