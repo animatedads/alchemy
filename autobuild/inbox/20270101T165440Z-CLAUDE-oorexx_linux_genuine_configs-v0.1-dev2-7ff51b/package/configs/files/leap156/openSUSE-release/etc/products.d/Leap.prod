@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<product schemeversion="0">
+  <vendor>openSUSE</vendor>
+  <name>Leap</name>
+  <version>15.6</version>
+  <release>1</release>
+  <endoflife>2025-12-31</endoflife>
+  <arch>x86_64</arch>
+  <cpeid>cpe:/o:opensuse:leap:15.6</cpeid>
+  <productline>Leap</productline>
+  <codestream>
+    <name>openSUSE Leap 15</name>
+    <endoflife>2025-12-31</endoflife>
+  </codestream>
+  <register>
+    <pool>
+      <repository url="http://download.opensuse.org/distribution/leap/15.6/repo/oss/">
+        <zypp name="openSUSE-Leap-15.6-Pool" alias="openSUSE-Leap-15.6-Pool"/>
+      </repository>
+      <repository url="http://download.opensuse.org/distribution/leap/15.6/repo/non-oss/">
+        <zypp name="openSUSE-Leap-15.6-NonOss-Pool" alias="openSUSE-Leap-15.6-NonOss-Pool"/>
+      </repository>
+    </pool>
+    <updates>
+      <distrotarget arch="x86_64">openSUSE-Leap-15.6-x86_64</distrotarget>
+      <distrotarget arch="aarch64">openSUSE-Leap-15.6-aarch64</distrotarget>
+      <distrotarget arch="ppc64le">openSUSE-Leap-15.6-ppc64le</distrotarget>
+      <distrotarget arch="s390x">openSUSE-Leap-15.6-s390x</distrotarget>
+      <repository project="openSUSE:Leap:15.6:Update" name="standard">
+        <zypp name="openSUSE-Leap-15.6-Updates" alias="openSUSE-Leap-15.6-Updates"/>
+      </repository>
+      <repository project="openSUSE:Leap:15.6:NonFree:Update" name="standard">
+        <zypp name="openSUSE-Leap-15.6-NonOss-Updates" alias="openSUSE-Leap-15.6-NonOss-Updates"/>
+      </repository>
+      <repository project="openSUSE:Backports:SLE-15-SP6:Update" name="standard">
+        <zypp name="openSUSE-Backports-15.6-Updates" alias="openSUSE-Backports-15.6-Updates"/>
+      </repository>
+      <repository project="SUSE:SLE-15-SP6:Update" name="pool">
+        <zypp name="openSUSE-SLE-15.6-Updates" alias="openSUSE-SLE-15.6-Updates"/>
+      </repository>
+    </updates>
+  </register>
+  <repositories>
+    <repository type="update" repoid="obsrepository://build.opensuse.org/openSUSE:Leap:15.6:Update/standard"/>
+    <repository type="update" repoid="obsrepository://build.opensuse.org/openSUSE:Leap:15.6:NonFree:Update/standard"/>
+    <repository type="update" repoid="obsrepository://build.opensuse.org/openSUSE:Backports:SLE-15-SP6:Update/standard"/>
+    <repository type="update" repoid="obsrepository://build.opensuse.org/SUSE:SLE-15-SP6:Update/pool"/>
+  </repositories>
+  <updaterepokey>000000000</updaterepokey>
+  <summary>openSUSE Leap 15.6</summary>
+  <shortsummary>openSUSE Leap</shortsummary>
+  <description>openSUSE Leap 15.6.</description>
+  <linguas>
+    <language>cs</language>
+    <language>da</language>
+    <language>de</language>
+    <language>en</language>
+    <language>en_GB</language>
+    <language>en_US</language>
+    <language>es</language>
+    <language>fi</language>
+    <language>fr</language>
+    <language>hu</language>
+    <language>it</language>
+    <language>ja</language>
+    <language>nb</language>
+    <language>nl</language>
+    <language>pl</language>
+    <language>pt</language>
+    <language>pt_BR</language>
+    <language>ru</language>
+    <language>sv</language>
+    <language>zh</language>
+    <language>zh_CN</language>
+    <language>zh_TW</language>
+    <language>ar</language>
+    <language>bg</language>
+    <language>bs</language>
+    <language>ca</language>
+    <language>el</language>
+    <language>eo</language>
+    <language>et</language>
+    <language>fa</language>
+    <language>id</language>
+    <language>ko</language>
+    <language>lt</language>
+    <language>sk</language>
+    <language>sl</language>
+    <language>uk</language>
+  </linguas>
+  <urls>
+    <url name="releasenotes">http://doc.opensuse.org/release-notes/x86_64/openSUSE/Leap/15.6/release-notes-openSUSE.rpm</url>
+    <url name="repository">http://download.opensuse.org/distribution/leap/15.6/repo/oss/</url>
+  </urls>
+  <buildconfig>
+    <producttheme>openSUSE</producttheme>
+    <create_flavors>true</create_flavors>
+  </buildconfig>
+  <installconfig>
+    <defaultlang>en_US</defaultlang>
+    <releasepackage name="openSUSE-release" flag="EQ" version="15.6" release="lp156.416.2"/>
+    <distribution>openSUSE</distribution>
+  </installconfig>
+  <runtimeconfig/>
+</product>
+

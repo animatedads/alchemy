@@ -1,0 +1,28 @@
+# Where the genuine configuration files come from, and which packages are asked for.
+# Architecture: Tom Dyer. Written by Claude (Opus 5.6), 1 January 2027.
+#
+# repo    DISTRO  KIND  BASE-URL  INDEX                  KEY
+#   KIND apt: INDEX is "suite component"; KEY a keyring file that gpgv reads.
+#   KIND rpm: INDEX is "-"; KEY is "url fingerprint": the key is fetched and used only if it has that fingerprint.
+# want    DISTRO  package ...
+repo debian12 apt http://deb.debian.org/debian bookworm,main /usr/share/keyrings/debian-archive-keyring.gpg
+want debian12 base-files base-passwd libc-bin login passwd sudo libpam-runtime libpam-modules libpam-modules-bin openssh-server cron cron-daemon-common logrotate
+want debian12 apache2 apache2-bin libapache2-mod-php8.2 bind9 bind9-utils mariadb-common mariadb-server mariadb-server-core apparmor apparmor-profiles apparmor-utils docker.io containerd nslcd libnss-ldapd libpam-ldapd slapd
+repo ubuntu2404 apt http://archive.ubuntu.com/ubuntu noble,main /usr/share/keyrings/ubuntu-archive-keyring.gpg
+repo ubuntu2404 apt http://archive.ubuntu.com/ubuntu noble,universe /usr/share/keyrings/ubuntu-archive-keyring.gpg
+want ubuntu2404 base-files base-passwd libc-bin login passwd sudo libpam-runtime libpam-modules libpam-modules-bin openssh-server cron cron-daemon-common logrotate
+want ubuntu2404 apache2 apache2-bin bind9 bind9-utils mysql-common mysql-server-8.0 mysql-server-core-8.0 apparmor slapd docker.io containerd libpam-ldapd libnss-ldapd nslcd
+repo leap156 rpm https://download.opensuse.org/distribution/leap/15.6/repo/oss - https://download.opensuse.org/distribution/leap/15.6/repo/oss/repodata/repomd.xml.key,AD485664E901B867051AB15F35A2F86E29B700A4
+want leap156 aaa_base netcfg glibc system-user-root login_defs shadow sudo pam pam-config openssh-server cronie cron logrotate
+want leap156 apache2 apache2-prefork apache2-utils bind mariadb apparmor-profiles apparmor-abstractions apparmor-parser apparmor-utils docker nss-pam-ldapd openldap2
+# Rocky Linux 9 stands for Red Hat Enterprise Linux 9: the same packages, built again, and open to everybody. Docker's own archive has docker-ce.
+repo rocky9 rpm https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os - https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9,21CB256AE16FC54C6E652949702D426D350D275D
+repo rocky9 rpm https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os - https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9,21CB256AE16FC54C6E652949702D426D350D275D
+repo rocky9 rpm https://download.docker.com/linux/rhel/9/x86_64/stable - https://download.docker.com/linux/rhel/gpg,060A61C51B558A7F742B77AAC52FEB6B621E9F35
+want rocky9 setup rocky-release filesystem glibc glibc-common coreutils-single shadow-utils util-linux util-linux-core systemd systemd-pam pam sudo logrotate chkconfig crypto-policies crypto-policies-scripts
+want rocky9 authselect authselect-libs openssh openssh-server cronie cronie-anacron crontabs sssd-common sssd-client sssd-ldap
+want rocky9 httpd httpd-core httpd-filesystem httpd-tools mod_ssl mod_lua bind bind-utils mariadb-server mariadb mariadb-common mariadb-connector-c-config containerd.io docker-ce docker-ce-cli
+want rocky9 selinux-policy selinux-policy-targeted policycoreutils policycoreutils-python-utils libselinux-utils dnf yum rpm firewalld
+want leap156 util-linux util-linux-systemd systemd openSUSE-release crypto-policies
+# the names of all packages of these archives, so that dnf can say what there is not
+names rocky9
