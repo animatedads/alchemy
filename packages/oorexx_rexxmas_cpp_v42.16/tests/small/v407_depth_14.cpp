@@ -1,0 +1,2 @@
+ #include <iomanip>
+int main(){ std::cout << std::setw(8) << std::left << "ab" << '|' << std::right << std::setw(8) << 3.14159 << '|' << std::internal << std::setw(6) << -42 << '|' << std::setfill('0') << std::setw(5) << 7 << std::setfill(' ') << '|' << std::hex << std::uppercase << 255 << std::nouppercase << std::oct << 8 << std::dec << std::showpos << 5 << std::noshowpos << '|' << std::fixed << std::setprecision(3) << 2.0 / 3 << std::scientific << 1234.5 << '\n'; return 0; }

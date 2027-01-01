@@ -1,0 +1,2 @@
+ using Value=std::variant<bool,long,double,std::string>; Value g(const std::string& s){ if(s=="true"||s=="false") return s=="true"; std::size_t n=0; try { long l=std::stol(s,&n); if(n==s.size()) return l; double d=std::stod(s,&n); if(n==s.size()) return d; } catch(const std::invalid_argument&){} return s; }
+int main(){ std::cout<<g("2").index()<<g("0.75").index()<<g("true").index()<<g("ab").index()<<g("2 x").index(); return 0; }

@@ -1,0 +1,2 @@
+ struct C; struct I{ const C* c; int k; bool operator==(const I&) const = default; }; struct C{ int z=0; I b() const { return {this,0}; } bool me(const C* o) const { return this==o; } };
+int main(){ C c; auto a=c.b(), b=c.b(); std::cout<<(a==b)<<(a!=b)<<(a.c==&c); C d; std::cout<<(d.b()==a); C* p=&c; std::cout<<(p==a.c); std::vector<C> v(2); std::cout<<(v[1].b().c==&v[1])<<(v[0].b()==v[1].b())<<v[0].me(&v[0]); return 0; }

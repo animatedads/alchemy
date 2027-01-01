@@ -1,0 +1,32 @@
+B b(2,[]{std::cout<<"z";}); b.go(); B c(3); c.go(); ||| struct N{void operator()(){std::cout<<'n';}}; template<class F=N> class B{ int n; F f; public: explicit B(int k):n(k){} B(int k,F g):n(k),f(g){} void go(){f();} };
+B b(2,[]{std::cout<<"z";}); b.go(); ||| struct N{void operator()(){std::cout<<'n';}}; template<class F=N> class B{ int n; F f; public: explicit B(int k):n(k),f(){} B(int k,F g):n(k),f(g){} void go(){f();} }; B(int)->B<N>; template<class F> B(int,F)->B<F>;
+B b(2,[]{std::cout<<"z";}); b.go(); ||| struct N{void operator()(){std::cout<<'n';}}; template<class F=N> class B{ F f; int n; public: B(int k,F g=F()):f(g),n(k){} void go(){f();} };
+std::queue<std::function<void()>> q; { auto t=std::make_shared<std::packaged_task<int()>>([]{return 7;}); auto f=t->get_future(); q.emplace([t]{(*t)();}); auto j=std::move(q.front()); q.pop(); j(); std::cout<<f.get(); }
+std::queue<std::function<void()>> q; std::future<int> f; { auto t=std::make_shared<std::packaged_task<int()>>([]{return 7;}); f=t->get_future(); q.emplace([t]{(*t)();}); } auto j=std::move(q.front()); q.pop(); j(); std::cout<<f.get();
+std::queue<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.emplace([t]{std::cout<<*t;}); } auto j=std::move(q.front()); q.pop(); j();
+std::queue<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.push([t]{std::cout<<*t;}); } auto j=std::move(q.front()); q.pop(); j();
+std::queue<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.emplace([t]{std::cout<<*t;}); } q.front()();
+std::vector<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.emplace_back([t]{std::cout<<*t;}); } q[0]();
+std::queue<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.emplace([t]{std::cout<<*t;}); } std::function<void()> f; { f=std::move(q.front()); q.pop(); } f();
+std::queue<std::function<void()>> q; { auto t=std::make_shared<int>(5); q.emplace([t]{std::cout<<*t;}); } std::function<void()> f; f=q.front(); q.pop(); f();
+std::function<void()> f; { auto t=std::make_shared<int>(5); std::function<void()> g=[t]{std::cout<<*t<<t.use_count();}; f=g; std::cout<<t.use_count(); } f();
+std::function<void()> f; { auto t=std::make_shared<int>(5); std::function<void()> g=[t]{std::cout<<*t<<t.use_count();}; f=std::move(g); std::cout<<t.use_count()<<!g; } f();
+std::vector<std::function<void()>> v; { auto t=std::make_shared<int>(5); std::function<void()> g=[t]{std::cout<<*t<<t.use_count();}; v.push_back(g); v.push_back(std::move(g)); } v.erase(v.begin()); v[0]();
+std::function<int()> f=[]{return 1;}; { std::function<int()> g=[s=std::string("abc")]{return (int)s.size();}; f=std::move(g); } std::cout<<f();
+std::weak_ptr<int> w; { std::function<void()> f; { auto t=std::make_shared<int>(5); w=t; f=[t]{}; } std::cout<<w.expired(); f=nullptr; std::cout<<w.expired(); }
+std::weak_ptr<int> w; { std::function<void()> f; { auto t=std::make_shared<int>(5); w=t; f=[t]{}; } auto g=f; f=nullptr; std::cout<<w.use_count(); } std::cout<<w.expired();
+auto t=std::make_shared<int>(5); std::vector<std::function<void()>> v; std::function<void()> g=[t]{}; std::cout<<t.use_count(); v.push_back(g); std::cout<<t.use_count(); v.push_back(std::move(g)); std::cout<<t.use_count()<<!g; v.erase(v.begin()); std::cout<<t.use_count(); v.clear(); std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); std::vector<std::function<void()>> v; v.push_back([t]{}); v.emplace_back([t]{}); std::cout<<t.use_count(); v.pop_back(); std::cout<<t.use_count(); v.resize(0); std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::map<int,std::function<void()>> m; m[1]=[t]{}; m[2]=m[1]; std::cout<<t.use_count(); m.erase(1); std::cout<<t.use_count(); m[2]=nullptr; std::cout<<t.use_count(); m[3]=[t]{}; } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v(2,[t]{}); std::cout<<t.use_count(); auto w=v; std::cout<<t.use_count(); w=std::move(v); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::queue<std::function<void()>> q; q.push([t]{}); auto f=q.front(); std::cout<<t.use_count(); q.pop(); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); struct S{ std::function<void()> f; }; { S s{[t]{}}; S u=s; std::cout<<t.use_count(); u=S{}; std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v(2,[t]{}); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v; v.push_back([t]{}); auto w=v; } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v; v.push_back([t]{}); auto w=std::move(v); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v,w; v.push_back([t]{}); w=std::move(v); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::shared_ptr<int>> v(2,t); auto w=v; w=std::move(v); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::optional<std::shared_ptr<int>>> v; v.push_back(t); v.push_back(std::nullopt); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::function<void()>> v(2); v.push_back([t]{}); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::array<std::function<void()>,2> v{[t]{},[t]{}}; std::deque<std::any> d; d.push_back(t); std::cout<<t.use_count(); } std::cout<<t.use_count();
+auto t=std::make_shared<int>(5); { std::vector<std::pair<int,std::function<void()>>> v; v.emplace_back(1,[t]{}); v.push_back({2,[t]{}}); std::cout<<t.use_count(); } std::cout<<t.use_count();

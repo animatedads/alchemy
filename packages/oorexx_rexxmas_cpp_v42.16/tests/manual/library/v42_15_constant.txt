@@ -1,0 +1,12 @@
+constexpr int a=f(); int b=f(); const int c=f(); std::cout<<a<<b<<c; ||| constexpr int f(){ return std::is_constant_evaluated()?1:2; }
+std::cout<<g<<h<<k; ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:-x; } int g=f(3); static const int h=f(4); constexpr int k{f(5)};
+constexpr S s(3); S t(3); constexpr S u{4}; std::cout<<s.v<<t.v<<u.v; ||| struct S{ int v; constexpr S(int x):v(std::is_constant_evaluated()?x*10:x){} };
+constexpr int a[]={f(1),f(2)}; constexpr std::array<int,2> b{f(3),f(4)}; int c[]={f(1),f(2)}; std::cout<<a[0]<<a[1]<<b[1]<<c[0]; ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:x+50; }
+static_assert(f()==1); if constexpr(f()==1) std::cout<<"y"; else std::cout<<"n"; if(f()==1) std::cout<<"y"; else std::cout<<"n"; ||| constexpr int f(){ return std::is_constant_evaluated()?1:2; }
+constexpr int N=3; const int z=f(N); int y=7; static int w=f(2); std::cout<<z<<w<<f(y); for(int i=0;i<2;++i){ const int q=f(4)+1; std::cout<<q; } ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:0; }
+constexpr auto l=[](int x){ return std::is_constant_evaluated()?x:-x; }; constexpr int a=l(3); std::cout<<a<<l(3);
+std::cout<<T<f(3)>::get()<<h<f(4)>(); ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:0; } template<int N> struct T{ static int get(){return N;} }; template<int N> int h(){ return N; }
+std::cout<<std::integral_constant<int,4>::value<<std::integral_constant<int,2+3>::value<<std::bool_constant<(3>2)>::value<<std::integral_constant<int,4>{}();
+std::cout<<std::integral_constant<int,f(4)>::value; ||| constexpr int f(int x){ return x; }
+int a[f(3)]; std::cout<<sizeof(a)/sizeof(int); std::array<int,f(2)> b{}; std::cout<<b.size(); ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:1; }
+std::array<int,f(2)> b{}; std::cout<<b.size(); ||| constexpr int f(int x){ return std::is_constant_evaluated()?x:1; }
