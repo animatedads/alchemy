@@ -1,0 +1,13 @@
+# /www/NAME/webservices/services/price.service: the program WEB/PRICE as GET /web/services/price/HAMMER?qty=3, or POST with {"item":"HAMMER","qty":3}
+GET /{item}
+  PROGRAM WEB/PRICE
+  INPUT ITEM QTY
+  OUTPUT PRICE TEXT
+  STATUS RC
+POST /
+  PROGRAM WEB/PRICE
+  INPUT ITEM QTY
+  OUTPUT PRICE TEXT
+  STATUS RC
+GET /
+  SQL SELECT ITEM, PRICE FROM WEB.STOCK ORDER BY ITEM
