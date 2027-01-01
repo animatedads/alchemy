@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.native-renderer",
+ "version": "0.33",
+ "sphere": "oorexx-android",
+ "title": "ooDialog's native renderer: dialogs made of Android views, in ooRexx (stages 1 and 2)",
+ "summary": "ooDialog's layer (oodWeb.cls, unchanged) reaches a renderer through one object and takes its events through one handler; the contract is the Qt6 lane's RENDERER_CONTRACT.md (sphere oodialog-linux-qt6). About 25 messages, three of them multiplexed (op with about 115 names, msg with the Windows control messages, sub), and some 20 kinds of control. Renderers before this one: the page (oodialog-web.js, about 3,200 lines), Qt6 (oodqt.cpp, about 7,900), and Swing in the oodialog-java lane. Decision (Tom Dyer, 31 Dec 2026): the Android one is written in ooRexx on the .Android class, with no policy in Java; where a view primitive is missing it is added to .Android. assets/rexx/oodnative.cls: OodNativeRenderer (the messages), OodNativeDialog (a dialog: a shade if modal, a panel, a title with a close button, a client panel), OodNativeControl (one control: its view or views, its state, message(msg, w, l) and operation(name, a, b, c)), OodNativeEvent. Dialog units: the 52-letter text is measured with Android's text measure at the font's size in sp (points times 96/72 times 1.25, as the page scales), fx is trunc((width/26 + 1)/2)/4 and fy is the height/8, as Windows computes them; create answers fx fy and the pixel size. A dialog wider than the screen gets a smaller font, down to six tenths. State (texts, checks, selections, items, positions) is kept in Rexx and kept current by the views' events, so what a program asks costs no crossing; what changes a view is posted and crosses with the next batch. Events: the pump of ooDialog's layer calls .js~nextEvent, which in native mode takes one .Android event, lets its handler queue page events (CMD, MSGBOX), and gives back one of them. The message box is Android's own; its answer is passed on as MSGBOX(token, the button's Windows value). What is not made yet answers as nothing and is named once on the console (notYet), so a program runs and the gap is read off. Choice of renderer: js.cls reads OOD_RENDERER from the environment once (native, or the web view); the app's menu entry Dialogs in native views (trial) sets it with Os.setenv and starts the console again; the web view is the default until the native one passes enough of ooDialog/WASM's suite. Stage 1 (0.1-dev18) makes: static text, push button, check box, radio button (groups in Rexx), group box (four thin panels and a label), edit, multi-line edit, list box, combo box, progress bar, message box. On the stand-in, OOD_RENDERER=native: oodcheck.rex 6 of 6 at the first run; oodhello.rex builds with nothing missing. On Tom Dyer's phone (0.1-dev18, 31 Dec 2026) oodhello.rex ran in native views beside the same program in the web view, the controls in the same places; his words: looks right, worked fine, and the rule: on mobile it's mobile. So this renderer keeps Android's look and ways (rounded buttons, a title bar of its own, no accelerator underlines, Android's pickers and menus) and does not imitate Windows; stage 1 is accepted. Stage 2 (0.1-dev19): the menu bar is one Menu button in the title that opens the menus one inside the other with Android's popup menu, a choice being the command (CMD id 0) as on the page, and popupMenu the same; a tab is a strip of buttons with SELCHANGING and SELCHANGE; a list-view in report view is .Android's table, with columns, rows, cells, selection and its notices (CHANGING, SEL, FOC, CLICK), check boxes (a second touch of the chosen row turns its box), next, state and the extended styles; a tree-view is a list with indentation, with handles, the insert positions, the relations, expand, select and their notices; a track bar is Android's slider; an up-down is a minus and a plus beside its buddy, which gives up the room for them; a date and time picker is a button that shows the date and opens Android's date picker (.Android~pickDate), the time kept and not edited. A notice goes to Rexx only if the program connected it (dialog~note, as the page's note). A control whose content changes much is marked (soil) and filled again once before the next wait (renderDirty), not once a row. Each control keeps what it needs in a directory (st). Tested on the stand-in through ooDialog itself, the events injected with .Android~inject so that they run on the pump's thread as real ones do: tests/oodnativecheck.rex 14 of 14; controls.rex, views.rex and menu.rex build with nothing missing. Trap met in that test: ooDialog sets the dialog's data after initDialog, so an edit with a data attribute is emptied then on every renderer; read such a value inside initDialog, as ooDialog/WASM's t05 does. Stage 2 on Tom Dyer's phone (0.1-dev19, then dev20, 31 Dec 2026, eleven screenshots in the package's evidence): the tab, the list-view with a row chosen and its box turned, the tree, the Menu button with File and View, the slider, the date button in the phone's order and Android's picker, the styled text all worked; and five faults showed, fixed in 0.1-dev20 and confirmed on the phone. (1) Nothing followed a rotation: a dialog is now fitted again (OodNativeDialog~fit: its font, its units, its place, its shade) and every control laid out again from its dialog units (OodNativeControl~layout, st~du) whenever the Native tab's resize event comes, which is also when the keyboard comes or goes. (2) Units: every length the renderer gives ooDialog's layer or takes from it is in density-independent units (dp), never the screen's own pixels; a program's pixel values were written for a desktop, where a dialog unit is about 1.75 pixels, and a dp stands to a dialog unit here as a pixel does there. In the screen's pixels a 110-pixel column was 42 dp wide. Use view~place (dp), not placePx, in this file; rootDp and measureDp give the screen and a text in dp. (3) The rows of lists, combos and tables take the dialog's font, one line each (view~itemFont). (4) An up-down's minus and plus are inside its buddy's own rectangle, each a third of its width, 22 to 32 dp; they were put beside a narrow buddy and lay under the next control. (5) A dialog of a program that was halted stayed on the screen: the app's console clears up after every line it runs (the renderer's reset, then .Android~clear; android.cls and js.cls name themselves in .local as alchemy.android and alchemy.js for it). 0.1-dev21: a font set with pointFont is kept (st~fontPoints) and given back at each layout. Known and open: a list-view wider than its place does not scroll sideways (its last column is out of sight); a list-view's column click; icon views; in-place editing; the time of a date picker. Stages to come: 3, drawing, images, owner-draw, the mouse (ooPaint.rxa against the web view's time); 4, the rest of the contract by suite group, then the designer's studio.",
+ "authority": "project-artifact",
+ "invariants": [
+  "oodWeb.cls and ooDialog.cls are not edited here; a change they need is a request to lane oodialog_wasm.",
+  "No policy in Java: a need is met in Rexx first, and by a new .Android primitive only when Rexx cannot.",
+  "A program must never get a wrong answer in silence: what is not made says so once (notYet) and answers as nothing.",
+  "State the program reads is kept in Rexx; do not ask a view for what an event already told."
+ ],
+ "procedure": [
+  "On the stand-in: OOD_RENDERER=native ANDROIDFAKE=1 hosttest FILESDIR oodcheck.rex",
+  "On a phone: menu, Dialogs in native views (trial); then menu, Samples, oodhello.rex. The same entry goes back to the web view.",
+  "To see what a program still needs: run it the same way and read the lines that begin [ooDialog native renderer: not made yet."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "b818b2323fbd2f47b1b36d52d1d2570596b074b7b638cacc0d90298c988d9976",
+   "member": "assets/rexx/oodnative.cls",
+   "claim": "The renderer."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "00cc416fe7e61345d7f1ae45def1015d45c72eae3d03146c6d71aacb746f583b",
+   "member": "assets/rexx/js.cls",
+   "claim": "The choice of renderer and the pump's event."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "c0fac948105a1ac3693b53d32f6032d379623b185e2e8b97aab72300ca5d816a",
+   "member": "assets/rexx/android.cls",
+   "claim": "The views it is made of."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "c2453e573b5e33051562136513da9d65f4d191c0aeaba6a6bc32943d1a489bd8",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "The menu entry and the environment."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "58ec583f24c621c0098df9b67e2a5e63b468f330a93853f7fb1a791afc521977",
+   "member": "samples/oodcheck.rex",
+   "claim": "The check it passes."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "1dea83b38b0a181116ad131f9e83987fcea44d496a47d166dbbf92cfdf5a629a",
+   "member": "tests/oodnativecheck.rex",
+   "claim": "The stage 2 check."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "10facba245abb946d1814e06ab88d73bdc1966d186d1281859c7bffc19110deb",
+   "member": "evidence/oodhello-native-on-phone-20261231.jpg",
+   "claim": "oodhello in native views on the phone."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "fd437bac577ea759cca5cecc82202f8f16d10660d412e592b6b095896f8f19b1",
+   "member": "evidence/oodhello-webview-on-phone-20261231.jpg",
+   "claim": "The same in the web view."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev53",
+   "sha256": "3f791b81792f7fbb30416449ceb421bb6dbbc89d1b40e9d708b9a61ec59103d1",
+   "member": "README.md",
+   "claim": "0.1-dev18."
+  }
+ ]
+}
