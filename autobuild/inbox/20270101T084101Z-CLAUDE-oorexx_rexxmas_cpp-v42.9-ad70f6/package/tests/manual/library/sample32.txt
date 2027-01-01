@@ -1,0 +1,17 @@
+{ L a[3]; std::cout<<"."; } std::cout<<"!"; ||| struct L{ static inline int n=0; int id; L():id(++n){std::cout<<"+"<<id;} ~L(){std::cout<<"-"<<id;} };
+{ M m; std::cout<<"."; } ||| struct N{ char c; N(char c):c(c){std::cout<<"+"<<c;} ~N(){std::cout<<"-"<<c;} }; struct B{ N b{'b'}; ~B(){std::cout<<"~B";} }; struct M:B{ N x{'x'}; N y{'y'}; ~M(){std::cout<<"~M";} };
+L* p=new L[2]; delete[] p; std::cout<<"."; L* q=new L; delete q; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"-";} };
+std::vector<L> v; v.reserve(3); v.emplace_back(1); v.emplace_back(2); v.pop_back(); std::cout<<"."; v.clear(); std::cout<<"!"; ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} };
+{ auto p=std::make_unique<L>(1); p=std::make_unique<L>(2); std::cout<<"."; p.reset(); std::cout<<"!"; auto s=std::make_shared<L>(3); auto t=s; s.reset(); std::cout<<t.use_count(); } ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} };
+{ std::optional<L> o; o.emplace(1); o.emplace(2); std::cout<<"."; o.reset(); std::cout<<"!"; o.emplace(3); } ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} };
+{ std::variant<L,int> v{std::in_place_index<0>,1}; v=5; std::cout<<"."; } ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} };
+{ std::map<int,L> m; m.emplace(1,1); m.erase(1); std::cout<<"."; m.try_emplace(2,2); } std::cout<<"!"; ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} };
+f(L(1)); std::cout<<"."; g(L(2)); std::cout<<"."; L(3); std::cout<<"."; L(4).k; std::cout<<"."; ||| struct L{ int k; L(int k):k(k){std::cout<<"+"<<k;} ~L(){std::cout<<"-"<<k;} }; void f(const L&){ std::cout<<"f"; } void g(L){ std::cout<<"g"; }
+{ L x=make(); std::cout<<"."; } std::cout<<make().k<<"."; ||| struct L{ int k=1; L(){std::cout<<"+";} L(const L&){std::cout<<"c";} ~L(){std::cout<<"-";} }; L make(){ L l; return l; }
+{ W w; std::cout<<"."; } ||| struct L{ char c; L(char c):c(c){std::cout<<"+"<<c;} ~L(){std::cout<<"-"<<c;} }; struct W{ L a{'a'}; L b{'b'}; W(){ L t{'t'}; std::cout<<"w"; } };
+try{ T t; }catch(int){ std::cout<<"c"; } ||| struct L{ char c; L(char c):c(c){std::cout<<"+"<<c;} ~L(){std::cout<<"-"<<c;} }; struct T{ L a{'a'}; L b{'b'}; T(){ throw 1; } ~T(){ std::cout<<"~T"; } };
+auto p=std::make_pair(L('p'),L('q')); std::cout<<"."; ||| struct L{ char c; L(char c):c(c){} ~L(){std::cout<<"-"<<c;} };
+S s = S{1} + S{2}; std::cout<<"."<<s.k; ||| struct S{ int k; S(int k):k(k){std::cout<<"+"<<k;} ~S(){std::cout<<"-"<<k;} S operator+(const S&o) const { return S(k+o.k); } };
+for(auto& c : name()) std::cout<<c; for(int x : std::vector<int>{1,2,3}) std::cout<<x; for(char c : std::string("ab")+"c") std::cout<<c; for(auto [a,b] : std::map<int,int>{{1,2}}) std::cout<<a<<b; ||| std::string name(){ return "zz"; }
+int* p; { int x=1; p=&x; } std::cout<<1;
+std::vector<int> v{1}; for(int i=0;i<3;++i){ static int s=0; int a=0; ++s; ++a; std::cout<<s<<a; }

@@ -1,0 +1,14 @@
+std::cout<<twice(21)<<twice(std::string("ab")); ||| auto twice(auto x){ return x+x; }
+std::cout<<f(1)<<f(1.5); ||| template<class T> requires std::is_integral_v<T> int f(T){return 1;} template<class T> requires (!std::is_integral_v<T>) int f(T){return 2;}
+std::cout<<g(1)<<g("s"); ||| template<class T> concept Num = std::integral<T> || std::floating_point<T>; int g(Num auto){return 1;} int g(auto){return 2;}
+std::cout<<h(std::vector<int>{1})<<h(1); ||| template<class T> concept Range = requires(T t){ t.begin(); t.end(); }; template<class T> int h(const T&){ if constexpr(Range<T>) return 1; else return 0; }
+std::cout<<k(2)<<k(2.5); ||| template<class T> std::enable_if_t<std::is_integral_v<T>,int> k(T){return 1;} template<class T> std::enable_if_t<std::is_floating_point_v<T>,int> k(T){return 2;}
+std::cout<<d(S{})<<d(1); ||| struct S{ int size() const {return 1;} }; template<class T> auto d(T t)->decltype(t.size()){return t.size();} int d(long){return 0;}
+A<3>::print(); ||| template<int N> struct A{ static void print(){ std::cout<<N; A<N-1>::print(); } }; template<> struct A<0>{ static void print(){} };
+std::cout<<count(1,2,3)<<first(7,8); ||| template<class... T> constexpr auto count(T...){ return sizeof...(T); } template<class T,class... R> T first(T a,R...){return a;}
+auto t=make(1,2); std::cout<<std::get<0>(t)<<std::get<1>(t); ||| template<class... A> auto make(A... a){ return std::make_tuple(a*2 ...); }
+std::cout<<all(true,true,false)<<any(false,true); ||| template<class... B> bool all(B... b){return (... && b);} template<class... B> bool any(B... b){return (b || ...);}
+P<int,std::string> p{1,"x"}; std::cout<<p.a<<p.b; P q{2.5,'c'}; std::cout<<q.a<<q.b; ||| template<class A,class B> struct P{A a; B b;};
+V<int> v; v.d={1,2}; for(int x:v) std::cout<<x; ||| template<class T> struct V{ std::vector<T> d; auto begin(){return d.begin();} auto end(){return d.end();} };
+std::cout<<sum<long>(std::vector<int>{1,2,3})<<avg(std::array<double,2>{1,2}); ||| template<class R,class C> R sum(const C& c){ R r{}; for(auto x:c) r+=x; return r; } template<class T,size_t N> T avg(const std::array<T,N>& a){ T s{}; for(T x:a) s+=x; return s/N; }
+int a[4]={}; std::cout<<len(a); ||| template<class T,std::size_t N> constexpr std::size_t len(T(&)[N]){return N;}

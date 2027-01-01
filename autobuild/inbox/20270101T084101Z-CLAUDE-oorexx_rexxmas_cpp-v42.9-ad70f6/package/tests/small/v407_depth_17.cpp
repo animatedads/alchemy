@@ -1,0 +1,2 @@
+ #include <sstream>
+int main(){ std::stringstream ss; ss << 42 << ' ' << 3.5 << " word " << true; int i; double d; std::string w; bool b; ss >> i >> d >> w >> b; std::cout << i << d << w << b << ss.eof() << ss.fail(); ss >> i; std::cout << ss.fail() << ss.eof(); ss.clear(); ss.str("9 x"); ss >> i >> i; std::cout << i << ss.fail() << '\n'; std::istringstream in("a,b,,c"); for (std::string t; std::getline(in, t, ','); ) std::cout << '[' << t << ']'; std::cout << '\n'; return 0; }

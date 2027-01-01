@@ -1,0 +1,10 @@
+int z=1; switch(1){ case 1: int z=5; std::cout<<z; } std::cout<<z;
+int z=1; switch(1){ case 1: struct L{~L(){std::cout<<"~";}} ; L l; std::cout<<z; } std::cout<<"after";
+switch(1){ case 1: std::string s="a"; std::cout<<s; } std::string s="b"; std::cout<<s;
+int y=9; switch(2){ int y; case 1: y=1; break; case 2: y=2; std::cout<<y; break; } std::cout<<y;
+switch(2){ case 1: int q; q=1; break; case 2: q=2; std::cout<<q; }
+switch(2){ using enum E; case A: std::cout<<"a"; break; case B: std::cout<<"b"; } ||| enum E{A=1,B=2};
+switch(1){ using T=int; typedef char C; static int s=4; case 1: { T a=s; C c='x'; std::cout<<a<<c; } }
+for(int i=0;i<5;++i){ switch(i){ case 0: continue; case 1: std::cout<<"o"; [[fallthrough]]; case 2: std::cout<<"t"; break; case 4: return 0; default: std::cout<<"d"; } std::cout<<i; }
+std::cout<<f(1)<<f(2)<<f(9); ||| struct L{ int n; L(int a):n(a){std::cout<<"(";} ~L(){std::cout<<")";} }; int f(int x){ switch(x){ case 1: { L l(x); return l.n; } case 2: L m(x); std::cout<<m.n; break; } return 0; }
+std::cout<<f(S::b); ||| enum class S{a,b}; const char* f(S s){ switch(s){ using enum S; case a: return "A"; case b: return "B"; } return "?"; }

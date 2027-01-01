@@ -1,0 +1,2 @@
+ struct Item { std::string name; int qty; int total(int p) const { return qty * p; } };
+int main(){ std::vector<Item> v{{"a",3},{"b",1},{"c",2}}; std::sort(v.begin(), v.end(), [](const Item& x, const Item& y){ return x.qty < y.qty; }); auto it = std::find_if(v.begin(), v.end(), [](const Item& i){ return i.name == "c"; }); if (it != v.end()) std::cout << it->name << it->qty << it->total(2) << '\n'; auto mx = std::max_element(v.begin(), v.end(), [](auto& a, auto& b){ return a.qty < b.qty; }); std::cout << mx->name << (mx - v.begin()) << '\n'; return 0; }
