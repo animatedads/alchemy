@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-trade.operator",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-trade",
+ "version": "0.1-dev1",
+ "title": "How it is run",
+ "summary": "It runs in an MI of its own with cornerman_plugin_host.rex of the core, a LINK line and a key, atonce=1, and about 400 MB. The operator makes the book of the list once, and after each new list, with tools/make_book.rex of oorexx_trade_tariff. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "TRADE_TARIFF_BOOK names the book for the tool and for the host.",
+  "Without a book every answer is NOT_READY; the plugin never makes one while a caller waits.",
+  "Without the process the core answers PLUGIN_UNAVAILABLE."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_trade_v0.1-dev1.zip",
+   "sha256": "a01b47434d71a2f556e1b03b3d0100e9af67f9099370076c9893910a5a6760fb"
+  }
+ ],
+ "related": [
+  "cornerman-trade.start",
+  "cornerman-trade.tested"
+ ]
+}
