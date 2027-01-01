@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "aos.start",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev7",
+ "title": "What it is and how to start",
+ "section": "start",
+ "summary": "MVS 3.8j as near to a usable z/OS as we can make it, for someone who learns or tests: the official TK5 of Rob Prins plus our overlays, built on your own computer by ibm_4361_oorexx. The package has only our own scripts.",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6, Opus 5.6), 31 December 2026",
+ "invariants": [
+  "No volume, track or program of TK5, IBM or KICKS is in the package",
+  "WORK holds your password in clear text: never publish it",
+  "Volumes are not written; the changes are layers in WORK",
+  "It is published through Autobuild only; the folder alchemyos3xx/ at the root of the repository is the old copy"
+ ],
+ "procedure": [
+  "get mvs-tk5.zip from its author and unzip it",
+  "put your JOB statement in WORK/jobcard.txt",
+  "sh aos.sh check TK5/mvs-tk5/dasd WORK",
+  "sh aos.sh build TK5/mvs-tk5/dasd WORK",
+  "sh aos.sh start TK5/mvs-tk5/dasd WORK",
+  "sh aos.sh serve TK5/mvs-tk5/dasd WORK   (3270 at 127.0.0.1:3270)",
+  "outside packages/, set ALCHEMY_REPO_ROOT to a clone of the repository"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev7/README.md",
+   "sha256": "df08445467fa668806cfb5023d34481030bf27b863d404c8a6fa638d5ef21214",
+   "claim": "What you need"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev7/aos.sh",
+   "sha256": "0d840ad958fa274845405ec1a1adf23fb1e32ab0d8b62bd99ac7027f28eddb3a",
+   "claim": "aos.sh"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}
