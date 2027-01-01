@@ -1,0 +1,110 @@
+-- A school timetable with one list of lessons. The essay had five, because the kind of
+-- the room could not be compared with what the subject needs. Claude (Opus 5.6), 1 Jan 2027
+Make me a class subject in the package school.
+A subject has a name, a department and a room need.
+The name is text from 1 to 40 letters.
+The department is one of science, maths, english, arts and sport.
+The room need is one of classroom, lab, sportshall, workshop, studio and field.
+I keep a list of subjects.
+I can add a subject to the list.
+I can change a subject in the list.
+The list is kept.
+The list is in the order of the name.
+The title of the screen is Subjects.
+The screen shows the list of subjects.
+Make me a class teacher in the package school.
+A teacher has a full name, an email, a department, a maximum periods, a taught and a standing.
+The full name is text from 1 to 60 letters.
+The email is text from 3 to 100 letters.
+The department is one of science, maths, english, arts and sport.
+The maximum periods is a number from 1 to 30 with 0 decimal places.
+The taught is a number from 0 to 30 with 0 decimal places.
+The standing is one of available, leave and left.
+A new teacher starts with a taught of 0.
+A new teacher starts with a standing of available.
+I can teach with a teacher. The taught goes up by 1. Call it teach.
+I can free a teacher. The taught goes down by 1. Call it free.
+The taught must not go over the maximum periods.
+I can send on leave a teacher. The standing becomes leave. Call it rest.
+I can bring back a teacher. The standing becomes available. Call it return.
+I keep a list of teachers.
+I can add a teacher to the list.
+I can change a teacher in the list.
+The list is kept.
+The list is in the order of the full name.
+The title of the screen is Teachers.
+The screen shows the list of teachers.
+Nobody can teach a teacher by hand.
+Nobody can free a teacher by hand.
+Make me a class room in the package school.
+A room has a name, a kind and a capacity.
+The name is text from 1 to 40 letters.
+The kind is one of classroom, lab, sportshall, workshop, studio and field.
+The capacity is a number from 1 to 300 with 0 decimal places.
+I keep a list of rooms.
+I can add a room to the list.
+I can change a room in the list.
+The list is kept.
+The list is in the order of the name.
+The title of the screen is Rooms.
+The screen shows the list of rooms.
+I can show the rooms where the kind is lab.
+Make me a class cohort in the package school.
+A cohort has a name, a year and a size.
+The name is text from 1 to 20 letters.
+The year is a number from 7 to 13 with 0 decimal places.
+The size is a number from 1 to 36 with 0 decimal places.
+I keep a list of cohorts.
+I can add a cohort to the list.
+I can change a cohort in the list.
+The list is kept.
+The list is in the order of the name.
+The title of the screen is Pupil groups.
+The screen shows the list of cohorts.
+Make me a class timeslot in the package school.
+A timeslot has a label, a day and a period.
+The label is text from 1 to 20 letters.
+The day is one of monday, tuesday, wednesday, thursday and friday.
+The period is a number from 1 to 6 with 0 decimal places.
+I keep a list of timeslots.
+I can add a timeslot to the list.
+The list is kept.
+The title of the screen is Timeslots.
+The screen shows the list of timeslots.
+Make me a class lesson in the package school.
+A lesson has a note.
+The note is text from 0 to 100 letters.
+I keep a list of lessons.
+I can add a lesson to the list.
+I can change a lesson in the list.
+I can close a lesson in the list.
+The screen does not show a closed lesson.
+The list is kept.
+The oldest lesson comes first.
+A lesson belongs to a subject.
+A lesson belongs to a teacher.
+A lesson belongs to a room.
+A lesson belongs to a cohort.
+A lesson belongs to a timeslot.
+A teacher cannot have two lessons in the same timeslot.
+A room cannot have two lessons in the same timeslot.
+A cohort cannot have two lessons in the same timeslot.
+In a new lesson the standing of the teacher must be available.
+In a new lesson the department of the teacher must be the department of the subject.
+In a new lesson the kind of the room must be the room need of the subject.
+In a new lesson the capacity of the room must be at least the size of the cohort.
+When I add a lesson I teach the teacher.
+When I close a lesson I free the teacher.
+The title of the screen is Lessons.
+The screen shows the list of lessons.
+The app needs a log on.
+The accounts are kept in the database.
+A teacher logs on with the email.
+Only the timetabler can manage a lesson.
+Only the timetabler can manage a subject.
+Only the timetabler can manage a teacher.
+Only the timetabler can manage a room.
+Only the timetabler can manage a cohort.
+Only the timetabler can manage a timeslot.
+Only the timetabler can rest and return a teacher.
+A teacher sees only the lessons of the teacher.
