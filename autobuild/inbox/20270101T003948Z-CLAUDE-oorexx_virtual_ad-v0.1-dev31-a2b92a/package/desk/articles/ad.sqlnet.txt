@@ -1,0 +1,26 @@
+id: ad.sqlnet
+title: .NET programs that open the SQL Server of the domain
+section: use
+summary: Programs of the C# compiler open SQL1 over the virtual network, with the login of whoever sits at the machine. The SqlClient libraries are those of oorexx_asm_machine_dotnet.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); SqlClient Claude (Sonnet 5.6) and Claude (Opus 5.6), lane rexxmas-dotnet; built and tested offline, 2027-01-01
+rules:
+- Since v0.1-dev31 this package has no SqlClient classes of its own: it gives the line to the server and the login
+- 44 steps and 16 batches give the same lines as Microsoft's System.Data.SqlClient 4.8.6 on a real .NET 8 against Ganger, but for two lines on purpose (error 8178)
+- GetDecimal, GetDateTime, SqlDataAdapter and DataTable work over the network
+- A program writes a date as 11/30/2026 12:00:00; before dev31 it was 30/11/2026
+- Microsoft.Data.SqlClient needs Encrypt=False: the server has no encryption
+- What a program has open is closed when it ends; work that is not committed is gone
+- Not modelled: output parameters, SqlBulkCopy, dates and GUIDs as parameters over the network, more than one open reader
+commands:
+- uses AdSqlNet.cls
+- HQPC: C:\tools\total.exe "Server=SQL1;Database=Payroll;Integrated Security=true" 10
+- HQPC: C:\tools\sql.exe "Server=SQL1;Database=Payroll;Integrated Security=true" "SELECT * FROM Staff"
+- sh bin/cage.sh matches/update.match
+files:
+- src/AdSqlNet.cls: the line and the login
+- models/adsqlnet.cage: a shop with a database and programs
+- programs/source/total.cs: typed values and a table in memory
+- programs/source/probe.cs: 44 steps
+- tests/witness/README.md: how the yardstick was made
+- tests/test_sqlnet.rex: 104 checks
+- matches/update.match: the match
