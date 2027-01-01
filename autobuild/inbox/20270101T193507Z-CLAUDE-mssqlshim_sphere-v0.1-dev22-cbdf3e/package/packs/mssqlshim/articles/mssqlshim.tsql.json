@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.tsql",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev22",
+ "title": "The T-SQL that works",
+ "section": "use",
+ "summary": "The statements, functions and catalogue views that the dialect takes, as of 0.1-dev22. The measure is what SQL Server does; the expected answers are from Microsoft's documentation, not from a run on a SQL Server.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "From v0.1-dev15 the type of an answer is the declared one: a parameter, a variable, a text in quotes, CAST, CONVERT, MIN, MAX, ISNULL, NULLIF and the functions with a fixed type. Before, it was read off the value, so an NVARCHAR parameter '12' came back as INT. Arithmetic, SUM, AVG, CASE and COALESCE are still read off the values. A variable holds what its type can hold: 'abc' in a VARCHAR(2) is 'ab'.",
+  "In-process: a parameter given to TSqlSession~run has no type of its own; say it with p = .TSqlTyped~new(value) and p~declare('nvarchar(20)').",
+  "From v0.1-dev14 RAISERROR (message, severity, state, arguments) and THROW number, message, state work. RAISERROR with severity 11 to 19 is error 50000 and the batch goes on; 0 to 10 is a message. THROW ends the batch, also from inside sp_executesql. @@ERROR is the number of the last statement's error; before v0.1-dev14 it was always 0.",
+  "From v0.1-dev18 DATEADD(day, 1, D), DATEDIFF(month, a, b) and DATEPART(hour, d) take the part as a bare word, as T-SQL has it; before, only in quotes. A DATE stays a DATE in DATEADD. CONCAT takes NULL as an empty text.",
+  "From v0.1-dev18 a query with GROUP BY takes worked out items: GROUP BY YEAR(D), CASE and functions around sums and grouped columns, SUM(N) + Id, HAVING on grouped columns and arithmetic on sums, and ORDER BY any of these, also when it is not in the list. A column that is not grouped is error 8121 in HAVING and 8127 in ORDER BY.",
+  "Databases: CREATE DATABASE, DROP DATABASE, USE. Tables: CREATE TABLE, DROP TABLE [IF EXISTS], TRUNCATE TABLE. Names as [name], \"name\", dbo.name, database.dbo.name.",
+  "Types: INT, BIGINT, SMALLINT, TINYINT, BIT, DECIMAL/NUMERIC(p,s), MONEY, FLOAT, CHAR, VARCHAR, NCHAR, NVARCHAR (also MAX), TEXT, DATETIME, DATETIME2, DATE, TIME, UNIQUEIDENTIFIER. IDENTITY(seed, step), DEFAULT, NOT NULL, PRIMARY KEY, UNIQUE.",
+  "INSERT with many rows, DEFAULT VALUES, INSERT ... SELECT, OUTPUT INSERTED.column, SET IDENTITY_INSERT. A number of IDENTITY is never given twice, also after a refused row or a restart.",
+  "From v0.1-dev22: WITH (also one that reads itself) before SELECT, INSERT, UPDATE, DELETE; FROM (SELECT ...) Q with joins, TOP and names of columns; CASE in the WHERE of one table; UPDATE and DELETE ... FROM with a join when the changed table has a key.",
+  "From v0.1-dev20: UPDATE [a] SET ... FROM [T] AS [a] WHERE ... and DELETE FROM [a] FROM [T] AS [a] WHERE ... of one table; ISNULL, COALESCE, NULLIF and f(x) IS NULL in WHERE; DATENAME, DATEFROMPARTS, CONCAT_WS, TRIM, milliseconds.",
+  "SELECT: TOP, DISTINCT, joins, WHERE, GROUP BY, HAVING, ORDER BY, OFFSET ... FETCH, UNION [ALL], EXCEPT, INTERSECT (ORDER BY and OFFSET for the whole), CROSS JOIN, IN and EXISTS with subqueries, CASE, IIF, SELECT without FROM, SELECT @v = column.",
+  "The columns of an answer have SQL Server's names and types: as written in CREATE TABLE, the name after AS (or 'Total * 2 Doubled', or 'Name = expression'), and no name for an expression.",
+  "Batches: statements parted by ; or by a line that begins with a statement word. DECLARE, SET @v, @@ROWCOUNT, @@IDENTITY, SCOPE_IDENTITY(), @@TRANCOUNT, SET NOCOUNT, PRINT, EXEC sp_executesql. From v0.1-dev9 IF condition statement [ELSE statement], ELSE IF, and BEGIN ... END, blocks inside blocks. A condition is [NOT] EXISTS (SELECT ...), OBJECT_ID(...) IS [NOT] NULL, x IS [NOT] NULL, or one comparison of variables and values (two texts without case; a comparison with NULL is not true). The batch is read whole first: a BEGIN without END is 102 and an ELSE without IF is 156, and nothing runs.",
+  "a + b joins two texts and adds two numbers. a / b of two whole numbers is a whole number. CAST to INT cuts, CAST to DECIMAL rounds.",
+  "Catalogue: INFORMATION_SCHEMA.TABLES, INFORMATION_SCHEMA.COLUMNS, sys.tables, sys.databases. From v0.1-dev10 sp_who, sp_tables, sp_columns, sp_helpdb, by EXEC and by name over the wire; columns as Microsoft documents them, not compared with a run on a SQL Server; sp_who gives the caller's row only.",
+  "After a refused row (2627, 515, 2628, 8115, 245, 8134, 544) the batch goes on, as in SQL Server. After any other error it ends."
+ ],
+ "procedure": [
+  "rexx tests/test_dialect.rex    (470 checks)",
+  "The list of functions is in README.md."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev22/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
