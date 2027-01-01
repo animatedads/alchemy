@@ -1,0 +1,20 @@
+PASS 1 the script itself ends well: that is the trap
+PASS 2 pam.local-gone came from the line with: cat > /etc/pam.d/common-auth
+PASS 3 pam.slow-names came from the line with: /etc/nsswitch.conf
+PASS 4 ldap.unreachable came from the line with: cat > /etc/nslcd.conf
+PASS 5 ldap.no-certificate-check came from the line with: cat > /etc/nslcd.conf
+PASS 6 sudo.pam came from the line with: cat > /etc/pam.d/common-auth
+PASS 7 sudo.everybody came from the line with: Defaults targetpw
+PASS 8 apache.port-twice came from the line with: echo "Listen 80"
+PASS 9 docker.json came from the line with: cat > /etc/docker/daemon.json
+PASS 10 apparmor.off-at-boot came from the line with: systemctl disable apparmor
+PASS 11 apparmor.files-gone came from the line with: rm -f /etc/apparmor.d
+PASS 12 apparmor.selinux-file came from the line with: cat > /etc/selinux/config
+PASS 13 commands.foreign came from the line with: setenforce 1
+PASS 14 commands.foreign came from the line with: authconfig
+PASS 15 commands.foreign came from the line with: yum install
+PASS 16 commands.failed came from the line with: /etc/httpd/conf/httpd.conf
+PASS 17 sudo refuses the administrator with the right password
+PASS 18 after the next boot these are down
+PASS 19 and AppArmor has nothing loaded
+19 PASS, 0 FAIL

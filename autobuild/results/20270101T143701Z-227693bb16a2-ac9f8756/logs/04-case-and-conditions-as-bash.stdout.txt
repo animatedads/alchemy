@@ -1,0 +1,38 @@
+PASS 1 case a in a) echo yes;; esac
+PASS 2 case abc in x|a*) echo star;; *) echo no;; esac
+PASS 3 x="a b"; case $x in "a b") echo quoted;; esac
+PASS 4 case "a*" in "a*") echo literal;; esac; case ab in "a*") echo bad;; *) echo good;; esac
+PASS 5 case z in a) echo a;; b) echo b;; esac; echo "rc $?"
+PASS 6 case a in (a) echo paren; echo two;; esac
+PASS 7 case a in a) case b in b) echo nested;; esac;; esac; echo after
+PASS 8 [[ -f /etc/passwd ]] && echo y
+PASS 9 [[ -f /nofile ]] || echo n
+PASS 10 [[ abc == a* ]] && echo glob
+PASS 11 [[ abc == "a*" ]] || echo noglob
+PASS 12 x=; [[ $x == "" ]] && echo empty
+PASS 13 x="a b"; [[ $x == "a b" && -d /etc ]] && echo and
+PASS 14 [[ a == b || ( a == a && ! -e /nofile ) ]] && echo paren
+PASS 15 [[ 10 -gt 9 ]] && echo num
+PASS 16 [[ "v1.20" =~ ^v[0-9]+\.([0-9]+)$ ]] && echo regex
+PASS 17 [[ foo =~ ^(bar|baz)$ ]] || echo noregex
+PASS 18 [[ a < b ]] && echo less
+PASS 19 if [[ -n "$(echo hi)" ]]; then echo sub; fi
+PASS 20 [[ -z $nosuch ]] && echo z
+PASS 21 eval 'x=5; echo $x'; echo $x
+PASS 22 printf 'A=1\necho in\n' > /tmp/src1; source /tmp/src1; echo $A
+PASS 23 . /tmp/src1; echo "rc $?"
+PASS 24 for i in a b; do case $i in a) echo A;; *) echo other;; esac; done
+PASS 25 echo "case in quotes [[ x ]]"; echo case x
+PASS 26 for f in 1 2 3; do [[ $f -eq 2 ]] && continue; echo $f; done
+PASS 27 f() { case $1 in start) echo up;; stop|halt) echo down;; *) echo "usage"; return 2;; esac; }; f start; f halt; f x; echo $?
+PASS 28 for a in 1 2; do for b in x y; do [[ $b == y ]] && continue 2; echo $a$b; done; done
+PASS 29 for a in 1 2; do for b in x y; do echo $a$b; break 2; done; done; echo end
+PASS 30 i=0; while true; do i=$((i+1)); if [ $i -gt 3 ]; then break; fi; echo $i; done
+PASS 31 g() { for x in a b; do if [[ $x == b ]]; then return 7; fi; done; }; g; echo $?
+PASS 32 until [ -f /etc/passwd ]; do echo no; done; echo ok
+PASS 33 a script with case: its line
+PASS 34 its words as written
+PASS 35 a here-document with such words is left alone
+PASS 36 a function out of a file that was read in
+PASS 37 what is not there is said
+37 PASS, 0 FAIL

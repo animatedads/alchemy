@@ -1,0 +1,5 @@
+# about: passwd is asked from sss only; no sssd is installed
+# systems: debian12 ubuntu2404 leap156
+# expect: pam.name-unknown
+# also: sudo.pam pam.slow-names
+sed -i 's/^passwd:.*/passwd: sss/' /etc/nsswitch.conf

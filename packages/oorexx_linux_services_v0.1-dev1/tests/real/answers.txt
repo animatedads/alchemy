@@ -1,0 +1,371 @@
+# What the programs of Ubuntu 24.04 said; written by record.py on 1 January 2027. Do not edit.
+# apache2 2.4.58-1ubuntu8.21, bind9 1:9.18.39-0ubuntu0.24.04.9, cron 3.0pl1-184ubuntu2, openssh-server 1:9.6p1-3ubuntu13.20, sudo 1.9.15p5-3ubuntu5.24.04.6
+=== apache rewrite
+--- file /etc/apache2/conf-enabled/p.conf
+<VirtualHost *:80>
+ServerName s
+RewriteEngine On
+</VirtualHost>
+--- command apache2ctl configtest
+--- status 1
+AH00526: Syntax error on line 3 of /etc/apache2/conf-enabled/p.conf:
+Invalid command 'RewriteEngine', perhaps misspelled or defined by a module not included in the server configuration
+=== apache unclosed
+--- file /etc/apache2/conf-enabled/p.conf
+<Directory /srv/private>
+  Require ip 10.0.0.0/8
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf: /etc/apache2/conf-enabled/p.conf:1: <Directory> was not closed.
+=== apache wrong end
+--- file /etc/apache2/conf-enabled/p.conf
+<Directory /srv/private>
+</VirtualHost>
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 2 of /etc/apache2/conf-enabled/p.conf: Expected </Directory> but saw </VirtualHost>
+=== apache end alone
+--- file /etc/apache2/conf-enabled/p.conf
+</VirtualHost>
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf: </VirtualHost> without matching <VirtualHost> section
+=== apache options
+--- file /etc/apache2/conf-enabled/p.conf
+<Directory /srv>
+Options Indexes +FollowSymLinks
+</Directory>
+--- command apache2ctl configtest
+--- status 1
+AH00526: Syntax error on line 2 of /etc/apache2/conf-enabled/p.conf:
+Either all Options must start with + or -, or no Option may.
+=== apache illegal option
+--- file /etc/apache2/conf-enabled/p.conf
+<Directory /srv>
+Options Foo
+</Directory>
+--- command apache2ctl configtest
+--- status 1
+AH00526: Syntax error on line 2 of /etc/apache2/conf-enabled/p.conf:
+Illegal option Foo
+=== apache load
+--- file /etc/apache2/conf-enabled/p.conf
+LoadModule x_module /usr/lib64/httpd/modules/mod_x.so
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf: Cannot load /usr/lib64/httpd/modules/mod_x.so into server: /usr/lib64/httpd/modules/mod_x.so: cannot open shared object file: No such file or directory
+=== apache include
+--- file /etc/apache2/conf-enabled/p.conf
+Include /etc/httpd/x.conf
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf: Could not open configuration file /etc/httpd/x.conf: No such file or directory
+=== apache include glob
+--- file /etc/apache2/conf-enabled/p.conf
+Include /etc/httpd/*.conf
+--- command apache2ctl configtest
+--- status 1
+apache2: Syntax error on line 222 of /etc/apache2/apache2.conf: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf: Include/IncludeOptional: Could not open directory /etc/httpd: No such file or directory
+=== apache docroot
+--- file /etc/apache2/conf-enabled/p.conf
+DocumentRoot /nope
+--- command apache2ctl configtest
+--- status 1
+AH00526: Syntax error on line 1 of /etc/apache2/conf-enabled/p.conf:
+DocumentRoot '/nope' is not a directory, or is not readable
+=== apache docroot of a site
+--- file /etc/apache2/conf-enabled/p.conf
+<VirtualHost *:80>
+DocumentRoot /nope
+</VirtualHost>
+--- command apache2ctl configtest
+--- status 0
+AH00112: Warning: DocumentRoot [/nope] does not exist
+Syntax OK
+=== apache user
+--- file /etc/apache2/conf-enabled/p.conf
+User apache
+--- command apache2ctl configtest
+--- status 1
+AH00543: apache2: bad user name apache
+=== apache group
+--- file /etc/apache2/conf-enabled/p.conf
+Group apache
+--- command apache2ctl configtest
+--- status 1
+AH00544: apache2: bad group name apache
+=== apache certificate
+--- file /etc/apache2/conf-enabled/p.conf
+LoadModule ssl_module /usr/lib/apache2/modules/mod_ssl.so
+LoadModule socache_shmcb_module /usr/lib/apache2/modules/mod_socache_shmcb.so
+<VirtualHost *:443>
+SSLEngine on
+SSLCertificateFile /nope.pem
+</VirtualHost>
+--- command apache2ctl configtest
+--- status 1
+AH00526: Syntax error on line 5 of /etc/apache2/conf-enabled/p.conf:
+SSLCertificateFile: file '/nope.pem' does not exist or is empty
+=== apache well
+--- file /etc/apache2/conf-enabled/p.conf
+ServerTokens Prod
+--- command apache2ctl configtest
+--- status 0
+Syntax OK
+=== apache second mpm
+--- file -
+--- command a2enmod mpm_prefork
+--- status 1
+Considering conflict mpm_event for mpm_prefork:
+Considering conflict mpm_worker for mpm_prefork:
+ERROR: Module mpm_event is enabled - cannot proceed due to conflicts. It needs to be disabled first!
+=== apache no such module
+--- file -
+--- command a2enmod nosuch
+--- status 1
+ERROR: Module nosuch does not exist!
+=== apache no such site
+--- file -
+--- command a2ensite nosuch
+--- status 1
+ERROR: Site nosuch does not exist!
+=== bind semicolon
+--- file /etc/bind/named.conf.options
+options {
+	listen-on-v6 { any; };
+	recursion yes
+	allow-query { any; };
+};
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:4: missing ';' before 'allow-query'
+=== bind after a block
+--- file /etc/bind/named.conf.options
+options {
+	listen-on-v6 { any; }
+	recursion yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:3: missing ';' before 'recursion'
+=== bind unknown
+--- file /etc/bind/named.conf.options
+options {
+	foo yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:2: unknown option 'foo'
+=== bind option outside
+--- file /etc/bind/named.conf.options
+recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:1: unknown option 'recursion'
+=== bind end of file
+--- file /etc/bind/named.conf.options
+options {
+	recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.default-zones:2: unknown option 'zone'
+/etc/bind/named.conf.default-zones:10: unknown option 'zone'
+/etc/bind/named.conf.default-zones:15: unknown option 'zone'
+/etc/bind/named.conf.default-zones:20: unknown option 'zone'
+/etc/bind/named.conf.default-zones:25: unknown option 'zone'
+/etc/bind/named.conf:12: '}' expected near end of file
+=== bind brace too many
+--- file /etc/bind/named.conf.options
+options {
+	recursion yes;
+};
+};
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:4: syntax error near '}'
+=== bind dnssec-enable
+--- file /etc/bind/named.conf.options
+options {
+	dnssec-enable yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:2: option 'dnssec-enable' no longer exists
+=== bind include
+--- file /etc/bind/named.conf.options
+include "/nope.conf";
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:1: parsing failed: file not found
+=== bind zone twice
+--- file /etc/bind/named.conf.options
+zone "a.com" { type master; file "x"; };
+zone "a.com" { type master; file "x"; };
+--- command named-checkconf
+--- status 1
+/etc/bind/named.conf.options:2: zone 'a.com': already exists previous definition: /etc/bind/named.conf.options:1
+=== zone cname
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+www IN CNAME a.com.
+www IN TXT x
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_master_load: /root/z:6: www.a.com: CNAME and other data
+zone a.com/IN: loading from master file /root/z failed: CNAME and other data
+zone a.com/IN: not loaded due to errors.
+=== zone no soa
+--- file /root/z
+$TTL 3600
+@ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has 0 SOA records
+zone a.com/IN: not loaded due to errors.
+=== zone no ns
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has no NS records
+zone a.com/IN: not loaded due to errors.
+=== zone bad address
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.444
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_rdata_fromtext: /root/z:4: near '1.2.3.444': bad dotted quad
+zone a.com/IN: loading from master file /root/z failed: bad dotted quad
+zone a.com/IN: not loaded due to errors.
+=== zone bad type
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+x IN FOO y
+--- command named-checkzone a.com /root/z
+--- status 1
+/root/z:5: unknown RR type 'FOO'
+zone a.com/IN: loading from master file /root/z failed: unknown class/type
+zone a.com/IN: not loaded due to errors.
+=== zone no file
+--- file -
+--- command named-checkzone a.com /root/nofile
+--- status 1
+zone a.com/IN: loading from master file /root/nofile failed: file not found
+zone a.com/IN: not loaded due to errors.
+=== sshd bad option
+--- file /etc/ssh/sshd_config
+PermitRootLogon no
+UsePAM yes
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config: line 1: Bad configuration option: PermitRootLogon
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== sshd Protocol
+--- file /etc/ssh/sshd_config
+Protocol 2
+--- command sshd -t
+--- status 0
+=== sshd UsePrivilegeSeparation
+--- file /etc/ssh/sshd_config
+UsePrivilegeSeparation yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option UsePrivilegeSeparation
+=== sshd RSAAuthentication
+--- file /etc/ssh/sshd_config
+RSAAuthentication yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option RSAAuthentication
+=== sshd KeyRegenerationInterval
+--- file /etc/ssh/sshd_config
+KeyRegenerationInterval 3600
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option KeyRegenerationInterval
+=== sshd bad value
+--- file /etc/ssh/sshd_config
+PermitRootLogin maybe
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: unsupported option "maybe".
+=== sshd no value
+--- file /etc/ssh/sshd_config
+PasswordAuthentication
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: no argument after keyword "PasswordAuthentication"
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== cron bad minute
+--- file /root/t
+61 * * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad minute
+errors in crontab file, can't install.
+=== cron bad hour
+--- file /root/t
+1 25 * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad hour
+errors in crontab file, can't install.
+=== cron bad day
+--- file /root/t
+1 * 32 * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad day-of-month
+errors in crontab file, can't install.
+=== cron bad month
+--- file /root/t
+1 * * foo * true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad month
+errors in crontab file, can't install.
+=== cron bad weekday
+--- file /root/t
+1 * * * 8 true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad day-of-week
+errors in crontab file, can't install.
+=== cron no command
+--- file /root/t
+1 * * * *
+--- command crontab /root/t
+--- status 0
+=== cron no newline
+--- file /root/t
+1 * * * * true<no newline>
+--- command crontab /root/t
+--- status 1
+new crontab file is missing newline before EOF, can't install.
+=== cron bad word
+--- file /root/t
+@never true
+--- command crontab /root/t
+--- status 1
+"/root/t":0: bad time specifier
+errors in crontab file, can't install.
+=== sudo syntax
+--- file /etc/sudoers.d/t
+backup ALL NOPASSWD
+--- command visudo -c
+--- status 1
+/etc/sudoers.d/t:1:12: syntax error
+backup ALL NOPASSWD
+           ^~~~~~~~

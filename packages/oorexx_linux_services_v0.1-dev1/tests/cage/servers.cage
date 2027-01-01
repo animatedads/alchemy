@@ -1,0 +1,9 @@
+# Two virtual servers and a desk in a Steel Cage: one server is well, the other one got a visit.
+switch   CORE
+vlan     10  SHOP
+router   EDGE    10.0.10.1 vlan 10 port 23
+uses     CageMachines.cls
+uses     CageServers.cls
+linux    DESK    10.0.10.50 vlan 10 port 4 Debian 12 with bash.
+server   WEB     10.0.10.60 vlan 10 port 5 openSUSE Leap 15.6. Nice pam ssh sudo apache.
+server   DNS     10.0.10.61 vlan 10 port 6 Debian 12. Nice pam ssh sudo. Naughty bind semicolon.

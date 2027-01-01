@@ -1,0 +1,5 @@
+# The server of somebody who got a script by mail, and ran it.
+machine  web01
+system   leap156
+nice     pam ldap ssh sudo apache bind mysql docker apparmor cron
+run      ../examples/a_few_changes.sh as /root/a_few_changes.sh
