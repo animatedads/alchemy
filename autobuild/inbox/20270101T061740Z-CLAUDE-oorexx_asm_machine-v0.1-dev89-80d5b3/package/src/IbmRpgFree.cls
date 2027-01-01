@@ -1,0 +1,535 @@
+/* IbmRpgFree.cls - RPG IV in free form, turned into the specifications that IbmRpg.cls reads.
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ *
+ * A source that begins with **FREE is free form throughout.  In a source in fixed form, the lines between /FREE and
+ * /END-FREE are free form, and so is a line that has nothing in columns 1 to 7.
+ *
+ * Each statement becomes one specification of the fixed form: a definition (D), a calculation (C) or a control
+ * specification (H).  So there is one translator, and what a statement means is decided in one place.
+ * A line made here starts with a mark and the number of the source line it came from, and it may be longer than
+ * 80 characters:  ^00012     C ...   The reader in IbmRpg.cls knows the mark.  A line of the fixed form that is
+ * passed on unchanged gets the mark ~ and keeps its 80 columns.
+ * What the fixed form of this translator does not have is refused there, by its name; what has no fixed form
+ * at all is refused here. */
+::requires "AsmMachineCore.cls"
+::options digits 45
+
+::class RpgFreeForm public
+::constant module_version "0.1-dev87"
+::constant module_lastChanged "2027-01-01"
+::method isFree class                      /* is there anything for this class to do? */
+  use arg lines
+  n=0
+  do l over lines
+    n=n+1
+    if n=1 then if l~strip~upper~left(6)=="**FREE" then return .true
+    if l~left(2)=="**" then return .false          /* the data at the end */
+    if l~substr(7,1)=="/" then if wordpos(l~substr(8)~word(1)~upper,"FREE END-FREE")>0 then return .true
+    if l~substr(6,2)="" & l~substr(8)\="" then return .true
+    if l\="" & l~substr(7,1)\=="*" & l~substr(7,1)\=="/" & pos(l~substr(6,1)~upper,"HFDICOP")=0 then return .true      /* neither fixed form nor free form in its columns: this class says so */
+  end
+  return .false
+::method init
+  expose out pending start inDs inPi opcodes procedures inProc inPr klists programs temps longNames shortOf externals
+  longNames=.directory~new; shortOf=.directory~new; externals=.directory~new
+  programs=.directory~new; temps=0; klists=0; out=.array~new; pending=""; start=0; inDs=.false; inPi=.false; procedures=.directory~new; inProc=""; inPr=.false
+  opcodes="IF ELSEIF ELSE ENDIF DOW DOU ENDDO FOR ENDFOR SELECT WHEN OTHER ENDSL LEAVE ITER RETURN BEGSR ENDSR EXSR EVAL EVALR DSPLY CLEAR",
+    "SORTA RESET DEALLOC READE READP READPE CHAIN SETLL SETGT UPDATE DELETE OPEN CLOSE EXCEPT",
+    "CALL IN OUT UNLOCK TEST XFOOT DUMP EVAL-CORR ON-EXIT SND-MSG DATA-INTO DATA-GEN XML-INTO ACQ REL COMMIT ROLBK FEOD FORCE NEXT POST"
+::method convert                           /* the lines of a source -> the lines for the reader of the fixed form */
+  expose out pending start procedures program
+  use arg lines,program=""
+  program=program~upper
+  whole=.false; region=.false; raw=.false; n=0
+  do l over lines                                 /* the procedures of this source: their prototypes say nothing new, and their names are calls */
+    u=l~strip~upper~translate(" ",";"); if u~word(1)=="DCL-PROC" & u~words>1 then procedures[self~shortName(u~word(2))]=1
+  end
+  do l over lines
+    n=n+1
+    if raw then do; out~append(l); iterate; end
+    u=l~strip~upper
+    if n=1 & u~left(6)=="**FREE" then do; whole=.true; out~append(self~mark("~",n,"")); iterate; end
+    if l~left(2)=="**" then do                    /* the data at the end of the source: as it is, to its last line */
+      self~unfinished(n); raw=.true; out~append(l); iterate
+    end
+    if \whole then do
+      if l~substr(7,1)=="/" then do
+        w=l~substr(8)~word(1)~upper
+        if w=="FREE" then do; region=.true; out~append(self~mark("~",n,"")); iterate; end
+        if w=="END-FREE" then do; self~unfinished(n); region=.false; out~append(self~mark("~",n,"")); iterate; end
+      end
+      /* IBM, ILE RPG Reference, Free-Form Statements: without **FREE a free-form statement is coded in columns 8 to 80, and columns 6 and 7
+       * are blank.  Columns 1 to 5 are for a sequence number or a comment, and what stands behind column 80 is a comment. */
+      free=region | (l~substr(6,2)="" & l~substr(8)\="")
+      if \free & l\="" & l~substr(7,1)\=="*" & l~substr(7,1)\=="/" & pos(l~substr(6,1)~upper,"HFDICOP")=0 then do
+        self~problem(n,"BAD_DIRECTIVE","this line has '"l~substr(6,2)"' in columns 6 and 7, and the source has no **FREE in its first line","Without **FREE, free-form code stands in columns 8 to 80, and columns 6 and 7 are blank; a fixed-form line has H, F, D, I, C, O or P in column 6. **FREE in column 1 of line 1 makes the whole source free form, from column 1 on."); iterate
+      end
+      if \free then do; self~unfinished(n); out~append(self~mark("~",n,l~substr(6))); iterate; end
+      if l~substr(6,2)\="" then do; self~problem(n,"BAD_DIRECTIVE","this line of free form has '"l~substr(6,2)"' in columns 6 and 7","Between /FREE and /END-FREE too, free-form code stands in columns 8 to 80, and columns 6 and 7 are blank."); iterate; end
+      l=copies(" ",7)l~substr(8,73)
+    end
+    self~text(l,n)
+  end
+  if \raw then self~unfinished(n+1)
+  return out
+/* The columns of the fixed form hold a name of 14 characters.  A longer name of the free form gets a short one for them: its first 10
+ * characters, # and a number.  The translator says the name as it was written in its refusals; a listing shows the short one. */
+::attribute externals get                  /* prototypes with EXTPROC of procedures that are not in the source: NAME -> (name of the procedure as written, what it returns, parameters) */
+::attribute longNames get                  /* the short name -> the name as the source first wrote it */
+::method shortName
+  expose longNames shortOf
+  use arg w
+  u=w~upper; if u~length<=14 then return w
+  a=shortOf[u]; if a==.nil then do; a=u~left(10)"#"shortOf~items+1; shortOf[u]=a; longNames[a]=w; end
+  return a
+::method short private                     /* a statement with its long names made short; what stands between apostrophes is left alone */
+  use arg s
+  id="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_#@$"
+  if s~length<15 then return s
+  t=""; i=1; n=s~length; quote=.false
+  do while i<=n
+    c=s~subchar(i)
+    if c=="'" then quote=\quote
+    if quote | id~pos(c)=0 then do; t=t||c; i=i+1; iterate; end
+    j=s~verify(id,"N",i); if j=0 then j=n+1; w=s~substr(i,j-i); before=" "; if i>1 then before=s~substr(i-1,1)
+    if w~length>14 & \w~left(1)~datatype("W") & pos(before,"%*")=0 then w=self~shortName(w)
+    t=t||w; i=j
+  end
+  return t
+::method problem private                   /* a refusal travels as a line, so that it is reported with its own line number */
+  expose out
+  use arg n,code,message,hint
+  out~append(self~mark("^",n,"!"code"|"message"|"hint))
+::method safely private                    /* one statement; what is refused in it becomes a line */
+  use arg s,n
+  signal on syntax name refused
+  self~statement(s,n)
+  return
+refused:
+  f=faultFrom(condition("O")); self~problem(n,f~code,f~message,f~hint)
+::method mark private                      /* the mark, the line number, and the line from its column 6 on */
+  use arg m,n,rest
+  if n>99999 then n=99999
+  return m||n~right(5,"0")||rest
+::method unfinished private
+  expose pending start
+  use arg n
+  if pending~strip\=="" then self~problem(start,"BAD_DIRECTIVE","the statement that begins here has no semicolon at its end","")
+  pending=""
+::method text private                      /* a line of free form: its statements end with a semicolon and can go over lines */
+  expose pending start out
+  use arg l,n
+  if l~pos("09"x)>0 then l=l~translate(" ","09"x)
+  quote=.false; t=""; ended=.false
+  do i=1 to l~length
+    c=l~subchar(i)
+    if c=="'" then quote=\quote
+    if \quote then do
+      if c=="/" & l~substr(i+1,1)=="/" then leave
+      /* one statement for each line: what stands behind the semicolon is blank or a comment.  IBM's compiler takes no second statement there */
+      if ended & c\==" " then do
+        self~problem(n,"BAD_OPERAND","a second statement stands behind the semicolon: '"l~substr(i)~strip~left(30)~strip"'","In ILE RPG a line holds one statement. Behind the semicolon the line is blank, or has a comment that begins with //. Put each statement on a line of its own.")
+        return
+      end
+      if c==";" then do
+        if pending~strip=="" then start=n
+        self~safely((pending t)~strip,start); pending=""; t=""; ended=.true; iterate
+      end
+    end
+    t=t||c
+  end
+  if quote then do; self~problem(n,"BAD_DIRECTIVE","a literal in free form does not end on its line","A literal that goes on ends its line with + or -, which is not modelled."); return; end
+  if t~strip\=="" then do
+    if t~strip~left(1)=="/" & pending~strip=="" then do      /* a directive has no semicolon */
+      out~append(self~mark("^",n," "t~strip)); return
+    end
+    if pending~strip=="" then start=n
+    pending=pending t~strip
+  end
+::method upper private                     /* not inside quotes */
+  use arg t
+  o=""; quote=.false
+  do c over t~makearray(""); if c=="'" then quote=\quote; if quote then o=o||c; else o=o||c~upper; end
+  return o
+::method emit private
+  expose out
+  use arg n,line
+  out~append(self~mark("^",n,line~substr(6)))
+::method calc private                      /* a calculation with an expression, or with factor 2 and a result */
+  use arg n,op,ext="",one="",two="",into=""
+  if ext\=="" then do; self~emit(n,"     C"copies(" ",19)op~left(10)ext); return; end
+  self~emit(n,("     C"copies(" ",5)one~left(14)op~left(10)two~left(14)into~left(14))~strip("T"))
+::method name private                      /* a name as the columns of a definition can hold it */
+  use arg w,what
+  if w=="*N" then return ""
+  if w~length>14 then call fault "NOT_MODELLED","the name" w "of" w~length "characters","Names have up to 14 characters in this translator."
+  return w
+::method statement private
+  expose inDs inPi opcodes pending procedures inProc inPr program programs externals
+  use arg s,n
+  if s=="" then return
+  s=self~short(s)
+  u=self~upper(s); w=u~word(1); rest=s~subword(2)~strip; urest=u~subword(2)~strip; glued=(w~pos("(")>1)
+  p=w~pos("("); if p>1 then do; w=w~left(p-1); rest=s~substr(s~pos("("))~strip; urest=self~upper(rest); end
+  if inPr\==.false then do                      /* a prototype: of a procedure of this source it says nothing new; of a program it has the parameters */
+    if w=="END-PR" then do; inPr=.false; return; end
+    if inPr\==.true then do
+      t=rest; if w=="DCL-PARM" then t=rest~subword(2); if t~strip=="" then call fault "BAD_OPERAND","the parameter" w "of the prototype" inPr~changestr("X:","") "has no type"
+      if inPr~left(2)=="X:" then externals[inPr~substr(3)][3]~append(self~upper(t)~strip); else programs[inPr][2]~append(t~strip)
+    end
+    return
+  end
+  /* ---- inside a data structure or a procedure interface: one subfield or one parameter each ---- */
+  if inDs then do
+    if w=="END-DS" then do; inDs=.false; return; end
+    if w=="DCL-SUBF" then do; s=rest; u=urest; w=u~word(1); rest=s~subword(2)~strip; end
+    self~field(n,self~name(w,"a subfield"),"",rest); return
+  end
+  if inPi\==.false then do
+    if w=="END-PI" then do; inPi=.false; return; end
+    if w=="DCL-PARM" then do; s=rest; u=urest; w=u~word(1); rest=s~subword(2)~strip; end
+    if inProc\=="" then do; self~field(n,self~name(w,"a parameter"),"PA",rest); return; end
+    /* a parameter of the program.  OPTIONS(*NOPASS): the caller can leave it out, and every parameter behind it too; %PARMS says how many came */
+    k=self~upper(rest)~space(0)~pos("OPTIONS(")
+    if k>0 then do
+      ur=self~upper(rest); k=ur~pos("OPTIONS"); q=self~closing(ur,ur~pos("(",k)); o=ur~substr(k,q-k+1)~space(0)
+      if o\=="OPTIONS(*NOPASS)" then call fault "NOT_MODELLED",o "for the parameter" w "of the program","Modelled: OPTIONS(*NOPASS)."
+      rest=(rest~left(k-1) rest~substr(q+1))~strip; inPi="NOPASS"
+    end
+    else if inPi=="NOPASS" then call fault "BAD_OPERAND","the parameter" w "stands behind one with OPTIONS(*NOPASS), and has it not","IBM: every parameter behind one with OPTIONS(*NOPASS) has OPTIONS(*NOPASS) too."
+    self~field(n,self~name(w,"a parameter"),"S",rest)
+    self~calc(n,"PARM",,,,w); return
+  end
+  select
+    when urest~left(1)=="=" | (pos(urest~left(1),"+-*/")>0 & urest~substr(2,1)=="=") then self~calc(n,"EVAL",u)      /* a field can have the name of an operation */
+    when w=="CTL-OPT" then self~emit(n,"     H "urest)
+    when w=="DCL-S" then do; nm=u~word(2); self~field(n,self~name(nm,"a field"),"S",s~subword(3)); end
+    when w=="DCL-C" then do
+      nm=u~word(2); v=s~subword(3)~strip; if self~upper(v)~left(6)=="CONST(" & v~right(1)==")" then v=v~substr(7,v~length-7)
+      self~emit(n,"     D"self~name(nm,"a constant")~left(15)"  C"copies(" ",19)"CONST("v")")
+    end
+    when w=="DCL-DS" then do
+      nm=u~word(2); kw=u~subword(3)~strip
+      self~emit(n,("     D"self~name(nm,"a data structure")~left(15)"  DS"copies(" ",18)kw)~strip("T"))
+      /* a structure that is laid out like another one, or like a file, has no subfields of its own and no END-DS */
+      if kw~pos("LIKEDS(")=0 & kw~pos("LIKEREC(")=0 & kw~pos("EXTNAME(")=0 & kw~pos("END-DS")=0 then inDs=.true
+    end
+    when w=="DCL-PI" & inProc\=="" then do        /* what a procedure returns, and its parameters */
+      if u~word(2)\=="*N" & u~word(2)\==inProc then call fault "BAD_OPERAND","DCL-PI" u~word(2) "in the procedure" inProc
+      t=s~subword(3)~strip; ended=(self~upper(t)~right(6)=="END-PI"); if ended then t=t~left(t~length-6)~strip
+      if t\=="" then self~field(n,inProc,"PV",t)
+      inPi=\ended
+    end
+    when w=="DCL-PI" then do                      /* the parameters of the program: its entry parameter list */
+      /* the name is *N or the name of the program itself; EXTPGM says the same thing once more */
+      if u~word(2)\=="*N" & u~word(2)\==program then call fault "NOT_MODELLED","DCL-PI" u~word(2) "in the program" program,"Modelled: DCL-PI *N or DCL-PI" program", the parameters of the program itself. Procedures need DCL-PROC."
+      k=u~subword(3)~space(0); ended=(k~right(6)=="END-PI"); if ended then k=k~left(k~length-6)
+      if k\=="" & k\=="EXTPGM" & k\=="EXTPGM('"program"')" then call fault "NOT_MODELLED","a program that returns a value, or keywords of DCL-PI:" u~subword(3),"Modelled: EXTPGM, and EXTPGM('"program"')."
+      self~calc(n,"PLIST",,"*ENTRY"); inPi=\ended
+    end
+    when w=="DCL-PR" & u~subword(3)~space(0)~left(6)=="EXTPGM" then do        /* a program: it is called with its parameters, as CALL and PARM do */
+      nm=u~word(2); k=u~subword(3)~space(0); ended=(k~right(6)=="END-PR"); if ended then k=k~left(k~length-6)
+      pgm=nm; if k\=="EXTPGM" then do; parse var k "EXTPGM('" pgm "')" more; if pgm=="" | more\=="" then call fault "NOT_MODELLED","the prototype" nm "with" u~subword(3),"Modelled: EXTPGM, and EXTPGM('NAME'), with no other keyword and no value that comes back."; end
+      if pgm~length>10 then call fault "BAD_OPERAND","EXTPGM('"pgm"'): the name of a program has 10 characters at the most"
+      programs[nm]=.array~of(pgm,.array~new); if \ended then inPr=nm
+    end
+    when w=="DCL-PR" then do
+      k=u~subword(3)~space(0); if k~left(9)=="EXTPROC('" then do; parse var k "EXTPROC('" other "')" .; other=self~shortName(other); if other\==u~word(2) & procedures[other]\==.nil then call fault "NOT_MODELLED","the prototype" u~word(2) "of the procedure" other", under another name","Modelled: a prototype with the name of its procedure."; end
+      if procedures[u~word(2)]==.nil & u~pos("EXTPROC(")>0 then do      /* a procedure outside of the source: the host can have it */
+        nm=self~name(u~word(2),"a prototype"); e=u~pos("EXTPROC("); q=s~pos("'",e); q2=0; if q>0 then q2=s~pos("'",q+1)
+        if q2=0 then call fault "NOT_MODELLED","the prototype" nm "with" u~substr(e)~word(1),"Modelled: EXTPROC('name')."
+        ret=u~left(e-1)~subword(3)~space(0); tail=u~substr(self~closing(u,e+7)+1)~strip; ended=(tail~right(6)=="END-PR"); if ended then tail=tail~left(tail~length-6)~strip
+        if tail\=="" then call fault "NOT_MODELLED","the prototype" nm "with" tail
+        externals[nm]=.array~of(s~substr(q+1,q2-q-1),ret,.array~new); if \ended then inPr="X:"nm
+        return
+      end
+      if procedures[u~word(2)]==.nil then call fault "NOT_MODELLED","the prototype" u~word(2) "of something outside of this source","Modelled: procedures that stand in the same source. Programs call each other with CALL and PARM."
+      if u~right(6)\=="END-PR" then inPr=.true
+    end
+    when w=="DCL-PROC" then do
+      if inProc\=="" then call fault "BAD_DIRECTIVE","DCL-PROC stands inside the procedure" inProc
+      if u~subword(3)~strip\=="" & u~subword(3)~strip\=="EXPORT" then call fault "NOT_MODELLED","DCL-PROC with" u~subword(3)~strip,"Modelled: DCL-PROC NAME, and EXPORT, which changes nothing in a program of one source."
+      inProc=self~name(u~word(2),"a procedure"); self~calc(n,"PROC",,inProc)
+    end
+    when w=="END-PROC" then do; if inProc=="" then call fault "BAD_DIRECTIVE","END-PROC ends nothing here"; inProc=""; self~calc(n,"PROCEND"); end
+    when w=="CALLP" & programs[urest~translate(" ","(")~word(1)]\==.nil then self~callProgram(n,urest~translate(" ","(")~word(1),rest~substr(rest~verify(" (","M")))
+    when w=="CALLP" then self~calc(n,"CALLP",urest)
+    when programs[w]\==.nil & urest~left(1)\=="=" then self~callProgram(n,w,rest)
+    when procedures[w]\==.nil & urest~left(1)\=="=" then self~calc(n,"CALLP",u)
+    when externals[w]\==.nil & urest~left(1)\=="=" then self~calc(n,"CALLP",u)
+    when w=="DCL-F" then self~file(n,urest)
+    when w=="DCL-ENUM" | w=="END-ENUM" then call fault "NOT_MODELLED","enumerations (DCL-ENUM)"
+    when w=="END-DS" | w=="END-PI" | w=="END-PR" then call fault "BAD_DIRECTIVE",w "ends nothing here"
+    when w=="DSPLY" then self~display(n,rest)
+    when w=="EXCEPT" & \glued & urest~strip~words<=1 then self~calc(n,"EXCPT",,,urest~strip)   /* the exception records of the output specifications, by name or those without one */
+    when wordpos(w,"EXFMT WRITE READ READC READE READP UPDATE CHAIN SETLL SETGT DELETE OPEN CLOSE READPE")>0 then self~fileOperation(n,w,urest,glued)
+    when w=="COMMIT" | w=="ROLBK" then do                 /* commitment control is the host's: the command goes to its commander */
+      if urest\=="" then call fault "NOT_MODELLED",w urest,"Modelled:" w "alone."
+      self~calc(n,word("COMIT ROLBK",1+(w=="ROLBK")))
+    end
+    when w=="BEGSR" then self~calc(n,w,,self~name(urest,"a subroutine"))
+    when w=="EXSR" then self~calc(n,w,,,self~name(urest,"a subroutine"))
+    when w=="CLEAR" | w=="RESET" then self~calc(n,w,,,,self~operand(urest,w))
+    when w=="RETURN" then do
+      if rest\=="" & inProc=="" then call fault "BAD_OPERAND","RETURN with a value outside of a procedure","A program returns no value."
+      if rest\=="" then self~calc(n,"RETURN",self~upper(rest)); else self~calc(n,"RETURN")
+    end
+    when w=="EVAL" | w=="EVALR" then do
+      op=w; if rest~left(1)=="(" then do; p=rest~pos(")"); op=w||self~upper(rest~left(p))~space(0); rest=rest~substr(p+1)~strip; end
+      self~calc(n,op,self~upper(rest))
+    end
+    when wordpos(w,"IF ELSEIF DOW DOU WHEN FOR")>0 then do
+      if rest=="" then call fault "BAD_OPERAND",w "needs an expression"
+      self~calc(n,w,self~upper(rest))
+    end
+    when w=="ON-ERROR" then self~calc(n,"ON-ERROR",urest" ")
+    when wordpos(w,"ELSE ENDIF ENDDO ENDFOR SELECT OTHER ENDSL LEAVE LEAVESR ITER ENDSR MONITOR ENDMON")>0 then do
+      if rest\=="" then call fault "BAD_OPERAND",w "takes nothing behind it:" rest
+      self~calc(n,w)
+    end
+    when wordpos(w,opcodes)>0 then call fault "NOT_MODELLED","the operation" w "in free form","Modelled in free form: assignments, IF ELSEIF ELSE ENDIF, DOW DOU ENDDO, FOR ENDFOR, SELECT WHEN OTHER ENDSL, LEAVE ITER, BEGSR ENDSR EXSR, DSPLY, CLEAR, RETURN."
+    otherwise
+      if self~assigns(u) then self~calc(n,"EVAL",u)
+      else call fault "NOT_MODELLED","the statement" s~left(40)~strip,"An assignment, or one of:" opcodes~subword(1,24)". A call of a procedure by its name alone is not modelled."
+  end
+::method assigns private                   /* is there an = that assigns, outside of quotes and brackets, behind a name? */
+  use arg u
+  quote=.false; depth=0
+  do i=1 to u~length
+    c=u~subchar(i)
+    if c=="'" then quote=\quote
+    if quote then iterate
+    if c=="(" then depth=depth+1; if c==")" then depth=depth-1
+    if c=="=" & depth=0 then return i>1
+  end
+  return .false
+/* DCL-F name device keywords -> a file specification.  The file is described outside of the program: DISK or WORKSTN, with *EXT or without.
+ * USAGE says what the program does with it; without USAGE a disk file is read, and a display file is written and read. */
+::method file private
+  expose klists
+  use arg n,t
+  nm=t~word(1); if nm=="" then call fault "BAD_OPERAND","DCL-F needs the name of a file"; if nm~length>10 then call fault "BAD_OPERAND","the name" nm "of a file has" nm~length "characters; 10 are the most"
+  device=""; keyed=.false; in=.false; out=.false; upd=.false; said=.false; kw=""
+  do k over self~pieces(t~subword(2),"DCL-F" nm)
+    parse var k w "(" v; w=w~strip; if v\=="" then v=v~left(v~length-1)~space(0)
+    select
+      when w=="DISK" | w=="WORKSTN" then do
+        if device\=="" then call fault "BAD_OPERAND","DCL-F" nm "names two devices"; if v\=="" & v\=="*EXT" then call fault "NOT_MODELLED","DCL-F" nm w"("v"): a file that the program describes","Modelled in free form: a file that is described outside of the program," w "or" w"(*EXT)."
+        device=w
+      end
+      when w=="PRINTER" | w=="SEQ" | w=="SPECIAL" then call fault "NOT_MODELLED","DCL-F" nm "with the device" w,"Modelled in free form: DISK and WORKSTN."
+      when w=="KEYED" then do; if v\=="" then call fault "NOT_MODELLED","DCL-F" nm "KEYED("v"): a file that the program describes"; keyed=.true; end
+      when w=="USAGE" then do
+        said=.true
+        do x over v~makearray(":")
+          select case x
+            when "*INPUT" then in=.true
+            when "*OUTPUT" then out=.true
+            when "*UPDATE" then do; upd=.true; in=.true; end
+            when "*DELETE" then do; upd=.true; in=.true; end
+            otherwise call fault "BAD_OPERAND","USAGE("v") of" nm,"IBM: *INPUT, *OUTPUT, *UPDATE and *DELETE, with colons between."
+          end
+        end
+      end
+      when w=="USROPN" then kw=kw "USROPN"
+      when w=="PREFIX" then kw=kw "PREFIX("v")"
+      when w=="RENAME" then kw=kw "RENAME("v")"
+      when w=="SFILE" then kw=kw "SFILE("v")"
+      otherwise call fault "NOT_MODELLED","the keyword" w "of DCL-F" nm,"Modelled: DISK, WORKSTN, KEYED, USAGE, USROPN, SFILE, PREFIX and RENAME."
+    end
+  end
+  if device=="" then device="DISK"
+  if device=="WORKSTN" then do
+    if said & \(in & out & \upd) then call fault "NOT_MODELLED","a display file with this USAGE","Modelled: a display file that is written and read, USAGE(*INPUT:*OUTPUT), which is what it has without USAGE."
+    if keyed then call fault "BAD_OPERAND","KEYED for the display file" nm; ty="C"; add=" "
+  end
+  else do
+    if \said then in=.true
+    add=" "; if upd then do; ty="U"; if out then add="A"; end; else if in then do; ty="I"; if out then add="A"; end; else ty="O"
+  end
+  self~emit(n,("     F"nm~left(10)||ty||word("F -",1+(ty=="O"))~translate(" ","-")" "add" E"copies(" ",11)||copies("K",keyed)~left(1)" "device~left(7)" "kw~strip)~strip("T"))
+::method pieces private                    /* words, and brackets hold together what stands in them */
+  use arg t,what
+  a=.array~new; w=""; depth=0; quote=.false
+  do c over (t" ")~makearray("")
+    if c=="'" then quote=\quote; if quote then do; w=w||c; iterate; end
+    if c=="(" then depth=depth+1; if c==")" then depth=depth-1
+    if c==" " & depth=0 then do; if w\=="" then a~append(w); w=""; iterate; end
+    if c\==" " then w=w||c; else w=w||c
+  end
+  if depth\=0 then call fault "BAD_OPERAND","a bracket is not closed in" what
+  return a
+/* An operation on a file.  What it works on is the last word: a file, or a record format.  Before it stands the key of CHAIN, SETLL, SETGT,
+ * READE and DELETE: one field or literal, or a list (A : B), which becomes a KLIST of its own. */
+::method fileOperation private
+  expose klists
+  use arg n,w,t,glued
+  if glued then do                              /* the operation extender */
+    q=t~pos(")"); x=t~left(q)~space(0); t=t~substr(q+1)~strip
+    xl=x~strip("B","(")~strip("B",")")~upper; x="("xl")"
+    if xl=="" | xl~verify("EN")>0 | xl~pos("N")>0 & wordpos(w,"READ READE READP READPE CHAIN")=0 | xl~pos("E")>0 & wordpos(w,"READ READE READP READPE CHAIN SETLL SETGT WRITE UPDATE DELETE OPEN CLOSE")=0 then call fault "NOT_MODELLED","the operation extender" x "of" w,"Modelled: N on READ, READE, READP, READPE and CHAIN: the record is read and not locked. E on the operations of a disk file: %ERROR and %STATUS say what happened."
+  end
+  n0=""; if glued then n0=x
+  a=self~pieces(t,w); if a~items=0 then call fault "BAD_OPERAND",w "needs the name of a file or of a record format"
+  if a~items>2 then if takes(w)>0 then do          /* a key that is an expression with blanks in it: KEY + 1 */
+    op=.false; do k=2 to a~items-1; if wordpos(a[k],"+ - * /")>0 | pos(a[k]~left(1),"+-*/")>0 & a[k]~length>1 & a[k]~left(1)\=="*" then op=.true; end; if pos(a[1]~right(1),"+-/")>0 then op=.true
+    if op then do; k=a[1]; do j=2 to a~items-1; k=k a[j]; end; nm=a[a~items]; a=.array~of(k,nm); end
+  end
+  key=""; if a~items>1 then key=a[1]; nm=a[a~items]
+  takes=takes(w)
+  if a~items>2 | (a~items=2 & takes=0) then do
+    if w=="UPDATE" & a[2]~left(8)=="%FIELDS(" then call fault "NOT_MODELLED","UPDATE with %FIELDS","UPDATE writes the whole record."
+    if takes=0 then call fault "NOT_MODELLED",w t,"Modelled:" w "and one name. A data structure for the record is not."
+    call fault "NOT_MODELLED",w t,"Modelled:" w", a key, and the name of a file or record format. A data structure for the record is not; a key is one field or literal, or a list in brackets."
+  end
+  if takes=1 & key=="" then call fault "BAD_OPERAND",w "needs a key before the name" nm,w "KEY" nm"; or" w "(KEY1 : KEY2)" nm";"
+  if nm=="*ALL" then call fault "NOT_MODELLED",w "*ALL"
+  nm=self~name(nm,"a file or record format"); if key\=="" then key=self~keyOf(n,key,w)
+  select case w
+    when "EXFMT" then self~calc(n,"EXFMT",,,nm)
+    when "WRITE" then self~calc(n,"DSPWRITE"n0,,,nm)
+    when "READ" then self~calc(n,"DSPREAD"n0,,,nm)
+    when "UPDATE" then self~calc(n,"UPDAT"n0,,,nm)
+    when "DELETE" then self~calc(n,"DELET"n0,,key,nm)
+    otherwise self~calc(n,w||n0,,key,nm)
+  end
+::method keyOf private                     /* the key of a file operation -> what factor 1 can hold */
+  expose klists
+  use arg n,key,w
+  if key~left(1)\=="(" then do
+    if key~left(5)~upper=="%KDS(" then do           /* the subfields of a data structure are the parts of the key (dev81) */
+      if key~right(1)\==")" then call fault "BAD_OPERAND","%KDS of" w "has a bracket that nothing closes"
+      a=self~parts(key~substr(6,key~length-6)); ds=a[1]~strip~upper; many=""; if a~items>1 then many=a[2]~strip
+      if a~items>2 | ds=="" | ds~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@$.")>0 then call fault "BAD_OPERAND",key,"%KDS(data structure) or %KDS(data structure : number of keys)."
+      if a~items=2 then if \many~datatype("W") | many<1 then call fault "NOT_MODELLED",key,"Modelled: a number of keys that is a literal, 1 or more."
+      klists=klists+1; id="KL#"klists; self~calc(n,"KLIST",,id); self~calc(n,"KFLDX","%KDS" ds many); return id
+    end
+    if key~left(1)=="*" then return key
+    if \(key~length>14 | key~verify("+-/(","M")>0 & key~left(1)\=="'" & \key~datatype("N")) then return key
+    key="("key")"                                /* an expression: a key of one part */
+  end
+  klists=klists+1; id="KL#"klists
+  self~calc(n,"KLIST",,id)
+  do f over self~parts(key~substr(2,key~length-2))
+    f=f~strip; if f=="" then call fault "BAD_OPERAND","the key list of" w "has an empty part:" key
+    if f~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@$.")>0 | f~left(1)~datatype("W") | f~length>14 then self~calc(n,"KFLDX",f)      /* a literal or an expression */
+    else self~calc(n,"KFLD",,,,self~name(f,"a key field"))
+  end
+  return id
+::method parts private                     /* the parts between colons, outside of brackets and apostrophes */
+  use arg t
+  a=.array~new; quote=.false; depth=0; from=1
+  do i=1 to t~length
+    ch=t~subchar(i); if ch=="'" then quote=\quote; if quote then iterate
+    if ch=="(" then depth=depth+1; if ch==")" then depth=depth-1
+    if ch==":" & depth=0 then do; a~append(t~substr(from,i-from)); from=i+1; end
+  end
+  a~append(t~substr(from)); return a
+/* NAME(A : B) for a prototype with EXTPGM: CALL 'PROGRAM' with one PARM for each.  A parameter with CONST takes any expression: its
+ * value goes into a field of the type that the prototype gives, and that field is handed over.  Without CONST the program can change
+ * what it gets, so a field stands there. */
+::method callProgram private
+  expose programs temps
+  use arg n,nm,rest
+  p=programs[nm]; t=rest~strip; if t~left(1)=="(" then do; if t~right(1)\==")" then call fault "BAD_OPERAND","the call of" nm "has a bracket that nothing closes"; t=t~substr(2,t~length-2); end
+  args=.array~new; depth=0; quote=.false; w=""
+  do c over t~makearray("")
+    if c=="'" then quote=\quote
+    if \quote then do; if c=="(" then depth=depth+1; if c==")" then depth=depth-1; if c==":" & depth=0 then do; args~append(w~strip); w=""; iterate; end; end
+    w=w||c
+  end
+  if w~strip\=="" | args~items>0 then args~append(w~strip)
+  types=.array~new; least=p[2]~items; k=0                 /* OPTIONS(*NOPASS): the call can leave such a parameter out, and every one behind it (dev82) */
+  do ty over p[2]
+    k=k+1; u=self~upper(ty); at=u~pos("OPTIONS")
+    if at>0 then do
+      close=u~pos(")",at); o=""; if close>0 then o=u~substr(at,close-at+1)~space(0)
+      if o\=="OPTIONS(*NOPASS)" then call fault "NOT_MODELLED","the parameter" k "of the prototype" nm":" ty,"Modelled: a type, CONST and OPTIONS(*NOPASS)."
+      ty=(ty~left(at-1) ty~substr(close+1))~strip; least=min(least,k-1)
+    end
+    else if least<p[2]~items then call fault "BAD_OPERAND","the parameter" k "of" nm "stands behind one with OPTIONS(*NOPASS), and has it not","IBM: every parameter behind one with OPTIONS(*NOPASS) has OPTIONS(*NOPASS) too."
+    types~append(ty)
+  end
+  if args~items>p[2]~items | args~items<least then call fault "BAD_OPERAND",nm "is called with" args~items "parameter(s), and its prototype has" p[2]~items
+  names=.array~new
+  do k=1 to args~items
+    a=args[k]; ty=types[k]; u=self~upper(ty); const=(wordpos("CONST",u)>0)
+    if wordpos("VALUE",u)>0 then call fault "NOT_MODELLED","the parameter" k "of the prototype" nm":" ty,"Modelled: a type, CONST and OPTIONS(*NOPASS)."
+    if const then do
+      temps=temps+1; f="PR#"temps; self~field(n,f,"S",ty~subword(1,wordpos("CONST",u)-1) ty~subword(wordpos("CONST",u)+1)); self~calc(n,"EVAL",f "=" a); names~append(f)
+    end
+    else do
+      if a=="" | a~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_#@$.")>0 then call fault "BAD_OPERAND","the parameter" k "of" nm "is '"a"', and the prototype has no CONST for it","Without CONST the called program can change what it gets, so a field stands there. With CONST in the prototype an expression can."
+      names~append(self~name(a,"a parameter"))
+    end
+  end
+  self~calc(n,"CALL",,,"'"p[1]"'"); do f over names; self~calc(n,"PARM",,,,f); end
+::method operand private                   /* one name, as a result field can hold it */
+  use arg t,op
+  if t=="" | t~words>1 then call fault "NOT_MODELLED",op t,op "of one field, array or data structure is modelled."
+  return self~name(t,"a field")
+::method display private                   /* DSPLY expression [message queue [answer]] */
+  use arg n,rest
+  if rest=="" then call fault "BAD_OPERAND","DSPLY needs something to show"
+  quote=.false; depth=0; cut=0
+  do i=1 to rest~length
+    c=rest~subchar(i)
+    if c=="'" then quote=\quote
+    if quote then iterate
+    if c=="(" then depth=depth+1; if c==")" then depth=depth-1
+    if c==" " & depth=0 then do
+      /* a blank ends the operand, unless an operator stands before or behind it */
+      before=rest~left(i)~strip~right(1); after=rest~substr(i)~strip~left(1)
+      if pos(before,"+-*/<>=:")=0 & pos(after,"+-*/<>=")=0 then do; cut=i; leave; end
+    end
+  end
+  if cut>0 then if rest~substr(cut)~strip\=="" then call fault "NOT_MODELLED","DSPLY with a message queue or an answer:" rest~substr(cut)~strip
+  self~calc(n,"DSPLYX",self~upper(rest~strip))
+/* a field, subfield or parameter: NAME TYPE(...) keywords -> a definition specification */
+::method field private
+  use arg n,nm,dt,rest
+  u=self~upper(rest)~strip; ty=u~word(1); kw=""; len=""; dec=""; code=" "
+  p=ty~pos("("); args=""
+  if p>0 then do
+    /* the type and what stands in its brackets; keywords follow behind the closing bracket */
+    q=self~closing(u,u~pos("(")); args=u~substr(u~pos("(")+1,q-u~pos("(")-1)~space(0); kw=self~upper(rest)~strip~substr(q+1)~strip; ty=ty~left(p-1)
+  end
+  else kw=u~subword(2)
+  parse var args a1 ":" a2
+  select
+    when ty=="CHAR" then do; code="A"; len=a1; end
+    when ty=="VARCHAR" then do; code="A"; len=a1; kw="VARYING" kw; end
+    when ty=="INT" then do; code="I"; len=a1; dec=0; end
+    when ty=="UNS" then do; code="U"; len=a1; dec=0; end
+    when ty=="PACKED" then do; code="P"; len=a1; dec=word(a2 0,1); end
+    when ty=="ZONED" then do; code="S"; len=a1; dec=word(a2 0,1); end
+    when ty=="BINDEC" then do; code="B"; len=a1; dec=word(a2 0,1); end
+    when ty=="IND" then do; code="N"; len=1; end
+    when ty=="DATE" then do; code="D"; if args\=="" then kw="DATFMT("args")" kw; end
+    when ty=="TIME" then code="T"
+    when ty=="TIMESTAMP" then code="Z"
+    when ty=="POINTER" then code="*"
+    when ty=="FLOAT" then do; code="F"; len=a1; end
+    when ty=="GRAPH" | ty=="UCS2" | ty=="VARGRAPH" | ty=="VARUCS2" | ty=="OBJECT" then call fault "NOT_MODELLED","the type" ty "of" nm
+    when ty=="LIKE" then kw="LIKE("args")" kw
+    when ty=="LIKEDS" & dt=="" then do; code=" "; len=""; dec=""; kw="LIKEDS("args")" kw; end      /* a subfield that is a structure itself */
+    when ty=="LIKEDS" | ty=="LIKEREC" then call fault "NOT_MODELLED",ty "for" nm
+    when ty=="" then call fault "BAD_OPERAND",nm "has no type"
+    otherwise call fault "BAD_OPERAND","'"ty"' is no type for" nm,"CHAR(n), INT(n), PACKED(d:p), ZONED(d:p), BINDEC(d:p), IND, LIKE(name)."
+  end
+  if wordpos(code,"A I U P S B F")>0 then if \len~datatype("W") then call fault "NOT_MODELLED","the length" len "of" nm", which is no plain number"
+  self~emit(n,("     D"nm~left(15)"  "dt~left(2)copies(" ",7)len~right(7)code||dec~right(2)" "kw~strip)~strip("T"))
+::method closing private                   /* the bracket that closes the one at p */
+  use arg t,p
+  depth=0; quote=.false
+  do i=p to t~length
+    c=t~subchar(i)
+    if c=="'" then quote=\quote
+    if quote then iterate
+    if c=="(" then depth=depth+1
+    if c==")" then do; depth=depth-1; if depth=0 then return i; end
+  end
+  call fault "BAD_OPERAND","a bracket is not closed in" t~left(40)
+::routine takes                            /* a key of an operation on a file: 0 none, 1 needed, 2 can be */
+  use arg w
+  return word("0 0 0 0 1 0 0 1 1 1 2 0 0 1",wordpos(w,"EXFMT WRITE READ READC READE READP UPDATE CHAIN SETLL SETGT DELETE OPEN CLOSE READPE"))
