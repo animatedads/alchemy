@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.in-process",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev19",
+ "title": "T-SQL without a wire: TSqlSession",
+ "section": "use",
+ "summary": "An emulated program in the same process as the database needs no socket. src/TSqlDialect.cls gives the answers as objects.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "house = .TSqlHouse~new(root)      -- one for a root; it holds the databases, the catalogue and the lock",
+  "s = .TSqlSession~new(house, user, database);  answers = s~run(text, parameters)",
+  "parameters is a Directory of '@name' -> value. Wrap a text in .TSqlTyped~new(value, .true), so that '007' stays a text.",
+  "A value is a text or .nil. A decimal has every place of its label: 12.50 for DECIMAL(10,2), 7.5000 for MONEY. Give a decimal parameter as such a text.",
+  "From v0.1-dev6 a fault has line: the line of the batch where its statement begins. After SET NOCOUNT ON the count of a ROWS answer is .nil.",
+  "An answer has kind ROWS (columns: TSqlLabel with name, type, length, precision, scale, nullable, identity; rows: arrays in the order of the columns), DONE (word, count), ERROR (fault: number, class, state, message) or INFO.",
+  "s~close when the program ends or its machine loses power: open work is gone and the lock is free.",
+  "house~clock may be an object with a method now ('YYYY-MM-DD HH:MM:SS.fffffff'), for a sealed network that must give the same rows again.",
+  "The functions of T-SQL are given to NoSQLServer's function registry, which is one for the process: after the first session, every SQL layer of the process knows LEN, CHARINDEX, DATEADD and the others."
+ ],
+ "procedure": [
+  "rexx tests/test_dialect.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev19/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
