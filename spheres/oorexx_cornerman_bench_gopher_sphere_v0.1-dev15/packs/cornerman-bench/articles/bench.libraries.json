@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "bench.libraries",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev15",
+ "title": "Libraries through the shared connector",
+ "section": "architecture",
+ "summary": "open takes libraries, words from what engines lists. BenchLibraries.cls is the trusted registry: what a word stands for (files, contract, provider) is written there and nowhere else, and the operator's line bench.libraries= says which words this MI offers. The provider goes with the run into the micro-MI as part of its text (BenchKit), so a run stays a pure function and may be sent again. RunLibraries.cls joins connector core, adapter and provider there. Crypto and the OpenSSL contract travel as resources, because crypto.cls has options of its own; a guest has no rxmath, so a sine routine takes its place for MD5. Every call is a row C of the recording and stands in state as libraryCalls: library, function, number, line, step, provider, platformAbi, bytes in and out. bad_answer changes the first bit of what call n gives back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev15 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "Nobody can bring a library along: a word that the registry does not have is refused",
+  "No native library is loaded, in the bench or in the guest",
+  "A word in bench.libraries that the registry does not know stops the bench at its start",
+  "At most 256 bytes of what went in and came out are kept, with the true sizes"
+ ],
+ "procedure": [
+  "bench.libraries=openssl in the operator's file",
+  "open engine c source digest.c libraries openssl",
+  "fault session s1 step 0 kind bad_answer name SHA256 value 2",
+  "A new library: a branch in BenchLibraries~about and one in benchLibraryProvider"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/src/BenchLibraries.cls",
+   "sha256": "b33e37e67884b836c8053748570b4bfe5f4ba6e13e9883547d1943aca4325824",
+   "claim": "the registry"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/src/RunLibraries.cls",
+   "sha256": "4ed52e281d8f4a52a03723f69ac0f78ec500a4fd2d9d86dbc7092a86dab8cbd0",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/examples/digest.c",
+   "sha256": "370a4847d27aadab7228a1883dd0e52727ef3cf86f1acbe7d258d550c5119b3c",
+   "claim": "the example"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "412 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
