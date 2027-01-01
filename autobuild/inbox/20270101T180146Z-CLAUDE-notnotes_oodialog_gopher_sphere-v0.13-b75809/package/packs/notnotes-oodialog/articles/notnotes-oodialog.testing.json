@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.testing",
+ "version": "0.13",
+ "sphere": "notnotes-oodialog",
+ "title": "How it is tested, the results of 0.1-dev16, and the traps met",
+ "summary": "tests/run_tests.rex takes everything from the shipped notNotes.rxa. Without a screen: t01_model 61, t04_signin 57, t06_design 53, t07_desk 26, t10_ask 29, t12_share 37, t15_chart 15 checks, passed on native Linux ooRexx 5.4.0 and ooRexx/WASM 5.3.0. On ooDialog/WASM in Chromium: t02_ui, t03_sites, t05_signin, t08_studio, t13_devices, t14_join at 412 by 800, t09_wide at 1280 by 860, passed. t20_file, t21_date and t22_fridge at 412 by 800 too. On native ooRexx 5.4 only: t16_wire, 19 checks, over a socket, t19_files, 42, t23_sync, 13, and t24_site, 27 checks. t25_site on the screen. On Android 11 in Google's emulator with native views: joined, sent by itself, and sent after the network had been off. In windows: the same seven step files t17_exchange, t18_larger, t20_file and t25_site, played by tests/DesktopPlayer.cls with the system mouse and keys (java.awt.Robot) on the folder of tools/build_desktop.rex, and t11_javakeys, 11 checks, passed. Autobuild runs the six without a screen natively. On a phone: dev13, by Tom Dyer. On Qt6: dev12, by its own chat (REQ-00018535). Not tested: dev14 on a phone, files and exchange on a phone, Windows, a desktop somebody sits at.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The page's runner stops a test 30 seconds after its steps: a test without a screen that needs more has a .steps file with a sleep.",
+  "Never name a dialog's method show, move or edit's like: they are ooDialog's own (a dialog whose show was overridden stayed hidden).",
+  "Wait for something the new screen alone has (a column's heading), not for a text the old one had too.",
+  "time(T) has ten digits: numeric digits 20 where it is read back (datatype W is false otherwise).",
+  "time(E) set in a caller goes on in an internal routine: the figures are sums, not steps.",
+  "A class method locks its class: two activities in one program that use class methods of one class wait for each other. Write ::method x class unguarded.",
+  "ResizingAdmin sends its sized event once when the window opens, half a second later and sometimes with another size: give the columns their width (setColumnWidthPx) and do not fill the list again. dev12 filled it, and a row clicked in that moment was lost in one start of three or four.",
+  "Clear a reading pane before its list is filled, not after: somebody may have clicked already.",
+  "A screen test that fails now and then is a finding: play its first steps twenty times before calling it slowness.",
+  "BSF: machine~init and player~start reach ooRexx, not Java. Use bsf.invoke.",
+  "Without a window manager a click just after a window opened is sometimes lost.",
+  "list-view events: SELECTCHANGED; combo and list boxes: SELCHANGE.",
+  "raise syntax 93.900 adds a full stop to its message: take the sentence from the condition's additional.",
+  "call void cannot take a message with arguments: write the message as an instruction."
+ ],
+ "procedure": [
+  "rexx tests/run_tests.rex : without a screen.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR : everything.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR t09_wide : one screen test.",
+  "rexx tests/run_tests.rex desktop FOLDER : the screen tests in desktop windows; needs a display with a window manager."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "8bd496f9076684f9ca326793dc4ac3eadbf095fb8ca41a3c164ca2a46786e918",
+   "member": "tests/run_tests.rex",
+   "claim": "The runner."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "ea4e015e1253545174e08bf8e7701fe64e306618496606767aee33e4c116f90a",
+   "member": "tests/t08_studio.steps",
+   "claim": "An application made on the phone."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "7df6f3e725ddbda2e81a7e8fa5b2ae8a422a8c2f4c7329e2756161e4b5e0440d",
+   "member": "tests/t09_wide.steps",
+   "claim": "The desktop."
+  }
+ ]
+}

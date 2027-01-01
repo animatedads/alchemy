@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.sync",
+ "version": "0.13",
+ "sphere": "notnotes-oodialog",
+ "title": "Sending to the office by itself: what is sent, when, and what happens without coverage",
+ "summary": "A device that joined by an address, or whose person said yes after an exchange, keeps that address in APPLICATION.office. NotNotesPost then works in an activity of its own while somebody is signed in: when NotNotesWorkspace~unsent is not 0 it calls, first after 15 seconds, then less often, to every 5 minutes. Both sides begin with an inventory (document and revision); partsFor makes parts of at most 20 documents or about 1 MB from what the other lacks; each part is a whole copy, encrypted and sealed like any other, and is taken and saved before the next. So a broken line costs one part. APPLICATION.sent remembers what the other side had. Files that the other has are named, not sent. NotNotesTally counts for the line under the list. The office is a window with Wait for a device and Stay open for the next.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A device's own file is written at each Save; the network has no part in that.",
+  "The greeting is notNotes wire 3: dev15 and dev16 do not exchange by network.",
+  "The office serves only while its person is signed in, an hour at most.",
+  "Everybody gets all documents of an application."
+ ],
+ "procedure": [
+  "A server: the same NotNotesWaiting, without a dialog, with an identity of its own and a key for each person.",
+  "Count unsent only after a save or a sending (saveState and noteSent forget the count)."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "4fd445d555f73998c9c1af00329a8d9e9e4ec56fe2ccaa833812965216e19d5d",
+   "member": "src/NotNotesWire.cls",
+   "claim": "NotNotesPost, NotNotesTally, NotNotesWaiting."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "0747434b619b14a00d4812517a461334fc07445b61544796950935de1a53c9b9",
+   "member": "src/NotNotesFrontEnd.cls",
+   "claim": "inventory, partsFor, unsent, noteSent, office."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "a7a19a266ba12810dda67e31281a1c858e7ce680c987ccfcd6a9c10a0c97ef57",
+   "member": "tests/t23_sync.rex",
+   "claim": "13 checks: no coverage, a cut line, a photo sent once."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev16",
+   "sha256": "f5029364f357577644614c74c30e0b910edaae257a0cd558569afd837d2437ae",
+   "member": "evidence/25-android-sends-by-itself.png",
+   "claim": "Before and after, on Android 11."
+  }
+ ]
+}
