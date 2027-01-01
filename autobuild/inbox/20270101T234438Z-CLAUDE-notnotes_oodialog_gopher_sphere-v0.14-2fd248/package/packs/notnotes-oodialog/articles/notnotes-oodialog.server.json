@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.server",
+ "version": "0.14",
+ "sphere": "notnotes-oodialog",
+ "title": "The server: companies apart, a key for each person, one engineer's own work",
+ "summary": "notNotesServer.rex FOLDER serve. A folder for each company holds its documents, a file company (application, GOOD or LAPSED, until) and a file keys. A key is a sharing code of its own for one person on one device. The device says a badge (16 characters of an HMAC of the code) with its proof; the server finds company and key by it and asks the company's workspace with that code in place of the company's own (NotNotesServerWorkspace~with). Scope OWN gives what NotNotesOwnWork finds: documents assigned to the person (field kind ASSIGNED) or naming them (PERSON), all that refers to assigned ones, and what these refer to. Both files are read again at each call.",
+ "authority": "project-artifact",
+ "invariants": [
+  "An approval comes in only in its own person's name and with a key that has APPROVER; other documents of the same call come in. A changed design needs DESIGNER.",
+  "CANCELLED and LAPSED are proved answers; the device keeps everything and says why it does not send.",
+  "No TLS, no outside review, never run on the internet. The codes stand readable in the file keys.",
+  "Where it runs, its address and its price are Tom Dyer's."
+ ],
+ "procedure": [
+  "Anything new that a device may not do: refusedOf or wrongWith in NotNotesServerWorkspace, and a check in t26_server.",
+  "A document file is written beside the old one and renamed (saveState): keep that.",
+  "Use fastCipher for anything over a few hundred bytes: ChaCha20 in Rexx takes 25 seconds for 1 MB."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "e584307b362c46b4592b5e6b3c796315fb75b00385d65c0119e620f7833e24fc",
+   "member": "SERVER.md",
+   "claim": "How to start it, what a key may do, limits, measurements."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "1f10c952a392bd2d93070b9cc978b17b4840b482e6c7b9a88fe7cbd36742647e",
+   "member": "src/NotNotesServer.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "4e2ba3fae253684cd8c1cfdcceac7d36a8c5bd2b95ad4cf75bbe8b8a46322267",
+   "member": "src/notNotesServer.rex",
+   "claim": "Commands."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "bdaaf2e8fa603d6bd4a438942ad0ddc2a17b749955a695dd481a1a34ea0296dd",
+   "member": "tests/t26_server.rex",
+   "claim": "36 checks."
+  }
+ ]
+}
