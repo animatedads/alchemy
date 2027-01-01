@@ -1,0 +1,166 @@
+                                             BBBBBBBBBBB    IIIIIIIIII   LL            LL
+                                            BBBBBBBBBBBB   IIIIIIIIII   LL            LL
+                                           BB        BB       II       LL            LL
+                                          BB        BB       II       LL            LL
+                                         BB       BB        II       LL            LL
+                                        BBBBBBBBBB         II       LL            LL
+                                       BBBBBBBBBB         II       LL            LL
+                                      BB       BB        II       LL            LL
+                                     BB        BB       II       LL            LL
+                                    BB        BB       II       LL            LL
+                                   BBBBBBBBBBBB   IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+                                  BBBBBBBBBBB    IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  $HASP373 BILL     STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I BILL - STARTED - TIME=10.01.57
+10.01.57 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.57 JOB    1  BILL       PUT                 IEBUPDTE  RC= 0000
+10.01.58 JOB    1  BILL       GO                  IKJEFT01  RC= 0041
+10.01.58 JOB    1  IEF404I BILL - ENDED - TIME=10.01.58
+10.01.58 JOB    1  $HASP395 BILL     ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+        65 CARDS READ
+
+
+        80 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.01 MINUTES EXECUTION TIME
+    1     //BILL     JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //PUT      EXEC PGM=IEBUPDTE,PARM=NEW
+    3     //SYSPRINT DD DUMMY
+    4     //SYSUT2   DD DSN=&&EXECS,DISP=(NEW,PASS),UNIT=SYSDA,
+          //            SPACE=(TRK,(15,15,20)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+    5     //SYSIN    DD DATA,DLM=@@
+    6     //GO       EXEC PGM=IKJEFT01,DYNAMNBR=20,REGION=8192K,TIME=(0,20),
+          //             COND=(0,NE)
+    7     //SYSEXEC  DD DSN=&&EXECS,DISP=(OLD,PASS)
+    8     //SYSTSPRT DD SYSOUT=*
+    9     //SYSTSIN  DD *
+          //
+IEF236I ALLOC. FOR BILL PUT
+IEF237I DMY  ALLOCATED TO SYSPRINT
+IEF237I 292  ALLOCATED TO SYSUT2
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I BILL PUT - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            PASSED        *-------12
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /PUT     / START 26361.1001
+IEF374I STEP /PUT     / STOP  26361.1001 CPU    0MIN 00.04SEC SRB    0MIN 00.00SEC VIRT    32K SYS   192K
+************************************************************************************************************************************
+*     1. Jobstep of job: BILL        Stepname: PUT         Program name: IEBUPDTE   Executed on 27.12.26 from 10.01.57 to 10.01.57 *
+*         elapsed time  00:00:00,09                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,04               Virtual Storage used:     32K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,04   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     49                                                                           *
+*     DMY.......0 292......12 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,06                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR BILL GO
+IEF237I 292  ALLOCATED TO SYSEXEC
+IEF237I JES2 ALLOCATED TO SYSTSPRT
+IEF237I JES2 ALLOCATED TO SYSTSIN
+IEF142I BILL GO - STEP WAS EXECUTED - COND CODE 0041
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            PASSED        *--------9
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1001 CPU    0MIN 00.38SEC SRB    0MIN 00.04SEC VIRT  1144K SYS   224K
+************************************************************************************************************************************
+*     2. Jobstep of job: BILL        Stepname: GO          Program name: IKJEFT01   Executed on 27.12.26 from 10.01.57 to 10.01.58 *
+*         elapsed time  00:00:00,62                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,42               Virtual Storage used:   1144K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,42   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     292.......9 DMY.......0 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,70                                             *
+************************************************************************************************************************************
+IEF237I 292  ALLOCATED TO SYS00001
+IEF285I   SYS26361.T100158.RA000.BILL.R0000001         KEPT          *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            DELETED
+IEF285I   VOL SER NOS= WORK03.
+IEF375I  JOB /BILL    / START 26361.1001
+IEF376I  JOB /BILL    / STOP  26361.1001 CPU    0MIN 00.42SEC SRB    0MIN 00.04SEC
+RX $$START
+in money
+     3 *-*   return amount + 'A'
+Error 41 running MONEY, line 3: Bad arithmetic conversion
+END
+                                             BBBBBBBBBBB    IIIIIIIIII   LL            LL
+                                            BBBBBBBBBBBB   IIIIIIIIII   LL            LL
+                                           BB        BB       II       LL            LL
+                                          BB        BB       II       LL            LL
+                                         BB       BB        II       LL            LL
+                                        BBBBBBBBBB         II       LL            LL
+                                       BBBBBBBBBB         II       LL            LL
+                                      BB       BB        II       LL            LL
+                                     BB        BB       II       LL            LL
+                                    BB        BB       II       LL            LL
+                                   BBBBBBBBBBBB   IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+                                  BBBBBBBBBBB    IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.01.58 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+
