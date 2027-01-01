@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.flavours",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "Flavours of PL/I as modules: workstation, Enterprise PL/I on z/OS, PL/I (F)",
+ "version": "0.83",
+ "summary": "A flavour is an object of a class made from PlDialect. It says what its compiler and machine do where the language leaves it open: the greatest precisions, the bytes of FIXED BINARY, the order of the characters, the range of floats, and which statements it has at all. The engine has Enterprise PL/I rules on a workstation where nothing is given; the mainframe flavours are plugged in, as in the C and C++ interpreters. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "e = .PlEngine~new; e~dialect = .PlDialectEnterpriseZos~new, .PlDialectF~new or .PlDialectAs400~new. On the command line: --zos, --f, --as400. r[\"flavour\"] says which ran: workstation, enterprise-zos, f or as400. The AS/400 flavour has its own article, rexxmas-pl1.as400.",
+  "Every flavour answers name, maxFixedDec, maxFixedBin, byteOrder (LITTLE or BIG), floatMax, ebcdicRecords, subsetG, implicitDeclare, assignOverflowRaises, shortRecordRaises, fixedBinBits(p), collate(string), toRecord and fromRecord(string), detectedCode(condition, code), checkBuiltin(name, count) and checkStatement(node). To make a flavour: subclass PlDialect or one of its kin and override what differs.",
+  "workstation, class PlDialect: FIXED DECIMAL to 15 digits, FIXED BINARY to 31, ASCII order (digits before upper case before lower case), least byte first in records, FIXED BINARY(p) in 8, 16, 32 or 64 bits.",
+  "enterprise-zos, class PlDialectEnterpriseZos: the order of EBCDIC code page 037, so lower case comes before upper case and letters before digits ('A' < '1' is true); greatest byte first in records; floats to 7.2E+75. Strings are still held in ASCII: only their order is EBCDIC, so a record's bytes are ASCII characters.",
+  "f, class PlDialectF, made from the z/OS flavour: PL/I (F), the compiler of OS/360 that MVS 3.8j TK5 has. SELECT, LEAVE, ITERATE, the UNTIL and REPEAT options and DO FOREVER are refused as FLAVOUR with the way to write them instead; FIXED BINARY is 16 or 32 bits. It is there so that a program can be made ready for AlchemyOS3xx before it is sent there.",
+  "e~dialect~maxFixedDec = 31 does what LIMITS(FIXEDDEC(31)) does: declarations to 31 digits and intermediate results to 31.",
+  "checkStatement(node) answers \"\" or the reason why the flavour has not got the statement; it is asked once for each statement when its block is first entered.",
+  "PL/I (F) judged eight programs (rexxmas-pl1.limits): in this flavour ONCODE, LENGTH, INDEX and the other whole-number built-in functions are FIXED BINARY(15), so PUT LIST gives them nine places; ROUND keeps the scale of its argument; a declared CONDITION name is refused. The as400 flavour has FIXED BINARY(15) for the same functions, from its manual. Elsewhere they are FIXED BINARY(31). The list of what PL/I (F) lacks is from knowledge of the compilers and wants checking on the real one."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.83/src/PlDialect.cls",
+   "sha256": "b38a52409571acc16c12a44a2fd4d34d5c201cb75348901b5656811ffdf055de"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.83/src/PlEngine.cls",
+   "sha256": "d5f7984050d7fa44d3e604e8ae415746d9d95b34b435483c465e6a2f68e01327"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.limits"
+ ]
+}
