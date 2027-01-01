@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "as4.jdbc",
+ "sphere": "as400-platform",
+ "version": "0.1-dev70",
+ "title": "The system as SQL, and IBM's JDBC driver",
+ "section": "architecture",
+ "summary": "QSYS2 services and QCMDEXC in RUNSQL and As400SqlSession; STRHOSTSVR serves IBM's unchanged jt400 (seen with v21.0.7) at ports 449, 8476 and 8471",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "A service shows its caller what the command of the same matter shows him",
+  "Each statement of a program outside is a RUNSQL of its job: rights, locks, journal, log",
+  "The password is proved and not sent; a door that only asks a directory cannot serve it",
+  "A service is not joined with files",
+  "No column takes NULL",
+  "A message is believed only as far as it goes: rows, fields or bytes beyond its own length are refused with SQL0084. Up to dev34 a batch that claimed 22 million rows filled the memory"
+ ],
+ "procedure": [
+  "rexx as400.rex FOLDER serve, sign on, STRHOSTSVR",
+  "jdbc:as400://127.0.0.1;naming=sql;prompt=false",
+  "from ooRexx: examples/jt400.rex with BSF4ooRexx",
+  "in the laboratory: desk ports 449, 8476 and 8471 lead over the switch",
+  "in Rexx without Java: .As400SqlSession~new(job)~execute(sql, values)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev70/src/As400Services.cls",
+   "sha256": "1e9e5d121d420bf7149e04862279e33b43ba2d59aec0b584dd5edb50fbaeea58",
+   "claim": "services, session, SQLSTATE"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev70/src/As400Host.cls",
+   "sha256": "39be9b93bc9237d096c41a0f27a58206c36bb54f501af709171804ca8ce3f4d8",
+   "claim": "port mapper, sign on, messages"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev70/src/As400HostDatabase.cls",
+   "sha256": "d86b62945b3ad64cce00df621b265423047a58e594a046841119d2ba09a60d45",
+   "claim": "the database server"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev70/tests/test_host.rex",
+   "sha256": "acc8cf285ef18eb57e68ae326e4ea034ad864cc92a85b9f01f97136d0412dfb6",
+   "claim": "55 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev70/tests/jt400-messages.txt",
+   "sha256": "f477c295f3e830afbb81672dcbf316216da0688cd7330785308457ee522fc5bf",
+   "claim": "what the driver sent"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
