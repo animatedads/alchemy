@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE AGGREGATE */
+/* structures of other nesting in +: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 A, 2 B FIXED BIN(31) INIT(1), 2 C, 3 D FIXED BIN(31) INIT(2), 3 E FIXED BIN(31) INIT(3), 1 X, 2 P, 3 Q FIXED BIN(31), 3 R FIXED BIN(31), 2 S FIXED BIN(31); X = A + 1; PUT LIST(X);
+ END M;

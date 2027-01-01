@@ -1,0 +1,31 @@
+/*# flavour: zos */
+ /* the answers were worked out by a Python program first, and compared */
+ LOAN: PROC OPTIONS(MAIN);
+ /* an amortisation table, a savings account with daily interest, and the rate found by halving */
+ DCL (P, PAY, INT, PRIN, TOTI) FIXED DEC(11,2), R FIXED DEC(7,6), (M, N) FIXED BIN(15), F FLOAT DEC(16);
+ DCL 1 CASES(3) STATIC, 2 AMT FIXED DEC(11,2) INIT(10000, 250000, 999.99), 2 RATE FIXED DEC(5,3) INIT(7.250, 4.125, 19.900), 2 MON FIXED BIN(15) INIT(12, 24, 6);
+ DCL (I, D, D2, Y) FIXED BIN(31), BAL FIXED DEC(13,2), ACC FIXED DEC(15,6), LEAP BIT(1);
+ DCL 1 MOVE(5) STATIC, 2 DAY CHAR(8) INIT('20240115', '20240229', '20240301', '20240630', '20241231'), 2 SUM FIXED DEC(9,2) INIT(1000, 250.50, -400, 1200.25, 0);
+ DO I = 1 TO 3;
+   P = AMT(I); R = RATE(I) / 1200; N = MON(I);
+   F = R; F = P * F / (1 - (1 + F) ** (-N)); PAY = ROUND(DECIMAL(F, 15, 4), 2); TOTI = 0;
+   PUT SKIP EDIT('LOAN', P, ' AT', RATE(I), ' MONTHLY', PAY)(A, F(12,2), A, F(7,3), A, F(11,2));
+   DO M = 1 TO N;
+     INT = ROUND(P * R, 2); PRIN = PAY - INT;
+     IF M = N | PRIN > P THEN PRIN = P;
+     P = P - PRIN; TOTI = TOTI + INT;
+     IF M <= 2 | M = N THEN PUT SKIP EDIT(M, INT, PRIN, INT + PRIN, P)(F(4), 4 F(12,2));
+   END;
+   PUT SKIP EDIT('INTEREST PAID', TOTI)(A, F(12,2));
+ END;
+ BAL = 0; ACC = 0; D = DAYS(MOVE(1).DAY, 'YYYYMMDD');
+ PUT SKIP(2) LIST('SAVINGS AT 3.65 PER CENT');
+ DO I = 1 TO 5;
+   D2 = DAYS(MOVE(I).DAY, 'YYYYMMDD'); ACC = ACC + BAL * .0365 * DECIMAL(D2 - D, 5) / 366; D = D2; BAL = BAL + MOVE(I).SUM;
+   PUT SKIP EDIT(DAYSTODATE(D, 'DD.MM.YYYY'), MOVE(I).SUM, BAL, ACC)(A, F(11,2), F(12,2), F(14,6));
+ END;
+ BAL = BAL + ROUND(ACC, 2); PUT SKIP EDIT('WITH INTEREST', BAL)(A, F(12,2));
+ DO Y = 1900, 2000, 2024, 2026, 2100;
+   LEAP = MOD(Y,4) = 0 & (MOD(Y,100) ^= 0 | MOD(Y,400) = 0); PUT SKIP EDIT(Y, LEAP)(F(5), X(1), B);
+ END;
+ END LOAN;

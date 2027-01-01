@@ -1,0 +1,45 @@
+ /*# input: text_format.sysin */
+ /*# lrecl: 80 */
+ FMT: PROCEDURE OPTIONS(MAIN);
+   /* lines of 80 columns are read with A(80) and their words set out    */
+   /* again in lines of 24. It needs every input line to be a card: the  */
+   /* directive lrecl fills them up, as the zos and f flavours do.       */
+   DCL LINE CHAR(80) VAR;
+   DCL OUT CHAR(30) VAR INIT('');
+   DCL WORD CHAR(30) VAR;
+   DCL WIDTH FIXED BIN(15) INIT(24);
+   DCL (NWORDS, NLINES) FIXED BIN(15) INIT(0);
+   DCL EOF BIT(1) INIT('0'B);
+   DCL LONGEST CHAR(30) VAR INIT('');
+   ON ENDFILE(SYSIN) EOF = '1'B;
+   GET EDIT(LINE)(A(80));
+   DO WHILE(^EOF);
+     LINE = TRIM(LINE);
+     DO WHILE(LENGTH(LINE) > 0);
+       CALL NEXTWORD(LINE, WORD);
+       NWORDS = NWORDS + 1;
+       IF LENGTH(WORD) > LENGTH(LONGEST) THEN LONGEST = WORD;
+       IF LENGTH(OUT) + LENGTH(WORD) + 1 > WIDTH THEN CALL FLUSH;
+       IF LENGTH(OUT) = 0 THEN OUT = WORD;
+       ELSE OUT = OUT || ' ' || WORD;
+     END;
+     GET SKIP EDIT(LINE)(A(80));
+   END;
+   CALL FLUSH;
+   PUT SKIP(2) LIST(NWORDS, NLINES, LONGEST, UPPERCASE(SUBSTR(LONGEST, 1, 1)) || LOWERCASE(SUBSTR(LONGEST, 2)));
+ NEXTWORD: PROCEDURE(S, W);
+   DCL (S, W) CHAR(*) VAR;
+   DCL K FIXED BIN(15);
+   K = INDEX(S, ' ');
+   IF K = 0 THEN DO; W = S; S = ''; END;
+   ELSE DO; W = SUBSTR(S, 1, K - 1); S = TRIM(SUBSTR(S, K + 1)); END;
+ END NEXTWORD;
+ FLUSH: PROCEDURE;
+   DCL PAD FIXED BIN(15);
+   IF LENGTH(OUT) = 0 THEN RETURN;
+   NLINES = NLINES + 1;
+   PAD = WIDTH - LENGTH(OUT);
+   PUT SKIP EDIT('|', OUT, '|')(A, A(WIDTH), A);
+   OUT = '';
+ END FLUSH;
+ END FMT;

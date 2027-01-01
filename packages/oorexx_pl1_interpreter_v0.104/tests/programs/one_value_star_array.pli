@@ -1,0 +1,3 @@
+/*# expect: REFUSE ARGUMENTS */
+/* one value has no bounds to give to an array with * */
+ M: PROC OPTIONS(MAIN); CALL S(7); S: PROC(X); DCL X(*) FIXED BIN(31); PUT LIST(X); END S; END M;

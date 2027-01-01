@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE GOTO */
+ M: PROC OPTIONS(MAIN); DCL W LABEL;
+ BEGIN; W = Z; Z: ; END;
+ GO TO W;
+ END M;

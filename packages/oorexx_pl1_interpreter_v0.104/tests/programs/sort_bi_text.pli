@@ -1,0 +1,10 @@
+/*# flavour: zos */
+ /* a field of the form BI that holds characters sorts by the codes of this machine: the note SORT_BI_TEXT says so */
+ M: PROC OPTIONS(MAIN);
+ DCL RC FIXED BIN(31), N FIXED BIN(15) INIT(0), T(3) CHAR(2) INIT('1A', 'A1', 'b1');
+ CALL PLISRTD(' SORT FIELDS=(1,2,BI,A) ', ' RECORD TYPE=F,LENGTH=(2) ', 100000, RC, IN, OUT);
+ N = 0;
+ CALL PLISRTD(' SORT FIELDS=(1,2,CH,A) ', ' RECORD TYPE=F,LENGTH=(2) ', 100000, RC, IN, OUT);
+ IN: PROC RETURNS(CHAR(2)); N = N + 1; IF N > 3 THEN DO; CALL PLIRETC(8); RETURN('  '); END; CALL PLIRETC(12); RETURN(T(N)); END IN;
+ OUT: PROC(R); DCL R CHAR(2); PUT SKIP LIST(R); CALL PLIRETC(4); END OUT;
+ END M;
