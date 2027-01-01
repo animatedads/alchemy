@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# limits: dec31 bin63 */
+ /* IAND and IOR at the ends of FIXED BINARY(63) */
+ I: PROC OPTIONS(MAIN);
+ DCL (A, B, C) FIXED BIN(63);
+ A = -9223372036854775807 - 1; B = A + 5; C = IAND(A, B); PUT LIST(C); C = IOR(A, 1); PUT SKIP LIST(C); C = IAND(B, 7); PUT SKIP LIST(C); C = IEOR(A, -1); PUT SKIP LIST(C);
+ END I;

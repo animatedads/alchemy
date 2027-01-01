@@ -1,0 +1,9 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* no labels with a subscript (manual p. B-4) */
+   DECLARE I FIXED BINARY(15);
+   I = 1;
+   GO TO CASE(I);
+ CASE(1): I = 2;
+ END P;

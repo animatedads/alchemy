@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+ T: PROCEDURE OPTIONS(MAIN);
+ %DECLARE K FIXED; %K = 4;
+ %SELECT(K); %WHEN(1) N = 1; %END;
+ END T;
