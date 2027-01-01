@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.evidence",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "steel-cage",
+ "version": "0.1-dev16",
+ "title": "What was tested, and what is not there",
+ "summary": "tests/run_tests.sh: 108 checks: 12 of the cage, 20 of the cloud, 17 of machines from other packages, 14 of TCP, 18 of a ring of switches and of power, 12 of a pair of AlchemyOS4 with switchover, lost power and partition, 15 of the terminals. Then five solvers of the 3am match, the seal, the door and the console. Run as root and as an ordinary user. Deliberate faults in the cloud's join are caught. Outside the package, on 28 December: the machines of oorexx_steel_cage_machines v0.1-dev1 in the cage, a server started in the cloud, and ssh to it from a PC behind the router. NOT THERE: S/370, networks other than /24. The router can only be read (show ip interface, show ip route). The machines of oorexx_steel_cage_machines take addresses, not names, until their next version. The shared gateway of two switches (HSRP) carries no traffic of a PC in switch v3.5; Muse has mended it in v3.6.2, which this version uses; models/tagteam.cage tests it. The versions of all packages used are in bin/needs.txt. dev7: tests/pair.rex has 24 checks (HA7 the way home after a loss of power, HA8 the clerk's user, U1 a kind without users refuses the model); the whole suite passes; three planted faults, of which one was missed and showed that a grant in the code proved nothing, so it was taken out. MANIFEST.sha256 is true again; it had not been since dev1. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "The cloud and the switch are models. That something works here is no proof that it works at Cisco, AWS, Azure or IBM."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/run_tests.sh",
+   "sha256": "fdf4a841b770ad353c1814b818fc4a356773b6765f236e73bb5f12bae6dbf51d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/bin/needs.txt",
+   "sha256": "885473f910f6cd639f19a242f3b702f5e1df5d7255ddcf0cb8a4accd6cf99174"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/cloud.rex",
+   "sha256": "9a05ce34f7ca2e7c96017986a3eff4ec0b08fc6c7bf36f3d900b0eb1eebf0b65"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm"
+ ]
+}

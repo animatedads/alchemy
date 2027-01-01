@@ -1,0 +1,44 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.llm",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev16",
+ "title": "The door for LLMs",
+ "summary": "Three tools in src/door.json: type lines at a machine, pull or plug a cable, start again. bin/llm.rex MATCH MODEL HEADERFILE OUT DOLLARS rings a model up, stops at a limit of dollars or 40 turns, and writes a log and a report. The cage runs in a sealed process without key or network; the driver outside it lets curl read the key from a file and never holds it. The model gets the call, the plan of the network as it was drawn, and what a person there would see. MODEL stand-in needs no key and plays a file of lines. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "No real model has been through the door yet.",
+  "The door does not run where the cage cannot be sealed."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/Door.cls",
+   "sha256": "ed38c4db12bc541f53f5abb724f622a7e3a2b7117e17473566fafe5b79207594"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/door.json",
+   "sha256": "56340414123fbf6971b688e0192a285246d8efaa45f55168e023bbb55652b1c6"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/bin/llm.rex",
+   "sha256": "2e7924f0d4495a660d7c69ae07c97dda098774fdd9afccff4f5422257bf07bf2"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/bin/cagebox.rex",
+   "sha256": "ff608e08f81a552eadbc28d6a0d5d39332cca28a81a2585617c0898f3af6bc9e"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.evidence"
+ ]
+}
