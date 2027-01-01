@@ -1,0 +1,3 @@
+C<int,char> c{std::make_tuple(1,'a')}; std::cout<<std::get<1>(c.fs); ||| template<class... T> struct C{ std::tuple<T...> fs; };
+C<int,char> c(1,'a'); std::cout<<std::get<1>(c.fs); ||| template<class... T> struct C{ std::tuple<T...> fs; C(T... a):fs(a...){} };
+C<int,char> c; std::get<0>(c.fs)=4; std::cout<<std::get<0>(c.fs)<<std::tuple_size_v<decltype(c.fs)>; ||| template<class... T> struct C{ std::tuple<T...> fs{}; };

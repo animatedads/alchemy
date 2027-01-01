@@ -1,0 +1,3 @@
+#include <numeric>
+#include <set>
+template<class T,class C=std::less<T>> bool lt(T a,T b,C c=C()){ return c(a,b); } int main(){ std::cout<<lt(1,2)<<lt(2,1)<<lt(1,2,std::greater<int>())<<std::plus<int>()(2,3)<<" "; std::vector<int> v{1,2,3}; std::cout<<std::accumulate(v.begin(),v.end(),1,std::multiplies<int>())<<" "; std::string s; s.append(3,(char)65).append("xyz",2).append(std::string("hello"),1,2); std::cout<<s<<" "; std::set<int> t; t={3,1,3}; std::cout<<t.size(); std::vector<double> d; d={1,2}; std::cout<<d[0]/2; std::map<int,int> m; m={{1,2},{3,4}}; std::cout<<m[3]; const std::pair<int,const char*> a[]={{1,"one"},{2,"two"}}; for(auto& [n,w]:a) std::cout<<n<<w; return 0; }

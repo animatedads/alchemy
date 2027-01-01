@@ -1,0 +1,2 @@
+ int add(int a, int b) { return a + b; } int mul(int a, int b) { return a * b; }
+int main(){ using Op = int (*)(int, int); Op ops[] = {add, mul}; typedef int (*Fn)(int, int); Fn one = mul; std::array<Op, 2> arr{add, mul}; std::vector<Op> v{mul, add}; std::map<char, Op> m{{'+', add}, {'*', mul}}; std::cout << ops[1](2, 3) << one(2, 2) << arr[0](1, 1) << v[0](3, 3) << m['*'](4, 5) << '\n'; return 0; }
