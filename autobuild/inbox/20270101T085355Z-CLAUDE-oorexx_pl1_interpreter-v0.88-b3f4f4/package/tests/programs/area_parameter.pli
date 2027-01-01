@@ -1,0 +1,6 @@
+/* an area and an offset passed to a procedure by reference: 42 */
+P: PROC OPTIONS(MAIN);
+ DCL A AREA(100), Q OFFSET(A), V FIXED BIN(31) BASED(Q);
+ CALL F(A, Q); PUT SKIP LIST(Q->V);
+ F: PROC(X, O); DCL X AREA(100), O OFFSET(X); ALLOCATE V IN(X) SET(O); O->V = 42; END F;
+END P;
