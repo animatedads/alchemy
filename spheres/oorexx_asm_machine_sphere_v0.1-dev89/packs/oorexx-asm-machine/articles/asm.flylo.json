@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "asm.flylo",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev89",
+ "title": "ILE RPG for the Flylo programs: keys that are expressions, %LOOKUP, %PARMS, LEAVESR, long names, NOMAIN, bigger fields and programs",
+ "section": "start",
+ "summary": "Since 0.1-dev46, Tom Dyer's order through the AS/400 platform (REQ-00016375): what still stopped flylo-green on 0.1-dev45. The author did not have the Flylo sources; the tests are programs of the same shape.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "SETLL *START file and SETLL *END file",
+  "LEAVESR, free and fixed form: to the ENDSR of the subroutine",
+  "A key list takes literals and expressions: CHAIN (flight : %TRIM(seat)) PAXL1; a key without brackets can be an expression",
+  "%PARMS, and OPTIONS(*NOPASS) for a parameter in the DCL-PI of the program; every parameter behind one with *NOPASS has it too",
+  "%LOOKUP(value : array : start : count): the index of the first equal element, or 0; outside of the array is status 121",
+  "Names of more than 14 characters get a short name for the columns: the first 10 characters, # and a number. A refusal says the name as written; a listing and a frozen state show the short one",
+  "A field of a file can be longer than 10 characters with its PREFIX",
+  "CTL-OPT NOMAIN: a source of procedures only is made; as a program it ends at once",
+  "A field of characters that stands alone has up to 32,767 bytes; a joined string too",
+  "An array of more than 32,767 bytes stands alone, begins with blanks or zeros, and is used element by element; the whole of it in an operation is refused by name",
+  "Not in it: VARCHAR with DIM; EXTPROC of something outside of the source; VALUE and OPTIONS on a parameter of a called program; RENAME, INFDS, (E), %KDS (READPE came with 0.1-dev61)",
+  "Not checked against IBM's compiler"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_flylo.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/src/IbmRpgFree.cls",
+   "sha256": "e791a7980de7e5075c4b68ffc748e118f78612b507fd62d8cae7d7aaaca38ff2",
+   "claim": "RpgFreeForm: keyOf, parts, short, shortName, statement"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/src/IbmRpg.cls",
+   "sha256": "1ae81ae66e32f992a0115e7b0e7a2c78070d65b73e7c1b041d7d46e7e97eb0de",
+   "claim": "RpgTranslator: xLookup, xBif (%PARMS), key, finish (LEAVESR), declarations, emit"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/tests/test_rpg4_flylo.rex",
+   "sha256": "da143c44961458c0def93500a33aea2d92a230ed94062dde5b8e0c604f9a76ed",
+   "claim": "35 checks in 0.1-dev46"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
