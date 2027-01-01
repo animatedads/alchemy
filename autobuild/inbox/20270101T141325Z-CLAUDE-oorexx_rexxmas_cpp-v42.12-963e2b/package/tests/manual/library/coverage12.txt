@@ -1,0 +1,32 @@
+std::mutex m; std::condition_variable c; std::unique_lock<std::mutex> l(m); std::cout<<(c.wait_for(l,std::chrono::milliseconds(1))==std::cv_status::timeout);
+std::mutex m; std::condition_variable c; bool ok=false; std::thread t([&]{ std::lock_guard<std::mutex> g(m); ok=true; c.notify_one(); }); { std::unique_lock<std::mutex> l(m); std::cout<<c.wait_for(l,std::chrono::seconds(5),[&]{return ok;}); } t.join();
+std::mutex m; std::condition_variable c; std::unique_lock<std::mutex> l(m); std::cout<<c.wait_for(l,std::chrono::milliseconds(5),[]{return false;});
+std::stop_source s; auto t=s.get_token(); std::cout<<t.stop_requested()<<t.stop_possible(); s.request_stop(); std::cout<<t.stop_requested()<<s.stop_requested();
+std::stop_source s; std::stop_callback cb(s.get_token(),[]{std::cout<<"cb";}); std::cout<<"a"; s.request_stop(); std::cout<<"b";
+auto f=[](int x){return x*1.5;}; std::cout<<std::is_invocable_r_v<double,decltype(f),int><<std::is_invocable_r_v<std::string,decltype(f),int><<std::is_invocable_r_v<void,decltype(f),int>;
+int x; auto* p=(unsigned char*)&x; p[0]=1; p[1]=p[2]=p[3]=0; std::cout<<x;
+int x; auto* p=reinterpret_cast<unsigned char*>(&x); for(int i=0;i<4;++i) p[i]=i; std::cout<<x;
+double d; double e=2.5; auto* p=(unsigned char*)&d; auto* q=(const unsigned char*)&e; for(size_t i=0;i<sizeof d;++i) p[i]=q[i]; std::cout<<d;
+char b[16]; std::strncpy(b,"hello",sizeof b); std::cout<<b<<(int)b[9];
+try{ std::vector<int> v; v.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::string s="abc"; s.substr(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::map<int,int> m; m.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::optional<int> o; o.value(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::variant<int,char> v=1; std::get<char>(v); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::any a=1; std::any_cast<char>(a); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::array<int,2> a{}; a.at(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::string s="abc"; s.at(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::function<void()> f; f(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::bitset<4> b("12"); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::weak_ptr<int> w; std::shared_ptr<int> s(w); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::deque<int> d(2); d.at(2); }catch(const std::out_of_range& e){ std::cout<<e.what(); }
+try{ std::promise<int> p; auto f=p.get_future(); p.set_value(1); p.set_value(2); }catch(const std::future_error& e){ std::cout<<e.what(); }
+try{ std::string s; s.reserve(1); s.erase(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::string s="ab"; s.insert(5,"x"); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::vector<int> v; v.reserve(v.max_size()+1); }catch(const std::length_error& e){ std::cout<<e.what(); }
+std::cout<<std::format("{:%H:%M:%S}",std::chrono::seconds(3725));
+std::cout<<std::format("{:%M:%S}",std::chrono::milliseconds(61500));
+Col<int,char,double> c; c.put(3); c.put('x'); std::cout<<std::get<std::vector<int>>(c.t)[0]<<std::get<std::vector<char>>(c.t)[0]; ||| template<class... A> struct Col{ std::tuple<std::vector<A>...> t; template<class T> void put(T x){ std::get<std::vector<T>>(t).push_back(x); } };
+std::cout<<Idx<char,int,char>::v; ||| template<class T,class... A> struct Idx; template<class T,class... A> struct Idx<T,T,A...>{ static constexpr int v=0; }; template<class T,class H,class... A> struct Idx<T,H,A...>{ static constexpr int v=1+Idx<T,A...>::v; };
+std::cout<<All<std::is_integral,int,char>::v<<All<std::is_integral,int,double>::v; ||| template<template<class> class P,class... A> struct All{ static constexpr bool v=(P<A>::value&&...); };
+Multi<A,B> m; m.a(); m.b(); ||| struct A{void a(){std::cout<<"a";}}; struct B{void b(){std::cout<<"b";}}; template<class... T> struct Multi:T...{};

@@ -1,0 +1,1 @@
+class Big{ std::string d; public: Big(std::string s):d(s){ std::reverse(d.begin(),d.end()); } std::string str() const { return std::string(d.rbegin(),d.rend()); } std::string raw() const { return d; } }; int main(){ Big a("120"); std::cout<<a.raw()<<" "<<a.str(); return 0; }
