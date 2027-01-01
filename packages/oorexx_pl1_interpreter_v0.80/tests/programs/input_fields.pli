@@ -1,0 +1,18 @@
+/*# flavour: zos */
+ /* what F, E and B take and refuse; the codes 603, 606 and 609 are of GET STRING */
+ M: PROC OPTIONS(MAIN);
+ DCL D FIXED DEC(7,2), N FIXED BIN(15) INIT(0), B BIT(8) VAR, T(9) CHAR(7) INIT('       ','  12.5 ','1E2    ','101B   ','1 2    ','12.5+2 ','125E1  ','1.2.3  ','A12    ');
+ ON CONVERSION BEGIN; PUT EDIT(' CODE', ONCODE(), ' CHAR ', ONCHAR())(A, F(4), A, A); GOTO NEXT; END;
+ DO N = 1 TO 18;
+   PUT SKIP EDIT(N)(F(2));
+   D = 7;
+   IF N <= 9 THEN DO; GET STRING(T(N)) EDIT(D)(F(7,1)); PUT EDIT(' F ', D)(A, F(8,2)); END;
+   ELSE DO; GET STRING(T(N-9)) EDIT(D)(E(7,1)); PUT EDIT(' E ', D)(A, F(8,2)); END;
+   NEXT:
+ END;
+ GET STRING('12') EDIT(D, N)(F(0), F(2)); PUT SKIP LIST(D, N);      /* a width of 0 assigns nothing */
+ N = 99; 
+ ON CONVERSION BEGIN; PUT SKIP LIST(ONCODE(), '<' || ONCHAR() || '>'); GOTO LAST; END;
+ GET STRING(' 1 01 ') EDIT(B)(B(6));
+ LAST: PUT SKIP LIST('LAST');
+ END M;
