@@ -1,0 +1,25 @@
+
+A START BETWEEN TWO KEYS           : OK        0       / OK
+BACK FROM A KEY THAT IS NOT THERE  :  13  80 81        / 13 80 81
+FORWARD FROM IT                    : OK A020   0       / A020
+THE PROGRAM CHANGED RIDFLD         : OK B010   0       / B010
+THE OTHER DIRECTION                : OK B010   0       / B010 AGAIN
+ONE BACK                           : OK A030   0       / A030
+RIDFLD CHANGED, BACK               : OK A010   0       / A010
+BEFORE THE FIRST                   :  20  90 0F        / 20 90 0F
+A KEY BEHIND THE LAST              :  13  80 81        / 13 80 81
+RESETBR AT ALL HIGH                : OK A010   0       / OK
+THE LAST RECORD                    : OK B020   0       / B020
+GENERIC START                      : OK B020   0       / OK
+THE FIRST WITH B                   : OK B010   0       / B010
+CHANGED BEHIND THE GENERIC PART    : OK B020   0       / B020
+THE GENERIC PART CHANGED           : OK A010   0       / A010
+A LONGER GENERIC KEY               : OK A030   0       / A030
+BACK IN A GENERIC BROWSE           :  16  24 08        / 16 24 08
+CUT TO A030WA OF       10          :  22  11 E1        / 22 11 E1, A030WA OF 10
+KEYLENGTH 3, NOT GENERIC           :  16  26 08        / 16 26 08
+GENERIC WITH THE WHOLE KEY         :  16  25 08        / 16 25 08
+GENERIC WITH -1                    :  16  42 08        / 16 42 08
+REWRITE WITH ANOTHER KEY           :  21 110 02        / 21 110 02
+NO SUCH QUEUE                      :  44   0 02        / 44 0 02
+--- task 1, transaction POSN, key ENTER

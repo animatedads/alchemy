@@ -1,0 +1,9 @@
+ /*# flavour: zos */
+ /* ASSERT raises ASSERTION; the program goes on behind the statement when the ON-unit comes back */
+ A: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31) INIT(4), S CHAR(5) INIT('abc');
+ ON ASSERTION PUT SKIP LIST(ONCODE(), '<' || ONTEXT() || '>', '<' || ONACTUAL() || '>', '<' || ONEXPECTED() || '>', ONOPERATOR());
+ ASSERT TRUE(I = 4); ASSERT TRUE(I = 5); ASSERT FALSE(I = 4) TEXT('I is ' || TRIM(I)); ASSERT COMPARE(S, 'abc'); ASSERT COMPARE(S, 'abd'); ASSERT COMPARE(I, 4, 'LT') TEXT('less'); ASSERT COMPARE(I, 4, 'le');
+ ASSERT UNREACHABLE; ASSERT UNREACHABLE TEXT('no'); SIGNAL ASSERTION;
+ PUT SKIP LIST('END', '<' || ONTEXT() || '>');
+ END A;

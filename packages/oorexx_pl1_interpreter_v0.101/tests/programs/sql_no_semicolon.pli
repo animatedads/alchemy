@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/*# says: runs into another EXEC */
+ M: PROC OPTIONS(MAIN); EXEC SQL INCLUDE SQLCA;
+ EXEC SQL DELETE FROM T
+ EXEC SQL COMMIT;
+ END M;

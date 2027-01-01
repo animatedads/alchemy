@@ -1,0 +1,49 @@
+/*# flavour: f */
+/*# ebcdic: 1 */
+/*# regional: F=6,5,4 */
+/* generated; a model apart from the interpreter worked out every answer */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD KEYED ENV(F(8) REGIONAL(3)), 1 C, 2 T CHAR(4), 2 N FIXED BIN(31), K CHAR(6), EOF BIT(1);
+ ON KEY(F) PUT SKIP EDIT('KEY', ONCODE)(A, F(3)); ON ENDFILE(F) EOF = '1'B;
+ OPEN FILE(F) DIRECT OUTPUT;
+ T = 'cd'; N = 1;
+ WRITE FILE(F) FROM(C) KEYFROM('PQ  xy00000003');
+ T = 'cd'; N = 2;
+ WRITE FILE(F) FROM(C) KEYFROM('J   00000001');
+ T = 'wxyz'; N = 3;
+ WRITE FILE(F) FROM(C) KEYFROM('AB  00000001');
+ T = 'cd'; N = 4;
+ WRITE FILE(F) FROM(C) KEYFROM('AB  xy00000000');
+ T = 'cd'; N = 5;
+ WRITE FILE(F) FROM(C) KEYFROM('J   00000003');
+ T = 'cd'; N = 6;
+ WRITE FILE(F) FROM(C) KEYFROM('PQ  xy00000001');
+ T = 'wxyz'; N = 7;
+ WRITE FILE(F) FROM(C) KEYFROM('J   0       ');
+ T = 'ab'; N = 8;
+ WRITE FILE(F) FROM(C) KEYFROM('KLMN3       ');
+ T = 'wxyz'; N = 9;
+ WRITE FILE(F) FROM(C) KEYFROM('FGHIxy00000006');
+ T = 'x'; N = 10;
+ WRITE FILE(F) FROM(C) KEYFROM('FGHI00000000');
+ T = 'ab'; N = 11;
+ WRITE FILE(F) FROM(C) KEYFROM('AB  00000001');
+ T = 'cd'; N = 12;
+ WRITE FILE(F) FROM(C) KEYFROM('PQ  00000001');
+ CLOSE FILE(F);
+ OPEN FILE(F) DIRECT INPUT;
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('PQ  00000000'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('KLMN       0'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('CDEABCDEFGHX'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('KLMN00000001'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('1'); PUT SKIP EDIT(T, N)(A, F(6));
+ CLOSE FILE(F);
+ OPEN FILE(F) DIRECT INPUT;
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('AB  xy00000005'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('PQ  2       '); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('PQ  00000003'); PUT SKIP EDIT(T, N)(A, F(6));
+ T = 'none'; N = 0; READ FILE(F) INTO(C) KEY('3'); PUT SKIP EDIT(T, N)(A, F(6));
+ CLOSE FILE(F);
+ OPEN FILE(F) SEQUENTIAL INPUT;
+ EOF = '0'B; READ FILE(F) IGNORE(2); IF ^EOF THEN READ FILE(F) INTO(C) KEYTO(K); DO WHILE(^EOF); PUT SKIP EDIT('<', K, '>', T, N)(4 A, F(6)); READ FILE(F) INTO(C) KEYTO(K); END;
+ CLOSE FILE(F);
+ END M;

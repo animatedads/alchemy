@@ -1,0 +1,5 @@
+/*# expect: REFUSE ARGUMENTS */
+/* the constant bound is not that of the argument */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) VALUE(2), A(3) FIXED BIN(31) INIT(1,2,3); CALL S(A); S: PROC(X); DCL X(N) FIXED BIN(31); PUT LIST(X); END S;
+ END M;

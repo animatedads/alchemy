@@ -1,0 +1,5 @@
+/*# expect: REFUSE CICS_NO_INPUT */
+/*# cics: cics_empty.cics */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS RECEIVE INTO(X); EXEC CICS RECEIVE INTO(X);
+ END M;

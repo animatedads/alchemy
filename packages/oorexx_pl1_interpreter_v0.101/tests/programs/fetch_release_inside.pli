@@ -1,0 +1,8 @@
+/*# fetch: Y=fetch_releaser.mod */
+/*# expect: REFUSE UNSUPPORTED */
+/* RELEASE must not be executed in a fetched procedure */
+P: PROC OPTIONS(MAIN);
+ DCL Y ENTRY;
+ FETCH Y;
+ CALL Y;
+END P;
