@@ -1,0 +1,1 @@
+int main(){ std::map<std::string,int> m; m["a"]=m.size(); m["b"]=m.size(); std::cout<<m["a"]<<m["b"]; int a[4]={0}; int i=0; a[i++]=i; std::cout<<a[0]<<i; std::vector<int> v{5,6}; int k=0; v[k]=k=1; std::cout<<v[0]<<v[1]; int x=3; x+=x++; std::cout<<x; return 0; }
