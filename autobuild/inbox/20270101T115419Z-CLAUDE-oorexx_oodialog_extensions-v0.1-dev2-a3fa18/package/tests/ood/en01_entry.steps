@@ -1,0 +1,61 @@
+# en01_entry: numbers and dates as people type them, the keys, what is refused, saving.  The page and Qt, as it is.
+# The names of the days are of 2027: nothing here depends on the clock.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=Save
+sleep 500
+# the price is needed and empty
+click .ood-dlg button >> text=Save
+wait .ood-static >> text=Price has to be filled in.
+shot en_1
+fill .ood-dlg input >> nth=1 => 1,5
+press Tab
+wait .ood-static >> text=Price cannot be read for certain
+fill .ood-dlg input >> nth=1 => 1,234.5
+press Tab
+sleep 400
+wait .ood-static >> text=In all 3,703.50 GBP
+click .ood-dlg input >> nth=0
+press ArrowUp
+sleep 300
+press ArrowUp
+sleep 300
+fill .ood-dlg input >> nth=0 => 2000
+press Tab
+wait .ood-static >> text=Quantity has to be 1000 or less.
+fill .ood-dlg input >> nth=0 => 12
+press Tab
+sleep 400
+fill .ood-dlg input >> nth=2 => 31/2/2027
+press Tab
+wait .ood-static >> text=Needed by is no day: February 2027 has 28 days.
+shot en_2
+click .ood-dlg button >> text=Save
+sleep 500
+fill .ood-dlg input >> nth=2 => 31/1/27
+press Tab
+sleep 400
+click .ood-dlg input >> nth=2
+press PageUp
+sleep 300
+press ArrowUp
+sleep 300
+click .ood-dlg button >> text=Save
+sleep 500
+shot en_3
+# the calendar: OK takes the day it shows, which is the field's
+click .ood-dlg button >> text=...
+wait .ood-title >> text=Needed by
+sleep 400
+click .ood-dlg:has(.ood-title:has-text("Needed by")) button >> text=OK
+sleep 500
+click .ood-dlg button >> text=Save
+sleep 500
+# the calendar: no date
+click .ood-dlg button >> text=...
+wait .ood-title >> text=Needed by
+sleep 400
+shot en_4
+click .ood-dlg:has(.ood-title:has-text("Needed by")) button >> text=No date
+sleep 500
+click .ood-dlg button >> text=Save
+sleep 500
+click .ood-dlg button >> text=Close
