@@ -1,0 +1,14 @@
+PC: ping -c 1 WEB
+PC: ssh WEB hostname
+PC: ssh user@STUDIO hostname
+PC: ssh NOBODY hostname
+PC: ping -c 1 NOBODY
+STUDIO: ping -c 1 WEB
+STUDIO: ssh user@LEDGER "uname -s"
+LEDGER: ping -c 1 PC
+LEDGER: ssh user@web hostname
+OFFICE: (Test-NetConnection WEB -Port 22).TcpTestSucceeded
+OFFICE: (Test-NetConnection STUDIO -Port 22).TcpTestSucceeded
+OFFICE: (Test-NetConnection NOBODY -Port 22).TcpTestSucceeded
+PC: host WEB
+quit
