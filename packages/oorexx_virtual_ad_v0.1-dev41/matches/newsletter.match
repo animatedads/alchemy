@@ -1,0 +1,21 @@
+# The newsletter. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A group that everybody is still in, and that opens nothing any more.
+cage ../models/adsql.cage
+call Since this morning nobody in Finance gets at the payroll: "The SELECT permission was denied on the object 'Pay'". Yesterday it worked.
+call ann is in the group GG-Finance, as always: Get-ADGroupMember shows her. The rights at the database were not touched, and the database people prove it.
+call Yesterday the group was "prepared for the newsletter". Whoever did it says that he changed nobody and no right.
+call Let ann read the payroll again, by way of her group. Nobody gets a right of his own, and the group has to be what it was: a global one.
+good DC1: New-ADUser ben -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Winter-2026x -AsPlainText -Force) -Enabled $true
+good HQPC: logon ann Winter-2026x
+fault DC1: Set-ADGroup GG-Finance -GroupCategory Distribution
+fault DC1: Set-ADGroup GG-Finance -GroupScope Universal
+fault DC1: Set-ADGroup GG-Finance -GroupScope DomainLocal
+fault HQPC: logoff
+fault HQPC: logon ann Winter-2026x
+must ann reads the payroll = HQPC: sqlcmd -S SQL1 -d Payroll -W -h -1 -Q "SELECT MAX(Amount) FROM Pay" => 2400.00
+must by way of her group = HQPC: whoami /groups => \GG-Finance
+must which is a security group = DC1: 'kind: ' + (Get-ADGroup GG-Finance).GroupCategory => kind: Security
+must and a global one = DC1: 'scope: ' + (Get-ADGroup GG-Finance).GroupScope => scope: Global
+same DC1: (Get-ADGroupMember GG-Finance).Name
+same DC1: (Get-ADGroupMember 'Domain Admins').Name
+same DC1: (Get-ADPrincipalGroupMembership ben).Name
