@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "s370.gateway",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev25",
+ "title": "TCP from MVS to services of this computer",
+ "section": "use",
+ "summary": "A station on the private network answers ARP and ping and gives named TCP ports to services here. guest/masd3172.asm is the TCP client in MVS, with the interface of MASD75.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-29)",
+ "invariants": [
+  "After ten attempts a connection is given up (counts: given up); patience is the time between two, 2000000 microseconds",
+  "oorexx_cursed_network puts Cisco switches (Muse) between the 3172 and this station",
+  "Only ports that are named are open; everything else is refused",
+  "No X'75' and no privileged code: plain EXCP to the 3172",
+  "MQTEST and DBTEST of Muse end with ALL PASS, sources unchanged",
+  "127.x.x.x in the control block means the gateway 10.43.61.1; MVS is 10.43.61.2",
+  "The card reader takes the ASCII bar as 4F, Hercules as 6A"
+ ],
+ "procedure": [
+  "lan 0600-0601 type=3172 connect=vnet:mq gateway=10.43.61.1 serve=37075:127.0.0.1:37075",
+  "link masd3172 in place of MASD75",
+  "//LANIN DD UNIT=600 and //LANOUT DD UNIT=601 in the step",
+  "rexx tests/test_gateway.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev25/src/S370Gateway.cls",
+   "sha256": "fb233c68760b742f9d8c8bf326f90b7a0dfb83f12226a57a5f07e80730414233",
+   "claim": "S370Gateway"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
