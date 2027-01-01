@@ -1,0 +1,33 @@
+ns System.TypeInitializationException: The type initializer for 'Ns.A' threw an exception. <- System.FormatException: The input string 'q' was not in a correct format. <- 
+nested System.TypeInitializationException: The type initializer for 'Inner' threw an exception. <- System.FormatException: The input string 'q' was not in a correct format. <- 
+gen nested System.TypeInitializationException: The type initializer for 'In' threw an exception. <- System.FormatException: The input string 'q' was not in a correct format. <- 
+boom System.TypeInitializationException: The type initializer for 'Boom' threw an exception. <- System.Exception: one <- 
+log in;fin;
+deep System.TypeInitializationException: The type initializer for 'Deep' threw an exception. <- System.TypeInitializationException: The type initializer for 'Boom' threw an exception. <- System.Exception: one <- 
+deep2 System.TypeInitializationException: The type initializer for 'Deep' threw an exception. <- System.TypeInitializationException: The type initializer for 'Boom' threw an exception. <- System.Exception: one <- 
+log in;fin;
+self 3
+log in;fin;caught;
+same True
+name Inner
+new deep System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. <- System.TypeInitializationException: The type initializer for 'Boom' threw an exception. <- System.Exception: one <- 
+nest System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. <- System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. <- System.TypeInitializationException: The type initializer for 'Boom' threw an exception. <- System.Exception: one <- 
+finally fc
+abs System.MissingMethodException: Cannot dynamically create an instance of type 'Abs'. Reason: Cannot create an abstract class. <- 
+priv System.MissingMethodException: No parameterless constructor defined for type 'Priv'. <- 
+iface System.MissingMethodException: Cannot dynamically create an instance of type 'IFace'. Reason: Cannot create an instance of an interface. <- 
+str System.MissingMethodException: Cannot dynamically create an instance of type 'System.String'. Reason: Uninitialized Strings cannot be created. <- 
+obj System.Object
+arr System.MissingMethodException: Cannot dynamically create an instance of type 'System.Int32[]'. Reason: Type is not supported. <- 
+t abs System.MissingMethodException: Cannot dynamically create an instance of type 'Abs'. Reason: Cannot create an abstract class. <- 
+t int 0
+t list 0
+t str System.MissingMethodException: Cannot dynamically create an instance of type 'System.String'. Reason: Uninitialized Strings cannot be created. <- 
+t priv System.MissingMethodException: No parameterless constructor defined for type 'Priv'. <- 
+t date 01/01/0001 00:00:00
+ctor System.Reflection.TargetInvocationException: m
+ ---> System.Exception: i
+   --- End of inner exception stack trace ---
+ctor2 System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. <- System.Exception: i <- 
+ctor3 System.TypeInitializationException: The type initializer for 'Foo' threw an exception. <- System.Exception: i <- 
+ctor4 System.MissingMethodException: Attempted to access a missing method. <- System.MissingMemberException: x <- System.MissingMethodException: Method 'C.M' not found. <- System.MissingFieldException: Attempted to access a non-existing field. <- 
