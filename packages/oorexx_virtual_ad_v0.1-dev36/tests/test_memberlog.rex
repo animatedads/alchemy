@@ -1,0 +1,36 @@
+/* test_memberlog.rex MODEL FOLDER - the security log of a PC and of a server:
+   who signed on, how, and who was refused. Architecture: Tom Dyer.
+   Code: Claude (Opus 5.6), 1 Jan 2027. */
+parse arg model root .
+t = .AdTest~new("memberlog"); call SysMkDir root; c = .SteelCage~fromFile(model, root); .local~cageOf = c; boss = "logon Administrator Lab-Admin-1"
+/* at the keyboard */
+c~do("HQPC: logon ann Wrong-1x"); c~do("HQPC: logon nobody1 Wrong-1x"); c~do("HQPC: logon ann Winter-2026x")
+t~has(log("HQPC", "4624"), "unauthorized operation", "ann may not read it"); c~do("HQPC:" boss)
+t~is(log("HQPC", "4624", "5 6 8 9 10 18"), "Administrator SHOP 2 User32 Kerberos 127.0.0.1 | ann SHOP 2 User32 Kerberos 127.0.0.1", "two came in, the last one first")
+t~is(log("HQPC", "4625", "5 7 9 10"), "nobody1 0xc000006d 0xc0000064 2 | ann 0xc000006d 0xc000006a 2", "two did not: one has no such name, one the wrong password")
+t~is(c~do("HQPC: (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 1).Properties[4].Value"), c~do("DC1: (Get-ADUser Administrator).SID")~makeArray("0a"x)~lastItem~strip, "the SID is that of the directory")
+t~is(c~do("HQPC: (Get-WinEvent -LogName Security -MaxEvents 1).MachineName"), "HQPC", "the log of this machine"); t~is(c~do("HQPC: @(Get-WinEvent -LogName Security -ComputerName DC1 | Where-Object { $_.Id -eq 4624 }).Count"), "0", "the controller's log is another one")
+c~do("DC1: Disable-ADAccount ann"); c~do("HQPC: logon ann Winter-2026x"); c~do("DC1: Enable-ADAccount ann"); c~do("HQPC:" boss); t~is(log("HQPC", "4625", "5 7 9")~word(3), "0xc0000072", "a disabled account")
+/* with stored credentials */
+c~do("DC1: Stop-Service NTDS"); c~do("HQPC:" boss); t~is(log("HQPC", "4624", "4 5 8")~subWord(1, 3), "- Administrator 11", "type 11, and nobody there who knows the SID"); c~do("DC1: Start-Service NTDS"); c~do("HQPC:" boss)
+/* over the network */
+t~is(c~do("HQPC: Invoke-Command -ComputerName SRV1 { hostname }"), "SRV1", "a guest at the server"); c~do("SRV1:" boss); t~is(log("SRV1", "4624", "5 8 9 11 18"), "Administrator 2 User32 SRV1 127.0.0.1 | Administrator 3 Kerberos - 10.0.10.50", "type 3, and whence he came")
+c~do("HQPC: logon ann Winter-2026x"); t~has(c~do("HQPC: Invoke-Command -ComputerName SRV1 { hostname }"), "denied", "ann may not work there"); t~is(log("SRV1", "4624", "5 8")~subWord(1, 2), "ann 3", "but the logon itself was good")
+/* the database: by its name with Kerberos, by its address with NTLM */
+c~do('HQPC: sqlcmd -S SQL1 -d Payroll -Q "SELECT 1"'); c~do('HQPC: sqlcmd -S 10.0.10.80 -d Payroll -Q "SELECT 1"'); c~do("SRV1:" boss)
+r = c~do("SRV1: Invoke-Command -ComputerName SQL1 { Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} | ForEach-Object { $_.Properties[5].Value + ' ' + $_.Properties[8].Value + ' ' + $_.Properties[10].Value } }")~translate("|", "0a"x)
+t~is(r~strip("B", "|")~changeStr("0d"x, ""), "Administrator 3 Kerberos|ann 3 NTLM|ann 3 Kerberos", "read at the server itself, through remoting")
+/* putting the lab back, clearing */
+lab = c~thing("HQPC")~lab; m = c~thing("HQPC")~client; n = m~log~string; f = lab~freeze; r = m~logon("Administrator", "Lab-Admin-1"); t~is(m~log~string <> n, 1, "one more"); lab~thaw(f); t~is(m~log~string, n, "the lab put back: the log too")
+c~do("HQPC:" boss); c~do("HQPC: Clear-EventLog -LogName Security"); t~is(c~do("HQPC: @(Get-WinEvent -LogName Security).Id"), "1102", "cleared, and that is written"); t~is(log("HQPC", "1102", "1"), "Administrator", "with the name")
+c~do("HQPC: restart"); c~do("HQPC:" boss); t~is(c~do("HQPC: (Get-WinEvent -LogName Security).Id")~translate(" ", "0a"x), "4624 1102", "a restart keeps the log")
+exit t~finish
+/* the fields NUMBERS of every event ID at PC, the last one first */
+::routine log
+  use strict arg pc, id, fields = "5"
+  x = ""; do f over fields~makeArray(" "); x = x "+ ' ' + $_.Properties["f"].Value"; end
+  r = .cageOf~do(pc": Get-WinEvent -FilterHashtable @{LogName='Security'; Id="id"} | ForEach-Object { ''" x "}")
+  out = ""; do l over r~makeArray("0a"x); if l~strip <> "" then out = out "|" l~strip; end
+  return out~strip~substr(3)
+::requires "Match.cls"
+::requires "AdTest.cls"
