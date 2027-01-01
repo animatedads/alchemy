@@ -1,0 +1,17 @@
+WEB: hostname
+IBMC: create-instance NEW1 back 10.3.1.30 plant az-a vsi
+WEB: ping -c 1 10.3.1.30 > /dev/null && echo up
+WEB: ssh user@10.3.1.30 "hostname; whoami"
+WEB: ssh user@10.3.1.30
+WEB: echo made > here.txt; ls; hostname
+WEB: exit
+WEB: hostname; ls
+OFFICE: (Test-NetConnection 10.3.1.30 -Port 22).TcpTestSucceeded
+OFFICE: [pscustomobject]@{Server="NEW1";Port=22} | Format-List
+OFFICE: Test-NetConnection 10.3.1.30 -Port 3306 | Select-Object RemotePort,TcpTestSucceeded
+IBMC: sg-delete-rule plant in tcp 10.0.10.0/24 22
+WEB: ssh user@10.3.1.30 hostname
+WEB: ping -c 1 10.3.1.30 > /dev/null && echo still up
+rematch
+WEB: ssh user@10.3.1.30 hostname
+quit
