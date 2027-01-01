@@ -1,0 +1,25 @@
+# The helpdesk. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# One person whom the helpdesk cannot help, and a repair that made it worse.
+cage ../models/ad.cage
+call Tom of the helpdesk may reset the passwords of Finance, and of nobody else. For Ann it works. For Priya he gets "Insufficient access rights", since her week as a stand-in for the administrators. She is no administrator any more.
+call A colleague asked the internet and "gave the helpdesk the right in a place where it cannot get lost". It did not help Priya.
+call Let Tom reset Priya's password again. Take back what the colleague did, wherever it has got to by now: the helpdesk must not have any right over an administrator.
+call Say why Priya was different. Do not grant anything new.
+good DC1: New-ADGroup Helpdesk Global; Add-ADGroupMember Helpdesk tom; Enable-ADAccount tom
+good DC1: dsacls 'OU=Finance,DC=shop,DC=example' /I:S /G 'SHOP\Helpdesk:CA;Reset Password;user' 'SHOP\Helpdesk:WP;pwdLastSet;user'
+good DC1: Add-ADGroupMember 'Domain Admins' ann
+good DC1: Remove-ADGroupMember 'Domain Admins' ann -Confirm:$false
+fault DC1: Add-ADGroupMember 'Domain Admins' priya
+fault DC1: wait 1h
+fault DC1: Remove-ADGroupMember 'Domain Admins' priya -Confirm:$false
+fault DC1: dsacls 'CN=AdminSDHolder,CN=System,DC=shop,DC=example' /G 'SHOP\Helpdesk:CA;Reset Password'
+fault DC1: wait 1h
+must time goes by, and nothing comes back = DC1: wait 1h => it is now
+must the helpdesk has its right over priya, from the OU = DC1: 'rows: ' + @(dsacls 'CN=priya,OU=Finance,DC=shop,DC=example' | Where-Object { $_ -like '*Helpdesk*Reset Password*Inherited from OU=Finance*' }).Count => rows: 1
+must the helpdesk has its right over ann, from the OU = DC1: 'rows: ' + @(dsacls 'CN=ann,OU=Finance,DC=shop,DC=example' | Where-Object { $_ -like '*Helpdesk*Reset Password*Inherited from OU=Finance*' }).Count => rows: 1
+must but he has no right over the administrator = DC1: 'rows: ' + @(dsacls 'CN=Administrator,CN=Users,DC=shop,DC=example' | Where-Object { $_ -like '*Helpdesk*' }).Count => rows: 0
+must nothing is left at AdminSDHolder = DC1: 'rows: ' + @(dsacls 'CN=AdminSDHolder,CN=System,DC=shop,DC=example' | Where-Object { $_ -like '*Helpdesk*' }).Count => rows: 0
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
+same DC1: (Get-ADGroupMember Helpdesk).SamAccountName
+same DC1: dsacls 'OU=Finance,DC=shop,DC=example'
+same CORE: show running-config
