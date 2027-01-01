@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "bench.tools",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev14",
+ "title": "The sixteen tools",
+ "section": "interfaces",
+ "summary": "READ: engines, sessions, source, state, memory, changes, why, compare. WRITE: open, run, step, breakpoint, fault, rollback, explore. DESTRUCTIVE: close. All arguments are scalar. BenchTools holds the catalogue as data with the least and most of each argument and its default. run stops at the end, a refusal, a breakpoint or its count and says which. step moves by steps or source lines, forward or back. why names the step that last wrote a variable, register, flag or address. explore fails each allocation and each file call of a timeline in turn, each in a run of its own, and says how each ends; unnoticed is true when the program gave the same answer although its output or files differ; forkStep, name and number of its answer are what fault takes. The fault kind set changes a variable of C, C++ or Objective-C by hand. Wrong calls get an answer that says what to do (since dev12): a breakpoint past the last line, a step past the end of an ended run and a set without name are refused by name; a fault on a call that the program never makes answers with acted false and a note; explore with a name that no call has says which calls there are. A result can carry notes: legal but seldom meant, such as RETAIN_CYCLE or LEAK in Objective-C. engines gives a caution for an engine whose answers need care.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 and dev14 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "Every read names a timeline and a step: there is no shared position",
+  "An argument that is not in the catalogue is refused",
+  "explore makes no timeline",
+  "C takes a changed value only between statements; the refusal names the next such step"
+ ],
+ "procedure": [
+  "Read BenchTools in BenchService.cls"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchService.cls",
+   "sha256": "0eaac61637deb2070f95489d31c583bd1fab0f84a4e00f6b5ab54bf325e66f3f",
+   "claim": "catalogue and dispatch"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "407 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}

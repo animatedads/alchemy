@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "bench.platforms",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev14",
+ "title": "What a C or C++ program is run as",
+ "section": "interfaces",
+ "summary": "open takes platform: linux (when nothing is said), ibmi, aix64 or aix32. engines gives a note for each. aix32 has long and pointers of 4 bytes, both AIX platforms are big-endian, and char has no sign on IBM i and AIX. For C, ibmi is only the macros of ILE C and its char; sizes and byte order stay those of Linux. Characters are ASCII on all. The platform is part of the session and of its recipe. It is one of the interpreters' own flavours (CDialectAix, CDialectIle, CppDialectOpenXlAix, CppDialectIle), used with its defaults.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 and dev14 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "A platform is not a machine: no AIX or IBM i system call is there",
+  "The chips and Objective-C have no choice of platform"
+ ],
+ "procedure": [
+  "open engine c source platform.c platform aix32",
+  "run, then state: 4 4 0 1 1"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/examples/platform.c",
+   "sha256": "05c7264f150cc4dae30202d221601d82fa3a2b7a6407d25de42aa294325a5707",
+   "claim": "the example"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchSource.cls",
+   "sha256": "f77d71c4e3b4b7eb42c189ef82c096ced02d8dc8195ab23a394dfbdea64ad756",
+   "claim": "the notes"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "407 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
