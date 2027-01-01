@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "sd.cobolstep",
+ "sphere": "screen-designer",
+ "version": "0.1-dev28",
+ "title": "Step for ANS COBOL on MVS",
+ "section": "rpg",
+ "summary": "Since 0.1-dev28 a .cob that ran on MVS can be walked statement by statement, both ways and into the programs it calls. IKFCBL00 has no trace by statement, so the first Step compiles and runs a copy with a DISPLAY of the place and a PERFORM of a paragraph of EXHIBIT CHANGED NAMED before every statement (CobolTrace.cls). COBOL verbs are reserved words, so they can be found without a parser. The member itself is not touched. After an abend the walk ends at the statement that failed.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "IKFCBL00 ends with IKF6005I-D COMPILER ERROR at EXHIBIT CHANGED with an odd number of subscripted fields: table elements use plain EXHIBIT.",
+  "Fields of a file record and of linkage that is not handed over are not touched: they may have no storage yet.",
+  "EXIT, and a GO TO that ALTER changes, must stay alone in their paragraph and get no mark.",
+  "A program with DECLARATIVES, NOTE, SORT or MERGE is refused.",
+  "CHECK of PL/I (F) was tried for the same and given up: its lines break into the program's own, and an array not yet filled stopped the program."
+ ],
+ "procedure": [
+  "Run the .cob with AOS_HOME, AOS_VOLUMES and AOS_WORK set.",
+  "Step: start, +1, -1, or a line number."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev28/plugins/rpg/CobolTrace.cls",
+   "sha256": "7c34704fa7ae2212a6f871960400bbe40b0381dfd358b90c7cfc925d1d26260a",
+   "claim": "the copy and the walk"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev28/plugins/rpg/ExecTrace.cls",
+   "sha256": "c323f969d31b0208f6be5ad6b4aea614e986c60c8a4b55b1b7dfa0027611a9ea",
+   "claim": "the session that the view steps in"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev28/tests/t21_cobolstep.rex",
+   "sha256": "4a06244a8d8f9489f27884b5ca7aa343bc2484eb8143b6e7260ef8af26923fb3",
+   "claim": "27 checks with MVS"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev28/tests/os3/STEPS.cob",
+   "sha256": "ef28aee1dbb9564bbc8057b5822a766347b79d508beb11641d57e399e5370d3e",
+   "claim": "the program that says its own values"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
