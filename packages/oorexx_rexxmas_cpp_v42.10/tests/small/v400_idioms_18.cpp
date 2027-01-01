@@ -1,0 +1,2 @@
+ struct P { int n; int val() const { return n; } }; template <class It> int sum(It b, It e) { int s = 0; while (b != e) { s += b->val(); ++b; } return s; }
+int main(){ std::vector<P> v{{1},{2}}; auto show = [](std::vector<P>::const_iterator b, std::vector<P>::const_iterator e) { int s = 0; for (; b != e; ++b) s += b->val(); return s; }; std::cout << show(v.begin(), v.end()) << sum(v.begin(), v.end()) << '\n'; return 0; }

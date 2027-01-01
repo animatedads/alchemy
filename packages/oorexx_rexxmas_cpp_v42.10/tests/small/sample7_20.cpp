@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("ff 17 true 0 42"); int a, b; bool c, d; int e; in >> std::hex >> a >> std::oct >> b >> std::boolalpha >> c >> std::noboolalpha >> d >> std::dec >> e; std::cout << a << b << c << d << e << in.eof(); return 0; }

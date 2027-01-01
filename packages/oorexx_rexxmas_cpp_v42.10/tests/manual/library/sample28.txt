@@ -1,0 +1,7 @@
+M m{{1,2},{3,4}}; std::cout<<m.r<<m.c; ||| struct M{ size_t r,c; M(std::initializer_list<std::initializer_list<int>> l):r(l.size()),c(l.begin()->size()){} };
+M m{{1,2},{3,4}}; ||| struct M{ M(std::initializer_list<std::initializer_list<int>> l){ std::cout<<l.begin()->size(); } };
+f({{1,2},{3}}); ||| void f(std::initializer_list<std::initializer_list<int>> l){ auto p=l.begin(); std::cout<<p->size()<<(*p).size()<<(p+1)->size(); for(auto& r:l) std::cout<<r.size(); }
+std::initializer_list<std::vector<int>> l{{1},{2,3}}; std::cout<<l.begin()->size();
+std::vector<std::vector<int>> v{{1},{2,3}}; std::cout<<v.begin()->size();
+f({{1,2},{3}}); ||| void f(std::initializer_list<std::initializer_list<int>> l){ auto p=l.begin(); std::cout<<(*p).size()<<(p+1)->size()<<p[0].size(); for(auto& r:l) for(int x:r) std::cout<<x; }
+G g{{1,2},{3,4,5}}; std::cout<<g.n; ||| struct G{ size_t n=0; std::vector<int> d; G(std::initializer_list<std::initializer_list<int>> l){ for(auto& r:l){ n+=r.size(); d.insert(d.end(),r.begin(),r.end()); } std::cout<<l.begin()->begin()[0]<<d.back(); } };
