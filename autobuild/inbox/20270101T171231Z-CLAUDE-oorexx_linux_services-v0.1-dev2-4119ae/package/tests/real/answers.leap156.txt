@@ -1,0 +1,409 @@
+# What the programs of openSUSE Leap 15.6 said; written by record.py on 1 January 2027. Do not edit.
+# apache2 2.4.58-150600.3.2, bind 9.18.24-150600.1.5, openssh-server 9.6p1-150600.4.2, cronie 1.5.7-150400.84.3.1, sudo 1.9.15p5-150600.1.2, docker 24.0.7_ce-150000.198.2
+=== apache rewrite
+--- file /etc/apache2/conf.d/p.conf
+<VirtualHost *:80>
+ServerName s
+RewriteEngine On
+</VirtualHost>
+--- command start_apache2 -t
+--- status 1
+AH00526: Syntax error on line 3 of /etc/apache2/conf.d/p.conf:
+Invalid command 'RewriteEngine', perhaps misspelled or defined by a module not included in the server configuration
+=== apache unclosed
+--- file /etc/apache2/conf.d/p.conf
+<Directory /srv/private>
+  Require ip 10.0.0.0/8
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: /etc/apache2/conf.d/p.conf:1: <Directory> was not closed.
+=== apache wrong end
+--- file /etc/apache2/conf.d/p.conf
+<Directory /srv/private>
+</VirtualHost>
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 2 of /etc/apache2/conf.d/p.conf: Expected </Directory> but saw </VirtualHost>
+=== apache end alone
+--- file /etc/apache2/conf.d/p.conf
+</VirtualHost>
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: </VirtualHost> without matching <VirtualHost> section
+=== apache options
+--- file /etc/apache2/conf.d/p.conf
+<Directory /srv>
+Options Indexes +FollowSymLinks
+</Directory>
+--- command start_apache2 -t
+--- status 1
+AH00526: Syntax error on line 2 of /etc/apache2/conf.d/p.conf:
+Either all Options must start with + or -, or no Option may.
+=== apache illegal option
+--- file /etc/apache2/conf.d/p.conf
+<Directory /srv>
+Options Foo
+</Directory>
+--- command start_apache2 -t
+--- status 1
+AH00526: Syntax error on line 2 of /etc/apache2/conf.d/p.conf:
+Illegal option Foo
+=== apache load
+--- file /etc/apache2/conf.d/p.conf
+LoadModule x_module /usr/lib64/httpd/modules/mod_x.so
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: Cannot load /usr/lib64/httpd/modules/mod_x.so into server: /usr/lib64/httpd/modules/mod_x.so: cannot open shared object file: No such file or directory
+=== apache include
+--- file /etc/apache2/conf.d/p.conf
+Include /etc/httpd/x.conf
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: Could not open configuration file /etc/httpd/x.conf: No such file or directory
+=== apache include glob
+--- file /etc/apache2/conf.d/p.conf
+Include /etc/httpd/*.conf
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: Include/IncludeOptional: Could not open directory /etc/httpd: No such file or directory
+=== apache docroot
+--- file /etc/apache2/conf.d/p.conf
+DocumentRoot /nope
+--- command start_apache2 -t
+--- status 1
+AH00526: Syntax error on line 1 of /etc/apache2/conf.d/p.conf:
+DocumentRoot '/nope' is not a directory, or is not readable
+=== apache docroot of a site
+--- file /etc/apache2/conf.d/p.conf
+<VirtualHost *:80>
+DocumentRoot /nope
+</VirtualHost>
+--- command start_apache2 -t
+--- status 0
+AH00112: Warning: DocumentRoot [/nope] does not exist
+Syntax OK
+=== apache user
+--- file /etc/apache2/conf.d/p.conf
+User apache
+--- command start_apache2 -t
+--- status 1
+AH00543: httpd-prefork: bad user name apache
+=== apache well
+--- file /etc/apache2/conf.d/p.conf
+ServerTokens Prod
+--- command start_apache2 -t
+--- status 0
+Syntax OK
+=== bind semicolon
+--- file /etc/named.conf
+options {
+	listen-on-v6 { any; };
+	recursion yes
+	allow-query { any; };
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:4: missing ';' before 'allow-query'
+=== bind after a block
+--- file /etc/named.conf
+options {
+	listen-on-v6 { any; }
+	recursion yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:3: missing ';' before 'recursion'
+=== bind unknown
+--- file /etc/named.conf
+options {
+	foo yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:2: unknown option 'foo'
+=== bind option outside
+--- file /etc/named.conf
+recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/named.conf:1: unknown option 'recursion'
+=== bind end of file
+--- file /etc/named.conf
+options {
+	recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/named.conf:3: '}' expected near end of file
+=== bind brace too many
+--- file /etc/named.conf
+options {
+	recursion yes;
+};
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:4: syntax error near '}'
+=== bind dnssec-enable
+--- file /etc/named.conf
+options {
+	dnssec-enable yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:2: option 'dnssec-enable' no longer exists
+=== bind include
+--- file /etc/named.conf
+include "/nope.conf";
+--- command named-checkconf
+--- status 1
+/etc/named.conf:1: parsing failed: file not found
+=== bind zone twice
+--- file /etc/named.conf
+zone "a.com" { type master; file "x"; };
+zone "a.com" { type master; file "x"; };
+--- command named-checkconf
+--- status 1
+/etc/named.conf:2: zone 'a.com': already exists previous definition: /etc/named.conf:1
+=== zone cname
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+www IN CNAME a.com.
+www IN TXT x
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_master_load: /root/z:6: www.a.com: CNAME and other data
+zone a.com/IN: loading from master file /root/z failed: CNAME and other data
+zone a.com/IN: not loaded due to errors.
+=== zone no soa
+--- file /root/z
+$TTL 3600
+@ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has 0 SOA records
+zone a.com/IN: not loaded due to errors.
+=== zone no ns
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has no NS records
+zone a.com/IN: not loaded due to errors.
+=== zone bad address
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.444
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_rdata_fromtext: /root/z:4: near '1.2.3.444': bad dotted quad
+zone a.com/IN: loading from master file /root/z failed: bad dotted quad
+zone a.com/IN: not loaded due to errors.
+=== zone bad type
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+x IN FOO y
+--- command named-checkzone a.com /root/z
+--- status 1
+/root/z:5: unknown RR type 'FOO'
+zone a.com/IN: loading from master file /root/z failed: unknown class/type
+zone a.com/IN: not loaded due to errors.
+=== zone no file
+--- file -
+--- command named-checkzone a.com /root/nofile
+--- status 1
+zone a.com/IN: loading from master file /root/nofile failed: file not found
+zone a.com/IN: not loaded due to errors.
+=== sshd bad option
+--- file /etc/ssh/sshd_config
+PermitRootLogon no
+UsePAM yes
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config: line 1: Bad configuration option: PermitRootLogon
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== sshd Protocol
+--- file /etc/ssh/sshd_config
+Protocol 2
+--- command sshd -t
+--- status 0
+=== sshd UsePrivilegeSeparation
+--- file /etc/ssh/sshd_config
+UsePrivilegeSeparation yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option UsePrivilegeSeparation
+=== sshd RSAAuthentication
+--- file /etc/ssh/sshd_config
+RSAAuthentication yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option RSAAuthentication
+=== sshd KeyRegenerationInterval
+--- file /etc/ssh/sshd_config
+KeyRegenerationInterval 3600
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option KeyRegenerationInterval
+=== sshd bad value
+--- file /etc/ssh/sshd_config
+PermitRootLogin maybe
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: unsupported option "maybe".
+=== sshd no value
+--- file /etc/ssh/sshd_config
+PasswordAuthentication
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: no argument after keyword "PasswordAuthentication"
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== cron bad minute
+--- file /root/t
+61 * * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad minute
+Invalid crontab file, can't install.
+=== cron bad hour
+--- file /root/t
+1 25 * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad hour
+Invalid crontab file, can't install.
+=== cron bad day
+--- file /root/t
+1 * 32 * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad day-of-month
+Invalid crontab file, can't install.
+=== cron bad month
+--- file /root/t
+1 * * foo * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad month
+Invalid crontab file, can't install.
+=== cron bad weekday
+--- file /root/t
+1 * * * 8 true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad day-of-week
+Invalid crontab file, can't install.
+=== cron no command
+--- file /root/t
+1 * * * *
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad command
+Invalid crontab file, can't install.
+=== cron no newline
+--- file /root/t
+1 * * * * true<no newline>
+--- command crontab /root/t
+--- status 1
+"/root/t":1: premature EOF
+Invalid crontab file, can't install.
+=== cron bad word
+--- file /root/t
+@never true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad time specifier
+Invalid crontab file, can't install.
+=== apache group other
+--- file /etc/apache2/conf.d/p.conf
+Group www-data
+--- command start_apache2 -t
+--- status 1
+AH00544: httpd-prefork: bad group name www-data
+=== apache certificate
+--- file /etc/apache2/conf.d/p.conf
+<VirtualHost *:8443>
+SSLEngine on
+SSLCertificateFile /nope.pem
+</VirtualHost>
+--- command start_apache2 -t
+--- status 1
+AH00526: Syntax error on line 3 of /etc/apache2/conf.d/p.conf:
+SSLCertificateFile: file '/nope.pem' does not exist or is empty
+=== apache user www-data
+--- file /etc/apache2/conf.d/p.conf
+User www-data
+--- command start_apache2 -t
+--- status 1
+AH00543: httpd-prefork: bad user name www-data
+=== apache include debian
+--- file /etc/apache2/conf.d/p.conf
+Include /etc/apache2/mods-enabled/*.load
+--- command start_apache2 -t
+--- status 1
+httpd-prefork: Syntax error on line 210 of /etc/apache2/httpd.conf: Syntax error on line 119 of /etc/apache2/default-server.conf: Syntax error on line 1 of /etc/apache2/conf.d/p.conf: Include/IncludeOptional: Could not open directory /etc/apache2/mods-enabled: No such file or directory
+=== sudo syntax
+--- file /etc/sudoers.d/t
+backup ALL NOPASSWD
+--- command visudo -c
+--- status 1
+/etc/sudoers.d/t:1:12: syntax error
+backup ALL NOPASSWD
+           ^~~~~~~~
+=== sudo three words
+--- file /etc/sudoers.d/t
+backup ALL NOPASSWD ALL
+--- command visudo -c
+--- status 1
+/etc/sudoers.d/t:1:12: syntax error
+backup ALL NOPASSWD ALL
+           ^~~~~~~~
+=== dockerd comma
+--- file /etc/docker/daemon.json
+{
+  "log-driver": "json-file",
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: invalid character '}' looking for beginning of object key string
+=== dockerd key
+--- file /etc/docker/daemon.json
+{
+  "log-drivers": "json-file"
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: the following directives don't match any configuration option: log-drivers
+=== dockerd brace
+--- file /etc/docker/daemon.json
+{
+  "debug": true
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: unexpected end of JSON input
+=== dockerd word
+--- file /etc/docker/daemon.json
+{
+  "debug": yes
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: invalid character 'y' looking for beginning of value
+=== dockerd well
+--- file /etc/docker/daemon.json
+{
+  "debug": true
+}
+--- command dockerd --validate
+--- status 0
+configuration OK

@@ -1,0 +1,180 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_linux_services",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LINUX_SERVICES_CONFIGS": "${REPO_ROOT}/packages/oorexx_linux_genuine_configs_v0.1-dev2/configs"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${PACKAGE_ROOT}/tests",
+        "${REPO_ROOT}/packages/oorexx_steel_cage_machines_v0.1-dev58/src",
+        "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.6.2/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_units_v0.1-dev4/rexx",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "the-script-of-a-few-changes",
+      "argv": [
+        "rexx",
+        "tests/test_script.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "recorder-tools-genuine-files",
+      "argv": [
+        "rexx",
+        "tests/test_box.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "the-words-of-the-real-programs",
+      "argv": [
+        "rexx",
+        "tests/test_real_words.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "case-and-conditions-as-bash",
+      "argv": [
+        "rexx",
+        "tests/test_shell.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "a-server-on-the-switch",
+      "argv": [
+        "rexx",
+        "tests/test_switch.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "every-fault-and-its-route",
+      "argv": [
+        "rexx",
+        "tests/test_faults.rex"
+      ],
+      "timeout_seconds": 1200
+    },
+    {
+      "name": "pam-stacks-as-libpam",
+      "argv": [
+        "rexx",
+        "tests/test_pam_stacks.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "authselect-byte-for-byte",
+      "argv": [
+        "rexx",
+        "tests/test_authselect.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "who-may-do-what-to-files",
+      "argv": [
+        "rexx",
+        "tests/test_rights.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "selinux-and-its-cures",
+      "argv": [
+        "rexx",
+        "tests/test_selinux.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "labels-as-matchpathcon",
+      "argv": [
+        "rexx",
+        "tests/test_labels.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "servers-in-a-steel-cage",
+      "argv": [
+        "sh",
+        "tests/test_cage.sh"
+      ],
+      "timeout_seconds": 600,
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src",
+            "${PACKAGE_ROOT}/tests",
+            "${REPO_ROOT}/packages/oorexx_steel_cage_machines_v0.1-dev58/src",
+            "${REPO_ROOT}/packages/oorexx_steel_cage_v0.1-dev10/src",
+            "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.6.2/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+            "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_cloud_emulator_v1.5.1/src",
+            "${REPO_ROOT}/packages/oorexx_as400_platform_v0.1-dev76/src",
+            "${REPO_ROOT}/packages/nosqlserver_v0.94-dev19/src",
+            "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.1/src",
+            "${REPO_ROOT}/packages/oorexx_asm_machine_v0.1-dev59/src",
+            "${REPO_ROOT}/packages/oorexx_pl1_interpreter_v0.61/src",
+            "${REPO_ROOT}/packages/oorexx_screen_designer_v0.1-dev10/plugins/screens",
+            "${REPO_ROOT}/packages/oorexx_oodialog_designer_v0.84/src",
+            "${REPO_ROOT}/packages/oorexx_terminal_machine_v0.22-candidate27/src",
+            "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev15/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+            "${REPO_ROOT}/packages/oorexx_text_extender_v0.1-dev1/src",
+            "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev24-zoning2/src",
+            "${REPO_ROOT}/packages/oorexx_ldap_identity_v0.1-dev9",
+            "${REPO_ROOT}/packages/oorexx_imap_v0.1-dev23/src",
+            "${REPO_ROOT}/packages/oorexx_smtp_secure_stack_v0.1-dev9.2",
+            "${REPO_ROOT}/packages/oorexx_crypto_auth/src",
+            "${REPO_ROOT}/packages/oorexx_slam_decision_v0.24",
+            "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+            "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+            "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.59/tests",
+            "${REPO_ROOT}/packages/oorexx_units_v0.1-dev4/rexx",
+            "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src"
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_linux_services_v0.1-dev2"
+    }
+  }
+}

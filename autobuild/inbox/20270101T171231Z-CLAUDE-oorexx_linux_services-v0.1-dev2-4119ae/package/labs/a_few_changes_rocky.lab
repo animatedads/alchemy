@@ -1,0 +1,5 @@
+# The same script on the system it was written for: a Rocky Linux 9, which is Red Hat Enterprise Linux 9 built again.
+machine  web02
+system   rocky9
+nice     pam ldap ssh sudo apache bind mysql docker selinux cron
+run      ../examples/a_few_changes.sh as /root/a_few_changes.sh

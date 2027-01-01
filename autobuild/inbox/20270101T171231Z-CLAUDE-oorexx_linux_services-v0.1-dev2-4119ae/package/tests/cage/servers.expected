@@ -1,0 +1,32 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> Connection to 10.0.10.60 80 port [tcp/http] succeeded!
+cage> admin
+cage> Listen 80
+cage> Job for apache2.service failed because the control process exited with error code.
+See "systemctl status apache2.service" and "journalctl -xeu apache2.service" for details.
+cage> nc: connect to 10.0.10.60 port 80 (tcp) failed: Connection refused
+cage> failed
+cage> /etc/bind/named.conf.options:25: missing ';' before 'querylog'
+cage> * named.service - BIND Domain Name Server
+     Loaded: loaded (/usr/lib/systemd/system/named.service; enabled)
+     Active: failed (Result: exit-code)
+
+named.service: Started named.service - BIND Domain Name Server.
+named.service: /etc/bind/named.conf.options:25: missing ';' before 'querylog'
+named.service: named.service: Failed with result 'exit-code'.
+named.service: Failed to start named.service - BIND Domain Name Server.
+cage> 1. BROKEN apache.port-twice: (98)Address already in use: AH00072: make_sock: could not bind to address 80 (also in /etc/apache2/listen.conf line 19)
+   people see:  The web sites of this machine do not answer after the next start.
+   the line:    /etc/apache2/listen.conf line 33: Listen 80
+   done by:     step 3, typed at the prompt: sudo tee -a /etc/apache2/listen.conf (as admin)
+   what it did: changed /etc/apache2/listen.conf, 0 line(s) out, 1 in
+               + Listen 80
+   before:      the file of apache2 2.4.58-150600.3.2
+cage> step 3, typed at the prompt: sudo tee -a /etc/apache2/listen.conf
+  changed /etc/apache2/listen.conf
+   + Listen 80
+cage> nc: connect to 10.0.10.62 port 80 (tcp) failed: Connection refused
+cage> unconfined_u:object_r:admin_home_t:s0 /etc/httpd/conf.d/hardening.conf
+cage> Relabeled /etc/httpd/conf.d/hardening.conf from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:httpd_config_t:s0
+cage> 
+cage> Connection to 10.0.10.62 80 port [tcp/http] succeeded!
