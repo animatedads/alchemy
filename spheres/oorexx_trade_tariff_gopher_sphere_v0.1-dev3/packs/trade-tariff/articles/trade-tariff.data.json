@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "trade-tariff.data",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "trade-tariff",
+ "version": "0.1-dev3",
+ "title": "The data and its traps",
+ "summary": "Tariff v4.0.1697 as it is on 1 January 2027, under the Open Government Licence v3.0. The ready-made report leaves out everything that starts later, so that part is put together from the raw tables. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "The report gives as the end of a code the first day without it, but as the end of a measure its last day.",
+  "A zero duty is written as #NA in the raw component table.",
+  "A measure, and a membership of a country group, has versions; the last one counts, also when it is a deletion.",
+  "A quota can end while its measures do not say so."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_trade_tariff_v0.1-dev4.zip",
+   "sha256": "e908d5d9b44a3275a897bdfe9e6fde211a81335428061344d1bd126cf9e4c39b"
+  }
+ ],
+ "related": [
+  "trade-tariff.details",
+  "trade-tariff.renew"
+ ]
+}
