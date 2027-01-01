@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.files",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "The genuine files: where they come from and how a package is installed",
+ "summary": "oorexx_linux_genuine_configs has the configuration files of 77 packages as the distributions ship them. tools/fetch_configs.rex follows the archive's own chain: the signature of the index, the SHA-256 of the package list, the checksum of each package. What does not verify is not kept. GenuineConfigs in oorexx_linux_services puts a package on the machine and does what its install script does, without running it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "configs/lock.txt has for each package version, URL and SHA-256, and for each file mode and SHA-256. Lines 'holds' name the programs, PAM modules and Apache modules of a package; so the machine knows that pam_google_authenticator.so is not there.",
+  "rexx tools/fetch_configs.rex --check compares the archives with the lock and changes nothing.",
+  "The set is found by the environment variable LINUX_SERVICES_CONFIGS (the folder configs), else beside the package.",
+  "Shipped oddities that the report names: openSUSE ships PermitRootLogin yes, and an AppArmor profile for Apache that allows everything (/** mrwlkix). Its sudoers lets everybody do everything as long as 'Defaults targetpw' stands. Debian ships an AppArmor file for MariaDB that is empty on purpose. Debian and Ubuntu ship Options Indexes for /var/www.",
+  "apparmor.service has ExecStop=/bin/true on all three: stopping it unloads nothing. The loss comes at the next boot, when the unit is disabled.",
+  "To add a package: its name in configs/sources.txt, run the script, and if its install script makes files, a method after_NAME in GenuineConfigs.cls."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev1.zip",
+   "sha256": "a6954e5af4945ef3b5c182fac1a4ee9b3c066bc03a8fe61e1909bd70c47946de"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev1.zip",
+   "sha256": "9e6c4213edac1160d9ab8a0a396c87cc929e06c38015eeb1d0703a696e3afd95"
+  }
+ ],
+ "related": [
+  "linux-services.start",
+  "linux-services.limits"
+ ],
+ "version": "0.1"
+}

@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.route",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "The route: how a fault is led back to the line of the script that did it",
+ "summary": "RecordingExec is the shell with a recorder. Each simple command of each script is a step: script, line, user, status, standard error, and the scripts that called it. After each step every file is compared with what it was; each line of a file keeps the step that wrote it. A finding names a file and a line; the ledger names the step. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "stepFor(finding) asks in this order: the step that the finding carries; the last change that took out a text that should be there (sought); the step that wrote the line; the last change of the file; the last change of anything that the subsystem reads.",
+  "Shipped means: the same finding was there at begin (the baseline). It does not mean that the line is an old one. In the sudoers case the dangerous line is the distribution's, and the step is the one that removed 'Defaults targetpw'.",
+  "The history of a line goes with it through cp, mv, install and sed -i. sed -i on a link (conf-enabled/x.conf) makes a file of it, as the real one does, and the step says so.",
+  "A service runs with what it read when it started. A fault in its files is reported as 'at the next start of UNIT'. server~reboot starts everything again and returns what did not start.",
+  "A change that no file shows (aa-teardown) puts its step into the finding: f~steps~append(ledger~current).",
+  "Words on the machine: server~report(only, shipped), server~history(path), server~ledger~steps."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev1.zip",
+   "sha256": "a6954e5af4945ef3b5c182fac1a4ee9b3c066bc03a8fe61e1909bd70c47946de"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev1.zip",
+   "sha256": "9e6c4213edac1160d9ab8a0a396c87cc929e06c38015eeb1d0703a696e3afd95"
+  }
+ ],
+ "related": [
+  "linux-services.start",
+  "linux-services.faults"
+ ],
+ "version": "0.1"
+}

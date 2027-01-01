@@ -1,0 +1,30 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.cage",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "A server on the virtual switch and in a Steel Cage",
+ "summary": "ServerMachine is a CageMachine whose world is a LinuxServer. room~server(card, words) makes one; in a drawing the line is: server NAME ip vlan n port n WORDS, after 'uses CageMachines.cls' and 'uses CageServers.cls'. The ports of the card follow the services, so the other machines see what a script did. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "Words: 'openSUSE Leap 15.6. Nice pam ssh apache. Naughty docker comma.' Without Nice: pam ssh sudo cron.",
+  "Apache's ports come from its Listen lines; MySQL's port is open only when bind-address is not the machine itself; Docker's when it listens on tcp without TLS.",
+  "ssh from another machine is let in only if sshd_config and the PAM stack let the account in. Passwords are not asked: the account is taken to know its own.",
+  "At the cage's prompt: NAME: !report and NAME: !history PATH are for the bench and do not reach the shell.",
+  "Tested with oorexx_steel_cage v0.1-dev8: tests/cage/servers.*."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev1.zip",
+   "sha256": "a6954e5af4945ef3b5c182fac1a4ee9b3c066bc03a8fe61e1909bd70c47946de"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev1.zip",
+   "sha256": "9e6c4213edac1160d9ab8a0a396c87cc929e06c38015eeb1d0703a696e3afd95"
+  }
+ ],
+ "related": [
+  "linux-services.start"
+ ],
+ "version": "0.1"
+}
