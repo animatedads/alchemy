@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ std::ofstream out; std::cout << out.is_open(); out.open("s6_f.txt"); std::cout << out.is_open(); out << "a b\n"; out.close(); std::cout << out.is_open(); out << "lost"; std::cout << out.fail(); std::ifstream in; in.open("s6_f.txt"); std::string a, b, c = "-"; in >> a >> b >> c; std::cout << a << b << c << in.eof(); in.close(); std::cout << in.is_open() << std::remove("s6_f.txt") << (std::remove("s6_f.txt") != 0); std::ifstream gone("s6_f.txt"); std::cout << gone.good() << (gone ? 1 : 0) << '\n'; return 0; }

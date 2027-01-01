@@ -1,0 +1,1 @@
+template<class T> concept Num=std::is_arithmetic_v<T>; template<Num T> T sq(T x){ return x*x; } template<class T> requires std::is_pointer_v<T> int kind(T){ return 1; } template<class T> int kind(T){ return 0; } int main(){ int a=3; std::cout<<sq(a)<<sq(1.5)<<kind(&a)<<kind(a); return 0; }
