@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "as4.printer",
+ "sphere": "as400-platform",
+ "version": "0.1-dev75",
+ "title": "Printer files with DDS",
+ "section": "architecture",
+ "summary": "CRTPRTF: DDS places the fields on paper and edits them; the program only writes records. Also how such files reach an emulator that does not know them.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The emulator gets the record formats as a display file, and WRITE comes back through the workstation joint; the emulator is not changed",
+  "The edit codes and edit words are tested with table 6 and figure 18 of IBM's manual",
+  "A line above the present one, or past the page, begins a new page",
+  "Keywords for AFP printers are refused by name; fonts, colours and drawers are accepted and do nothing",
+  "The overflow indicator is 01 to 99, and the program puts it off",
+  "A spooled file keeps the size of its paper and what is bold or underlined"
+ ],
+ "procedure": [
+  "rexx as400.rex FOLDER attach examples/PRINTER",
+  "rexx as400.rex FOLDER run \"CHGCURLIB PRINTER\" \"CALL STOCKP\"",
+  "rexx as400.rex FOLDER paper 1 stock.svg"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/src/As400Printer.cls",
+   "sha256": "98c90e79056a00c85f30dbd22652593cde1a633e604a82e86917f8c0844d0f64",
+   "claim": "printing, editing, the joint, the picture"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/src/As400Dds.cls",
+   "sha256": "f434d0208bebfb4ff1bcaa51adda8f7b11c934fda9264c43f4ea5866d8c94c66",
+   "claim": "the referee, kind W"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "As400CallUnit~adapted"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/tests/test_printer.rex",
+   "sha256": "3d471df343aeb9dee65bc6dcc4ca8d50127b49e3688006f35e0d9f00ae58790f",
+   "claim": "226 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
