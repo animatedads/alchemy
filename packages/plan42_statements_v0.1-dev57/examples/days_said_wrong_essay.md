@@ -1,0 +1,18 @@
+- Make me a class trip in the package school.
+- A trip has a label, a start and a size.
+- The label is text from 1 to 30 letters.
+- The start is a date.
+- The size is a number from 1 to 9 with 0 decimal places.
+- The size must not be before the start.
+- I keep a list of trips.
+- I can add a trip to the list. 
+- The list is kept.
+- A trip is due 3 days before the size.
+- A trip is due many days before the start.
+- The screen shows the list of trips.
+- Only the staff can change only the size of a trip.
+- The staff can change only the label of a trip.
+- The start must not go under 5.
+- A new trip starts with a start of 20270101.
+- A trip is marked on the screen when the start is under 5.
+- The screen shows the total of the start of the trips.
