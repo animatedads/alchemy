@@ -1,0 +1,65 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-clarify",
+ "version": "0.64",
+ "sphere": "plan42",
+ "title": "Plan42 statements: plan, clarify, execute on the Intention Service's states",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The Intention Service, whose states and reply forms the clarify step follows: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "Tom Dyer, 29 Dec 2026: plan, then clarify, then execute; it takes a second API call and ensures an accurate picture of the demands; keywords are needed to clarify in process. The engine follows oorexx_intention_service: UNKNOWN, CLARIFY, CONFIRM, READY; numbered choices; a reply that is not understood is never taken in silence; nothing is derived before READY. It follows the contract and does not call the service.",
+ "states": {
+  "UNKNOWN": "a statement has no known shape",
+  "CLARIFY": "a point is open; each has numbered choices",
+  "CONFIRM": "every point is settled; the picture waits for 'Yes.'",
+  "READY": "confirmed; execute derives and tests"
+ },
+ "keywords": {
+  "Clarify N: K.": "choice K of point N",
+  "Clarify N: STATEMENT.": "a statement in a known shape, read into the plan; if it has no shape the point stays open",
+  "Yes. / No.": "the picture is right / is not",
+  "Start over.": "the replies before it are dropped"
+ },
+ "how_to_run": [
+  "rexx bin/plan42.rex PLAN.p42 OUT plan      writes OUT/clarify.txt, the whole text of the second call; derives nothing",
+  "add the model's reply to the end of the plan",
+  "rexx bin/plan42.rex PLAN_WITH_REPLY.p42 OUT rpg3 execute      derives and tests only when READY; return code 4 if not"
+ ],
+ "decided": [
+  "Choice 1 of every point is what the engine would do if nobody replied.",
+  "The numbers of the points are those of the plan without its replies, so a reply that adds a statement does not move them.",
+  "The verb 'run' is the bench: it takes choice 1 of every point without asking. It is for testing the examples, not for work somebody will use."
+ ],
+ "measured": {
+  "cycle": "examples/clarify: 1_plan.p42, 2_second_call.txt (written by the engine), 3_plan_with_reply.p42; READY, RPG III 128 checks on AlchemyOS4",
+  "refusals": "no reply: rc 4; a choice that does not exist or free text with no shape: point stays open; all replied and no Yes: CONFIRM, rc 4"
+ },
+ "not_done": [
+  "No outside model has answered a second call yet.",
+  "The engine does not call the Intention Service."
+ ],
+ "invariants": [
+  "Nothing is derived by 'execute' unless the state is READY.",
+  "A reply that is no choice and no known statement is not taken, and the report says why."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/bin/plan42.rex",
+   "sha256": "413e612a027cb120ef9e7c47a70da6ad02ae4f56b4a5e66ec19e5eb7705f6b87"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/clarify/1_plan.p42",
+   "sha256": "ac77c0eaf72de01d4ee005122a48adadba723a7810370d562d4c48d10f50f9ea"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/clarify/2_second_call.txt",
+   "sha256": "d4f874382169262e792657dcd0d90a8734617abf88883a62a7c384b9a8018705"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/clarify/3_plan_with_reply.p42",
+   "sha256": "05d4a56c26d3acf99db589ba87b44e5097afd9a3cb024ca66563710c8bff0d85"
+  }
+ ]
+}
