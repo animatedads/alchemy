@@ -1,0 +1,8 @@
+#!/bin/sh
+# The office that notNotes devices call. No screen and no Java. Architecture: Tom Dyer. Coding: Claude (Opus 5.6). CPL 1.0.
+# usage: ./notNotes-server FOLDER serve     (without arguments: all its commands)
+here=$(cd "$(dirname "$0")" && pwd)
+export PATH="$here/rexx/bin:$PATH"
+export LD_LIBRARY_PATH="$here/rexx/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export REXX_PATH="$here/app"
+exec rexx "$here/app/notNotesServer.rex" "$@"

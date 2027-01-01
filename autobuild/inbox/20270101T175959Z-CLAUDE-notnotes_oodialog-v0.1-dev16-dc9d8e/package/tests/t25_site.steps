@@ -1,0 +1,60 @@
+# t25_site: an engineer writes down a visit, a test and an appliance in Site Testing.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Site Testing
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Site Testing
+wait .ood-static >> text=1 document
+shot nn_90_jobs
+select .ood-dlg >> nth=0 >> select >> nth=1 => Visits
+sleep 500
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Visit
+sleep 400
+select .ood-dlg:has(.ood-title:has-text("New Visit")) select >> nth=0 => J-1001
+click .ood-dlg:has(.ood-title:has-text("New Visit")) button >> text=Now
+sleep 300
+shot nn_91_clock
+click .ood-dlg:has(.ood-title:has-text("New Visit")) button >> text=Save
+wait .ood-lv >> text=J-1001
+wait .ood-lv >> text=FIELD
+select .ood-dlg >> nth=0 >> select >> nth=1 => Circuit tests
+sleep 500
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Circuit Test
+sleep 400
+fill .ood-dlg:has(.ood-title:has-text("New Circuit Test")) input >> nth=0 => DB1/04
+select .ood-dlg:has(.ood-title:has-text("New Circuit Test")) select >> nth=0 => DB1/04
+fill .ood-dlg:has(.ood-title:has-text("New Circuit Test")) input >> nth=1 => 0.9
+click .ood-dlg:has(.ood-title:has-text("New Circuit Test")) input >> nth=0
+sleep 2500
+shot nn_92_expected
+click .ood-dlg:has(.ood-title:has-text("New Circuit Test")) button >> text=Save
+wait .ood-lv >> text=DB1/04
+sleep 300
+select .ood-dlg >> nth=0 >> select >> nth=1 => Appliances
+sleep 500
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Appliance
+sleep 400
+shot nn_93_appliance
+click .ood-dlg:has(.ood-title:has-text("New Appliance")) button >> text=Cancel
+sleep 300
+select .ood-dlg >> nth=0 >> select >> nth=1 => Circuits
+sleep 600
+shot nn_94_circuits
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Close notNotes
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK

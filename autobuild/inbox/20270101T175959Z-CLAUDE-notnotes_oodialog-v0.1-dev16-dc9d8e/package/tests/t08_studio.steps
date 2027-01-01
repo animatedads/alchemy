@@ -1,0 +1,96 @@
+# t08_studio: a new application made on the phone: a form, its fields, a rule, and put to work.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => (a new application)
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=A new application
+fill .ood-dlg input >> nth=0 => Equipment Loans
+fill .ood-dlg input >> nth=1 => Loan
+click .ood-dlg button >> text=Make it
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => TOM - Tom
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Equipment Loans
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Design: forms, views, rules
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
+wait .ood-title >> text=Design: Equipment Loans
+shot nn_20_design
+click .ood-dlg:has(.ood-title:has-text("Design:")) .ood-lv >> text=Loan >> nth=0
+click .ood-dlg:has(.ood-title:has-text("Design:")) button >> text=Open
+wait .ood-title >> text=Form: Loan
+click .ood-dlg:has(.ood-title:has-text("Form: Loan")) button >> text=Add a field
+wait .ood-title >> text=A new field
+fill .ood-dlg:has(.ood-title:has-text("A new field")) input >> nth=0 => Days wanted
+wait .ood-dlg:has(.ood-title:has-text("A new field")) input >> nth=1
+sleep 300
+expect document.querySelectorAll('.ood-dlg')[3].querySelectorAll('input')[1].value ==> DaysWanted
+select .ood-dlg:has(.ood-title:has-text("A new field")) select >> nth=0 => number
+click .ood-dlg:has(.ood-title:has-text("A new field")) >> text=Must be filled in
+shot nn_21_field
+click .ood-dlg:has(.ood-title:has-text("A new field")) button >> text=OK
+wait .ood-dlg:has(.ood-title:has-text("Form: Loan")) .ood-lv >> text=DaysWanted
+click .ood-dlg:has(.ood-title:has-text("Form: Loan")) button >> text=Add a field
+wait .ood-title >> text=A new field
+fill .ood-dlg:has(.ood-title:has-text("A new field")) input >> nth=0 => Kind
+sleep 300
+select .ood-dlg:has(.ood-title:has-text("A new field")) select >> nth=0 => choice
+wait .ood-dlg:has(.ood-title:has-text("A new field")) textarea
+fill .ood-dlg:has(.ood-title:has-text("A new field")) textarea => Laptop
+click .ood-dlg:has(.ood-title:has-text("A new field")) button >> text=OK
+wait .ood-dlg:has(.ood-title:has-text("Form: Loan")) .ood-lv >> text=choice
+shot nn_22_form
+click .ood-dlg:has(.ood-title:has-text("Form: Loan")) button >> text=OK
+wait .ood-dlg:has(.ood-title:has-text("Design:")) .ood-lv >> text=3 fields
+click .ood-dlg:has(.ood-title:has-text("Design:")) button >> text=Add a rule
+wait .ood-title >> text=A new rule
+fill .ood-dlg:has(.ood-title:has-text("A new rule")) input >> nth=0 => not too long
+fill .ood-dlg:has(.ood-title:has-text("A new rule")) textarea => DaysWanted <=
+wait .ood-dlg:has(.ood-title:has-text("A new rule")) >> text=Something is missing at the end
+shot nn_23_rule
+fill .ood-dlg:has(.ood-title:has-text("A new rule")) textarea => DaysWanted <= 14
+wait .ood-dlg:has(.ood-title:has-text("A new rule")) >> text=The rule is good.
+fill .ood-dlg:has(.ood-title:has-text("A new rule")) input >> nth=1 => A loan is for 14 days at most.
+click .ood-dlg:has(.ood-title:has-text("A new rule")) button >> text=Chart
+wait .ood-title >> text=The rule as a chart
+sleep 1500
+shot nn_27_chart
+click .ood-dlg:has(.ood-title:has-text("The rule as a chart")) button >> text=Close
+click .ood-dlg:has(.ood-title:has-text("A new rule")) button >> text=OK
+wait .ood-dlg:has(.ood-title:has-text("Design:")) >> text=The design is good.
+click .ood-dlg:has(.ood-title:has-text("Design:")) button >> text=Use this design
+wait .ood-static >> text=The design was changed
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Loan
+fill .ood-dlg:has(.ood-title:has-text("New Loan")) input >> nth=0 => Laptop 7
+fill .ood-dlg:has(.ood-title:has-text("New Loan")) input >> nth=1 => 30
+click .ood-dlg:has(.ood-title:has-text("New Loan")) button >> text=Save
+wait .ood-msgbox >> text=A loan is for 14 days at most.
+shot nn_24_refused
+click .ood-msgbox button >> text=OK
+fill .ood-dlg:has(.ood-title:has-text("New Loan")) input >> nth=1 => 7
+click .ood-dlg:has(.ood-title:has-text("New Loan")) button >> text=Save
+wait .ood-lv >> text=Laptop 7
+shot nn_25_loan
+# people: somebody new
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => People
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
+wait .ood-title >> text=People
+wait .ood-dlg:has(.ood-title:has-text("People")) .ood-lv >> text=AUDITOR
+shot nn_26_people
+click .ood-dlg:has(.ood-title:has-text("People")) button >> text=Close
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Close notNotes
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
