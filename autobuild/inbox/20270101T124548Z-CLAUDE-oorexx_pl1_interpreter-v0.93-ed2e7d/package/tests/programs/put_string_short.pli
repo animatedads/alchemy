@@ -1,0 +1,11 @@
+/*# flavour: zos */
+ /* PUT STRING into a string that is too short raises ERROR; cut by A(3) with STRINGSIZE enabled */
+ M: PROC OPTIONS(MAIN);
+ DCL C CHAR(5) INIT('OLD');
+ ON ERROR BEGIN; PUT SKIP LIST('ERROR', ONCODE(), C); GOTO NEXT; END;
+ PUT STRING(C) EDIT('ABCDEFG')(A);
+ NEXT: PUT STRING(C) EDIT('AB')(A); PUT SKIP LIST('<' || C || '>');
+ ON STRINGSIZE PUT SKIP LIST('STRINGSIZE', ONCODE());
+ (STRINGSIZE): PUT SKIP EDIT('ABCDE')(A(3));
+ PUT SKIP EDIT('ABCDE')(A(3));
+ END M;

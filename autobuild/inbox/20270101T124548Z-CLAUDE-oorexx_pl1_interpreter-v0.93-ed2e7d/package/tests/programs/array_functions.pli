@@ -1,0 +1,17 @@
+/* a function of an array is an array; an ON-unit and a function called in the middle of an array expression leave it as it was */
+ M: PROC OPTIONS(MAIN);
+ DCL (A, D) (3) FIXED BIN(31) INIT(1,2,3), C(3) FIXED BIN(31) INIT(5,6,7), W(3) CHAR(3) INIT('a','b','c'), V(2) FIXED BIN(31) INIT(8,9);
+ DCL (B, E) (0:1) FIXED BIN(31) INIT(1,2), T(3) CHAR(2), N(3) FIXED BIN(31) INIT(0,0,0);
+ A = A + SUM(B * E) + D; PUT SKIP LIST(A);
+ A = D + SUM(B) + D; PUT SKIP LIST(A);
+ A = MAX(D, 2) + SUM(E * 2) * D; PUT SKIP LIST(A);
+ A = D * HBOUND(C) + PROD(D); PUT SKIP LIST(A);
+ A = D + INDEX(STRING(W), 'b'); PUT SKIP LIST(A);
+ IF ANY(D + SUM(B * E) > 7) THEN PUT SKIP LIST('ANY');
+ PUT SKIP LIST(ABS(D - C)); PUT SKIP LIST(SUM(ABS(D - C)), SUM(MOD(C, 2)) + 1); PUT SKIP LIST(SUBSTR(W, 1, 1));
+ A = D + F(1) + C; PUT SKIP LIST(A);
+ ON STRINGSIZE BEGIN; V = V + 1; PUT SKIP LIST('UNIT', V); END;
+ (STRINGSIZE): T = W || 'zz' || W;
+ PUT SKIP LIST(T);
+ F: PROC(X) RETURNS(FIXED BIN(31)); DCL X FIXED BIN(31); V = V * 2; RETURN(SUM(V)); END F;
+ END M;

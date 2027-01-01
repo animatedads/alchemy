@@ -1,0 +1,6 @@
+ /*# flavour: zos */
+ /* the members that LIKE gives are names of the inner block */
+ A: PROC OPTIONS(MAIN);
+ DCL 1 O, 2 X FIXED BIN(31) INIT(1), 2 G, 3 Y FIXED BIN(31) INIT(2); CALL B;
+ B: PROC; DCL 1 N LIKE O; N.X = 5; N.Y = 6; PUT LIST(X, Y, O.X); END B;
+ END A;

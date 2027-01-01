@@ -1,0 +1,7 @@
+ /* a preprocessor variable begins as 0 or the empty string; the shorter bit string of & is filled up at its right end */
+ %DCL N FIXED, C CHAR, (A, B, D) CHAR;
+ %N = N + 1; %A = N; %B = '"' || C || '"';
+ %IF ('1'B & '01'B) = '0'B %THEN %D = '''PADDED RIGHT'''; %ELSE %D = '''OTHER''';
+ L: PROC OPTIONS(MAIN);
+ PUT LIST(A, B, D);
+ END L;
