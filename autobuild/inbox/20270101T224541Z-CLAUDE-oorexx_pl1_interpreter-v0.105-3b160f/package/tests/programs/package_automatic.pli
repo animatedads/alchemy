@@ -1,0 +1,6 @@
+/*# expect: REFUSE DECLARE */
+/* AUTOMATIC is not allowed there (LR, Packages) */
+K: PACKAGE;
+ DCL X FIXED AUTOMATIC;
+ M: PROC OPTIONS(MAIN); END M;
+END K;

@@ -1,0 +1,248 @@
+/*# flavour: as400 */
+ M: PROC OPTIONS(MAIN);
+ DCL (I, J) FIXED BIN(15) INIT(1), K FIXED DEC(7,2) INIT(1), L FIXED DEC(5) INIT(1);
+ T: PROC(N); DCL N FIXED BIN(15); PUT SKIP EDIT(N, I, J, K, L)(F(4), 4 F(8,2)); END T;
+ BEGIN;
+  CALL T(70);
+  L1: DO L = J;
+   L = 0;
+  END;
+  CALL T(57);
+ END;
+ CALL T(1);
+ BEGIN;
+  L13: DO;
+   L14: DO;
+    CALL T(70);
+   END;
+   K = (J + 1);
+  END;
+  CALL T(39);
+  DO; BEGIN;
+   CALL T(44);
+  END; XL15: ; END;
+ END;
+ CALL T(2);
+ BEGIN;
+  L45: DO;
+   L46: DO L = K TO J BY -1;
+    L47: DO I = (J + (-1)) TO (K + (-2));
+     CALL T(3);
+     DO; BEGIN;
+      CALL T(68);
+     END; XL48: ; END;
+    END;
+    CALL T(81);
+   END;
+  END;
+  CALL T(44);
+  DO; BEGIN;
+   L50: DO WHILE ((K + 3) <= (-2));
+    DO; BEGIN;
+     CALL T(3);
+     CALL T(21);
+    END; XL51: ; END;
+    CALL T(67);
+    L52: DO WHILE (3 <= (-1));
+     IF (J + (-2)) > K THEN
+      CALL T(93);
+     IF I <= (-1) THEN
+      CALL T(68);
+    END;
+   END;
+   L53: DO J = L WHILE (5 >= 5);
+    IF L ^= J THEN
+     L54: DO;
+      CALL T(24);
+      CALL T(58);
+     END;
+    ELSE
+     CALL T(29);
+   END;
+  END; XL49: ; END;
+ END;
+ CALL T(3);
+ BEGIN;
+  CALL T(93);
+  L55: DO;
+   CALL T(40);
+   CALL T(31);
+   CALL T(81);
+  END;
+  CALL T(97);
+ END;
+ CALL T(4);
+ BEGIN;
+  L56: DO;
+   L57: DO WHILE ((K + (-2)) > (-1));
+    L58: DO K = (I + (-2)) TO (L + 0) BY 2;
+     CALL T(99);
+     CALL T(92);
+     CALL T(72);
+    END;
+    CALL T(56);
+   END;
+   L59: DO;
+    L60: DO WHILE (2 <= J);
+     CALL T(57);
+    END;
+   END;
+  END;
+  IF (I + 2) ^= (J + (-2)) THEN
+   CALL T(62);
+  ELSE
+   L61: DO K = K;
+    IF 7 = (J + 0) THEN
+     CALL T(53);
+   END;
+  L62: DO WHILE (7 = 9);
+   L63: DO K = I TO K BY 2;
+    L64: DO;
+     IF K >= (-2) THEN
+      CALL T(92);
+     ELSE
+      CALL T(24);
+     L65: DO I = 1;
+      CALL T(63);
+      CALL T(81);
+     END;
+     IF 1 >= L THEN
+      CALL T(82);
+    END;
+   END;
+  END;
+ END;
+ CALL T(5);
+ BEGIN;
+  L66: DO;
+   L67: DO;
+    IF I > (K + 1) THEN
+     L68: DO WHILE (4 = (K + 3));
+      CALL T(42);
+      CALL T(86);
+      CALL T(20);
+     END;
+   END;
+   L69: DO L = K TO L;
+    CALL T(42);
+   END;
+  END;
+  L70: DO;
+   DO; BEGIN;
+    K = 2;
+    DO; BEGIN;
+     L73: DO WHILE (L ^= (L + 0));
+      CALL T(41);
+      CALL T(97);
+      CALL T(94);
+     END;
+     CALL T(91);
+    END; XL72: ; END;
+   END; XL71: ; END;
+  END;
+  CALL T(10);
+ END;
+ CALL T(6);
+ BEGIN;
+  L78: DO;
+   L79: DO;
+    IF (K + 2) > K THEN
+     IF K >= L THEN
+      CALL T(7);
+     ELSE
+      CALL T(11);
+    ELSE
+     IF (L + 0) <= (K + (-2)) THEN
+      CALL T(3);
+    IF 9 <= J THEN
+     L80: DO WHILE (J ^= J);
+      CALL T(6);
+     END;
+   END;
+   I = 2;
+   L81: DO;
+    CALL T(93);
+   END;
+  END;
+  CALL T(56);
+  CALL T(82);
+ END;
+ CALL T(7);
+ BEGIN;
+  CALL T(20);
+  L109: DO;
+   L110: DO I = K TO (J + 1) BY -1;
+    L111: DO K = 3 TO (K + 0) BY -1 WHILE ((I + 2) = (-2));
+     L112: DO WHILE (4 ^= (K + (-2)));
+      CALL T(31);
+      CALL T(92);
+     END;
+     L113: DO K = 0 TO 8 BY -0.25;
+      CALL T(63);
+      CALL T(96);
+     END;
+     IF (L + 0) < K THEN
+      CALL T(33);
+     ELSE
+      CALL T(12);
+    END;
+    CALL T(41);
+   END;
+   L = (L + (-1));
+   L114: DO;
+    J = L;
+   END;
+  END;
+  J = (K + 0);
+ END;
+ CALL T(8);
+ BEGIN;
+  CALL T(3);
+  K = 5;
+  CALL T(47);
+ END;
+ CALL T(9);
+ BEGIN;
+  CALL T(89);
+  L121: DO WHILE (7 < 0);
+   L = I;
+   IF (L + 1) < (K + 3) THEN
+    CALL T(80);
+   ELSE
+    CALL T(80);
+  END;
+  DO; BEGIN;
+   DO; BEGIN;
+    IF (L + (-1)) ^= I THEN
+     L = 6;
+    ELSE
+     CALL T(99);
+    L124: DO;
+     IF (-1) <= I THEN
+      CALL T(67);
+    END;
+   END; XL123: ; END;
+  END; XL122: ; END;
+ END;
+ CALL T(10);
+ BEGIN;
+  L125: DO J = I TO J BY 3;
+   IF 5 = (-3) THEN
+    CALL T(5);
+   IF (J + 0) <= (J + 3) THEN
+    CALL T(98);
+   ELSE
+    CALL T(83);
+   K = (J + 1);
+  END;
+  CALL T(49);
+  CALL T(34);
+ END;
+ CALL T(11);
+ BEGIN;
+  CALL T(35);
+  CALL T(19);
+  CALL T(17);
+ END;
+ CALL T(12);
+ END M;

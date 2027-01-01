@@ -1,0 +1,15 @@
+/*# flavour: zos */
+/*# note: DUMMY_ARGUMENT */
+/* an aggregate whose elements have other attributes than the parameter: a converted copy is passed (LR, Dummy arguments) */
+ P: PROC OPTIONS(MAIN);
+ DCL A(0:2) FIXED DEC(5,2) INIT(1.5, -2.9, 30), N FIXED BIN(31) VALUE(2);
+ DCL 1 S(2), 2 K FIXED DEC(3) INIT(7, 8), 2 T(2) CHAR(2) INIT('ab', 'cd', 'ef', 'gh');
+ DCL 1 R(2), 2 K FIXED BIN(31) INIT(1, 2), 2 T(2) CHAR(3) INIT((4)(1)'xyz');
+ DCL PART(2) FIXED DEC(5);
+ CALL S1(A); PUT SKIP LIST(A);
+ CALL S2(S); PUT SKIP LIST(S); CALL S2(R); PUT SKIP LIST(R);
+ PART(2) = 5; CALL S3(PART); PUT SKIP LIST(PART(2));
+ S1: PROC(X); DCL X(0:N) FIXED BIN(31); PUT SKIP LIST(X, LBOUND(X)); X = 0; END S1;
+ S2: PROC(X); DCL 1 X(*), 2 NR FIXED BIN(31), 2 Q(N) CHAR(3); PUT SKIP LIST(X, STG(X)); X.NR = X.NR * 10; X(1).Q(2) = 'new'; PUT SKIP LIST(X); END S2;
+ S3: PROC(X); DCL X(2) FIXED BIN(31); PUT SKIP LIST(X(2)); X = 1; END S3;
+ END P;

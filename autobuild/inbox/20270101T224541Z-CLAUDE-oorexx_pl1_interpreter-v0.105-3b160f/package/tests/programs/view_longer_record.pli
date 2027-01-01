@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# dd: F=view_longer_record.txt */
+ /* records of different lengths read with SET, all seen through the longest description */
+ P: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD INPUT SEQUENTIAL ENV(V RECSIZE(40)), EOF BIT(1) INIT('0'B), P PTR, 1 R BASED(P), 2 L PIC '9999', 2 T CHAR(20);
+ ON ENDFILE(F) EOF = '1'B;
+ READ FILE(F) SET(P); DO WHILE(^EOF); PUT SKIP LIST(L, '<' || SUBSTR(T, 1, L) || '>'); READ FILE(F) SET(P); END;
+ END P;
