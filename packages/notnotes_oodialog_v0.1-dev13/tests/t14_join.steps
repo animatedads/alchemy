@@ -1,0 +1,34 @@
+# t14_join: this device begins with a copy that another one gave.  Coding: Claude (Opus 5.6).
+# The copy is in t14_join.files/copies; made by tests/make_copy.rex.
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => (join another device)
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=Join another device
+fill .ood-dlg input >> nth=1 => abcd efgh jklm npqr stuv
+fill .ood-dlg input >> nth=2 => Laptop
+click .ood-dlg button >> text=Join
+wait .ood-title >> text=notNotes: sign in
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-lv >> text=Build server
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 2
+shot nn_42_joined
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Journal
+click .ood-dlg >> nth=1 >> button >> text=OK
+wait .ood-title >> text=Journal
+wait .ood-lv >> text=joined
+click .ood-dlg >> nth=1 >> button >> text=Close
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Close notNotes
+click .ood-dlg >> nth=1 >> button >> text=OK
