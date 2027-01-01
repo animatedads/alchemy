@@ -1,0 +1,98 @@
+;Connect Timeout=10;User Id=sa;Database=Payroll
+;Connect Timeout=10;User Id=sa;Database=Payroll
+True
+;Connect Timeout=10;User Id=sa;Database=Payroll;;Application Name='a;b';
+Int String:3000000000 OverflowException Failed to convert parameter value from a String to a Int32.
+Int String:-4 -> Int32:-4
+Int String:+4 -> Int32:4
+Int String:1.5 FormatException Failed to convert parameter value from a String to a Int32.
+Int String:1,000 FormatException Failed to convert parameter value from a String to a Int32.
+Int String:1e3 FormatException Failed to convert parameter value from a String to a Int32.
+Int String:0x10 FormatException Failed to convert parameter value from a String to a Int32.
+Int Int64:5000000000 OverflowException Failed to convert parameter value from a Int64 to a Int32.
+Int Int64:-5000000000 OverflowException Failed to convert parameter value from a Int64 to a Int32.
+Int Double:3.5 -> Int32:4
+Int Double:2.5000001 -> Int32:3
+Int Double:-2.5 -> Int32:-2
+Int Double:-3.5 -> Int32:-4
+Int Double:10000000000 OverflowException Failed to convert parameter value from a Double to a Int32.
+Int Decimal:3.5 -> Int32:4
+Int Decimal:0.5 -> Int32:0
+Int Decimal:-1.5 -> Int32:-2
+Int Double:NaN OverflowException Failed to convert parameter value from a Double to a Int32.
+Int Char:x -> Int32:120
+Int Guid:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11 InvalidCastException Failed to convert parameter value from a Guid to a Int32.
+Int DateTime:01/02/2026 00:00:00 InvalidCastException Failed to convert parameter value from a DateTime to a Int32.
+Decimal String:-1.50 -> Decimal:-1.50
+Decimal String:+1.5 -> Decimal:1.5
+Decimal String:1,000 -> Decimal:1000
+Decimal String:1e3 FormatException Failed to convert parameter value from a String to a Decimal.
+Decimal String:.5 -> Decimal:0.5
+Decimal String:5. -> Decimal:5
+Decimal String:$1 FormatException Failed to convert parameter value from a String to a Decimal.
+Decimal String:- FormatException Failed to convert parameter value from a String to a Decimal.
+Decimal Double:0.1 -> Decimal:0.1000000000000000055511151231
+Decimal Double:0.3333333333333333 -> Decimal:0.3333333333333333148296162562
+Decimal Char:x InvalidCastException Failed to convert parameter value from a Char to a Decimal.
+Float String:-1.50 -> Double:-1.5
+Float String:1,000 -> Double:1000
+Float String:1e3 -> Double:1000
+Float String:.5 -> Double:0.5
+Float Decimal:0.1 -> Double:0.1
+Float Decimal:1.10 -> Double:1.1
+Float Char:x InvalidCastException Failed to convert parameter value from a Char to a Double.
+Bit String:TRUE -> Boolean:True
+Bit String: false  -> Boolean:False
+Bit String:0 FormatException Failed to convert parameter value from a String to a Boolean.
+Bit Int32:0 -> Boolean:False
+Bit Double:0 -> Boolean:False
+Bit Double:0.5 -> Boolean:True
+Bit Decimal:0 -> Boolean:False
+TinyInt Int32:-1 OverflowException Failed to convert parameter value from a Int32 to a Byte.
+TinyInt String:256 OverflowException Failed to convert parameter value from a String to a Byte.
+TinyInt Double:255.4 -> Byte:255
+TinyInt Double:255.5 OverflowException Failed to convert parameter value from a Double to a Byte.
+TinyInt String:-0 -> Byte:0
+SmallInt Int32:40000 OverflowException Failed to convert parameter value from a Int32 to a Int16.
+SmallInt String:40000 OverflowException Failed to convert parameter value from a String to a Int16.
+BigInt String:9223372036854775808 OverflowException Failed to convert parameter value from a String to a Int64.
+BigInt Double:9.3E+18 OverflowException Failed to convert parameter value from a Double to a Int64.
+NVarChar Char:x -> String:x
+NVarChar Decimal:1.10 -> String:1.10
+NVarChar Double:0.1 -> String:0.1
+NVarChar Double:1E+20 -> String:1E+20
+NVarChar Boolean:False -> String:False
+NVarChar Byte:4 -> String:4
+NVarChar DateTime:01/02/2026 03:04:05 -> String:01/02/2026 03:04:05
+NVarChar Guid:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11 InvalidCastException Failed to convert parameter value from a Guid to a String.
+Money String:12.5 -> Decimal:12.5000
+Money Int32:12 -> Decimal:12.0000
+Money Decimal:1.23456 -> Decimal:1.2346
+Money Decimal:1.23455 -> Decimal:1.2346
+Money Double:-1.5 -> Decimal:-1.5000
+Real Single:0.1 -> Double:0.1
+Real Double:1.5 -> Double:1.5
+Real String:1.5 -> Double:1.5
+Real Int32:2 -> Double:2
+DateTime String:2026-01-02 -> DateTime:01/02/2026 00:00:00
+DateTime String:nonsense FormatException Failed to convert parameter value from a String to a DateTime.
+DateTime Int32:5 InvalidCastException Failed to convert parameter value from a Int32 to a DateTime.
+SmallDateTime DateTime:02/03/2026 04:05:30 -> DateTime:02/03/2026 04:06:00
+SmallDateTime DateTime:02/03/2026 04:05:29 -> DateTime:02/03/2026 04:05:00
+UniqueIdentifier String:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11 InvalidCastException Failed to convert parameter value from a String to a Guid.
+UniqueIdentifier String:zz InvalidCastException Failed to convert parameter value from a String to a Guid.
+UniqueIdentifier Int32:5 InvalidCastException Failed to convert parameter value from a Int32 to a Guid.
+2 4060 1 11 65536
+  4060/11/1 line 65536 [Cannot open database "Nowhere" requested by the login. The login failed.]
+  18456/14/1 line 65536 [Login failed for user 'sa'.]
+Closed
+InvalidOperationException Invalid attempt to call CheckDataIsReady when reader is closed.
+InvalidOperationException Invalid attempt to call CheckDataIsReady when reader is closed.
+InvalidOperationException Invalid attempt to call CheckDataIsReady when reader is closed.
+InvalidOperationException Invalid attempt to call MetaData when reader is closed.
+scalar 8134
+reader 8134 True
+scalar 1
+reader 8134 False
+again True 1
+end

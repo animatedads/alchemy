@@ -1,0 +1,138 @@
+null | null | null | null | False | null | null | False | ArgumentNullException:Value cannot be null. (Parameter 'path') | False | null | null | null | null |  |  | 
+x. | x. | x |  | False |  |  | False | False | False | x. | x.z | x.q | x | x. |  | 
+/a/ |  |  |  | False | /a | / | True | True | True | /a | /a/.z | /a/.q | /a/ |  | /a | /
+C:\ | C:\ | C:\ |  | False |  |  | False | False | False | C:\ | C:\.z | C:\.q | C:\ | C:\ |  | 
+\\server | \\server | \\server |  | False |  |  | False | False | False | \\server | \\server.z | \\server.q | \\server | \\server |  | 
+\\.\C:\a | \\.\C:\a | \\ | .\C:\a | True |  |  | False | False | False | \\.\C:\a | \\.z | \\.q | \\ | \\.\C:\a |  | 
+. | . |  |  | False |  |  | False | False | False | . | .z | .q |  | . |  | 
+null + a | ArgumentNullException:Value cannot be null. (Parameter 'path1') | a | ArgumentNullException:Value cannot be null. (Parameter 'path1') | ArgumentNullException:Value cannot be null. (Parameter 'path2') | a/n | k/a/n | ArgumentNullException:Value cannot be null. (Parameter 'paths') | a/1/2/3
+null + D:y | ArgumentNullException:Value cannot be null. (Parameter 'path1') | D:y | ArgumentNullException:Value cannot be null. (Parameter 'path1') | ArgumentNullException:Value cannot be null. (Parameter 'path2') | D:y/n | k/D:y/n | ArgumentNullException:Value cannot be null. (Parameter 'paths') | D:y/1/2/3
+ + a\ | a\ | a\ | m/a\ | q/a\ | a\/n | k/a\/n | a\/1/2/3 | a\/1/2/3
+ + b.c | b.c | b.c | m/b.c | q/b.c | b.c/n | k/b.c/n | b.c/1/2/3 | b.c/1/2/3
+a + \b | a/\b | a/\b | a/m/\b | q/a/\b | a/\b/n | k/a/\b/n | a/\b/1/2/3 | a/\b/1/2/3
+a/ +  | a/ | a/ | a/m | q/a/ | a/n | k/a/n | a/1/2/3 | a/1/2/3
+a/ + C:\x | a/C:\x | a/C:\x | a/m/C:\x | q/a/C:\x | a/C:\x/n | k/a/C:\x/n | a/C:\x/1/2/3 | a/C:\x/1/2/3
+a\ + a/ | a\/a/ | a\/a/ | a\/m/a/ | q/a\/a/ | a\/a/n | k/a\/a/n | a\/a/1/2/3 | a\/a/1/2/3
+a\ + \\s\h | a\/\\s\h | a\/\\s\h | a\/m/\\s\h | q/a\/\\s\h | a\/\\s\h/n | k/a\/\\s\h/n | a\/\\s\h/1/2/3 | a\/\\s\h/1/2/3
+/b + /b | /b | /b/b | /b | /b | /b/b/n | k/b/b/n | /b/1/2/3 | /b/b/1/2/3
+\b + null | ArgumentNullException:Value cannot be null. (Parameter 'path2') | \b | ArgumentNullException:Value cannot be null. (Parameter 'path3') | ArgumentNullException:Value cannot be null. (Parameter 'path4') | \b/n | k/\b/n | ArgumentNullException:Value cannot be null. (Parameter 'paths') | \b/1/2/3
+\b + C: | \b/C: | \b/C: | \b/m/C: | q/\b/C: | \b/C:/n | k/\b/C:/n | \b/C:/1/2/3 | \b/C:/1/2/3
+C: + a | C:/a | C:/a | C:/m/a | q/C:/a | C:/a/n | k/C:/a/n | C:/a/1/2/3 | C:/a/1/2/3
+C: + D:y | C:/D:y | C:/D:y | C:/m/D:y | q/C:/D:y | C:/D:y/n | k/C:/D:y/n | C:/D:y/1/2/3 | C:/D:y/1/2/3
+C:\x + a\ | C:\x/a\ | C:\x/a\ | C:\x/m/a\ | q/C:\x/a\ | C:\x/a\/n | k/C:\x/a\/n | C:\x/a\/1/2/3 | C:\x/a\/1/2/3
+C:\x + b.c | C:\x/b.c | C:\x/b.c | C:\x/m/b.c | q/C:\x/b.c | C:\x/b.c/n | k/C:\x/b.c/n | C:\x/b.c/1/2/3 | C:\x/b.c/1/2/3
+D:y + \b | D:y/\b | D:y/\b | D:y/m/\b | q/D:y/\b | D:y/\b/n | k/D:y/\b/n | D:y/\b/1/2/3 | D:y/\b/1/2/3
+\\s\h +  | \\s\h | \\s\h | \\s\h/m | q/\\s\h | \\s\h/n | k/\\s\h/n | \\s\h/1/2/3 | \\s\h/1/2/3
+\\s\h + C:\x | \\s\h/C:\x | \\s\h/C:\x | \\s\h/m/C:\x | q/\\s\h/C:\x | \\s\h/C:\x/n | k/\\s\h/C:\x/n | \\s\h/C:\x/1/2/3 | \\s\h/C:\x/1/2/3
+b.c + a/ | b.c/a/ | b.c/a/ | b.c/m/a/ | q/b.c/a/ | b.c/a/n | k/b.c/a/n | b.c/a/1/2/3 | b.c/a/1/2/3
+b.c + \\s\h | b.c/\\s\h | b.c/\\s\h | b.c/m/\\s\h | q/b.c/\\s\h | b.c/\\s\h/n | k/b.c/\\s\h/n | b.c/\\s\h/1/2/3 | b.c/\\s\h/1/2/3
+drive |C:f||
+combine0 
+join0 
+combinenull ArgumentNullException:Value cannot be null. (Parameter 'paths')
+joinnull ArgumentNullException:Value cannot be null. (Parameter 'paths')
+sep ///:
+bad 0,47 0
+random 12.
+full / /
+rel / /a//b a/b
+base  / /
+base \ / /\
+base a\ / /a\
+base C:f / /C:f
+base \\server\share / /\\server\share
+base .. / /
+full /a /a
+rel /a /a .
+rel /a /a/.../b .../b
+base a.b.c /a /a/a.b.c
+base /a /a /a
+base a.b/c /a /a/a.b/c
+base C:\\x /a /a/C:\\x
+base \\server\share\ /a /a/\\server\share\
+base x.y/ /a /a/x.y/
+full /a/./b/../c /a/c
+rel /a/./b/../c /a/b/ ../b/
+base  /a/./b/../c ArgumentNullException:Value cannot be null. (Parameter 'path')
+base / /a/./b/../c /
+base a/ /a/./b/../c /a/c/a/
+base C:/ /a/./b/../c /a/c/C:/
+base \\server\ /a/./b/../c /a/c/\\server\
+base C:\a\..\..\b /a/./b/../c /a/c/C:\a\..\..\b
+full /a/../../b /b
+rel /a/../../b / ..
+rel /a/../../b /A ../A
+base a.txt /a/../../b /b/a.txt
+base \\ /a/../../b /b/\\
+base a\b.c/d /a/../../b /b/a\b.c/d
+base c:/x//y /a/../../b /b/c:/x/y
+base //server/share/f/g.h /a/../../b /server/share/f/g.h
+base a/.. /a/../../b /b
+full /a/b/ /a/b/
+rel /a/b/ /a/../../b ../../b
+rel /a/b/ /.. ../..
+base x. /a/b/ /a/b/x.
+base /a/ /a/b/ /a/
+base C:\ /a/b/ /a/b/C:\
+base \\server /a/b/ /a/b/\\server
+base /a/./b/../c /a/b/ /a/c
+base é.ü /a/b/ /a/b/é.ü
+full /a//b /a/b
+rel /a//b /a/b/.. ..
+base a /a//b /a/b/a
+base // /a//b /
+base /a/b.txt /a//b /a/b.txt
+base C:\x\y.txt /a//b /a/b/C:\x\y.txt
+base \\server\share\f /a//b /a/b/\\server\share\f
+base . /a//b /a/b
+full /a/b/.. /a
+rel /a/b/.. /a/./b/../c c
+rel /a/b/.. /a/..b ..b
+base .x /a/b/.. /a/.x
+base \a /a/b/.. /a/\a
+base C: /a/b/.. /a/C:
+base 1:\a /a/b/.. /a/1:\a
+base a//b\\c /a/b/.. /a/a/b\\c
+base a:b /a/b/.. /a/a:b
+full /A /A
+rel /A /a//b ../a/b
+base  /A /A
+base \ /A /A/\
+base a\ /A /A/a\
+base C:f /A /A/C:f
+base \\server\share /A /A/\\server\share
+base .. /A /
+full /a/.../b /a/.../b
+rel /a/.../b /a ../..
+rel /a/.../b /a/.../b .
+base a.b.c /a/.../b /a/.../b/a.b.c
+base /a /a/.../b /a
+base a.b/c /a/.../b /a/.../b/a.b/c
+base C:\\x /a/.../b /a/.../b/C:\\x
+base \\server\share\ /a/.../b /a/.../b/\\server\share\
+base x.y/ /a/.../b /a/.../b/x.y/
+full /a/..b /a/..b
+rel /a/..b /a/b/ ../b/
+base  /a/..b ArgumentNullException:Value cannot be null. (Parameter 'path')
+base / /a/..b /
+base a/ /a/..b /a/..b/a/
+base C:/ /a/..b /a/..b/C:/
+base \\server\ /a/..b /a/..b/\\server\
+base C:\a\..\..\b /a/..b /a/..b/C:\a\..\..\b
+full /.. /
+rel /.. / .
+rel /.. /A A
+base a.txt /.. /a.txt
+base \\ /.. /\\
+base a\b.c/d /.. /a\b.c/d
+base c:/x//y /.. /c:/x/y
+base //server/share/f/g.h /.. /server/share/f/g.h
+base a/.. /.. /
+e1 ArgumentException:The value cannot be an empty string. (Parameter 'path')
+e2 ArgumentNullException:Value cannot be null. (Parameter 'path')
+e3 ArgumentException:Null character in path. (Parameter 'path')
+e4 ArgumentException:Basepath argument is not fully qualified. (Parameter 'basePath')
+e5 ArgumentNullException:Value cannot be null. (Parameter 'basePath')
+e6 ArgumentException:The path is empty. (Parameter 'relativeTo')
+e7 ArgumentException:The path is empty. (Parameter 'path')
+e8 ArgumentNullException:Value cannot be null. (Parameter 'relativeTo')
