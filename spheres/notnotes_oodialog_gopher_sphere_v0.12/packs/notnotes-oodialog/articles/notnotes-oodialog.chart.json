@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.chart",
+ "version": "0.12",
+ "sphere": "notnotes-oodialog",
+ "title": "A rule as a flow chart, and the way of one document through it",
+ "summary": "NotNotesRuleChart (no ooDialog in it) turns the tree that FeelExpressionPlugin parses into questions: and, or, not and if become the order in which they are asked, a comparison becomes a diamond with Yes and No, and the endings are Good, Not good with the rule's message, or Approval is asked for. For one document it takes the engine's trace (the ids of the parts looked at) and marks the way: from each question to the next one looked at, and from the last to what the rule said. The engine does not say a part's value, so where both ways of a question lead to one place, neither is marked. NotNotesChart.cls shows it with OodFlowChart of the ooDialog Designer 0.98, unchanged; the screens load it with loadPackage when first asked.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The guard returns texts only, so the chart goes through NotNotesPack (toText, partsOf).",
+  "A question that found an empty field is FAILED: the rule could not go on."
+ ],
+ "procedure": [
+  "Another picture of a rule: NotNotesRuleChart gives nodes and edges."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "98feb6b220d43c76bcc3868f454ad2f9742976e8a2ea9b136d09fe199805dec5",
+   "member": "src/NotNotesRuleChart.cls",
+   "claim": "The questions and the way."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "9af9a1e31973d173fc060fcea2ae93f5338093e07c0b5fca85415e10c7c984c1",
+   "member": "src/NotNotesChart.cls",
+   "claim": "The window."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "7ea8fee812306cdc7bca913f67c8f2a221117967e7d7aac68ac2328ea1c4b927",
+   "member": "tests/t15_chart.rex",
+   "claim": "15 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "5bb3447e639dbf4b2f4ebe3bedc1285f3a6a0269306e17816e5a14a4a694037d",
+   "member": "evidence/20-the-way-of-a-document.png",
+   "claim": "What it looks like."
+  }
+ ]
+}

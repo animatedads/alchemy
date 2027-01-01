@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.ask",
+ "version": "0.12",
+ "sphere": "notnotes-oodialog",
+ "title": "The Ask line: how plain words reach a guarded action through the Intention Service",
+ "summary": "NotNotesWordReader is a provider (propose) that reads the words with the application's own forms, fields, choices, people and documents, fetched anew each time. oorexx_intention_service settles the rest: the bucket LOOK runs at once, the bucket WRITE wants every slot and a yes. Slot resolvers (NOTNOTES_DOCUMENT, NOTNOTES_PERSON) turn an answer into an id. When an intention is ready NotNotesAsk~act does it through NotNotesDesk, so words give nobody more than the buttons do. AlchemyNotNotesIntentions.cls (core) was read and not used: its events save straight to the node, past the guard, the rules and the journal, and its interrogator turns values into capitals.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Understanding is not permission: the guard and the rules still decide.",
+  "Replicate and print are in LOOK and run without a yes."
+ ],
+ "procedure": [
+  "A new thing to ask for: a register line, a branch in propose, a branch in act, and checks in t10_ask."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "ec9d11a1d808d5c87aa0f1a81d14514eb907c73f289d4717f12a89d981c93790",
+   "member": "src/NotNotesAsk.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "519aaf15e4b9cc11bfb26a18972e323d78a41ed6c21ace2759080a9c080fa472",
+   "member": "tests/t10_ask.rex",
+   "claim": "29 checks."
+  }
+ ]
+}
