@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE DECLARE */
+/* parameter never declared in list twice: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ CALL S(1, 2); S: PROC(A, A); DCL A FIXED BIN(31); PUT LIST(A); END S;
+ END M;

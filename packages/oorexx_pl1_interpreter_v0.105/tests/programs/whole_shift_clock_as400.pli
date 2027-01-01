@@ -1,0 +1,22 @@
+/*# flavour: as400 */
+ /* Shifts on a clock of 24 hours. MOD has the sign of the divisor in AS/400   */
+ /* PL/I. Answers from Python, whose % has the same rule, before the first run.*/
+ SHIFTS: PROC OPTIONS(MAIN);
+    DCL SYSPRINT FILE STREAM OUTPUT PRINT;
+    DCL 1 PLAN(4), 2 NAME CHAR(8), 2 START FIXED DEC(3), 2 HOURS FIXED DEC(3);
+    DCL I FIXED BIN(15), (ENDS, BACK) FIXED DEC(3), TOTAL FIXED DEC(5), WEEKS FIXED DEC(7,2);
+    NAME(1) = 'ANNA';   START(1) = 22; HOURS(1) = 9;
+    NAME(2) = 'BORIS';  START(2) = 6;  HOURS(2) = -10;
+    NAME(3) = 'CLARA';  START(3) = 0;  HOURS(3) = 0;
+    NAME(4) = 'DMITRI'; START(4) = 23; HOURS(4) = 30;
+    TOTAL = 0;
+    DO I = 1 TO 4;
+       ENDS = MOD(START(I) + HOURS(I), 24);
+       BACK = MOD(START(I) - ENDS, -24);
+       PUT EDIT(NAME(I), START(I), HOURS(I), ENDS, BACK)(A(8), F(3), F(4), F(4), F(5));
+       PUT SKIP;
+       TOTAL = TOTAL + HOURS(I);
+    END;
+    WEEKS = DIVIDE(TOTAL, 40, 7, 2);
+    PUT EDIT('HOURS', TOTAL, '  WEEKS', WEEKS)(A, F(6), A, F(7,2));
+ END SHIFTS;

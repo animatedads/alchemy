@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* structure with a data type: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S FIXED BIN(31), 2 X FIXED BIN(31); X = 1; PUT LIST(X);
+ END M;

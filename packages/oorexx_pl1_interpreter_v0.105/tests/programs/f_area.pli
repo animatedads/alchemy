@@ -1,0 +1,11 @@
+/*# flavour: f */
+/*# nonote: NOT_IN_F */
+/* AREA in PL/I (F), which has it by its Reference Manual; refused here up to v0.101. The area is BASED, an offset becomes a pointer by */
+/* assignment, the null offset is NULLO. By hand: 30 20 10, the same from the copy; AREA 361 when the copy does not fit                   */
+ P: PROC OPTIONS(MAIN);
+ DCL A AREA(200) BASED(PA), B AREA(200) BASED(PB), (PA, PB, Q) POINTER, HEAD OFFSET(A), COPYHEAD OFFSET(B), 1 NODE BASED(Q), 2 NEXT OFFSET(A), 2 V FIXED BIN(31), I FIXED BIN, SMALL AREA(20), (NULL, NULLO, EMPTY, ONCODE) BUILTIN;
+ ALLOCATE A; ALLOCATE B; HEAD = NULLO;
+ DO I = 1 TO 3; ALLOCATE NODE IN(A) SET(Q); NEXT = HEAD; V = I * 10; HEAD = Q; END;
+ Q = HEAD; DO WHILE(Q ^= NULL); PUT SKIP LIST(V); Q = NEXT; END;
+ B = A; A = EMPTY;
+ ON AREA BEGIN; PUT SKIP LIST('AREA', ONCODE); GO TO L; END; SMALL = B; L: FREE A; FREE B; END P;
