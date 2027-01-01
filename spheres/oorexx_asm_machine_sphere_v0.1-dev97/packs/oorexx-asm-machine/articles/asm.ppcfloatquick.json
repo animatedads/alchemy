@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.ppcfloatquick",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev97",
+ "title": "ppc64: floating-point arithmetic on the short way of the chip",
+ "section": "architecture",
+ "summary": "Since 0.1-dev69. Code of the short arithmetic, floatPlan and floatQuick: Claude (Fable 5.2) in the chat that wrote the floating-point facility, as a patch (REQ-00017141, SHA-256 a05539e1...), put in unchanged. Followed inside a sprint, and checked here: Claude (Fable 5.2), lane rexxmas-asm.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "FADD FSUB FMUL FDIV in double and single precision, the fused forms in double, FCFID and FRSP, without Rc, go the short way of the chip.",
+  "Taken when every operand and every bit of FPSCR is known, NI and FEX are 0, operands and result are normal numbers, and XE is 0 if the result is inexact. Everything else takes the general way, which is unchanged.",
+  "The events are those of the general way, in its order: PC, FPSCR if it changes, the register, its marks.",
+  "A sprint goes on into such an instruction and behind it.",
+  "Since 0.1-dev76 (code: Claude (Fable 5.2) in the chat of the AS/400 platform, patch REQ-00017541, SHA-256 74714081..., put in unchanged): FCMPU and FCMPO of two numbers that are no NaN, FNEG FABS FNABS of a known register, and FCTIW FCTIWZ FCTID FCTIDZ of a number whose whole number is in range go the short way too. A conversion leaves FPRF without a value; the next arithmetic instruction goes on all the same. FCFIDS, FCTIWU, FCTIDU, a NaN, an infinity, a number out of range and anything with Rc stay on the general way.",
+  "The short arithmetic works at 40 digits, the fused forms at 80: in a machine that keeps much alive, a setting of 160 digits costs time.",
+  "Measured in lane rexxmas-asm, a C program of 30,659 instructions with sin, exp, pow: sprint 1.44 s on 0.1-dev68, 0.94 s on 0.1-dev69, the same text. A loop with compares, casts to int and long and signs (tests/witness/float_compare.c, 69,966 instructions): sprint 4.4 s on 0.1-dev75, 2.6 s on 0.1-dev76, the same text.",
+  "Since 0.1-dev78 (code: Claude (Sonnet 5.6) in the chat of the AS/400 platform, patch REQ-00017757, SHA-256 e452e3fd..., put in unchanged): FSQRT and FSQRTS of a normal number above zero, FMADDS FMSUBS FNMADDS FNMSUBS of three normal singles, FRIN FRIZ FRIP FRIM of zero or a normal number, FCPSGN and FSEL of known registers go the short way. tests/witness/float_root.c (304,962 instructions), measured by the patch chat: sprint 17.7 to 18.9 s without, 13.3 to 13.9 s with."
+ ],
+ "procedure": [
+  "Nothing to do: machine~sprint and machine~run use it.",
+  "Set cpu~shortWay = .false to compare with the general way.",
+  "Set PowerFloat~short = 0 to turn the short arithmetic off."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/src/Ppc64Float.cls",
+   "sha256": "388cec7680ea706212dd6981307015fba6b226142b6cab07dd2de9d46091dc81",
+   "claim": "shortly, floatPlan, floatQuick, quickRound, quickRoot, quickIntegral"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/src/Ppc64.cls",
+   "sha256": "61f4bcf6c4a074c2c48b2099511dd8435d37cad7c911c19684841d308cfd0918",
+   "claim": "planned, quick, executeMany"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/tests/test_ppc_fpu.rex",
+   "sha256": "0d7dfce527fc1f404202fcc5cbcf05c6d947c7ae3cf5faabfbebe3f4aa8c1100",
+   "claim": "90 checks; the two ways compared"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/tests/test_ppc_quick.rex",
+   "sha256": "600b40059aff65b9808c150ae69303520277e5bf67cc46259c4dbccf8726c595",
+   "claim": "19 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
