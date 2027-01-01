@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /* CLOSE FILE(*) closes every open file */
+ C: PROC OPTIONS(MAIN);
+ DCL (F, G) FILE STREAM, X CHAR(3) VARYING;
+ PUT FILE(F) LIST('a'); PUT FILE(G) LIST('b'); CLOSE FILE(*);
+ OPEN FILE(F) INPUT, FILE(G) INPUT; GET FILE(F) LIST(X); PUT LIST(X); GET FILE(G) LIST(X); PUT LIST(X); DISPLAY('done') ROUTCDE(1, 2) DESC(3);
+ END C;

@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* PROCEDURE after THEN: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ IF 1 = 1 THEN P: PROC; END P;
+ END M;

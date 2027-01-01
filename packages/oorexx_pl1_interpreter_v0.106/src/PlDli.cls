@@ -1,0 +1,1077 @@
+/* PlDli.cls - DL/I calls of a PL/I program, CALL PLITDLI(count, function,     */
+/* PCB, I/O area, SSAs ...), and hierarchical databases in memory for them.    */
+/* Architecture: Tom Dyer. Code: Claude (Opus 5.6).                            */
+/*                                                                             */
+/* PlDli belongs to PlEngine: it takes the call apart and fills the I/O area   */
+/* and the PCB. PlDliDatabases holds the databases and the PCBs and carries    */
+/* out the call. A host sets e~dliHost; the main procedure then gets one       */
+/* POINTER for each PCB, in the order of the text.                             */
+/*                                                                             */
+/* From IBM's documentation: the form of the call, of the PCB mask and of the  */
+/* SSA, what GN gives after GB, when GB and when GE, FIRST, LAST and HERE.     */
+/* Also the position after a call that found nothing, and how long a hold      */
+/* lasts. From what I know of IMS and have not read up: F, L and V in detail.  */
+::options digits 80 novalue error
+::requires "PlRuntime.cls"
+
+/* ------------------------------------------------- running: for PlEngine */
+::class PlDli public mixinclass Object
+::method module_version
+  return "0.106"
+::method module_lastChanged
+  return "2027-01-01"
+::attribute dliHost unguarded      -- the databases; .nil: there are none
+::attribute dliLog unguarded       -- what was called: (line, function, database, SSAs, status, segment)
+::attribute dliPcbs unguarded      -- the PCBs of this run as storage
+
+::method dliBegin
+  self~dliLog = .array~new
+  self~dliPcbs = .array~new
+  if self~dliHost == .nil then return
+  self~dliHost~begin
+  do p over self~dliHost~pcbs
+    self~dliPcbs~append(self~cicsStorage(self~dliMask(p), "the PCB of" p~dbname))
+  end
+
+/* the bytes of a PCB mask */
+::method dliMask
+  use arg p
+  d = self~dialect
+  if p~isIo then return d~toRecord("LTERM001" || "  " || p~status) || "00"x~copies(20)
+  key = p~key
+  return d~toRecord(p~dbname~left(8) || p~level~right(2, "0") || p~status~left(2) || p~procopt~left(4)) || self~binBytes(0, 4) ||,
+    d~toRecord(p~segname~left(8)) || self~binBytes(key~length, 4) || self~binBytes(p~segments, 4) || key || "00"x~copies(p~keylen - key~length)
+
+/* a pointer to each PCB for the main procedure */
+::method dliArgs
+  use arg proc
+  n = proc~params~items
+  if n \= self~dliPcbs~items then self~refuse("DLI", proc~names[1] "has" n "parameter(s) and the PSB has" self~dliPcbs~items "PCB(s): the main procedure gets a POINTER to each")
+  return self~dliPcbs~copy
+
+::method dliCall
+  use arg name, argNodes, f
+  if self~dialect~subsetG then self~refuse("FLAVOUR", "CALL" name": AS/400 PL/I has no DL/I")
+  if self~dliHost == .nil then self~refuse("DLI", "CALL" name": this program needs hierarchical databases, and none were given. pl1.rex --dli FILE makes them from a text; a program that uses the engine sets dliHost")
+  if argNodes == .nil then argNodes = .array~new
+  if argNodes~items < 3 then self~refuse("DLI", "CALL" name "needs the count of the parameters behind it, a function and a PCB")
+  count = self~intOf(self~ev(argNodes[1], f))
+  if count < 2 | count > argNodes~items - 1 then self~refuse("DLI", "CALL" name": the count says" count "and" argNodes~items - 1 "parameter(s) stand behind it. IMS would take what lies in storage")
+  if count < argNodes~items - 1 then self~note("DLI_COUNT", "CALL" name": the count says" count "and" argNodes~items - 1 "parameters stand behind it: the last are not seen by DL/I")
+  func = self~toChar(self~scalar(self~ev(argNodes[2], f)))~left(4)~strip
+  buf = self~dliPcbOf(argNodes[3], f)
+  at = 0
+  do i = 1 to self~dliPcbs~items
+    if self~dliPcbs[i] == buf then at = i
+  end
+  if at = 0 then self~refuse("DLI", "CALL" name": the third argument points to no PCB")
+  pcb = self~dliHost~pcbs[at]
+  area = .nil
+  if count >= 3 then do
+    if argNodes[4]~kind \== "REF" then self~refuse("DLI", "CALL" name": the I/O area must be a variable")
+    area = self~resolveRef(argNodes[4], f)
+  end
+  ssas = .array~new
+  do i = 5 to count + 1
+    n = argNodes[i]
+    if n~kind == "REF" then do
+      st = self~resolveRef(n, f)
+      b = self~image(st)
+      if st~isA(.PlVar) then if st~t~kind == "CHAR" & st~t~varying = 1 then b = self~dialect~toRecord(self~load(st)~v)
+      ssas~append(b)
+    end
+    else ssas~append(self~dialect~toRecord(self~toChar(self~scalar(self~ev(n, f)))))
+  end
+  data = ""
+  if "ISRT REPL DLET"~wordPos(func) > 0 then do
+    if area == .nil then self~refuse("DLI", func "needs an I/O area")
+    data = self~image(area)
+  end
+  r = self~dliHost~call(func, pcb, data, ssas, self~dialect)
+  if r~isA(.String) then self~refuse("DLI", "CALL" name"("func"):" r)
+  if r~data \== .nil then do
+    if area == .nil then self~refuse("DLI", func "needs an I/O area")
+    self~notConstant(area, func "cannot store into it")
+    room = self~sizeOf(area)
+    if r~data~length > room then self~refuse("DLI", func "brings" r~data~length "byte(s) of" pcb~segname", and the I/O area" area~name "has" room": what lies behind it would be overwritten")
+    self~bytesInto(area, r~data, room, func)
+  end
+  buf~recBytes = self~dliMask(pcb)
+  shown = ""
+  do b over ssas
+    shown = shown self~dialect~fromRecord(b)~strip("T")
+  end
+  self~dliLog~append(.array~of(self~cur~line, func, pcb~dbname, shown~strip, pcb~status, pcb~segname))
+  if pcb~status \== "  " & "GE GB GA GK II QC"~wordPos(pcb~status) = 0 then self~note("DLI_STATUS", func "on" pcb~dbname "was given the status" pcb~status":" self~dliHost~meaning(pcb~status))
+
+/* the PCB argument: a pointer, or the structure that is BASED on one */
+::method dliPcbOf
+  use arg n, f
+  if n~kind \== "REF" then return .nil
+  if n~ptr \== .nil then return self~scalar(self~ev(n~ptr, f))~v
+  thing = self~lookupAny(f, n~parts[1]~name)
+  if thing~isA(.PlBased) then do
+    if thing~decl~basedRef == .nil then return .nil
+    return self~scalar(self~ev(thing~decl~basedRef, thing~frame))~v
+  end
+  v = self~scalar(self~ev(n, f))
+  if v~t~kind \== "PTR" then return .nil
+  return v~v
+
+/* ------------------------------------------------------ the databases */
+/* Made from a text, one thing a line; # begins a remark.                       */
+/*   DBD SCHOOL                     a database; its segments stand under it     */
+/*   SEGM COURSE 30                 the root, 30 bytes long                     */
+/*   KEY CRSNO 1,4                  its sequence field: column 1, 4 long        */
+/*   FIELD TITLE 5,20               a field that an SSA may name                */
+/*   SEGM CLASS 12 COURSE           a segment under COURSE                      */
+/*   KEY CLNO 1,2 MULTIPLE          a key that may come twice                   */
+/*   RULES FIRST                    where a segment without a unique key goes:  */
+/*                                  FIRST, LAST (when nothing is said), HERE    */
+/*   RULEOF CLASS FIRST             the same, said behind the LOADs             */
+/*   IOPCB                          a PCB for CHKP and ROLB                     */
+/*   PCB SCHOOL A                   a PCB of a database with its PROCOPT        */
+/*   LOAD COURSE 0001ALGEBRA        a segment in hierarchical order: it goes    */
+/*                                  under the segment above that was last       */
+/*   LOADX CLASS F0F1...            the same in hexadecimal                     */
+::class PlDliDatabases public
+::method module_version
+  return "0.106"
+::method module_lastChanged
+  return "2027-01-01"
+::attribute problem
+::attribute pcbs
+::attribute dbds
+::method init
+  expose problem pcbs dbds source code
+  use arg source = ""
+  code = .nil
+  self~restart
+
+/* The text is in the code of this machine. Where records are EBCDIC (--ebcdic) what the text says of them   */
+/* must be too, and then the keys have the order of EBCDIC, letters before digits. Everything begins anew.    */
+::method inRecordsOf
+  expose code
+  use arg dialect
+  code = .nil
+  if dialect~ebcdicRecords then code = dialect
+  self~restart
+
+/* everything as the text has it */
+::method restart
+  expose problem pcbs dbds source code
+  problem = ""
+  pcbs = .array~new
+  dbds = .directory~new
+  db = .nil
+  sg = .nil
+  last = .nil
+  n = 0
+  do line over source~makeArray("0A"x)
+    n = n + 1
+    line = line~strip("L")
+    if line~strip == "" | line~left(1) == "#" then iterate
+    parse var line key rest
+    key = key~upper
+    w1 = rest~word(1)~upper
+    select
+      when key == "DBD" then do
+        db = .directory~new
+        db~name = w1
+        db~types = .array~new
+        db~roots = .array~new
+        dbds[w1] = db
+        sg = .nil
+      end
+      when key == "SEGM" then do
+        if db == .nil then return self~bad(n, "SEGM stands behind a DBD")
+        sg = .directory~new
+        sg~name = w1
+        sg~bytes = rest~word(2)
+        if \sg~bytes~datatype("W") then return self~bad(n, "SEGM name length [parent]")
+        sg~parent = .nil
+        sg~level = 1
+        sg~kids = .array~new
+        sg~key = .nil
+        sg~multiple = .false
+        sg~rule = "LAST"
+        sg~fields = .directory~new
+        if rest~words > 2 then do
+          do t over db~types
+            if t~name == rest~word(3)~upper then sg~parent = t
+          end
+          if sg~parent == .nil then return self~bad(n, "the parent" rest~word(3) "is not there")
+          sg~level = sg~parent~level + 1
+          sg~parent~kids~append(sg)
+        end
+        else if db~types~items > 0 then return self~bad(n, "a second root: every other segment names its parent")
+        db~types~append(sg)
+      end
+      when key == "KEY" | key == "FIELD" then do
+        if sg == .nil then return self~bad(n, key "stands behind a SEGM")
+        parse value rest~word(2) with from "," size
+        if \from~datatype("W") | \size~datatype("W") then return self~bad(n, key "name start,length")
+        if from + size - 1 > sg~bytes then return self~bad(n, w1 "goes over the end of" sg~name)
+        sg~fields[w1] = .array~of(from, size)
+        if key == "KEY" then do
+          sg~key = w1
+          sg~multiple = (rest~word(3)~upper == "MULTIPLE")
+        end
+      end
+      when key == "RULES" then do
+        if sg == .nil | "FIRST LAST HERE"~wordPos(w1) = 0 then return self~bad(n, "RULES FIRST, LAST or HERE behind a SEGM")
+        sg~rule = w1
+      end
+      when key == "RULEOF" then do
+        /* RULES for a segment that is there already: what was loaded stays in its order */
+        t = self~typeOf(db, w1)
+        if t == .nil | "FIRST LAST HERE"~wordPos(rest~word(2)~upper) = 0 then return self~bad(n, "RULEOF segment FIRST, LAST or HERE")
+        t~rule = rest~word(2)~upper
+      end
+      when key == "IOPCB" | key == "PCB" then do
+        p = .directory~new
+        p~isIo = (key == "IOPCB")
+        p~dbname = "IOPCB"
+        p~db = .nil
+        p~procopt = ""
+        p~segments = 0
+        p~keylen = 0
+        if key == "PCB" then do
+          p~db = dbds[w1]
+          if p~db == .nil then return self~bad(n, "the database" w1 "is not there")
+          p~dbname = w1
+          p~procopt = rest~word(2)~upper
+          if p~procopt == "" then p~procopt = "A"
+          p~segments = p~db~types~items
+          do t over p~db~types
+            k = 0
+            s = t
+            do while s \== .nil
+              if s~key \== .nil then k = k + s~fields[s~key][2]
+              s = s~parent
+            end
+            p~keylen = max(p~keylen, k)
+          end
+        end
+        pcbs~append(p)
+      end
+      when key == "LOAD" | key == "LOADX" then do
+        if db == .nil then return self~bad(n, "LOAD stands behind a DBD")
+        t = self~typeOf(db, w1)
+        if t == .nil then return self~bad(n, "the segment" w1 "is not there")
+        parse var rest . data
+        if key == "LOADX" then do
+          if \data~datatype("X") then return self~bad(n, "LOADX takes hexadecimal digits")
+          data = data~space(0)~x2c
+        end
+        if data~length > t~bytes then return self~bad(n, w1 "has" t~bytes "bytes, and" data~length "are given")
+        above = .nil
+        if t~parent \== .nil then do
+          above = last
+          do while above \== .nil
+            if above~type == t~parent then leave
+            above = above~up
+          end
+          if above == .nil then return self~bad(n, w1 "has no" t~parent~name "above it")
+        end
+        if code \== .nil & key == "LOADX" then data = data~left(t~bytes, "40"x)
+        data = data~left(t~bytes)
+        if code \== .nil & key == "LOAD" then data = code~toRecord(data)
+        last = self~newNode(t, data, above)
+        if self~insert(db, last, .nil) == "II" then return self~bad(n, w1 "with this key is there already")
+      end
+      otherwise return self~bad(n, "'"key"' is not known")
+    end
+  end
+  if pcbs~items = 0 then return self~bad(n, "there is no PCB")
+  self~begin
+  self~commit
+
+::method bad
+  expose problem
+  use arg n, what
+  problem = "line" n":" what
+  return ""
+
+/* the PCBs as a program finds them when it starts */
+::method begin
+  expose pcbs
+  do p over pcbs
+    p~status = "  "
+    p~level = 0
+    p~segname = ""
+    p~key = ""
+    p~cur = .nil         -- the segment behind which the position is; .nil: the beginning
+    p~found = .nil       -- the lowest segment that fitted in the last call, for the command codes U and V
+    p~parentage = .nil
+    p~held = .nil        -- the segments of the last Get Hold call
+  end
+
+::method typeOf
+  use arg db, name
+  do t over db~types
+    if t~name == name then return t
+  end
+  return .nil
+
+::method newNode
+  use arg type, data, up
+  x = .directory~new
+  x~type = type
+  x~data = data
+  x~up = up
+  x~below = .directory~new
+  do k over type~kids
+    x~below[k~name] = .array~new
+  end
+  x~gone = .false
+  x~before = .nil
+  return x
+
+::method keyOf
+  use arg x
+  t = x~type
+  if t~key == .nil then return ""
+  return x~data~substr(t~fields[t~key][1], t~fields[t~key][2])
+
+::method twins
+  use arg db, type, up
+  if up == .nil then return db~roots
+  return up~below[type~name]
+
+/* into its twins by the key or the rule; here is the twin of the position for HERE */
+::method insert
+  use arg db, x, here, how = ""
+  t = x~type
+  tw = self~twins(db, t, x~up)
+  rule = t~rule
+  if how \== "" then rule = how
+  at = 0
+  if t~key \== .nil then do
+    k = self~keyOf(x)
+    low = 0
+    high = 0
+    do i = 1 to tw~items
+      if self~keyOf(tw[i]) << k then low = i
+      if self~keyOf(tw[i]) <<= k then high = i
+    end
+    if high > low & \t~multiple then return "II"
+    at = high
+    if rule == "FIRST" then at = low
+    if rule == "HERE" then do
+      at = low
+      do i = low + 1 to high
+        if tw[i] == here then at = i - 1
+      end
+    end
+  end
+  else select
+    when rule == "FIRST" then at = 0
+    when rule == "LAST" then at = tw~items
+    otherwise do i = 1 to tw~items
+      if tw[i] == here then at = i - 1
+    end
+  end
+  if at = 0 then tw~insert(x, .nil)
+  else tw~insert(x, at)
+  return ""
+
+/* all the segments in hierarchical order */
+::method ordered
+  use arg db
+  out = .array~new
+  do x over db~roots
+    self~walk(x, out)
+  end
+  return out
+::method walk
+  use arg x, out
+  out~append(x)
+  do k over x~type~kids
+    do y over x~below[k~name]
+      self~walk(y, out)
+    end
+  end
+
+::method within
+  use arg x, top
+  do while x \== .nil
+    if x == top then return .true
+    x = x~up
+  end
+  return .false
+
+::method atLevel
+  use arg x, n
+  do while x \== .nil
+    if x~type~level = n then return x
+    x = x~up
+  end
+  return .nil
+
+/* ---- syncpoints */
+::method commit
+  expose dbds saved
+  saved = .directory~new
+  do nm over dbds~allIndexes
+    a = .array~new
+    do x over dbds[nm]~roots
+      a~append(self~copyNode(x, .nil))
+    end
+    saved[nm] = a
+  end
+::method copyNode
+  use arg x, up
+  c = self~newNode(x~type, x~data, up)
+  do k over x~type~kids
+    do y over x~below[k~name]
+      c~below[k~name]~append(self~copyNode(y, c))
+    end
+  end
+  return c
+::method rollback
+  expose dbds saved pcbs
+  do nm over dbds~allIndexes
+    dbds[nm]~roots = saved[nm]
+  end
+  self~commit
+  self~forget
+::method forget
+  expose pcbs
+  do p over pcbs
+    p~cur = .nil
+    p~found = .nil
+    p~parentage = .nil
+    p~held = .nil
+  end
+
+/* ---- one call. The answer: DATA for the I/O area or .nil; or a text that says what is refused */
+::method call
+  expose pcbs
+  use arg func, p, data, ssas, dialect
+  r = .directory~new
+  r~data = .nil
+  p~status = "  "
+  if p~isIo then do
+    select
+      when func == "CHKP" | func == "SYNC" then do
+        self~commit
+        self~forget
+      end
+      when func == "ROLB" then self~rollback
+      when func == "XRST" then nop
+      otherwise return "only CHKP, SYNC, ROLB and XRST are supported on the I/O PCB; there are no messages here"
+    end
+    return r
+  end
+  hold = .false
+  if "GHU GHN GHNP"~wordPos(func) > 0 then do
+    hold = .true
+    func = "G" || func~substr(3)
+  end
+  if "GU GN GNP ISRT REPL DLET"~wordPos(func) = 0 then do
+    if "CHKP SYNC ROLB XRST ROLL"~wordPos(func) > 0 then return func "needs the I/O PCB"
+    p~status = "AD"
+    return r
+  end
+  need = word("G G G I R D", "GU GN GNP ISRT REPL DLET"~wordPos(func))
+  if p~procopt~pos("A") = 0 & p~procopt~pos(need) = 0 & \(need == "I" & p~procopt~pos("L") > 0) then do
+    p~status = "AM"
+    return r
+  end
+  list = .array~new
+  do b over ssas
+    s = self~ssa(p~db, dialect, b)
+    if s~isA(.String) then do
+      if s~length = 2 then do
+        p~status = s
+        return r
+      end
+      return s
+    end
+    list~append(s)
+  end
+  do i = 1 to list~items
+    lower = .nil
+    if i > 1 then lower = list[i - 1]~type
+    if lower \== .nil then if \self~under(list[i]~type, lower) then do
+      p~status = "AC"
+      return r
+    end
+  end
+  select
+    when func == "ISRT" then self~isrt(p, data, list, r)
+    when func == "REPL" | func == "DLET" then self~change(func, p, data, list, r)
+    otherwise self~get(func, p, list, hold, r)
+  end
+  return r
+
+::method under
+  use arg type, above
+  t = type~parent
+  do while t \== .nil
+    if t == above then return .true
+    t = t~parent
+  end
+  return .false
+
+/* an SSA taken apart, or a status, or a text */
+::method ssa
+  use arg db, dialect, bytes
+  t = dialect~fromRecord(bytes)
+  if t~length < 9 then return "an SSA has" t~length "byte(s), and it has 9 or more"
+  s = .directory~new
+  s~type = self~typeOf(db, t~left(8)~strip)
+  if s~type == .nil then return "AC"
+  s~codes = ""
+  s~terms = .array~new      -- groups joined by OR, each of (field, operator, value) joined by AND
+  i = 9
+  if t~subchar(9) == "*" then do
+    i = 10
+    do while " ("~pos(t~subchar(i)) = 0 & i <= t~length
+      c = t~subchar(i)
+      if c \== "-" then s~codes = s~codes || c
+      if "DFLNPQUV-"~pos(c) = 0 then return "the command code" c "is not supported"
+      i = i + 1
+    end
+  end
+  if t~subchar(i) == " " | i > t~length then return s
+  if t~subchar(i) \== "(" then return "AJ"
+  i = i + 1
+  group = .array~new
+  do forever
+    nm = t~substr(i, 8)~strip
+    fd = s~type~fields[nm]
+    if fd == .nil then return "AK"
+    op = t~substr(i + 8, 2)
+    o = self~operator(op)
+    if o == "" then return "AJ"
+    v = bytes~substr(i + 10, fd[2])
+    if i + 10 + fd[2] > t~length then return "AJ"
+    group~append(.array~of(nm, o, v, fd))
+    i = i + 10 + fd[2]
+    c = t~subchar(i)
+    i = i + 1
+    select
+      when c == ")" then do
+        s~terms~append(group)
+        return s
+      end
+      when c == "*" | c == "&" then nop
+      when c == "+" | c == "|" then do
+        s~terms~append(group)
+        group = .array~new
+      end
+      otherwise return "AJ"
+    end
+  end
+
+::method operator
+  use arg op
+  op = op~strip~translate("^", "AC"x)
+  select
+    when op == "=" | op == "EQ" then return "="
+    when op == ">=" | op == "=>" | op == "GE" then return ">="
+    when op == "<=" | op == "=<" | op == "LE" then return "<="
+    when op == ">" | op == "GT" then return ">"
+    when op == "<" | op == "LT" then return "<"
+    when op == "^=" | op == "=^" | op == "NE" then return "^="
+    otherwise return ""
+  end
+
+::method fits
+  use arg x, s
+  if s~terms~items = 0 then return .true
+  do group over s~terms
+    ok = .true
+    do q over group
+      v = x~data~substr(q[4][1], q[4][2])
+      select case q[2]
+        when "=" then y = (v == q[3])
+        when ">=" then y = (v >>= q[3])
+        when "<=" then y = (v <<= q[3])
+        when ">" then y = (v >> q[3])
+        when "<" then y = (v << q[3])
+        otherwise y = (v \== q[3])
+      end
+      if \y then ok = .false
+    end
+    if ok then return .true
+  end
+  return .false
+
+/* .true: the SSA asks for keys up to a highest one, and the search can stop behind it */
+::method bounded
+  use arg s
+  if s~terms~items \= 1 then return .false
+  do q over s~terms[1]
+    if q[1] == s~type~key & "= <= <"~wordPos(q[2]) > 0 then return .true
+  end
+  return .false
+
+/* where the position is now: a segment that was deleted gives place to the one before it */
+::method place
+  use arg p
+  do while p~cur \== .nil
+    if \p~cur~gone then leave
+    p~cur = p~cur~before
+  end
+  return p~cur
+
+::method tell
+  use arg p, x
+  p~level = 0
+  p~segname = ""
+  p~key = ""
+  if x == .nil then return
+  p~level = x~type~level
+  p~segname = x~type~name
+  do while x \== .nil
+    p~key = self~keyOf(x) || p~key
+    x = x~up
+  end
+
+::method get
+  use arg func, p, list, hold, r
+  p~held = .nil
+  all = self~ordered(p~db)
+  self~numbers(all)
+  cur = self~place(p)
+  from = 1
+  if func \== "GU" & cur \== .nil then from = cur~no + 1
+  top = .nil
+  if func == "GNP" then do
+    top = p~parentage
+    if top \== .nil then if top~gone then top = .nil
+    if top == .nil then do
+      p~status = "GP"
+      self~tell(p, .nil)
+      return
+    end
+    if list~items > 0 then if \self~under(list[list~items]~type, top~type) then do
+      p~status = "GP"
+      return
+    end
+  end
+  if top \== .nil then from = max(from, top~no + 1)
+  at = p~found
+  if at \== .nil then if at~gone then at = .nil
+  if at == .nil then at = cur
+  /* F of a GN or GNP goes back to the first twin below the parent of the position */
+  stay = .directory~new
+  do s over list
+    lv = s~type~level
+    if s~codes~pos("F") > 0 & func \== "GU" then do
+      if lv > 1 then do
+        up = self~atLevel(cur, lv - 1)
+        if up == .nil then iterate
+        from = all~index(up) + 1
+        stay[lv - 1] = up
+      end
+      else from = 1
+    end
+    if s~terms~items = 0 & func \== "GU" then do
+      /* U holds the segment of this level, V those above it too; one of another type on that level holds nothing */
+      do k = 1 to lv
+        if s~codes~pos("V") = 0 & (k < lv | s~codes~pos("U") = 0) then iterate
+        y = self~atLevel(at, k)
+        if y == .nil then iterate
+        if y~type == s~type | self~under(s~type, y~type) then stay[k] = y
+      end
+    end
+  end
+  /* After a call that found nothing the position can be behind the segments U and V name: it goes back to them */
+  low = .nil
+  do k over stay~allIndexes
+    if low == .nil then low = stay[k]
+    else if stay[k]~type~level > low~type~level then low = stay[k]
+  end
+  if low \== .nil then if from > low~till + 1 then from = low~no + 1
+  hit = .nil
+  do i = from to all~items
+    x = all[i]
+    if top \== .nil then if i > top~till then leave
+    if list~items > 0 then do
+      if x~type \== list[list~items]~type then iterate
+      if \self~chain(p~db, x, list) then iterate
+      ok = .true
+      do k over stay~allIndexes
+        if self~atLevel(x, k) \== stay[k] then ok = .false
+      end
+      if \ok then iterate
+    end
+    hit = x
+    leave
+  end
+  if hit == .nil then do
+    self~miss(func, p, list, all, from, top, stay, r)
+    return
+  end
+  if list~items = 0 & func \== "GU" & cur \== .nil then do
+    if hit~type~level < cur~type~level then p~status = "GA"
+    else if hit~type~level = cur~type~level & hit~type \== cur~type then p~status = "GK"
+  end
+  p~cur = hit
+  p~found = hit
+  path = .array~of(hit)
+  out = hit~data
+  do j = list~items - 1 to 1 by -1
+    if list[j]~codes~pos("D") = 0 then iterate
+    up = self~atLevel(hit, list[j]~type~level)
+    path~insert(up, .nil)
+    out = up~data || out
+  end
+  if func \== "GNP" then do
+    p~parentage = hit
+    do s over list
+      if s~codes~pos("P") > 0 then p~parentage = self~atLevel(hit, s~type~level)
+    end
+  end
+  if hold then p~held = path
+  self~tell(p, hit)
+  r~data = out
+
+/* the segment and those above it fit their SSAs */
+::method chain
+  use arg db, x, list
+  do s over list
+    y = self~atLevel(x, s~type~level)
+    if \self~fits(y, s) then return .false
+    first = (s~codes~pos("F") > 0)
+    last = (s~codes~pos("L") > 0)
+    if first | last then do
+      want = .nil
+      do w over self~twins(db, y~type, y~up)
+        if self~fits(w, s) then do
+          want = w
+          if first then leave
+        end
+      end
+      if want \== y then return .false
+    end
+  end
+  return .true
+
+/* each segment its number in the hierarchical order, and that of the last segment below it */
+::method numbers
+  use arg all
+  do i = 1 to all~items
+    all[i]~no = i
+    all[i]~till = i
+  end
+  do i = all~items to 1 by -1
+    u = all[i]~up
+    if u \== .nil then u~till = max(u~till, all[i]~till)
+  end
+
+/* Nothing was found: GE or GB. The position goes behind the last segment that the search looked at.  */
+::method miss
+  use arg func, p, list, all, from, top, stay, r
+  if func == "GNP" & list~items > 0 then do s over list
+    /* an SSA for the parent or above it is a question about what is there: no search, no new position */
+    if s~type~level > top~type~level then leave
+    if \self~fits(self~atLevel(top, s~type~level), s) then do
+      p~status = "GE"
+      return
+    end
+  end
+  if func \== "GNP" then p~parentage = .nil
+  o = self~seek(p~db, list, top, from, stay)
+  data = ""
+  if o~deep \== .nil then do s over list
+    if s~codes~pos("D") = 0 | s~type~level > o~deep~type~level then iterate
+    data = data || self~atLevel(o~deep, s~type~level)~data
+  end
+  if data \== "" then r~data = data
+  if func == "GN" & data == "" then do
+    stops = (stay[1] \== .nil)
+    if list~items > 0 then if list[1]~type~level = 1 then if self~bounded(list[1]) then stops = .true
+    if \stops then do
+      p~status = "GB"
+      p~cur = .nil
+      p~found = .nil
+      self~tell(p, .nil)
+      return
+    end
+  end
+  p~status = "GE"
+  self~arrive(p, all, o, from)
+  if o~deep == .nil then p~found = top
+  self~tell(p, p~found)
+
+::method arrive
+  use arg p, all, o, from
+  n = max(o~no, from - 1)
+  p~cur = .nil
+  if n > 0 then p~cur = all[n]
+  p~found = o~deep
+
+/* How far a search without success comes, as IBM's examples have it: where the key is the only one that */
+/* can fit, the search ends in the level below; otherwise it goes on with the next twins, and ends       */
+/* behind the last of them and its dependents. NO is where it ends, DEEP the last segment that fitted.   */
+::method seek
+  use arg db, list, top, from, stay
+  o = .directory~new
+  o~deep = .nil
+  o~no = 0
+  if list~items = 0 then do
+    if top \== .nil then o~no = top~till
+    return o
+  end
+  steps = .array~new
+  t = list[list~items]~type
+  do while t \== .nil
+    if top \== .nil then if t~level <= top~type~level then leave
+    e = .directory~new
+    e~type = t
+    e~ssa = .nil
+    do s over list
+      if s~type == t then e~ssa = s
+    end
+    steps~insert(e, .nil)
+    t = t~parent
+  end
+  o~no = self~descend(db, steps, 1, top, from, stay, o)
+  return o
+::method descend
+  use arg db, steps, i, up, from, stay, o
+  t = steps[i]~type
+  s = steps[i]~ssa
+  /* where its twins stand, or would stand */
+  n = 0
+  if up \== .nil then do
+    n = up~no
+    do k over up~type~kids
+      if k == t then leave
+      tw = up~below[k~name]
+      if tw~items > 0 then n = tw[tw~items]~till
+    end
+  end
+  only = (stay[t~level] \== .nil)
+  do w over self~twins(db, t, up)
+    if s \== .nil then if self~bounded(s) then if self~keyOf(w) >> self~highest(s) then leave
+    if only then if w \== stay[t~level] then iterate
+    n = w~till
+    if w~till < from - 1 | (i = steps~items & w~no < from) then iterate
+    if s \== .nil then do
+      if \self~chain(db, w, .array~of(s)) then iterate
+      o~deep = w
+    end
+    if i = steps~items then iterate
+    m = self~descend(db, steps, i + 1, w, from, stay, o)
+    if only then return m
+    if s \== .nil then if self~single(s) then return m
+  end
+  return n
+
+/* .true: no second twin can fit this SSA */
+::method single
+  use arg s
+  if s~codes~pos("F") > 0 | s~codes~pos("L") > 0 then return .true
+  if s~terms~items \= 1 | s~type~multiple then return .false
+  do q over s~terms[1]
+    if q[1] == s~type~key & q[2] == "=" then return .true
+  end
+  return .false
+
+::method highest
+  use arg s
+  h = .nil
+  do q over s~terms[1]
+    if q[1] == s~type~key & "= <= <"~wordPos(q[2]) > 0 then do
+      if h == .nil then h = q[3]
+      else if h >> q[3] then h = q[3]
+    end
+  end
+  return h
+
+::method isrt
+  use arg p, data, list, r
+  p~held = .nil
+  cur = self~place(p)
+  if list~items = 0 then do
+    p~status = "AH"
+    return
+  end
+  last = list[list~items]
+  if last~terms~items > 0 then do
+    p~status = "AJ"
+    return
+  end
+  /* D: a path of segments goes in, from that level down */
+  above = .array~new
+  from = list~items
+  do j = 1 to list~items
+    if list[j]~codes~pos("D") > 0 then do
+      from = j
+      leave
+    end
+  end
+  do j = from to list~items
+    if list[j]~terms~items > 0 then do
+      p~status = "AJ"
+      return
+    end
+    if j > from then if list[j]~type~parent \== list[j - 1]~type then do
+      p~status = "AC"
+      return
+    end
+  end
+  up = .nil
+  parent = list[from]~type~parent
+  if parent \== .nil then do
+    if from = 1 then do
+      /* no parent is named: that of the position */
+      up = self~atLevel(cur, parent~level)
+      if up \== .nil then if up~type \== parent then up = .nil
+    end
+    else do
+      above = list~section(1, from - 1)
+      do x over self~ordered(p~db)
+        if x~type == parent then if self~chain(p~db, x, above) then do
+          /* levels that are not named are those of the position */
+          ok = .true
+          do k = 1 to above[1]~type~level - 1
+            if self~atLevel(x, k) \== self~atLevel(cur, k) then ok = .false
+          end
+          if \ok | above[above~items]~type \== parent then iterate
+          up = x
+          leave
+        end
+      end
+    end
+    if up == .nil then do
+      p~status = "GE"
+      if above~items = 0 then return
+      all = self~ordered(p~db)
+      self~numbers(all)
+      stay = .directory~new
+      do k = 1 to above[1]~type~level - 1
+        if self~atLevel(cur, k) == .nil then return
+        stay[k] = self~atLevel(cur, k)
+      end
+      o = self~seek(p~db, above, .nil, 1, stay)
+      self~arrive(p, all, o, 1)
+      self~tell(p, p~found)
+      return
+    end
+  end
+  off = 1
+  do j = from to list~items
+    t = list[j]~type
+    part = data~substr(off, min(t~bytes, max(0, data~length - off + 1)))
+    if part~length < t~bytes then do
+      r~data = .nil
+      p~status = "AB"
+      return
+    end
+    off = off + t~bytes
+    x = self~newNode(t, part, up)
+    how = ""
+    if list[j]~codes~pos("F") > 0 then how = "FIRST"
+    if list[j]~codes~pos("L") > 0 then how = "LAST"
+    here = self~atLevel(cur, t~level)
+    if self~insert(p~db, x, here, how) == "II" then do
+      p~status = "II"
+      self~tell(p, up)
+      return
+    end
+    up = x
+  end
+  p~cur = up
+  p~found = up
+  self~tell(p, up)
+
+::method change
+  use arg func, p, data, list, r
+  /* IBM: several REPL and DLET calls may follow a Get Hold, as long as no other call for this PCB comes between */
+  path = p~held
+  if path \== .nil then do x over path
+    if x~gone then path = .nil
+  end
+  if path == .nil then do
+    p~status = "DJ"
+    return
+  end
+  do s over list
+    if s~terms~items > 0 then do
+      p~status = "AJ"
+      return
+    end
+    found = .false
+    do x over path
+      if x~type == s~type then found = .true
+    end
+    if \found then do
+      p~status = "DJ"
+      return
+    end
+  end
+  off = 1
+  do x over path
+    part = data~substr(off, x~type~bytes)
+    off = off + x~type~bytes
+    k = x~type~key
+    if k \== .nil then if part~substr(x~type~fields[k][1], x~type~fields[k][2]) \== self~keyOf(x) then do
+      p~status = "DA"
+      return
+    end
+  end
+  if func == "REPL" then do
+    off = 1
+    do x over path
+      keep = .false
+      do s over list
+        if s~type == x~type & s~codes~pos("N") > 0 then keep = .true
+      end
+      if \keep then x~data = data~substr(off, x~type~bytes)
+      off = off + x~type~bytes
+    end
+    return
+  end
+  x = path[path~items]
+  if list~items > 0 then do y over path
+    if y~type == list[1]~type then x = y
+  end
+  all = self~ordered(p~db)
+  i = all~index(x)
+  before = .nil
+  if i > 1 then before = all[i - 1]
+  lost = .array~new
+  self~walk(x, lost)
+  do y over lost
+    y~gone = .true
+    y~before = before
+  end
+  tw = self~twins(p~db, x~type, x~up)
+  tw~delete(tw~index(x))
+
+/* the contents, for people: a line for each segment */
+::method dump
+  expose dbds code
+  out = .array~new
+  do nm over dbds~allIndexes~sort
+    out~append("DBD" nm)
+    do x over self~ordered(dbds[nm])
+      data = x~data
+      if code \== .nil then data = code~fromRecord(data)
+      out~append("  "~copies(x~type~level) || x~type~name data~strip("T"))
+    end
+  end
+  return out
+
+::method meaning
+  use arg st
+  select case st
+    when "AB" then return "the I/O area is missing or too short"
+    when "AC" then return "the SSAs are not in the order of the hierarchy, or a segment is not in the database"
+    when "AD" then return "the function is not known"
+    when "AH" then return "ISRT needs an SSA"
+    when "AJ" then return "the form of an SSA is wrong for this call"
+    when "AK" then return "the field that an SSA names is not defined for the segment"
+    when "AM" then return "the processing option of the PCB does not allow this call"
+    when "DA" then return "the key of the segment was changed in the I/O area"
+    when "DJ" then return "no Get Hold call stands before it"
+    when "GP" then return "there is no parent for GNP: no GU or GN that found something stands before it, or the segment is not below it"
+    otherwise return "see the IMS manuals"
+  end

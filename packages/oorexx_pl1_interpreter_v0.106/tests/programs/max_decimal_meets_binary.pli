@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/*# note: DECIMAL_AS_BINARY */
+ /* .3 beside a binary number is .25 (4 bits), .28 is .2734375 (7 bits): so    */
+ /* MAX gives the .28, whichever comes first. DECIMAL meets DECIMAL: .30       */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(15) INIT(0), D FIXED DEC(1,1) INIT(.3), E FIXED DEC(3,2) INIT(.28);
+ PUT LIST(MAX(D, E, N), MAX(E, D, N), MAX(N, D, E), MAX(D, E));
+ PUT SKIP LIST(MIN(-D, -E, N), MIN(-E, -D, N), MIN(-D, -E));
+ END M;

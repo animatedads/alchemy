@@ -1,0 +1,6 @@
+ /* & and | of bit strings of different lengths in the preprocessor, the shorter one on either side */
+ %DCL (A, B, C) CHAR; %A = '''0'''; %B = A; %C = A;
+ %IF ('01'B & '1'B) = '00'B %THEN %A = '''1''';
+ %IF ('1'B & '01'B) = '00'B %THEN %B = '''1''';
+ %IF ('01'B | '1'B) = '11'B %THEN %C = '''1''';
+ L: PROC OPTIONS(MAIN); PUT LIST(A, B, C); END L;

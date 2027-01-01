@@ -1,0 +1,23 @@
+/*# flavour: f */
+ /* A tax by bands, traced with CHECK as one did in 1970. Answers from Python  */
+ /* before the first run.                                                      */
+ (CHECK(TAX)):
+ BANDS: PROC OPTIONS(MAIN);
+    DCL NAME(3) CHAR(8) INIT('ADAMS', 'BAKER', 'CLARK'),
+        GROSS(3) FIXED DEC(7,2) INIT(950, 2875, 6412),
+        1 BAND(4),
+          2 TOP  FIXED DEC(5) INIT(1000, 3000, 6000, 99999),
+          2 RATE FIXED DEC(3,2) INIT(0, .10, .20, .40),
+        TAX FIXED DEC(7,2), (LOW, PART) FIXED DEC(7,2), (I, J) FIXED BIN;
+    DO I = 1 TO 3;
+       TAX, LOW = 0;
+       DO J = 1 TO 4;
+          PART = MAX(MIN(GROSS(I), TOP(J)) - LOW, 0);
+          IF PART > 0 THEN TAX = TAX + PART * RATE(J);
+          LOW = TOP(J);
+       END;
+       PUT SKIP EDIT('* ', NAME(I), GROSS(I), TAX, GROSS(I) - TAX)
+                    (A, A, F(7,2), F(7,2), F(9,2));
+       PUT SKIP;
+    END;
+ END BANDS;

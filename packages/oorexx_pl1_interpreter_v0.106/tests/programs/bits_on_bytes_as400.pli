@@ -1,0 +1,10 @@
+/*# flavour: as400 */
+ /* Every bit variable, each element of an array too, begins on a byte         */
+ /* (SC09-1156 p. 12-16): 1 + 1 + 1 + 2 + 2 bytes. 4 up to v0.105.             */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, 1 S, 2 A BIT(3), 2 B BIT(1), 2 C CHAR(1), 2 D BIT(9), 2 E(2) BIT(1),
+     P POINTER, X CHAR(7) BASED(P);
+ S.A = '101'B; S.B = '1'B; S.C = 'C'; S.D = '111111111'B; S.E = '1'B; P = ADDR(S);
+ PUT EDIT(STG(S), STG(S.D), STG(S.E))(F(4));
+ PUT SKIP EDIT(UNSPEC(X))(B);
+ END M;

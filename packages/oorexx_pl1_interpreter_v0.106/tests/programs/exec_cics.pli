@@ -1,0 +1,5 @@
+/*# expect: REFUSE CICS */
+/*# says: none was given */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS SEND TEXT FROM(X);
+ END M;

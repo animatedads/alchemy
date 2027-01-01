@@ -1,0 +1,5 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE AMBIGUOUS */
+ A: PROC OPTIONS(MAIN);
+ DCL 1 O, 2 X FIXED BIN(31) INIT(1), 1 N LIKE O; N.X = 5; PUT LIST(X);
+ END A;

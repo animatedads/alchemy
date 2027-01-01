@@ -1,0 +1,14 @@
+/*# flavour: zos */
+/*# nonote: INIT_ONE_STRING */
+/*# nonote: DECLARED_BARE */
+/*# nonote: FRACTION_IS_FALSE */
+/*# nonote: DIGITS_AS_TEXT */
+ /* The same four written as they are meant: no note.                          */
+ M: PROC OPTIONS(MAIN);
+ DCL T(3) CHAR(3) INIT((3)(1)'A'), (A, B) FIXED DEC(5) INIT(1), 1 S, 2 K, 2 L FIXED;
+ DCL X FIXED DEC(5,2) INIT(1), C CHAR(5) INIT('10'), D CHAR(5) INIT('90'), E CHAR(2) INIT('7 ');
+ PUT LIST(T(3), A, B);
+ IF X THEN PUT SKIP LIST('TRUE'); ELSE PUT SKIP LIST('FALSE');
+ IF C > D THEN PUT LIST('GREATER'); ELSE PUT LIST('LESS');
+ IF C = E THEN; IF '100' > '07' THEN; IF '800' > E THEN;
+ END M;

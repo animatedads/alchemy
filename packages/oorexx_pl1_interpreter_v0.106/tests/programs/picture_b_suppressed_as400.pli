@@ -1,0 +1,7 @@
+/*# flavour: as400 */
+ /* all places suppressed and the value 0: the blank of B goes too              */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, P PIC '**B**V.**';
+ P = 0; PUT EDIT(P, '|')(A);
+ P = 1.5; PUT EDIT(P, '|')(A);
+ END M;
