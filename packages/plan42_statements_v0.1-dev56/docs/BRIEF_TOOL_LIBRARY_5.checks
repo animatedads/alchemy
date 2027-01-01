@@ -1,0 +1,46 @@
+-- What must be true of any answer to docs/PROMPT_TOOL_LIBRARY_5.md.
+-- Written by the owner of the brief (Claude (Fable 5.2), for 0.1-dev23 Claude (Sonnet 5.6)) from its sentences.
+-- The words of a choice are not fixed by the brief, so each check on a state
+-- is written with the brief's own words; an answer that chose other words
+-- gets "cannot be checked" for it, and a person then reads that line.
+--   rexx bin/plan42.rex ANSWER.p42 OUT python3 run docs/BRIEF_TOOL_LIBRARY_5.checks
+There is a list of tools.
+The list of tools is kept.
+I can add a tool.
+I can change a tool.
+I cannot remove a tool.
+There is a list of members.
+The list of members is kept.
+I can add a member.
+I cannot remove a member.
+There is a list of loans.
+The list of loans is kept.
+I can add a loan.
+I cannot change a loan.
+I cannot remove a loan.
+A loan belongs to a tool.
+A loan belongs to a member.
+A new tool is on the shelf.
+When a tool is on the shelf I can lend it.
+When a tool is out I cannot lend it.
+When a tool is out I can return it.
+When a tool is on the shelf I cannot return it.
+When a tool is out I cannot repair it.
+When a tool is on the shelf I can repair it.
+When a member is barred I cannot strike it.
+-- what 0.1-dev18 can say, and the brief asks for
+When the strikes of a member is 3 the member is barred.
+A new loan is refused when the standing of its member is barred.
+A new loan is refused when the state of its tool is in repair.
+The screen shows the total of the cost of the tools.
+-- what 0.1-dev19 can say, and the brief asks for
+When I add a loan its tool becomes out.
+-- what 0.1-dev20 can say, and the brief asks for
+A loan is due.
+A loan is marked when it is overdue.
+-- what 0.1-dev23 can say, and the brief asks for
+I can close a loan.
+A closed loan cannot be changed.
+I can close a member.
+I can close a tool.
+When I close a loan its tool becomes on the shelf.
