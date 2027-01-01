@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "dotnet.refusals",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev33",
+ "title": "What is refused, and with which code",
+ "section": "qualification",
+ "summary": "On paper (the assembler, with the line): UNKNOWN_INSTRUCTION, UNKNOWN_LABEL, UNKNOWN_VARIABLE, UNKNOWN_METHOD, OPERAND_RANGE, BAD_OPERAND, BRANCH_TOO_FAR, DUPLICATE_LABEL, DUPLICATE_METHOD, NO_ENTRY_POINT, BAD_SOURCE, NOT_MODELLED. While it runs: STACK_UNDERFLOW, STACK_OVERFLOW (deeper than .maxstack), BAD_RETURN, BAD_BRANCH, BAD_STACK_TYPES, BAD_VARIABLE_NUMBER, UNINITIALISED, BAD_POINTER_TYPE, DANGLING_POINTER, BAD_ARRAY_TYPE, BAD_PREFIX, BAD_TOKEN, FELL_OFF_METHOD, ILLEGAL_INSTRUCTION, TRUNCATED_INSTRUCTION, UNDEFINED_RESULT, NOT_MODELLED, UNHANDLED_EXCEPTION, BAD_RETHROW, BAD_ENDFINALLY, BAD_ENDFILTER, and ENDLESS_LOOP of the machine. A refused instruction has changed nothing. From 0.1-dev6 the surroundings refuse by name what would need the culture of the machine or a method of the program they cannot run: Sort of texts beyond a-z and 0-9, the text of an enum value, a hole with a width or a format, Contains on objects with their own Equals. From 0.1-dev8 UNDEFINED_RESULT is not used: a shift by the width or more, and a cast of a float that does not fit, are what the .NET runtime does (article dotnet.personality). NOT_MODELLED means only: not written yet. Math.Pow, Sin, Cos, Log, Exp were NOT_MODELLED until 0.1-dev8; from 0.1-dev9 they give the correctly rounded result (article dotnet.math).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "An exception of the CLI that no handler takes ends the run as UNHANDLED_EXCEPTION; as on the runtime, no finally block runs for it",
+  "The smallest integer divided by -1 is System.OverflowException as in the runtime; III.3.31 names ArithmeticException, and it is one",
+  "ckfinite throws System.OverflowException as the runtime does; III.3.19 names ArithmeticException, and it is one"
+ ],
+ "procedure": [
+  "m~run; if m~status==\"REFUSED\" then say m~fault~string m~fault~hint m~fault~line",
+  "rexx tests/test_cil.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev33/src/CilCpu.cls",
+   "sha256": "29f74604b2a96384e6e98ae0e08cddfff8194c7c1ef501e2202c014c6d82dfbe",
+   "claim": "the refusals of the chip"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev33/src/CilAssembler.cls",
+   "sha256": "c3e1262a7af6de238dbdbdca97b506ea4680c512539be3bedf6ec61d28f4251a",
+   "claim": "the refusals on paper"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev33/tests/exceptions.txt",
+   "sha256": "124828b604ee2e6d8af97abfc5d1883b36128d3e5d31d4df4baa4ab61b61bc80",
+   "claim": "16 programs that end with an exception"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev33/tests/test_cil.rex",
+   "sha256": "4e00411eb8d75d76c01488f8c725551d5a684d00ab68d1a33701b703e90924d3",
+   "claim": "refused while it runs; refused on paper"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev33: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 28 on immutable collections, channels, Uri and the texts of exceptions, 10 on the session for a host, 12000 random formats, 16000 random dates, 23 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev19; witness on .NET 8: 0 unexplained; 24 defects planted, all caught; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
