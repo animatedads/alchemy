@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-shapes",
+ "version": "0.57",
+ "sphere": "plan42",
+ "title": "Plan42 statements: the sentence shapes and the dictionary",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The Intention Service, whose states and reply forms the clarify step follows: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "The shapes are in docs/STATEMENTS.md of the package, with what each one makes. About 100 words. Classes and packages; values with a kind and limits; a start value; actions that raise or lower a value; rules ('must not go under/over', 'must be more than'); named single things; kinds of a class with added variables; extra deductions paid to a named thing; kinds of an action; rules inside one action; refused actions; a table of fees and who gets the fee; a date and 'Before the DATE, ...'; a thing backed by another thing; notes to self; doubts.",
+ "examples": [
+  "Make me a class bank account in the package bank.",
+  "The balance is a number from -1000000 to 1000000 with 2 decimal places.",
+  "I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.",
+  "Use bank account to create a fixed term deposit.",
+  "Before the withdrawal date, withdrawals have the balance deducted the value of early withdrawal fee.",
+  "Transfers of 100 and more cost 0.15 plus 1 percent of the amount.",
+  "A credit card does not permit withdrawals.",
+  "A cash withdrawal is a kind of withdrawal.",
+  "A credit card is backed by a line of credit.",
+  "The balance must not go under the credit limit of the line of credit.",
+  "The interest is the balance times the rate divided by 100.",
+  "The bonus is 5 percent of the interest plus 1."
+ ],
+ "notes_to_self": {
+  "Need: / I must remember:": "a thing not to forget; the report says where it landed",
+  "Wait: / Correction:": "replaces the earlier fact about the same thing",
+  "Could: / Idea:": "left out of the code until 'Good.' or 'Keep the idea.'",
+  "a line that ends with ?": "a doubt; the engine answers it from the facts and derivation goes on"
+ },
+ "decided": [
+  "'the X' in a rule means the X of the class spoken about last, so the statements of one class stay together. A named single thing may be said before or after its use.",
+  "A full stop ends a statement only before a blank or the end of the line, so 0.30 is a number.",
+  "A date is a number, year month day (20270630).",
+  "A formula is taken in the order written, left to right; the picture shows it with brackets. Rounding is a numbered point when the formula scales."
+ ],
+ "invariants": [
+  "A shape is closed: the words between its fixed words are names, numbers or one of a listed set."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-clarify"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/docs/STATEMENTS.md",
+   "sha256": "9af14d38181cf35340527bc74bc2c2342e87da061223cca6a9f93477c3024580"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/docs/PROMPT_THREE_ACCOUNTS.md",
+   "sha256": "bed24da513bb20858af8806208fc3fed8f8a58bca6403ab774ea0666c65ed355"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/dated.p42",
+   "sha256": "903e750ab0ab182356a9eafe86365caf50fe8f29a9946cbff00f20c3a85f2e97"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/thinking.p42",
+   "sha256": "dd9b80c6bafb40cd45ae5ac50cc4ceadf518de028a440388788e926e2fb3d905"
+  }
+ ]
+}
