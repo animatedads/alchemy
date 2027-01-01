@@ -1,0 +1,89 @@
+{
+ "kind": "article",
+ "id": "game-mobile.start",
+ "version": "0.6",
+ "sphere": "game-mobile",
+ "title": "Start here: the ooRexx gaming API on phones and desktops, 2D and 3D",
+ "summary": "Tom Dyer gave the gaming API to lane game-mobile (Claude) on 1 January 2027; ChatGPT had it. Goal, in his words: mobile gaming, with support for 2D and 3D; each API example comes with a small, usable example app; the tools allow development with the ooDialog suite on mobile. Package oorexx_game_mobile 0.1-dev4. It builds on Game Core 0.1-dev8 (rules: GameCore.cls, Platform.cls, unchanged), ood3d (3D) and ooDialog; it replaces none of them. A game is a subclass of Game: init gives the stage's size in the game's own units, setup makes the sprites, tick(seconds) is one step of the rules, 30 a second. .GameWindow~new(game, title)~play shows it in an ooDialog window; .GamePlayer~new(dialog, control, game)~start puts it on a control of any dialog. Parts: GameStage (box, oval, picture, text; moveTo, jumpTo, angle, colour, z, visible, meets, holds; camera), GameLoop (fixed steps; at most 4 are made up, the rest let go), GameTouch with GameStick (a stick where the thumb lands; takeFlick is a quick push up), GameButton and GameSwipe, GameSurface (where it is shown), GameSound (article sound), Game3D (GameWorld3D, GameThing3D, GameChase3D). Example apps, each also an .rxa in dist/: Starfall (stage, loop, drag), Doubles (swipes), Hopper (one-thumb stick, camera, Game Core's platform rules), Marble (3D; seen from above where there is no 3D host).",
+ "authority": "project-artifact",
+ "invariants": [
+  "One thread changes a game: the loop. Screen events wait in GameTouch and are taken at the start of a step.",
+  "The rules do not know what shows them. A test ticks a game with step(seconds) and no screen.",
+  "In ooRexx the counter comes first: do counter n x over y. \"do x over y counter n\" is taken as an expression and does not fail where it stands.",
+  "setMethod is private to an object: to give dialogs a method from outside, define it on .UserDialog before the dialog is made (GameDialog.cls does).",
+  "moveTo is seen moving; jumpTo is there at once. Use jumpTo for a thing that starts again elsewhere."
+ ],
+ "procedure": [
+  "Copy examples/Starfall.cls and Starfall.rex and change them.",
+  "Test the rules headless, as tests/gamestest.rex does.",
+  "Pack for a phone with tools/pack.sh as the model."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "README.md",
+   "claim": "The API, its limits, what was tested and what was not.",
+   "sha256": "a5a67a493cf320c9fa84a9c66f7454bc8f4d4f1ad510913ad1465b07dee9cee2"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/GameStage.cls",
+   "claim": "Stage and sprites.",
+   "sha256": "f757501b11ab82f379ff1521ee38ca979b279514122055751e21b10cfee4fca9"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/GameTouch.cls",
+   "claim": "Fingers.",
+   "sha256": "b3cf87b83bddac04c63f004284fe0a4f4d1ee43e4c0cb2dc60e8acbf7a6f21af"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/GameLoop.cls",
+   "claim": "Time.",
+   "sha256": "e1d82eb5f63c8c5457b0afb729e6d9b2a2264563677c43c5957688ddc13686fe"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/Game.cls",
+   "claim": "The base class.",
+   "sha256": "70b589d2088c437567ec16a1752ed10dbffd6d554f5a57cab59515cfc4703a01"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/GameDialog.cls",
+   "claim": "Window, player, ordinary surface.",
+   "sha256": "75e7aec40fe4100110b46f54a3fa3201a750557789928221cf9f3c45a685347c"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "src/Game3D.cls",
+   "claim": "The 3D world.",
+   "sha256": "e8b20cea8ad8211e3653b8df3a807e0f2f6cb2b95275537c6366773b9c1e56cd"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "examples/Starfall.cls",
+   "claim": "Example 1.",
+   "sha256": "b031bfed8e62c59ba9ec5f603ee26c01a08bc1833ecf6c176ddb3fae1ae5f437"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "examples/Doubles.cls",
+   "claim": "Example 2.",
+   "sha256": "dd587dc46936d24805b1635352879b7d50b7399ef87dc99775ba1e500a00434b"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "examples/Hopper.cls",
+   "claim": "Example 3.",
+   "sha256": "7bf7fc6532d61a1dd0304a771452a8d4a12138927276eafde5b6cadd6bcedce2"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev4",
+   "member": "examples/Marble.cls",
+   "claim": "Example 4.",
+   "sha256": "52f073b8b91407abea0cca298f8f7bc874937f24e3f4157cf8f2c6194a2e9de9"
+  }
+ ]
+}
