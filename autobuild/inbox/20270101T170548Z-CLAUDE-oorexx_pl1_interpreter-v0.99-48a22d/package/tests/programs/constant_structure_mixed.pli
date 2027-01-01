@@ -1,0 +1,6 @@
+/*# expect: REFUSE DECLARE */
+/* every member has VALUE or none */
+P: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A FIXED VALUE(1), 2 B FIXED;
+ B = 2;
+END P;

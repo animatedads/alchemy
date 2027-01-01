@@ -1,0 +1,9 @@
+ /* ONSOURCE set to more characters than the PICTURE has: the first ones count */
+ P: PROC OPTIONS(MAIN);
+ DCL N PIC '999', ONSOURCE BUILTIN;
+ ON CONVERSION ONSOURCE = '12345';
+ DCL C CHAR(3) INIT('1X3'), A PIC 'AAA', D CHAR(3) INIT('a1b');
+ N = C; PUT LIST(N);
+ ON CONVERSION ONSOURCE = 'xyzuvw';
+ A = D; PUT SKIP LIST(A);
+ END P;

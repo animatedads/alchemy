@@ -1,0 +1,12 @@
+/* BYVALUE: the procedure has its own value. Answer by hand: 1 then 2 then 1 */
+P: PROC OPTIONS(MAIN);
+ DCL X FIXED BIN INIT(1);
+ PUT SKIP LIST(X);
+ CALL F(X);
+ PUT SKIP LIST(X);
+ F: PROC(N);
+ DCL N FIXED BIN BYVALUE;
+ N = N + 1;
+ PUT SKIP LIST(N);
+ END F;
+END P;

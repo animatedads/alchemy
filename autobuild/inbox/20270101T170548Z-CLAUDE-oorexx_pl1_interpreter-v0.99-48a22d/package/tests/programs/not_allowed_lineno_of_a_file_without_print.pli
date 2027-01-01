@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/* LINENO of a file without PRINT: accepted without a word up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE STREAM OUTPUT; OPEN FILE(F); PUT LIST(LINENO(F));
+ END M;

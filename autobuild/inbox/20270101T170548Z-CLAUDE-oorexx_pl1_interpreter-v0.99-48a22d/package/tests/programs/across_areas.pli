@@ -1,0 +1,27 @@
+ /*# note: DELAY */
+ AC: PROCEDURE OPTIONS(MAIN);
+   /* five small things an old program may need, added in v0.28 */
+   DCL TOTAL FIXED BINARY(15) STATIC EXTERNAL INITIAL(4);
+   DCL ACTION ENTRY VARIABLE;
+   /* 1. an EXTERNAL variable is one variable for the whole program */
+   CALL ADD;
+   PUT SKIP LIST('TOTAL', TOTAL);
+   /* 2. a procedure name given to an ENTRY variable is not a call of it */
+   ACTION = ADD;
+   CALL ACTION;
+   CALL ACTION;
+   PUT SKIP LIST('TOTAL', TOTAL);
+   /* 3. RETURNS(CHARACTER(*)): the value has the length it has */
+   PUT SKIP LIST(TWICE('AB'), LENGTH(TWICE('ABC')));
+   /* 4. DELAY is passed over, with a note. 5. ONCOUNT is 0: no tasking */
+   DELAY(250);
+   PUT SKIP LIST('AFTER THE DELAY', ONCOUNT());
+ ADD: PROCEDURE;
+   DCL TOTAL FIXED BINARY(15) STATIC EXTERNAL INITIAL(4);
+   TOTAL = TOTAL + 10;
+ END ADD;
+ TWICE: PROCEDURE(S) RETURNS(CHARACTER(*));
+   DCL S CHARACTER(*);
+   RETURN(S || S);
+ END TWICE;
+ END AC;
