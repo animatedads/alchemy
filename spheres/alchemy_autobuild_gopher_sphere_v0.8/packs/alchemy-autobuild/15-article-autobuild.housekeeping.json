@@ -1,0 +1,64 @@
+{
+  "kind": "article",
+  "id": "autobuild.housekeeping",
+  "version": "0.8",
+  "sphere": "alchemy-autobuild",
+  "title": "v0.5.10: Git's own housekeeping, submissions that were dropped, and what --status says",
+  "summary": "Three faults of the service, none of which wrote a log line. (1) An empty .git/objects/maintenance.lock, dated 27 Oct 2026, lay in the service's checkout. While it lies there Git skips its housekeeping after every fetch and says nothing, so packs piled up: 1346 when v0.5.10 removed the lock on 1 Jan 2027. (The 667 given in v0.6 and v0.7 came from a directory listing that was cut short at its limit.) v0.5.10 removes that lock when it is more than an hour old and no Git is at work there (queue.log: maintenance-unlocked). The service has no tidier of its own: Git does the work. (2) A submission branch whose tree no longer holds the older inbox files had its new ready.json reported by Git as a rename, and the runner asked only for added files; the submission was never built. It now asks with --no-renames. The three submissions that this brings into view are held back (config key held_back; queue.log: held-back). (3) .git/config is written only when it is not already right, runner.lock names the version that runs, and --status ends with a summary of slots, waiting, held and the last error. v0.5.9 tried its own tidier, failed two of its tests on the build host because that Git packs by itself after a fetch, and was not published.",
+  "invariants": [
+    "A test that needs Git to leave many packs must set the Git configuration itself: the build host's Git packs after a fetch, the cloud workspace's Git 2.43 did not in the same test.",
+    "Git reports an added file as a rename when a file much like it is gone in the same diff. To find added files, ask with --no-renames.",
+    "A held submission gets no receipt. To have one built, take its id out of held_back in config.json (Tom's file) or submit the content again.",
+    "The first housekeeping of a checkout that was blocked for weeks may take minutes and needs free disk. It has not been timed."
+  ],
+  "procedure": [
+    "To see whether the lock was removed: grep maintenance-unlocked ~/alchemy-autobuild/queue.log",
+    "To see what is held back: grep held-back ~/alchemy-autobuild/queue.log"
+  ],
+  "evidence": {
+    "category": "HOST_PASS",
+    "scope": "v0.5.10 passed its own tests under Autobuild on the build host (receipt 20261231T132741Z-CLAUDE-alchemy_autobuild-v0.5.10-396853, PASS, 31 Dec 13:51 UTC). A first run in a slot failed (not-yet, 13:44) and the deciding run passed; the cause of the first failure is not known. Installed 1 Jan 2027 11:48 UTC: the lock removal and the held-back lines were seen in queue.log; the end of Git's housekeeping was not yet seen"
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 72,
+      "line_end": 90,
+      "claim": "Added ready.json files are asked for with --no-renames."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 31,
+      "line_end": 34,
+      "claim": "The three held-back ids and the age of a stale lock."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 133,
+      "line_end": 147,
+      "claim": "When maintenance.lock is removed."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "5ac6351e01368498bd33968eba415cc0373a1bb18d3d6b72bf72cac71f059089",
+      "member": "packages/alchemy_autobuild_v0.5.10/README.md",
+      "line_start": 24,
+      "line_end": 26,
+      "claim": "The lock in the real checkout, the pack count and the check with Git 2.43."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "5ac6351e01368498bd33968eba415cc0373a1bb18d3d6b72bf72cac71f059089",
+      "member": "packages/alchemy_autobuild_v0.5.10/README.md",
+      "line_start": 28,
+      "line_end": 30,
+      "claim": "Why v0.5.9 failed."
+    }
+  ]
+}
