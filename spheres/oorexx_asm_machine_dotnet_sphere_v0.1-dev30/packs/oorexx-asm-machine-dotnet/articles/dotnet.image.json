@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "dotnet.image",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev30",
+ "title": "A compiled assembly: how CilImage reads a .dll or .exe",
+ "section": "architecture",
+ "summary": "CilImage reads a PE file as ECMA-335 Partition II describes it and gives the same CilProgram as the assembler. The way in: the MS-DOS header, the PE signature, the COFF and optional header, the sections; data directory 14 is the CLI header, which names the metadata and the token of the entry point; the metadata root names the streams #~ #Strings #US #Blob #GUID; #~ holds the tables. The schema of all 38 tables of II.22 is in the class as text, and the width of every index is worked out from the numbers of rows. A method body has a tiny header (1 byte) or a fat one (12 bytes, with .maxstack and the token of the local variables). A method lies in memory at its relative virtual address, each in a segment of its own.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "Offsets in the file are counted from 0 as the standard counts; u1, u2 and u4 add the 1 that ooRexx needs",
+  "A coded index comes back from cell() as table and row",
+  "A type this flavour has no name for begins with ? and is refused when a program uses it, not when the file is read",
+  "A file that is no PE file is NOT_AN_IMAGE, one without a CLI header NOT_MANAGED, one cut short or wrong inside BAD_IMAGE, a library NO_ENTRY_POINT",
+  "The exception clauses behind a method body are read over; nothing is run from them yet",
+  "The first values of an array are the bytes of a field (the FieldRVA table); ldtoken gives the handle and RuntimeHelpers.InitializeArray copies them"
+ ],
+ "procedure": [
+  "machine=.DotNetMachines~load('program.dll',input)",
+  "machine=.DotNetMachines~image(bytes)",
+  "image=.CilImage~new(bytes,name); program=image~read; say image~rows('06') image~runtimeVersion",
+  "image~cell('06',1,'Name'); image~text(index); image~blob(index)",
+  "rexx cil.rex list tests/assemblies/csharp2.dll",
+  "rexx tests/test_image.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev30/src/CilImage.cls",
+   "sha256": "977cd4ab00081c87d6a2f42f895ae1b087b919fa0ad17348374dd9c1d26862f2",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev30/tests/test_image.rex",
+   "sha256": "83b28ebfd2f0ef55d5977c6da519a6b532d75ca96d5583bdb4e84d55930a2852",
+   "claim": "33 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev30/tests/assemblies/README.md",
+   "sha256": "b5e08bf1bd18e36204479b7a39d691969c85fc19777f4a8136a02c92152fb3ce",
+   "claim": "where the 8 assemblies come from"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev30/tests/assemblies/csharp2.cs",
+   "sha256": "48c6f96ede94099ea577eb4f4054a36e70d33561680ee486f17d9ce1e010acde",
+   "claim": "a C# program that runs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev30/src/CilEnvironment.cls",
+   "sha256": "0392d68a2947e49f8001f93f54b555175bdd9ab177fde3beceffd0f59959ebff",
+   "claim": "fillArray"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev30: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 10 on the session for a host, 12000 random formats, 16000 random dates, 23 door checks and 52 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev17; witness on .NET 8: 0 unexplained; 14 defects planted, 10 caught, 4 without an effect that can be seen; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
