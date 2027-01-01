@@ -1,0 +1,15 @@
+#@ title A small office
+#@ CORE 330 50
+#@ WEB 30 250
+#@ OFFICE 200 250
+#@ STUDIO 370 250
+#@ PROD 540 250
+#@ PC1 710 250
+switch CORE
+vlan 10 OFFICE
+uses CageMachines.cls
+linux WEB 10.0.10.40 vlan 10 port 3 openSUSE Leap 15.6 with bash.
+windows OFFICE 10.0.10.50 vlan 10 port 4 Windows 11 with PowerShell 7.4.
+mac STUDIO 10.0.10.60 vlan 10 port 5 macOS 15 with zsh.
+as400 PROD 10.0.10.10 vlan 10 port 1 {shop}
+terminal PC1 10.0.10.30 vlan 10 port 2
