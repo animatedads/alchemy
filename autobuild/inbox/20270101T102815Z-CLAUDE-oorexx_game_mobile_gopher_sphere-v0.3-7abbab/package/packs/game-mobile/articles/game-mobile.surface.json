@@ -1,0 +1,64 @@
+{
+ "kind": "article",
+ "id": "game-mobile.surface",
+ "version": "0.3",
+ "sphere": "game-mobile",
+ "title": "The fast display: the surface contract, its reference for Android, and what it saves",
+ "summary": "Two surfaces show a stage. GameDialogSurface paints the whole stage at each frame with ooDialog's documented drawing: it works on every renderer today and gives one finger. GameAndroidSurface sends only what changed, in one crossing, to a view of the kind surface, which keeps the sprites and draws them on its own thread once a screen refresh, moving each from its last place to its new one over the tick. Measured with tests/costtest.rex on a PC (not a phone), 100 sprites, 30 moving: 18.55 ms of Rexx time a frame against 0.55 ms. The contract is REQ-00018477 to lane oorexx-android, which owns the app. Operation surface.frame ID MS COMMANDS: Z width height #colour; S id z kind look (R #c, E #c, I name sx sy sw sh, T size align #c text); P id x y w h angle (moving there); J the same (at once); V id 0|1; D id; C x y zoom. Operation surface.stats: pictures, mean and worst microseconds. Events: touch \"down|move|up|cancel finger x y\", several apart by |, in stage units; pause; resume. The API looks for the renderer's method surfaceOver and takes the fast way by itself when it is there. 3D on a phone waits for an ood3d host for Android: proposed to lane oodialog-3d as REQ-00018479, with a reference that compiles with ood3d.c unchanged.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The Java surface keeps and interpolates; it has no rule of any game.",
+  "The reference in android/ was compiled, and GameScene tested on plain Java. It was never run on a phone when this was written.",
+  "A program thread that draws in the native renderer of oorexx_android up to 0.1-dev59 can deadlock with a touch: gdiShow and gdiBatch hold the renderer and wait for a layer, a touch holds the layer and waits for the renderer. ooRexx ends one side with error 98, \"Deadlock detected\". Mend: both unguarded (they only read). Until then draw the frame again, as GamePlayer does.",
+  "The app and its classes belong to lane oorexx-android, ood3d to lane oodialog-3d: this lane proposes and tests against them.",
+  "After the app comes back the stage is sent whole again (GameStage~forgetSent). OodScene3D has no such call yet."
+ ],
+ "procedure": [
+  "Apply android/hooks-for-0.1-dev59.patch to a copy of oorexx_android 0.1-dev59 and add android/java/Game*.java.",
+  "Run tests/costtest.rex on the stand-in with and without it."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "src/GameSurface.cls",
+   "claim": "The surfaces.",
+   "sha256": "d86916a01b7e707d2eab4cd4055af1a1f3b7cd80525e78ca2a01cbd1f1b13b6b"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "android/java/GameScene.java",
+   "claim": "The sprites between two ticks.",
+   "sha256": "402d9ea0263ea4756cd92df4d99039faf1dd9f47b769a9f0b703a1c63da054bc"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "android/java/GameSurfaceView.java",
+   "claim": "The view.",
+   "sha256": "3c6db33420ea2743dc1349f470d188cc5eae6aca9a5a397b4fb1356e54c3bf7f"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "android/hooks-for-0.1-dev59.patch",
+   "claim": "The hooks.",
+   "sha256": "deb9ca820cf7ab6d9c9b7306a3cb2d2f5e061c0b0dffdc930d5de34acb85f33f"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "android/java/Ood3dSurfaceView.java",
+   "claim": "The 3D host proposed.",
+   "sha256": "1ca111b798d9dca51332bb2b5841bf3cc51b0c3eb7fe39e85a7dbcdcbf929af6"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "android/native/ood3d_android.c",
+   "claim": "Its native side.",
+   "sha256": "9bb144d7c5111c7cdc4899e0a56ca515c2b55266684f6ba2de033ffcec816fe5"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev2",
+   "member": "tests/costtest.rex",
+   "claim": "The measurement.",
+   "sha256": "f157ff09af7ac781be2fa598f5256a8ffd40d46c01fff60261cb150f65da8fe3"
+  }
+ ]
+}

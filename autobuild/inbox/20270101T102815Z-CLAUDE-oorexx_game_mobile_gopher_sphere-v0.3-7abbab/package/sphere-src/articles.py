@@ -1,0 +1,75 @@
+"""Articles of sphere game-mobile.  Architecture: Tom Dyer.  Written by: Claude (Opus 5.6).
+usage: articles.py PACKAGE_DIR SPHERE_DIR"""
+import hashlib, json, pathlib, sys
+pkg, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+V, PKG, SP = '0.3', 'oorexx_game_mobile_v0.1-dev2', 'game-mobile'
+def art(key, title, summary, invariants, procedure, files):
+    a = dict(kind='article', id=SP+'.'+key, version=V, sphere=SP, title=title, summary=' '.join(summary.split()), authority='project-artifact',
+             invariants=invariants, procedure=procedure,
+             provenance=[dict(artifact=PKG, member=m, claim=c, sha256=hashlib.sha256((pkg/m).read_bytes()).hexdigest()) for m, c in files])
+    (out/'packs'/SP/'articles'/(a['id']+'.json')).write_text(json.dumps(a, indent=1, ensure_ascii=False)+'\n')
+art('start', 'Start here: the ooRexx gaming API on phones and desktops, 2D and 3D', '''
+Tom Dyer gave the gaming API to lane game-mobile (Claude) on 1 January 2027; ChatGPT had it. Goal, in his words: mobile gaming,
+with support for 2D and 3D; each API example comes with a small, usable example app; the tools allow development with the
+ooDialog suite on mobile. Package oorexx_game_mobile 0.1-dev2. It builds on Game Core 0.1-dev8 (rules: GameCore.cls, Platform.cls,
+unchanged), ood3d (3D) and ooDialog; it replaces none of them. A game is a subclass of Game: init gives the stage's size in the
+game's own units, setup makes the sprites, tick(seconds) is one step of the rules, 30 a second. .GameWindow~new(game, title)~play
+shows it in an ooDialog window; .GamePlayer~new(dialog, control, game)~start puts it on a control of any dialog. Parts: GameStage
+(box, oval, picture, text; moveTo, jumpTo, angle, colour, z, visible, meets, holds; camera), GameLoop (fixed steps; at most 4 are
+made up, the rest let go), GameTouch with GameStick (a stick where the thumb lands; takeFlick is a quick push up), GameButton and
+GameSwipe, GameSurface (where it is shown), GameSound (article sound), Game3D (GameWorld3D, GameThing3D, GameChase3D). Example apps, each also an .rxa in
+dist/: Starfall (stage, loop, drag), Doubles (swipes), Hopper (one-thumb stick, camera, Game Core's platform rules), Marble (3D;
+seen from above where there is no 3D host).''',
+['One thread changes a game: the loop. Screen events wait in GameTouch and are taken at the start of a step.',
+ 'The rules do not know what shows them. A test ticks a game with step(seconds) and no screen.',
+ 'In ooRexx the counter comes first: do counter n x over y. "do x over y counter n" is taken as an expression and does not fail where it stands.',
+ 'setMethod is private to an object: to give dialogs a method from outside, define it on .UserDialog before the dialog is made (GameDialog.cls does).',
+ 'moveTo is seen moving; jumpTo is there at once. Use jumpTo for a thing that starts again elsewhere.'],
+['Copy examples/Starfall.cls and Starfall.rex and change them.', 'Test the rules headless, as tests/gamestest.rex does.', 'Pack for a phone with tools/pack.sh as the model.'],
+[('README.md', 'The API, its limits, what was tested and what was not.'), ('src/GameStage.cls', 'Stage and sprites.'), ('src/GameTouch.cls', 'Fingers.'), ('src/GameLoop.cls', 'Time.'), ('src/Game.cls', 'The base class.'), ('src/GameDialog.cls', 'Window, player, ordinary surface.'), ('src/Game3D.cls', 'The 3D world.'), ('examples/Starfall.cls', 'Example 1.'), ('examples/Doubles.cls', 'Example 2.'), ('examples/Hopper.cls', 'Example 3.'), ('examples/Marble.cls', 'Example 4.')])
+art('surface', 'The fast display: the surface contract, its reference for Android, and what it saves', '''
+Two surfaces show a stage. GameDialogSurface paints the whole stage at each frame with ooDialog's documented drawing: it works on
+every renderer today and gives one finger. GameAndroidSurface sends only what changed, in one crossing, to a view of the kind
+surface, which keeps the sprites and draws them on its own thread once a screen refresh, moving each from its last place to its new
+one over the tick. Measured with tests/costtest.rex on a PC (not a phone), 100 sprites, 30 moving: 18.55 ms of Rexx time a frame
+against 0.55 ms. The contract is REQ-00018477 to lane oorexx-android, which owns the app. Operation surface.frame ID MS COMMANDS:
+Z width height #colour; S id z kind look (R #c, E #c, I name sx sy sw sh, T size align #c text); P id x y w h angle (moving there);
+J the same (at once); V id 0|1; D id; C x y zoom. Operation surface.stats: pictures, mean and worst microseconds. Events: touch
+"down|move|up|cancel finger x y", several apart by |, in stage units; pause; resume. The API looks for the renderer's method
+surfaceOver and takes the fast way by itself when it is there. 3D on a phone waits for an ood3d host for Android: proposed to lane
+oodialog-3d as REQ-00018479, with a reference that compiles with ood3d.c unchanged.''',
+['The Java surface keeps and interpolates; it has no rule of any game.', 'The reference in android/ was compiled, and GameScene tested on plain Java. It was never run on a phone when this was written.',
+ 'A program thread that draws in the native renderer of oorexx_android up to 0.1-dev59 can deadlock with a touch: gdiShow and gdiBatch hold the renderer and wait for a layer, a touch holds the layer and waits for the renderer. ooRexx ends one side with error 98, "Deadlock detected". Mend: both unguarded (they only read). Until then draw the frame again, as GamePlayer does.',
+ 'The app and its classes belong to lane oorexx-android, ood3d to lane oodialog-3d: this lane proposes and tests against them.',
+ 'After the app comes back the stage is sent whole again (GameStage~forgetSent). OodScene3D has no such call yet.'],
+['Apply android/hooks-for-0.1-dev59.patch to a copy of oorexx_android 0.1-dev59 and add android/java/Game*.java.', 'Run tests/costtest.rex on the stand-in with and without it.'],
+[('src/GameSurface.cls', 'The surfaces.'), ('android/java/GameScene.java', 'The sprites between two ticks.'), ('android/java/GameSurfaceView.java', 'The view.'), ('android/hooks-for-0.1-dev59.patch', 'The hooks.'), ('android/java/Ood3dSurfaceView.java', 'The 3D host proposed.'), ('android/native/ood3d_android.c', 'Its native side.'), ('tests/costtest.rex', 'The measurement.')])
+art('designer', 'The designer component "Game stage", and how the whole is tested without a phone', '''
+plugins/gamestage is a component plugin for the ooDialog Designer: a button as the stage and an object, with the game's class and
+file as settings (a file beside the program only). On the form: self~gamestage1~begin, pause, resume, finish, game; its event
+ANNOUNCED gives what the game announces (word, value), for example OVER and the points. The loop ends itself when the form closes.
+To install: merge plugins/index.txt into the designer's index and copy the folder beside its other plugins; the API's src files go
+with the program. Tests: apitest 47, gamestest 25, soundtest 20 (the four games played headless), designertest 8 (the real designer makes a form
+and reads it back), marble3d 3 and its commands drawn by ood3d's real core on Mesa. On the stand-in of lane oorexx-android,
+compiled for plain Linux from its own hosttest.cpp: the four games and the designer-made form in Android's native renderer, by both
+surfaces. Not tested: a phone, the browser, Qt6, Windows.''',
+['The stand-in builds for plain Linux: g++ orxhost.cpp hosttest.cpp against an ooRexx build, with rexx.img beside the class files. No Android toolchain is needed to test a dialog in the native renderer.',
+ 'The member is a push button: a static gets no mouse events on Windows.'],
+['rexx tests/designertest.rex plugins OUT.rex writes the form as a program.'],
+[('plugins/gamestage/OodGameStageComponent.cls', 'The component.'), ('plugins/gamestage/gamestage-component.txt', 'Its description.'), ('tests/designertest.rex', 'The designer test.'), ('tests/phonetest.rex', 'The games on the stand-in.'), ('run-tests.sh', 'The Autobuild tests.')])
+
+art('sound', 'Sound and buzz: a provider for each platform, and what was found on the way', '''
+Tom Dyer's design (1 January 2027): on a desktop the ooRexx Java or Python bridge is the way to a proper audio control; on Android it
+is control work in the app's renderer with the platform's own API. GameSound is what a game sees: add (a GameTone made in ooRexx, or a
+WAV file), play name volume side, loop, stop, buzz, mute. openBest takes the first provider that works: GameAndroidSound (operations
+sound.start, load, play, loop, stop, end and device.vibrate, proposed to lane oorexx-android with GameSounds.java on SoundPool),
+GameJavaSound (BSF4ooRexx and GameMixer.java: one open line, sixteen voices), GamePythonSound (the ooRexx/Python bridge and pygame),
+else GameSilentSound. tried says why each other one was not taken. Nothing in it stops a game. Both desktop ways were recorded from a
+virtual sound card and measured (tests/hear.sh): pitch, level, side, two at once and a stopped loop right.''',
+['ooDialog\'s PLAY answers 0 and plays nothing on every renderer but Windows\' (play_rtn in oodWeb.cls): a return code is no proof of sound. Record the output.',
+ 'A javax.sound Clip played again soon after its end may not be heard, without an error: use one open SourceDataLine and add the sounds up.',
+ 'INIT and START are methods of every ooRexx object: reach Java\'s by bsf.invoke and Python\'s by invoke. An object that has a method START of its own calls that by self~start("X"), not Object\'s: use REPLY.',
+ 'A Rexx "1" goes to Python as a number: python~str(1) where a string is needed.',
+ 'A tone costs about a sixth of its playing time to make on a PC: it is made when a provider first needs it, off the game\'s thread.'],
+['bash tests/hear.sh PATH_OF_THE_BRIDGE, with a PulseAudio null sink called test.'],
+[('src/GameSound.cls', 'The API and the providers.'), ('java/GameMixer.java', 'The mixer.'), ('android/java/GameSounds.java', 'The Android reference.'), ('tests/hear.sh', 'The recording.'), ('evidence/heard.txt', 'What was heard.')])
