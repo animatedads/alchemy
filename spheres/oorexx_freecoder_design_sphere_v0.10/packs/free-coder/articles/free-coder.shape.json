@@ -1,0 +1,52 @@
+{
+ "id": "free-coder.shape",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "design",
+ "version": "0.10",
+ "title": "The shape: LLM thinks, the code machine writes; the layers",
+ "authority": "architecture and every decision Tom Dyer; written by Claude (Opus 5.5), moved to Plan42 statements by Claude (Opus 5.6) on 1 Jan 2027, free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "Division of labour (decided): the LLM chat does the thinking and the negotiation of the plan; the estate side writes, builds and tests. Layers (proposed by Claude, 17 Dec 2026): (1) Plan: Plan42 statements (until v0.7 this said a Plan42 JSON specification, which is out of date). The LLM writes sentences, never JSON. Negotiation is the engine's own plan, clarify, execute: open points come back numbered, with the picture of what will be built, and nothing is derived before the reply ends with Yes. The one-call door (free-coder.door) has no reply: open points take the first choice and are listed.  Sealing reuses the Cornerman Task SLAM (cpd.tasks): a model never seals its own plan, amendments are changes. (2) Prototypes: the routine operations are Plan42 preferred capabilities: declared once, implementation resolved per target, capability identity kept separate from backend, version and support status recorded. free-coder does not build a second registry. (3) Code machine: the statements engine derives the code and its tests from the facts, the uMI test framework runs them (free-coder.basement); what cannot be said comes back to the user's LLM as a question or stands in the report as 'I cannot say', which is what keeps the service cheap enough to be free. (4) Git: the project repository is the user's; the source is theirs. (5) UI: the ooDialog Designer on WASM: OodRichEdit as the editor, OodFlowChart showing the plan live from SLAM's graph, the agent box holding the user's own LLM. Name proposed for the coding SLAM: Tag Team SLAM (the LLM tags in for thinking, SLAM for code); not decided.",
+ "decided": [
+  "LLM chat thinks; code machine on the estate side",
+  "SLAM plus prototypes plus Plan42-style specifications write the routine bulk",
+  "builds on and reuses the ooRexx ooDialog work",
+  "git-enabled; the source is the user's"
+ ],
+ "proposed": [
+  "five layers as above",
+  "reuse Plan42 preferred registry as the prototype library",
+  "reuse Cornerman Task SLAM for plan negotiation and sealing",
+  "name: Tag Team SLAM"
+ ],
+ "invariants": [
+  "The LLM plans; the estate's side writes. No estate LLM is required for a project to complete.",
+  "Prototypes are Plan42 preferred capabilities; free-coder keeps no second registry.",
+  "A model never seals its own plan or amendment (cpd.tasks)."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/61-article-plan42.statements-dev1.json",
+   "sha256": "ca33b51b09e479f5bc653a7ce9e0c89c015752053551e40bcefc4db673afc036"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/63-article-plan42.statements-clarify.json",
+   "sha256": "d9020549ffab8683883e408c978198b149002dcea22b4541e608eb910655cc57"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/22-article-plan42.preferred-registry.json",
+   "sha256": "b4c5e01e688139f1ad76491aca9b46d4eb0513c6a37440456afd018cc10593ad"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.1/packs/cornerman-product/articles/cpd.tasks.json",
+   "sha256": "4f835a7ce6544ec903bed6e7eb4933fb64c8d7ee49254f0d61053fd15eb8ea67"
+  }
+ ],
+ "related": [
+  "free-coder.plan42",
+  "free-coder.mcp",
+  "free-coder.basement",
+  "free-coder.qualification",
+  "free-coder.harvest"
+ ]
+}
