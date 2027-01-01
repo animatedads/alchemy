@@ -1,0 +1,102 @@
+hashset ok fine
+hashset null ArgumentNullException Value cannot be null. (Parameter 'array')
+hashset -1 ArgumentOutOfRangeException arrayIndex ('-1') must be a non-negative value. (Parameter 'arrayIndex')
+Actual value was -1.
+hashset 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+hashset 9 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+queue ok fine
+queue null ArgumentNullException Value cannot be null. (Parameter 'array')
+queue -1 ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'arrayIndex')
+Actual value was -1.
+queue 1 ArgumentException Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.
+queue 9 ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'arrayIndex')
+Actual value was 9.
+stack ok fine
+stack null ArgumentNullException Value cannot be null. (Parameter 'array')
+stack -1 ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'arrayIndex')
+Actual value was -1.
+stack 1 ArgumentException Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.
+stack 9 ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'arrayIndex')
+Actual value was 9.
+sortedset ok fine
+sortedset null ArgumentNullException Value cannot be null. (Parameter 'array')
+sortedset -1 ArgumentOutOfRangeException index ('-1') must be a non-negative value. (Parameter 'index')
+Actual value was -1.
+sortedset 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sortedset 9 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+linked ok fine
+linked null ArgumentNullException Value cannot be null. (Parameter 'array')
+linked -1 ArgumentOutOfRangeException index ('-1') must be a non-negative value. (Parameter 'index')
+Actual value was -1.
+linked 1 ArgumentException Insufficient space in the target location to copy the information.
+linked 9 ArgumentOutOfRangeException Must be less than or equal to the size of the collection. (Parameter 'index')
+Actual value was 9.
+dkeys ok fine
+dkeys null ArgumentNullException Value cannot be null. (Parameter 'array')
+dkeys -1 ArgumentOutOfRangeException Non-negative number required. (Parameter 'index')
+dkeys 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+dkeys 9 ArgumentOutOfRangeException Non-negative number required. (Parameter 'index')
+dvalues ok fine
+dvalues null ArgumentNullException Value cannot be null. (Parameter 'array')
+dvalues -1 ArgumentOutOfRangeException Non-negative number required. (Parameter 'index')
+dvalues 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+dvalues 9 ArgumentOutOfRangeException Non-negative number required. (Parameter 'index')
+sdkeys ok fine
+sdkeys null ArgumentNullException Value cannot be null. (Parameter 'array')
+sdkeys -1 ArgumentOutOfRangeException index ('-1') must be a non-negative value. (Parameter 'index')
+Actual value was -1.
+sdkeys 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sdkeys 9 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sdvalues ok fine
+sdvalues null ArgumentNullException Value cannot be null. (Parameter 'array')
+sdvalues -1 ArgumentOutOfRangeException index ('-1') must be a non-negative value. (Parameter 'index')
+Actual value was -1.
+sdvalues 1 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sdvalues 9 ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+slkeys ok fine
+slkeys null ArgumentNullException Value cannot be null. (Parameter 'destinationArray')
+slkeys -1 ArgumentOutOfRangeException destinationIndex ('-1') must be greater than or equal to '0'. (Parameter 'destinationIndex')
+Actual value was -1.
+slkeys 1 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+slkeys 9 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+slvalues ok fine
+slvalues null ArgumentNullException Value cannot be null. (Parameter 'destinationArray')
+slvalues -1 ArgumentOutOfRangeException destinationIndex ('-1') must be greater than or equal to '0'. (Parameter 'destinationIndex')
+Actual value was -1.
+slvalues 1 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+slvalues 9 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+list ok fine
+list null ArgumentNullException Value cannot be null. (Parameter 'destinationArray')
+list -1 ArgumentOutOfRangeException destinationIndex ('-1') must be greater than or equal to '0'. (Parameter 'destinationIndex')
+Actual value was -1.
+list 1 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+list 9 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+pairs ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sdpairs ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+sdpairs- ArgumentOutOfRangeException index ('-1') must be a non-negative value. (Parameter 'index')
+Actual value was -1.
+slpairs ArgumentException Destination array is not long enough to copy all the items in the collection. Check array index and length.
+ac fine
+ac4 ArgumentException Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')
+ac- ArgumentOutOfRangeException length ('-1') must be a non-negative value. (Parameter 'length')
+Actual value was -1.
+acn ArgumentNullException Value cannot be null. (Parameter 'sourceArray')
+acn2 ArgumentNullException Value cannot be null. (Parameter 'destinationArray')
+ac s- ArgumentOutOfRangeException sourceIndex ('-1') must be greater than or equal to '0'. (Parameter 'sourceIndex')
+Actual value was -1.
+ac d- ArgumentOutOfRangeException destinationIndex ('-1') must be greater than or equal to '0'. (Parameter 'destinationIndex')
+Actual value was -1.
+ac l- ArgumentOutOfRangeException length ('-1') must be a non-negative value. (Parameter 'length')
+Actual value was -1.
+ac s9 ArgumentException Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')
+ac d9 ArgumentException Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
+ac 00 fine
+fill ArgumentNullException Value cannot be null. (Parameter 'array')
+bs ArgumentNullException Value cannot be null. (Parameter 'array')
+conv ArgumentNullException Value cannot be null. (Parameter 'array')
+foreach ArgumentNullException Value cannot be null. (Parameter 'action')
+list- ArgumentOutOfRangeException Non-negative number required. (Parameter 'capacity')
+qn fine
+insert ArgumentOutOfRangeException Index must be within the bounds of the List. (Parameter 'index')
+removeat ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')
+index ArgumentOutOfRangeException Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')

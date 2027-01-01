@@ -1,0 +1,51 @@
+cd null ArgumentNullException: Value cannot be null. (Parameter 'key')
+cd null2 ArgumentNullException: Value cannot be null. (Parameter 'key')
+cd dup ArgumentException: The source argument contains duplicate keys.
+cd level ArgumentOutOfRangeException: The concurrencyLevel argument must be positive, or -1 to indicate a default level. (Parameter 'concurrencyLevel')
+cd cap ArgumentOutOfRangeException: capacity ('-5') must be a non-negative value. (Parameter 'capacity')
+Actual value was -5.
+cd add ArgumentException: The key already existed in the dictionary.
+cd fac ArgumentNullException: Value cannot be null. (Parameter 'valueFactory')
+cd cmp 12False
+cd sum 640 404
+cd rem FalseTrue0
+cq null ArgumentNullException: Value cannot be null. (Parameter 'collection')
+cq 1,2,33
+cs 2983,2,1
+bag 332,1
+bc bound ArgumentOutOfRangeException: boundedCapacity ('0') must be a non-negative and non-zero value. (Parameter 'boundedCapacity')
+Actual value was 0.
+bc add TrueFalseFalse11
+bc closed InvalidOperationException: The collection has been marked as complete with regards to additions.
+bc take InvalidOperationException: The collection argument is empty and has been marked as complete with regards to additions.
+bc try FalseFalseFalse
+bc token OperationCanceledException: The operation was canceled.
+bc disp Cannot access a disposed object.
+Object name: 'System.Collections.Concurrent.BlockingColle
+bc neg ArgumentOutOfRangeException: The specified timeout must represent a value between -1 and 2147483647, inclusive. (Parameter 'millisecondsTimeout')
+Actual value was -3.
+bc stack 2
+bc many 210
+rw twice LockRecursionException: Recursive read lock acquisitions not allowed in this mode.
+rw w twice LockRecursionException: Recursive write lock acquisitions not allowed in this mode.
+rw rw LockRecursionException: Write lock may not be acquired with read lock held. This pattern is prone to deadlocks. Please ensure that read locks are released before taking a write lock. If an upgrade is necessary, use an upgrade lock in place of the read lock.
+rw wr LockRecursionException: A read lock may not be acquired with the write lock held in this mode.
+rw no SynchronizationLockException: The read lock is being released without being held.
+rw no2 SynchronizationLockException: The write lock is being released without being held.
+rw up TrueTrue
+rw block False
+event nobodyTrue5True
+static 5first0null5
+void amb
+ping xyxyxy
+gather 13
+progress 4TaskCanceledExceptionCanceled
+finally cf
+poll 5
+spinflag 1
+async using bd
+iter cancel 6
+iter fail AggregateException: One or more errors occurred. (g) FormatException: g
+own awaiter 42
+join async True
+end
