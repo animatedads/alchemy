@@ -1,0 +1,13 @@
+/*# flavour: zos */
+/* ENTRY(...) RETURNS(...) that say what the procedures are: values, *, arrays, structures, lengths by *, OPTIONAL, one for an internal procedure of another block */
+ M: PROC OPTIONS(MAIN);
+ DCL E ENTRY(FIXED BIN(31), *, (*) CHAR(*), 1, 2 FIXED BIN(31), 2 CHAR(2), CHAR(3)) VARIABLE, A(2) CHAR(4) INIT('ab','cd'), 1 S, 2 X FIXED BIN(31) INIT(5), 2 Y CHAR(2) INIT('yy');
+ DCL F ENTRY(FIXED DEC(5,2)) RETURNS(CHAR(6)) VARIABLE, G ENTRY() VARIABLE, H ENTRY VARIABLE, V(2) ENTRY(FIXED BIN(31)) VARIABLE;
+ E = P; CALL E(7, 2.5, A, S, 'xyz'); F = Q; PUT SKIP LIST(F(3)); G = R; CALL G; H = P; CALL H(8, 3.5, A, S, 'uvw'); V(1) = T; V(2) = T; CALL V(1)(4); CALL V(2)(5);
+ CALL B;
+ P: PROC(K, D, C, W, Z); DCL K FIXED BIN(31), D FIXED DEC(2,1), C(*) CHAR(*), 1 W, 2 X FIXED BIN(31), 2 Y CHAR(2), Z CHAR(3); PUT SKIP LIST(K, D, C, W, Z); END P;
+ Q: PROC(D) RETURNS(CHAR(6)); DCL D FIXED DEC(5,2); RETURN('<' || TRIM(D) || '>'); END Q;
+ R: PROC; PUT SKIP LIST('R'); END R;
+ T: PROC(K); DCL K FIXED BIN(31); PUT SKIP LIST('T', K); END T;
+ B: PROC; DCL T ENTRY(FIXED BIN(31)); CALL T(6); END B;
+ END M;

@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE PUT */
+/* PAGE on a non-print file: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE STREAM OUTPUT; PUT FILE(F) PAGE LIST(1);
+ END M;

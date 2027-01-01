@@ -1,0 +1,8 @@
+/*# flavour: as400 */
+ /* TRUNC of a FIXED BINARY value keeps its precision here (p. 15-25): 13 bits  */
+ /* are 5 digits, 8 places; with 14 bits it would be 9                        */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, N FIXED BIN(13);
+ N = 77;
+ PUT EDIT('<', CHAR(TRUNC(N)), '>')(A);
+ END M;

@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE PUT */
+/* LINE on a non-print file: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE STREAM OUTPUT; PUT FILE(F) LINE(3) LIST(1);
+ END M;
