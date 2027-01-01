@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "as4.start",
+ "sphere": "as400-platform",
+ "version": "0.1-dev75",
+ "title": "What it is and how to run it",
+ "section": "start",
+ "summary": "The AS/400 platform as ooRexx objects, clean room: typed objects in libraries, jobs, CL commands, the estate's Db2 personality as its database, its 5250, and programs in CL, RPG and Machine Interface on oorexx_asm_machine. It does not run IBM's operating system or compiled programs.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Every refusal is a message with an identifier; ALC numbers are our own",
+  "The components under it are used as they are",
+  "Since v0.1-dev64, for who tries it the first time: in the folder of the package, . ./os4env.sh sets REXX_PATH (23 folders), ESTATE_PACKAGES and LD_LIBRARY_PATH from integration.json, the list Autobuild itself uses, and names any folder that is missing. It needs the whole repository around the package and ooRexx, nothing else. rexx tools/paths.rex check shows every folder. Tried on Linux x64 with ooRexx 5.3.0 only",
+  "Since v0.1-dev65: TESTERS.md in the package gives a first-time tester ten things to type and what comes back, copied from a run on Linux x64. os4env.cmd does for Windows cmd.exe what os4env.sh does (rexx tools/paths.rex cmd prints the set lines); it has never been run on Windows. No terminal emulator was tried against this version",
+  "Since v0.1-dev66: the most used CPF numbers were checked against public material (docs/cpf-check.md). The wrong kind of file is now CPF3210, not CPF3203. A data area with a bad length, type or value now gives CPF1047, CPF1008, CPF1138, CPF1155 or CPF1026, not CPF1015; one with no character data for a part gives CPF1087. A command or program that monitors the old numbers must be changed. Numbers listed there as doubtful or not found are unproven",
+  "v0.1-dev67 changes words only: the README no longer says user spaces are missing (they are there, through QUSCRTUS and the other APIs), and it names who coded what",
+  "Since v0.1-dev68: PL/I programs run on oorexx_pl1_interpreter v0.47 (v0.34 before), which mends wrong values in LINENO and PAGENO of a file, in pointers to ended AUTOMATIC storage and in views of padded structure members, and refuses a store into padding (PADDING_WRITTEN)",
+  "Since v0.1-dev69: PL/I programs run on oorexx_pl1_interpreter v0.61 (v0.47 before). Mended there: F(w,d,p) and E(w,d,s) in EDIT, DATETIME with a pattern, BYVALUE parameters. Refused there now: an array or structure argument that does not fit the parameter's declaration, and REGIONAL files",
+  "Since v0.1-dev70: RTVSYSVAL gives QTIME as HHMMSS with the thousandths behind it (nine digits), and QDATE as the system value QDATFMT says (MDY, DMY, YMD six digits, JUL five). Before, they were hh:mm:ss and yyyymmdd",
+  "Since v0.1-dev71 REXX/400: STRREXPRC SRCMBR(M) SRCFILE(LIB/QREXSRC) PARM('x') CMDENV(*COMMAND or *EXECSQL) runs a source member by ooRexx. In *COMMAND RC is 0 or the message identifier, and &NAME in a command is a variable of the procedure, also for RTNVAR. In *EXECSQL: PREPARE, DECLARE CURSOR, OPEN USING, FETCH INTO, EXECUTE, DESCRIBE; SQLCODE and RC 0, 10, -10 or -100",
+  "REXX procedures reach nothing of the host: objects, directives, streams and the functions that REXX/400 has not are refused before they run, and ooRexx's Security Manager answers every command and external call. Not there: *CPICOMM, EXITPGM, SETMSGRC, QREXX. Characters are ASCII inside: C2X('A') is 41",
+  "Since v0.1-dev72 the HTTP server: STRTCPSVR *HTTP HTTPSVR(*ADMIN) is a web console at port 2001 (/Navigator, /HTTPAdmin; every page with the authority of who signed on), STRTCPSVR *HTTP NAME an instance: a member of QUSRSYS/QATMHINSTC and /www/name/conf/httpd.conf with Apache's directives. An unknown directive stops the start. net~web = .As400Web~new(system, authenticator) makes them available; in `serve`, in the lab and in the cloud they are",
+  "CGI: ScriptAlias to /QSYS.LIB/LIB.LIB/ runs NAME.PGM, to /QSYS.LIB/LIB.LIB/QREXSRC.FILE/ runs NAME.MBR as REXX. ILE RPG uses QtmhGetEnv, QtmhRdStin, QtmhWrStout (EXTPROC, POINTER VALUE); REXX uses SAY, PARSE LINEIN and getenv(), which is ours. No TLS, one thread, no chunked requests, no .htaccess",
+  "Since v0.1-dev73 a program or an SQL statement can be a web service with JSON: a text file NAME.service in /www/SERVER/webservices/services says method, path, PROGRAM or SQL, INPUT, OUTPUT and STATUS, and the console deploys it at /HTTPAdmin/services.",
+  "Since v0.1-dev73 the web console has a 5250 in the browser at /5250, with its own sign on; README section Web services and a 5250 in the browser.",
+  "Since v0.1-dev74 there is a job schedule (ADDJOBSCDE and its family, SBMJOB SCDDATE SCDTIME), Qshell (STRQSH, QSH CMD, with db2, liblist, system) and environment variables of a job (ADDENVVAR).",
+  "Since v0.1-dev74 the system value QEMURLS says which release of IBM i the system claims to be; it changes what QSS1MRI, uname and SYSIBMADM.ENV_SYS_INFO say and takes no function away.",
+  "Since v0.1-dev75 a web service takes and gives lists (DIM parameters), and NAME?openapi describes it as OpenAPI 3.0.",
+  "Since v0.1-dev75 CGI programs have QtmhCvtDb (example ORDERWEB.rpgle), Qshell has Rfile, and environment variables have LEVEL(*SYS)."
+ ],
+ "procedure": [
+  ". ./os4env.sh     (first, in a new shell, from the folder of the package)",
+  "rexx as400.rex /tmp/sys attach examples/SHOP",
+  "rexx as400.rex /tmp/sys run \"CHGCURLIB SHOP\" \"CALL STOCKRUN\" \"DSPSPLF 1\"",
+  "rexx as400.rex /tmp/sys screen",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/README.md",
+   "sha256": "3eef590ac1b2e7a5827a103ad3f70aef6e95e003a26d53ea1c88d21df47090b2",
+   "claim": "use, model, limits"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev75/as400.rex",
+   "sha256": "cce41c66c87318c7098023c6f01d4637ee99ba5c0c4e44d2c984eb1f12d2f249",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
