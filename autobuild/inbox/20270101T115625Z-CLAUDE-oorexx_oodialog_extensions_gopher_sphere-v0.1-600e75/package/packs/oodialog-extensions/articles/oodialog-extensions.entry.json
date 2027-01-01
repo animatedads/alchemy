@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.entry",
+ "version": "0.1",
+ "sphere": "oodialog-extensions",
+ "title": "Number boxes, and dates that can be empty",
+ "summary": "Both stand on an ordinary edit control. attachNumber(id, .OodNumberBox~new(title, places, min, max), noteId) and attachDate(id, .OodDateField~new(title, min, max), buttonId, noteId), in a dialog that inherits OodEntryHost. field~value is .nil for an empty field, else the number or the day as 2027-01-31; field~value = x sets it and tells no listener. field~problem is \"\" or what is wrong, in words. needed = .true: it has to be filled in. entriesGood, asked before saving, shows every message and puts the focus on the first wrong field. Number: unit, step, decimal, group. Date: order (DMY or MDY), style (TEXT, ISO, NUMBERS). listener~entryChanged(field) is called when the person leaves a field with a new good value.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Nothing is guessed: what cannot be read for certain stays as typed, value is .nil and problem says why. \"1,5\" with a decimal point is asked about, not read as 15.",
+  "Never take value as \"empty\" without asking problem: an unreadable field has value .nil too.",
+  "A message is shown when the field is left, not while it is being typed.",
+  "Messages and month names are English in 0.1-dev2. Readings such as >200 or N/A are not numbers to it."
+ ],
+ "procedure": [
+  "1. Create the edit, a static for messages, and for a date a small button.",
+  "2. Attach them in initDialog.",
+  "3. In the save method: if \\self~entriesGood then return.",
+  "4. To read or write such text without a dialog, use OodEntryModel.cls: .OodNumber and .OodDay, with read, problem and show."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev2",
+   "sha256": "6f56640cd9beca47705f7d7b07db0c72fe01554737bf1586168bcef30b19a87b",
+   "member": "src/OodEntry.cls",
+   "claim": "The fields, the host, the calendar."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev2",
+   "sha256": "f351590e8fa09b94ae868e80899f21fefb1c5d7a4be98ee80e1cb12eed337313",
+   "member": "src/OodEntryModel.cls",
+   "claim": "Reading and writing, no dialog."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev2",
+   "sha256": "2aacf73f87301bfb00722622468de834fa471d972e1fccd48c3fa09df5ac70ea",
+   "member": "tests/t02_entry.rex",
+   "claim": "103 checks."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev2",
+   "sha256": "0e52b59bb570d3effc66453dd0040a351c0d29acd5807e80e10d90247fda1d65",
+   "member": "tests/ood/en01_entry.steps",
+   "claim": "The form, typed in."
+  }
+ ]
+}
