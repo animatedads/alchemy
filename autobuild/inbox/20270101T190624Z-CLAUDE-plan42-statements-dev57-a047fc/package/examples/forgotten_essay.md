@@ -1,0 +1,13 @@
+- Make me a class jar in the package shop.
+- The label is text from 1 to 30 letters.
+- I keep a list of jars.
+- I can add a jar to the list.
+- The list is kept.
+- The screen shows the list of jars.
+- Make me a class lid in the package shop.
+- A lid has a colour.
+- The colour is text from 1 to 30 letters.
+- I keep a list of lids.
+- I can change a lid in the list.
+- A lid belongs to a jar.
+- The screen shows the list of lids.
