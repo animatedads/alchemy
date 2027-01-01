@@ -1,0 +1,11 @@
+; multiply.a65 - a 6502 lets an FPGA multiply: 12 * 20
+;   rexx asm.rex run examples/multiply.a65 --fpga examples/multiply.blif --fpga-at $D000
+main:   LDA #12
+        STA $D000       ; first factor
+        LDA #20
+        STA $D001       ; second factor, and off it goes
+wait:   LDA $D002       ; still busy?
+        BNE wait
+        LDX $D004       ; high byte
+        LDA $D003       ; low byte
+        RTS
