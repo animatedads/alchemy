@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE OVERLAY */
+/* DEFINED on a VARYING: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL A CHAR(3) VARYING INIT('abc'), B CHAR(1) DEFINED(A); PUT LIST(B);
+ END M;

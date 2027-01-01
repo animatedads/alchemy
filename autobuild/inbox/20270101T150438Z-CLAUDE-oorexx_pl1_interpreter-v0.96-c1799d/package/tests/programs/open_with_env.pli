@@ -1,0 +1,6 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ DCL A FILE RECORD OUTPUT;
+ OPEN FILE(A) ENV(F RECSIZE(80));
+ END P;

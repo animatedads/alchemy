@@ -1,0 +1,31 @@
+/* DEFINE ORDINAL, DEFINE ALIAS and TYPE; built on the examples of the manual (LR 5.3,  */
+/* pages 135 to 145), whose sample listing RED ... VIOLET is the first loop here. By   */
+/* hand: Medium is 3, the next is High, 5; Blue was counted twice and Green once.      */
+ Usage: package exports(*);
+  define ordinal Color ( Red, Orange, Yellow, Green, Blue, Indigo, Violet );
+  define ordinal Intensity ( Low value(2), Medium, High value(5));
+  define alias Word fixed bin(31);  define alias Short type word;  define alias Name char(12) varying;
+  define alias Shade type Color;
+  dcl Usage_count( binvalue( first(:Color:)) : binvalue( last(:Color:)) ) static fixed bin(31) init( (*) 0 );
+  M: proc options(main);
+   dcl Next ordinal Color, Hue type Shade init(Green), I ordinal Intensity, (N, K) type Short init(7), Who type Name init('Dyer');
+   dcl 1 Paint, 2 Tone type Color, 2 Litres fixed dec(3,1), A(2) type Color init(Red, Blue);
+   do Next = first (:Color:) repeat ordinalsucc( Next ) until (Next = last (:Color:));
+    put skip list( ordinalname( Next ), binvalue(Next) );
+   end;
+   do Next = last (:Color:) repeat ordinalpred( Next ) until (Next = first (:Color:)); put skip list(ordinalname(Next)); end;
+   call Record_usage(Blue); call Record_usage(Hue); call Record_usage(Blue); call Show_usage;
+   I = Medium; put skip list(binaryvalue(I), binaryvalue(ordinalsucc(I)), I < High, I >= High);
+   Paint.Tone = Hue; Paint.Litres = 2.5;
+   select(Paint.Tone); when(Red) put skip list('red'); when(Green, Blue) put skip list('green or blue'); end;
+   put skip list(N + 1, storage(N), length(Who), ordinalname(A(2)), ordinalname(Darker(Hue)), inlist(Hue, Red, Green));
+   begin; define ordinal Color (Black, White); dcl C type Color; C = White; put skip list(ordinalname(C), binvalue(last(:Color:))); end;
+  end M;
+  Darker: proc(C) returns(type Color); dcl C type Color; return(ordinalsucc(C)); end Darker;
+  Record_usage: proc (Wall_color ); dcl Wall_color type Color parm byvalue;
+     Usage_count( binvalue(Wall_color) ) = 1 + Usage_count( binvalue(Wall_color) );
+  end Record_usage;
+  Show_usage: proc; dcl C type Color;
+    do C = Green, Blue, Violet; put skip list(ordinalname(C), Usage_count(binvalue(C))); end;
+  end Show_usage;
+ end Usage;

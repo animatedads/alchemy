@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* PUT twice LIST: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ PUT LIST(1) LIST(2);
+ END M;

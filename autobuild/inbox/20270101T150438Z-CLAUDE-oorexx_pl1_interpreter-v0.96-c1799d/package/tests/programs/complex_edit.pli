@@ -1,0 +1,6 @@
+/*# expect: REFUSE UNSUPPORTED */
+/* F takes no COMPLEX value: it would show the real part alone */
+P: PROC OPTIONS(MAIN);
+ DCL X COMPLEX FIXED INIT(1+2I);
+ PUT EDIT(X)(F(5));
+END P;

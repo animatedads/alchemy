@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE TYPE */
+/* CONDITION of a variable: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL X FIXED BIN(31) INIT(1); ON CONDITION(X) PUT LIST(1); SIGNAL CONDITION(X);
+ END M;

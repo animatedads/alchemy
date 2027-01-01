@@ -1,0 +1,6 @@
+/* pictures that are well made beside those that are not */
+ M: PROC OPTIONS(MAIN);
+ DCL A PIC'ZZZ9V.99', B PIC'***9', C PIC'$$$,$$9V.99', D PIC'S999', E PIC'---9', F PIC'$ZZ9CR', G PIC'ZZZV.ZZ', H PIC'$$$V.$$', I PIC'S$$9', J PIC'99/99/99', K PIC'ZZZ,ZZZ,ZZ9', L PIC'9B9';
+ A = 12.5; B = 12; C = 1234.5; D = -12; E = -5; F = -7; G = 0; H = 1.5; I = 12; J = 10127; K = 1234567; L = 12;
+ PUT EDIT(A, B, C, D, E, F, G, H, I, J, K, L)(SKIP, A);
+ END M;
