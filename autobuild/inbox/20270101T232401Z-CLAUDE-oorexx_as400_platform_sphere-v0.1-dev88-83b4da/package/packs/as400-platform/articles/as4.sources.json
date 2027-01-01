@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "as4.sources",
+ "sphere": "as400-platform",
+ "version": "0.1-dev88",
+ "title": "Source members and the editor",
+ "section": "architecture",
+ "summary": "WRKMBRPDM lists members with type and text, STRSEU edits them under the names of the columns, P asks for a line field by field, F14 compiles and goes to the line that is wrong.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The type of a member says how it is compiled; without one the name of the source file is the hint",
+  "Line commands are done all together or not at all",
+  "A member that somebody else changed meanwhile is not overwritten by the first SAVE",
+  "The editor needs a display: ALC0050 in a shell or batch job; ADDPFM CHGPFM RMVM RNMM CPYSRCF FNDSTRPDM do not",
+  "The panels are our own, not copies"
+ ],
+ "procedure": [
+  "CRTSRCPF DEV/QRPGLESRC",
+  "WRKMBRPDM DEV/QRPGLESRC, then F6",
+  "PD or PC before an empty line asks for its fields",
+  "F14, then F10, then 16 before the member"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev88/src/As400Source.cls",
+   "sha256": "d903011735a30ca471d9d09a28a351a06ff11afedd6d8d7253182965a63408ac",
+   "claim": "editor, members, library list"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev88/tests/test_source.rex",
+   "sha256": "c3901c2feb3b539592ce62efa59b738df7a2bc55eb81ab4c18ef5bd95aa8ed49",
+   "claim": "152 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

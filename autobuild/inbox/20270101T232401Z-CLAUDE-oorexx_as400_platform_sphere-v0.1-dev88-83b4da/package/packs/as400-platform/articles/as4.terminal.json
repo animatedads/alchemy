@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "as4.terminal",
+ "sphere": "as400-platform",
+ "version": "0.1-dev88",
+ "title": "CALL QP2TERM: the console of PASE",
+ "section": "architecture",
+ "summary": "The Korn shell at a 5250. Prompt, output that rolls, a command line of two rows. Variables, directory and status stay from one command to the next; an unfinished command goes on in the next line.",
+ "authority": "asked for by Tom Dyer, 2026-12-29 (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this). The keys are those of Qp0zRunTerminal in IBM documentation; the look is ours. Not compared with a real machine",
+ "invariants": [
+  "F3 ends the shell, F12 leaves it waiting in the job, F6 prints to QPRINT, F7 F8 F17 F18 roll, F9 brings back commands, F11 wraps, F13 clears",
+  "Until v0.1-dev56 a program got no input from the keys: it finds the end of its input at once",
+  "Only the shell runs there: ALC0397 for another program",
+  "A CL command inside of PASE has no display: ALC0050",
+  "What a shell writes before an error is kept under the user who wrote it",
+  "Since v0.1-dev57 a C program that reads its standard input at the console and finds nothing waits (moreInput, WAITS_INPUT and giveInput of oorexx_asm_machine, from v0.1-dev64). The console shows what it printed, no prompt, and the message that the program waits; the next line typed is its input",
+  "F16 is the end of the input. F3 while a program waits ends the program with status 130 and leaves the shell. F12 leaves the console with the program still waiting; CALL QP2TERM goes back to it",
+  "How: As400PaseDoor~binary sets moreInput when As400Pase~keyboard is .true, nothing is piped in and the output is the console; at WAITS_INPUT it leaves the machine in As400Pase~waiting and ends the line (ABORT: of the shell). As400Terminal takes it and gives each line with As400Pase~feed",
+  "Limits, ours: only a program alone on its line gets the keyboard; a line with | or < gives none. What follows the program on the same line is not run. A built-in of the shell (read) finds no input. A waiting program is lost when the system ends. One line is one read",
+  "The legend of the screen says F12=Discon since v0.1-dev57, to make room for F16=EOF"
+ ],
+ "procedure": [
+  "CALL QP2TERM at a display",
+  "rexx tests/test_terminal.rex, 121 checks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev88/src/As400Terminal.cls",
+   "sha256": "401d5085e3fe7704b7c3abba3b748f4a6e2a27f2ea411a8b00ddcab2d74ce045",
+   "claim": "the console"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev88/tests/test_terminal.rex",
+   "sha256": "fa21d5ad6dc603969e41d8ecc5eb547e07d616b01f58a0243ab2261373c8149a",
+   "claim": "85 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
