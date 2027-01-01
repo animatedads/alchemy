@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "game-mobile.music",
+ "version": "0.10",
+ "sphere": "game-mobile",
+ "title": "Music that follows a game: what the game says, what a player gets, and the rules for its thread",
+ "summary": "Tom Dyer's idea (1 January 2027): music that depends on the state of the game. A game overrides musicState and answers a directory of what it knows: SCENE (TITLE PLAY PAUSED WON OVER), DANGER HEALTH PROGRESS SPEED (0 to 1), ENEMIES (a count), PLACE (a word). Its setup gives the player: self~musicTo(player). The player is told, each when it has the method: start(game), event(word, value), paused, resumed, stop. It reads game~mood, a copy of the state that the game's loop makes four times a second. GameSound has for it add(name, file, \"MUSIC\"), playTogether(names, volumes, pans), remove(name) and musicMute. Instruments, theory, mood and the choice of what is played are lane game-music's (oorexx_game_music); this package has only tests/band.cls, the smallest player. Recorded with twenty effects on top: two layers of two seconds came whole and 0.02 ms apart, by Java's mixer, pygame, Linux's renderer and Chromium.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A player never calls the game, musicState included: the game may be in a step, and two threads that wait for each other stop both. It reads game~mood.",
+  "event comes on the game's thread: it has to be UNGUARDED and quick. start uses REPLY for a thread of its own. After stop nothing is played.",
+  "A missing entry of the mood is .nil: neutral.",
+  "stop of a sound that was removed is no fault since 0.1-dev8; before, it ended lane game-music's player for good.",
+  "An idle PulseAudio null sink loses up to two seconds of its first recording: keep it awake with silence, or a late start is measured that is none.",
+  "Everything is added up and cut at full scale: effects go to 0.8, all layers of music together should stay near 0.4.",
+  "On Android (to 0.1-dev64) music and effects share sixteen voices, so effects can cut music."
+ ],
+ "procedure": [
+  "Begin with tests/band.cls.",
+  "Check a game's state headless as tests/musictest.rex does.",
+  "Record with tests/hearmusic.sh.",
+  "Measure a real pack in Starfall: tests/hearpack.sh PACK SECONDS OUT QUIET; in the browser tests/browserpack.py and hearpack.py."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev8",
+   "member": "src/Game.cls",
+   "claim": "musicState, musicTo, tellMusic, mood.",
+   "sha256": "7b7cd0bbf1e333bae9c1f98e26df7cfe4c37693f4fb5ac6f6dd8e1ede47d24df"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev8",
+   "member": "src/GameSound.cls",
+   "claim": "MUSIC, playTogether, remove.",
+   "sha256": "9389fa9483543229690b80fcc89e8d945e7737ec056be89c91c43ef698b86336"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev8",
+   "member": "tests/band.cls",
+   "claim": "The smallest player.",
+   "sha256": "2ddb2dc3031a6d9965d2c15c1ea145044e7d663f8b6d7c35d80816332739c71e"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev8",
+   "member": "tests/musictest.rex",
+   "claim": "The checks.",
+   "sha256": "3701ffd16d007cba201c44d29f378f40480a4c64fc90617faa440d7a61e7829e"
+  }
+ ]
+}
