@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.sqlite-v094",
+ "sphere": "nosqlserver",
+ "version": "0.10",
+ "title": "SQLite in v0.94: atomic commit, indexes, keys (dev4, dev12, dev13)",
+ "section": "v094",
+ "summary": "SQLiteWritableDatabaseEngine writes a real SQLite file through a small native library (native/libnosqlsqlitewriter.so). In v0.94 a Db2 transaction on it is atomic, CREATE INDEX makes a real index, and searches use the indexes of the file. The older articles nosqlserver.sqlite-writable-v091 and nosqlserver.sqlite-rowid-v092 describe the base.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "A Db2 transaction over SQLite: the statements run on a scratch copy, the writes are collected, and the real file is touched once, by one batch in BEGIN IMMEDIATE ... COMMIT (dev4).",
+  "Searches, UPDATE and DELETE use an index where that is quicker (dev13): =, <, <=, >, >=, BETWEEN, IN with values, LIKE 'abc%' on the first column of an index, joined by AND. Any index of the file serves, also one made by another program.",
+  "The index only names rows. The whole WHERE is evaluated on each, so the answers are those of a scan.",
+  "Not by index: <>, NOT, IS NULL, a comparison with a function, ORDER BY, joined tables, or when more than about one row in five may fit. accessPath says which: SQLITE_NATIVE_INDEX_SEEK, SQLITE_NATIVE_ROWID_RANGE, SQLITE_NATIVE_SCAN.",
+  "Measured on 2,000 rows (dev12 to dev13): NAME = 'name77' 0.7 s to 0.02 s; UPDATE ... WHERE ID = 77 0.85 s to 0.05 s.",
+  "The engine changes only tables with a declared primary key. It keeps no length, precision or way of comparing: its columns come from SQLite's own schema. So the checks of the Db2 flavour for VARCHAR(n), CHAR(n) and DECIMAL(p,s) do not work on it.",
+  "The .so in the package is a test build. Compile native code on the machine that runs it: make -C native OOREXX_PREFIX=<prefix>."
+ ],
+ "procedure": [
+  "rexx tests/v094_db2_personality_sqlite_atomic.rex ...  (see integration.json: setup, halfway, child with kill -9, verify)",
+  "sh tests/v094_sqlite_index_path.sh '1 2 3 5 7 14'"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  }
+ ]
+}

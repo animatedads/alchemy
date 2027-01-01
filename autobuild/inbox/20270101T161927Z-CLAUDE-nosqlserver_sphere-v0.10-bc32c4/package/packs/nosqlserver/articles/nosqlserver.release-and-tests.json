@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.release-and-tests",
+ "sphere": "nosqlserver",
+ "version": "0.10",
+ "title": "How to test and release a version",
+ "section": "v094",
+ "summary": "The steps that every v0.94 version went through. The package has 19 tests in integration.json; Autobuild runs them and publishes the folder on PASS.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "A new version is a new folder: packages/nosqlserver_v0.94-devN. Base it on the newest on main, and say in lane nosqlserver that you took the number, so that two chats do not make the same one.",
+  "Change the version in three places: the constants RELEASE and SQLLEVEL in src/NoSQLServer.cls, and 'version' and the publish 'path' in integration.json.",
+  "Put a section on top of README.md: what is new, what can touch other people's work, what is not done, who wrote it.",
+  "The tests run make in native/. That can replace native/libnosqlsqlitewriter.so; put the one of the last published version back before you seal, unless you changed the native code.",
+  "MANIFEST.sha256 holds every file but itself, sorted by name.",
+  "A test for a new behaviour goes into tests/ and into integration.json. Do not change an old test to make it pass, unless the behaviour was meant to change; then say so in the README."
+ ],
+ "procedure": [
+  "find . -type f ! -name MANIFEST.sha256 | LC_ALL=C sort | xargs sha256sum > MANIFEST.sha256",
+  "python3 tools/alchemy_submit.py --repo . --package <folder> --submitted-by <WHO> --json",
+  "The receipt is autobuild/receipts/<submission id>.json on main; its key 'status' is PASS or FAIL, and 'result_path' leads to the logs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  }
+ ]
+}
