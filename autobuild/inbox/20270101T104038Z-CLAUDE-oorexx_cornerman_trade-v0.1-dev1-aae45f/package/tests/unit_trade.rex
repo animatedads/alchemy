@@ -1,0 +1,35 @@
+/* unit_trade.rex -- TR01 to TR13 of tests/expected.txt, at the door class, without the core. The book is TRADE_TARIFF_BOOK, or one made in a folder of its own.
+ *  Architecture: Tom Dyer. Code: Claude (Opus 5.6), 2027-01-01. */
+fails = 0; own = ""; NOW = "2027-01-01T12:00:00Z"
+if value("TRADE_TARIFF_BOOK", , "ENVIRONMENT") == "" then do; own = "/tmp/trade-unit."SysQueryProcess("PID"); call SysMkDir own; x = value("TRADE_TARIFF_BOOK", own"/book", "ENVIRONMENT"); end
+home = value("TRADE_TARIFF_BOOK", , "ENVIRONMENT"); x = value("TRADE_TARIFF_BOOK", "/tmp/there-is-no-book", "ENVIRONMENT")
+a = q("find", '{"goods":"kettle"}'); call ok "TR10 without a book: NOT_READY, nothing made, nothing counted", a["status"] == "NOT_READY" & a["why"]~pos("make_book") > 0 & a["counts"] = 0 & \SysFileExists("/tmp/there-is-no-book"), a["why"]
+x = value("TRADE_TARIFF_BOOK", home, "ENVIRONMENT"); if \.TariffBook~ready then x = .TariffBook~open
+a = q("find", '{"goods":"electric kettle"}'); c = a["candidates"]; call ok "TR01 candidates with their reason, and who rules", a["status"] == "CANDIDATES" & c[1]["code"] == "8516000000" & c[1]["because"][1] == "kettles, electric" & c[1]["leadsTo"]~items > 0 & a["note"]~pos("Advance Tariff Ruling") > 0 & a["how"] == "WORDS", a["raw"]~left(600)
+a = q("find", '{"goods":"doormat"}'); b = q("find", '{"goods":"zzqqxx flurb"}'); call ok "TR02 like words say look twice; nothing found is no error", a["status"] == "CANDIDATES" & a["how"] == "ALIKE" & a["note"]~pos("look twice") > 0 & b["status"] == "NOTHING_FOUND" & b["http"] = 200, a["raw"]~left(300) b["raw"]~left(200)
+a = q("below", '{"code":"6109"}'); b = q("below", '{"code":"6109 10 00 10"}'); call ok "TR03 the next level, and what can be declared", a["below"]~items = 2 & a["below"][1]["canBeDeclared"] == 0 & b["below"]~items = 0 & b["path"][4]["canBeDeclared"] == 1 & b["note"]~pos("can be declared") > 0, a["raw"]~left(400)
+a = q("details", '{"code":"8516","way":"IMPORT","country":"CN"}'); call ok "TR04 a code that cannot be declared", a["status"] == "NOT_FINAL" & a["below"]~items > 5 & a["counts"] = 0, a["status"]
+a = q("details", '{"code":"8516797090","way":"IMPORT","country":"china"}'); b = q("details", '{"code":"6109100010","way":"EXPORT","country":"RU"}'); k = b["controls"][1]
+call ok "TR05 duty, controls, certificates, law", a["status"] == "FOUND" & a["normalDuty"] == "2%" & a["duties"][1]["standsAt"] == "8516797090" & a["duties"][1]["for"] == "all countries" & a["duties"][1]["law"] \== "" & a["counts"] = 1 & k["needs"][1]["oneIsEnough"]~items >= 2 & k["needs"][1]["otherwise"] == "Export is not allowed" & k["for"] == "Russia", b["raw"]~left(900)
+l = ""; do z over .array~of('{"code":"8516797090","way":"IMPORT"}', '{"code":"8516797090","way":"EXPORT","country":"Atlantis"}', '{"code":"8516797090","way":"SIDEWAYS","country":"CN"}'); a = q("details", z); l = l a["status"] || a["counts"]; end; call ok "TR06 nothing is guessed about the country or the way", l == " COUNTRY_NEEDED0 COUNTRY_UNKNOWN0 INVALID0", l
+a = q("details", '{"code":"8516797090","way":"IMPORT","country":"CN"}'); b = q("details", '{"code":"8516797090","way":"IMPORT","country":"CN","day":"2026-12-31"}'); c = q("details", '{"code":"8516797090","way":"IMPORT","country":"CN","day":"31/01/2027"}'); call ok "TR07 today by the clock; a day before the list is refused", a["day"] == "2027-01-01" & b["status"] == "DAY_BEFORE_THE_LIST" & b["why"]~pos("2027-01-01") > 0 & c["status"] == "INVALID", a["day"] b["status"] c["status"]
+good = .true; do z over .array~of('find|{"goods":"honey"}', 'below|{"code":"04"}', 'details|{"code":"0409000010","way":"IMPORT","country":"NZ"}', 'note|{"chapter":"61"}', 'find|{"goods":""}'); parse var z w "|" t; a = q(w, t); if a["list"]["day"] \== "2027-01-01" | a["list"]["version"]~left(2) \== "v4" | a["covers"]~pos("Great Britain") = 0 | a["covers"]~pos("VAT") = 0 then good = .false; end; call ok "TR08 every answer names the list and what it covers", good, a["raw"]~left(300)
+a = q("details", '{"code":"8516797090","way":"IMPORT","country":"CN","day":"2027-03-01"}'); NOW = "2027-02-20T09:00:00Z"; b = q("find", '{"goods":"honey"}'); NOW = "2027-01-20T09:00:00Z"; c = q("find", '{"goods":"honey"}'); NOW = "2027-01-01T12:00:00Z"; call ok "TR09 an old list says so", a["first"]~string~pos("59 days") > 0 & b["first"]~string~pos("50 days") > 0 & c["first"] == .nil, a["first"] b["first"] c["first"]
+a = q("note", '{"chapter":"42"}'); b = q("note", '{"chapter":"77"}'); call ok "TR11 the notes of a chapter as they are", a["notes"]~pos("This chapter does not cover") > 0 & b["status"] == "NOT_FOUND", a["raw"]~left(200)
+/* TR12: damaged requests */
+bad = 0; n = 0; seen = .set~new; x = random(1, 9, 1101); bits = .array~of('"', "{", "}", "[", "]", ":", ",", "null", "true", "-1", "1e9", "'", "%", "\", "é", ";", "&", "|", "NOT", copies("9", 30), "0A"x, "(", ")", " IS ABOUT ", "\u0000")
+seeds = .array~of('find|{"goods":"knitted cotton t-shirts for men","limit":3}', 'below|{"code":"6109"}', 'details|{"code":"6109100010","way":"IMPORT","country":"CN","day":"2027-01-02"}', 'note|{"chapter":"61"}')
+do i = 1 to 240
+  parse value seeds[i // 4 + 1] with w "|" t; do random(1, 3); p = random(1, t~length); b = bits[random(1, bits~items)]; select; when random(1, 3) = 1 then t = t~left(p - 1) || t~substr(p + 1); when random(1, 2) = 1 then t = t~insert(b, p); otherwise t = t~overlay(b, p); end; end
+  o = .TradeDoor~door(NOW, "POST", "/api/trade/"w, "", t); n = n + 1; seen~put(o["status"]); if o~hasIndex("fault") | o["status"] = 500 then do; bad = bad + 1; say "   " w t o["fault"]; end
+end
+a = q("find", '{"goods":"electric kettle"}'); b = q("find", '{"goods":"'copies("kettle ", 3000)'"}'); call ok "TR12 240 damaged requests answered, without a fault" seen~items "kinds of status", bad = 0 & a["candidates"][1]["code"] == "8516000000" & b["http"] = 200, bad
+s = ""; do f over .array~of("TradeDoor.cls", "TradeWords.cls", "CmTradeSurface.cls"); z = .stream~new(f); z~open("read"); s = s || z~charIn(1, z~chars)~lower; z~close; end; call ok "TR13 no model, network or shell in the plugin", s~pos("address system") + s~pos("address command") + s~pos("address value") = 0 & s~pos("socket") = 0 & s~pos("~ask(q") = 0 & s~pos("http://") = 0, ""
+l = ""; do z over .array~of("GET|find|", "POST|words|{}", "GET|words|", "POST|nonsense|{}", "POST|find|nope", 'POST|find|{"good":"x"}'); parse var z v "|" w "|" t; l = l .TradeDoor~door(NOW, v, "/api/trade/"w, "", t)["status"]; end; call ok "addresses and verbs", l == " 405 405 200 404 400 422", l
+if own \== "" then address system 'rm -rf "'own'"'
+say "NOT" fails "FAIL"; exit fails > 0
+q: procedure expose NOW
+  use arg w, t; o = .TradeDoor~door(NOW, "POST", "/api/trade/"w, "", t); d = .json~new~fromJson(o["body"]); d["raw"] = o["body"] o["fault"]; d["http"] = o["status"]; d["counts"] = .TradeDoor~decided(o); return d
+ok: procedure expose fails
+  use arg label, good, why; if good then say "PASS" label; else do; say "FAIL" label "|" why; fails = fails + 1; end; return
+::requires "TradeDoor.cls"
