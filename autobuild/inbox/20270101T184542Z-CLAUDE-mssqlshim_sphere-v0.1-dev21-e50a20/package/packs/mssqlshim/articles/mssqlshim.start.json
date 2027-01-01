@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.start",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev21",
+ "title": "Start here: Ganger, a lookalike of Microsoft SQL Server on NoSQLServer",
+ "section": "start",
+ "summary": "Ganger is the name of the product, given by Tom Dyer on 31 December 2026; the package, its classes and this sphere are still called mssqlshim. It lets a program written for Microsoft SQL Server talk to NoSQLServer: over SQL Server's protocol (TDS 7.4) and in its SQL (T-SQL). It is for tests and sealed networks, as Ringer (msqlshim) is for MySQL. Tom Dyer asked for it on 31 December 2026 for .NET programs, real and emulated. It is three things that can be used apart: a server on a socket, a client in ooRexx, and the T-SQL dialect without any wire.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "It is not a product of Microsoft, and SELECT @@VERSION says so.",
+  "What it cannot do it refuses with error 50000 and a sentence that says what. Nothing is passed over in silence.",
+  "MEASURED by lane rexxmas-dotnet on v0.1-dev6 (REQ-00017605): real .NET 8.0.34 on Linux, System.Data.SqlClient 4.8.6 and Microsoft.Data.SqlClient 5.2.2: 38 of 39 steps pass with each. The one that failed is EXEC sp_who (2812); v0.1-dev10 has sp_who, and the trial has not been run again yet. v0.1-dev1 gave 21 and 13. Read mssqlshim.dotnet and mssqlshim.limits before you rely on it.",
+  "NoSQLServer v0.94-dev20 is used. Each database is a folder of its file engine, read through its Db2 personality.",
+  "Requests go to lane mssql-front of the Rasen Falcon mailbox."
+ ],
+ "procedure": [
+  "REXX_PATH: packages/mssqlshim_v0.1-dev21/src, packages/nosqlserver_v0.94-dev20/src, alchemy_objects_v0.8/src, oorexx_crypto_v0.8.6/src, runtime_reference_v0.4/src, oorexx_foreign_runtime_v0.22.6/rexx",
+  "rexx mssql_server.rex DATABASE_ROOT [PORT [HOST]]",
+  "A real .NET program: read mssqlshim.connect. An emulated machine or the .NET chip: read mssqlshim.in-process and mssqlshim.client.",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev21/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
