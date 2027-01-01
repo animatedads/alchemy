@@ -1,0 +1,8 @@
+/*# expect: REFUSE SYNTAX */
+/* BYVALUE as an option of PROCEDURE would be passed over */
+P: PROC OPTIONS(MAIN);
+ CALL F(1);
+ F: PROC(N) OPTIONS(BYVALUE);
+ DCL N FIXED BIN;
+ END F;
+END P;

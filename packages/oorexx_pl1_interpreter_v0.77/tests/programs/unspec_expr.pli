@@ -1,0 +1,10 @@
+ /*# flavour: zos */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* UNSPEC of an expression: the bytes its value has, EBCDIC on this machine */
+   DCL W CHARACTER(8) INITIAL('AB12XYZ9');
+   DCL H FIXED BINARY(15) INITIAL(258);
+   PUT SKIP LIST(UNSPEC(SUBSTR(W, 3, 2)));
+   PUT SKIP LIST(UNSPEC(H + 1));
+   PUT SKIP LIST(UNSPEC(12.5), UNSPEC('1'B || '01'B));
+   PUT SKIP LIST(UNSPEC(H));
+ END P;
