@@ -1,0 +1,452 @@
+# Published instruction set: Common Intermediate Language (CIL), ECMA-335 Partition III
+# Architecture: Tom Dyer.  Table written by Claude (Fable 5.2) and held against an independent table by tests/witness/opcodes.rex.
+#   operand | opcode bytes : stack before -> stack after
+# Operands, in the words of Partition III:  int8 int32 int64 float32 float64 are numbers in the instruction;
+#   uint8 and uint16 are the number of an argument or of a local variable (or an alignment, or a set of checks);
+#   target is the distance of a branch from the instruction that follows, as int8 or int32;
+#   method field type string callsitedescr token are metadata tokens of 4 bytes; switch is uint32 N and then N targets of int32.
+# The stack: names stand for one value each; "..." stands for a number of values that the token says; "?" for a value that
+# is there or not, as the token says.  CIL has no flags.
+chip: cil
+title: Common Intermediate Language (CIL)
+source: ECMA-335, Common Language Infrastructure (CLI), 6th edition, June 2012, Partition III: CIL Instruction Set
+byteorder: little
+flags:
+= nop | Do nothing |
+ | 00 : ->
+= break | Inform a debugger that a breakpoint has been reached |
+ | 01 : ->
+= ldarg.0 | Load argument 0 onto the stack |
+ | 02 : -> value
+= ldarg.1 | Load argument 1 onto the stack |
+ | 03 : -> value
+= ldarg.2 | Load argument 2 onto the stack |
+ | 04 : -> value
+= ldarg.3 | Load argument 3 onto the stack |
+ | 05 : -> value
+= ldloc.0 | Load local variable 0 onto the stack |
+ | 06 : -> value
+= ldloc.1 | Load local variable 1 onto the stack |
+ | 07 : -> value
+= ldloc.2 | Load local variable 2 onto the stack |
+ | 08 : -> value
+= ldloc.3 | Load local variable 3 onto the stack |
+ | 09 : -> value
+= stloc.0 | Pop a value from the stack into local variable 0 |
+ | 0A : value ->
+= stloc.1 | Pop a value from the stack into local variable 1 |
+ | 0B : value ->
+= stloc.2 | Pop a value from the stack into local variable 2 |
+ | 0C : value ->
+= stloc.3 | Pop a value from the stack into local variable 3 |
+ | 0D : value ->
+= ldarg.s | Load argument numbered num onto the stack, short form |
+num:uint8 | 0E : -> value
+= ldarga.s | Fetch the address of argument argNum, short form |
+num:uint8 | 0F : -> address
+= starg.s | Store value to the argument numbered num, short form |
+num:uint8 | 10 : value ->
+= ldloc.s | Load local variable of index indx onto the stack, short form |
+num:uint8 | 11 : -> value
+= ldloca.s | Load the address of the local variable with index indx, short form |
+num:uint8 | 12 : -> address
+= stloc.s | Pop a value from the stack into local variable indx, short form |
+num:uint8 | 13 : value ->
+= ldnull | Push a null reference on the stack |
+ | 14 : -> null
+= ldc.i4.m1 | Push -1 onto the stack as int32 |
+ | 15 : -> num
+= ldc.i4.0 | Push 0 onto the stack as int32 |
+ | 16 : -> num
+= ldc.i4.1 | Push 1 onto the stack as int32 |
+ | 17 : -> num
+= ldc.i4.2 | Push 2 onto the stack as int32 |
+ | 18 : -> num
+= ldc.i4.3 | Push 3 onto the stack as int32 |
+ | 19 : -> num
+= ldc.i4.4 | Push 4 onto the stack as int32 |
+ | 1A : -> num
+= ldc.i4.5 | Push 5 onto the stack as int32 |
+ | 1B : -> num
+= ldc.i4.6 | Push 6 onto the stack as int32 |
+ | 1C : -> num
+= ldc.i4.7 | Push 7 onto the stack as int32 |
+ | 1D : -> num
+= ldc.i4.8 | Push 8 onto the stack as int32 |
+ | 1E : -> num
+= ldc.i4.s | Push num onto the stack as int32, short form |
+num:int8 | 1F : -> num
+= ldc.i4 | Push num of type int32 onto the stack as int32 |
+num:int32 | 20 : -> num
+= ldc.i8 | Push num of type int64 onto the stack as int64 |
+num:int64 | 21 : -> num
+= ldc.r4 | Push num of type float32 onto the stack as F |
+num:float32 | 22 : -> num
+= ldc.r8 | Push num of type float64 onto the stack as F |
+num:float64 | 23 : -> num
+= dup | Duplicate the value on the top of the stack |
+ | 25 : value -> value value
+= pop | Pop value from the stack |
+ | 26 : value ->
+= jmp | Exit current method and jump to the specified method |
+method | 27 : ->
+= call | Call method described by method |
+method | 28 : ... -> ?
+= calli | Call method indicated on the stack with arguments described by callsitedescr |
+callsitedescr | 29 : ... -> ?
+= ret | Return from method, possibly with a value |
+ | 2A : ... ->
+= br.s | Branch to target, short form |
+target:int8 | 2B : ->
+= brfalse.s | Branch to target if value is zero (false), null or zero, short form |
+target:int8 | 2C : value ->
+= brtrue.s | Branch to target if value is non-zero (true) or non-null, short form |
+target:int8 | 2D : value ->
+= beq.s | Branch to target if equal, short form |
+target:int8 | 2E : value1 value2 ->
+= bge.s | Branch to target if greater than or equal to, short form |
+target:int8 | 2F : value1 value2 ->
+= bgt.s | Branch to target if greater than, short form |
+target:int8 | 30 : value1 value2 ->
+= ble.s | Branch to target if less than or equal to, short form |
+target:int8 | 31 : value1 value2 ->
+= blt.s | Branch to target if less than, short form |
+target:int8 | 32 : value1 value2 ->
+= bne.un.s | Branch to target if unequal or unordered, short form |
+target:int8 | 33 : value1 value2 ->
+= bge.un.s | Branch to target if greater than or equal to (unsigned or unordered), short form |
+target:int8 | 34 : value1 value2 ->
+= bgt.un.s | Branch to target if greater than (unsigned or unordered), short form |
+target:int8 | 35 : value1 value2 ->
+= ble.un.s | Branch to target if less than or equal to (unsigned or unordered), short form |
+target:int8 | 36 : value1 value2 ->
+= blt.un.s | Branch to target if less than (unsigned or unordered), short form |
+target:int8 | 37 : value1 value2 ->
+= br | Branch to target |
+target:int32 | 38 : ->
+= brfalse | Branch to target if value is zero (false), null or zero |
+target:int32 | 39 : value ->
+= brtrue | Branch to target if value is non-zero (true) or non-null |
+target:int32 | 3A : value ->
+= beq | Branch to target if equal |
+target:int32 | 3B : value1 value2 ->
+= bge | Branch to target if greater than or equal to |
+target:int32 | 3C : value1 value2 ->
+= bgt | Branch to target if greater than |
+target:int32 | 3D : value1 value2 ->
+= ble | Branch to target if less than or equal to |
+target:int32 | 3E : value1 value2 ->
+= blt | Branch to target if less than |
+target:int32 | 3F : value1 value2 ->
+= bne.un | Branch to target if unequal or unordered |
+target:int32 | 40 : value1 value2 ->
+= bge.un | Branch to target if greater than or equal to (unsigned or unordered) |
+target:int32 | 41 : value1 value2 ->
+= bgt.un | Branch to target if greater than (unsigned or unordered) |
+target:int32 | 42 : value1 value2 ->
+= ble.un | Branch to target if less than or equal to (unsigned or unordered) |
+target:int32 | 43 : value1 value2 ->
+= blt.un | Branch to target if less than (unsigned or unordered) |
+target:int32 | 44 : value1 value2 ->
+= switch | Jump to one of n values |
+switch | 45 : value ->
+= ldind.i1 | Indirect load value of type int8 as int32 on the stack |
+ | 46 : address -> value
+= ldind.u1 | Indirect load value of type unsigned int8 as int32 on the stack |
+ | 47 : address -> value
+= ldind.i2 | Indirect load value of type int16 as int32 on the stack |
+ | 48 : address -> value
+= ldind.u2 | Indirect load value of type unsigned int16 as int32 on the stack |
+ | 49 : address -> value
+= ldind.i4 | Indirect load value of type int32 as int32 on the stack |
+ | 4A : address -> value
+= ldind.u4 | Indirect load value of type unsigned int32 as int32 on the stack |
+ | 4B : address -> value
+= ldind.i8 | Indirect load value of type int64 as int64 on the stack |
+ | 4C : address -> value
+= ldind.i | Indirect load value of type native int as native int on the stack |
+ | 4D : address -> value
+= ldind.r4 | Indirect load value of type float32 as F on the stack |
+ | 4E : address -> value
+= ldind.r8 | Indirect load value of type float64 as F on the stack |
+ | 4F : address -> value
+= ldind.ref | Indirect load value of type object ref as O on the stack |
+ | 50 : address -> value
+= stind.ref | Store value of type object ref (type O) into memory at address |
+ | 51 : address value ->
+= stind.i1 | Store value of type int8 into memory at address |
+ | 52 : address value ->
+= stind.i2 | Store value of type int16 into memory at address |
+ | 53 : address value ->
+= stind.i4 | Store value of type int32 into memory at address |
+ | 54 : address value ->
+= stind.i8 | Store value of type int64 into memory at address |
+ | 55 : address value ->
+= stind.r4 | Store value of type float32 into memory at address |
+ | 56 : address value ->
+= stind.r8 | Store value of type float64 into memory at address |
+ | 57 : address value ->
+= add | Add two values, returning a new value |
+ | 58 : value1 value2 -> result
+= sub | Subtract value2 from value1, returning a new value |
+ | 59 : value1 value2 -> result
+= mul | Multiply values |
+ | 5A : value1 value2 -> result
+= div | Divide two values to return a quotient or floating-point result |
+ | 5B : value1 value2 -> result
+= div.un | Divide two values, unsigned, returning a quotient |
+ | 5C : value1 value2 -> result
+= rem | Remainder when dividing one value by another |
+ | 5D : value1 value2 -> result
+= rem.un | Remainder when dividing one unsigned value by another |
+ | 5E : value1 value2 -> result
+= and | Bitwise AND of two integral values, returns an integral value |
+ | 5F : value1 value2 -> result
+= or | Bitwise OR of two integer values, returns an integer |
+ | 60 : value1 value2 -> result
+= xor | Bitwise XOR of integer values, returns an integer |
+ | 61 : value1 value2 -> result
+= shl | Shift an integer left (shifting in zeros), return an integer |
+ | 62 : value shiftAmount -> result
+= shr | Shift an integer right (shift in sign), return an integer |
+ | 63 : value shiftAmount -> result
+= shr.un | Shift an integer right (shift in zero), return an integer |
+ | 64 : value shiftAmount -> result
+= neg | Negate value |
+ | 65 : value -> result
+= not | Bitwise complement |
+ | 66 : value -> result
+= conv.i1 | Convert to int8, pushing int32 on stack |
+ | 67 : value -> result
+= conv.i2 | Convert to int16, pushing int32 on stack |
+ | 68 : value -> result
+= conv.i4 | Convert to int32, pushing int32 on stack |
+ | 69 : value -> result
+= conv.i8 | Convert to int64, pushing int64 on stack |
+ | 6A : value -> result
+= conv.r4 | Convert to float32, pushing F on stack |
+ | 6B : value -> result
+= conv.r8 | Convert to float64, pushing F on stack |
+ | 6C : value -> result
+= conv.u4 | Convert to unsigned int32, pushing int32 on stack |
+ | 6D : value -> result
+= conv.u8 | Convert to unsigned int64, pushing int64 on stack |
+ | 6E : value -> result
+= callvirt | Call a method associated with an object |
+method | 6F : ... -> ?
+= cpobj | Copy a value type from src to dest |
+type | 70 : dest src ->
+= ldobj | Copy the value stored at address src to the stack |
+type | 71 : src -> value
+= ldstr | Push a string object for the literal string |
+string | 72 : -> string
+= newobj | Allocate an uninitialized object or value type and call ctor |
+method | 73 : ... -> object
+= castclass | Cast obj to class |
+type | 74 : object -> object2
+= isinst | Test if obj is an instance of class, returning null or an instance of that class or interface |
+type | 75 : object -> result
+= conv.r.un | Convert unsigned integer to floating-point, pushing F on stack |
+ | 76 : value -> result
+= unbox | Extract a value-type from obj, its boxed representation, and push a controlled-mutability managed pointer to it |
+type | 79 : object -> pointer
+= throw | Throw an exception |
+ | 7A : object ->
+= ldfld | Push the value of field of object (or value type) obj, onto the stack |
+field | 7B : object -> value
+= ldflda | Push the address of field of object obj on the stack |
+field | 7C : object -> address
+= stfld | Replace the value of field of the object obj with value |
+field | 7D : object value ->
+= ldsfld | Push the value of the static field on the stack |
+field | 7E : -> value
+= ldsflda | Push the address of the static field, field, on the stack |
+field | 7F : -> address
+= stsfld | Replace the value of the static field with val |
+field | 80 : value ->
+= stobj | Store a value of type typeTok at an address |
+type | 81 : dest src ->
+= conv.ovf.i1.un | Convert unsigned to an int8 (on the stack as int32) and throw an exception on overflow |
+ | 82 : value -> result
+= conv.ovf.i2.un | Convert unsigned to an int16 (on the stack as int32) and throw an exception on overflow |
+ | 83 : value -> result
+= conv.ovf.i4.un | Convert unsigned to an int32 (on the stack as int32) and throw an exception on overflow |
+ | 84 : value -> result
+= conv.ovf.i8.un | Convert unsigned to an int64 (on the stack as int64) and throw an exception on overflow |
+ | 85 : value -> result
+= conv.ovf.u1.un | Convert unsigned to an unsigned int8 (on the stack as int32) and throw an exception on overflow |
+ | 86 : value -> result
+= conv.ovf.u2.un | Convert unsigned to an unsigned int16 (on the stack as int32) and throw an exception on overflow |
+ | 87 : value -> result
+= conv.ovf.u4.un | Convert unsigned to an unsigned int32 (on the stack as int32) and throw an exception on overflow |
+ | 88 : value -> result
+= conv.ovf.u8.un | Convert unsigned to an unsigned int64 (on the stack as int64) and throw an exception on overflow |
+ | 89 : value -> result
+= conv.ovf.i.un | Convert unsigned to a native int (on the stack as native int) and throw an exception on overflow |
+ | 8A : value -> result
+= conv.ovf.u.un | Convert unsigned to a native unsigned int (on the stack as native int) and throw an exception on overflow |
+ | 8B : value -> result
+= box | Convert a boxable value to its boxed form |
+type | 8C : value -> object
+= newarr | Create a new array with elements of type etype |
+type | 8D : numElems -> array
+= ldlen | Push the length (of type native unsigned int) of array on the stack |
+ | 8E : array -> length
+= ldelema | Load the address of element at index onto the top of the stack |
+type | 8F : array index -> address
+= ldelem.i1 | Load the element with type int8 at index onto the top of the stack as an int32 |
+ | 90 : array index -> value
+= ldelem.u1 | Load the element with type unsigned int8 at index onto the top of the stack as an int32 |
+ | 91 : array index -> value
+= ldelem.i2 | Load the element with type int16 at index onto the top of the stack as an int32 |
+ | 92 : array index -> value
+= ldelem.u2 | Load the element with type unsigned int16 at index onto the top of the stack as an int32 |
+ | 93 : array index -> value
+= ldelem.i4 | Load the element with type int32 at index onto the top of the stack as an int32 |
+ | 94 : array index -> value
+= ldelem.u4 | Load the element with type unsigned int32 at index onto the top of the stack as an int32 |
+ | 95 : array index -> value
+= ldelem.i8 | Load the element with type int64 at index onto the top of the stack as an int64 |
+ | 96 : array index -> value
+= ldelem.i | Load the element with type native int at index onto the top of the stack as a native int |
+ | 97 : array index -> value
+= ldelem.r4 | Load the element with type float32 at index onto the top of the stack as an F |
+ | 98 : array index -> value
+= ldelem.r8 | Load the element with type float64 at index onto the top of the stack as an F |
+ | 99 : array index -> value
+= ldelem.ref | Load the element at index onto the top of the stack as an O |
+ | 9A : array index -> value
+= stelem.i | Replace array element at index with the native int value on the stack |
+ | 9B : array index value ->
+= stelem.i1 | Replace array element at index with the int8 value on the stack |
+ | 9C : array index value ->
+= stelem.i2 | Replace array element at index with the int16 value on the stack |
+ | 9D : array index value ->
+= stelem.i4 | Replace array element at index with the int32 value on the stack |
+ | 9E : array index value ->
+= stelem.i8 | Replace array element at index with the int64 value on the stack |
+ | 9F : array index value ->
+= stelem.r4 | Replace array element at index with the float32 value on the stack |
+ | A0 : array index value ->
+= stelem.r8 | Replace array element at index with the float64 value on the stack |
+ | A1 : array index value ->
+= stelem.ref | Replace array element at index with the ref value on the stack |
+ | A2 : array index value ->
+= ldelem | Load the element at index onto the top of the stack |
+type | A3 : array index -> value
+= stelem | Replace array element at index with the value on the stack |
+type | A4 : array index value ->
+= unbox.any | Extract a value-type from obj, its boxed representation, and copy to the top of the stack |
+type | A5 : object -> value
+= conv.ovf.i1 | Convert to an int8 (on the stack as int32) and throw an exception on overflow |
+ | B3 : value -> result
+= conv.ovf.u1 | Convert to an unsigned int8 (on the stack as int32) and throw an exception on overflow |
+ | B4 : value -> result
+= conv.ovf.i2 | Convert to an int16 (on the stack as int32) and throw an exception on overflow |
+ | B5 : value -> result
+= conv.ovf.u2 | Convert to an unsigned int16 (on the stack as int32) and throw an exception on overflow |
+ | B6 : value -> result
+= conv.ovf.i4 | Convert to an int32 (on the stack as int32) and throw an exception on overflow |
+ | B7 : value -> result
+= conv.ovf.u4 | Convert to an unsigned int32 (on the stack as int32) and throw an exception on overflow |
+ | B8 : value -> result
+= conv.ovf.i8 | Convert to an int64 (on the stack as int64) and throw an exception on overflow |
+ | B9 : value -> result
+= conv.ovf.u8 | Convert to an unsigned int64 (on the stack as int64) and throw an exception on overflow |
+ | BA : value -> result
+= refanyval | Push the address stored in a typed reference |
+type | C2 : typedRef -> address
+= ckfinite | Throw ArithmeticException if value is not a finite number |
+ | C3 : value -> value
+= mkrefany | Push a typed reference to ptr of type class onto the stack |
+type | C6 : pointer -> typedRef
+= ldtoken | Convert metadata token to its runtime representation |
+token | D0 : -> handle
+= conv.u2 | Convert to unsigned int16, pushing int32 on stack |
+ | D1 : value -> result
+= conv.u1 | Convert to unsigned int8, pushing int32 on stack |
+ | D2 : value -> result
+= conv.i | Convert to native int, pushing native int on stack |
+ | D3 : value -> result
+= conv.ovf.i | Convert to a native int (on the stack as native int) and throw an exception on overflow |
+ | D4 : value -> result
+= conv.ovf.u | Convert to a native unsigned int (on the stack as native int) and throw an exception on overflow |
+ | D5 : value -> result
+= add.ovf | Add signed integer values with overflow check |
+ | D6 : value1 value2 -> result
+= add.ovf.un | Add unsigned integer values with overflow check |
+ | D7 : value1 value2 -> result
+= mul.ovf | Multiply signed integer values. Signed result shall fit in same size |
+ | D8 : value1 value2 -> result
+= mul.ovf.un | Multiply unsigned integer values. Unsigned result shall fit in same size |
+ | D9 : value1 value2 -> result
+= sub.ovf | Subtract native int from a native int. Signed result shall fit in same size |
+ | DA : value1 value2 -> result
+= sub.ovf.un | Subtract native unsigned int from a native unsigned int. Unsigned result shall fit in same size |
+ | DB : value1 value2 -> result
+= endfinally | End finally clause of an exception block |
+ | DC : ->
+= leave | Exit a protected region of code |
+target:int32 | DD : ->
+= leave.s | Exit a protected region of code, short form |
+target:int8 | DE : ->
+= stind.i | Store value of type native int into memory at address |
+ | DF : address value ->
+= conv.u | Convert to native unsigned int, pushing native int on stack |
+ | E0 : value -> result
+= arglist | Return argument list handle for the current method |
+ | FE 00 : -> handle
+= ceq | Push 1 (of type int32) if value1 equals value2, else push 0 |
+ | FE 01 : value1 value2 -> result
+= cgt | Push 1 (of type int32) if value1 greater than value2, else push 0 |
+ | FE 02 : value1 value2 -> result
+= cgt.un | Push 1 (of type int32) if value1 greater than value2, unsigned or unordered, else push 0 |
+ | FE 03 : value1 value2 -> result
+= clt | Push 1 (of type int32) if value1 lower than value2, else push 0 |
+ | FE 04 : value1 value2 -> result
+= clt.un | Push 1 (of type int32) if value1 lower than value2, unsigned or unordered, else push 0 |
+ | FE 05 : value1 value2 -> result
+= ldftn | Push a pointer to a method referenced by method, on the stack |
+method | FE 06 : -> pointer
+= ldvirtftn | Push address of virtual method on the stack |
+method | FE 07 : object -> pointer
+= ldarg | Load argument numbered num onto the stack |
+num:uint16 | FE 09 : -> value
+= ldarga | Fetch the address of argument argNum |
+num:uint16 | FE 0A : -> address
+= starg | Store value to the argument numbered num |
+num:uint16 | FE 0B : value ->
+= ldloc | Load local variable of index indx onto the stack |
+num:uint16 | FE 0C : -> value
+= ldloca | Load the address of the local variable with index indx |
+num:uint16 | FE 0D : -> address
+= stloc | Pop a value from the stack into local variable indx |
+num:uint16 | FE 0E : value ->
+= localloc | Allocate space from the local memory pool |
+ | FE 0F : size -> address
+= endfilter | End an exception handling filter clause |
+ | FE 11 : value ->
+= unaligned. | Prefix: the following pointer instruction might be unaligned |
+num:uint8 | FE 12 : ->
+= volatile. | Prefix: the following pointer reference is volatile |
+ | FE 13 : ->
+= tail. | Prefix: the following call terminates the current method |
+ | FE 14 : ->
+= initobj | Initialize the value at address dest |
+type | FE 15 : dest ->
+= constrained. | Prefix: call a virtual method on a type constrained to be type T |
+type | FE 16 : ->
+= cpblk | Copy data from memory to memory |
+ | FE 17 : dest src size ->
+= initblk | Set all bytes in a block of memory to a given byte value |
+ | FE 18 : address value size ->
+= no. | Prefix: the specified fault check(s) normally performed as part of the execution of the following instruction can be skipped |
+num:uint8 | FE 19 : ->
+= rethrow | Rethrow the current exception |
+ | FE 1A : ->
+= sizeof | Push the size, in bytes, of a type as an unsigned int32 |
+type | FE 1C : -> size
+= refanytype | Push the type token stored in a typed reference |
+ | FE 1D : typedRef -> type
+= readonly. | Prefix: the following array address operation performs no type check and returns a controlled-mutability managed pointer |
+ | FE 1E : ->
