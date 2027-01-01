@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+@interface Cf:NSObject<NSCopying,NSMutableCopying> @property(copy) NSArray*l; @property int n; @end @implementation Cf -(id)copyWithZone:(NSZone*)z{ Cf*c=[[[self class] allocWithZone:z] init]; c.l=self.l; c.n=self.n; return c; } -(id)mutableCopyWithZone:(NSZone*)z{ Cf*c=[self copy]; c.n=-1; return c; } @end
+int main(){ @autoreleasepool{ NSMutableArray*m=[NSMutableArray arrayWithObject:@1]; Cf*a=[Cf new]; a.l=m; a.n=2; [m addObject:@2]; Cf*b=[a copy]; b.n=3; Cf*c=[a mutableCopy]; printf("%lu %d %d %d %d\n",(unsigned long)a.l.count,a.n,b.n,c.n,b.l==a.l); NSArray*deep=[[NSArray alloc] initWithArray:@[m] copyItems:YES]; [m addObject:@3]; printf("%lu %lu\n",(unsigned long)[deep[0] count],(unsigned long)m.count); } return 0; }

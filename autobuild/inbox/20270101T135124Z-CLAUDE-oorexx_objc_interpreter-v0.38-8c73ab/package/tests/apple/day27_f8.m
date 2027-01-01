@@ -1,0 +1,4 @@
+// -fno-objc-arc  copyItems: copies are let go with what holds them
+#import <Foundation/Foundation.h>
+@interface T : NSObject <NSCopying> { int n; } @end @implementation T - (id)copyWithZone:(NSZone *)z { T *t = [[T alloc] init]; t->n = n + 1; return t; } - (void)dealloc { printf("~%d ", n); [super dealloc]; } @end
+int main(void) { NSAutoreleasePool *p = [NSAutoreleasePool new]; T *t = [[T alloc] init]; NSSet *s = [[NSSet alloc] initWithObjects:t, nil]; [t release]; NSSet *c = [[NSSet alloc] initWithSet:s copyItems:YES]; [s release]; printf(". "); [c release]; printf(".\n"); t = [[T alloc] init]; NSDictionary *d = [[NSDictionary alloc] initWithObjectsAndKeys:t, @"k", nil]; [t release]; NSDictionary *e = [[NSDictionary alloc] initWithDictionary:d copyItems:YES]; [d release]; printf(". "); [e release]; printf(".\n"); [p drain]; printf("\n"); return 0; }

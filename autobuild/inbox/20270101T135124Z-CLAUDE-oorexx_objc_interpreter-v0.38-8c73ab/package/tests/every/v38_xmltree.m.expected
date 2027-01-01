@@ -1,0 +1,97 @@
+2 r uri=u:d idx=0 lev=1 kids=4 /*
+  2 p:k uri=u:p idx=0 lev=2 kids=3 /*/p:k
+    7 one  uri=(nil) idx=0 lev=3 kids=0 /*/p:k/text()[1]
+    2 b uri=u:d idx=1 lev=3 kids=1 /*/p:k/*
+      7 two uri=(nil) idx=0 lev=4 kids=0 /*/p:k/*/text()
+    7  three uri=(nil) idx=2 lev=3 kids=0 /*/p:k/text()[2]
+  2 e uri=u:d idx=1 lev=2 kids=0 /*/*[2]
+  2 k uri=u:d idx=2 lev=2 kids=1 /*/*[3]
+    7 A&é uri=(nil) idx=0 lev=3 kids=0 /*/*[3]/text()
+  2 k uri=u:d idx=3 lev=2 kids=1 /*/*[4]
+    7   uri=(nil) idx=0 lev=3 kids=0 /*/*[4]/text()
+a|a||(nil)|a="1 &lt; &quot;2&quot;"
+p:b|b|p|u:p|p:b="x"
+|u:d|xmlns="u:d"
+p|u:p|xmlns:p="u:p"
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<r xmlns="u:d" xmlns:p="u:p" a="1 &lt; &quot;2&quot;" p:b="x"><p:k>one <b>two</b> three</p:k><e></e><k a="2">A&amp;é</k><k> </k></r>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<r xmlns="u:d" xmlns:p="u:p" a="1 &lt; &quot;2&quot;" p:b="x">
+  <p:k>one <b>two</b> three</p:k>
+  <e></e>
+  <k a="2">A&amp;é</k>
+  <k> </k>
+</r>
+<r xmlns="u:d" xmlns:p="u:p" a="1 &lt; &quot;2&quot;" p:b="x"><p:k>one <b>two</b> three</p:k><e/><k a="2">A&amp;é</k><k> </k></r>
+1.0 utf-8 1 189
+ nil 1
+<a> nil 1
+<a></b> nil 1
+text nil 1
+<a/><b/> nil 1
+<a b=1/> nil 1
+<a>&zz;</a> nil 1
+<a b='1' b='2'/> nil 1
+<a>]]></a> nil 1
+<a b='<'/> nil 1
+//i => 2:a 2:bc 
+/r/i[2]/j => 2:c 
+//i[@n='2'] => 2:bc 
+//@n => 3:1 3:2 
+//i[last()] => 2:bc 
+//k[. > 5] => 2:7 
+//i[j] => 2:bc 
+//j/.. => 2:bc 
+//i/text() => 7:a 7:b 
+//i | //k => 2:a 2:bc 2:5 2:7 
+//i[position()=1]/following-sibling::* => 2:bc 2:5 2:7 
+descendant::j/ancestor::* => 2:abc57 2:bc 
+//k[number(.) mod 5 = 2] => 2:7 
+//*[contains(.,'c')] => 2:abc57 2:bc 2:c 
+(//i)[1] => 2:a 
+/ => 1:abc57 
+//i[starts-with(@n,'1') or j='c'][2] => 2:bc 
+//k[count(preceding-sibling::i) = 2] => 2:5 2:7 
+//*[local-name()='j'] => 2:c 
+//k[sum(//k) = 12 and not(. = 7)] => 2:5 
+//j/preceding::* => 2:a 
+//i[1]/following::j => 2:c 
+//i[string-length(.) > 1] => 2:bc 
+//i[substring(., 2, 1) = 'c'] => 2:bc 
+//i[translate(., 'abc', 'AB') = 'B'] => 2:bc 
+//k[. - 2 = 3] => 2:5 
+//k[-. = -7] => 2:7 
+//i[@n * 2 div 4 = 0.5] => 2:a 
+//i[concat(@n, 'x') = '1x'] => 2:a 
+//node()[self::k] => 2:5 2:7 
+/r/*[3] => 2:5 
+//i[round(@n div 4) = 1] => 2:bc 
+//k[floor(. div 2) = ceiling(. div 2) - 1] => 2:5 2:7 
+//i[normalize-space(' a  b ') = 'a b' and @n = 1] => 2:a 
+//i[boolean(j)] => 2:bc 
+//i[substring-before('a-b', '-') = text()] => 2:a 
+//i[substring-after('a-b', '-') = text()] => 2:bc 
+11
+1 0 1 1
+1 3 <r><i n="1">a</i><k>5</k><k>7</k></r>
+<r><i n="2">b<j>c</j></i><k>5</k><k>7</k></r>
+<r>&lt;x&gt;</r>
+<r></r>
+<f a="1"><g></g></f> 1
+<f y="a&lt;&amp;&gt;&quot;'&#10;"><g></g></f>
+1 0 1 1 /f/@y
+<f xmlns:n="u:n" y="a&lt;&amp;&gt;&quot;'&#10;"><g></g></f> n u:n n
+b a [] b
+<g k="v">tu</g> 2
+1
+<h k="v">tu</h>
+a&amp;b|<!--a&b-->|a="b"|xmlns="b"
+<?xml version="1.0" encoding="utf-8"?>
+<?pi x y?>
+<f xmlns:n="u:n" y="a&lt;&amp;&gt;&quot;'&#10;"><g></g></f>
+<!--end-->
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<?pi x y?>
+<f xmlns:n="u:n" y="a&lt;&amp;&gt;&quot;'&#10;"><g></g></f>
+<!--end-->
+NSRangeException
