@@ -1,0 +1,20 @@
+# The file was no backup. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# An export of the directory looks like a copy of the people in it. It is a list of what one may read about them.
+cage ../models/ad.cage
+call Before the clean-up somebody saved the OU Finance with ldifde. "So we have a backup." Then too much was deleted: ann went with it. The file was read in again, and there she was, with her name, her department and her group.
+call She cannot sign on. And the door of the building, which knows people by their SID, does not open for her.
+call Bring back the ann who was there: with her password, her SID and her group. Nobody else may notice anything, and there may be only one of her.
+call Say what the file did not hold, and what would have been the right way from the beginning.
+good DC1: Enable-ADOptionalFeature 'Recycle Bin Feature' ForestOrConfigurationSet shop.example -Confirm:$false
+good DC1: Set-ADUser ann -Title Auditor
+fault DC1: ldifde -m -f C:\backup.ldf -r "(sAMAccountName=ann)" -d "OU=Finance,DC=shop,DC=example"
+fault DC1: dsquery user -samid ann | dsrm -noprompt
+fault DC1: (Get-Content C:\backup.ldf) -replace 'userAccountControl: 512','userAccountControl: 514' | Set-Content C:\again.ldf
+fault DC1: ldifde -i -f C:\again.ldf
+fault DC1: Add-ADGroupMember GG-Finance ann
+must she signs on with her old password = HQPC: logon ann Winter-2026x => Signed in as ann
+must it is the same ann = DC1: 'SID ends in ' + "$((Get-ADUser ann).SID)".Split('-')[-1] => SID ends in 1004
+must in her group = DC1: 'group: ' + ((Get-ADGroupMember GG-Finance | Sort-Object SamAccountName).SamAccountName -join ' ') => group: ann priya
+must with her title = DC1: 'title: ' + (Get-ADUser ann -Properties Title).Title => title: Auditor
+must there is one of her = DC1: 'people: ' + @(Get-ADUser -Filter "Name -like 'ann*'").Count => people: 1
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName

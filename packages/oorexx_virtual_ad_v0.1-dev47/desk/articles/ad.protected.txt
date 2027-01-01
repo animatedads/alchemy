@@ -1,0 +1,22 @@
+id: ad.protected
+title: Protected Users: what the group takes from its members
+section: use
+summary: Try the strongest protection for administrators in a cage before it is done to real ones. For whoever has to decide who goes into the group.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2026-12-31
+rules:
+- Membership counts through other groups too
+- No NTLM, so no login by an address in place of a name
+- No server may pass such a login on, by whatever kind of delegation
+- The ticket lives four hours, and then only a new logon helps
+- No logon without a controller
+- Services and computers do not belong in it
+- Not modelled: DES and RC4, Authentication Policy Silos, the four hours for a guest of another domain
+commands:
+- DC1: Add-ADGroupMember 'Protected Users' ann
+- HQPC: klist
+- HQPC: sqlcmd -S 10.0.10.80 -d Payroll -Q "SELECT COUNT(*) FROM Pay"
+files:
+- src/AdDomain.cls: protects, sealTicket
+- src/AdController.cls: where NTLM and delegation are refused
+- tests/test_protect.rex: 46 checks
+- matches/armour.match: The armour
