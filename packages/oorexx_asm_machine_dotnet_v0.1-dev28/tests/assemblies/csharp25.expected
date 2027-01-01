@@ -1,0 +1,57 @@
+state Closed True db master
+closed InvalidOperationException: ExecuteScalar requires an open and available Connection. The connection's current state is closed.
+state Open 1 db master
+twice InvalidOperationException: The connection was not closed. The connection's current state is open.
+scalar 1 Int32 2
+create -1
+db Slice
+table -1
+rows 1
+rows 1
+rows 2
+update 1
+select -1
+text 81
+fields 9 rows True
+name Id 0
+name Name 1
+name Total 2
+name Made 3
+name IsOpen 4
+name Big 5
+name Weight 6
+name Small 7
+name Tiny 8
+early InvalidOperationException: Invalid attempt to read when no data is present.
+busy InvalidOperationException: There is already an open DataReader associated with this Command which must be closed first.
+1|Zoe|10.50|2026-12-31 04:05:06.1230000|True|9000000000|1.5|-7|200
+by name Zoe Zoe 10.50 1 True 10.50 DateTime Boolean
+sum 2 21.00 Zoe
+wrong type InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Int32'.
+no column IndexOutOfRangeException: Nope
+no ordinal IndexOutOfRangeException: Nope
+past IndexOutOfRangeException: Index was outside the bounds of the array.
+2 007 True False True [] 20.25
+null SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+3 Cy True False True [] 30.00
+null SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+4 Di True False True [] 40.25
+null SqlNullValueException: Data is Null. This method or property cannot be called on Null values.
+after InvalidOperationException: Invalid attempt to read when no data is present.
+again False
+none True
+null True True []
+top Di
+top Cy
+closed True
+read closed InvalidOperationException: Invalid attempt to call Read when reader is closed.
+208 SqlException 208 16 1 Invalid object name 'Nope'.
+515 SqlException 515 16 1 Cannot insert the value NULL into column 'Name', table 'Slice.dbo.O'; column does not allow nulls. INSERT fails.
+102 SqlException 102 15 1 Incorrect syntax near 'SELEC'.
+208r SqlException 208 16 1 Invalid object name 'Nope'.
+still Open 4
+state Closed db master
+using Open Slice 101.00
+4060 SqlException 4060 11 1 Cannot open database "NoSuchDb" requested by the login. The login failed.
+Login failed for user 'sa'.
+end
