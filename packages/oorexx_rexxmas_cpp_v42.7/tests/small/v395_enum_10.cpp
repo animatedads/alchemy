@@ -1,0 +1,2 @@
+ enum Color { Red, Green, Blue };
+int main(){ Color c = Green; Color d = c; std::cout << c << (c == Green) << (c != d) << (c < Blue) << (c + 1) << (Blue - Red) << (c * 2) << (c ? 1 : 0) << (c == 1) << (c & 1) << (c | Blue) << (c << 2) << sizeof(c + c) << (c == d ? "s" : "n") << int(c) << static_cast<Color>(c + 1); int a[Blue + 1] = {}; a[c] = 5; std::cout << a[Green] << (c > Red && d >= Green); switch (c) { case Green: std::cout << "G"; break; default: std::cout << "?"; } return 0; }

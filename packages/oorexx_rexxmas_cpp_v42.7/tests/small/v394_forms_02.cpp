@@ -1,0 +1,1 @@
+int main(){ std::cout << std::showpoint << 0.001 << ' ' << -1.5 << ' ' << 123456.0 << ' ' << 1234567.0 << ' ' << std::setprecision(3) << 0.5 << ' ' << 99.96 << ' ' << std::setprecision(0) << 7.0 << ' ' << std::scientific << 2.0 << ' ' << std::setprecision(2) << 2.0 << ' ' << 1.0f << ' ' << 5; return 0; }

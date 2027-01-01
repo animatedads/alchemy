@@ -1,0 +1,7 @@
+std::random_device rd; std::mt19937 g(42); std::cout<<g()<<' '<<g();
+std::cout<<std::apply([](int a,int b){return a-b;},std::make_pair(5,2)); auto p=std::make_from_tuple<P>(std::make_tuple(1,2)); std::cout<<p.a+p.b<<std::tuple_size_v<std::tuple<int,char>>; ||| struct P{int a,b; P(int x,int y):a(x),b(y){}};
+auto p=std::make_from_tuple<P>(std::pair{3,4}); std::cout<<p.a<<p.b; ||| struct P{int a,b;};
+auto v=std::make_from_tuple<std::vector<int>>(std::make_tuple(3,7)); std::cout<<v.size()<<v[2];
+auto s=std::make_from_tuple<std::string>(std::make_tuple(3,'x')); std::cout<<s;
+std::optional<int> o; std::cout<<o.value_or(3); o=4; std::cout<<*o<<o.has_value(); o.reset(); try{o.value();}catch(const std::bad_optional_access&){std::cout<<"bad";}
+int a,b; std::tie(a,b)=std::make_pair(1,2); std::cout<<a<<b<<std::exchange(a,9)<<a; std::swap(a,b); std::cout<<a<<b<<std::cmp_less(-1,1u)<<std::in_range<signed char>(300);

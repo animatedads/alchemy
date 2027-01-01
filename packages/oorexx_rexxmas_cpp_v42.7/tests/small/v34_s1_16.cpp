@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("ab\ncd"); char c; while(in.get(c)) std::cout<<int(c)<<" "; std::istringstream j("x=5;y=6"); std::string k; std::getline(j,k,(char)61); int v; j>>v; j.ignore(10,(char)59); std::cout<<k<<v<<(char)j.peek(); return 0; }
