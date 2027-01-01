@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "as4.absent",
+ "sphere": "as400-platform",
+ "version": "0.1-dev83",
+ "title": "Commands that are not here",
+ "section": "architecture",
+ "summary": "A command of the machine that is not modelled answers ALC0040 with the reason or what to use; CPD0030 is only for names that no list of IBM has.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "SNA, SNADS, writers, the debugger and the integrated file system are not modelled",
+  "WRKACTJOB lists active jobs only; WRKUSRJOB USER(*ALL) all of them"
+ ],
+ "procedure": [
+  "SLTCMD CRT*",
+  "DSPCMD name"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev83/src/other-commands.txt",
+   "sha256": "62f13486032187e5144085594fd8fb11e50c162637fc2b55a77bae9102f734fb",
+   "claim": "names and reasons"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev83/tests/lists.txt",
+   "sha256": "f534a27d3f0c39e43be58c93d5a6e032be8f0243986d7177bb30f99e986f439f",
+   "claim": "the names of the lists"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev83/tests/test_everyday.rex",
+   "sha256": "fdc46d871c7887a84d75e592b068779ba0064dcb4b92a3e606d9f1fe3b6aca9c",
+   "claim": "582 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
