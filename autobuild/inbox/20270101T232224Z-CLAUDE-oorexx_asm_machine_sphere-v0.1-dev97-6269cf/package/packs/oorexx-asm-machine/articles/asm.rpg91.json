@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "asm.rpg91",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev97",
+ "title": "RPG: TIME",
+ "section": "architecture",
+ "summary": "Since 0.1-dev91. Code: Claude (Sonnet 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "TIME into 6 digits (hhmmss), 12 (with the date, year of two) or 14 (year of four), as IBM's reference lays them out.",
+  "The host supplies the clock: machine~environment~clock, whose now returns YYYYMMDDhhmmss."
+ ],
+ "procedure": [
+  "Without a clock TIME is refused by name; the machine never makes up a time.",
+  "TIME into a time, date or timestamp field: since dev92."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/src/IbmRpg.cls",
+   "sha256": "257b1c984dae7a2183f99866bb6d311d02a511e60baf557b78c8ba5d2de8a4d0",
+   "claim": "timeOfDay"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/src/IbmMi.cls",
+   "sha256": "b8379ce6cca0ea50b1838afd66adb40cee94f24c1aba65da74cbe3b97e3dd7e6",
+   "claim": "systemTime"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev97/tests/test_rpg_dev91.rex",
+   "sha256": "8a6d0e354ba20fc4bb7b1d26b2a04a17b77cbe6716f9594f71c3a4d3b2cce821",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
