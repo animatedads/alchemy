@@ -1,0 +1,2 @@
+using System;
+class P { static void Main() { foreach (double d in new[] { -0.0, 0.0, -0.001, -0.4, 0.001 }) foreach (string f in new[] { "0", "0;(0)", "0;;z", "0;(0);z", "0.0", "#", "#;(#)", "#;;", "0;", ";0", ";;", "'a'0;'b'0", "0%;(0)", "E0", "0E+0;(0E+0)", "0\\;0", "'x;y'0" }) Console.WriteLine(d + "[" + f + "]" + d.ToString(f) + "|" + ((float)d).ToString(f) + "|" + ((decimal)d).ToString(f)); } }

@@ -1,0 +1,41 @@
+client: System.Data.SqlClient 4.6.1.6 on .NET 8.0.34; User Id=trial;Password=trial;
+01 ok   Open: Open, ServerVersion 15.00.2000, Database master, DataSource 127.0.0.1,14361
+02 ok   ExecuteScalar SELECT 1: 1
+03 ok   @@VERSION: Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64
+04 ok   CREATE DATABASE: -1
+05 ok   ChangeDatabase: Trial14361
+06 ok   CREATE TABLE: -1
+07 ok   INSERT with AddWithValue: rows 1
+08 ok   INSERT with typed Add and DBNull: identity 2 (Decimal)
+09 ok   INSERT two rows, no parameters: rows 2
+10 ok   COUNT and SUM: 4 100.75 (Int32, Decimal)
+11 ok   reader: metadata: 13 columns: Id=int/Int32 Name=nvarchar/String Total=decimal/Decimal Made=datetime2/DateTime IsOpen=bit/Boolean Ref=uniqueidentifier/Guid Weight=float/Double Big=bigint/Int64 Small=smallint/Int16 Tiny=tinyint/Byte Code=varchar/String Due=date/DateTime Old=datetime/DateTime
+12 ok   reader: typed values of row 1: 1|Zoë €|10.50|2026-12-31 04:05:06.1230000|True|a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11|1.5|9000000000|-7|200|abc|2026-02-28|2001-02-03 04:05:06|note 5000|more rows: False
+13 ok   reader: by name, IsDBNull, GetValue: [Zoë € made:set weight:1.5 open:True total:10.50] [Bob made:NULL weight:NULL open:False total:20.00] [Cy made:NULL weight:NULL open:True total:30.00] [Di made:NULL weight:NULL open:True total:40.25] HasRows after: True
+14 ok   two result sets and NextResult: A=1; next True: B=two C=3; next False
+15 ok   TOP, ORDER BY DESC, WHERE with parameter and LIKE: Di=40.25 Cy=30.00 
+16 ok   UPDATE with parameters: rows 1, Bob 20.25
+17 ok   ExecuteScalar of no row, and of NULL: null, DBNull
+18 ok   error 208 (no such table): 208/16/1 Invalid object name 'Nope'.
+19 ok   error 515 (NULL into NOT NULL): 515/16/1 Cannot insert the value NULL into column 'Name', table 'Trial14361.dbo.Orders'; column does not allow nulls. INSERT fails.
+20 ok   error 2627 or 544 (explicit identity): 544/16/1 Cannot insert explicit value for identity column in table 'Orders' when IDENTITY_INSERT is set to OFF.
+21 ok   error 102 (syntax): 102/15/1 Incorrect syntax near 'SELEC'.
+22 ok   error 2628/8152 (text too long): 2628/16/1 String or binary data would be truncated in table 'Trial14361.dbo.Orders', column 'Name'.
+23 ok   the connection still works after errors: Open 4
+24 ok   SqlTransaction rollback: deleted 1, after rollback 4
+25 ok   SqlTransaction commit: deleted 1, after commit 3
+26 ok   SqlDataAdapter.Fill(DataTable): 3 rows, columns Id:Int32 Name:String Total:Decimal IsOpen:Boolean, last Di
+27 ok   GetSchemaTable: 3 rows; Name: size 50, allow null False; Total: precision 10 scale 2
+28 ok   Prepare, then run twice: Zoë €, Bob
+29 ok   stored procedure call (CommandType.StoredProcedure): -1
+30 ok   arithmetic in WHERE (said to be refused): 1
+31 ok   text comparison without regard to case: 1 (SQL Server's default collation gives 1)
+32 ok   async: ExecuteReaderAsync: Zoë €
+33 ok   Close: Closed
+34 ok   the pool: open again, twice (the client asks the server to reset the session): opened in master, rows 3; opened in master, rows 3; opened in master, rows 3; 
+35 ok   a second connection while a transaction is open on the first: reader gets 1222 Lock request time out period exceeded.; after rollback 40.25
+36 ok   wrong database in the connection string (4060 is right): refused with 4060: Cannot open database "NoSuchDb" requested by the login. The login failed. | Login failed for user 'trial'.
+37 ok   three-part name in a SELECT: 3
+38 ok   SCOPE_IDENTITY() as SQL Server types it (numeric, so a cast to decimal works): Decimal 7; (decimal) cast: 7
+39 ok   INSERT ... OUTPUT INSERTED.Id: Int32 8
+39 steps, 0 failed
