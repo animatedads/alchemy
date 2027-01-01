@@ -1,0 +1,12 @@
+ /*# flavour: zos */
+ /* members under arrays of structures at two levels: without subscripts one array of all the dimensions; a level left out of the name */
+ H: PROC OPTIONS(MAIN);
+ DCL 1 S(2), 2 Q(3) FIXED BIN(31), 2 R(2), 3 V FIXED BIN(31), 3 W(2) FIXED BIN(31), B(2,3) FIXED BIN(31), C(2,2) FIXED BIN(31), I FIXED BIN(31);
+ S.Q = 1; S.Q(2,3) = 5; PUT LIST(SUM(S.Q), DIM(S.Q,1), DIM(S.Q,2)); B = S.Q; B = B + S.Q; S.Q = B; PUT SKIP LIST(S.Q);
+ V = 3; V(2,1) = 4; C = V; PUT SKIP LIST(C); S.R.V = C + 1; PUT SKIP LIST(V);
+ W = 2; PUT SKIP LIST(SUM(W), DIM(W,3)); W = 0; CALL P(W); PUT SKIP LIST(W(2,2,2));
+ S.V(1,2) = 50; PUT SKIP LIST(S(1).V(2), R(1,2).V, SUM(S(*).V(2)), SUM(V(*,2)), SUM(V(1,*)), SUM(S.V));
+ S.R = 4; S.R = S.R + 1; PUT SKIP LIST(SUM(V) + SUM(W)); S = 0; PUT SKIP LIST(SUM(V) + SUM(Q));
+ DO I = 1 TO 2; S(I).W(I,2) = I; END; PUT SKIP DATA(S.W);
+ P: PROC(A); DCL A(*,*,*) FIXED BIN(31); A(2,2,2) = HBOUND(A,3) + 7; END P;
+ END H;
