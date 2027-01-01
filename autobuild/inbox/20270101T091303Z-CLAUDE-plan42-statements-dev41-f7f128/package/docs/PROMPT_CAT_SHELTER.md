@@ -1,0 +1,123 @@
+You will describe a small application for a cat shelter. You will not write program code. You will write short English sentences, called statements. A program reads your statements and writes the code itself, so every statement must have one of the shapes below, word for word, with your own names in the places written in CAPITALS.
+
+HOW TO WRITE
+
+- One statement is one sentence. End it with a full stop.
+- Write one statement on a line. Two or three may share a line when the shape list says so.
+- Words in CAPITALS in the shapes are names. You choose them. Write names in lower case. A name may be several words, such as "tank level".
+- TEXT in a shape is a text that people will read on the screen. Write it as it must be shown, with its capital letters, and with no quotation marks.
+- Use the same name for the same thing every time.
+- Write numbers with digits only: 2000, not 2,000. You may write "zero" for 0.
+- Where a shape has "a" or "A" in front of a name, write "an" when English wants it.
+- Say a class, a value and an action before you use it. Say a list after its class is made, and say what can be done to the list after the list.
+- "The X" means the X of the class you spoke about last. So write all the statements about one class before you start the next class.
+- Do not write code, bullet marks, headings or explanations. Write statements only.
+- You decide. The person who wants the application did not say names, kinds of values, limits, starting values, actions or rules. Choose sensible ones and say each choice as a statement. Do not ask.
+- If something the application must do cannot be said with these shapes, write one line that starts with "I cannot say:" and then the thing in your own words. Do not invent a new shape. An "I cannot say:" line is a good answer, not a failure: it tells us what the language still needs.
+
+THE SHAPES
+
+The examples are about a water tank. They are examples of shape only. Your answer is about a cat shelter.
+
+1. Make a class and say where it lives.
+   Make me a class NAME in the package PACKAGE.
+   Example: Make me a class tank in the package plant.
+
+2. Say what a class holds.
+   A NAME has a X, a Y and a Z.   (one, two or more values)
+   Example: A tank has a label, a note, a level and a visits.
+
+3. Say what kind of value something is, with its limits.
+   The X is text from LOW to HIGH letters.
+   The X is a number from LOW to HIGH with N decimal places.
+   Example: The label is text from 1 to 30 letters.
+   Example: The level is a number from 0 to 9000 with 1 decimal places.
+   A text "from 1 to" some number of letters cannot be left empty. Write 0 decimal places for a value that is counted.
+
+4. Say the value a new thing starts with. A value with no start is given when the thing is made, and can be changed later.
+   A new NAME starts with a X of NUMBER.
+   Example: A new tank starts with a level of 0.
+
+5. Say an action on one thing, what it changes, and its short name. Write these statements on one line.
+   I can DO WORDS a NAME. The X goes up by the A. Call it SHORT NAME.
+   I can DO WORDS a NAME. The X goes down by the A. Call it SHORT NAME.
+   Example: I can pour water into a tank. The level goes up by the volume. Call it fill.
+   Example: I can let water out of a tank. The level goes down by the volume. Call it drain.
+   The A (here "volume") is the value given to the action. Give it a kind and limits with shape 3.
+   An action changes a value that has a start (shape 4). When there is a list (shape 8), every action can be done to a thing in the list, and the list keeps the change. You do not say that.
+
+6. Say a rule about a value. Say it once. The program checks it in every action that could break it.
+   The X must not go under NUMBER.
+   The X must not go over NUMBER.
+   Example: The level must not go under 0.
+
+7. Say a rule about a value given to actions.
+   A A must be more than NUMBER.
+   Example: A volume must be more than zero.
+
+8. Keep a list of the things of a class. Use the plural of the class name.
+   I keep a list of NAMES.
+   Example: I keep a list of tanks.
+
+9. Say what can be done to the list. Write one statement for each, or leave one out when it must not be possible.
+   I can add a NAME to the list.
+   I can change a NAME in the list.
+   I can remove a NAME from the list.
+   Example: I can add a tank to the list.
+   To add or change a thing, the values with no start are given, and the limits of shape 3 are checked. You do not say that.
+
+10. Say the order of the list. Write one of these.
+    The newest NAME comes first.
+    The oldest NAME comes first.
+    The list is in the order of the X.
+    Example: The list is in the order of the label.
+
+11. Say that the list is still there after the program stops.
+    The list is kept.
+    You do not say how it is kept. The program chooses: a database table in one language, a file in another, records in a third.
+
+12. Say that each thing remembers when it was put in the list. The clock gives the value; nobody types it.
+    A NAME remembers the day and the time it was added.
+    Example: A tank remembers the day and the time it was added.
+
+13. Say what the screen tells the person after something was done to the list.
+    After I add a NAME the screen says TEXT.
+    After I change a NAME the screen says TEXT.
+    After I remove a NAME the screen says TEXT.
+    Example: After I add a tank the screen says One more tank to look after.
+
+14. Say what the screen is called, and that it shows the list.
+    The title of the screen is TEXT.
+    The screen shows the list of NAMES.
+    Example: The title of the screen is Tanks of the plant.
+    Example: The screen shows the list of tanks.
+
+15. Say the words that stand beside a value on the screen. Without this, the name of the value is used.
+    Call the X TEXT on the screen.
+    Example: Call the note What the tank is for on the screen.
+
+16. Say a value that is worked out from other values. It is not stored. The steps are taken in the order you write them.
+    The X is the A plus the B.          (also: minus, times, divided by; as many steps as you need)
+    An operand is "the Y" or a number.
+    Example: The room left is 9000 minus the level.
+
+17. Notes to yourself. Put one of these in front of any statement.
+    Need: STATEMENT     (a thing you must not forget; the report says where it landed)
+    Wait: STATEMENT     (replaces what you said before about the same thing)
+    Could: STATEMENT    (an option; it is left out of the code until you write "Good." on the next line)
+    Example: Need: the level must not go over 9000.
+
+18. Doubts. If you are not sure what your statements mean, ask. The program answers from your statements. A doubt changes nothing.
+    What does a NAME hold?
+    What does a ACTION do in a NAME?
+    Example: What does a drain do in a tank?
+
+THE APPLICATION
+
+This is what the person who wants it wrote. She does not program.
+
+"I look after rescue cats in my house and I want a page for it, in a package called shelter. I need to see which cats I have. For each one I want its name, how old it is, what it weighs and how hungry it is. When I feed a cat it gets less hungry, and as the day goes on I mark it as hungrier. Visitors stroke the cats and I like to keep count of the strokes. Please stop me typing silly numbers. New cats arrive, sometimes I get a detail wrong and have to fix it, and cats get adopted and leave. I want the cat that arrived last at the top. Nothing may be forgotten overnight. I want to know when each cat arrived. When a new cat arrives the page should say something kind. I would love a photo of each cat. The hungriest cats should be shown in red."
+
+YOUR ANSWER
+
+Write the statements for the application. Any order that follows the rules in HOW TO WRITE is right. Write nothing else.
