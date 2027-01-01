@@ -1,0 +1,16 @@
+# Where the genuine configuration files come from, and which packages are asked for.
+# Architecture: Tom Dyer. Written by Claude (Opus 5.6), 1 January 2027.
+#
+# repo    DISTRO  KIND  BASE-URL  INDEX                  KEY
+#   KIND apt: INDEX is "suite component"; KEY a keyring file that gpgv reads.
+#   KIND rpm: INDEX is "-"; KEY is "url fingerprint": the key is fetched and used only if it has that fingerprint.
+# want    DISTRO  package ...
+repo debian12 apt http://deb.debian.org/debian bookworm,main /usr/share/keyrings/debian-archive-keyring.gpg
+want debian12 base-files base-passwd libc-bin login passwd sudo libpam-runtime libpam-modules libpam-modules-bin openssh-server cron cron-daemon-common logrotate
+want debian12 apache2 apache2-bin libapache2-mod-php8.2 bind9 bind9-utils mariadb-common mariadb-server mariadb-server-core apparmor apparmor-profiles apparmor-utils docker.io containerd libpam-ldapd libnss-ldapd nslcd slapd
+repo ubuntu2404 apt http://archive.ubuntu.com/ubuntu noble,main /usr/share/keyrings/ubuntu-archive-keyring.gpg
+want ubuntu2404 base-files base-passwd libc-bin login passwd sudo libpam-runtime libpam-modules libpam-modules-bin openssh-server cron cron-daemon-common logrotate
+want ubuntu2404 apache2 apache2-bin bind9 bind9-utils mysql-common mysql-server-8.0 mysql-server-core-8.0 apparmor slapd
+repo leap156 rpm https://download.opensuse.org/distribution/leap/15.6/repo/oss - https://download.opensuse.org/distribution/leap/15.6/repo/oss/repodata/repomd.xml.key,AD485664E901B867051AB15F35A2F86E29B700A4
+want leap156 aaa_base netcfg glibc system-user-root login_defs shadow sudo pam pam-config openssh-server cronie cron logrotate
+want leap156 apache2 apache2-prefork apache2-utils bind mariadb apparmor-profiles apparmor-abstractions apparmor-parser apparmor-utils docker nss-pam-ldapd openldap2
