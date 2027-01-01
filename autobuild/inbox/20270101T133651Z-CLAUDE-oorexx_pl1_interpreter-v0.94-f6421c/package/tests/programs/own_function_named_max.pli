@@ -1,0 +1,4 @@
+/* a procedure with the name of a built-in function: called once for the whole assignment, not for each element */
+ M: PROC OPTIONS(MAIN);
+ DCL (A(3), N) FIXED BIN(31) INIT(0); A = 2; A = MAX(A); PUT LIST(A, N); MAX: PROC(X) RETURNS(FIXED BIN(31)); DCL X(*) FIXED BIN(31); N = N + 1; RETURN(SUM(X) + N); END MAX;
+ END M;

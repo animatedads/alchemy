@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* INITIAL on the REFER object: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL P PTR, N FIXED BIN(31) INIT(2), 1 S BASED(P), 2 L FIXED BIN(31) INIT(5), 2 C CHAR(N REFER(L)); ALLOCATE S; PUT LIST(L);
+ END M;
