@@ -1,0 +1,39 @@
+# bench.service -- Cornerman Bench as the service of a service MI.  Read by service_layer.sh of rexxos-node-deploy.
+# Architecture: Tom Dyer (24 Dec 2026: "it will need it's own mi"; a µMI is started outside the MI that controls the run).
+# Coding: Claude (Opus 5.6), Bench chat, 28 Dec 2026.
+# The MI runs one program: Cornerman's plugin host with the plugin bench.  Customers' programs do not run here.  Each run goes
+# over XTP to the µMI starter of the management unit.
+# A node adds one line of its own when the layer is built, the core's end of the link:   --conf to=10.209.3.2:7462
+name=bench
+layer=bench-dev16
+package=oorexx_cornerman_bench_mi_v0.1-dev10
+exclude=tests test examples docs evidence upstream build-src page fpga soc inspector metadata integration
+runtime=socket.cls
+runtime=streamsocket.cls
+setenv=BENCH_CONFIG /etc/bench/bench.conf
+dir=@P@/oorexx_cornerman_v0.1-dev45
+# every file, key and folder is looked at first; the host starts only when all is there
+check=/usr/local/bin/rexx @PKG@/check.rex /etc/bench/bench.conf
+run=/usr/local/bin/rexx @P@/oorexx_cornerman_v0.1-dev45/tools/cornerman_plugin_host.rex --config /etc/bench/bench.conf
+# 0: stopped by the stop file.  1: the host refused, and it would refuse again
+norestart=0 1
+share=state /var/lib/bench rw
+share=secrets /etc/bench/secrets ro
+conf=/etc/bench/bench.conf
+conf.line=id=bench
+conf.line=manifest=f51f71641cdf7a97203031dbd7de39831cab4a0e2342352e6b68f9a6928a0f3e
+conf.line=plugins=@P@/oorexx_cornerman_bench_v0.1-dev16/plugin
+conf.line=dir=bench
+conf.line=root=/var/lib/bench/state
+conf.line=logs=/var/lib/bench/logs
+conf.line=key=/etc/bench/secrets/link.key
+conf.line=zone=@ZONE@
+conf.line=listen=@IP@:7461
+conf.line=atonce=4
+conf.line=cryptobridge=@P@/oorexx_crypto_v0.8.7/native/openssl_direct.bridge.json
+# two runs at one time, 64 MiB for each µMI
+conf.line=bench.places=BenchUmiPlaces.cls BenchUmiPlaces - 2 64
+conf.line=bench.place=name=@NODE@-umi zones=@ZONE@ me=MI-BENCH xtp=umi.run.bench mac=auto nic=eth1 key=/etc/bench/secrets/umi.keys
+conf.line=bench.libraries=openssl
+memory=512
+ports=7461
