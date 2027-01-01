@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "bench.engines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev14",
+ "title": "How to add an engine",
+ "section": "architecture",
+ "summary": "One subclass of BenchEngine (id, version, faults, targets, guestText, entry, newRun) and one of BenchRun (request, take, state, lineAt, changes, memory, lastWrite, stepText). guestText is one source text without files; entry is its routine that takes a request and returns a recording. BenchSource.cls is the model for an interpreter, BenchObjc.cls for one that brings its own recording, BenchMachine.cls for a machine with a tape. An engine is used unchanged; its owner changes it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 and dev14 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "An engine repeats a run exactly: the same source, input and faults give the same recording",
+  "The engine's version is part of every recipe",
+  "What an engine cannot do is refused by name"
+ ],
+ "procedure": [
+  "Copy BenchPl1.cls and RunPl1.cls: the shortest whole example",
+  "Add its programs to tests/test_bench.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchPl1.cls",
+   "sha256": "1f89a6f283a419e9d5dc29a3624a8382d82038623f61422f7fb6a43a8717eb00",
+   "claim": "PL/I, the shortest adapter"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchSource.cls",
+   "sha256": "f77d71c4e3b4b7eb42c189ef82c096ced02d8dc8195ab23a394dfbdea64ad756",
+   "claim": "C and C++"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/RunCpp.cls",
+   "sha256": "afb0887b28a392d5a511cb5a464131a081329f52d77c898b5bb34dab65deb57c",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchObjc.cls",
+   "sha256": "b89fb6d2f4c0f473c933b36ba3b3ca45c94f60437b774960c9b91609fff10564",
+   "claim": "Objective-C, an engine with a recording of its own"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev14/src/BenchMachine.cls",
+   "sha256": "7288a8e83a512d8bb10ba0242fbb4b53db623c7cac9d7dc7809f2c8941d6e749",
+   "claim": "thirteen machines and three IBM languages"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "407 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
