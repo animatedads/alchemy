@@ -1,0 +1,13 @@
+/*# flavour: zos */
+ /* bounds, lengths and INITIAL in ALLOCATE override the DECLARE; an asterisk takes them from the current generation */
+ M: PROC OPTIONS(MAIN);
+ DCL A(5) CTL FIXED DEC(3), N FIXED BIN(15) INIT(3), C CHAR(*) CTL, D CHAR(N) CTL;
+ ALLOCATE A; A = 1; ALLOCATE A(0:N) INIT(7, 8, 9, 10);
+ PUT SKIP LIST(ALLOCATION(A), LBOUND(A,1), HBOUND(A,1), SUM(A));              /* 2 0 3 34 */
+ ALLOCATE A(*); PUT SKIP LIST(DIM(A,1)); ALLOCATE A(DIM(A,1) + 5); PUT LIST(DIM(A,1));  /* 4 9 */
+ FREE A, A, A; PUT LIST(DIM(A,1), SUM(A));                                    /* 5 5 */
+ ALLOCATE C CHAR(N * 2) INIT('AB'), D; PUT SKIP LIST(LENGTH(C), '<' || C || '>', LENGTH(D));   /* 6 3 */
+ BEGIN; DCL N FIXED BIN(15) INIT(9); ALLOCATE D; PUT LIST(LENGTH(D)); END;    /* 3: the N of the DECLARE */
+ CALL P(A); PUT SKIP LIST(ALLOCATION(A), DIM(A,1), SUM(A));                   /* 2 2 8 */
+ P: PROC(Y); DCL Y(*) CTL FIXED DEC(3); ALLOCATE Y(2); Y = 4; END P;
+ END M;

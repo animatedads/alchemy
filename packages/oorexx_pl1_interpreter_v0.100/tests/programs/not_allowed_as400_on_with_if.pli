@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/* ON with IF: accepted without a word up to v0.94 */
+ M: PROCEDURE OPTIONS(MAIN);
+ DECLARE N FIXED BINARY(15); N = 1; ON ERROR IF N = 1 THEN STOP; PUT SKIP EDIT('x')(A);
+ END M;

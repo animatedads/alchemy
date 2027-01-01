@@ -1,0 +1,9 @@
+ /*# flavour: zos */
+ /* BY NAME goes through arrays of structures (LR, Structure assignments using the BY NAME option, step 2b) */
+ N: PROC OPTIONS(MAIN);
+ DCL 1 A(2), 2 X FIXED BIN(31) INIT(1, 2), 2 Y(3), 3 Z CHAR(2) INIT((6)(1)'a'), 3 W FIXED BIN(31) INIT((6) 7),
+     1 B(2), 2 Y(3), 3 V FIXED BIN(31) INIT((6) 0), 3 Z CHAR(2) INIT((3)(1)'q', (3)(1)'r'), 2 X FIXED BIN(31) INIT(8, 9), 1 C, 2 X FIXED BIN(31) INIT(5);
+ A = B, BY NAME; PUT LIST(A);
+ A = C, BY NAME; PUT SKIP LIST(A.X);
+ A(1).Y = B(2).Y, BY NAME; PUT SKIP LIST(A.Y.Z);
+ END N;

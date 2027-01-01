@@ -1,0 +1,62 @@
+/*# flavour: f */
+/*# input: justified_text_f.sysin */
+/* text set in lines of 44 places, both edges straight: the blanks to spare go between the words, from the left in one line and from */
+/* the right in the next. .P begins a paragraph, .L puts a line by itself in the middle. Answers from Python                         */
+ JUST: PROC OPTIONS(MAIN);
+   DCL CARD CHAR(80), WORD CHAR(40) VARYING, LINE CHAR(44), WORDS(40) CHAR(40) VARYING, CH CHAR(1);
+   DCL (NW, USED, I, J, LINES, WIDTH INIT(44)) FIXED BIN, (EOF, LEFT) BIT(1) INIT('0'B), INDENT FIXED BIN INIT(3);
+   DCL LENGTHS(20) FIXED BIN INIT((20)0), TOTAL FIXED DEC(5) INIT(0);
+   ON ENDFILE(SYSIN) EOF = '1'B;
+   NW = 0; USED = 0; LINES = 0;
+   GET EDIT(CARD)(A(80));
+   DO WHILE(^EOF);
+     IF SUBSTR(CARD, 1, 2) = '.P' THEN DO; CALL FLUSH; INDENT = 3; END;
+     ELSE IF SUBSTR(CARD, 1, 2) = '.L' THEN DO;
+       CALL FLUSH; WORD = '';
+       DO I = 80 TO 4 BY -1 WHILE(SUBSTR(CARD, I, 1) = ' '); END;
+       J = I - 3; LINE = ' ';
+       SUBSTR(LINE, (WIDTH - J) / 2 + 1, J) = SUBSTR(CARD, 4, J); CALL SHOW;
+     END;
+     ELSE DO;
+       WORD = '';
+       DO I = 1 TO 80;
+         CH = SUBSTR(CARD, I, 1);
+         IF CH ^= ' ' THEN WORD = WORD || CH;
+         ELSE IF LENGTH(WORD) > 0 THEN DO; CALL PLACE; WORD = ''; END;
+       END;
+       IF LENGTH(WORD) > 0 THEN CALL PLACE;
+     END;
+     GET EDIT(CARD)(A(80));
+   END;
+   CALL FLUSH;
+   PUT SKIP(2) EDIT('WORDS', TOTAL, 'LINES', LINES)(A, F(6), X(3), A, F(5));
+   DO I = 1 TO 20; IF LENGTHS(I) > 0 THEN PUT SKIP EDIT(I, LENGTHS(I), REPEAT('*', LENGTHS(I) - 1))(F(3), F(4), X(1), A); END;
+   PLACE: PROC;
+     TOTAL = TOTAL + 1; LENGTHS(MIN(20, LENGTH(WORD))) = LENGTHS(MIN(20, LENGTH(WORD))) + 1;
+     IF INDENT + USED + NW + LENGTH(WORD) > WIDTH THEN CALL SPREAD;
+     NW = NW + 1; WORDS(NW) = WORD; USED = USED + LENGTH(WORD);
+   END PLACE;
+   SPREAD: PROC;   /* a full line */
+     DCL (GAPS, ROOM, EACH, MORE, K, AT, N) FIXED BIN;
+     GAPS = NW - 1; ROOM = WIDTH - INDENT - USED; LINE = ' '; AT = INDENT + 1;
+     IF GAPS > 0 THEN DO; EACH = ROOM / GAPS; MORE = MOD(ROOM, GAPS); END;
+     DO K = 1 TO NW;
+       SUBSTR(LINE, AT, LENGTH(WORDS(K))) = WORDS(K); AT = AT + LENGTH(WORDS(K));
+       IF K <= GAPS THEN DO;
+         N = EACH;
+         IF LEFT THEN DO; IF K <= MORE THEN N = N + 1; END;
+         ELSE IF K > GAPS - MORE THEN N = N + 1;
+         AT = AT + N;
+       END;
+     END;
+     LEFT = ^LEFT; CALL SHOW; NW, USED = 0; INDENT = 0;
+   END SPREAD;
+   FLUSH: PROC;    /* the last line of a paragraph: one blank between the words */
+     DCL (K, AT) FIXED BIN;
+     IF NW = 0 THEN RETURN;
+     LINE = ' '; AT = INDENT + 1;
+     DO K = 1 TO NW; SUBSTR(LINE, AT, LENGTH(WORDS(K))) = WORDS(K); AT = AT + LENGTH(WORDS(K)) + 1; END;
+     CALL SHOW; NW, USED = 0; INDENT = 0;
+   END FLUSH;
+   SHOW: PROC; LINES = LINES + 1; PUT SKIP EDIT(LINES, '|', LINE, '|')(F(3), X(1), A, A, A); END SHOW;
+ END JUST;

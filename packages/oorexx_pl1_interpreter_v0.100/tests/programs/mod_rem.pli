@@ -1,0 +1,11 @@
+/*# flavour: zos */
+ /* the eight examples of the manual, the result precision of MOD, and zero as divisor */
+ M: PROC OPTIONS(MAIN);
+ DCL X FIXED DEC(7,3) INIT(-12.345), Z FIXED DEC(3) INIT(0);
+ PUT SKIP LIST(REM(+10,+8), MOD(+10,+8), REM(+10,-8), MOD(+10,-8));   /* 2 2 2 2 */
+ PUT SKIP LIST(REM(-10,+8), MOD(-10,+8), REM(-10,-8), MOD(-10,-8));   /* -2 6 -2 6 */
+ PUT SKIP LIST('<' || MOD(X,10) || '>');                              /* (5,3): 8 places, 7.655 */
+ ON ZERODIVIDE BEGIN; PUT SKIP LIST('ZERODIVIDE', ONCODE()); GOTO NEXT; END;
+ PUT SKIP LIST(MOD(X,Z));
+ NEXT: PUT SKIP LIST('AFTER');
+ END M;
