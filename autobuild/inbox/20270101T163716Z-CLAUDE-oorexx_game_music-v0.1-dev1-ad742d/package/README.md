@@ -1,0 +1,89 @@
+# oorexx_game_music 0.1-dev1
+
+Music for the ooRexx gaming API: modelled instruments, music theory, a mood engine, and a class that is given
+the state of a game and plays music to suit it.
+
+- Architecture: Tom Dyer
+- Coding: Claude (Opus 5.6)
+- This text: Claude (Opus 5.6)
+- Lane: `game-music`. Licence: CPL 1.0
+
+## Use it
+
+Make the music once, when the game is made. `D` is the key, `7` the seed: another seed is another game's theme.
+
+```
+rexx tools/makepack.rex work/music D 7 44100 2 2
+rexx tools/mixpack.rex work/music mygame/music 22050 1
+```
+
+Then, in a game of the gaming API (oorexx_game_mobile 0.1-dev7 or later), in its `setup`:
+
+```
+self~musicTo(.GameMusic~new("mygame/music"))
+```
+
+That is all. What the game says in `musicState` and by `announce` is heard. Without that API:
+
+```
+music = .GameMusic~new("mygame/music", sound)
+music~start
+music~state = .directory~of(("DANGER", 0.7), ("HEALTH", 0.4), ("ENEMIES", 2), ("SPEED", 0.8))
+music~event("PICKUP")
+music~stop
+```
+
+State, all optional, 0 to 1 unless said: DANGER (or TENSION), HEALTH, SPEED (or ENERGY), PROGRESS, ENEMIES (a count),
+PLACE (HOME FOREST CAVE RUINS SEA TOWN CASTLE SPACE, or your own in `music~engine~places`), SCENE (TITLE PLAY PAUSED WON
+OVER), MOOD (a name: then nothing else counts). Events: WIN LOSE PICKUP HIT LEVEL BOSS, and CATCH RING COIN CRASH WON
+OVER, which mean some of those; `music~words` takes more. A word that means nothing is let go.
+
+## The parts
+
+| File | What it is |
+|---|---|
+| `src/MusicInstruments.cls` | 22 instruments and 16 drums, in nine kinds of model. The head of the file says what each kind is |
+| `src/MusicTheory.cls` | seven scales, chords, progressions of eight bars with a breath and a close, voice leading |
+| `src/MusicMood.cls` | valence, energy, tension; a game's state to them; what they mean: mode, tempo, metre, colour, whether it comes home |
+| `src/MusicComposer.cls` | one theme from a seed, told anew in each mood by other instruments; bass, chords, drums; six stings |
+| `src/MusicRenderer.cls` | notes to sound: places, a room, levels; and the pack |
+| `src/GameMusic.cls` | plays a pack by the state of a game; `MusicRecorder` writes down what would be heard |
+
+Seven moods: CALM JOURNEY WONDER SORROW STEALTH BATTLE TRIUMPH. All share the key, so any may follow any.
+
+## How it reacts
+
+- In the same mood: drums and bass come up with the energy at the next two bars (not in a pack that was mixed down).
+- To another mood: at the next two bars, which is 3 to 6 seconds.
+- When danger jumps and stays for a third of a second: at once, but not twice in twelve seconds. What sounds is cut, an alarm covers the cut, the new mood starts two beats on.
+- WIN, LOSE and BOSS have the stage to themselves; the music comes back after them.
+- Tension rises in half a second and falls in four; on the border of two moods the one that is on stays.
+
+## What it costs
+
+- In the game: 0.06 % of one processor here, the longest step 4 to 6 ms (`tests/costtest.rex`), without the sound's own reading of a file.
+- Making a pack: see `evidence/measured.txt`. ooRexx needs about 1 to 6 seconds for a second of one instrument at 44100. It cannot
+  be done while a game is played. A kernel in C would change that; there is none yet.
+- Size: see `evidence/measured.txt`.
+
+## Layers or one file
+
+`makepack` gives four layers: with their tails, up to eight voices. They start on the same sample where the sound has
+`playTogether` (game-mobile 0.1-dev7). `mixpack` makes one file of them for each two bars: two voices, a smaller folder, for a phone.
+Files are given to the sound two bars ahead, and taken from it again 15 seconds after their mood has gone.
+
+The volume is 0.35 at first, which leaves the effects their room; `music~volume` sets it.
+
+## What was tried and put away
+
+- The bow as a loop with friction, and the flute's jet as a loop with a cubic. Measured: the violin jumped to its octave from D5 up,
+  and the flute had odd partials only, as a clarinet has. Both are now models of the motion itself; the clarinet's reed loop stayed.
+- Strings whose losses were set by one number: two octaves up they had no partials left. The loss is now set from two ring times.
+
+## Tested, and not
+
+`sh run-tests.sh`: pitch, partials and brightness of the models; 27,461 composed notes in compass, in time and in scale; the class
+on a clock of its own and on its thread; faults that must not stop a game.
+
+NOT tested: nobody has listened to it while it was made. It was measured, and measured is not heard. Not played through a real
+loudspeaker by GameSound; not on a phone; not in a browser.
