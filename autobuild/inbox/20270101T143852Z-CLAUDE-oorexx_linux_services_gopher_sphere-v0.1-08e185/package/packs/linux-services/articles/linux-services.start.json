@@ -1,0 +1,35 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.start",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "start",
+ "title": "Start here: virtual Linux servers that can be broken, and that can tell who broke them",
+ "summary": "Tom Dyer's order of 1 January 2027: emulate the normal operation of a Linux box (PAM, BIND, Apache with modules, MySQL, lock-down, cron, Docker), configurable, so that when somebody runs a script that makes 'a few changes' the emulation gives the faults and the inspectable route to what happened. The configuration files must be genuine. oorexx_linux_services is the machine; oorexx_linux_genuine_configs has the files. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "Lane on Rasen Falcon: linux-services. Packages: oorexx_linux_services v0.1-dev1, oorexx_linux_genuine_configs v0.1-dev1.",
+  "Systems: debian12, ubuntu2404, leap156 (openSUSE Leap 15.6). Subsystems: pam, ldap, ssh, sudo, apache, bind, mysql, docker, apparmor, cron. ldap and docker are not there on ubuntu2404.",
+  "Try: rexx tools/linuxbox.rex labs/a_few_changes.lab report. That is a script written for Red Hat, run on an openSUSE; it ends with status 0.",
+  "From ooRexx: s = .LinuxServer~new('leap156'); s~add('apache'); s~begin; r = s~run('systemctl restart apache2'); say s~report. Or .LinuxLab~fromFile(path)~server.",
+  "Every step after begin is in the ledger. Before begin nothing is.",
+  "It stands on oorexx_steel_cage_machines v0.1-dev56 and changes no file of it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev1.zip",
+   "sha256": "a6954e5af4945ef3b5c182fac1a4ee9b3c066bc03a8fe61e1909bd70c47946de"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev1.zip",
+   "sha256": "9e6c4213edac1160d9ab8a0a396c87cc929e06c38015eeb1d0703a696e3afd95"
+  }
+ ],
+ "related": [
+  "linux-services.files",
+  "linux-services.route",
+  "linux-services.faults",
+  "linux-services.cage",
+  "linux-services.limits"
+ ],
+ "version": "0.1"
+}
