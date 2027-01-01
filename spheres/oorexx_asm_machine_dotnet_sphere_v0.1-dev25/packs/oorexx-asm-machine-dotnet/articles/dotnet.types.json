@@ -1,0 +1,244 @@
+{
+ "kind": "article",
+ "id": "dotnet.types",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev25",
+ "title": "Type objects and System.Enum: typeof, GetType, the names of a type, and Parse, IsDefined, HasFlag as the runtime does them",
+ "section": "architecture",
+ "summary": "From 0.1-dev13 the chip has type objects, System.Type and System.Enum, in CilTypes.cls. Until 0.1-dev12 a program that asked typeof, GetType, Enum.Parse or HasFlag was refused. A type object is an object of the heap of the class System.RuntimeType whose text is the type as this flavour names it (int32, class Shop.Dog, valuetype Shop.Colour, int32[]). There is one object for a type (heap key TYPE.name), as on the runtime, so two type objects are the same type when they are the same reference; every name goes through CilTypes~canonical first. typeof(T) is ldtoken and Type.GetTypeFromHandle; o.GetType() gives the type an object was made as, of a boxed value the type of the value. It is state of the heap, so it is on the tape. CilAssembler writes ldtoken of a type and of a field. System.Type: Name, FullName, Namespace (null for a type without one), ToString, IsEnum, IsValueType, IsClass, IsInterface, IsArray, IsPrimitive, BaseType, GetElementType, ==, !=, Equals; for the types of the program (a nested one with +), the primitive types, string, object, arrays, Decimal, DateTime, TimeSpan, the exceptions of the base library, and generic types by their names. A type of another assembly that is not known here (Guid) has its names; its kind and its base type are refused by name, because a reference to a type does not say whether it is a class or a struct. Personality-dependent, the fifth such thing: the FullName of a generic type names the assembly of every type argument with its version, which is the version of the runtime (Version=8.0.0.0 on .NET 8, Version=11.0.0.0 on .NET 11). The chip gives the one of program~runtime; with a type of the program as an argument it would name the program's own assembly, and is refused by name. System.Enum: Parse and TryParse (with a type and generic, with and without regard to case), IsDefined, GetName, GetNames, GetValues, GetUnderlyingType, ToObject, HasFlag, CompareTo, GetHashCode, ToString with the formats G, F, D, X, also in a hole of a text; for enums of all 8 integer types, with and without flags, of the program and DayOfWeek and DateTimeKind of the base library. The names are in the order of their values as unsigned numbers (CilProgram~enumSorted, 0.1-dev7). Measured on the four runtimes and done the same way: Parse drops the white space before the text only, and the exception names the text without it; a text that begins with a digit or a sign is read as a number of the enum's own type, and one that does not fit is an OverflowException with the text of that type; names stand between commas, each without the white space around it; white space is what Char.IsWhiteSpace says (a no-break space is, U+001F is not); without regard to case the first name in the order of the values wins. CompareTo of an enum of a small integer gives the difference, of int32 and larger -1, 0 or 1. IsDefined takes a value of that enum, a name, or an integer of exactly the enum's type, and has three different exceptions for another enum, another integer and anything else; GetName takes any integer and a value of any enum, by its number at 64 bits with its sign. An array of an enum keeps integers here; what it was made as is the heap key ET.n, so new Colour[2].GetType() is Colour[]. Not guessed: upper and lower case beyond ASCII (a call whose answer would need it is refused by name; where the ASCII letters or the lengths decide, it is answered); one array type against a different one; the rest of reflection. From 0.1-dev14 (Claude (Sonnet 5.6)): IsAssignableFrom, IsSubclassOf and IsInstanceOfType for types whose base types are known; an interface IsSubclassOf(object) is true on all four runtimes. GetHashCode of an int16 enum is its number. foreach over a System.Array (as Enum.GetValues(type) gives) runs through IEnumerator: the enumerator is System.ArrayEnumerator, its place is heap key AE.n. csharp21.cs covers these. Evidence: csharp17.cs, csharp18.cs and csharp19.cs print 283 lines, the same on the chip as on .NET 8, 9, 10 and 11 (the first two lines of csharp18 differ between the runtimes, and the chip follows); csharp20.cs has three cases that are refused by name and ten beside them that are answered. Part K of the witness writes a C# program, since this flavour reads an enum from a compiled assembly only: the facts of 45 types and random operations on 11 enums, 2500 on each runtime, 0 differences. It needs a C# compiler (CIL_WITNESS_CSC, CIL_WITNESS_REF). From 0.1-dev15 (Claude (Sonnet 5.6)): delegates and lambdas. A delegate is an object of the heap with the list (object, method) under DG.n; ldftn and ldvirtftn push a method pointer; Action, Func, Predicate, Comparison and the program's own delegate types; Combine and Remove (+= and -=), ==, Equals; events, through Interlocked.CompareExchange of references. A list half way through is on the tape. Refused by name: the text of a generic delegate, GetHashCode, DynamicInvoke, BeginInvoke, Method, Target, GetInvocationList, two delegate types combined, List<T> with a delegate, Int32.CompareTo. From 0.1-dev16 (Claude (Sonnet 5.6)): the first slice of System.Data.SqlClient and Microsoft.Data.SqlClient over mssqlshim in the same process, no socket. The host gives an object with houseFor(serverName) -> .TSqlHouse or .nil: runProgram(..., sqlServers), .DotNetMachines~sqlServers= or door~sqlServers=. No password is checked. SqlConnection, SqlCommand with AddWithValue, ExecuteNonQuery, ExecuteScalar, ExecuteReader, SqlDataReader, SqlException, DBNull, ConnectionState. A step back does not undo the database; a request run again gets the recorded answer. Refused by name: client transactions, async, DataSet, SqlBulkCopy, CommandType, Parameters.Add, NextResult, Type.Assembly, Guid. From 0.1-dev17 (Claude (Sonnet 5.6)): SqlDataReader.NextResult; BeginTransaction(), Commit, Rollback, Dispose and SqlCommand.Transaction; Parameters.Add with a SqlDbType, Value, Size, Precision, Scale. The list of refusals above is the one of dev16: client transactions, Parameters.Add and NextResult are no longer on it. From 0.1-dev18 (Claude (Sonnet 5.6)): System.Guid (text forms, Parse, TryParse, Empty, NewGuid, comparisons, ToString D N B P; byte arrays refused); Assembly.GetName of System.Data.SqlClient; new SqlParameter, Parameters.Add(parameter); GetGuid, GetFieldType, GetDataTypeName. Guid is no longer on the list of refusals above. From 0.1-dev19 (Claude (Sonnet 5.6)), one SqlClient with lane virtual-ad (clarify REQ-00018099): the object in sqlServers may answer connectionFor(spec) with a connection of its own (open, query, execute, begin, commit, rollback, close); the classes stay here, the way to the server is the machine's. Connection strings are read with the client's keywords and exceptions; ConnectionTimeout. From 0.1-dev20 (Claude (Opus 5.6)): what lane virtual-ad's programs use: ConnectionString, CreateCommand, CommandBehavior, parameters found by the name as given, a value converted to its SqlDbType as the client does it (CilSqlConvert.cls), RecordsAffected, GetValues, errors between and behind tables, SqlException.Errors with LineNumber, Server and Source, isolation levels ReadCommitted to Serializable. From 0.1-dev21 (Claude (Opus 5.6)): System.Data.DataTable, DataColumn, DataRow and DataSet (CilDataTable.cls, no database needed), SqlDataAdapter.Fill, DataTable.Load, GetSchemaTable, Prepare, CommandType.StoredProcedure, Environment.Version. DataSet is no longer on the list of refusals above; the Update of an adapter is. From 0.1-dev22 (Claude (Opus 5.6)): Task, async and await (CilTasks.cls) and the Async methods of SqlClient. A method that awaits a request stands still, its caller goes on; what is pending completes when the program waits, the oldest first. Refused by name: Task.Run, Task.Delay, WhenAny, ContinueWith, TaskCompletionSource, cancellation. From 0.1-dev23 (Claude (Opus 5.6)): generic classes, structs, interfaces, delegates and methods of the program (CilGenerics.cls), one copy for each list of types, its instructions made when it is entered first; explicit implementations, yield, in and out; IComparable, IEquatable and the default comparers (CilCompare.cls); List, Dictionary, arrays and texts through their interfaces. Refused by name: LINQ, Sort with a comparison, keys with an Equals of the program. From 0.1-dev24 (Claude (Opus 5.6)): LINQ, HashSet, Queue, Stack, tuples, Dictionary for keys with their own Equals or a comparer, Sort with a comparison and the other members of List and Array that call the program back. They are written in C# (guest/*.cs), compiled to guest/guest.dll and run by the chip beside the program. environment~culture: the culture without a country or en-GB. Texts of ASCII are compared as .NET does with ICU. Refused by name: the type of a query, Nullable, SortedDictionary, LinkedList, PriorityQueue. From 0.1-dev25 (Claude (Opus 5.6)): Nullable<T> with its rules for box, unbox.any and isinst, SortedDictionary, SortedList, SortedSet, LinkedList, PriorityQueue (guest/Nullable.cs, guest/Sorted.cs); the texts of wrong capacities and of CopyTo, wrong in dev24, are right.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2) to dev13, Claude (Sonnet 5.6) for dev14 to dev19, Claude (Opus 5.6) from dev20; 2026-12-31)",
+ "invariants": [
+  "One type object for a type: make it only through CilTypes~typeObject, which asks CilTypes~canonical for the one name of the type",
+  "What is not known of a type of another assembly is refused through CilTypes~known, never guessed",
+  "The FullName of a generic type follows program~runtime",
+  "A rule of Enum.Parse, IsDefined or GetName is changed only after the runtimes were asked (csharp18.cs, csharp19.cs, part K)",
+  "newarr and Enum.GetValues set the heap key ET.n when the array is of an enum; GetType reads it",
+  "A & of Rexx evaluates both sides, and = drops blanks and tabs before it compares: use nested ifs and the strict comparisons where that matters"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp17.dll",
+  "rexx cil.rex run tests/assemblies/csharp18.dll --runtime 11     -- the first line names Version=11.0.0.0",
+  "CIL_WITNESS_CSC=.../csc.dll CIL_WITNESS_REF=.../ref/net8.0 rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 8     (part K)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilTypes.cls",
+   "claim": "type objects, System.Type, System.Enum",
+   "sha256": "640a3f82ab948e00f2531ef09b9680e0e9bf8ded379234cac83fc7cdf62d0653"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilEnvironment.cls",
+   "claim": "serve asks CilTypes; the text of a type object; GetHashCode of an enum",
+   "sha256": "5380af78ce218104ef2577934e574677b3a36ca4252225ce72531b1b3bb6e165"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilCpu.cls",
+   "claim": "ldtoken of a type; the declared type of an array of an enum",
+   "sha256": "07fae646d5504411714fadbebf52ff9444e559dcebda31a41f960e4d76404cbb"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilImage.cls",
+   "claim": "declaredTypes: a TypeSpec with its enums by name",
+   "sha256": "c314d14fce71476ef67a02a624268dfce86676af0ad03fdb9b4913a9735abcab"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp17.cs",
+   "claim": "what programs do most",
+   "sha256": "4f49d070978698d2da7d93d884b44029361817d215d60943d4b6761ce625f5d0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp18.cs",
+   "claim": "the less usual cases",
+   "sha256": "be7b771ffb3d818aae42ebb735828c6d35e590492c513795741af6d3de6e207a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp18.net11",
+   "claim": "what .NET 11 prints: the personality",
+   "sha256": "2993d8655eb0f6cb5c833b29196c2ecf76a81627f7fef1041e77ce41c1f3297c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp19.cs",
+   "claim": "IsDefined and GetName of 24 kinds of value",
+   "sha256": "6c4f871561baf28334e98b67645e4184ce94afb3085718befeaa2401f69a3454"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp20.cs",
+   "claim": "where it ends: the cases refused by name",
+   "sha256": "98598dfff3816f1d73a4dfc6635db29c17d077c6db49f170e403b6698498fdda"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/witness/real_dotnet.rex",
+   "claim": "part K",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp21.cs",
+   "claim": "foreach over System.Array, int16 hash, type against type",
+   "sha256": "bd4fdb7c982d3e1ab384edad2a450c957c1e7a175c3e4d6c796694a6dc0f6582"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilCollections.cls",
+   "claim": "the array enumerator",
+   "sha256": "cf79b7b501f46c8165e59e40f5aa36a2d542ad99a962da517871da98cef6d277"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp22.cs",
+   "claim": "delegates and lambdas",
+   "sha256": "afa75f9420728e501a46564b53aeb45a4822c53cb74da10e71e3f2a5f1c52e4b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp23.cs",
+   "claim": "events, recursion, exceptions in a list of methods",
+   "sha256": "d39f94d7952bdecbb88f4caba2cfecda8c9d27f056d45c6b3fbc0ac9ea21610e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilCpu.cls",
+   "claim": "delegates in the chip",
+   "sha256": "07fae646d5504411714fadbebf52ff9444e559dcebda31a41f960e4d76404cbb"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilSqlClient.cls",
+   "claim": "SqlClient over mssqlshim",
+   "sha256": "ff2d6fdf35e23e8b4de03137b965e40bdf5881fed36c2fcf2ce803cc54a89018"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp25.cs",
+   "claim": "the slice against the real client",
+   "sha256": "cf43e21b092713ff88096733afd52e6911d4436380087c3606fe90a0176470e3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/test_sql.rex",
+   "claim": "SqlClient checks",
+   "sha256": "aeb52d8be18437a5342fadbd1c03f5b8dbdf64337609e949379edbf7574ef762"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp27.cs",
+   "claim": "parameters with a type, NextResult, transactions against the real client",
+   "sha256": "8aa3b9be24a0ec945defd15c4cd0c8de52e6e62aec36cb1131b9be91deb0ad41"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilGuid.cls",
+   "claim": "System.Guid",
+   "sha256": "dfb766700c4c01a2ecf81fefb1ff16bf9da88a537c58c2103cabdf568ee1ad8e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp28.cs",
+   "claim": "Guid against the real client",
+   "sha256": "542191cc35ea1d94b97d9fc69b26aab9726d6740503bde2f8c5b53fd72139247"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp29.cs",
+   "claim": "parameters made with new",
+   "sha256": "621189a56ef994a7ffb7f6af0b4698b10becbc53dea1e584701790d95287bd66"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp30.cs",
+   "claim": "connection strings against the real client",
+   "sha256": "1bc0422c00057bd0ecf9febb8d0d65ab1bfd8d88db70f88604e5920f31e145cb"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp31.cs",
+   "claim": "types and counts over a connection",
+   "sha256": "560d1a5e9fe015a3ba61fb2659e40b6a52d57943ddda226ca4ef1623f5d5d4e0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilSqlConvert.cls",
+   "claim": "a parameter's value converted to its SqlDbType",
+   "sha256": "6ad2786d66278f524114e8de1d6393e2c9a8044f68b8b5ee1b87e7753a53aaa9"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp32.cs",
+   "claim": "commands, readers and errors against the real client",
+   "sha256": "7b261f0032241ec2a0b5d08f4354ec5ca8ddb3d72d163b63312d6a404a66072c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp33.cs",
+   "claim": "conversions against the real client",
+   "sha256": "7e4dc730b8c9bb1b81a29ccf4bd8e53ead29dc6dabb714477b7b4a55d1f9fbb0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilDataTable.cls",
+   "claim": "DataTable, DataSet and their parts",
+   "sha256": "0b8bac505da840d53c92c02f75d7ee66f4e08407ce8bf75f7b829e17a62ef832"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp35.cs",
+   "claim": "tables against .NET",
+   "sha256": "8247f4a40f9eded66ebb5465a7ed6fc7dd90cc3044251d596267a74004a3938d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp37.cs",
+   "claim": "the description of a column of every type",
+   "sha256": "2df31bb0cb807aaf450c0faf20761d009abdb781b1097d885a647e44e46d64d2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilTasks.cls",
+   "claim": "Task and the state machines of async methods",
+   "sha256": "89b439ce1ff145d99083574fa7bd852bd907833ff7c0c4e6e2ec2a4bc4032da9"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp40.cs",
+   "claim": "the order of async methods against .NET",
+   "sha256": "ee2b3e0c936a86d805290e28b525603d2e6e67cb16dc7df5b81299edc47b5531"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/msf_trial.cs",
+   "claim": "the trial of lane mssql-front",
+   "sha256": "0ddc2d30a5e4810a05ac6f83a0e182e3b18ebc0f4fdae1fdc349a2c65ced254a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilGenerics.cls",
+   "claim": "the copies of generic classes and methods",
+   "sha256": "0dc5e7a1fba5707ca0173f2252b7f7e84a3ec76572d117ec8f1384ea285ab00c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/src/CilCompare.cls",
+   "claim": "CompareTo and the default comparers",
+   "sha256": "e9c649112006a6bd884f42f6610fc37e884f885dc957157161c4d479eff5f2a5"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/test_generics.rex",
+   "claim": "generic programs against .NET, and steps back",
+   "sha256": "7949cf954d609f5e23572babe4877ed581015499d5fe79768089013b206d0419"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/guest/Linq.cs",
+   "claim": "System.Linq.Enumerable in C#",
+   "sha256": "e566b25c1509339fe78c78c5b919fa416bccb3fe20009c3ddf1faf2bb331f8e2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/guest/Collections.cs",
+   "claim": "Dictionary, HashSet, Queue, Stack in C#",
+   "sha256": "71d80b6d94e70604d2b677fedf90cf2967dad82d714ea6d50a67435566d491b1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/guest/Kernel.cs",
+   "claim": "the sorts in the order of .NET, and what they ask of the chip",
+   "sha256": "76577ac6a6a6277780ed13c40a1761184246d1acb58acdc7ad019294650be9ac"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/test_linq.rex",
+   "claim": "LINQ and collections against .NET",
+   "sha256": "04afa1d7f1c55448ccdfaccbb69ccd43936c0a24110c283b1c55801ee3ed19c1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/guest/Nullable.cs",
+   "claim": "Nullable<T> in C#",
+   "sha256": "560c4566b77751d853b7afe7a90604c5a7bb2d04e37129ced856f3d6fe559227"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/guest/Sorted.cs",
+   "claim": "the sorted collections, LinkedList and PriorityQueue in C#",
+   "sha256": "81c7a44a6b7a50809030683bea477f47ca574a9b557caa2cf162d194834307de"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev25/tests/assemblies/csharp61.cs",
+   "claim": "Nullable against .NET",
+   "sha256": "643215b477c0a266dd6d2e33d234e54117665c5a96cf2a25cb8ce2248901e0d0"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev25: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 23 door checks and 52 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev16; witness on .NET 8: 0 unexplained; the programs of dev25 equal .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1; 38 defects planted in dev24 and dev25, all caught; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
