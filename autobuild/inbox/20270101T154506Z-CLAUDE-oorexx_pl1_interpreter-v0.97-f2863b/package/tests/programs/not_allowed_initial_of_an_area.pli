@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* INITIAL of an AREA: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL A AREA(100) INIT(EMPTY()); PUT LIST(1);
+ END M;

@@ -1,0 +1,7 @@
+ /*# expect: CONDITION ERROR */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ DCL A FILE RECORD INPUT, C CHAR(3), W FILE RECORD OUTPUT;
+ C = 'one'; OPEN FILE(W) TITLE('A'); WRITE FILE(W) FROM(C); CLOSE FILE(W);
+ READ FILE(A) INTO(C) KEY('one');
+ END P;
