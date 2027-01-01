@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* a type is known in its block and the blocks inside it */
+P: PROC OPTIONS(MAIN);
+ S: PROC; DEFINE ALIAS LOC FIXED; END S;
+ DCL Y TYPE LOC;
+END P;

@@ -1,0 +1,20 @@
+ /*# failallocate: 1 */
+ /*# note: ALLOCATE_AGAIN */
+ ST: PROCEDURE OPTIONS(MAIN);
+   /* the second ALLOCATE finds no storage (the test asks for that). The */
+   /* ON-unit frees what the program can spare and comes back, and the   */
+   /* ALLOCATE is tried again.                                           */
+   DCL BUF CHAR(100) BASED(P);
+   DCL (P, Q, SPARE) POINTER;
+   DCL TRIES FIXED BINARY(15) INIT(0);
+   ON STORAGE BEGIN;
+     TRIES = TRIES + 1;
+     PUT SKIP LIST('NO STORAGE, ONCODE', ONCODE(), 'THE SPARE BUFFER IS FREED');
+     FREE SPARE->BUF;
+   END;
+   ALLOCATE BUF SET(SPARE);
+   ALLOCATE BUF SET(Q);
+   Q->BUF = 'IN THE SECOND BUFFER';
+   PUT SKIP LIST(SUBSTR(Q->BUF, 1, 20), TRIES);
+   FREE Q->BUF;
+ END ST;
