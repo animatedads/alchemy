@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "dotnet.beside",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev28",
+ "title": "How a flavour stands beside oorexx_asm_machine without a change in it",
+ "section": "architecture",
+ "summary": "The core of oorexx_asm_machine knows no chip: AsmMachine takes any AsmCpu, any AsmMemory and any AsmEnvironment. Its own catalogue (AsmMachines) lists the chips it ships; a flavour has a catalogue of its own. CilCpu is an AsmCpu, CilConsole an AsmEnvironment, CilProgram an AsmProgram. The managed heap is an AsmModule that the machine does not know: CilCpu overrides the attribute event and hands the list of changes to the heap, so the heap is on the same tape.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-30)",
+ "invariants": [
+  "The model is the toy chip at the end of tests/test_machine.rex of oorexx_asm_machine",
+  "A module that the machine does not know gets the tape from the CPU through event=",
+  "The flavour has its own catalogue, DotNetMachines; it is not in AsmMachines"
+ ],
+ "procedure": [
+  "cpu=.DotNetMachines~newCpu",
+  "program=.DotNetMachines~newAssembler(cpu)~assemble(source)",
+  "machine=.AsmMachine~new(cpu,.PagedMemory~new,.CilConsole~new(input))~load(program)",
+  "machine~run; machine~back; say machine~environment~output"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev28/src/DotNetMachines.cls",
+   "sha256": "7b4543dc9c0b5e833bec06371a68977e173ed0359eec417b84c70fe311046fc4",
+   "claim": "build and machineFor"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev28/src/CilCpu.cls",
+   "sha256": "bbadd529cb1f010d2d11673c8415a51c2ac3381d8ce72a9251147cf72ecb1a9b",
+   "claim": "event=: the tape goes to the heap"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev28/src/CilHeap.cls",
+   "sha256": "3a8450dcd615a32795f04ec8733f228b84073eb007e2993533ca0212debb228b",
+   "claim": "an AsmModule, not an AsmMemory"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev28: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 32 on the base library, 20 on threads and tasks, 12000 random formats, 16000 random dates, 23 door checks and 52 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev17; witness on .NET 8: 0 unexplained; the programs of dev28 equal .NET 8.0.34, 9.0.23, 10.0.16 and 11.0.1; 26 defects planted, 24 caught, 2 without an effect that can be seen; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
