@@ -1,0 +1,173 @@
+{
+ "schema": "oorexx.foreign/0.14",
+ "library": {
+  "provider": "native",
+  "names": [
+   "libcrypto.so.3",
+   "libcrypto.so",
+   "libcrypto-3-x64.dll"
+  ],
+  "threading": "thread-safe",
+  "affinity": "none"
+ },
+ "functions": {
+  "ctx_new": {
+   "symbol": "EVP_CIPHER_CTX_new",
+   "return": {
+    "type": "pointer",
+    "object": "EVP_CIPHER_CTX",
+    "ownership": "owned",
+    "destructor": "EVP_CIPHER_CTX_free"
+   },
+   "args": []
+  },
+  "aes_128_gcm": {
+   "symbol": "EVP_aes_128_gcm",
+   "return": {
+    "type": "pointer",
+    "object": "EVP_CIPHER",
+    "ownership": "borrowed"
+   },
+   "args": []
+  },
+  "aes_256_gcm": {
+   "symbol": "EVP_aes_256_gcm",
+   "return": {
+    "type": "pointer",
+    "object": "EVP_CIPHER",
+    "ownership": "borrowed"
+   },
+   "args": []
+  },
+  "chacha20_poly1305": {
+   "symbol": "EVP_chacha20_poly1305",
+   "return": {
+    "type": "pointer",
+    "object": "EVP_CIPHER",
+    "ownership": "borrowed"
+   },
+   "args": []
+  },
+  "open_cipher": {
+   "symbol": "EVP_DecryptInit_ex",
+   "return": "i32",
+   "args": [
+    "pointer",
+    "pointer",
+    "pointer",
+    "pointer",
+    "pointer"
+   ]
+  },
+  "open_key": {
+   "symbol": "EVP_DecryptInit_ex",
+   "return": "i32",
+   "args": [
+    "pointer",
+    "pointer",
+    "pointer",
+    "bytes",
+    "bytes"
+   ]
+  },
+  "open_aad": {
+   "symbol": "EVP_DecryptUpdate",
+   "return": "i32",
+   "args": [
+    "pointer",
+    "pointer",
+    {
+     "type": "pointer"
+    },
+    "bytes",
+    "i32"
+   ]
+  },
+  "open_data": {
+   "symbol": "EVP_DecryptUpdate",
+   "return": "i32",
+   "args": [
+    "pointer",
+    {
+     "type": "pointer",
+     "direction": "out"
+    },
+    {
+     "type": "pointer"
+    },
+    "bytes",
+    "i32"
+   ]
+  },
+  "set_tag": {
+   "symbol": "EVP_CIPHER_CTX_ctrl",
+   "return": "i32",
+   "args": [
+    "pointer",
+    "i32",
+    "i32",
+    "bytes"
+   ]
+  },
+  "open_final": {
+   "symbol": "EVP_DecryptFinal_ex",
+   "return": "i32",
+   "args": [
+    "pointer",
+    {
+     "type": "pointer",
+     "direction": "out"
+    },
+    {
+     "type": "pointer"
+    }
+   ]
+  },
+  "q_mac": {
+   "symbol": "EVP_Q_mac",
+   "return": "pointer",
+   "args": [
+    "pointer",
+    "utf8",
+    "pointer",
+    "utf8",
+    "pointer",
+    "bytes",
+    "u64",
+    "bytes",
+    "u64",
+    {
+     "type": "pointer",
+     "direction": "out"
+    },
+    "u64",
+    {
+     "type": "pointer"
+    }
+   ]
+  },
+  "rand_bytes": {
+   "symbol": "RAND_bytes",
+   "return": "i32",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "out"
+    },
+    "i32"
+   ]
+  },
+  "sha256": {
+   "symbol": "SHA256",
+   "return": "pointer",
+   "args": [
+    "bytes",
+    "u64",
+    {
+     "type": "pointer",
+     "direction": "out"
+    }
+   ]
+  }
+ }
+}
