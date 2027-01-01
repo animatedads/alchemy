@@ -1,0 +1,13 @@
+# One forest, three domains, three places. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch   CORE
+vlan     10  HQ
+vlan     20  UK
+vlan     30  US
+router   EDGE    10.0.10.1 vlan 10 port 24   10.0.20.1 vlan 20 port 23   10.0.30.1 vlan 30 port 22
+uses     VirtualAd.cls
+dc       DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 load ./people.ps1
+dc       UDC1    10.0.20.5 vlan 20 port 2    uk.shop.example parent shop.example admin Uk-Admin-1 load ./uk.ps1
+dc       SDC1    10.0.30.5 vlan 30 port 3    us.shop.example parent shop.example admin Us-Admin-1 load ./us.ps1
+adpc     HQPC    10.0.10.50 vlan 10 port 4   shop.example dns 10.0.10.5
+adpc     UKPC    10.0.20.50 vlan 20 port 5   uk.shop.example dns 10.0.20.5
+adpc     USPC    10.0.30.50 vlan 30 port 6   us.shop.example dns 10.0.30.5
