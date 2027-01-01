@@ -1,0 +1,31 @@
+# proxy.service - the Cornerman proxy as the service of a service MI. Read by service_layer.sh of rexxos-node-deploy.
+# Architecture: Tom Dyer. Code: Claude (Opus 5.6), lane cornerman-proxy, 1 January 2027.
+# It listens on XTP level 2 on the MI's own wire and nowhere else: no port is opened, on the node or to the world.
+# Outwards it opens web pages (80, 443) at public addresses, and other proxies of ours by XTP through the node's xtpd.
+# Users, tokens, routes and XTP keys are the owner's, in the secrets share: /etc/proxy/secrets/owner.rules (README.md).
+name=proxy
+layer=proxy-dev2
+package=oorexx_cornerman_proxy_mi_v0.1-dev1
+exclude=tests test examples docs evidence upstream oorexx_browser_panel_v0.1-dev3 oorexx_js_engine_v0.9-dev18 oorexx_cornerman_browser_v0.1-dev30 corpora work
+runtime=socket.cls
+runtime=streamsocket.cls
+setenv=REXXMAS_FOREIGN_DIR @P@/oorexx_browser_v0.1-dev33/deps/foreign
+setenv=WEB_TRANSPORT_CA_FILE /etc/ssl/certs/ca-certificates.crt
+# the MI's ooRexx looks for "../../foreign/socket.cls", which the browser's API Client asks for, from the working folder only
+dir=@P@/oorexx_browser_v0.1-dev33/deps/api-client/src
+# everything is looked at first; the proxy starts only when all is there
+check=/usr/local/bin/rexx @P@/oorexx_cornerman_proxy_v0.1-dev2/bin/check.rex /etc/proxy/proxy.rules
+run=/usr/local/bin/rexx @P@/oorexx_cornerman_proxy_v0.1-dev2/bin/proxy.rex /etc/proxy/proxy.rules /var/lib/proxy/proxy.log
+# 0: told to stop. 1 and 2: it refused, and would refuse again
+norestart=0 1 2
+share=state /var/lib/proxy rw
+share=secrets /etc/proxy/secrets ro
+conf=/etc/proxy/proxy.rules
+conf.line=name=@NODE@-web
+conf.line=xtp-wire @IP@ eth1
+conf.line=xtp mu web.proxy
+conf.line=xtp-keys /etc/proxy/secrets/xtp.keys
+conf.line=trackers @P@/oorexx_cornerman_proxy_v0.1-dev2/rules/trackers.txt
+conf.line=include /etc/proxy/secrets/owner.rules
+memory=512
+outbound=80,443
