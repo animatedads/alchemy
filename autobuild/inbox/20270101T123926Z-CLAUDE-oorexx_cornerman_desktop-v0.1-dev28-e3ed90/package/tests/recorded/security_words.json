@@ -1,0 +1,53 @@
+{
+ "examples": {
+  "security": "{\"actions\":[{\"id\":\"buy\",\"does\":\"PURCHASE\",\"details\":{\"AMOUNT\":20000,\"PAID_WITH\":\"STORED_CARD\"}},{\"id\":\"phone\",\"does\":\"CHANGE_PHONE\"},{\"id\":\"ask\",\"does\":\"READ_BOOKING\"}],\"findings\":[{\"id\":\"jump\",\"what\":\"PLACE_JUMP\",\"state\":\"CONCERN\",\"confidence\":95},{\"id\":\"login\",\"what\":\"PASSWORD_RIGHT\",\"state\":\"SUPPORT\"},{\"id\":\"device\",\"what\":\"NEW_DEVICE\",\"state\":\"UNKNOWN\"}],\"rules\":[{\"id\":\"large\",\"about\":\"PURCHASE\",\"then\":\"HOLD\",\"findings\":[{\"what\":\"PLACE_JUMP\",\"atLeast\":80}],\"details\":[{\"name\":\"AMOUNT\",\"atLeast\":5000}],\"unless\":[{\"what\":\"TRAVEL_CONFIRMED\",\"state\":\"SUPPORT\"}],\"require\":[\"CONFIRM_BY_KNOWN_CHANNEL\"],\"reason\":\"Large sums only when it is surely the customer.\"},{\"id\":\"phone\",\"about\":\"CHANGE_PHONE\",\"then\":\"HOLD\",\"findings\":[{\"what\":\"NEW_DEVICE\"}],\"require\":[\"USE_OLD_PHONE\"]},{\"id\":\"reading\",\"about\":\"READ_BOOKING\",\"then\":\"ALLOW\"}]}"
+ },
+ "fields": {
+  "security": {
+   "actions": "a list of what somebody wants to do",
+   "actions[].details": "{ } with a name for each detail, and true, false, a number, a code, or null when it is not known",
+   "actions[].does": "a code for what it is, spelt as in rules[].about",
+   "actions[].id": "your own short code",
+   "at": "the moment for which you ask, in UTC. Left out: now",
+   "findings": "a list of what you found out",
+   "findings[].confidence": "0 to 100",
+   "findings[].from": "a moment in UTC",
+   "findings[].id": "your own short code",
+   "findings[].source": "a code for where it comes from",
+   "findings[].state": "one of the words in known",
+   "findings[].until": "a moment in UTC, after which it no longer counts",
+   "findings[].what": "a code for what it is about, spelt as in the rules",
+   "rules": "a list of your own rules",
+   "rules[].about": "the code of the action. Left out: every action",
+   "rules[].details": "a list of tests of details of the action",
+   "rules[].details[].is": "the value that it must have. Instead of is: isNot, moreThan, lessThan, atLeast, atMost",
+   "rules[].details[].name": "the name of the detail",
+   "rules[].findings": "a list of findings that must all be there",
+   "rules[].findings[].atLeast": "the least confidence",
+   "rules[].findings[].state": "one of the words in known. Left out: CONCERN. In unless it is needed",
+   "rules[].findings[].what": "the code of the finding. The same for unless",
+   "rules[].from": "the first day on which the rule holds",
+   "rules[].id": "your own short code",
+   "rules[].reason": "a sentence that comes back when the rule holds",
+   "rules[].require": "a list of codes: what must be done first",
+   "rules[].then": "one of the words in then",
+   "rules[].unless": "a list of findings; when one is there, the rule does not hold",
+   "rules[].until": "the last day on which the rule holds"
+  }
+ },
+ "status": "DONE",
+ "words": {
+  "known": {
+   "CONCERN": "this speaks for something being wrong",
+   "SUPPORT": "this speaks for the customer",
+   "UNKNOWN": "somebody asked, and it is not known"
+  },
+  "then": {
+   "ALLOW": "nothing against it; it does not lift a stricter rule",
+   "CAUTION": "go on, with care",
+   "HOLD": "stop until it is cleared up",
+   "REJECT": "refuse it",
+   "REVIEW_REQUIRED": "a person must look at it first"
+  }
+ }
+}
