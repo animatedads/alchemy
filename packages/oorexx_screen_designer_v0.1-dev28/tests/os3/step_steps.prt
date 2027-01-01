@@ -1,0 +1,604 @@
+                                       SSSSSSSSSS   TTTTTTTTTTTT  EEEEEEEEEEEE  PPPPPPPPPPP    SSSSSSSSSS
+                                     SSSSSSSSSSSS  TTTTTTTTTTTT  EEEEEEEEEEEE  PPPPPPPPPPPP  SSSSSSSSSSSS
+                                    SS        SS       TT       EE            PP        PP  SS        SS
+                                   SS                 TT       EE            PP        PP  SS
+                                  SSS                TT       EE            PP        PP  SSS
+                                  SSSSSSSSS         TT       EEEEEEEE      PPPPPPPPPPPP   SSSSSSSSS
+                                  SSSSSSSSS        TT       EEEEEEEE      PPPPPPPPPPP     SSSSSSSSS
+                                        SSS       TT       EE            PP                     SSS
+                                        SS       TT       EE            PP                      SS
+                             SS        SS       TT       EE            PP            SS        SS
+                            SSSSSSSSSSSS       TT       EEEEEEEEEEEE  PP            SSSSSSSSSSSS
+                            SSSSSSSSSS        TT       EEEEEEEEEEEE  PP             SSSSSSSSSS
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  $HASP373 STEPS    STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I STEPS - STARTED - TIME=10.01.57
+10.01.57 JOB    1  IEC130I SYSPUNCH DD STATEMENT MISSING
+10.01.57 JOB    1  IEC130I SYSLIB   DD STATEMENT MISSING
+10.01.58 JOB    1  IEC130I SYSPUNCH DD STATEMENT MISSING
+10.01.58 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.58 JOB    1  STEPS      C1                  IKFCBL00  RC= 0000
+10.01.58 JOB    1  STEPS      LKED                IEWL      RC= 0000
+10.01.58 JOB    1  IEF450I STEPS GO - ABEND S0C7 U0000 - TIME=10.01.58
+10.01.58 JOB    1  STEPS      GO                  PGM=*.DD  AB S0C7
+10.01.59 JOB    1  IEF404I STEPS - ENDED - TIME=10.01.59
+10.01.59 JOB    1  $HASP395 STEPS    ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+       152 CARDS READ
+
+
+       509 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.02 MINUTES EXECUTION TIME
+    1     //STEPS    JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //C1       EXEC PGM=IKFCBL00,REGION=2048K,
+          //             PARM='LOAD,SUPMAP,SIZE=1024K,BUF=512K'
+    3     //SYSPRINT DD SYSOUT=*
+    4     //SYSUT1   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    5     //SYSUT2   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    6     //SYSUT3   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    7     //SYSUT4   DD UNIT=SYSDA,SPACE=(460,(700,100))
+    8     //SYSLIN   DD DSN=&&OBJ,DISP=(MOD,PASS),UNIT=SYSDA,SPACE=(80,(500,100))
+    9     //SYSIN    DD *
+   10     //LKED     EXEC PGM=IEWL,PARM='LIST,LET',COND=(5,LT)
+   11     //SYSLIN   DD DSN=&&OBJ,DISP=(OLD,DELETE)
+   12     //         DD *
+   13     //SYSLMOD  DD DSN=&&GODATA(RUN),DISP=(NEW,PASS),UNIT=SYSDA,
+          //            SPACE=(1024,(50,20,1))
+   14     //SYSLIB   DD DSN=SYS1.COBLIB,DISP=SHR
+   15     //SYSUT1   DD UNIT=SYSDA,SPACE=(1024,(50,20))
+   16     //SYSPRINT DD SYSOUT=*
+   17     //GO       EXEC PGM=*.LKED.SYSLMOD,COND=(5,LT),TIME=(0,20)
+   18     //SYSOUT   DD SYSOUT=*
+          //
+IEF236I ALLOC. FOR STEPS C1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I 291  ALLOCATED TO SYSUT2
+IEF237I 293  ALLOCATED TO SYSUT3
+IEF237I 290  ALLOCATED TO SYSUT4
+IEF237I 290  ALLOCATED TO SYSLIN
+IEF237I JES2 ALLOCATED TO SYSIN
+IEC130I SYSPUNCH DD STATEMENT MISSING
+IEC130I SYSLIB   DD STATEMENT MISSING
+IEC130I SYSPUNCH DD STATEMENT MISSING
+IEF142I STEPS C1 - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   SYS26361.T100157.RA000.STEPS.R0000001        DELETED       *--------6
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T100157.RA000.STEPS.R0000002        DELETED       *--------6
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.STEPS.R0000003        DELETED       *--------9
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26361.T100157.RA000.STEPS.R0000004        DELETED       *--------3
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   SYS26361.T100157.RA000.STEPS.OBJ             PASSED        *------117
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /C1      / START 26361.1001
+IEF374I STEP /C1      / STOP  26361.1001 CPU    0MIN 00.37SEC SRB    0MIN 00.07SEC VIRT  1052K SYS   212K
+************************************************************************************************************************************
+*     1. Jobstep of job: STEPS       Stepname: C1          Program name: IKFCBL00   Executed on 27.12.26 from 10.01.57 to 10.01.58 *
+*         elapsed time  00:00:00,92                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,44               Virtual Storage used:   1052K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,44   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:    128                                                                           *
+*     DMY.......0 292.......6 291.......6 293.......9 290.......3 290.....117 DMY.......0                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,73                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR STEPS LKED
+IEF237I 290  ALLOCATED TO SYSLIN
+IEF237I JES2 ALLOCATED TO
+IEF237I 292  ALLOCATED TO SYSLMOD
+IEF237I 390  ALLOCATED TO SYSLIB
+IEF237I 291  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF142I STEPS LKED - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.STEPS.OBJ             DELETED       *------118
+IEF285I   VOL SER NOS= WORK01.
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF285I   SYS26361.T100157.RA000.STEPS.GODATA          PASSED        *-------10
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS1.COBLIB                                  KEPT          *-------32
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   SYS26361.T100157.RA000.STEPS.R0000005        DELETED       *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SO0104                         SYSOUT
+IEF373I STEP /LKED    / START 26361.1001
+IEF374I STEP /LKED    / STOP  26361.1001 CPU    0MIN 00.11SEC SRB    0MIN 00.02SEC VIRT   264K SYS   204K
+************************************************************************************************************************************
+*     2. Jobstep of job: STEPS       Stepname: LKED        Program name: IEWL       Executed on 27.12.26 from 10.01.58 to 10.01.58 *
+*         elapsed time  00:00:00,26                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,13               Virtual Storage used:    264K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,13   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     290.....118 DMY.......0 292......10 390......32 291.......0 DMY.......0                                                      *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,21                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR STEPS GO
+IEF237I 292  ALLOCATED TO PGM=*.DD
+IEF237I JES2 ALLOCATED TO SYSOUT
+IEF472I STEPS GO - COMPLETION CODE - SYSTEM=0C7 USER=TESTER
+IEF285I   SYS26361.T100157.RA000.STEPS.GODATA          KEPT          *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SO0105                         SYSOUT
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1001 CPU    0MIN 00.03SEC SRB    0MIN 00.00SEC VIRT    16K SYS   200K
+************************************************************************************************************************************
+*     3. Jobstep of job: STEPS       Stepname: GO          Program name: PGM=*.DD   Executed on 27.12.26 from 10.01.58 to 10.01.58 *
+*         elapsed time  00:00:00,06                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,03               Virtual Storage used:     16K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,03   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      0                                                                           *
+*     292.......0 DMY.......0                                                                                                      *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,05                                             *
+************************************************************************************************************************************
+IEF237I 292  ALLOCATED TO SYS00001
+IEF285I   SYS26361.T100158.RA000.STEPS.R0000001        KEPT          *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T100157.RA000.STEPS.GODATA          DELETED
+IEF285I   VOL SER NOS= WORK03.
+IEF375I  JOB /STEPS   / START 26361.1001
+IEF376I  JOB /STEPS   / STOP  26361.1001 CPU    0MIN 00.51SEC SRB    0MIN 00.09SEC
+  CB545 V2 LVL78 01MAY72                 IBM OS AMERICAN NATIONAL STANDARD COBOL                       DATE DEC 27,2026
+
+
+   1
+
+
+00001          IDENTIFICATION DIVISION.
+00002          PROGRAM-ID. STEPS.
+00003         * WHAT A WALK THROUGH A PROGRAM MUST GET RIGHT.
+00004         * EACH LINE  SEEN NAME VALUE  HAS THE TRUTH OF THAT MOMENT.
+00005          ENVIRONMENT DIVISION.
+00006          DATA DIVISION.
+00007          WORKING-STORAGE SECTION.
+00008          77  N           PIC S9(4) COMP VALUE +0.
+00009          77  TOT         PIC S9(5)V99 COMP-3 VALUE +0.
+00010          77  SHOWN       PIC -(5)9.99.
+00011          77  WHO         PIC X(8) VALUE 'NOBODY'.
+00012          77  LONG-ONE    PIC X(200) VALUE SPACES.
+00013          77  TOO-LONG    PIC X(300) VALUE SPACES.
+00014          77  FL          COMP-1 VALUE +1.5E+0.
+00015          77  PACKED      PIC S9(5) COMP-3.
+00016          77  LOOKS REDEFINES PACKED PIC X(3).
+00017          77  SAID        PIC X(70) VALUE SPACES.
+00018          01  REC-A.
+00019              05  TWICE   PIC X(3) VALUE 'A'.
+00020              05  FILLER  PIC X.
+00021          01  REC-B.
+00022              05  TWICE   PIC X(3) VALUE 'B'.
+00023          01  TABLE-1.
+00024              05  T       PIC S9(3) COMP-3 OCCURS 3 TIMES.
+00025              05  LINE-1  OCCURS 2 TIMES.
+00026                  10  CELL PIC 9 OCCURS 2 TIMES.
+00027          PROCEDURE DIVISION.
+00028          FIRST-PART SECTION.
+00029          BEGIN.
+00030              DISPLAY '??STEP 01 00030' PERFORM ZZSTEP-SAYS
+00031              MOVE 'DISPLAY THIS. MOVE THAT' TO SAID.
+00032              DISPLAY '??STEP 01 00031' PERFORM ZZSTEP-SAYS
+00033              MOVE 'A LITERAL THAT GOES ON IN THE NEXT CARD AND SAYS MOV
+00034         -    'E AND STOP RUN' TO SAID.
+00035              DISPLAY '??STEP 01 00032' PERFORM ZZSTEP-SAYS
+00036                                        DISPLAY SAID.
+00037              DISPLAY '??STEP 01 00033' PERFORM ZZSTEP-SAYS
+00038              PERFORM FILL VARYING N FROM 1 BY 1 UNTIL N > 3.
+00039              DISPLAY '??STEP 01 00034' PERFORM ZZSTEP-SAYS
+00040              DISPLAY 'SEEN N ' N.
+00041              DISPLAY '??STEP 01 00035' PERFORM ZZSTEP-SAYS
+00042              MOVE T (3) TO SHOWN.
+00043              DISPLAY '??STEP 01 00035' PERFORM ZZSTEP-SAYS
+00044                                   DISPLAY 'SEEN T(3) ' SHOWN.
+00045              DISPLAY '??STEP 01 00036' PERFORM ZZSTEP-SAYS
+00046              MOVE TOT TO SHOWN.
+00047              DISPLAY '??STEP 01 00036' PERFORM ZZSTEP-SAYS
+00048                                 DISPLAY 'SEEN TOT ' SHOWN.
+00049              DISPLAY '??STEP 01 00037' PERFORM ZZSTEP-SAYS
+00050              IF N = 4
+00051              DISPLAY '??STEP 01 00037' PERFORM ZZSTEP-SAYS
+00052                       IF TOT < 0
+00053              DISPLAY '??STEP 01 00037' PERFORM ZZSTEP-SAYS
+00054                                  MOVE 'NEGATIVE' TO WHO
+   2
+
+
+00055                       ELSE
+00056              DISPLAY '??STEP 01 00038' PERFORM ZZSTEP-SAYS
+00057                            MOVE 'POSITIVE' TO WHO
+00058              ELSE
+00059              DISPLAY '??STEP 01 00039' PERFORM ZZSTEP-SAYS
+00060                   MOVE 'NEITHER' TO WHO.
+00061              DISPLAY '??STEP 01 00040' PERFORM ZZSTEP-SAYS
+00062              DISPLAY 'SEEN WHO ' WHO.
+00063              DISPLAY '??STEP 01 00041' PERFORM ZZSTEP-SAYS
+00064              MOVE ALL 'AB' TO LONG-ONE.
+00065              DISPLAY '??STEP 01 00041' PERFORM ZZSTEP-SAYS
+00066                                         MOVE 'X' TO TOO-LONG.
+00067              DISPLAY '??STEP 01 00042' PERFORM ZZSTEP-SAYS
+00068              GO TO P-1 P-2 DEPENDING ON N.
+00069              DISPLAY '??STEP 01 00043' PERFORM ZZSTEP-SAYS
+00070              MOVE 2 TO N.
+00071              DISPLAY '??STEP 01 00043' PERFORM ZZSTEP-SAYS
+00072                           GO TO P-1 P-2 DEPENDING ON N.
+00073          P-1.
+00074              DISPLAY '??STEP 01 00044' PERFORM ZZSTEP-SAYS
+00075               MOVE 'P-1' TO WHO.
+00076          P-2.
+00077              DISPLAY '??STEP 01 00045' PERFORM ZZSTEP-SAYS
+00078               DISPLAY 'SEEN N ' N.
+00079              DISPLAY '??STEP 01 00045' PERFORM ZZSTEP-SAYS
+00080                                    DISPLAY 'SEEN WHO ' WHO.
+00081          LAST-PART SECTION.
+00082          P-3.
+00083              DISPLAY '??STEP 01 00048' PERFORM ZZSTEP-SAYS
+00084              MOVE 'XYZ' TO LOOKS.
+00085              DISPLAY '??STEP 01 00049' PERFORM ZZSTEP-SAYS
+00086              ADD 5 TO N.
+00087              DISPLAY '??STEP 01 00050' PERFORM ZZSTEP-SAYS
+00088              ADD 1 TO PACKED.
+00089              DISPLAY '??STEP 01 00051' PERFORM ZZSTEP-SAYS
+00090              DISPLAY 'NOT HERE'.
+00091              DISPLAY '??STEP 01 00052' PERFORM ZZSTEP-SAYS
+00092              STOP RUN.
+00093          FILL SECTION.
+00094          F-1.
+00095              DISPLAY '??STEP 01 00055' PERFORM ZZSTEP-SAYS
+00096              MULTIPLY N BY -7 GIVING T (N).
+00097              DISPLAY '??STEP 01 00056' PERFORM ZZSTEP-SAYS
+00098              ADD T (N) TO TOT.
+00099              DISPLAY '??STEP 01 00057' PERFORM ZZSTEP-SAYS
+00100              SUBTRACT .25 FROM TOT.
+00101          F-9. EXIT.
+00102          ZZSTEP-SAYS SECTION.
+00103          ZZSTEP-SAYS-1.
+00104              EXHIBIT CHANGED NAMED
+00105                  N.
+00106              EXHIBIT CHANGED NAMED
+00107                  TOT.
+00108              EXHIBIT CHANGED NAMED
+00109                  SHOWN.
+00110              EXHIBIT CHANGED NAMED
+00111                  WHO.
+   3
+
+
+00112              EXHIBIT CHANGED NAMED
+00113                  LONG-ONE.
+00114              EXHIBIT CHANGED NAMED
+00115                  FL.
+00116              EXHIBIT CHANGED NAMED
+00117                  PACKED.
+00118              EXHIBIT CHANGED NAMED
+00119                  LOOKS.
+00120              EXHIBIT CHANGED NAMED
+00121                  SAID.
+00122              EXHIBIT NAMED
+00123                  T (1).
+00124              EXHIBIT NAMED
+00125                  T (2).
+00126              EXHIBIT NAMED
+00127                  T (3).
+00128              DISPLAY '??STEP 01 00000'.
+   4
+
+
+
+*STATISTICS*     SOURCE RECORDS =   128     DATA DIVISION STATEMENTS =    19     PROCEDURE DIVISION STATEMENTS =   109
+*OPTIONS IN EFFECT*     SIZE = 1048576  BUF =  524288  LINECNT = 57  SPACE1, FLAGW,   SEQ,   SOURCE
+*OPTIONS IN EFFECT*     NODMAP, NOPMAP, NOCLIST,   SUPMAP, NOXREF,   LOAD, NODECK, APOST, NOTRUNC, NOLIB, NOVERB
+*OPTIONS IN EFFECT*       ZWB
+
+ F64-LEVEL LINKAGE EDITOR OPTIONS SPECIFIED LIST,LET
+          DEFAULT OPTION(S) USED -  SIZE=(231424,55296)
+IEW0000      ENTRY STEPS
+****RUN       DOES NOT EXIST BUT HAS BEEN ADDED TO DATA SET
+AUTHORIZATION CODE IS         0.
+
+??STEP 01 00030
+N = 0000
+TOT = 0000000
+SHOWN = .........
+WHO = NOBODY
+LONG-ONE =
+
+FL  .15000000E 01
+PACKED = 00000
+LOOKS = ...
+SAID =
+T(1) = 000
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00031
+FL  .15000000E 01
+SAID = DISPLAY THIS. MOVE THAT
+T(1) = 000
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00032
+FL  .15000000E 01
+SAID = A LITERAL THAT GOES ON IN THE NEXT CARD AND SAYS MOV   E AND STOP RUN
+T(1) = 000
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+A LITERAL THAT GOES ON IN THE NEXT CARD AND SAYS MOV   E AND STOP RUN
+??STEP 01 00033
+FL  .15000000E 01
+T(1) = 000
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00055
+N = 0001
+FL  .15000000E 01
+T(1) = 000
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00056
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00057
+TOT = 000070}
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00055
+N = 0002
+TOT = 000072N
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 000
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00056
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00057
+TOT = 000212N
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00055
+N = 0003
+TOT = 000215}
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 000
+??STEP 01 00000
+??STEP 01 00056
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00057
+TOT = 000425}
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00034
+N = 0004
+TOT = 000427N
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN N 0004
+??STEP 01 00035
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00035
+SHOWN =    -21.00
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN T(3)    -21.00
+??STEP 01 00036
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00036
+SHOWN =    -42.75
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN TOT    -42.75
+??STEP 01 00037
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00037
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00037
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00040
+WHO = NEGATIVE
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN WHO NEGATIVE
+??STEP 01 00041
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00041
+LONG-ONE = ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA
+BABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00042
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00043
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00043
+N = 0002
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00045
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN N 0002
+??STEP 01 00045
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+SEEN WHO NEGATIVE
+??STEP 01 00048
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00049
+FL  .15000000E 01
+PACKED = .7.8.
+LOOKS = XYZ
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+??STEP 01 00050
+N = 0007
+FL  .15000000E 01
+T(1) = 00P
+T(2) = 01M
+T(3) = 02J
+??STEP 01 00000
+                                       SSSSSSSSSS   TTTTTTTTTTTT  EEEEEEEEEEEE  PPPPPPPPPPP    SSSSSSSSSS
+                                     SSSSSSSSSSSS  TTTTTTTTTTTT  EEEEEEEEEEEE  PPPPPPPPPPPP  SSSSSSSSSSSS
+                                    SS        SS       TT       EE            PP        PP  SS        SS
+                                   SS                 TT       EE            PP        PP  SS
+                                  SSS                TT       EE            PP        PP  SSS
+                                  SSSSSSSSS         TT       EEEEEEEE      PPPPPPPPPPPP   SSSSSSSSS
+                                  SSSSSSSSS        TT       EEEEEEEE      PPPPPPPPPPP     SSSSSSSSS
+                                        SSS       TT       EE            PP                     SSS
+                                        SS       TT       EE            PP                      SS
+                             SS        SS       TT       EE            PP            SS        SS
+                            SSSSSSSSSSSS       TT       EEEEEEEEEEEE  PP            SSSSSSSSSSSS
+                            SSSSSSSSSS        TT       EEEEEEEEEEEE  PP             SSSSSSSSSS
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  STEPS     ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+
