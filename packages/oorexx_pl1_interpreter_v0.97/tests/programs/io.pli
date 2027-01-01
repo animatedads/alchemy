@@ -1,0 +1,47 @@
+ IO: PROC OPTIONS(MAIN);
+/*# input: io.in */
+/*# dd: STOCK=io.stock */
+   DCL 1 REC,
+         2 ID    PIC'9999',
+         2 NAME  CHAR(10),
+         2 QTY   PIC'999',
+         2 PRICE PIC'999V99';
+   DCL 1 OUTREC,
+         2 ID    CHAR(4),
+         2 TOTAL PIC'ZZZ,ZZ9V.99',
+         2 PACKED FIXED DEC(7,2),
+         2 BINARY FIXED BIN(15);
+   DCL STOCK FILE RECORD INPUT;
+   DCL REPORT FILE RECORD OUTPUT;
+   DCL LOG FILE STREAM OUTPUT;
+   DCL EOF BIT(1) INIT('0'B);
+   DCL GRAND FIXED DEC(11,2) INIT(0);
+   DCL (A, B) FIXED DEC(5,2);
+   DCL W CHAR(5);
+   DCL LINE CHAR(40) VARYING;
+   ON ENDFILE(STOCK) EOF = '1'B;
+   READ FILE(STOCK) INTO(REC);
+   DO WHILE(^EOF);
+     OUTREC.ID = REC.ID;
+     TOTAL = QTY * PRICE;
+     PACKED = QTY * PRICE;
+     BINARY = QTY;
+     GRAND = GRAND + QTY * PRICE;
+     WRITE FILE(REPORT) FROM(OUTREC);
+     PUT SKIP EDIT(REC.ID, NAME, QTY, PRICE, QTY * PRICE)
+                  (F(4), X(1), A(10), F(5), F(8,2), E(14,4));
+     PUT FILE(LOG) SKIP LIST('DID', REC.ID);
+     READ FILE(STOCK) INTO(REC);
+   END;
+   PUT SKIP(2) EDIT('GRAND TOTAL', GRAND)(A, COLUMN(20), F(12,2));
+   GET EDIT(A, B, W)(F(5,2), X(1), F(5), A(5));
+   PUT SKIP LIST(A, B, '[' || W || ']');
+   GET LIST(A, W);
+   PUT SKIP LIST(A, W);
+   PUT STRING(LINE) EDIT('A=', A, ';')(A, F(7,2), A);
+   PUT SKIP LIST(LINE);
+   GET STRING('  42 99') LIST(A, B);
+   PUT SKIP DATA(A, B);
+   PUT SKIP EDIT((I, I*I DO I = 1 TO 4))(4 (F(2), F(4), X(1)));
+   DCL I FIXED BIN(15);
+ END IO;

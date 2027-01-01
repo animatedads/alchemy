@@ -1,0 +1,6 @@
+/*# expect: RETURN */
+/* the count of the outer PUT comes back: 0 inside the inner, then 2 (LR, COUNT) */
+P: PROC OPTIONS(MAIN);
+ PUT LIST(1, F(2), COUNT(SYSPRINT));
+ F: PROC(X) RETURNS(FIXED); DCL X FIXED; PUT LIST('in', 'in'); PUT LIST(COUNT(SYSPRINT)); RETURN(X); END F;
+END P;

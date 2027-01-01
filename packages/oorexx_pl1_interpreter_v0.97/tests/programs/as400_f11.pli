@@ -1,0 +1,7 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* RECORD belongs on the DECLARE, not on OPEN (manual p. B-3) */
+   DECLARE F FILE;
+   OPEN FILE(F) RECORD INPUT;
+ END P;

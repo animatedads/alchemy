@@ -1,0 +1,5 @@
+/*# expect: REFUSE ENTRY */
+/* an entry variable without RETURNS is called, and then used as a function */
+ M: PROC OPTIONS(MAIN);
+ DCL E ENTRY(FIXED BIN(31)) VARIABLE; E = P; CALL E(1); PUT LIST(E(1)); P: PROC(X) RETURNS(FIXED BIN(31)); DCL X FIXED BIN(31); RETURN(7); END P;
+ END M;

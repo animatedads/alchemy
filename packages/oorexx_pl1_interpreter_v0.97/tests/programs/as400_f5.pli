@@ -1,0 +1,8 @@
+ /*# flavour: as400 */
+ /*# expect: CONDITION ZERODIVIDE */
+ T: PROCEDURE OPTIONS(MAIN);
+   DECLARE (I, J) FIXED BINARY(15) INITIAL(0);
+   DECLARE C CHARACTER(3) INITIAL('ABC');
+   IF C = 'ABC' THEN PUT EDIT(MAX(I, 3))(F(3));
+   I = 1 / J;
+ END T;
