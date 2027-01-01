@@ -1,0 +1,17 @@
+# What no package contains: files that the genuine install scripts made, and answers of genuine programs. tools/record_made.rex reads this
+# list and takes them out of a root folder in which the distribution's own package manager installed the packages of sources.txt.
+# made DISTRO PATH ...        ask DISTRO NAME COMMAND          policy DISTRO DOMAIN ...
+made leap156 /etc/passwd /etc/group /etc/subuid /etc/subgid /etc/pam.d/common-auth-pc /etc/pam.d/common-account-pc /etc/pam.d/common-password-pc /etc/pam.d/common-session-pc
+made leap156 /etc/pam.d/common-auth /etc/pam.d/common-account /etc/pam.d/common-password /etc/pam.d/common-session
+made leap156 /etc/sysconfig/ssh /etc/sysconfig/named /etc/sysconfig/cron /etc/sysconfig/docker /etc/sysconfig/apache2
+made leap156 /etc/named.conf.include /var/lib/named/named.conf.include /var/lib/named/named.root.key /var/lib/named/localhost.zone /var/lib/named/127.0.0.zone /var/lib/named/root.hint /etc/bind.keys /etc/named.d/rndc-access.conf
+made leap156 /etc/crypto-policies/back-ends/bind.config /etc/crypto-policies/back-ends/opensshserver.config /etc/crypto-policies/config
+made rocky9 /etc/passwd /etc/group /etc/subuid /etc/subgid /etc/nsswitch.conf /etc/authselect/user-nsswitch.conf
+made rocky9 /etc/crypto-policies/back-ends/bind.config /etc/crypto-policies/back-ends/opensshserver.config /etc/crypto-policies/config /etc/crypto-policies/state/current
+made rocky9 /etc/selinux/config /etc/sysconfig/selinux /etc/selinux/targeted/contexts/files/file_contexts /etc/selinux/targeted/contexts/files/file_contexts.homedirs
+# tools/all_directives.sh has to lie in /root of the root folder; the root folder of ubuntu2404 was / of a throw-away container
+ask rocky9 httpd-directives sh /root/all_directives.sh httpd /usr/lib64/httpd/modules
+ask ubuntu2404 httpd-directives sh /root/all_directives.sh apache2 /usr/lib/apache2/modules
+ask rocky9 semanage-port semanage port -l
+ask rocky9 semanage-boolean semanage boolean -l
+policy rocky9 httpd_t sshd_t named_t mysqld_t crond_t sssd_t

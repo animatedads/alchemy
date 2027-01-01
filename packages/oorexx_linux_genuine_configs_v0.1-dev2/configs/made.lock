@@ -1,0 +1,48 @@
+# configs/made.lock -- written by tools/record_made.rex; do not edit. made DISTRO MODE OWNER:GROUP SHA256 PATH | madelink DISTRO PATH -> TARGET | asked DISTRO NAME SHA256 COMMAND
+made leap156 0644 root:root 468f87a5c7c60770ba5766d62c745ffa6e0a4ab021579278504123d75c7ec37a /etc/passwd
+made leap156 0644 root:root 7fd412c92693e681722aa9b3db5b2758de87b2e8d0f11041f479af377cccf6de /etc/group
+made leap156 0644 root:root a7d26fd571991330c40868d5581967bf99329b808226e33c95fa7bc33697085c /etc/subuid
+made leap156 0644 root:root a7d26fd571991330c40868d5581967bf99329b808226e33c95fa7bc33697085c /etc/subgid
+made leap156 0644 root:root 03b00bae13137a229997b90481fee4f7e02515f5ddba6164f1ad77affff4c390 /etc/pam.d/common-auth-pc
+made leap156 0644 root:root 6129103e1c2de7b046b138533d4de4bd4d1c4bea461316b149f9b9763db067d5 /etc/pam.d/common-account-pc
+made leap156 0644 root:root c7126f0dd03c12fbd56bf22355395b2c649c464b049ec9e84d5b37e420e4ef00 /etc/pam.d/common-password-pc
+made leap156 0644 root:root 0b1b53c95a4c050201376282a8af62866c86469301066e8da233509ed1da6358 /etc/pam.d/common-session-pc
+madelink leap156 /etc/pam.d/common-auth -> common-auth-pc
+madelink leap156 /etc/pam.d/common-account -> common-account-pc
+madelink leap156 /etc/pam.d/common-password -> common-password-pc
+madelink leap156 /etc/pam.d/common-session -> common-session-pc
+made leap156 0644 root:root 238433b63d6a5b548acde065f164b6773b3e1c44b3b959608bb9db74e93ed56d /etc/sysconfig/ssh
+made leap156 0644 root:root 6bb961a2d2a001773ad35190d76b7daf38fde8c993f3a4aa04bfa142c1431c39 /etc/sysconfig/named
+made leap156 0644 root:root b6e14919cb3e59216901e7d04c501b310244f1c4261100571f28368ce344aa9c /etc/sysconfig/cron
+made leap156 0644 root:root b35cd2f6ea1d7f69576c38b07420e091600a69744c5cea2a32a710fb91abf231 /etc/sysconfig/docker
+made leap156 0644 root:root c443358e849540db59ea53afee9bf83fce919236d4b1fede2ec5fb2772e4d235 /etc/sysconfig/apache2
+madelink leap156 /etc/named.conf.include -> /var/lib/named/named.conf.include
+made leap156 0644 root:root e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /var/lib/named/named.conf.include
+made leap156 0644 root:root eb033e0365aa3d14d7875a2deba3f9ecab6e653c745d0dec4aae594c90cd27dd /var/lib/named/named.root.key
+made leap156 0644 root:root 1fe062b6250d6a0d5e775397f5f53f5cc13caff57be8c08ed2a5db3d769310a0 /var/lib/named/localhost.zone
+made leap156 0644 root:root 888bf8a286ccec8e0cfe8b122efa092960dfcfd9879fd8cc9ec8071f222eb7c2 /var/lib/named/127.0.0.zone
+made leap156 0644 root:root ef5689c0b5188f2db112eb02a17d07dcf68a3cca689bb88288fea0b9d8fa43de /var/lib/named/root.hint
+made leap156 0644 root:root eb033e0365aa3d14d7875a2deba3f9ecab6e653c745d0dec4aae594c90cd27dd /etc/bind.keys
+made leap156 0644 root:root 99b2274b242d4c39e08f8f6b43f8e76e35f03e5d2c7a2fe97b5e83a5714d587c /etc/named.d/rndc-access.conf
+madelink leap156 /etc/crypto-policies/back-ends/bind.config -> /usr/share/crypto-policies/DEFAULT/bind.txt
+madelink leap156 /etc/crypto-policies/back-ends/opensshserver.config -> /usr/share/crypto-policies/DEFAULT/opensshserver.txt
+made leap156 0644 root:root ecae097fb02a733ac98c03d7527fd923d5c9607c6a02feb5f0d388375f3e70dc /etc/crypto-policies/config
+asked ubuntu2404 httpd-directives 2219233a9444e68e7e17c15a8ba6108eb0265c1f44a778425ebda2578db42dbd sh /root/all_directives.sh apache2 /usr/lib/apache2/modules
+made rocky9 0644 root:root bd92d51992ff696d46f8485db21969f758d695cd5919637e1822ca5bcab65fd6 /etc/passwd
+made rocky9 0644 root:root 4ac275552b7be2e3c54f166d8f8fe440d9df1dfd6464979a6a12eed716af854e /etc/group
+made rocky9 0644 root:root e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/subuid
+made rocky9 0644 root:root e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/subgid
+made rocky9 0644 root:root c1cc473688f64942669ee7eb72b262103db75498d9236356bdf25289828f5b46 /etc/nsswitch.conf
+made rocky9 0644 root:root c1cc473688f64942669ee7eb72b262103db75498d9236356bdf25289828f5b46 /etc/authselect/user-nsswitch.conf
+madelink rocky9 /etc/crypto-policies/back-ends/bind.config -> /usr/share/crypto-policies/DEFAULT/bind.txt
+madelink rocky9 /etc/crypto-policies/back-ends/opensshserver.config -> /usr/share/crypto-policies/DEFAULT/opensshserver.txt
+made rocky9 0644 root:root ecae097fb02a733ac98c03d7527fd923d5c9607c6a02feb5f0d388375f3e70dc /etc/crypto-policies/config
+made rocky9 0644 root:root ecae097fb02a733ac98c03d7527fd923d5c9607c6a02feb5f0d388375f3e70dc /etc/crypto-policies/state/current
+made rocky9 0644 root:root 3919a3c8d693001f4946833803c10ae819d8b9f5663985705be5dc0dd282d5ed /etc/selinux/config
+madelink rocky9 /etc/sysconfig/selinux -> ../selinux/config
+made rocky9 0644 root:root 66358769c1dab6697042a1078227ae6b6051b02828253e5d5536b533e0fd4f06 /etc/selinux/targeted/contexts/files/file_contexts
+made rocky9 0644 root:root 2a840e26d12f739cedf882b07af18c74a6d2753cfdbfe1c922042f83a4681bf8 /etc/selinux/targeted/contexts/files/file_contexts.homedirs
+asked rocky9 httpd-directives c53c9b65bf08407875062010511fe1405856ff6550245b429a43a411dbdc42e6 sh /root/all_directives.sh httpd /usr/lib64/httpd/modules
+asked rocky9 semanage-port a620143d122cac49a161bb694798c50156253bc2a8acc490e70f5e11b0bf3628 semanage port -l
+asked rocky9 semanage-boolean 29c193b62cf4ae1ee8c830dc46c51ac954000d253a9ff4e9706f075e723d77dc semanage boolean -l
+asked rocky9 policy c6da383d2b518ca1089c765cbbb8c4c8fd150979f4db8e29cab2d1c1c3bc898f sesearch, seinfo: httpd_t sshd_t named_t mysqld_t crond_t sssd_t
