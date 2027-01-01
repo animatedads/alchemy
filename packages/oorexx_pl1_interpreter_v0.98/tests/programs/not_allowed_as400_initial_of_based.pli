@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/* INITIAL of BASED: accepted without a word up to v0.94 */
+ M: PROCEDURE OPTIONS(MAIN);
+ DECLARE X FIXED BINARY(15) BASED(Q) INITIAL(1), Q POINTER; PUT SKIP EDIT('x')(A);
+ END M;

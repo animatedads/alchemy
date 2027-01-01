@@ -1,0 +1,4 @@
+/* the subscript of += is worked out once, its function called once */
+ M: PROC OPTIONS(MAIN);
+ DCL (A(3), N) FIXED BIN(31) INIT(0); A = 0; A(F(1)) += 5; A(F(2)) -= F(0); PUT LIST(A, N); F: PROC(X) RETURNS(FIXED BIN(31)); DCL X FIXED BIN(31); N = N + 1; RETURN(X + 1); END F;
+ END M;

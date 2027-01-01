@@ -1,0 +1,8 @@
+ /*# expect: REFUSE SUBSCRIPT */
+ T: PROC OPTIONS(MAIN);
+   DCL A(10) FIXED BIN(15);
+   DCL I FIXED BIN(15);
+   DO I = 1 TO 11;
+     A(I) = I;
+   END;
+ END T;
