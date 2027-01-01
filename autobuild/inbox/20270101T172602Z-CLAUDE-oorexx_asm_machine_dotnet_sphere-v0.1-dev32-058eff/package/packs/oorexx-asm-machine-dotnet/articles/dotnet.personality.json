@@ -1,0 +1,87 @@
+{
+ "kind": "article",
+ "id": "dotnet.personality",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev32",
+ "title": "Four classes of behaviour, and the runtime personality: what the standard leaves open is measured, not refused",
+ "section": "architecture",
+ "summary": "Every behaviour of the chip is in one of four classes. Exact: one answer, and the chip gives what the reference runtime gives (arithmetic, the text of numbers, exceptions, collections, shifts, the name of an enum value). Personality-dependent: each .NET runtime lays it down and they differ; the chip gives what the runtime it is run as gives. Permitted variation: several answers are valid and the chip gives one, said in the documents (Array.Empty<T>() is a new array each time; the time a beforefieldinit initializer runs). Unimplemented: not written yet, refused by name with NOT_MODELLED. That the standard leaves something open is no reason to refuse it. A program is run as a .NET runtime, CilProgram~runtime, the major version 8, 9, 10 or 11: without a choice the one the assembly was made for (the AssemblyRef of System.Runtime), and .NET 8 for source. The choice: rexx cil.rex run p.dll --runtime 11; .DotNetMachines~runtime = 11 for every machine made after; the last argument of runProgram; machine~program~runtime = 11. runProgram journals it: r['runtime'] is net8-x64, net9, net10 or net11. What depends on it is a cast of a float to an integer that cannot hold it (III.3.27 leaves it open). Measured: .NET 8 on x64 gives what the processor gives (int and long the smallest number, also for NaN; uint the low half of the long; ulong by way of the long; the small types the low bytes of the int). .NET 9 and 10: int, uint, long and ulong stop at their ends and NaN is 0; the small types are the low bytes of that int. .NET 11: every integer type stops at its ends. From 0.1-dev9 a second thing depends on it: the NaN of MathF.Log and MathF.Log2 below zero (without the sign bit on .NET 8 and 9, with it on 10 and 11). And the class Permitted variation has its largest member: the last bit of Math.Pow, Sin, Log and the like, where the chip gives the correctly rounded result (article dotnet.math). From 0.1-dev10 a third: a double or a float made a decimal, and a decimal made a double (.NET 8 to 10 one way, .NET 11 another; article dotnet.decimal). From 0.1-dev11 a fourth: a NaN added to a date (AddDays and its kin) throws on .NET 8 and gives the date back on .NET 9 to 11, because the runtime casts it (article dotnet.time). From 0.1-dev12 a fifth: the number CompareOrdinal gives for a longer text against its own beginning (article dotnet.strings). From 0.1-dev13 a sixth: the FullName of a generic type names the version of the runtime (article dotnet.types). A shift by the width or more is Exact: all four runtimes take the amount modulo the width. The four classes came from a note of ChatGPT that Tom Dyer passed to this lane on 31 December 2026; until 0.1-dev7 these cases were refused.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "Before refusing what the standard leaves open: measure the runtimes. If they agree it is Exact; if they differ it hangs on CilProgram~runtime",
+  "NOT_MODELLED means only: not written yet. UNDEFINED_RESULT is not used",
+  "A rule for a runtime is written only after that runtime printed it: tests/assemblies/csharp11.net8, .net9, .net10, .net11",
+  "The personality of a run is journalled (runProgram: runtime), so a result can be traced to its rule",
+  "An unset class attribute of ooRexx gives its own name, not .nil: .DotNetMachines~runtime has a get method that sets .nil first",
+  "The runtimes were measured on Linux x64. .NET 8 on ARM gives other casts (it stops at the ends); the personality net8-x64 says x64 in its name for that reason"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp11.dll --runtime 8",
+  "rexx cil.rex run tests/assemblies/csharp11.dll --runtime 11",
+  ".DotNetMachines~runtime = 9     -- every machine made after this line; .nil puts it back",
+  "r=.DotNetMachines~runProgram(bytes,arguments,input,limit,path,11); say r['runtime']",
+  "say machine~program~runtime machine~program~castRule machine~program~personality",
+  "rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 11     -- the whole comparison against the runtime 11 of ROOT"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/src/CilCore.cls",
+   "sha256": "eff85be1bf44c804d5f75ce08b46a1b72c778f05f4155e2b001391c062cdb3ec",
+   "claim": "CilProgram~runtime, castRule, personality; enumSorted and introSort"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/src/CilCpu.cls",
+   "sha256": "0ea39b24183812bdfab3836c733405bdfe13c28e20ef7aabc580ed68fe45606d",
+   "claim": "floatToInteger, castOutside, op_shift"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/src/DotNetMachines.cls",
+   "sha256": "3d3a278bca9cab0bdc7e3135321f17bec596c68b19e19f180e9db5ebaf3b5dbf",
+   "claim": "the class setting runtime; runProgram journals it"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/src/CilImage.cls",
+   "sha256": "b5549cf7de7a44e799dd8945c627b14275181247e78124b6842a023419553585",
+   "claim": "the runtime an assembly was made for"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp11.cs",
+   "sha256": "409e23f5f784ea89222cfd0fc7409679d344b64fdde0e4ff90540afea425f4d6",
+   "claim": "70 values cast to 11 integer types"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp11.net8",
+   "sha256": "a5af230fd9e8c85bb84a19a68c52710b8260a154e63e8cb6fdc3b21cf2532ed8",
+   "claim": "what .NET 8.0.34 printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp11.net9",
+   "sha256": "566e7fcacab12d4d1f2642c27cbdb19cac013751ce4a69b80284639b3585040f",
+   "claim": "what .NET 9.0.23 printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp11.net10",
+   "sha256": "566e7fcacab12d4d1f2642c27cbdb19cac013751ce4a69b80284639b3585040f",
+   "claim": "what .NET 10.0.16 printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp11.net11",
+   "sha256": "683f281255b6a2e26f3fa478206d29586667b895f254e1963fd42b9ed264fcd5",
+   "claim": "what .NET 11.0.1 printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/assemblies/csharp12.cs",
+   "sha256": "bfa1fbfc71c9a429147ceda1df2808e498e1e11e799650825d2844d8a09945d9",
+   "claim": "47 enums with names that share values"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev32/tests/witness/real_dotnet.rex",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc",
+   "claim": "the comparison, one runtime at a time"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev32: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 10 on the session for a host, 12000 random formats, 16000 random dates, 23 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev17; witness on .NET 8: 0 unexplained; 26 defects planted, all caught; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
