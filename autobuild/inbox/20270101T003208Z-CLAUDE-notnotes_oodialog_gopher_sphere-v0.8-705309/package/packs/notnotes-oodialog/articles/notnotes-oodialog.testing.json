@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.testing",
+ "version": "0.8",
+ "sphere": "notnotes-oodialog",
+ "title": "How it is tested, the results of 0.1-dev11, and the traps met",
+ "summary": "tests/run_tests.rex takes everything from the shipped notNotes.rxa. Without a screen: t01_model 61, t04_signin 57, t06_design 51, t07_desk 24, t10_ask 29, t12_share 37, t15_chart 15 checks, passed on native Linux ooRexx 5.4.0 and ooRexx/WASM 5.3.0. On ooDialog/WASM in Chromium: t02_ui, t03_sites, t05_signin, t08_studio, t13_devices, t14_join at 412 by 800, t09_wide at 1280 by 860, passed. Over a socket: t16_wire, 19 checks, on native ooRexx 5.4 only. In windows: the same seven step files and t17_exchange, played by tests/DesktopPlayer.cls with the system mouse and keys (java.awt.Robot) on the folder of tools/build_desktop.rex, and t11_javakeys, 9 checks, passed. Autobuild runs the six without a screen natively. Not tested: a phone, native views, Qt6, Windows, a desktop somebody sits at.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The page's runner stops a test after 30 seconds: split it, or use fewer password rounds (NotNotesPasswordBook~new(file, 2)).",
+  "Never name a dialog's method show, move or edit's like: they are ooDialog's own (a dialog whose show was overridden stayed hidden).",
+  "Wait for something the new screen alone has (a column's heading), not for a text the old one had too.",
+  "time(T) has ten digits: numeric digits 20 where it is read back (datatype W is false otherwise).",
+  "time(E) set in a caller goes on in an internal routine: the figures are sums, not steps.",
+  "A class method locks its class: two activities in one program that use class methods of one class wait for each other. Write ::method x class unguarded.",
+  "BSF: machine~init and player~start reach ooRexx, not Java. Use bsf.invoke.",
+  "Without a window manager a click just after a window opened is sometimes lost.",
+  "list-view events: SELECTCHANGED; combo and list boxes: SELCHANGE.",
+  "raise syntax 93.900 adds a full stop to its message: take the sentence from the condition's additional.",
+  "call void cannot take a message with arguments: write the message as an instruction."
+ ],
+ "procedure": [
+  "rexx tests/run_tests.rex : without a screen.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR : everything.",
+  "rexx tests/run_tests.rex OODIALOG_WASM_DIR t09_wide : one screen test.",
+  "rexx tests/run_tests.rex desktop FOLDER : the screen tests in desktop windows; needs a display with a window manager."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev11",
+   "sha256": "178e92c07f8f2f2a690895b75834d00297889f0793a1c800f4dcb237bcd3d3c3",
+   "member": "tests/run_tests.rex",
+   "claim": "The runner."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev11",
+   "sha256": "ea4e015e1253545174e08bf8e7701fe64e306618496606767aee33e4c116f90a",
+   "member": "tests/t08_studio.steps",
+   "claim": "An application made on the phone."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev11",
+   "sha256": "7df6f3e725ddbda2e81a7e8fa5b2ae8a422a8c2f4c7329e2756161e4b5e0440d",
+   "member": "tests/t09_wide.steps",
+   "claim": "The desktop."
+  }
+ ]
+}
