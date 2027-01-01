@@ -1,0 +1,30 @@
+# t18_larger: the desktop window made larger, and a view that is added up.  Desktop windows only.  Coding: Claude (Opus 5.6).
+viewport 1280 860
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Purchase Requests
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-lv >> text=Build server
+click .ood-lv >> text=Build server
+sleep 800
+expect document.querySelector('.ood-dlg textarea').value.includes('Amount: 4200') ==> True
+wait .ood-static >> text=2 documents on PHONE. Amount in all: 4
+larger 1300 860
+shot nn_50_larger
+click .ood-lv >> text=Build server
+sleep 800
+expect document.querySelector('.ood-dlg textarea').value.includes('Amount: 4200') ==> True
+larger 500 300
+shot nn_51_smallest
+click .ood-dlg >> nth=0 >> button >> text=Close
