@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# input: line_items.in */
+ /* A without a width and L take the rest of the line, V looks at it; SKIP(0) on a file without PRINT is SKIP(1) */
+ M: PROC OPTIONS(MAIN);
+ DCL (S, U) CHAR(80) VAR, O FILE STREAM OUTPUT;
+ OPEN FILE(O) LINESIZE(20);
+ GET EDIT(S)(L); PUT SKIP LIST(TRIM(S));
+ GET EDIT(S, U)(V, A(3)); PUT SKIP LIST(TRIM(S), U);
+ GET EDIT(S)(A); PUT SKIP LIST(TRIM(S));
+ PUT SKIP EDIT('AB', 'CD', 'EF')(A, L, A);
+ PUT FILE(O) EDIT('ONE')(A); PUT FILE(O) SKIP(0) EDIT('TWO')(A);
+ END M;

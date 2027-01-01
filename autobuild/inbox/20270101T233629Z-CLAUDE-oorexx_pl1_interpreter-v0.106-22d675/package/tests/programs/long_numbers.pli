@@ -1,0 +1,34 @@
+/* numbers in arrays of digits: e to 60 places, 40 factorial, and the odd places of Pascal's triangle; */
+/* the answers were worked out by a program in another language before the run                          */
+ LONG: PROC OPTIONS(MAIN);
+   DCL PLACES FIXED BIN(31) VALUE(70), SUM(0:70) FIXED BIN(31) INIT((*) 0), TERM(0:70) FIXED BIN(31) INIT((*) 0);
+   DCL (I, K, CARRY, REST, TOP) FIXED BIN(31), PRODUCT(60) FIXED DEC(5) INIT((*) 0), TEXT CHAR(80) VARYING;
+   DCL ROW(0:7) BIT(1), ZERO BIT(1);
+   SUM(0) = 1; TERM(0) = 1;
+   DO K = 1 BY 1 UNTIL(ZERO);
+     REST = 0; ZERO = '1'B;
+     DO I = 0 TO PLACES;                                  /* TERM = TERM / K */
+       REST = REST * 10 + TERM(I); TERM(I) = DIVIDE(REST, K, 31, 0); REST = MOD(REST, K);
+       IF TERM(I) ^= 0 THEN ZERO = '0'B;
+     END;
+     CARRY = 0;
+     DO I = PLACES TO 0 BY -1;                            /* SUM = SUM + TERM */
+       CARRY = CARRY + SUM(I) + TERM(I); SUM(I) = MOD(CARRY, 10); CARRY = CARRY / 10;
+     END;
+   END;
+   TEXT = 'E = ' || TRIM(SUM(0)) || '.';
+   DO I = 1 TO 60; TEXT = TEXT || TRIM(SUM(I)); END;
+   PUT SKIP LIST(TEXT);
+   PRODUCT(1) = 1; TOP = 1;
+   DO K = 2 TO 40;
+     CARRY = 0;
+     DO I = 1 TO TOP; CARRY = CARRY + PRODUCT(I) * K; PRODUCT(I) = MOD(CARRY, 10); CARRY = DIVIDE(CARRY, 10, 31, 0); END;
+     DO WHILE(CARRY > 0); TOP = TOP + 1; PRODUCT(TOP) = MOD(CARRY, 10); CARRY = DIVIDE(CARRY, 10, 31, 0); END;
+   END;
+   TEXT = '40! = '; DO I = TOP TO 1 BY -1; TEXT ||= TRIM(PRODUCT(I)); END; PUT SKIP LIST(TEXT);
+   ROW = '0'B; ROW(0) = '1'B;
+   DO K = 0 TO 7;
+     TEXT = ''; DO I = 0 TO K; TEXT ||= TRANSLATE(CHAR(ROW(I)), '*.', '10'); END; PUT SKIP LIST(TEXT);
+     DO I = 7 TO 1 BY -1; ROW(I) = BOOL(ROW(I), ROW(I - 1), '0110'B); END;
+   END;
+ END LONG;

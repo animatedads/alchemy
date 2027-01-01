@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /* a BIT string of a UNION member that begins in the second byte of its run of bits is stored through to the other member */
+ U: PROC OPTIONS(MAIN);
+ DCL 1 X UNION, 2 C CHAR(4) INIT('ABCD'), 2 B, 3 B1 BIT(3), 3 B2 BIT(9), 3 B3 BIT(6), 3 B4 BIT(14);
+ PUT LIST(HEX(C), B1, B2, B3, B4);
+ B3 = '111111'B; PUT SKIP LIST(HEX(C)); B4 = '1'B; PUT SKIP LIST(HEX(C)); B2 = ''B; PUT SKIP LIST(HEX(C)); B1 = '010'B; PUT SKIP LIST(HEX(C), B1, B2, B3, B4);
+ END U;

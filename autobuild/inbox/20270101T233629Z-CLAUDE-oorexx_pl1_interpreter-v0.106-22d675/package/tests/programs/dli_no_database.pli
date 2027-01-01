@@ -1,0 +1,5 @@
+/*# expect: REFUSE DLI */
+/*# says: none were given */
+ M: PROC OPTIONS(MAIN); DCL P POINTER, PLITDLI ENTRY EXTERNAL, IO CHAR(40);
+ P = NULL(); CALL PLITDLI(3, 'GN  ', P, IO);
+ END M;

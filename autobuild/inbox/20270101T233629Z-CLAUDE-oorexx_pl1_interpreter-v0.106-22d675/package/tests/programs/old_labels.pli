@@ -1,0 +1,40 @@
+ /*# flavour: zos */
+ /*# input: old_labels.txt */
+ LABELS: PROC OPTIONS (MAIN);
+ DCL 1 LINES (4), 2 LEFT CHAR (24), 2 RIGHT CHAR (24),
+     1 IN, 2 NAME CHAR (20), 2 STREET CHAR (20), 2 TOWN CHAR (20),
+     OUTF FILE RECORD OUTPUT, 1 OREC BASED (Q), 2 KEY CHAR (8), 2 LEN FIXED DEC (3), 2 FLAGS BIT (8), 2 TOWN CHAR (8), Q PTR,
+     FLIP CHAR (24) VARYING, (I, K, SIDE, N) FIXED BIN INIT (0), EOF BIT (1) INIT ('0'B),
+     1 KEYP, 2 K1 CHAR (4), 2 K2 CHAR (2), 2 K3 PIC '99', CARD CHAR (60),
+     VOWELS CHAR (5) INIT ('AEIOU'), W CHAR (24) VAR;
+ ON ENDFILE (SYSIN) EOF = '1'B;
+ LINES = '';
+ GET EDIT (CARD) (COLUMN (1), A (60));
+ DO WHILE (¬EOF);
+    STRING (IN) = CARD;
+    N = N + 1;
+    K = INDEX (NAME, ',');
+    IF K = 0 THEN FLIP = SUBSTR (NAME, 1, INDEX (NAME || ' ', ' ') - 1);
+    ELSE DO;
+       W = SUBSTR (NAME, K + 2);
+       DO I = LENGTH (W) TO 1 BY -1 WHILE (SUBSTR (W, I, 1) = ' ');  END;
+       FLIP = SUBSTR (W, 1, I) || ' ' || SUBSTR (NAME, 1, K - 1);
+       END;
+    SIDE = MOD (N - 1, 2);
+    IF SIDE = 0 THEN DO;  LEFT (1) = FLIP;  LEFT (2) = STREET;  LEFT (3) = IN.TOWN;  END;
+    ELSE DO;  RIGHT (1) = FLIP;  RIGHT (2) = STREET;  RIGHT (3) = IN.TOWN;  CALL PRINT;  END;
+    LOCATE OREC FILE (OUTF) SET (Q);
+    K1 = TRANSLATE (NAME, ' ', ',''');  K2 = IN.TOWN;  K3 = N;
+    KEY = STRING (KEYP);  LEN = LENGTH (FLIP);  OREC.TOWN = IN.TOWN;
+    FLAGS = '0'B;
+    DO I = 1 TO 5;  IF INDEX (IN.TOWN, SUBSTR (VOWELS, I, 1)) > 0 THEN SUBSTR (FLAGS, I, 1) = '1'B;  END;
+    PUT SKIP LIST (KEY, LEN, FLAGS, VERIFY (STREET, '0123456789'));
+    GET EDIT (CARD) (COLUMN (1), A (60));
+    END;
+ IF SIDE = 0 THEN CALL PRINT;
+ CLOSE FILE (OUTF);
+ PRINT: PROC;
+    PUT SKIP EDIT ((LINES (I) DO I = 1 TO 4)) (SKIP, 2 A);
+    LINES = '';
+    END PRINT;
+ END LABELS;
