@@ -329,7 +329,7 @@ sslStepFailure:
   use strict arg object
   owner~entered
   signal on syntax name closeFailure
-  if object<>.nil then if \object~closed then object~close
+  if object\==.nil then if object~hasMethod("closed") & object~hasMethod("close") then if \object~closed then object~close
   owner~left
   return .nil
 closeFailure:
@@ -405,6 +405,8 @@ closeLibFailure:
 ::method init
   expose config tls bio err h2 method ctx opensslVersion providerPath gate closed
   use strict arg config
+  /* All cleanup-visible fields must be valid even if init fails. */
+  tls=.nil; bio=.nil; err=.nil; h2=.nil; method=.nil; ctx=.nil; closed=.false
   config~validate
   gate=.ApiTlsNativeGate~new
   bridge=config~bridgeDirectory
@@ -415,9 +417,7 @@ closeLibFailure:
   if config~httpVersionPolicy<>"HTTP1_ONLY" then do
     h2File=config~h2BridgeFile
     if h2File="" then h2File=bridge || "/api_h2.bridge.json"
-    signal on syntax name h2Unavailable
-    h2=.ApiTlsForeignLibrary~new(.foreign~load(h2File),gate)
-    signal off syntax
+    h2=self~loadH2(h2File,gate)
   end
   providerPath=tls~providerPath; opensslVersion=err~openssl_version(0)
   if tls~threadingMode<>"thread-safe" | bio~threadingMode<>"thread-safe" | err~threadingMode<>"thread-safe" then raise syntax 88.900 array("OpenSSL Foreign Runtime bridges must be thread-safe")
@@ -439,11 +439,16 @@ closeLibFailure:
   else ignored=tls~ctx_set_verify(ctx,0,.nil)
   closed=.false
   return
+::method loadH2 private
+  expose config
+  use strict arg h2File,gate
+  /* A missing optional bridge must not skip the remaining TLS initialization. */
+  signal on syntax name h2Unavailable
+  return .ApiTlsForeignLibrary~new(.foreign~load(h2File),gate)
 h2Unavailable:
-  signal off syntax
-  h2=.nil
-  if config~httpVersionPolicy="HTTP2_REQUIRED" then raise syntax 88.900 array("HTTP/2 native bridge unavailable",condition("D"))
-  closed=.false
+  detail=condition("O")~message
+  if config~httpVersionPolicy="HTTP2_REQUIRED" then raise syntax 88.900 array("HTTP/2 native bridge unavailable",detail)
+  return .nil
 ::method tlsLibrary
   expose tls; return tls
 ::method bioLibrary
@@ -485,6 +490,7 @@ h2Unavailable:
 ::method init
   expose context tls bio h2 ssl socket rbio wbio buffer wireBuffer bufferSize host protocol cipher applicationProtocol lastError closed config
   use strict arg context,socket,host,config
+  ssl=.nil; rbio=.nil; wbio=.nil; buffer=.nil; wireBuffer=.nil; closed=.false; protocol=""
   tls=context~tlsLibrary; bio=context~bioLibrary; h2=context~h2Library; bufferSize=config~readChunkSize
   ssl=tls~ssl_new(context~sslContext)
   if ssl==.nil then raise syntax 88.900 array("SSL_new returned null",context~errorText)
@@ -626,8 +632,8 @@ h2Unavailable:
     if wbio<>.nil then do; bio~closeObject(wbio); wbio=.nil; end
     tls~closeObject(ssl); ssl=.nil
   end
-  if buffer<>.nil then do; if \buffer~closed then buffer~close; buffer=.nil; end
-  if wireBuffer<>.nil then do; if \wireBuffer~closed then wireBuffer~close; wireBuffer=.nil; end
+  if buffer<>.nil then do; if buffer~hasMethod("closed") & buffer~hasMethod("close") then if \buffer~closed then buffer~close; buffer=.nil; end
+  if wireBuffer<>.nil then do; if wireBuffer~hasMethod("closed") & wireBuffer~hasMethod("close") then if \wireBuffer~closed then wireBuffer~close; wireBuffer=.nil; end
 ::method uninit
   self~close
 
@@ -694,6 +700,7 @@ h2Unavailable:
 ::method init
   expose config tlsContext socketConnector
   use strict arg configArg, socketConnectorArg=.nil
+  tlsContext=.nil
   config=configArg~validate
   if socketConnectorArg=.nil then socketConnector=.ApiRxSockConnector~new
   else socketConnector=socketConnectorArg

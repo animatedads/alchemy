@@ -16,3 +16,21 @@ PASS TLS HOSTNAME MISMATCH FAILS CLOSED
 PASS HTTP/2 ALPN NGHTTP2 REDIRECT POLICY
 
 Native HTTP/2 uses libnghttp2 for framing/HPACK and OpenSSL ALPN through the existing Foreign Runtime/RxSock TLS path. HTTP/2 support is bounded synchronous request/response; multiplexed pooled connections remain out of scope.
+
+2026-12-22 — REQ-00014077 (Muse), NEGOTIATE without H2:
+Runtime: ooRexx 5.3.0 r13938 (supplied amd64 DEB)
+DEB SHA256: 5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94
+Foreign Runtime: v0.22.6, archive SHA256 25a7b258b7920c355b96f19807515d6fb6e419687714396589b054a7029ab465
+Baseline source Git blob de344afe9ae3c178780714343f8e708d2461d342:
+  FAIL 97.1: Object "CTX" does not understand message "CLOSED" (rc 159)
+  Independent context-only probe: FAIL TLS context not allocated (rc 3)
+Patched:
+  PASS rexxc ApiHttpTransport.cls (rc 0)
+  PASS tests/run_negotiate_missing_h2.sh (rc 0): real localhost TLS, SNI/hostname
+  verification, server advertises h2/http1.1; h2 bridge manifest absent; two
+  successful HTTP/1.1 requests; hostname mismatch refused; idempotent cleanup;
+  HTTP2_REQUIRED missing bridge refused. Real Foreign Runtime/OpenSSL, not a stub.
+  PASS test_core.rex, test_http_parser.rex, test_https_transport.rex,
+  test_tls_identity.rex (each rc 0; refreshed local TLS certificate).
+  HTTP/2 redirect suite NOT QUALIFIED here: Python h2 dependency unavailable.
+  Live RexxLA endpoint and estate emulator NOT RUN.
