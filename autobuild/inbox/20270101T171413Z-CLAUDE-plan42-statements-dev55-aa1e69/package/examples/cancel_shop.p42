@@ -1,0 +1,58 @@
+Make me a class product in the package shop.
+A product has a name, a price and a stock.
+The name is text from 1 to 40 letters.
+The price is a number from 0 to 500 with 2 decimal places.
+The stock is a number from 0 to 1000 with 0 decimal places.
+A new product starts with a stock of 0.
+The quantity is a number from 1 to 99 with 0 decimal places.
+I can restock a product. The stock goes up by the quantity. Call it restock.
+I can sell a product. The stock goes down by the quantity. Call it sell.
+The stock must not go under 0.
+I keep a list of products.
+I can add a product to the list. I can change a product in the list.
+The list is kept. The title of the screen is Products. The screen shows the list of products.
+Make me a class customer in the package shop.
+A customer has a full name, an email and a standing.
+The full name is text from 1 to 40 letters.
+The email is text from 3 to 60 letters.
+The standing is one of good and blocked.
+A new customer starts with a standing of good.
+I can block a customer. The standing becomes blocked. Call it block.
+I can unblock a customer. The standing becomes good. Call it unblock.
+I keep a list of customers.
+I can add a customer to the list. I can change a customer in the list. I can close a customer in the list.
+The list is kept. The title of the screen is Customers. The screen shows the list of customers.
+The screen shows how many orders a customer has.
+Make me a class order in the package shop.
+An order has a note and a state.
+The note is text from 0 to 100 letters.
+The state is one of placed, paid, sent and cancelled.
+A new order starts with a state of placed.
+I can pay an order. The state becomes paid. Call it pay.
+I can send an order. The state becomes sent. Call it send.
+In a send the state must be paid.
+I can cancel an order. The state becomes cancelled. Call it cancel.
+In a cancel the state must not be sent.
+I keep a list of orders.
+I can add an order to the list.
+The newest order comes first.
+The list is kept. The title of the screen is Orders. The screen shows the list of orders.
+An order belongs to a customer.
+In a new order the standing of the customer must be good.
+An order contains several products, each with a quantity and a price.
+The value is the quantity times the price.
+When I add an order product I sell the product with the quantity.
+In a new order product the state of the order must be placed.
+When I cancel an order I restock the product of each order product with the quantity.
+The screen shows the total of the value of the order products an order has.
+The app needs a log on.
+The accounts are kept in the database.
+A customer logs on with the email and a password.
+A customer can sign up.
+Customers can only see their own orders.
+A customer can see the products.
+A customer can add and cancel an order.
+Only the shop owner can add, change and restock the products.
+Only the shop owner can block and unblock a customer.
+Only the shop owner and staff can pay and send an order.
+A customer sees only the products where the stock is 5.
