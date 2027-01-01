@@ -1,0 +1,8 @@
+# The administration server of an AS/400 (oorexx_steel_cage v0.1-dev10), asked with curl from a Linux machine behind the router
+switch   CORE
+vlan     10  SHOP
+vlan     20  DATA
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     CageMachines.cls
+as400    PROD    10.0.20.10 vlan 20 port 3
+linux    DEV     10.0.10.41 vlan 10 port 4
