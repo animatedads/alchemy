@@ -1,0 +1,148 @@
+[
+ {
+  "tool": "effects.security",
+  "arguments": {
+   "request": "{\"actions\":[{\"id\":\"buy\",\"does\":\"PURCHASE\",\"details\":{\"AMOUNT\":20000,\"PAID_WITH\":\"STORED_CARD\"}},{\"id\":\"phone\",\"does\":\"CHANGE_PHONE\"},{\"id\":\"ask\",\"does\":\"READ_BOOKING\"}],\"findings\":[{\"id\":\"jump\",\"what\":\"PLACE_JUMP\",\"state\":\"CONCERN\",\"confidence\":95},{\"id\":\"login\",\"what\":\"PASSWORD_RIGHT\",\"state\":\"SUPPORT\"},{\"id\":\"device\",\"what\":\"NEW_DEVICE\",\"state\":\"UNKNOWN\"}],\"rules\":[{\"id\":\"large\",\"about\":\"PURCHASE\",\"then\":\"HOLD\",\"findings\":[{\"what\":\"PLACE_JUMP\",\"atLeast\":80}],\"details\":[{\"name\":\"AMOUNT\",\"atLeast\":5000}],\"unless\":[{\"what\":\"TRAVEL_CONFIRMED\",\"state\":\"SUPPORT\"}],\"require\":[\"CONFIRM_BY_KNOWN_CHANNEL\"],\"reason\":\"Large sums only when it is surely the customer.\"},{\"id\":\"phone\",\"about\":\"CHANGE_PHONE\",\"then\":\"HOLD\",\"findings\":[{\"what\":\"NEW_DEVICE\"}],\"require\":[\"USE_OLD_PHONE\"]},{\"id\":\"reading\",\"about\":\"READ_BOOKING\",\"then\":\"ALLOW\"}]}"
+  },
+  "answer": {
+   "actions": [
+    {
+     "because": [
+      {
+       "findings": [
+        "jump"
+       ],
+       "reason": "Large sums only when it is surely the customer.",
+       "rule": "large",
+       "says": "HOLD"
+      }
+     ],
+     "does": "PURCHASE",
+     "id": "buy",
+     "inWords": "A very serious concern: stop until a person has decided.",
+     "modelStatus": "HOLD",
+     "open": [],
+     "require": [
+      "CONFIRM_BY_KNOWN_CHANNEL"
+     ],
+     "status": "HOLD"
+    },
+    {
+     "because": [],
+     "changedBecause": "A stricter rule could not be settled. See open.",
+     "does": "CHANGE_PHONE",
+     "id": "phone",
+     "inWords": "The rules that you sent do not settle it. A person must look at it.",
+     "modelStatus": "ALLOW",
+     "open": [
+      {
+       "missing": [
+        "whether device is so: NEW_DEVICE"
+       ],
+       "rule": "phone",
+       "wouldSay": "HOLD"
+      }
+     ],
+     "require": [],
+     "status": "REVIEW_REQUIRED"
+    },
+    {
+     "because": [
+      {
+       "findings": [],
+       "rule": "reading",
+       "says": "ALLOW"
+      }
+     ],
+     "does": "READ_BOOKING",
+     "id": "ask",
+     "inWords": "A rule of yours is about this, and none stands against it with what was given. That is no proof that all is well.",
+     "modelStatus": "ALLOW",
+     "open": [],
+     "require": [],
+     "status": "ALLOW"
+    }
+   ],
+   "at": "2027-01-01T11:49:09Z",
+   "detailsNotUsed": [
+    "PAID_WITH"
+   ],
+   "findingsNotGiven": [
+    "TRAVEL_CONFIRMED"
+   ],
+   "findingsNotUsed": [
+    "login"
+   ],
+   "findingsOutOfTime": [],
+   "inWords": "A very serious concern: stop until a person has decided.",
+   "mark": "E-3832A0B11CD45CCB7AA64EDC",
+   "model": {
+    "by": "ChatGPT",
+    "corrected": "Claude",
+    "door": "0.1-dev8",
+    "name": "security.effect/0.15"
+   },
+   "note": "These are the rules that you sent, applied to one action at a time. This says nothing about the person. Somebody who is held back must be able to reach a human.",
+   "question": "security",
+   "status": "HOLD",
+   "strictest": "buy"
+  }
+ },
+ {
+  "tool": "effects.security",
+  "arguments": {
+   "request": "{\"actions\": [{\"id\": \"buy\", \"does\": \"PURCHASE\", \"details\": {\"AMOUNT\": 20000, \"PAID_WITH\": \"STORED_CARD\"}}, {\"id\": \"phone\", \"does\": \"CHANGE_PHONE\"}, {\"id\": \"ask\", \"does\": \"READ_BOOKING\"}], \"findings\": [{\"id\": \"jump\", \"what\": \"PLACE_JUMP\", \"state\": \"CONCERN\", \"confidence\": 95}, {\"id\": \"login\", \"what\": \"PASSWORD_RIGHT\", \"state\": \"SUPPORT\"}, {\"id\": \"device\", \"what\": \"NEW_DEVICE\", \"state\": \"UNKNOWN\"}], \"rules\": []}"
+  },
+  "answer": {
+   "invalid": [
+    {
+     "field": "rules",
+     "problem": "must have 1 to 60 entries"
+    }
+   ],
+   "status": "INVALID"
+  }
+ },
+ {
+  "tool": "effects.security",
+  "arguments": {
+   "request": "{\"actions\": [{\"does\": \"NOSUCH\"}], \"findings\": [{\"id\": \"jump\", \"what\": \"PLACE_JUMP\", \"state\": \"CONCERN\", \"confidence\": 95}, {\"id\": \"login\", \"what\": \"PASSWORD_RIGHT\", \"state\": \"SUPPORT\"}, {\"id\": \"device\", \"what\": \"NEW_DEVICE\", \"state\": \"UNKNOWN\"}], \"rules\": [{\"id\": \"large\", \"about\": \"PURCHASE\", \"then\": \"HOLD\", \"findings\": [{\"what\": \"PLACE_JUMP\", \"atLeast\": 80}], \"details\": [{\"name\": \"AMOUNT\", \"atLeast\": 5000}], \"unless\": [{\"what\": \"TRAVEL_CONFIRMED\", \"state\": \"SUPPORT\"}], \"require\": [\"CONFIRM_BY_KNOWN_CHANNEL\"], \"reason\": \"Large sums only when it is surely the customer.\"}, {\"id\": \"phone\", \"about\": \"CHANGE_PHONE\", \"then\": \"HOLD\", \"findings\": [{\"what\": \"NEW_DEVICE\"}], \"require\": [\"USE_OLD_PHONE\"]}, {\"id\": \"reading\", \"about\": \"READ_BOOKING\", \"then\": \"ALLOW\"}]}"
+  },
+  "answer": {
+   "actions": [
+    {
+     "because": [],
+     "changedBecause": "The model calls an action without any rule ALLOW.",
+     "does": "NOSUCH",
+     "id": "a1",
+     "inWords": "None of the rules that you sent is about this action. This is not a permission.",
+     "modelStatus": "ALLOW",
+     "open": [],
+     "require": [],
+     "status": "NO_RULE"
+    }
+   ],
+   "at": "2027-01-01T11:49:12Z",
+   "detailsNotUsed": [],
+   "findingsNotGiven": [],
+   "findingsNotUsed": [
+    "device",
+    "jump",
+    "login"
+   ],
+   "findingsOutOfTime": [],
+   "inWords": "None of the rules that you sent is about this action. This is not a permission.",
+   "mark": "E-8ED61560BA1E9E0A7872AD7E",
+   "model": {
+    "by": "ChatGPT",
+    "corrected": "Claude",
+    "door": "0.1-dev8",
+    "name": "security.effect/0.15"
+   },
+   "note": "These are the rules that you sent, applied to one action at a time. This says nothing about the person. Somebody who is held back must be able to reach a human.",
+   "question": "security",
+   "status": "NO_RULE",
+   "strictest": "a1"
+  }
+ }
+]

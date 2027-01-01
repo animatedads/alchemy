@@ -1,0 +1,629 @@
+[
+ {
+  "tool": "grounds.policy",
+  "arguments": {},
+  "answer": {
+   "inWords": "No policy is set. Until one is, no matter is kept. Set it with grounds.policy_put: keepDays (1 to 3650) and countFrom (FIRST_KEPT or LAST_CHANGE).",
+   "question": "policy",
+   "set": false,
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "grounds.matters",
+  "arguments": {},
+  "answer": {
+   "limit": 200,
+   "matters": [],
+   "question": "matters",
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "grounds.policy_put",
+  "arguments": {
+   "request": "{\"keepDays\": 90, \"countFrom\": \"LAST_CHANGE\"}"
+  },
+  "answer": {
+   "at": "2027-01-01T13:15:44Z",
+   "countFrom": "LAST_CHANGE",
+   "history": [
+    {
+     "at": "2027-01-01T13:15:44Z",
+     "countFrom": "LAST_CHANGE",
+     "keepDays": 90,
+     "version": 1
+    }
+   ],
+   "inWords": "A matter is kept for 90 days from the day of its last change. After that it is not given, and it is taken away at the next use of the journal.",
+   "keepDays": 90,
+   "question": "policy_put",
+   "set": true,
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "grounds.keep",
+  "arguments": {
+   "request": "{\"matter\": \"refund-4471\", \"claims\": [{\"id\": \"TOLD\", \"says\": \"The customer was told of the price rise before the renewal\", \"settleAt\": \"DOCUMENTARY\"}, {\"id\": \"USED\", \"says\": \"The customer used the service after the renewal\"}], \"evidence\": [{\"id\": \"E1\", \"claim\": \"TOLD\", \"kind\": \"SUPPORT\", \"class\": \"TESTIMONY\", \"source\": \"agent note of 3 March\"}, {\"id\": \"E2\", \"claim\": \"TOLD\", \"kind\": \"REBUT\", \"class\": \"TESTIMONY\", \"source\": \"mail of the customer of 9 March\"}, {\"id\": \"E3\", \"claim\": \"USED\", \"kind\": \"SUPPORT\", \"class\": \"DOCUMENTARY\", \"source\": \"usage log\"}], \"decisions\": [{\"id\": \"REFUSE\", \"says\": \"Refuse the refund\", \"restsOn\": [\"TOLD\", \"USED\"], \"needsSettled\": [\"TOLD\"]}]}"
+  },
+  "answer": {
+   "claims": [
+    {
+     "evidence": [
+      {
+       "id": "E1",
+       "state": "LIVE"
+      },
+      {
+       "id": "E2",
+       "state": "LIVE"
+      }
+     ],
+     "holds": "OPEN",
+     "id": "TOLD",
+     "ifNewer": "If one of these pieces is a newer record of the same matter that takes the place of an older one, send the newer piece with replaces naming the older. The older piece then leaves the count and stays on record.",
+     "inWords": "Evidence of the same class speaks for and against. The claim may not be said either way. Ask for evidence of a higher class.",
+     "maySay": false,
+     "settled": false,
+     "status": "DISPUTED",
+     "strongestAgainst": "TESTIMONY",
+     "strongestFor": "TESTIMONY",
+     "wouldChange": [
+      {
+       "add": "SUPPORT",
+       "class": "DOCUMENTARY",
+       "gives": "SETTLED"
+      },
+      {
+       "add": "REBUT",
+       "class": "DOCUMENTARY",
+       "gives": "REBUTTED"
+      }
+     ]
+    },
+    {
+     "evidence": [
+      {
+       "id": "E3",
+       "state": "LIVE"
+      }
+     ],
+     "holds": "TRUE",
+     "id": "USED",
+     "inWords": "The strongest evidence speaks for the claim, and it is strong enough to say so. It is not settled.",
+     "maySay": true,
+     "settled": false,
+     "status": "SUPPORTED",
+     "strongestFor": "DOCUMENTARY",
+     "wouldChange": [
+      {
+       "add": "REBUT",
+       "class": "DOCUMENTARY",
+       "gives": "DISPUTED"
+      },
+      {
+       "add": "REBUT",
+       "class": "PROVENANCE",
+       "gives": "REBUTTED"
+      }
+     ]
+    }
+   ],
+   "classesAsGiven": "The class of each piece of evidence is the one that was sent. Nothing here checks a source.",
+   "decisions": [
+    {
+     "because": [
+      {
+       "on": "TOLD",
+       "why": "the claim is DISPUTED, and this decision needs it SETTLED"
+      }
+     ],
+     "id": "REFUSE",
+     "inWords": "At least one claim under the decision may not be said to be true. because names each one. Do not act on the decision before that is put right.",
+     "status": "FALLS"
+    }
+   ],
+   "kept": "Kept: the state as it was sent, with the words of the claims and the sources. grounds.forget takes all of it away.",
+   "keptUntil": "2027-04-01T13:15:45Z",
+   "mark": "G-82B9B622D36513EF5A0192A7",
+   "matter": "refund-4471",
+   "model": {
+    "by": "Claude (Opus 4.8) and ChatGPT",
+    "combiner": "ordinal-evidence-combiner/0.3.1",
+    "door": "0.1-dev12",
+    "name": "oorexx_reasoned_thought v0.2-dev7"
+   },
+   "noLikelihood": "No likelihood is worked out. A status says what the evidence that was given allows, by its class. It is not a chance that the claim is true.",
+   "question": "keep",
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "grounds.matters",
+  "arguments": {},
+  "answer": {
+   "limit": 200,
+   "matters": [
+    {
+     "changed": "2027-01-01T13:15:45Z",
+     "fall": 1,
+     "keptUntil": "2027-04-01T13:15:45Z",
+     "matter": "refund-4471",
+     "stand": 0,
+     "version": 1
+    }
+   ],
+   "question": "matters",
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "grounds.matter",
+  "arguments": {
+   "request": "{\"matter\": \"refund-4471\"}"
+  },
+  "answer": {
+   "changed": "2027-01-01T13:15:45Z",
+   "classesAsGiven": "The class of each piece of evidence is the one that was sent. Nothing here checks a source.",
+   "history": [
+    {
+     "at": "2027-01-01T13:15:45Z",
+     "claims": 2,
+     "decisions": 1,
+     "did": "KEPT",
+     "evidence": 3
+    }
+   ],
+   "keptUntil": "2027-04-01T13:15:45Z",
+   "matter": "refund-4471",
+   "model": {
+    "by": "Claude (Opus 4.8) and ChatGPT",
+    "combiner": "ordinal-evidence-combiner/0.3.1",
+    "door": "0.1-dev12",
+    "name": "oorexx_reasoned_thought v0.2-dev7"
+   },
+   "noLikelihood": "No likelihood is worked out. A status says what the evidence that was given allows, by its class. It is not a chance that the claim is true.",
+   "now": {
+    "claims": [
+     {
+      "evidence": [
+       {
+        "id": "E1",
+        "state": "LIVE"
+       },
+       {
+        "id": "E2",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "OPEN",
+      "id": "TOLD",
+      "ifNewer": "If one of these pieces is a newer record of the same matter that takes the place of an older one, send the newer piece with replaces naming the older. The older piece then leaves the count and stays on record.",
+      "inWords": "Evidence of the same class speaks for and against. The claim may not be said either way. Ask for evidence of a higher class.",
+      "maySay": false,
+      "settled": false,
+      "status": "DISPUTED",
+      "strongestAgainst": "TESTIMONY",
+      "strongestFor": "TESTIMONY",
+      "wouldChange": [
+       {
+        "add": "SUPPORT",
+        "class": "DOCUMENTARY",
+        "gives": "SETTLED"
+       },
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "REBUTTED"
+       }
+      ]
+     },
+     {
+      "evidence": [
+       {
+        "id": "E3",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "TRUE",
+      "id": "USED",
+      "inWords": "The strongest evidence speaks for the claim, and it is strong enough to say so. It is not settled.",
+      "maySay": true,
+      "settled": false,
+      "status": "SUPPORTED",
+      "strongestFor": "DOCUMENTARY",
+      "wouldChange": [
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "DISPUTED"
+       },
+       {
+        "add": "REBUT",
+        "class": "PROVENANCE",
+        "gives": "REBUTTED"
+       }
+      ]
+     }
+    ],
+    "decisions": [
+     {
+      "because": [
+       {
+        "on": "TOLD",
+        "why": "the claim is DISPUTED, and this decision needs it SETTLED"
+       }
+      ],
+      "id": "REFUSE",
+      "inWords": "At least one claim under the decision may not be said to be true. because names each one. Do not act on the decision before that is put right.",
+      "status": "FALLS"
+     }
+    ]
+   },
+   "question": "matter",
+   "state": {
+    "claims": [
+     {
+      "id": "TOLD",
+      "says": "The customer was told of the price rise before the renewal",
+      "settleAt": "DOCUMENTARY"
+     },
+     {
+      "id": "USED",
+      "says": "The customer used the service after the renewal"
+     }
+    ],
+    "decisions": [
+     {
+      "id": "REFUSE",
+      "needsSettled": [
+       "TOLD"
+      ],
+      "restsOn": [
+       "TOLD",
+       "USED"
+      ],
+      "says": "Refuse the refund"
+     }
+    ],
+    "evidence": [
+     {
+      "claim": "TOLD",
+      "class": "TESTIMONY",
+      "id": "E1",
+      "kind": "SUPPORT",
+      "source": "agent note of 3 March"
+     },
+     {
+      "claim": "TOLD",
+      "class": "TESTIMONY",
+      "id": "E2",
+      "kind": "REBUT",
+      "source": "mail of the customer of 9 March"
+     },
+     {
+      "claim": "USED",
+      "class": "DOCUMENTARY",
+      "id": "E3",
+      "kind": "SUPPORT",
+      "source": "usage log"
+     }
+    ]
+   },
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "grounds.add",
+  "arguments": {
+   "request": "{\"matter\": \"refund-4471\", \"then\": [{\"id\": \"E4\", \"claim\": \"TOLD\", \"kind\": \"SUPPORT\", \"class\": \"DOCUMENTARY\", \"source\": \"mail log: notice sent on 1 February\"}]}"
+  },
+  "answer": {
+   "classesAsGiven": "The class of each piece of evidence is the one that was sent. Nothing here checks a source.",
+   "fell": [],
+   "keptUntil": "2027-04-01T13:15:50Z",
+   "mark": "G-571736A346A707D33CE20BA1",
+   "matter": "refund-4471",
+   "model": {
+    "by": "Claude (Opus 4.8) and ChatGPT",
+    "combiner": "ordinal-evidence-combiner/0.3.1",
+    "door": "0.1-dev12",
+    "name": "oorexx_reasoned_thought v0.2-dev7"
+   },
+   "moved": [
+    {
+     "from": "DISPUTED",
+     "id": "TOLD",
+     "to": "SETTLED"
+    }
+   ],
+   "noLikelihood": "No likelihood is worked out. A status says what the evidence that was given allows, by its class. It is not a chance that the claim is true.",
+   "now": {
+    "claims": [
+     {
+      "evidence": [
+       {
+        "id": "E1",
+        "state": "LIVE"
+       },
+       {
+        "id": "E2",
+        "state": "LIVE"
+       },
+       {
+        "id": "E4",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "TRUE",
+      "id": "TOLD",
+      "inWords": "The claim is supported by evidence of the class that settleAt asks for, or higher, and nothing as strong speaks against it.",
+      "maySay": true,
+      "settled": true,
+      "status": "SETTLED",
+      "strongestAgainst": "TESTIMONY",
+      "strongestFor": "DOCUMENTARY",
+      "wouldChange": [
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "DISPUTED"
+       },
+       {
+        "add": "REBUT",
+        "class": "PROVENANCE",
+        "gives": "REBUTTED"
+       }
+      ]
+     },
+     {
+      "evidence": [
+       {
+        "id": "E3",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "TRUE",
+      "id": "USED",
+      "inWords": "The strongest evidence speaks for the claim, and it is strong enough to say so. It is not settled.",
+      "maySay": true,
+      "settled": false,
+      "status": "SUPPORTED",
+      "strongestFor": "DOCUMENTARY",
+      "wouldChange": [
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "DISPUTED"
+       },
+       {
+        "add": "REBUT",
+        "class": "PROVENANCE",
+        "gives": "REBUTTED"
+       }
+      ]
+     }
+    ],
+    "decisions": [
+     {
+      "fallsIf": [
+       {
+        "add": "REBUT",
+        "claim": "TOLD",
+        "class": "DOCUMENTARY"
+       },
+       {
+        "add": "REBUT",
+        "claim": "USED",
+        "class": "DOCUMENTARY"
+       }
+      ],
+      "id": "REFUSE",
+      "inWords": "Every claim under the decision may be said to be true, and each one that the decision needs settled is settled.",
+      "status": "STANDS"
+     }
+    ]
+   },
+   "question": "add",
+   "standAgain": [
+    "REFUSE"
+   ],
+   "status": "DONE",
+   "version": 2
+  }
+ },
+ {
+  "tool": "grounds.matter",
+  "arguments": {
+   "request": "{\"matter\": \"refund-4471\"}"
+  },
+  "answer": {
+   "changed": "2027-01-01T13:15:50Z",
+   "classesAsGiven": "The class of each piece of evidence is the one that was sent. Nothing here checks a source.",
+   "history": [
+    {
+     "at": "2027-01-01T13:15:45Z",
+     "claims": 2,
+     "decisions": 1,
+     "did": "KEPT",
+     "evidence": 3
+    },
+    {
+     "at": "2027-01-01T13:15:50Z",
+     "came": 1,
+     "did": "ADDED",
+     "fell": [],
+     "moved": [
+      "TOLD"
+     ],
+     "newClaims": 0,
+     "newDecisions": 0,
+     "replaced": 0,
+     "reworded": 0,
+     "standAgain": [
+      "REFUSE"
+     ],
+     "went": 0
+    }
+   ],
+   "keptUntil": "2027-04-01T13:15:50Z",
+   "matter": "refund-4471",
+   "model": {
+    "by": "Claude (Opus 4.8) and ChatGPT",
+    "combiner": "ordinal-evidence-combiner/0.3.1",
+    "door": "0.1-dev12",
+    "name": "oorexx_reasoned_thought v0.2-dev7"
+   },
+   "noLikelihood": "No likelihood is worked out. A status says what the evidence that was given allows, by its class. It is not a chance that the claim is true.",
+   "now": {
+    "claims": [
+     {
+      "evidence": [
+       {
+        "id": "E1",
+        "state": "LIVE"
+       },
+       {
+        "id": "E2",
+        "state": "LIVE"
+       },
+       {
+        "id": "E4",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "TRUE",
+      "id": "TOLD",
+      "inWords": "The claim is supported by evidence of the class that settleAt asks for, or higher, and nothing as strong speaks against it.",
+      "maySay": true,
+      "settled": true,
+      "status": "SETTLED",
+      "strongestAgainst": "TESTIMONY",
+      "strongestFor": "DOCUMENTARY",
+      "wouldChange": [
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "DISPUTED"
+       },
+       {
+        "add": "REBUT",
+        "class": "PROVENANCE",
+        "gives": "REBUTTED"
+       }
+      ]
+     },
+     {
+      "evidence": [
+       {
+        "id": "E3",
+        "state": "LIVE"
+       }
+      ],
+      "holds": "TRUE",
+      "id": "USED",
+      "inWords": "The strongest evidence speaks for the claim, and it is strong enough to say so. It is not settled.",
+      "maySay": true,
+      "settled": false,
+      "status": "SUPPORTED",
+      "strongestFor": "DOCUMENTARY",
+      "wouldChange": [
+       {
+        "add": "REBUT",
+        "class": "DOCUMENTARY",
+        "gives": "DISPUTED"
+       },
+       {
+        "add": "REBUT",
+        "class": "PROVENANCE",
+        "gives": "REBUTTED"
+       }
+      ]
+     }
+    ],
+    "decisions": [
+     {
+      "fallsIf": [
+       {
+        "add": "REBUT",
+        "claim": "TOLD",
+        "class": "DOCUMENTARY"
+       },
+       {
+        "add": "REBUT",
+        "claim": "USED",
+        "class": "DOCUMENTARY"
+       }
+      ],
+      "id": "REFUSE",
+      "inWords": "Every claim under the decision may be said to be true, and each one that the decision needs settled is settled.",
+      "status": "STANDS"
+     }
+    ]
+   },
+   "question": "matter",
+   "state": {
+    "claims": [
+     {
+      "id": "TOLD",
+      "says": "The customer was told of the price rise before the renewal",
+      "settleAt": "DOCUMENTARY"
+     },
+     {
+      "id": "USED",
+      "says": "The customer used the service after the renewal"
+     }
+    ],
+    "decisions": [
+     {
+      "id": "REFUSE",
+      "needsSettled": [
+       "TOLD"
+      ],
+      "restsOn": [
+       "TOLD",
+       "USED"
+      ],
+      "says": "Refuse the refund"
+     }
+    ],
+    "evidence": [
+     {
+      "claim": "TOLD",
+      "class": "TESTIMONY",
+      "id": "E1",
+      "kind": "SUPPORT",
+      "source": "agent note of 3 March"
+     },
+     {
+      "claim": "TOLD",
+      "class": "TESTIMONY",
+      "id": "E2",
+      "kind": "REBUT",
+      "source": "mail of the customer of 9 March"
+     },
+     {
+      "claim": "USED",
+      "class": "DOCUMENTARY",
+      "id": "E3",
+      "kind": "SUPPORT",
+      "source": "usage log"
+     },
+     {
+      "claim": "TOLD",
+      "class": "DOCUMENTARY",
+      "id": "E4",
+      "kind": "SUPPORT",
+      "source": "mail log: notice sent on 1 February"
+     }
+    ]
+   },
+   "status": "DONE",
+   "version": 2
+  }
+ }
+]

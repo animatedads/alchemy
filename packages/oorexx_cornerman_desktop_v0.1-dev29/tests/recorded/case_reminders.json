@@ -1,0 +1,263 @@
+[
+ {
+  "tool": "cases.reminders",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 20}"
+  },
+  "answer": {
+   "asOf": "2027-01-01T11:49:55Z",
+   "more": false,
+   "reminders": [
+    {
+     "at": "2027-01-01T00:00:00Z",
+     "case": "K-1",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "17bf3f97feb7828cb85762a59273481e",
+     "inWords": "Case K-1 (COMPLAINT, state NEW): the promise p8 (CALLBACK) is due at 2027-01-01T23:59:59Z.",
+     "item": "p8",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "rule": "CALL-TODAY",
+     "sort": "PROMISE",
+     "to": "COMPLAINTS",
+     "what": "CALLBACK"
+    },
+    {
+     "at": "2027-01-01T00:00:00Z",
+     "case": "K-2",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "73eb5dceb692704c24cfbccdc0b05ce3",
+     "inWords": "Case K-2 (COMPLAINT, state NEW): the promise p9 (CALLBACK) is due at 2027-01-01T23:59:59Z.",
+     "item": "p9",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "rule": "CALL-TODAY",
+     "sort": "PROMISE",
+     "to": "COMPLAINTS",
+     "what": "CALLBACK"
+    }
+   ],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.reminders",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 1}"
+  },
+  "answer": {
+   "asOf": "2027-01-01T11:49:57Z",
+   "more": true,
+   "next": "2027-01-01T00:00:00Z K-1 CALL-TODAY P-P8",
+   "reminders": [
+    {
+     "at": "2027-01-01T00:00:00Z",
+     "case": "K-1",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "17bf3f97feb7828cb85762a59273481e",
+     "inWords": "Case K-1 (COMPLAINT, state NEW): the promise p8 (CALLBACK) is due at 2027-01-01T23:59:59Z.",
+     "item": "p8",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "rule": "CALL-TODAY",
+     "sort": "PROMISE",
+     "to": "COMPLAINTS",
+     "what": "CALLBACK"
+    }
+   ],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.reminders",
+  "arguments": {
+   "request": "{\"role\": \"NOBODY\", \"limit\": 20}"
+  },
+  "answer": {
+   "asOf": "2027-01-01T11:49:59Z",
+   "more": false,
+   "reminders": [],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.reminded",
+  "arguments": {
+   "request": "{\"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"reminders\": [{\"case\": \"K-1\", \"id\": \"17bf3f97feb7828cb85762a59273481e\"}]}"
+  },
+  "answer": {
+   "acknowledged": 1,
+   "before": 0,
+   "status": "DONE",
+   "unknown": []
+  }
+ },
+ {
+  "tool": "cases.reminded",
+  "arguments": {
+   "request": "{\"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"reminders\": [{\"case\": \"K-1\", \"id\": \"17bf3f97feb7828cb85762a59273481e\"}]}"
+  },
+  "answer": {
+   "acknowledged": 0,
+   "before": 1,
+   "status": "DONE",
+   "unknown": []
+  }
+ },
+ {
+  "tool": "cases.reminded",
+  "arguments": {
+   "request": "{\"by\": \"S-1\", \"role\": \"COMPLAINTS\", \"reminders\": [{\"case\": \"K-9\", \"id\": \"z\"}]}"
+  },
+  "answer": {
+   "acknowledged": 0,
+   "before": 0,
+   "status": "DONE",
+   "unknown": [
+    {
+     "case": "K-9",
+     "id": "z"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "cases.reminders",
+  "arguments": {
+   "request": "{\"role\": \"COMPLAINTS\", \"limit\": 20}"
+  },
+  "answer": {
+   "asOf": "2027-01-01T11:50:06Z",
+   "more": false,
+   "reminders": [
+    {
+     "at": "2027-01-01T00:00:00Z",
+     "case": "K-2",
+     "due": "2027-01-01T23:59:59Z",
+     "id": "73eb5dceb692704c24cfbccdc0b05ce3",
+     "inWords": "Case K-2 (COMPLAINT, state NEW): the promise p9 (CALLBACK) is due at 2027-01-01T23:59:59Z.",
+     "item": "p9",
+     "kind": "COMPLAINT",
+     "overdue": false,
+     "rule": "CALL-TODAY",
+     "sort": "PROMISE",
+     "to": "COMPLAINTS",
+     "what": "CALLBACK"
+    }
+   ],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "cases.get",
+  "arguments": {
+   "request": "{\"case\": \"K-1\", \"role\": \"COMPLAINTS\"}"
+  },
+  "answer": {
+   "attached": [],
+   "case": "K-1",
+   "chainWhole": true,
+   "deadlines": [
+    {
+     "beyondHolidays": true,
+     "deadline": "TAKEN-UP",
+     "due": "2027-01-05T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2027-01-01T11:49:18Z",
+     "state": "RUNNING"
+    },
+    {
+     "deadline": "ANSWERED",
+     "due": "2027-02-26T23:59:59Z",
+     "ownerRole": "COMPLAINTS",
+     "since": "2027-01-01T11:49:18Z",
+     "state": "RUNNING"
+    }
+   ],
+   "history": [
+    {
+     "at": "2027-01-01T11:49:18Z",
+     "by": "S-1",
+     "n": 1,
+     "policyVersion": 1,
+     "role": "COMPLAINTS",
+     "rule": "OPEN",
+     "sha256": "90fa8c611729af0f77ba0620bd73e8595550101041808d987e579c2d435fecc9",
+     "to": "NEW",
+     "what": "OPENED"
+    },
+    {
+     "at": "2027-01-01T11:49:21Z",
+     "by": "S-1",
+     "due": "2027-01-04T23:59:59Z",
+     "from": "NEW",
+     "n": 2,
+     "policyVersion": 1,
+     "promise": "p1",
+     "role": "COMPLAINTS",
+     "rule": "CALL-BACK",
+     "sha256": "fab7503d4c1626b41cc9a06b0d66ced8fd0cde1d666735c4c70cd1643baf2eec",
+     "to": "NEW",
+     "what": "PROMISED"
+    },
+    {
+     "at": "2027-01-01T11:49:51Z",
+     "by": "S-1",
+     "due": "2027-01-01T23:59:59Z",
+     "from": "NEW",
+     "n": 3,
+     "policyVersion": 1,
+     "promise": "p8",
+     "role": "COMPLAINTS",
+     "rule": "CALL-BACK",
+     "sha256": "25438cce0d7a7bd0d98974d9fe5fcdb901d4fe481ee8ebd298b108b682cd82bc",
+     "to": "NEW",
+     "what": "PROMISED"
+    }
+   ],
+   "kind": "COMPLAINT",
+   "notShown": 0,
+   "opened": "2027-01-01T11:49:18Z",
+   "owner": "S-1",
+   "ownerRole": "COMPLAINTS",
+   "policy": "COMPLAINTS",
+   "policyVersion": 1,
+   "priority": "HIGH",
+   "promises": [
+    {
+     "at": "2027-01-01T11:49:21Z",
+     "by": "S-1",
+     "due": "2027-01-04T23:59:59Z",
+     "firstDue": "2027-01-04T23:59:59Z",
+     "id": "p1",
+     "moved": 0,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "role": "COMPLAINTS",
+     "secrecy": "INTERNAL",
+     "state": "OPEN",
+     "what": "CALLBACK"
+    },
+    {
+     "at": "2027-01-01T11:49:51Z",
+     "by": "S-1",
+     "due": "2027-01-01T23:59:59Z",
+     "firstDue": "2027-01-01T23:59:59Z",
+     "id": "p8",
+     "moved": 0,
+     "owner": "S-1",
+     "ownerRole": "COMPLAINTS",
+     "role": "COMPLAINTS",
+     "secrecy": "INTERNAL",
+     "state": "OPEN",
+     "what": "CALLBACK"
+    }
+   ],
+   "revision": 3,
+   "secrecy": "INTERNAL",
+   "state": "NEW",
+   "status": "DONE",
+   "updated": "2027-01-01T11:49:51Z"
+  }
+ }
+]
