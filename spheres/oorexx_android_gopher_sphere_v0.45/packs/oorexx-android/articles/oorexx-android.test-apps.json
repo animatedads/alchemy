@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.test-apps",
+ "version": "0.45",
+ "sphere": "oorexx-android",
+ "title": "The test applications: ooPaint, the designer's studio, notNotes; what each showed on the phone",
+ "summary": "Three applications in .rxa form are the tests of ooDialog in native views (state: 0.1-dev26, 31 Dec 2026, all seen on Tom Dyer's phone). ooPaint (samples/ooPaint.rxa): drawing, the finger as the mouse, scroll bars, sizing rules; it works upright and turned; its own figure was 1891 marks repainted in 0.91 s. The ooDialog Designer's studio (samples/OodStudio.rxa, 480 by 320 dialog units, a sizing border, no sizing rules, it follows RESIZE itself): since 0.1-dev25 a dialog with a sizing border that asked for RESIZE fills the screen from when it is shown; a drawing call's font stands to the dialog's font as its points do on a desktop (the dialog's font may be at six tenths); a push button is one line, cut off at its edge. On the phone the studio then filled the screen both ways and a control was placed, its code and flow chart shown, menus and dialogs opened. Tom Dyer's judgement: fitting a desktop-sized application on a phone is a nightmare; the studio stays a test of what the renderer covers, not of what is good to use on a phone. notNotes (samples/notNotes.rxa, 0.1-dev1; not this lane's: architecture Tom Dyer, ooDialog front end by Claude, core by ChatGPT) is made for a phone: one dialog of 220 by 286 dialog units, two combo boxes, a list-view, four buttons, and a document dialog of labelled entry fields. It needed nothing new of the renderer; on the phone its views listed customers and orders and a document was saved. Design rule taken from this: an application meant for the phone is written at a phone's size (about 220 dialog units wide); the renderer does not try to make a desktop layout comfortable. Other fixes on the way, each seen on the phone: after a turn the new places go to the screen before the program is told (0.1-dev24; a slow program left the old layout standing for seconds); a check box shows as many lines as its rectangle has rows (view~lines); a combo box is as high as its shown line; a modal dialog's shade takes the touch.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Test against these applications; do not change them here. A fault in one is a request to its lane.",
+  "A new application for the phone: one dialog about 220 dialog units wide, controls a finger can hit (20 units high), no sizing border unless it lays itself out."
+ ],
+ "procedure": [
+  "On the stand-in, from the unpacked notNotes: OOD_RENDERER=native ANDROIDFAKE=1 hosttest FILESDIR tests/notnotesdrive.rex --dir . --arg DATA_FOLDER; it must print NOTNOTESDRIVE passed.",
+  "On a phone: menu, Mode: native views; menu, Open script or app, and choose the .rxa."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "0336d833c592f99c758ece6c5cf834ecb0e3c848e40bb2aad29f3eaa0c164242",
+   "member": "samples/notNotes.rxa",
+   "claim": "notNotes."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "af2c242277c0cc535be828044455035d820f11698da8796bf986bcfca497fe50",
+   "member": "samples/OodStudio.rxa",
+   "claim": "The studio."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "4c184460226afc3f075f7ff510ff0facfb96de01ccb7cc3019c281fb660e20a4",
+   "member": "samples/ooPaint.rxa",
+   "claim": "ooPaint."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "0122592fcaecac335177c147fad98b264be0f6914a57287797768821839715c1",
+   "member": "tests/notnotesdrive.rex",
+   "claim": "notNotes worked by events."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "94e08b6016183868f50611fa85b4f564e3154c17fef1739e36a9e75f88479b52",
+   "member": "evidence/notnotes-native-on-phone-1-20261231.jpg",
+   "claim": "notNotes on the phone after a save."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "0dbd251649ed7324c5bd369c1a48afe3446c0a5fee1354e26a53ae652eaa058f",
+   "member": "evidence/studio25-native-on-phone-4-20261231.jpg",
+   "claim": "The studio turned, a control placed."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "485c01e21fd59a601c9c03acf7bb9492f1dddb1a81570e503ad0c2ea4b3689bf",
+   "member": "README.md",
+   "claim": "0.1-dev24 to 0.1-dev26."
+  }
+ ]
+}

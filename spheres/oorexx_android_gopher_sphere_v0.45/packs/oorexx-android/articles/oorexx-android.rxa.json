@@ -1,0 +1,70 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.rxa",
+ "version": "0.45",
+ "sphere": "oorexx-android",
+ "title": "Applications in one file: the .rxa format, the tool, and how the app runs one",
+ "summary": "An .rxa is a Rexx application in one file, as a .jar is a Java one (Tom Dyer's requirement, 31 Dec 2026: delivered mobile-friendly, unzipped and run, like a jar; ooPaint is the test). Format version 1 (RXA.md): a ZIP archive with the text file RXA-INF/MANIFEST, one Key: value a line, keys without regard to case, # for a comment. Required: Rxa-Version (1), Name (letters, digits, . _ -; it is the folder the application is installed in, and installing the same name again replaces it), Main (the program to start, a path inside the archive). Optional: Version, Arguments (Main's argument string), Windows-Names (yes: the programs name files the Windows way, so the names are added once at installation), Needs (words; known: ooDialog; a host that lacks one refuses), Description, Author, Licence. An entry that is absolute or has a .. part makes the whole archive refused; limits are 5,000 files, 200 MB unpacked, a 64 KB manifest. Running: Main is started as the main program, not called from another, with the application's folder as the current directory, so PARSE SOURCE and ooDialog's .application~srcDir say what they say on a desktop; the interpreter's class files and the ooDialog layer come through REXX_PATH, so an application does not carry them. For that the host's orxhost_run takes a directory and an argument: the interpreter is made with its home current (the image is found there), then the directory is made current for the run and the home again afterwards. In the app, Open script or app takes a file whose name ends in .rxa; MainActivity.installRxa unpacks it with Java's ZipInputStream (ooRexx has no ZIP reader) into files/rexx/apps/.incoming, checks each entry and the manifest by the rules above, moves it to files/rexx/apps/NAME and starts it; Apps lists the installed ones. Programs run in turn (runInTurn): the console is told exit, ended() starts what waits (winnames.rex with the folder as its argument when the manifest asks, then Main), and the console is started again when the application has ended. tools/rxa.rex (ooRexx, with the system's zip and unzip) packs a folder that holds RXA-INF/MANIFEST, lists, checks and unpacks; assets/rexx/rxa.cls is the manifest class (RxaManifest: problems, name, main, arguments, wantsWindowsNames). assets/rexx/winnames.cls (WindowsNames, routine addWindowsNames, program winnames.rex) is ooDialog/WASM's site/oodfiles.js rule in ooRexx for a real file system: for every name a program writes with a backslash in ::requires or CALL, and every quoted string that looks like a file name and means, without regard to case, a file under another spelling, the file is copied once more under the name as written. samples/ooPaint.rxa is ooPaint 0.9.0 (lane oopaint's two files, unchanged) packed with the tool. Tested on a PC: pack, check, unpack; a bad Name and a Main outside the archive refused; ooPaint run from the unpacked archive by tests/hosttest (--dir, --arg demo) against the page, where its window came up and the demo picture was painted. On Tom Dyer's phone (0.1-dev6, 31 Dec 2026) ooPaint.rxa installed and ran, too slowly for painting. Second test application (Tom Dyer, 31 Dec 2026, because it is intensive): samples/OodStudio.rxa, the ooDialog Designer's studio v0.92 (lane's package oorexx_oodialog_designer, unchanged: src, layouts, data, examples, plugins; 177 files). On a PC its window came up complete with native ooRexx behind the page; it needs the Rexx Parser's parser/ folder, which the app lacked until 0.1-dev8 (it unpacked its files flat). Not yet run on a phone.",
+ "authority": "project-artifact",
+ "invariants": [
+  "An application is the main program. It is never called from the console, or srcDir and PARSE SOURCE would name the console.",
+  "Nothing of an archive is written outside files/rexx/apps/NAME. The checks are made on every entry before the manifest is believed.",
+  "The Java installer and tools/rxa.rex follow the same rules (RXA.md). A change to one is a change to both.",
+  "winnames copies; it does not link. A program that writes to a file under its Windows name writes to the copy."
+ ],
+ "procedure": [
+  "Make a folder with the application's files and RXA-INF/MANIFEST.",
+  "rexx tools/rxa.rex pack FOLDER NAME.rxa (it checks what it wrote).",
+  "On the phone: menu, Open script or app, pick the .rxa. Later: menu, Apps."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "46f087d7c7c6391d6eb4496e2d42737d8abd88509e98da9001978d5e1e33f175",
+   "member": "RXA.md",
+   "claim": "The format."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "90ff779a0fee876ffb9d9db3fb393d006738797422ee1fc1c83887ee3b8dc543",
+   "member": "tools/rxa.rex",
+   "claim": "pack, list, check, unpack."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "c866a55f0fc99b9197baa51af4940ec7ba880eb29af814365a221fa6f49775ce",
+   "member": "assets/rexx/rxa.cls",
+   "claim": "The manifest class."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "d6c5bd9be2a83f4b01acdeedee4565026d8216aac98dad25c646d0225c0af10a",
+   "member": "assets/rexx/winnames.cls",
+   "claim": "Windows file names."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "75df724fc1180f66398296ee26c036959d9cf071e9a23476adb803e91b57164c",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "installRxa, chooseApp, runInTurn."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "4decef7eb3552360faac05a810e50fb9d5713afb5d88c758fb0c4c827c400f5a",
+   "member": "native/orxhost.cpp",
+   "claim": "orxhost_run with a directory and an argument."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "4c184460226afc3f075f7ff510ff0facfb96de01ccb7cc3019c281fb660e20a4",
+   "member": "samples/ooPaint.rxa",
+   "claim": "ooPaint packed."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev65",
+   "sha256": "af2c242277c0cc535be828044455035d820f11698da8796bf986bcfca497fe50",
+   "member": "samples/OodStudio.rxa",
+   "claim": "The ooDialog Designer's studio packed: a heavier test application."
+  }
+ ]
+}
