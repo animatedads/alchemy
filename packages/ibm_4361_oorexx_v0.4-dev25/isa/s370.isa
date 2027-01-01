@@ -1,0 +1,175 @@
+# Instruction set of the IBM System/370, as the machine of this package decodes it
+# opcode | mnemonic | format | operand preparation | what it does
+#   format: RR RX RS SI S SS (one length) SP (two lengths)
+#   preparation: W word fetched, H halfword fetched, A address only, D doubleword fetched, - none
+#   !  assigned in the architecture, refused by name here     every opcode not in this file is an operation exception
+# source: IBM System/370 Principles of Operation, GA22-7000
+04 | SPM | RR | - | Set program mask
+05 | BALR | RR | - | Branch and link
+06 | BCTR | RR | - | Branch on count
+07 | BCR | RR | - | Branch on condition
+08 | SSK | RR | - | Set storage key
+09 | ISK | RR | - | Insert storage key
+0A | SVC | RR | - | Supervisor call
+0D | BASR | RR | - | Branch and save
+0E | MVCL | RR | - | Move long
+0F | CLCL | RR | - | Compare logical long
+10 | LPR | RR | - | Load positive
+11 | LNR | RR | - | Load negative
+12 | LTR | RR | - | Load and test
+13 | LCR | RR | - | Load complement
+14 | NR | RR | - | And
+15 | CLR | RR | - | Compare logical
+16 | OR | RR | - | Or
+17 | XR | RR | - | Exclusive or
+18 | LR | RR | - | Load
+19 | CR | RR | - | Compare
+1A | AR | RR | - | Add
+1B | SR | RR | - | Subtract
+1C | MR | RR | - | Multiply
+1D | DR | RR | - | Divide
+1E | ALR | RR | - | Add logical
+1F | SLR | RR | - | Subtract logical
+20 | LPDR | RR | - | Load positive, long
+21 | LNDR | RR | - | Load negative, long
+22 | LTDR | RR | - | Load and test, long
+23 | LCDR | RR | - | Load complement, long
+24 | HDR | RR | - | Halve, long
+25 | LRDR | RR | - | Load rounded
+26 | MXR | RR | - | Multiply, extended
+27 | MXDR | RR | - | Multiply, extended
+28 | LDR | RR | - | Load, long
+29 | CDR | RR | - | Compare, long
+2A | ADR | RR | - | Add normalized, long
+2B | SDR | RR | - | Subtract normalized, long
+2C | MDR | RR | - | Multiply, long
+2D | DDR | RR | - | Divide, long
+2E | AWR | RR | - | Add unnormalized
+2F | SWR | RR | - | Subtract unnormalized
+30 | LPER | RR | - | Load positive, short
+31 | LNER | RR | - | Load negative, short
+32 | LTER | RR | - | Load and test, short
+33 | LCER | RR | - | Load complement, short
+34 | HER | RR | - | Halve, short
+35 | LRER | RR | - | Load rounded
+36 | AXR | RR | - | Add normalized, extended
+37 | SXR | RR | - | Subtract normalized, extended
+38 | LER | RR | - | Load, short
+39 | CER | RR | - | Compare, short
+3A | AER | RR | - | Add normalized, short
+3B | SER | RR | - | Subtract normalized, short
+3C | MER | RR | - | Multiply, short
+3D | DER | RR | - | Divide, short
+3E | AUR | RR | - | Add unnormalized
+3F | SUR | RR | - | Subtract unnormalized
+40 | STH | RX | A | Store halfword
+41 | LA | RX | A | Load address
+42 | STC | RX | A | Store character
+43 | IC | RX | A | Insert character
+44 | EX | RX | A | Execute
+45 | BAL | RX | A | Branch and link
+46 | BCT | RX | A | Branch on count
+47 | BC | RX | - | Branch on condition
+48 | LH | RX | H | Load halfword
+49 | CH | RX | H | Compare halfword
+4A | AH | RX | H | Add halfword
+4B | SH | RX | H | Subtract halfword
+4C | MH | RX | H | Multiply halfword
+4D | BAS | RX | A | Branch and save
+4E | CVD | RX | A | Convert to decimal
+4F | CVB | RX | D | Convert to binary
+50 | ST | RX | A | Store
+54 | N | RX | W | And
+55 | CL | RX | W | Compare logical
+56 | O | RX | W | Or
+57 | X | RX | W | Exclusive or
+58 | L | RX | W | Load
+59 | C | RX | W | Compare
+5A | A | RX | W | Add
+5B | S | RX | W | Subtract
+5C | M | RX | W | Multiply
+5D | D | RX | W | Divide
+5E | AL | RX | W | Add logical
+5F | SL | RX | W | Subtract logical
+60 | STD | RX | A | Store, long
+67 | MXD | RX | D | Multiply, extended
+68 | LD | RX | D | Load, long
+69 | CD | RX | D | Compare, long
+6A | AD | RX | D | Add normalized, long
+6B | SD | RX | D | Subtract normalized, long
+6C | MD | RX | D | Multiply, long
+6D | DD | RX | D | Divide, long
+6E | AW | RX | D | Add unnormalized
+6F | SW | RX | D | Subtract unnormalized
+70 | STE | RX | A | Store, short
+78 | LE | RX | W | Load, short
+79 | CE | RX | W | Compare, short
+7A | AE | RX | W | Add normalized, short
+7B | SE | RX | W | Subtract normalized, short
+7C | ME | RX | W | Multiply, short
+7D | DE | RX | W | Divide, short
+7E | AU | RX | W | Add unnormalized
+7F | SU | RX | W | Subtract unnormalized
+80 | SSM | S | A | Set system mask
+82 | LPSW | S | A | Load PSW
+83 | DIAGNOSE | RS | A | What the maker of the machine likes
+86 | BXH | RS | A | Branch on index high
+87 | BXLE | RS | A | Branch on index low or equal
+88 | SRL | RS | A | Shift right single logical
+89 | SLL | RS | A | Shift left single logical
+8A | SRA | RS | A | Shift right single
+8B | SLA | RS | A | Shift left single
+8C | SRDL | RS | A | Shift right double logical
+8D | SLDL | RS | A | Shift left double logical
+8E | SRDA | RS | A | Shift right double
+8F | SLDA | RS | A | Shift left double
+90 | STM | RS | A | Store multiple
+91 | TM | SI | A | Test under mask
+92 | MVI | SI | A | Move immediate
+93 | TS | S | A | Test and set
+94 | NI | SI | A | And immediate
+95 | CLI | SI | A | Compare logical immediate
+96 | OI | SI | A | Or immediate
+97 | XI | SI | A | Exclusive or immediate
+98 | LM | RS | A | Load multiple
+9C | SIO | S | A | Start I/O
+9D | TIO | S | A | Test I/O
+9E | HIO | S | A | Halt I/O
+9F | TCH | S | A | Test channel
+AC | STNSM | SI | A | Store then and system mask
+AD | STOSM | SI | A | Store then or system mask
+AE | SIGP | RS | A | Signal processor
+AF | MC | SI | A | Monitor call
+B1 | LRA | RX | A | Load real address
+B2 | (B2) | S | A | Control instructions with a second opcode byte
+B6 | STCTL | RS | A | Store control
+B7 | LCTL | RS | A | Load control
+BA | CS | RS | A | Compare and swap
+BB | CDS | RS | A | Compare double and swap
+BD | CLM | RS | A | Compare logical under mask
+BE | STCM | RS | A | Store characters under mask
+BF | ICM | RS | A | Insert characters under mask
+D1 | MVN | SS | - | Move numerics
+D2 | MVC | SS | - | Move
+D3 | MVZ | SS | - | Move zones
+D4 | NC | SS | - | And
+D5 | CLC | SS | - | Compare logical
+D6 | OC | SS | - | Or
+D7 | XC | SS | - | Exclusive or
+DC | TR | SS | - | Translate
+DD | TRT | SS | - | Translate and test
+DE | ED | SS | - | Edit
+DF | EDMK | SS | - | Edit and mark
+E5 | (E5) | SS | - | Instructions with a second opcode byte: TPROT
+E8 | MVCIN | SS | - | Move inverse
+F0 | SRP | SP | - | Shift and round decimal
+F1 | MVO | SP | - | Move with offset
+F2 | PACK | SP | - | Pack
+F3 | UNPK | SP | - | Unpack
+F8 | ZAP | SP | - | Zero and add
+F9 | CP | SP | - | Compare decimal
+FA | AP | SP | - | Add decimal
+FB | SP | SP | - | Subtract decimal
+FC | MP | SP | - | Multiply decimal
+FD | DP | SP | - | Divide decimal
+! 84 WRD 85 RDD
