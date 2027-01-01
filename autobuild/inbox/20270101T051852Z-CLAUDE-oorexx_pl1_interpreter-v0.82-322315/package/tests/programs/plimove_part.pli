@@ -1,0 +1,7 @@
+/*# expect: REFUSE UNINITIALIZED */
+/* two of four bytes are set */
+P: PROC OPTIONS(MAIN);
+ DCL C CHAR(4) INIT('abcd'), D CHAR(4);
+ CALL PLIMOVE(ADDR(D), ADDR(C), 2);
+ PUT LIST(D);
+END P;
