@@ -1,0 +1,65 @@
+# command, status and answer of a real bash 5.2.21(1)-release (newline shown as |). Written by script on 1 January 2027.
+case a in a) echo yes;; esac
+	0 yes
+case abc in x|a*) echo star;; *) echo no;; esac
+	0 star
+x="a b"; case $x in "a b") echo quoted;; esac
+	0 quoted
+case "a*" in "a*") echo literal;; esac; case ab in "a*") echo bad;; *) echo good;; esac
+	0 literal|good
+case z in a) echo a;; b) echo b;; esac; echo "rc $?"
+	0 rc 0
+case a in (a) echo paren; echo two;; esac
+	0 paren|two
+case a in a) case b in b) echo nested;; esac;; esac; echo after
+	0 nested|after
+[[ -f /etc/passwd ]] && echo y
+	0 y
+[[ -f /nofile ]] || echo n
+	0 n
+[[ abc == a* ]] && echo glob
+	0 glob
+[[ abc == "a*" ]] || echo noglob
+	0 noglob
+x=; [[ $x == "" ]] && echo empty
+	0 empty
+x="a b"; [[ $x == "a b" && -d /etc ]] && echo and
+	0 and
+[[ a == b || ( a == a && ! -e /nofile ) ]] && echo paren
+	0 paren
+[[ 10 -gt 9 ]] && echo num
+	0 num
+[[ "v1.20" =~ ^v[0-9]+\.([0-9]+)$ ]] && echo regex
+	0 regex
+[[ foo =~ ^(bar|baz)$ ]] || echo noregex
+	0 noregex
+[[ a < b ]] && echo less
+	0 less
+if [[ -n "$(echo hi)" ]]; then echo sub; fi
+	0 sub
+[[ -z $nosuch ]] && echo z
+	0 z
+eval 'x=5; echo $x'; echo $x
+	0 5|5
+printf 'A=1\necho in\n' > /tmp/src1; source /tmp/src1; echo $A
+	0 in|1
+. /tmp/src1; echo "rc $?"
+	0 in|rc 0
+for i in a b; do case $i in a) echo A;; *) echo other;; esac; done
+	0 A|other
+echo "case in quotes [[ x ]]"; echo case x
+	0 case in quotes [[ x ]]|case x
+for f in 1 2 3; do [[ $f -eq 2 ]] && continue; echo $f; done
+	0 1|3
+f() { case $1 in start) echo up;; stop|halt) echo down;; *) echo "usage"; return 2;; esac; }; f start; f halt; f x; echo $?
+	0 up|down|usage|2
+for a in 1 2; do for b in x y; do [[ $b == y ]] && continue 2; echo $a$b; done; done
+	0 1x|2x
+for a in 1 2; do for b in x y; do echo $a$b; break 2; done; done; echo end
+	0 1x|end
+i=0; while true; do i=$((i+1)); if [ $i -gt 3 ]; then break; fi; echo $i; done
+	0 1|2|3
+g() { for x in a b; do if [[ $x == b ]]; then return 7; fi; done; }; g; echo $?
+	0 7
+until [ -f /etc/passwd ]; do echo no; done; echo ok
+	0 ok

@@ -1,0 +1,10 @@
+# Naughty and nice: find out which is which. Another number in "dice" gives other faults.
+machine  northpole
+system   debian12
+nice     pam ldap mysql cron apparmor
+naughty  apache  as /root/new_shop.sh
+naughty  docker  as /root/docker_setup.sh
+naughty  bind    as /root/dns_update.sh
+naughty  ssh     as /root/harden_ssh.sh
+naughty  sudo    as /root/add_backup_user.sh
+dice     25
