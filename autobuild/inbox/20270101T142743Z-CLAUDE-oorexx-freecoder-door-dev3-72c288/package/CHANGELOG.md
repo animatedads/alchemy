@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.1-dev3 (2027-01-01, Claude (Opus 5.6), free-coder chat; architecture Tom Dyer)
+
+- dev2 FAILED on Autobuild (3 of 70): on that machine the engine does not start inside the containment.
+  The reason was not in the log, because the test read the log before it was closed.
+- The run has a temporary folder of its own (TMPDIR in the job folder), where ooRexx puts its rxapi socket.
+- Any file or folder may stand at the top of the package; dev52 of the engine added one. A thing that
+  is neither a file nor a folder, or that lies beside the package, still stops delivery.
+- After a failure the test prints what a contained run of the engine says.
+
+## 0.1-dev2 (2027-01-01, Claude (Opus 5.6), free-coder chat; architecture Tom Dyer)
+
+- dev1 FAILED on Autobuild (2 of 70 checks): the containment held, but plan42_statements dev51 built
+  nothing from the village hall there, and neither the door nor its test said why.
+- When the engine builds nothing, the door now runs the engine's first step alone and logs what it
+  wrote. The test prints that log when the village hall is not delivered.
+
+## 0.1-dev1 (2027-01-01, Claude (Opus 5.6), free-coder chat; architecture Tom Dyer)
+
+- First version: FcDoorGate, FcDoor, FcDoorAnswer, bin/contain.sh, door.sh.
+- Calls bin/starter.rex of the newest plan42_statements (needs 0.1-dev46 or later; tested on dev51), unchanged.
