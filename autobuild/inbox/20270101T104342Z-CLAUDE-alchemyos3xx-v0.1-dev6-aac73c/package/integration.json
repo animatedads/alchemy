@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "alchemyos3xx", "version": "0.1-dev6", "kind": "oorexx" },
+  "tests": [
+    { "name": "suite", "argv": ["sh", "run_tests.sh"], "timeout_seconds": 600 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/alchemyos3xx_v0.1-dev6" } },
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [] }
+}

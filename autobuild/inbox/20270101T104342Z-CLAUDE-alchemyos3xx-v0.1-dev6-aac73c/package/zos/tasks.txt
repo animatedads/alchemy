@@ -1,0 +1,153 @@
+# Ordinary work on z/OS, typed as somebody (or an LLM) who knows z/OS would type it, with nothing changed for MVS 3.8j.
+# The same form as probe.txt: KIND | what is typed | what must be in the answer | task.    sh aos.sh zos @zos/tasks.txt
+# A line that is not SAME is a place where a plan made for z/OS trips on this system: mend the system or say so in the README.
+# THE ANSWERS ARE WHAT CLAUDE EXPECTS OF z/OS FROM THE MANUALS, not measured on z/OS.
+# --- a library of one's own, a member in it
+T | ALLOC DA(TASK.CNTL) NEW CATALOG SPACE(1,1) TRACKS DIR(5) RECFM(F,B) LRECL(80) DSORG(PO) ;; LISTDS TASK.CNTL ;; FREE DA(TASK.CNTL) | TASK.CNTL && PO | library
+J TASKMEM | S1=0000
+//S1 EXEC PGM=IEBUPDTE,PARM=NEW
+//SYSPRINT DD SYSOUT=*
+//SYSUT2 DD DSN=&U.TASK.CNTL,DISP=SHR
+//SYSIN DD DATA,DLM=@@
+./ ADD NAME=BR14
+//&UB JOB (1),'TASK',CLASS=A,MSGCLASS=H,NOTIFY=&SYSUID
+//S1 EXEC PGM=IEFBR14
+./ ENDUP
+@@
+/J
+T | LISTDS TASK.CNTL MEMBERS | BR14 | library
+# --- REXX: a library of execs, an exec run by name, in the foreground and in batch
+J TASKEXEC | S1=0000
+//S1 EXEC PGM=IEBUPDTE,PARM=NEW
+//SYSPRINT DD SYSOUT=*
+//SYSUT2 DD DSN=&U.TASK.EXEC,DISP=(NEW,CATLG),UNIT=SYSDA,
+// SPACE=(TRK,(2,2,5)),RECFM=FB,LRECL=80
+//SYSIN DD DATA,DLM=@@
+./ ADD NAME=HELLO
+/* REXX */
+parse arg who
+say 'HELLO FROM REXX' who
+exit 0
+./ ENDUP
+@@
+/J
+T | EXEC '&U.TASK.EXEC(HELLO)' 'TOM' EXEC | HELLO FROM REXX TOM | rexx
+T | ALLOC F(SYSEXEC) DA('&U.TASK.EXEC') SHR REUSE ;; %HELLO TOM | HELLO FROM REXX TOM | rexx
+T | ALLOC F(SYSEXEC) DA('&U.TASK.EXEC') SHR REUSE ;; HELLO TOM | HELLO FROM REXX TOM | rexx
+J REXXBAT | S1=0000
+//S1 EXEC PGM=IKJEFT01
+//SYSEXEC DD DSN=&U.TASK.EXEC,DISP=SHR
+//SYSTSPRT DD SYSOUT=*
+//SYSTSIN DD *
+%HELLO BATCH
+/*
+/J
+# --- a CLIST
+J TASKCLST | S1=0000
+//S1 EXEC PGM=IEBUPDTE,PARM=NEW
+//SYSPRINT DD SYSOUT=*
+//SYSUT2 DD DSN=&U.TASK.CLIST,DISP=(NEW,CATLG),UNIT=SYSDA,
+// SPACE=(TRK,(2,2,5)),RECFM=FB,LRECL=80
+//SYSIN DD DATA,DLM=@@
+./ ADD NAME=HI
+PROC 0
+WRITE HI FROM CLIST &SYSUID
+./ ENDUP
+@@
+/J
+T | EXEC '&U.TASK.CLIST(HI)' | HI FROM CLIST &U | clist
+# --- VSAM: a keyed file, loaded, printed, deleted
+J TASKVSAM | S1=0000
+//S1 EXEC PGM=IDCAMS
+//SYSPRINT DD SYSOUT=*
+//IN DD *
+00001 FIRST RECORD
+00002 SECOND RECORD
+/*
+//SYSIN DD *
+ DEFINE CLUSTER (NAME(&U.TASK.KSDS) INDEXED KEYS(5 0) -
+   RECORDSIZE(80 80) TRACKS(1 1) VOLUMES(TSO001))
+ REPRO INFILE(IN) OUTDATASET(&U.TASK.KSDS)
+ PRINT INDATASET(&U.TASK.KSDS) CHARACTER
+ DELETE &U.TASK.KSDS CLUSTER PURGE
+/*
+/J
+# --- COBOL: compile, link, go
+J TASKCOB | COBOL=0000 LKED=0000 GO=0000
+//S1 EXEC IGYWCLG
+//COBOL.SYSIN DD *
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY 'HELLO FROM COBOL'.
+           STOP RUN.
+/*
+/J
+# --- assembler: assemble, link, go
+J TASKASM | C=0000 L=0000 G=0000
+//S1 EXEC ASMACLG
+//C.SYSIN DD *
+HELLO    CSECT
+         SAVE  (14,12)
+         BALR  12,0
+         USING *,12
+         WTO   'HELLO FROM ASSEMBLER'
+         RETURN (14,12),RC=0
+         END   HELLO
+/*
+/J
+# --- a job from the terminal, and its output
+T | SUBMIT '&U.TASK.CNTL(BR14)' ;; STATUS &UB | SUBMITTED && &UB | jobs
+T | OUTPUT &UB PRINT(*) | IEFBR14 | jobs
+# --- the console
+O | D T | IEE136I | console
+O | D A,L | JES2 | console
+O | D U,DASD,ONLINE | TK5RES | console
+O | D J,JES2 | JES2 | console
+O | D R,L | IEE112I || NO OUTSTANDING | console
+# --- the operator: a job that asks a question and waits, a job that is held; find them, release, cancel, purge; start a task; vary a device
+J TASKJOBS | S1=0000
+//S1 EXEC PGM=IEBGENER
+//SYSPRINT DD SYSOUT=*
+//SYSIN DD DUMMY
+//SYSUT2 DD SYSOUT=(A,INTRDR)
+//SYSUT1 DD DATA,DLM=@@
+//ASKJOB JOB (1),'ASKS AND WAITS',CLASS=A,MSGCLASS=H
+//S1 EXEC ASMACLG
+//C.SYSIN DD *
+ASK      CSECT
+         SAVE  (14,12)
+         BALR  12,0
+         USING *,12
+         XC    ECB,ECB
+         WTOR  'ASKJOB WAITS FOR YOUR GO',REPLY,8,ECB
+         WAIT  ECB=ECB
+         RETURN (14,12),RC=0
+ECB      DC    F'0'
+REPLY    DC    CL8' '
+         END   ASK
+/*
+//HELDJOB JOB (1),'HELD',CLASS=A,MSGCLASS=A,TYPRUN=HOLD
+//S1 EXEC PGM=IEFBR14
+@@
+/J
+O | D A,L | ASKJOB | operator
+O | D R,L | ASKJOB WAITS | operator
+O | $DJ'HELDJOB' | $HASP890 && HELDJOB | operator
+O | $AJ'HELDJOB' | HELDJOB | operator
+O | C ASKJOB | IEE301I | operator
+O | $DJ'ASKJOB' | $HASP890 && ASKJOB | operator
+O | $PJ'ASKJOB' | $HASP250 | operator
+O | $D JOBQ | $HASP003 || $HASP890 | operator
+O | S DEALLOC | DEALLOC | operator
+O | V 00D,OFFLINE | IEE303I | operator
+O | V 00D,ONLINE | IEE302I | operator
+O | D TS,L | &U | operator
+O | SE 'HELLO FROM THE OPERATOR',USER=(&U) | - | operator
+# --- TSO, every day
+T | LISTCAT LEVEL(&U) | &U.TASK.CNTL | tso
+T | SEND 'HELLO THERE' USER(&U) | HELLO THERE | tso
+T | LISTALC STATUS | SYSPROC | tso
+T | RENAME TASK.CLIST TASK.OLDCLIST ;; LISTCAT ENTRIES(TASK.OLDCLIST) | TASK.OLDCLIST | tso
+# --- clean up
+T | DELETE TASK.CNTL ;; DELETE TASK.EXEC ;; DELETE TASK.OLDCLIST | DELETED | library
