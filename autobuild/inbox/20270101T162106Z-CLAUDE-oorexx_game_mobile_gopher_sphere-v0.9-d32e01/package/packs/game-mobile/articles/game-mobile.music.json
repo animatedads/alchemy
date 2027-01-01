@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "game-mobile.music",
+ "version": "0.9",
+ "sphere": "game-mobile",
+ "title": "Music that follows a game: what the game says, what a player gets, and the rules for its thread",
+ "summary": "Tom Dyer's idea (1 January 2027): music that depends on the state of the game. A game overrides musicState and answers a directory of what it knows: SCENE (TITLE PLAY PAUSED WON OVER), DANGER HEALTH PROGRESS SPEED (0 to 1), ENEMIES (a count), PLACE (a word). Its setup gives the player: self~musicTo(player). The player is told, each when it has the method: start(game), event(word, value), paused, resumed, stop. It reads game~mood, a copy of the state that the game's loop makes four times a second. GameSound has for it add(name, file, \"MUSIC\"), playTogether(names, volumes, pans), remove(name) and musicMute. Instruments, theory, mood and the choice of what is played are lane game-music's (oorexx_game_music); this package has only tests/band.cls, the smallest player. Recorded with twenty effects on top: two layers of two seconds came whole and 0.02 ms apart, by Java's mixer, pygame, Linux's renderer and Chromium.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A player never calls the game, musicState included: the game may be in a step, and two threads that wait for each other stop both. It reads game~mood.",
+  "event comes on the game's thread: it has to be UNGUARDED and quick. start uses REPLY for a thread of its own. After stop nothing is played.",
+  "A missing entry of the mood is .nil: neutral.",
+  "Everything is added up and cut at full scale: effects go to 0.8, all layers of music together should stay near 0.4.",
+  "On Android (to 0.1-dev64) music and effects share sixteen voices, so effects can cut music."
+ ],
+ "procedure": [
+  "Begin with tests/band.cls.",
+  "Check a game's state headless as tests/musictest.rex does.",
+  "Record with tests/hearmusic.sh."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev7",
+   "member": "src/Game.cls",
+   "claim": "musicState, musicTo, tellMusic, mood.",
+   "sha256": "c16f1316afb092fec076d2648c68c68209295108a68dd0b491b9e6fb08f669ce"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev7",
+   "member": "src/GameSound.cls",
+   "claim": "MUSIC, playTogether, remove.",
+   "sha256": "db0cdfe7e81d15ab44ca563172d0decd1cf3e6f7bb07b3ba8dc40d08f6e4c564"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev7",
+   "member": "tests/band.cls",
+   "claim": "The smallest player.",
+   "sha256": "2ddb2dc3031a6d9965d2c15c1ea145044e7d663f8b6d7c35d80816332739c71e"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev7",
+   "member": "tests/musictest.rex",
+   "claim": "The checks.",
+   "sha256": "98373cbcd68c34cc56c4f9054f213067dcd1e69d8bdd6586774475c2b60c4d52"
+  }
+ ]
+}
