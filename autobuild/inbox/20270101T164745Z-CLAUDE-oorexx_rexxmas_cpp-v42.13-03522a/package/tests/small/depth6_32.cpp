@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ { std::ofstream o("s6_h.txt"); o << 1 << ' ' << 2.5 << ' ' << "x y" << std::endl << std::setw(4) << 7 << '\n'; } std::ifstream in("s6_h.txt"); int i; double d; std::string s, rest; in >> i >> d >> s; std::getline(in, rest); std::string l2; std::getline(in, l2); char ch = in.get(); std::cout << i << d << s << '[' << rest << "][" << l2 << ']' << in.eof() << (int)ch << '\n'; in.close(); std::remove("s6_h.txt"); return 0; }

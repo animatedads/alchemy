@@ -1,0 +1,1 @@
+int main(){ std::unordered_map<std::string,int> m{{"one",1},{"two",2},{"three",3}}; m["four"]=4; for(auto& [k,v]:m) std::cout<<k<<v<<" "; for(int i=0;i<20;i++) m[std::to_string(i)]=i; for(auto it=m.begin();it!=m.end();++it) std::cout<<it->first<<" "; std::cout<<m.bucket_count(); return 0; }

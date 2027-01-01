@@ -1,0 +1,15 @@
+std::cout<<std::format("[{:<6}][{:>6}][{:^6}][{:*^7}]", 1, 2, 3, "ab");
+std::cout<<std::format("{:+d} {: d} {:05} {:-6}|{:x} {:X} {:o} {:#b} {:#X}", 5, 5, -42, -7, 255, 255, 8, 5, 255);
+std::cout<<std::format("{:.3} {:.3f} {:e} {:g} {:8.2f}| {} {} {}", 3.14159, 2.0, 12345.678, 0.0001, -3.5, 1.5, 100.0, 1e20);
+std::cout<<std::format("{{}} {:.2s} {:{}.{}f}", "hello", 3.14159, 8, 2);
+std::cout<<std::format("{} {} {}", std::string("s"), std::string_view("v"), -0.0);
+std::vector<int> v{1,2,3,4}; for(int x: v|std::views::reverse|std::views::drop_while([](int x){return x>2;})) std::cout<<x;
+for(int x: std::views::iota(0)|std::views::take_while([](int x){return x<4;})|std::views::transform([](int x){return x*2;})) std::cout<<x;
+std::map<int,std::string> m{{1,"a"},{2,"b"}}; for(auto k: m|std::views::keys) std::cout<<k; for(auto& s: m|std::views::values) std::cout<<s;
+std::vector<std::pair<int,int>> p{{1,2},{3,4}}; for(int x:p|std::views::elements<1>) std::cout<<x;
+std::vector<std::vector<int>> n{{1,2},{},{3}}; for(int x:n|std::views::join) std::cout<<x;
+std::vector<int> v{5,2,8}; std::ranges::sort(v); std::cout<<std::ranges::max(v)<<std::ranges::min(v)<<std::ranges::binary_search(v,5)<<(std::ranges::lower_bound(v,5)-v.begin());
+std::vector<P> v{{"b",2},{"a",3},{"c",1}}; std::ranges::sort(v,std::greater<>{},&P::age); for(auto&p:v) std::cout<<p.n; auto it=std::ranges::find(v,"a",&P::n); std::cout<<it->age; std::cout<<std::ranges::max(v,{},&P::age).n; ||| struct P{std::string n; int age;};
+std::vector<int> v{1,2,3,4,5}; auto r=v|std::views::filter([](int x){return x>1;}); v[0]=9; for(int x:r) std::cout<<x;
+auto sq=std::views::transform([](int x){return x*x;}); std::vector<int> v{1,2,3}; for(int x:v|sq) std::cout<<x; std::cout<<std::ranges::distance(v|sq);
+std::string s="abc"; for(char c: s|std::views::transform([](char c){return char(c+1);})) std::cout<<c; std::cout<<std::ranges::count(s,'a');
