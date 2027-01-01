@@ -1,0 +1,139 @@
+ok    gate: quotes in a paragraph for people are let through
+ok    gate: two languages
+ok    gate: no language
+ok    gate: a language that is not offered
+ok    gate: an empty essay
+ok    gate: too many bytes
+ok    gate: too many lines
+ok    gate: too many statement lines
+ok    gate: a statement line that is too long
+ok    gate: a control character
+ok    gate: a lone carriage return
+ok    gate: line ends of Windows
+ok    gate: <"> in a statement line is refused and the line named
+ok    gate: <"> is refused in an essay without list marks too
+ok    gate: <"> is refused after a round list mark
+ok    gate: <'> in a statement line is refused and the line named
+ok    gate: <'> is refused in an essay without list marks too
+ok    gate: <'> is refused after a round list mark
+ok    gate: <\> in a statement line is refused and the line named
+ok    gate: <\> is refused in an essay without list marks too
+ok    gate: <\> is refused after a round list mark
+ok    gate: </> in a statement line is refused and the line named
+ok    gate: </> is refused in an essay without list marks too
+ok    gate: </> is refused after a round list mark
+ok    gate: <..> in a statement line is refused and the line named
+ok    gate: <..> is refused in an essay without list marks too
+ok    gate: <..> is refused after a round list mark
+ok    gate: at most 25 points and one line that says so
+ok    engine: dev100 beats dev99; dev101 without starter.rex is passed over
+ok    engine: dev45, which has the injection fault, is not used
+ok    engine: none found gives the empty string
+note containment here: rc 0 network=closed files=readonly memory=limited time=limited
+ok    take: a refused essay starts nothing
+ok    take: a refused essay makes no job folder
+ok    contained: no file beside the job folder
+ok    contained: no file in the caller's home
+ok    contained: the network is not reachable
+ok    contained: the caller's environment is not handed on
+ok    contained: the answer says what was checked
+ok    contained: the probe sees a missing memory limit
+ok    contained: a program that asks for 6 GiB does not get it
+ok    contained: a file of 60 MB is not written
+ok    result: a starter that is failing gives FAIL (got FAIL)
+ok    result: failing: a package is given only when delivered
+ok    result: a starter that is link gives FAIL (got FAIL)
+ok    result: link: a package is given only when delivered
+ok    result: a starter that is nothing gives REQUIRES CLARIFICATION (got REQUIRES CLARIFICATION)
+ok    result: nothing: a package is given only when delivered
+ok    result: a starter that is odd gives FAIL (got FAIL)
+ok    result: odd: a package is given only when delivered
+ok    result: a starter that is silent gives NOT RUN (got NOT RUN)
+ok    result: silent: a package is given only when delivered
+ok    result: a starter that is slow gives INCOMPLETE (got INCOMPLETE)
+ok    result: slow: a package is given only when delivered
+ok    result: a starter that is stray gives FAIL (got FAIL)
+ok    result: stray: a package is given only when delivered
+ok    result: a starter that is well gives DELIVERED (got DELIVERED)
+ok    result: well: a package is given only when delivered
+ok    result: the sha256 is that of the package
+ok    result: the number of checks is read
+FAIL  engine: the village hall is delivered by plan42_statements_v0.1-dev52 (got NOT RUN)
+log   20270101T14:42:57.196262 [INFO] TAKE: containment network=closed files=readonly memory=limited time=limited
+log   20270101T14:42:57.199151 [INFO] TAKE: engine starts, limit 20 s: /home/hc3/alchemy-autobuild/staging/run-9x1_3pd4/tests/starters/behave.rex
+log   20270101T14:42:57.335378 [INFO] TAKE: engine ended rc 0 after 0.5 s
+log   20270101T14:42:57.335602 [INFO] TAKE: result NOT RUN checks 7
+log   20270101T14:42:57.335898 [INFO] TAKE: essay 6 bytes, languages python3
+log   20270101T14:42:57.743338 [INFO] TAKE: containment network=closed files=readonly memory=limited time=limited
+log   20270101T14:42:57.747080 [INFO] TAKE: engine starts, limit 2 s: /home/hc3/alchemy-autobuild/staging/run-9x1_3pd4/tests/starters/behave.rex
+log   20270101T14:42:59.753385 [INFO] TAKE: engine ended rc 124 after 2.4 s
+log   20270101T14:42:59.753649 [INFO] TAKE: result INCOMPLETE checks 0
+log   20270101T14:42:59.753913 [INFO] TAKE: essay 7 bytes, languages python3
+log   20270101T14:43:00.160755 [INFO] TAKE: containment network=closed files=readonly memory=limited time=limited
+log   20270101T14:43:00.163649 [INFO] TAKE: engine starts, limit 20 s: /home/hc3/alchemy-autobuild/staging/run-9x1_3pd4/tests/starters/behave.rex
+log   20270101T14:43:00.304030 [INFO] TAKE: engine ended rc 0 after 0.5 s
+log   20270101T14:43:00.309513 [INFO] TAKE: result FAIL checks 7
+log   20270101T14:43:00.310092 [INFO] TAKE: essay 6 bytes, languages python3
+log   20270101T14:43:00.712967 [INFO] TAKE: containment network=closed files=readonly memory=limited time=limited
+log   20270101T14:43:00.715970 [INFO] TAKE: engine starts, limit 20 s: /home/hc3/alchemy-autobuild/staging/run-9x1_3pd4/tests/starters/behave.rex
+log   20270101T14:43:00.852736 [INFO] TAKE: engine ended rc 0 after 0.5 s
+log   20270101T14:43:00.859238 [INFO] TAKE: result DELIVERED checks 7
+log   20270101T14:43:00.866105 [INFO] TAKE: essay 1908 bytes, languages python3,oorexx
+log   20270101T14:43:01.275490 [INFO] TAKE: containment network=closed files=readonly memory=limited time=limited
+log   20270101T14:43:01.279458 [INFO] TAKE: engine starts, limit 240 s: /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/starter.rex
+log   20270101T14:43:01.413016 [INFO] TAKE: engine ended rc 213 after 0.5 s
+log   20270101T14:43:01.545798 [WARN] TAKE: the engine's first step alone: rc 213
+log   20270101T14:43:01.546251 [WARN] TAKE: engine err:    388 *-* ::requires "../src/Plan42Statements.cls"
+log   20270101T14:43:01.546372 [WARN] TAKE: engine err: Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/plan42.rex line 388:  Routine not found.
+log   20270101T14:43:01.546470 [WARN] TAKE: engine err: Error 43.901:  Could not find file "../src/Plan42Statements.cls" for ::REQUIRES.
+log   20270101T14:43:01.546574 [ERROR] TAKE: engine:    447 *-* ::requires "../src/Plan42KnownApis.cls"
+log   20270101T14:43:01.546664 [ERROR] TAKE: engine: Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/starter.rex line 447:  Routine not found.
+log   20270101T14:43:01.546754 [ERROR] TAKE: engine: Error 43.901:  Could not find file "../src/Plan42KnownApis.cls" for ::REQUIRES.
+log   20270101T14:43:01.546845 [INFO] TAKE: result NOT RUN checks 0
+why   --as=4294967296 drwxrwxrwt. 2 root root 40 Jan  1 14:43 /tmp
+why   --as=4294967296 drwxr-xr-x. 1 root root  0 Jan  1 14:43 /var/tmp/fc_door_test_FLoWqq/why/.tmp
+why   --as=4294967296 1485 812 0:49 / /tmp ro,nosuid,nodev - tmpfs tmpfs rw,seclabel,size=7931112k,nr_inodes=1048576,inode64,usrquota
+why   --as=4294967296 1493 1485 0:71 / /tmp rw,relatime - tmpfs tmpfs rw,seclabel,size=65536k,uid=1000,gid=1000,inode64
+why   --as=4294967296 Filesystem     1K-blocks      Used Available Use% Mounted on
+why   --as=4294967296 /dev/nvme0n1p2 998003712 884905624 109485480  89% /var/tmp/fc_door_test_FLoWqq/why
+why   --as=4294967296 tmpfs              65536         0     65536   0% /tmp
+why   --as=4294967296 Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+why   --as=4294967296 ran
+why   --as=4294967296 json.cls rc 0
+why   --as=4294967296    388 *-* ::requires "../src/Plan42Statements.cls"
+why   --as=4294967296 Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/plan42.rex line 388:  Routine not found.
+why   --as=4294967296 Error 43.901:  Could not find file "../src/Plan42Statements.cls" for ::REQUIRES.
+why   --as=4294967296 plan42.rex rc 213
+why   --as=4294967296    447 *-* ::requires "../src/Plan42KnownApis.cls"
+why   --as=4294967296 Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/starter.rex line 447:  Routine not found.
+why   --as=4294967296 Error 43.901:  Could not find file "../src/Plan42KnownApis.cls" for ::REQUIRES.
+why   --as=4294967296 starter.rex rc 213
+why   --as=unlimited drwxrwxrwt. 2 root root 40 Jan  1 14:43 /tmp
+why   --as=unlimited drwxr-xr-x. 1 root root  0 Jan  1 14:43 /var/tmp/fc_door_test_FLoWqq/why/.tmp
+why   --as=unlimited 1485 812 0:49 / /tmp ro,nosuid,nodev - tmpfs tmpfs rw,seclabel,size=7931112k,nr_inodes=1048576,inode64,usrquota
+why   --as=unlimited 1493 1485 0:71 / /tmp rw,relatime - tmpfs tmpfs rw,seclabel,size=65536k,uid=1000,gid=1000,inode64
+why   --as=unlimited Filesystem     1K-blocks      Used Available Use% Mounted on
+why   --as=unlimited /dev/nvme0n1p2 998003712 884905624 109485480  89% /var/tmp/fc_door_test_FLoWqq/why
+why   --as=unlimited tmpfs              65536         0     65536   0% /tmp
+why   --as=unlimited Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+why   --as=unlimited ran
+why   --as=unlimited json.cls rc 0
+why   --as=unlimited    388 *-* ::requires "../src/Plan42Statements.cls"
+why   --as=unlimited Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/plan42.rex line 388:  Routine not found.
+why   --as=unlimited Error 43.901:  Could not find file "../src/Plan42Statements.cls" for ::REQUIRES.
+why   --as=unlimited plan42.rex rc 213
+why   --as=unlimited    447 *-* ::requires "../src/Plan42KnownApis.cls"
+why   --as=unlimited Error 43 running /home/hc3/alchemy-autobuild/repo/packages/plan42_statements_v0.1-dev52/bin/starter.rex line 447:  Routine not found.
+why   --as=unlimited Error 43.901:  Could not find file "../src/Plan42KnownApis.cls" for ::REQUIRES.
+why   --as=unlimited starter.rex rc 213
+FAIL  engine: an algorithm in words is a question and no package (got NOT RUN)
+ok    command: a refused essay gives return code 2 (got 2)
+ok    command: the progress log goes to the error stream only
+ok    command: no such file gives return code 1
+ok    command: an unknown option gives return code 1
+ok    answer: writing it out does not change it
+FAIL  command: a delivered essay gives return code 0 (got 5 RESULT: NOT RUN)
+ok    FCDOORGATE module_version/module_lastChanged
+ok    FCDOORANSWER module_version/module_lastChanged
+ok    FCDOOR module_version/module_lastChanged
+FAIL fc_door: 3 of 70 checks failed
