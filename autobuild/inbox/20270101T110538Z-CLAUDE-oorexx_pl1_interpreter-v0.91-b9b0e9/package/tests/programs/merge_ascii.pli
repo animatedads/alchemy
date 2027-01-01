@@ -1,0 +1,39 @@
+ /*# expect: REFUSE STEP_LIMIT */
+ /*# steps: 80 */
+ /*# dd: OLDF=file_merge.old */
+ /*# dd: NEWF=file_merge.new */
+ /*# note: READ_PAST_END */
+ /* the same merge where letters sort after digits: the high key of nines is lower than */
+ /* a key that starts with a letter, the loop never ends, and the note says where        */
+ MRG: PROCEDURE OPTIONS(MAIN);
+   DCL (OLDF, NEWF) FILE RECORD INPUT;
+   DCL OUTF FILE RECORD OUTPUT;
+   DCL (O, N) CHAR(4);
+   DCL HIGHKEY CHAR(4) INIT((4)'9');
+   DCL 1 TALLY, 2 (SAME, ONLYOLD, ONLYNEW) FIXED BIN(15) INIT(0, 0, 0);
+   DCL OUTREC CHAR(10);
+   ON ENDFILE(OLDF) O = HIGHKEY;
+   ON ENDFILE(NEWF) N = HIGHKEY;
+   OPEN FILE(OLDF), FILE(NEWF), FILE(OUTF);
+   READ FILE(OLDF) INTO(O);
+   READ FILE(NEWF) INTO(N);
+   DO WHILE(O ^= HIGHKEY | N ^= HIGHKEY);
+     SELECT;
+       WHEN(O = N) DO;
+         SAME = SAME + 1; OUTREC = O || ' SAME';
+         READ FILE(OLDF) INTO(O); READ FILE(NEWF) INTO(N);
+       END;
+       WHEN(O < N) DO;
+         ONLYOLD = ONLYOLD + 1; OUTREC = O || ' GONE';
+         READ FILE(OLDF) INTO(O);
+       END;
+       OTHERWISE DO;
+         ONLYNEW = ONLYNEW + 1; OUTREC = N || ' NEW';
+         READ FILE(NEWF) INTO(N);
+       END;
+     END;
+     WRITE FILE(OUTF) FROM(OUTREC);
+   END;
+   CLOSE FILE(OLDF), FILE(NEWF), FILE(OUTF);
+   PUT SKIP DATA(TALLY);
+ END MRG;

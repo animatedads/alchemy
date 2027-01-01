@@ -1,0 +1,5 @@
+ /* a FIXED variable of a preprocessor procedure begins with 0 at every call */
+ %DCL F ENTRY, X CHAR;
+ %F: PROC(A) RETURNS(FIXED); DCL (A, N) FIXED; N = N + A; RETURN(N); %END F;
+ %X = F(5) || '/' || F(7);
+ P: PROC OPTIONS(MAIN); PUT LIST('X', F(1), F(2)); END P;

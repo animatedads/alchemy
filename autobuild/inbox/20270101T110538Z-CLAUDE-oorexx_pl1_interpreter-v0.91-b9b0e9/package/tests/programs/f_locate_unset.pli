@@ -1,0 +1,10 @@
+ /*# expect: REFUSE UNINITIALIZED */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* a field of the record is never set: the real file gets what lay in the buffer */
+   DCL G FILE RECORD OUTPUT;
+   DCL P POINTER;
+   DCL 1 R BASED(P), 2 K CHARACTER(2), 2 T CHARACTER(5);
+   LOCATE R FILE(G);
+   R.K = 'Z9';
+   CLOSE FILE(G);
+ END P;

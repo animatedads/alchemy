@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# note: VIEW_LONGER */
+ /* the description of the longest record over a shorter one: the members that are there can be used */
+ P: PROC OPTIONS(MAIN);
+ DCL BUF CHAR(12) INIT('0005HELLO-AB'), P PTR, 1 R BASED(P), 2 L PIC '9999', 2 T CHAR(20), 2 Z CHAR(4);
+ P = ADDR(BUF); PUT LIST(L, SUBSTR(T, 1, L));
+ SUBSTR(T, 6, 1) = '+'; SUBSTR(T, 1, 2) = 'JE'; PUT SKIP LIST(BUF, SUBSTR(T, 6, 3));
+ END P;
