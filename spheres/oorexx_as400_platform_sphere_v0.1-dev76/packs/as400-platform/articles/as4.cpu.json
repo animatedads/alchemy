@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.cpu",
+ "sphere": "as400-platform",
+ "version": "0.1-dev76",
+ "title": "How a program goes to the CPU emulator",
+ "section": "architecture",
+ "summary": "As400CallUnit finds every program and file that the source mentions and makes one source; As400Run puts the rows into the emulator's state (FILES, DBn, DBn.r) before the first instruction and takes the difference back at the end.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The emulator is not changed",
+  "A program at a screen is a machine that stands still; no thread waits",
+  "An escape message of the program becomes the escape message of the CALL",
+  "A program that stays active keeps only the pages of 256 bytes of its static storage that were ever written (As400Run~spans with pagesInUse of the memory; since v0.1-dev54). Before, the whole segment of 5 MB was read at the end of every call, for each program and each stand-in of an EXEC CICS command: most of the time of a CICS turn (REQ-00017133). A memory without pagesInUse is read whole",
+  "The Machine Interface text of a program is assembled once and the assembled program is kept by its text, for the 24 used last, in the process (As400CallUnit~build; since v0.1-dev55). Each run gets a new processor and a new memory from machineFor of oorexx_asm_machine, so no run sees the storage of another. Assembling was nine tenths of a build, and each task of a CICS transaction built its program again (REQ-00017133)",
+  "Since v0.1-dev56 the package names oorexx_asm_machine v0.1-dev67 and oorexx_pl1_interpreter v0.26 (v0.1-dev59 and v0.10 before); all suites pass on them unchanged"
+ ],
+ "procedure": [
+  "attach a source: it is compiled, and refused with member and line"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev76/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "the bridge"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
