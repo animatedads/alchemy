@@ -1,0 +1,10 @@
+/*# flavour: zos */
+ T: PROC OPTIONS(MAIN);
+ DCL 1 S(3), 2 K FIXED DEC(5) INIT(1, 2, 3), 2 D(2) FIXED DEC(5) INIT((6) 7), 2 T CHAR(2) INIT((3)(1)'AB');
+ DCL W(3) FIXED DEC(5);
+ W = S.D(*, 1); PUT SKIP LIST(W);
+ W = S.D(2, 1); PUT SKIP LIST(W);
+ S.D(*, 2) = 4; PUT SKIP LIST(S.D);
+ S(2).D = 9; PUT SKIP LIST(S.D);
+ W = S(*).K; PUT SKIP LIST(W);
+ END T;

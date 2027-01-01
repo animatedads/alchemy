@@ -1,0 +1,8 @@
+ /*# note: END_CLOSES_MORE */
+ /*# says: END T closes the DO of line 6 too */
+ /* an END with the label of the procedure closes the DO that has none of its own: allowed, and noted */
+ T: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31);
+ DO I = 1 TO 3;
+ PUT LIST(I);
+ END T;

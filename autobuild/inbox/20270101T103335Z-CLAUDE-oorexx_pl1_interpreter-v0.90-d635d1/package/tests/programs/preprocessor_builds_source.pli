@@ -1,0 +1,18 @@
+/* whole program; output checked by hand against the language rules */
+P: PROC OPTIONS(MAIN);
+ %DCL (I, N) FIXED, (NM, T) CHAR;
+ %N = 3; %NM = '';
+ %DO I = 1 TO N; %NM = NM || 'X' ; %END;
+ %DCL MAKE ENTRY;
+ %MAKE: PROC(K) RETURNS(CHAR); DCL K FIXED, (J) FIXED, R CHAR; R = ''; DO J = 1 TO K; R = R || 'PUT SKIP LIST(' || J || ');'; END; RETURN(R); %END MAKE;
+ MAKE(N)
+ %IF N > 2 %THEN %DO; PUT SKIP LIST('big', 'NM'); %END; %ELSE %DO; PUT SKIP LIST('small'); %END;
+ %T = 'LENGTH(''abc'')';
+ PUT SKIP LIST(T);
+ %DCL COUNTER FIXED; %COUNTER = 10; %COUNTER = COUNTER * COUNTER / 7;
+ PUT SKIP LIST(COUNTER, SUBSTR('abcdef', 2, 3), NM);
+ DCL NMX FIXED BIN INIT(5);
+ PUT SKIP LIST(NM||'X', NMX);
+ DCL XXX FIXED BIN INIT(77);
+ PUT SKIP LIST(NM);
+END P;
