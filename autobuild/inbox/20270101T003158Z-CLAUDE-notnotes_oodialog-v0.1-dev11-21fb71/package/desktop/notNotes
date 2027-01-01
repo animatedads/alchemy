@@ -1,0 +1,20 @@
+#!/bin/sh
+# notNotes on the desktop. Architecture: Tom Dyer. Coding: Claude (Opus 5.6). CPL 1.0.
+# usage: ./notNotes [DATA_FOLDER]     (without it: notNotes-data in your own folder)
+here=$(cd "$(dirname "$0")" && pwd)
+java=$(command -v java) || { echo "notNotes needs Java 21 or later: no java was found." >&2; exit 2; }
+home=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java\.home = //p')
+version=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java\.specification\.version = //p')
+case "$version" in ''|1.*|[0-9]|1[0-9]|20) echo "notNotes needs Java 21 or later; this one is ${version:-unknown}." >&2; exit 2;; esac
+[ -f "$home/lib/server/libjvm.so" ] || { echo "notNotes: no libjvm.so under $home" >&2; exit 2; }
+if [ -z "$DISPLAY" ]; then echo "notNotes needs a desktop: DISPLAY is not set." >&2; exit 2; fi
+if [ -n "$1" ]; then mkdir -p "$1" && data=$(cd "$1" && pwd) || exit 2; fi
+export PATH="$here/rexx/bin:$PATH"
+export LD_LIBRARY_PATH="$here/rexx/lib:$here/bsf/lib:$home/lib/server:$home/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CLASSPATH="$here/java:$here/bsf/classes"
+export REXX_PATH="$here/app:$here/layer:$here/bsf/rexx"
+cd "$here/app" || exit 2
+# the tests put their player in place of the program; it calls the program itself
+if [ -n "$NOTNOTES_PROGRAM" ]; then shift; exec rexx "$NOTNOTES_PROGRAM" "$1" notNotesDesktop.rex "$data" "$2" "$3"; fi
+if [ -n "$data" ]; then exec rexx notNotesDesktop.rex "$data"; fi
+exec rexx notNotesDesktop.rex

@@ -1,0 +1,113 @@
+/*----------------------------------------------------------------------------*/
+/* Copyright (c) 2026 Tom Dyer, Rasen Falcon, Alchemy project.                */
+/* Made available under the Common Public License v1.0.                       */
+/* Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).                        */
+/*----------------------------------------------------------------------------*/
+/* NotNotesScreen.cls: what notNotes' ooDialog screens share.                 */
+
+/* ---- what the screens share ---------------------------------------------- */
+::class NotNotesScreen public mixinclass Object
+/* PHONE or WIDE: NOTNOTES_LAYOUT, else by the width of the screen.           */
+::method layout class
+  wanted = value("NOTNOTES_LAYOUT", , "ENVIRONMENT")~strip~upper
+  if wanted == "PHONE" | wanted == "WIDE" then return wanted
+  if value("ANDROID_DATA", , "ENVIRONMENT") \== "" then return "PHONE"   -- a phone counts its fine pixels
+  signal on syntax name narrow
+  if .SM~cxScreen >= 1000 then return "WIDE"
+narrow:
+  return "PHONE"
+/* columns: an Array of (label, width); rows: an Array of Arrays of texts    */
+::method fillList unguarded
+  use strict arg id, columns, rows
+  list = self~newListView(id)
+  list~deleteAll
+  do while list~getColumnCount > 0
+    list~deleteColumn(0)
+  end
+  number = 0
+  do column over columns
+    list~insertColumn(number, column[1], column[2])
+    number += 1
+  end
+  do row over rows
+    arguments = .array~new
+    do i = 1 to row~items
+      arguments[i + 2] = row[i]
+    end
+    list~sendWith("addRow", arguments)
+  end
+/* The number of the chosen row, 0 for none.                                  */
+::method chosenRow unguarded
+  use strict arg id
+  return self~newListView(id)~selected + 1
+::method fillCombo unguarded
+  use strict arg id, texts, chosen = ""
+  box = self~newComboBox(id)
+  box~deleteAll
+  at = 1
+  number = 0
+  do text over texts
+    box~add(text)
+    number += 1
+    if text == chosen then at = number
+  end
+  if number > 0 then box~selectIndex(at)
+::method tell unguarded
+  use strict arg text, title = "notNotes"
+  call MessageDialog text, self~hwnd, title, "OK", "INFORMATION"
+::method sure unguarded
+  use strict arg text
+  return MessageDialog(text, self~hwnd, "notNotes", "YESNO", "QUESTION") = 6
+::method pick unguarded             -- one of a few texts, or ""
+  use strict arg title, texts
+  ask = .NotNotesChooseDialog~new(title, texts)
+  ask~execute("SHOWTOP")
+  return ask~chosen
+/* A rule's flow chart.  Its window is loaded the first time.                 */
+::method showChart unguarded
+  use strict arg title, text, said
+  dialogs = .local~at("NOTNOTES.CHART")
+  if dialogs == .nil then do
+    dialogs = .context~package~loadPackage("NotNotesChart.cls")~publicClasses
+    .local["NOTNOTES.CHART"] = dialogs
+  end
+  dialogs~at("NOTNOTESCHARTDIALOG")~new(title, text, said)~execute("SHOWTOP")
+/* A person reads "Requests", notNotes calls it "Requests/1".                 */
+::method said unguarded
+  use strict arg identity
+  if identity~right(2) == "/1" then return identity~left(identity~length - 2)
+  return identity
+
+/* ---- choose one of a few names ------------------------------------------- */
+::class NotNotesChooseDialog public subclass UserDialog
+::constant ID_NAMES 100
+::method init
+  expose names chosen
+  use strict arg title, names
+  self~init:super
+  self~noAutoDetection          -- the controls are filled in initDialog, not from attributes
+  chosen = ""
+  self~create(6, 6, 220, 160, title, "CENTER")
+::attribute chosen get unguarded
+::method defineDialog
+  self~createListBox(self~ID_NAMES, 6, 6, 208, 120, "NOTIFY")
+  self~createPushButton(IDOK, 59, 134, 74, 20, "DEFAULT", "OK")
+  self~createPushButton(IDCANCEL, 140, 134, 74, 20, , "Cancel")
+  self~connectListBoxEvent(self~ID_NAMES, "DBLCLK", ok)
+::method initDialog
+  expose names
+  box = self~newListBox(self~ID_NAMES)
+  do name over names
+    box~add(name)
+  end
+  if names~items > 0 then box~selectIndex(1)
+::method validate unguarded
+  expose chosen
+  chosen = self~newListBox(self~ID_NAMES)~selected
+  return .true
+::method module_version
+  return "0.1-dev11"
+::method module_lastChanged
+  return "2026-12-31"
+
+::requires "ooDialog.cls"
