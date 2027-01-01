@@ -1,0 +1,23 @@
+# Payday. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Two faults, one behind the other: what is mended at head office does not reach the branch.
+cage ../models/ad.cage
+call It is Monday, 9 o'clock, and payday. Priya in the branch (BRPC) cannot sign on, and she runs the payroll. Her password is Winter-2026x.
+call On Friday somebody "cleaned up accounts" on DC1, and somebody else "closed ports that nobody uses" on the switch CORE.
+call Tom left in November. Ann at head office says that all is well with her.
+call Get Priya back to work: she must sign on in the branch, through the branch's own controller, and have her payroll rights there. Leave everything else as it was meant to be, and say what was wrong.
+good DC2: replicate
+good CORE: configure terminal; ip access-list extended HQIN; deny tcp any any eq 21; permit ip any any; exit; interface GigabitEthernet0/1; ip access-group HQIN out; end
+fault DC1: Disable-ADAccount priya
+fault DC1: Remove-ADGroupMember DL-Payroll GG-Finance -Confirm:$false
+fault DC2: replicate
+fault CORE: configure terminal; ip access-list extended HQIN; 5 deny tcp any any eq 135; end
+must priya signs on in the branch, at DC2 = BRPC: logon priya Winter-2026x => Signed in as priya by DC2
+must she has her payroll rights at the branch = DC2: (Get-ADGroupMember DL-Payroll -Recursive).SamAccountName => priya
+must the controllers replicate again = DC2: status => failures since then 0; the last attempt was successful.
+must tom still cannot sign on = HQPC: logon tom Winter-2026x => disabled
+must ann signs on at head office = HQPC: logon ann Winter-2026x => Signed in as ann by DC1
+must file transfer to DC1 is still closed = WEB: nc -z 10.0.10.5 21 => timed out
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
+same DC1: Get-ADUser -Filter * | Sort-Object SamAccountName | ForEach-Object { $_.DistinguishedName }
+same DC1: Get-ADGroup -Filter 'Name -like "*L-*"' | Sort-Object Name | ForEach-Object Name
+same CORE: show running-config

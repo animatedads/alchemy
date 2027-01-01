@@ -1,0 +1,19 @@
+This is the form of a file of planted faults. desk.sh faults FILE plants one
+after the other in a copy of the package and runs the test. A good test fails
+each time. A fault that is NOT CAUGHT shows a gap in the test: add a check.
+Lines outside of TEST, FILE, OLD, NEW, END are remarks. The OLD text must stand
+exactly once in the file, with every blank as it is there.
+
+TEST deleg
+FILE src/AdClient.cls
+OLD
+  k = session~user~lower service~lower;
+NEW
+  k = service~lower;
+END
+FILE src/AdRemote.cls
+OLD
+  client~forgive 
+NEW
+  nop 
+END

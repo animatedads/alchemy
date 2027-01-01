@@ -1,0 +1,19 @@
+# The shortcut. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Something works, and works far too well.
+cage ../models/adsql.cage
+call ann in Finance runs a job on SRV1 from her PC, and the job reads the payroll on SQL1. It works.
+call An auditor has found out how. Somebody had trouble with it in autumn and ticked "Trust this computer for delegation to any service" for SRV1. Since then SRV1 gets the ticket of everybody who comes by, and could do with it whatever that person may do, anywhere in the domain. The administrator comes by often.
+call Take that away. ann's job must go on (Winter-2026x). SRV1 may pass people on to the database on SQL1 and to nothing else. The administrator's account is passed on by nobody. (Administrator, Lab-Admin-1.)
+good SRV1: logon Administrator Lab-Admin-1
+good SRV1: Add-LocalGroupMember 'Remote Management Users' 'SHOP\GG-Finance'
+good DC1: Set-ADUser Administrator -AccountNotDelegated $true
+good DC1: Set-ADComputer SQL1 -PrincipalsAllowedToDelegateToAccount (Get-ADComputer SRV1)
+fault DC1: Set-ADComputer SQL1 -PrincipalsAllowedToDelegateToAccount $null
+fault DC1: Set-ADComputer SRV1 -TrustedForDelegation $true
+fault DC1: Set-ADUser Administrator -AccountNotDelegated $false
+must ann signs on = HQPC: logon ann Winter-2026x => Signed in as ann
+must her job runs = HQPC: Invoke-Command -ComputerName SRV1 { sqlcmd -S SQL1 -d Payroll -W -h -1 -Q "SELECT 'rows', COUNT(*) FROM Pay" } => rows 3
+must SRV1 cannot ask the directory as ann = HQPC: Invoke-Command -ComputerName SRV1 { (Get-ADUser ann).Name } => Unable to contact the server
+must it is not trusted for every service = DC1: 'every:' + (Get-ADComputer SRV1 -Properties TrustedForDelegation).TrustedForDelegation => every:False
+must the administrator comes = HQPC: logon Administrator Lab-Admin-1 => Signed in as Administrator
+must and is not passed on = HQPC: Invoke-Command -ComputerName SRV1 { sqlcmd -S SQL1 -Q "SELECT 1" } => ANONYMOUS LOGON
