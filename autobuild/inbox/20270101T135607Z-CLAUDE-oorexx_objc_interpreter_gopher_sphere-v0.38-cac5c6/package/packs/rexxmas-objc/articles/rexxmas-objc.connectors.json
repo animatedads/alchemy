@@ -1,0 +1,44 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.connectors",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Libraries that the host adds, through the shared connector",
+ "version": "0.38",
+ "summary": "From v0.16 a host can add a C library to the interpreter: e~addLibrary(connector). The connector core v0.1 is shared by the C, C++ and Objective-C interpreters (code: Luna / ChatGPT); the Objective-C adapter OcShare.cls and the CommonCrypto contract are by Claude (Opus 5.6). Architecture: Tom Dyer, decision of 26 December 2026. Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "Who answers a call, in this order: a function of the program's own, a dummy, a library, the interpreter itself.",
+  "Checked before the library is asked: number of arguments, bounds, lifetime, every byte set, room for all that may come, const, the size of a number that is written. Then the core checks the contract.",
+  "Objects never cross. A program hands over d.bytes and d.length, or UTF8String. The guest ABI in the event is a directory from v0.17: name macos-arm64-le, byteOrder little, intBits, longBits, pointerBits. A call recorded with v0.16 cannot be played.",
+  "r[library] and the lines LIBRARY of a recording hold one text for each call, read with .ConnectorCodec~decode. v0.15 refuses a recording with such lines.",
+  "rec~confirm(engine) plays the calls written down through .RecordedProvider; the engine needs a connector with the same contract, and its provider is not asked. A call that failed in the provider cannot be played again.",
+  "Connectors: CommonCrypto, six digests in the contract. .CommonDigestModel answers CC_SHA256; .CommonDigestFrom~new(provider) passes CC_MD5, CC_SHA256 and CC_SHA512 to a provider for OpenSSL. The OpenSSL connector (oorexx_rexxmas_connector_openssl v0.1, code by Claude, Fable 5.2) works with this adapter: tests/openssl.rex. No library outside ooRexx is called yet.",
+  "Not there, as in core v0.1: handles, NULL with a meaning, floating point, structs, callbacks, errno, secrets. In a uMI no library can be added yet.",
+  "What crosses stands in the recording in plain.",
+  "Checks: tests/library.rex, 32 of 32 right; digests against Python's hashlib."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.38/OcShare.cls",
+   "sha256": "71c39cb2284cb94f802d8ecb77943804faa94eff1f8c9be4b858392886de5020"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.38/connectors/CommonCrypto.cls",
+   "sha256": "5c5f75e309455f716ed0d198b1734564c1d3131ec3309d4da6e21eac12590a2d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.38/connectors/RexxmasConnector.cls",
+   "sha256": "b1aa0c62fe3316bcc42b60939e1ba559e77a4e7e398ca4c2e5b92b31dc2981e5"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.38/tests/library.rex",
+   "sha256": "91df72fcfd87c1feb48c86e135876104e2315ff4d001f0120755051d586c1a24"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.recording",
+  "rexxmas-objc.limits"
+ ]
+}
