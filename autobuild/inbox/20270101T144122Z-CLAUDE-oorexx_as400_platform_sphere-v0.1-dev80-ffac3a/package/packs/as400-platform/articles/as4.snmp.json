@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "as4.snmp",
+ "sphere": "as400-platform",
+ "version": "0.1-dev80",
+ "title": "The SNMP agent, and SNMP as bytes for the estate",
+ "section": "architecture",
+ "summary": "STRTCPSVR *SNMP answers SNMP 1 and 2c, at the host, at a line in the switch and in the cloud. The bytes are the package oorexx_snmp_wire v0.1-dev1 (SnmpWire.cls), which oorexx_snmp works with as it is.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A new system has no community and answers nobody",
+  "A community is a password that everybody on the way can read; it stands in no job log",
+  "OBJACC(*WRITE) is needed to set; ifAdminStatus is VRYCFG",
+  "What is not known is absent, not 0",
+  "Traps are of version 1; nobody knows whether they arrive",
+  "Version 3 is not here"
+ ],
+ "procedure": [
+  "ADDCOMSNMP COM('alchemy')",
+  "CHGSNMPA SYSCONTACT('NAME') TRPMGR(('127.0.0.1' '255.255.255.255' 'traps'))",
+  "STRTCPSVR *SNMP",
+  "snmpwalk -v2c -c alchemy 127.0.0.1:1161 .1",
+  "In ooRexx: .SnmpAgent~new(name, .SnmpSession~new(.SnmpWireTransport~new(.SnmpHostLink~new(host, port), map, community), map), map)",
+  "A trap for acceptNotification: snmpNotification(bytes, map) gives the OID and the values"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev80/src/As400Snmp.cls",
+   "sha256": "3f77fd3b1be04c3953047d2465973ce87322fa36491713986a91fef63f015c90",
+   "claim": "the agent and its commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev80/examples/network_manager.rex",
+   "sha256": "44445945c2fe97650ab53117cb5e3bcc5380182ef5296ca76f11d58150a8603e",
+   "claim": "oorexx_snmp as the manager"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev80/tests/test_snmp.rex",
+   "sha256": "ef7620b29a3af7f34d0e02f75710d5f4b4f021df927b6a92288b289eb6862f0c",
+   "claim": "114 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
