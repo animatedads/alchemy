@@ -1,0 +1,84 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_game_mobile/0.1-dev2/6eacf6f4312f39661f6961469fa719e3f1484c342bb3252151d65ccbcfa34b85.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_game_mobile",
+    "version": "0.1-dev2"
+  },
+  "published_tree": "packages/oorexx_game_mobile_v0.1-dev2",
+  "run": {
+    "elapsed_ms": 2158.504,
+    "ended_at": "2027-01-01T10:27:54.607Z",
+    "started_at": "2027-01-01T10:27:52.448Z"
+  },
+  "run_id": "20270101T102752Z-6eacf6f4312f-ad2d1685",
+  "runner": {
+    "started_at": "2026-12-31T20:34:26.317Z",
+    "started_ns": 1798749266317992585
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "6eacf6f4312f39661f6961469fa719e3f1484c342bb3252151d65ccbcfa34b85",
+    "size": 248053,
+    "source_branch": "autobuild-submit/20270101T102451Z-CLAUDE-oorexx_game_mobile-v0.1-dev2-9c97e8",
+    "source_commit": "1e16ffe5309fc69cc86b880acf90c229f5eab8b7",
+    "source_path": "autobuild/inbox/20270101T102451Z-CLAUDE-oorexx_game_mobile-v0.1-dev2-9c97e8/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270101T102451Z-CLAUDE-oorexx_game_mobile-v0.1-dev2-9c97e8",
+    "submission_id": "20270101T102451Z-CLAUDE-oorexx_game_mobile-v0.1-dev2-9c97e8",
+    "tree_sha256": "6eacf6f4312f39661f6961469fa719e3f1484c342bb3252151d65ccbcfa34b85"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 63.96,
+      "ended_at": "2027-01-01T10:27:52.542Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-r1fw44_n",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-01T10:27:52.478Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270101T102752Z-6eacf6f4312f-ad2d1685/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20270101T102752Z-6eacf6f4312f-ad2d1685/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "run-tests.sh"
+      ],
+      "elapsed_ms": 2017.824,
+      "ended_at": "2027-01-01T10:27:54.569Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-r1fw44_n",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "game-mobile",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-01T10:27:52.552Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270101T102752Z-6eacf6f4312f-ad2d1685/logs/02-game-mobile.stderr.txt",
+      "stdout_path": "autobuild/results/20270101T102752Z-6eacf6f4312f-ad2d1685/logs/02-game-mobile.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}

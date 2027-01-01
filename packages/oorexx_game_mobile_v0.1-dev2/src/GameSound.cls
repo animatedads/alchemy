@@ -1,0 +1,407 @@
+/* GameSound.cls -- a game's sounds, and the phone's buzz.  The game names what it wants heard; a
+   provider for the platform makes it heard.
+   Architecture: Tom Dyer (a provider for each platform: the Java or Python bridge on a desktop,
+   the app's own sound operations on Android).  Coding: Claude (Opus 5.6).  CPL 1.0.
+
+     self~sound~add("CATCH", .GameTone~sweep(600, 1200, 90))      -- made here, no file needed
+     self~sound~add("CRASH", "crash.wav")                          -- or a WAV file
+     self~sound~play("CATCH")            -- [volume 0 to 1 [, pan -1 left to 1 right]]
+     self~sound~loop("TUNE", 0.4);  self~sound~stop("TUNE");  self~sound~buzz(40)
+
+   Nothing here can stop a game: with no provider it is silent, and TRIED says why.
+   ooDialog's own routine PLAY is not used: on every renderer but Windows' it answers 0 and plays
+   nothing (oodWeb.cls, play_rtn, 1 January 2027).                                              */
+
+::class GameSound public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::attribute provider get unguarded
+::attribute tried get unguarded          -- each provider that was asked and why it was not taken
+::attribute mute unguarded
+
+::method init
+  expose provider tried samples made mute
+  provider = .GameSilentSound~new
+  tried = .array~new; samples = .directory~new; made = .array~new; mute = .false
+
+/* A GameTone, or the name of a WAV file.  A tone is worked out when a provider first needs it, so
+   that a game on a phone starts without waiting for its sounds.                                 */
+::method add
+  expose provider samples
+  use strict arg name, what
+  if \what~isA(.GameTone) then do
+    what = .File~new(what)~absolutePath
+    if \SysFileExists(what) then raise syntax 93.900 array("There is no sound file" what)
+  end
+  samples[name~upper] = what
+  if provider~class \== .GameSilentSound then provider~load(name~upper, self~fileOf(name))
+
+::method fileOf                          -- where a sound's file is; a tone's is made now
+  expose samples made
+  use strict arg name
+  what = samples[name~upper]
+  if \what~isA(.GameTone) then return what
+  file = gameTempFile()
+  what~save(file)
+  made~append(file)
+  samples[name~upper] = file
+  return file
+::method play unguarded
+  expose provider samples mute
+  use strict arg name, volume = 1, pan = 0
+  self~known(name)
+  if mute then return
+  self~safely("PLAY", .array~of(name~upper, max(0, min(1, volume)), max(-1, min(1, pan))))
+::method loop unguarded
+  expose provider mute
+  use strict arg name, volume = 1
+  self~known(name)
+  if mute then return
+  self~safely("LOOP", .array~of(name~upper, max(0, min(1, volume))))
+::method stop unguarded
+  expose provider
+  use strict arg name
+  self~known(name)
+  self~safely("STOP", .array~of(name~upper))
+/* A provider that fails while the game runs is put away: silence, and TRIED says why. */
+::method safely private unguarded
+  expose provider tried
+  use strict arg message, arguments
+  signal on any name failed
+  provider~sendWith(message, arguments)
+  return
+failed:
+  say "GameSound:" provider~name "failed, rc" rc "line" sigl "condition" condition("C") condition("D")
+  tried~append(provider~class~id "while playing:" condition("C") condition("D"))
+  provider = .GameSilentSound~new
+::method buzz unguarded                  -- a phone's; nothing elsewhere
+  expose provider mute
+  use strict arg milliseconds = 30
+  if mute then return
+  self~safely("BUZZ", .array~of(max(1, min(1000, milliseconds))))
+::method known private unguarded
+  expose samples
+  use strict arg name
+  if \samples~hasIndex(name~upper) then raise syntax 93.900 array("The game has added no sound" name)
+
+/* The best provider there is, with every sound added so far.  A Java machine takes a moment to
+   start, so a screen calls this on a thread of its own; what is played before is silent.       */
+::method openBest unguarded
+  expose provider tried samples
+  do class over .array~of(.GameAndroidSound, .GameJavaSound, .GamePythonSound)
+    next = self~try(class)
+    if next == .nil then iterate
+    self~take(next)
+    return next~name
+  end
+  return provider~name
+::method try private unguarded
+  expose tried samples
+  use strict arg class
+  signal on any name no
+  next = class~new
+  do name over samples~allIndexes        -- (a provider that cannot load is no provider)
+    next~load(name, self~fileOf(name))
+  end
+  return next
+no:
+  why = condition("D")
+  if condition("O")~hasIndex("MESSAGE") then if condition("O")~message \== .nil then why = condition("O")~message
+  tried~append(class~id":" why)
+  return .nil
+::method take                            -- guarded: no sound is added while the provider changes
+  expose provider samples
+  use strict arg next
+  provider~close
+  provider = next
+
+::method close unguarded
+  expose provider made
+  provider~close
+  provider = .GameSilentSound~new
+  do file over made
+    call SysFileDelete file              -- (its own temporary files only)
+  end
+  made = .array~new
+
+/*----------------------------------------------------------------------------*/
+/* A provider: load play loop stop buzz close.  This one plays nothing and remembers what it was asked. */
+::class GameSilentSound public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::attribute asked get unguarded
+::method init
+  expose asked
+  asked = .queue~new
+::method note private unguarded
+  expose asked
+  use strict arg line
+  asked~queue(line)
+  if asked~items > 200 then asked~pull
+::method name unguarded
+  return "silent"
+::method load unguarded
+  use strict arg name, file
+::method play unguarded
+  use strict arg name, volume, pan
+  self~note("play" name volume pan)
+::method loop unguarded
+  use strict arg name, volume
+  self~note("loop" name volume)
+::method stop unguarded
+  use strict arg name
+  self~note("stop" name)
+::method buzz unguarded
+  use strict arg milliseconds
+  self~note("buzz" milliseconds)
+::method close unguarded
+
+/*----------------------------------------------------------------------------*/
+/* Desktop: Java's own sound through BSF4ooRexx.  java/GameMixer.java (gamemixer.jar, beside this file
+   or in java/) adds the sounds up on one open line: see there why not a Clip for each.           */
+::class GameJavaSound public subclass GameSilentSound
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::method init
+  expose mixer
+  self~init:super
+  bsf = .context~package~loadPackage("BSF.CLS")~findClass("BSF")
+  here = .File~new(.context~package~name)~parentFile
+  jar = .nil
+  do place over .array~of("gamemixer.jar", "java/gamemixer.jar", "../java/gamemixer.jar")
+    file = .File~new(place, here)
+    if file~exists then do
+      jar = file
+      leave
+    end
+  end
+  if jar == .nil then raise syntax 98.900 array("gamemixer.jar is not beside GameSound.cls")
+  url = bsf~new("java.io.File", jar~absolutePath)~toURI~toURL
+  loader = bsf~new("java.net.URLClassLoader", bsf~bsf.createJavaArrayOf("java.net.URL", url))
+  mixer = loader~loadClass("GameMixer")~newInstance
+::method name unguarded
+  return "Java sound (BSF4ooRexx)"
+::method load unguarded
+  expose mixer
+  use strict arg name, file
+  mixer~bsf.invoke("load", name, file)
+::method play unguarded
+  expose mixer
+  use strict arg name, volume, pan
+  mixer~bsf.invoke("sound", name, volume, pan, 0)
+::method loop unguarded
+  expose mixer
+  use strict arg name, volume
+  mixer~bsf.invoke("silence", name)
+  mixer~bsf.invoke("sound", name, volume, 0, 1)
+::method stop unguarded
+  expose mixer
+  use strict arg name
+  mixer~bsf.invoke("silence", name)
+::method buzz unguarded
+  use strict arg milliseconds
+::method close unguarded
+  expose mixer
+  mixer~bsf.invoke("end")
+
+/*----------------------------------------------------------------------------*/
+/* Desktop: pygame's mixer (SDL) through the ooRexx/Python bridge.  The code is ooRexx; Python is
+   the way to the library.                                                                       */
+::class GamePythonSound public subclass GameSilentSound
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::method init
+  expose mixer sounds playing
+  self~init:super
+  sounds = .directory~new; playing = .directory~new
+  package = .context~package~loadPackage("python.cls")
+  python = package~findClass("PY")
+  os = python~import("os")
+  os~environ~setdefault("PYGAME_HIDE_SUPPORT_PROMPT", python~str(1))     -- (a Rexx "1" goes over as a number)
+  pygame = python~import("pygame")
+  mixer = pygame~mixer
+  mixer~invoke("init", 44100, -16, 2, 512)     -- (by invoke: INIT is a method of every ooRexx object)
+                                                -- 512 frames: about 12 ms
+  mixer~set_num_channels(16)
+::method name unguarded
+  return "pygame (ooRexx/Python)"
+::method load unguarded
+  expose mixer sounds
+  use strict arg name, file
+  sounds[name] = mixer~Sound(file)
+::method play unguarded
+  expose sounds
+  use strict arg name, volume, pan
+  channel = sounds[name]~play
+  if channel == .nil then return         -- (sixteen at once: one more is not heard)
+  channel~set_volume(volume * min(1, 1 - pan), volume * min(1, 1 + pan))
+::method loop unguarded
+  expose sounds
+  use strict arg name, volume
+  channel = sounds[name]~play(-1)
+  if channel \== .nil then channel~set_volume(volume)
+::method stop unguarded
+  expose sounds
+  use strict arg name
+  sounds[name]~stop
+::method buzz unguarded
+  use strict arg milliseconds
+::method close unguarded
+  expose mixer
+  mixer~quit
+
+/*----------------------------------------------------------------------------*/
+/* Android: the app's own operations (contract: README; proposed to lane oorexx-android). */
+::class GameAndroidSound public subclass GameSilentSound
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::method init
+  expose android
+  self~init:super
+  if \.local~hasIndex("ALCHEMY.JS") then raise syntax 98.900 array("this is not ooRexx on Android")
+  android = .context~package~loadPackage("android.cls")~findClass("ANDROID")
+  android~ask("sound.start")             -- (an app without it answers: unknown operation)
+::method name unguarded
+  return "Android"
+::method load unguarded
+  expose android
+  use strict arg name, file
+  android~ask("sound.load", name, file)
+::method play unguarded
+  expose android
+  use strict arg name, volume, pan
+  android~post("sound.play", name, volume, pan)
+  android~flush
+::method loop unguarded
+  expose android
+  use strict arg name, volume
+  android~post("sound.loop", name, volume)
+  android~flush
+::method stop unguarded
+  expose android
+  use strict arg name
+  android~post("sound.stop", name)
+  android~flush
+::method buzz unguarded
+  expose android
+  use strict arg milliseconds
+  android~post("device.vibrate", milliseconds)
+  android~flush
+::method close unguarded
+  expose android
+  android~post("sound.end")
+  android~flush
+
+/*----------------------------------------------------------------------------*/
+/* A short sound made in ooRexx: 16-bit mono, 22050 a second.  */
+::class GameTone public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2027-01-01"
+::constant RATE 22050
+::method init
+  expose how arguments samples
+  use strict arg how, arguments
+  samples = .nil
+::method samples                         -- an array of -1 to 1, worked out the first time it is asked for
+  expose how arguments samples
+  if samples == .nil then samples = self~class~sendWith(how, arguments)
+  return samples
+::method sweep class                     -- from one pitch to another; the same twice is a beep
+  use strict arg from, to, milliseconds, loudness = 0.6
+  self~count(milliseconds)               -- (a wrong number is said here, not when it is first heard)
+  return self~new("MAKESWEEP", .array~of(from, to, milliseconds, loudness))
+::method noise class                     -- a knock, a crash: noise that dies away
+  use strict arg milliseconds, loudness = 0.6, dullness = 0.7
+  self~count(milliseconds)
+  return self~new("MAKENOISE", .array~of(milliseconds, loudness, dullness))
+::method tune class                      -- "C5 200 E5 200 - 100 G5 400": notes (- a rest) and milliseconds
+  use strict arg notes, loudness = 0.4
+  do i = 1 to notes~words by 2
+    if notes~word(i) \== "-" then self~pitch(notes~word(i))
+    self~count(notes~word(i + 1))
+  end
+  return self~new("MAKETUNE", .array~of(notes, loudness))
+::method makeSweep class
+  use strict arg from, to, milliseconds, loudness
+  n = self~count(milliseconds)
+  out = .array~new(n)
+  phase = 0
+  do i = 0 to n - 1
+    phase = phase + (from + (to - from) * i / n) / self~RATE
+    phase = phase - phase % 1
+    out~append(rxCalcSin(phase * 360, 9, "D") * loudness * self~fade(i, n))
+  end
+  return out
+::method makeNoise class
+  use strict arg milliseconds, loudness, dullness
+  n = self~count(milliseconds)
+  out = .array~new(n)
+  last = 0
+  do i = 0 to n - 1
+    last = last * dullness + (random(0, 2000) / 1000 - 1) * (1 - dullness)
+    out~append(max(-1, min(1, last * 2 * loudness * (1 - i / n) * self~fade(i, n))))
+  end
+  return out
+::method makeTune class
+  use strict arg notes, loudness
+  out = .array~new
+  do i = 1 to notes~words by 2
+    note = notes~word(i); ms = notes~word(i + 1)
+    if note == "-" then do
+      do self~count(ms)
+        out~append(0)
+      end
+      iterate
+    end
+    pitch = self~pitch(note)
+    out~appendAll(self~makeSweep(pitch, pitch, ms, loudness))
+  end
+  return out
+::method pitch class                     -- A4 is 440; C#5, Bb3
+  use strict arg note
+  step = pos(note~left(1)~upper, "C D EF G A B") - 1
+  octave = note~right(1)
+  if step < 0 | \octave~datatype("W") then raise syntax 93.900 array("Not a note:" note)
+  middle = note~substr(2, note~length - 2)
+  if middle == "#" then step = step + 1
+  else if middle == "b" then step = step - 1
+  else if middle \== "" then raise syntax 93.900 array("Not a note:" note)
+  return 440 * rxCalcPower(2, (step - 9) / 12 + octave - 4, 9)
+::method count class private
+  use strict arg milliseconds
+  if milliseconds <= 0 | milliseconds > 30000 then raise syntax 93.900 array("A tone is up to 30000 ms, not" milliseconds)
+  return milliseconds * self~RATE % 1000
+::method fade class private              -- 5 ms in and out: without it a tone clicks
+  use strict arg i, n
+  edge = min(110, n / 2)
+  return min(1, i / edge, (n - i) / edge)
+::method wav                             -- the file's bytes
+  samples = self~samples
+  data = .mutableBuffer~new(, samples~items * 2)
+  do s over samples
+    v = (s * 32767)~format(, 0)
+    data~append(v~d2c(2)~reverse)
+  end
+  bytes = data~string
+  return "RIFF" || self~n4(36 + bytes~length) || "WAVEfmt " || self~n4(16) || "0100 0100"x || -
+    self~n4(self~RATE) || self~n4(self~RATE * 2) || "0200 1000"x || "data" || self~n4(bytes~length) || bytes
+::method n4 private
+  use strict arg n
+  return n~d2c(4)~reverse
+::method save
+  use strict arg file
+  out = .Stream~new(file)
+  if out~open("write replace") \== "READY:" then raise syntax 98.900 array("The sound file" file "cannot be written")
+  out~charout(self~wav)
+  out~close
+
+/* a place for a sound made here: the system's folder for such files, else the current one */
+::routine gameTempFile
+  do name over .array~of("TMPDIR", "TEMP", "TMP")
+    folder = value(name, , "ENVIRONMENT")
+    if folder \== "" then if SysFileExists(folder) then return SysTempFileName(folder || .File~separator || "gs????.wav")
+  end
+  if SysFileExists("/tmp") then return SysTempFileName("/tmp/gs????.wav")
+  return SysTempFileName(directory() || .File~separator || "gs????.wav")
+
+::requires "rxmath" LIBRARY
