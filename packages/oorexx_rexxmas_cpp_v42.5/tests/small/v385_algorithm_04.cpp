@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{3, 1, 4, 1, 5, 9, 2, 6}; std::nth_element(v.begin(), v.begin() + 3, v.end()); std::cout<<v[3]; std::partial_sort(v.begin(), v.begin() + 3, v.end()); std::cout<<v[0]<<v[1]<<v[2]; auto [mn, mx] = std::minmax_element(v.begin(), v.end()); std::cout<<*mn<<*mx<<std::clamp(12, 0, 9)<<std::max({4, 8, 2})<<std::min({4, 8, 2}); return 0; }

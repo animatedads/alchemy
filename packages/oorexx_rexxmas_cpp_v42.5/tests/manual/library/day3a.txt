@@ -1,0 +1,25 @@
+Box<int> a{1}; Box<std::string> b{"x"}; std::cout << a.describe() << b.describe(); ||| template <typename T> struct Box { T v; std::string describe() const { return "g"; } }; template <> std::string Box<std::string>::describe() const { return "s:" + v; }
+Box<int> a{1}; Box<double> b{2.5}; a.show(); b.show(); ||| template <typename T> struct Box { T v; void show() const { std::cout << "g" << v; } }; template <> void Box<double>::show() const { std::cout << "d" << v * 2; }
+Box<int> a; Box<char> c; Box<bool> d; std::cout << a.n(3) << c.n(3) << d.n(3); ||| template <typename T> class Box { public: int n(int k) { return k; } }; template <> int Box<char>::n(int k) { return k * 10; } template <> int Box<bool>::n(int k) { return -k; }
+P<int,char> a; P<char,int> b; std::cout << a.f() << b.f(); ||| template <typename A, typename B> struct P { int f() { return 1; } }; template <> int P<char,int>::f() { return 2; }
+using I = int; Box<I> a; std::cout << a.n(); ||| template <typename T> struct Box { int n() { return 1; } }; template <> int Box<int>::n() { return 2; }
+Box<int> a; Box<long> b; Box<unsigned> c; std::cout << a.n() << b.n() << c.n(); ||| template <typename T> struct Box { int n() { return 1; } }; template <> int Box<int>::n() { return 2; }
+Box b{5}; Box d{2.0}; std::cout << b.n() << d.n(); ||| template <typename T> struct Box { T v; int n() { return 1; } }; template <typename T> Box(T) -> Box<T>; template <> int Box<int>::n() { return 2; }
+std::vector<Box<int>> v(2); Box<int>* p = new Box<int>; std::cout << v[1].n() << p->n(); delete p; ||| template <typename T> struct Box { int n() { return 1; } int m() { return n() * 2; } }; template <> int Box<int>::n() { return 7; }
+Box<int> a; std::cout << a.m(); ||| template <typename T> struct Box { int n() { return 1; } int m() { return n() * 2; } }; template <> int Box<int>::n() { return 7; }
+Box<P> a; std::cout << a.n(); ||| struct P {}; template <typename T> struct Box { int n() { return 1; } }; template <> int Box<P>::n() { return 9; }
+Box<int> a; std::cout << a.n() << Box<char>::k; ||| template <typename T> struct Box { static constexpr int k = 3; int n() { int s = 0; for (int i = 0; i < 2; ++i) { s += i; } return s; } }; template <> int Box<int>::n() { return k + 1; }
+Box<int32_t> a; Box<int64_t> b; Box<int8_t> c; Box<uint8_t> d; std::cout << a.n() << b.n() << c.n() << d.n(); ||| template <typename T> struct Box { int n() { return 1; } }; template <> int Box<int>::n() { return 2; } template <> int Box<char>::n() { return 3; }
+D d; std::cout << d.n() << d.twice(); ||| template <typename T> struct Box { int n() { return 1; } int twice() { return n() * 2; } }; struct D : Box<int> {}; template <> int Box<int>::n() { return 5; }
+Box<int> a; Box<bool> b; std::cout << a.f(2) << b.f(2); ||| template <typename T> struct Box { int f(T x) { return x; } }; template <> int Box<int>::f(int x) { return x * 100; }
+Box<char> a; std::cout << a.get() << a.name(); ||| template <typename T> struct Box { T get() { return T(65); } const char* name() { return "g"; } }; template <> char Box<char>::get() { return 'z'; } template <> const char* Box<char>::name() { return "c"; }
+W<std::string> w; W<int> u; std::cout << w.size() << u.size(); ||| template <typename T> struct W { T item{}; int size() { return item; } }; template <> int W<std::string>::size() { return item.size() + 4; }
+std::cout << std::is_same_v<const int, int> << std::is_same_v<const int, const int> << std::is_same_v<int*, int> << std::is_same_v<int&, int>;
+std::cout << std::is_same_v<int, const int> << std::is_same_v<int const, int> << std::is_same_v<const int, const long> << std::is_same_v<const int&, const int&> << std::is_same_v<const int, int const>;
+std::cout << std::is_same_v<const char*, char*> << std::is_same_v<const char*, const char*> << std::is_same_v<const int&, int&>;
+std::cout << std::is_same_v<const std::string, std::string> << std::is_same<const double, const double>::value << std::same_as<const int, int>;
+using C = const int; std::cout << std::is_same_v<C, int> << std::is_same_v<C, const int>;
+const int x = 1; int y = 2; std::cout << std::is_same_v<decltype(x), int> << std::is_same_v<decltype(x), const int> << std::is_same_v<decltype(y), int>;
+const int x = 1; std::cout << std::is_same_v<std::decay_t<decltype(x)>, int> << std::is_same_v<std::remove_const_t<decltype(x)>, int>;
+const int x = 1; std::cout << f(x); ||| template <typename T> int f(T v) { return std::is_same_v<T, int>; }
+std::cout << std::is_same_v<int, std::remove_const_t<const int>> << std::is_same_v<std::vector<int>, std::vector<int>>;

@@ -1,0 +1,1 @@
+int main(){ std::cout << std::isalpha('a') << ' ' << std::isdigit('5') << ' ' << std::isspace(' ') << ' ' << std::isupper('A') << ' ' << std::islower('a') << ' ' << std::isalnum('a') << ' ' << std::ispunct('!') << ' ' << std::isxdigit('f') << ' ' << std::isalpha('1') << std::isdigit('x'); return 0; }

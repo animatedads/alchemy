@@ -1,0 +1,2 @@
+ #include <sstream>
+int main(){ std::istringstream in("12 0x1F 077 abc 3.5e2 -7 true"); int a, b, c; std::string w; double d; int e; bool t; in >> a >> std::hex >> b >> std::oct >> c >> w >> d >> std::dec >> e >> std::boolalpha >> t; std::cout << a << ' ' << b << ' ' << c << ' ' << w << ' ' << d << ' ' << e << ' ' << t << in.eof() << '\n'; std::istringstream bad("x"); int q = 5; bad >> q; std::cout << q << bad.fail() << '\n'; return 0; }

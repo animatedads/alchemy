@@ -1,0 +1,2 @@
+ #include <fstream>
+int main(){ { std::ofstream a("s6_g.txt"); a << "one\n"; } { std::ofstream b("s6_g.txt"); b << "two\n"; } { std::ofstream c("s6_g.txt", std::ios::out | std::ios::app); c << "three\n"; } std::ifstream in("s6_g.txt", std::ios::in | std::ios::binary); std::stringstream ss; ss << in.rdbuf(); std::string all = ss.str(); std::cout << all.size() << std::count(all.begin(), all.end(), '\n') << all.substr(0, 3) << '\n'; in.close(); std::remove("s6_g.txt"); return 0; }

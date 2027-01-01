@@ -1,0 +1,1 @@
+int main(){ std::istringstream d("1.5 2.5"); std::cout << std::accumulate(std::istream_iterator<double>(d), std::istream_iterator<double>(), 0.0); std::istringstream c("ab c"); std::cout << std::count(std::istream_iterator<char>(c), std::istream_iterator<char>(), 'c'); return 0; }
