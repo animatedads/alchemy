@@ -1,0 +1,2 @@
+ int sq(int x) { return x * x; }
+int main(){ int n = 0; auto inc = [&n](int by){ n += by; return n; }; auto r = std::ref(inc); std::cout << r(2) << std::ref(inc)(3) << n; std::function<int(int)> f = std::cref(inc); std::cout << f(1); std::vector<int> v{1,2,3}; int sum = 0; auto add = [&sum](int x){ sum += x; }; std::for_each(v.begin(), v.end(), std::ref(add)); std::cout << sum; std::reference_wrapper<int(int)> fr = sq; std::cout << fr(4); return 0; }

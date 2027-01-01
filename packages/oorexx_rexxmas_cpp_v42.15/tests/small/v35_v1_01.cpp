@@ -1,0 +1,2 @@
+ using V=std::variant<bool,long,double,std::string>; V g(const std::string& s){ std::size_t n=0; try { long l=std::stol(s,&n); if(n==s.size()) return l; } catch(const std::invalid_argument&){} return s; } template<class T> T get(const V& v,T f){ if(auto* p=std::get_if<T>(&v)) return *p; if constexpr(std::is_same_v<T,double>) if(auto* l=std::get_if<long>(&v)) return static_cast<double>(*l); return f; }
+int main(){ V a=g("2"); std::cout<<a.index()<<get<double>(a,0.5); return 0; }

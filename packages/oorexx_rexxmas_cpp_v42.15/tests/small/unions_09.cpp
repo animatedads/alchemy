@@ -1,0 +1,2 @@
+ union Rgb { struct { unsigned char r, g, b, a; } parts; unsigned value; }; union Vec { struct { float x, y, z; } xyz; float raw[3]; };
+int main(){ Rgb c; c.parts.r = 1; c.parts.g = 2; c.parts.b = 3; c.parts.a = 4; Rgb d = c; d.parts.g = 9; Rgb* q = &d; std::cout << c.parts.g << d.parts.g << q->parts.a << sizeof(Rgb); Vec v; v.xyz.x = 1.5f; v.xyz.y = 2; v.xyz.z = 3; float sum = v.xyz.x + v.xyz.y + v.xyz.z; std::cout << sum << sizeof(Vec) << '\n'; return 0; }

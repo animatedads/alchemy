@@ -1,0 +1,2 @@
+ template<class T> const char* g(T){ return std::is_same_v<T, long long> ? "LL" : std::is_same_v<T, int> ? "int" : "x"; } template<class T> T sum(T a, T b){ return a + b; }
+int main(){ std::cout<<g(1LL)<<g(1)<<g(1UL)<<sum(1LL, 2LL)<<std::is_same_v<decltype(sum(1LL, 2LL)), long long><<std::is_same_v<std::make_unsigned_t<long long>, unsigned long long><<std::is_same_v<std::make_signed_t<unsigned long long>, long long><<std::is_same_v<std::common_type_t<long, long long>, long long>; return 0; }

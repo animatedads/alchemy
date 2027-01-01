@@ -1,0 +1,2 @@
+ #include <iomanip>
+int main(){ double v[] = {0.1, 1.0, 100.0, 1e10, 1e-7, 123456789.0, 0.000123456, 1.5e300, 2.0 / 3.0}; for (double x : v) std::cout << x << ' '; std::cout << '\n' << std::setprecision(12); for (double x : v) std::cout << x << ' '; std::cout << '\n' << 1.0f / 3 << ' ' << 100.0f << ' ' << 1e6f << ' ' << 16777217.0f << ' ' << (float)0.1 << ' ' << 0.1 + 0.2 << ' ' << (0.1 + 0.2 == 0.3) << '\n'; return 0; }

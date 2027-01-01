@@ -1,0 +1,2 @@
+ int g = 1; namespace util { int g = 2; int id(int x) { return x; } } namespace geo { struct Point { int x, y; }; int dist(const Point& p) { return p.x + p.y; } Point scale(Point p, int k) { return {p.x * k, p.y * k}; } namespace detail { char kind() { return 'k'; } } }
+int main(){ geo::Point p{1, 2}; std::cout << dist(p) << geo::scale(p, 2).x << geo::detail::kind() << util::id(5) << ::g << util::g << '\n'; { using util::id; std::cout << id(g); } namespace u2 = util; std::cout << u2::id(1) << u2::g << '\n'; return 0; }

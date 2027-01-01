@@ -1,0 +1,2 @@
+ using namespace std;
+int main(){ deque<int> q{3,1,2}; cout<<q.size(); set<int> s{1}; cout<<s.size(); stringstream ss; ss<<1; cout<<ss.str(); atomic<int> a{2}; cout<<a; tuple<int, int> tp{1, 2}; cout<<get<1>(tp); mt19937 g(1); cout<<g() % 10; pair<int, int> p{4, 5}; cout<<p.second; ostringstream os; os<<7; cout<<os.str(); queue<int> qu; qu.push(3); cout<<qu.front(); bitset<4> b(5); cout<<b.count(); uniform_int_distribution<int> d(2, 2); cout<<d(g); return 0; }

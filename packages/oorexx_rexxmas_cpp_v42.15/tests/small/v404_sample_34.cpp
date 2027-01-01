@@ -1,0 +1,2 @@
+ struct Vec { double x, y; Vec operator*(double k) const { return {x * k, y * k}; } Vec operator+(const Vec& o) const { return {x + o.x, y + o.y}; } double operator[](int i) const { return i ? y : x; } bool operator==(const Vec&) const = default; explicit operator bool() const { return x != 0 || y != 0; } };
+int main(){ Vec v{1, 2}; Vec w = v * 2.0 + Vec{1, 1}; std::cout << w.x << w.y << w[0] << (w == Vec{3, 5}) << static_cast<bool>(w) << '\n'; return 0; }

@@ -1,0 +1,2 @@
+ int risky(int x) { if (x == 0) throw std::invalid_argument("zero"); if (x < 0) throw 42; return 10 / x; } int safe(int x) { try { return risky(x); } catch (const std::invalid_argument& e) { return -1; } catch (int v) { return v; } catch (...) { return -3; } } void calm() noexcept {}
+int main(){ std::cout << safe(4) << safe(0) << safe(-1) << noexcept(safe(1)) << noexcept(calm()) << '\n'; return 0; }

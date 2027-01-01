@@ -1,0 +1,2 @@
+ struct Shape { virtual ~Shape() = default; virtual int area() const = 0; }; struct Sq : Shape { int s; Sq(int x) : s(x) {} int area() const override { return s * s; } }; struct Ci : Shape { int area() const override { return 3; } };
+int main(){ std::vector<std::shared_ptr<Shape>> v; v.push_back(std::make_shared<Sq>(2)); v.push_back(std::make_shared<Ci>()); int t = 0; for (auto it = v.begin(); it != v.end(); ++it) t += (*it)->area(); for (const auto& s : v) t += s->area(); std::cout << t << v.begin()->use_count() << (*v.begin())->area() << '\n'; return 0; }
