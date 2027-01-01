@@ -1,0 +1,52 @@
+oorexx_cornerman_trade v0.1-dev1. SEALED BEFORE THE CODE, 1 January 2027, in REQ-00018525. Architecture: Tom Dyer. List: Claude (Opus 5.6).
+Approved by Tom Dyer, 1 January 2027, 19:52 ("Yes please.", to the question that named the list).
+
+TR01 find gives headings, the best first, with what led to each, and says that they are candidates and who gives a ruling.
+TR02 Words the list lacks: how is ALIKE and the answer says look twice. Nothing found: status NOTHING_FOUND, with what to try; no error.
+TR03 below gives the next level, and says for each whether it can be declared.
+TR04 details of a code that cannot be declared: NOT_FINAL with the level below, and the duties that already hold.
+TR05 details FOUND: the normal duty, lower rates, trade defence, controls with the certificates of which one is enough and what follows without,
+     units, what starts later. Each with the code it stands at, for whom, and the law.
+TR06 An import needs the country of origin, an export the destination, by letters or name. Unknown or missing: the answer says so; nothing is guessed.
+TR07 Without a day, today by the core's clock. Before the day of the list: refused, with that day.
+TR08 Every answer names the day and version of the list and says that it covers Great Britain and has no VAT, excise, rules of origin or quota balance.
+TR09 When the list is more than 30 days older than the day asked for, the answer says so first.
+TR10 The plugin never makes the book. Without one: NOT_READY, and how the operator makes it. Nothing is counted.
+TR11 note gives the notes of a chapter as they are.
+TR12 Odd and damaged requests are answered; no fault, nothing changed. At most 200 characters of goods are read.
+TR13 No language model, no network, no shell.
+TC01 In the real core the plugin loads and the guard refuses nothing. TC02 The tools are listed. TC03 find, below, details over MCP. TC04 The same
+     by program over TLS: POST /api/trade/find and so on; without a key 401, wrong address 404, wrong verb 405. TC05 An account that may only read
+     can use all. TC06 The meter trade.answers counts one for each details that is FOUND and nothing else; the log has neither the goods nor the code.
+
+Said after the seal: the plugin runs in an MI of its own (OWN_MI). The list did not say where it runs. Reason: it holds about 360 MB, and a search
+takes 0.06 to 0.4 seconds, in which the core would wait. So TC07 (as of the code, not sealed): without that process the answer is
+PLUGIN_UNAVAILABLE, and the core loads none of the plugin's code; it is checked within TC01. In OWN_MI "today" is the clock of that process.
+TR08 is for answers; a refusal of the door itself (400, 404, 405, 422) has only its reason.
+
+v0.1-dev2. SEALED BEFORE THE CODE, 1 January 2027, in REQ-00018579. Order of Tom Dyer, 1 January 2027, 11:43: "ok, extend to eu codes and then us codes".
+Approved by Tom Dyer, 1 January 2027, 19:52 ("Yes please.", to the question that named the list).
+TE01 Every question may say place: UK, EU or US. Left out: UK, and the answer says which list it used.
+TE02 One process, three lists: a question to one never gives an answer of another. An unknown place is refused.
+TE03 EU details: the same parts as for the UK. Checked against HMRC's Northern Ireland service; the figure is in the README of oorexx_trade_tariff.
+TE04 EU: an EU country as origin or destination is not foreign trade; the answer says so and gives no duty.
+TE05 US details are for IMPORT only. EXPORT is refused, with the reason.
+TE06 US: the general rate; column 2 for Cuba, North Korea, Russia and Belarus, and then not the general rate; the special rates with the programme that
+     gives each. Programmes of many countries are named with the general note to check, not assumed.
+TE07 US: lines of chapter 99 that the schedule names at the code, or that name the country, stand under toCheck. No total; the answer warns first.
+     9903.01 to 9903.03 are left out.
+TE08 Every answer names its list, its day and what it does not cover.
+TE09 goods_us.txt and goods_eu.txt asked once: EU 42 first and 46 in the first five of 50, US 30 and 41. TE10 All tests of the UK still pass.
+TE11 Memory of the process with three lists: 563 MB.
+
+v0.1-dev3. SEALED BEFORE THE CODE, 1 January 2027, in REQ-00018657. Tom Dyer, 13:12: "continue", to the proposal. Approved by Tom Dyer, 1 January 2027, 19:52 ("Yes please.", to the question that named the list).
+TO01 trade.origin names every scheme for the country, with its proofs and texts. TO02 None: NO_SCHEME; an EU country in the EU: NOT_FOREIGN.
+TO03 The rules for the code, where they are here. TO04 Where not: RULES_NOT_HERE and the address. TO05 It decides nothing. TO06 US: NOT_COVERED.
+TO07 Compared with HMRC on codes that were not fetched; figure in the README of the library. TO08 trade.details points to trade.origin when there is a
+scheme. TO09 All earlier tests pass; trade.origin counts nothing.
+Changed after the seal: without a book only trade.find is NOT_READY (TR10); before, every tool was.
+
+v0.1-dev4. SEALED BEFORE THE CODE, 1 January 2027, in REQ-00018915, on the order of Tom Dyer, 19:53. DRAFT until he approves it.
+TA01 place AU. TA02 Eight digits and a statistical code. TA03 50 goods asked once: 20 first, 23 in the first five (README of the library). TA04 The general rate on the
+day; later steps under coming. TA05 Classes of countries. TA06 Every agreement in force. TA07 Russia, Belarus, Ukraine. TA08 No exports. TA09 What is not here is said.
+TA10 A second reading agrees (README of the library). TA11 Chapter notes; agreements in trade.origin.
