@@ -1,0 +1,13 @@
+<!doctype html><!-- Marble's recorded commands (batches.txt) in ood3d's page module, without ooRexx: put build/ood3d-wasm.js and web/ood3d-web.js beside it and serve
+the folder over HTTP.  Right (Chromium 159): sky 128,178,230,255 ground 57,129,87,255.  WebView 83 in the Android emulator: sky 0,0,0,0 ground 23,52,38,255.
+Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).  CPL 1.0. -->
+<body style="background:#fff;margin:0;font:22px sans-serif"><div id=b style="position:relative;width:500px;height:500px;background:#e0e0e0"></div><pre id=o style="white-space:pre-wrap"></pre>
+<script src="ood3d-wasm.js"></script><script src="ood3d-web.js"></script><script>
+(async()=>{const L=[];const t=await (await fetch('batches.txt')).text();
+window.__ood={dialogs:{get:()=>({ctrls:{get:()=>({el:b})}}),has:()=>true}};
+const h=__ood3d;h.load();while(h.state=='loading')await new Promise(r=>setTimeout(r,50));L.push(h.status());
+L.push('attach '+h.attach('1','1','100')+' '+b.innerHTML.slice(0,60));L.push('frame '+h.frame(t,'1'));
+await new Promise(r=>setTimeout(r,500));
+const q=b.querySelector('canvas').getContext('2d');const w=q.canvas.width,H=q.canvas.height;
+for(const [n,x,y] of [['sky',.5,.03],['ground',.5,.8],['ball',.5,.6],['post',.27,.3]])L.push(n+' '+[...q.getImageData(w*x|0,H*y|0,1,1).data]);
+L.push(h.stats());o.textContent=L.join('\n');})().catch(e=>o.textContent='E '+e);</script>
