@@ -1,0 +1,11 @@
+PASS select where exact: 2|PEARS|7;3|PLUMS|7
+PASS transaction queued
+PASS transaction commit: COMMITTED
+PASS rollback discarded
+PASS unknown table NOTFOUND: NOTFOUND
+PASS final exact (create): 2|PEARS|8;3|PLUMS|7;4|FIGS|3
+SYSCAT.TABLES status=SUCCESS rows=1
+ALL PASS create
+PASS final exact (reopen): 2|PEARS|8;3|PLUMS|7;4|FIGS|3
+SYSCAT.TABLES status=SUCCESS rows=1
+ALL PASS reopen
