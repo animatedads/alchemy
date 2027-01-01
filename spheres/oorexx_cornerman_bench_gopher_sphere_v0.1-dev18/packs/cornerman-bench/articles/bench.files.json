@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "bench.files",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev18",
+ "title": "Files for a C program, and file calls that fail",
+ "section": "interfaces",
+ "summary": "open takes files: one text in which a line @file NAME begins a file and its text goes to the next such line; @hexfile NAME takes hexadecimal; a line that begins with @ is written with @@. The files are in the interpreter and in the recording; nothing of the node is opened. state shows every file as it is at that step, why takes file:NAME as a target. The fault kind api_fail takes fopen, fread, fwrite and fclose by number; short_io lets one byte of an fread or fwrite through and sets the error. examples/copy.c shows the use: with its first fwrite short it still returns 12, and explore marks that trial unnoticed.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev18 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "At most 64 files, 64 KiB each, 256 KiB together",
+  "An fclose that fails has closed the file",
+  "A program is run once more for each file fault, to find where the call stands",
+  "A transfer of one byte cannot come up short: refused by name"
+ ],
+ "procedure": [
+  "open engine c source copy.c files '@file notes.txt' and its text",
+  "explore session s1",
+  "fault session s1 step 0 kind short_io name fwrite value 1"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev18/examples/copy.c",
+   "sha256": "ea34d407a3c529c3c484dfa7c16d4e8ba968bfb8477c18ac83177a3be52ea2f2",
+   "claim": "the example"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev18/src/RunC.cls",
+   "sha256": "87b1855bcd6279d90f31ed386a6e33f31426908d3c74b95f38a23731db6736d3",
+   "claim": "file faults in the run"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev18/src/BenchCore.cls",
+   "sha256": "1498ffa829a7f7e997ffbc74fcbd871bbf8a094bce99fb7e74d850cf2807c172",
+   "claim": "the files text"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "446 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev18",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "Since dev18 why finds a value written 14000 steps before in 3 seconds (173 before), and a program that needs more memory than a run has is told so: RATE_LIMITED, or NO_MEMORY on its way. Since dev16 a recording of C, C++ or PL/I has the first state whole and then only what changed: a PL/I program of 14115 steps gives 1.4 MB, where dev15 gave 207 MB and could not end in a micro-MI. In a micro-MI without KVM that program takes 64 seconds; one run has 50 seconds by default, so so long a program needs KVM or a higher limit. No node runs the bench yet. Micro-MIs start with KVM on ed209m (order U1, 29 December 2026); the bench itself was not run with KVM. C++ needs 160 MiB for a run (measured on v41.3: 128 is not enough, 136 was; v42.14 runs with 160); an engine that needs more than its places give is left out at the start, with a line in the log. Places need rexxos_umi_starter dev7 and rexxos_grid_emulator dev70 (a program and its request share 14 MiB); up to dev9 the C++ text did not fit a micro-MI. The page inside Cornerman, and panels for the Console and the desktop app. C and the chips fit in a heap of 32 MiB (measured with dev3); Objective-C and PL/I were run with 64. Output of a C program at a step in the middle is not known. Files are for C and PL/I, libraries for C and C++. No native library is loaded anywhere; that needs a bench in an isolated MI. Objective-C is v0.38. C++ is v42.14 and hidden from customers unless bench.engines names cpp: in a round of 39 programs that its authors had not seen (v42.14, 1 January 2027), of 21 good ones 20 were right, 1 refused and 0 wrong without a word; all 18 with a fault were stopped. It stays hidden until Tom says otherwise. A Control Language or Machine Interface field of more than 29 bytes has no value in state, and problem says why. Objective-C: the source decides between ARC and manual counting. The chips run with nothing at their pins.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev18 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev18/README.md",
+   "sha256": "7520d4feaa6a3554990c513270690a08923994138bce40d79ad40629cc67f643",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "446 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
