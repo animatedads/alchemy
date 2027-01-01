@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "asm.process",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev91",
+ "title": "ppc64: a started process (arguments, environment, brk, mmap) and a program with a C library",
+ "section": "start",
+ "summary": "Since 0.1-dev56. Code: Claude (Fable 5.2) in the chat of the AS/400 platform, as two patches over 0.1-dev46 (REQ-00016641, REQ-00016675) that Tom Dyer handed to this lane; put in and checked here, nothing changed in their code. For PASE of the AS/400 platform.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "machineFor(cpu, program, input, memory, tapeLimit, arguments, strings): arguments and environment of a started process, on its stack as Linux builds it, with the auxiliary vector",
+  "brk 45, mmap 90 (without a file), munmap 91; a page that was mapped stays mapped, how far it was filled is state",
+  "A program linked statically with musl runs: printf, malloc, getenv, fopen, fgets, perror. Thread-local storage (PT_TLS) is accepted on ppc64",
+  "A started process has its registers as the Linux kernel leaves them: 0. A program called as a function still starts with registers without a value",
+  "The calls around the program's own have one answer each (getpid 4242, getuid 1000, ioctl ENOTTY, clock_gettime 21 June 1988 and a microsecond for each instruction, getrandom the same bytes in every run); the README lists them",
+  "Floating-point registers F0 to F31 are loaded, stored and moved (LFD, STFD, FMR, LFS and their forms); every instruction that computes is refused by name, so printf with %f is refused",
+  "Bit marks of a register go through a save slot in memory (state key M.BITS, the 24 latest), so that a saved field of CR comes back",
+  "Not here: stat and fstat, directories, futex, signals, fork, sockets, glibc (not tried), XCOFF and the calls of AIX"
+ ],
+ "procedure": [
+  "rexx tests/test_process.rex",
+  "rexx tests/test_ppc_float.rex",
+  "rexx tests/test_libc.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/src/AsmPlain.cls",
+   "sha256": "0a5172b87d2967cb9e522e1f6e59cc9cc199b97c6ba3935d704340a94634ce71",
+   "claim": "LinuxCalls: prepare, memoryCall, libraryCall"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/src/Ppc64.cls",
+   "sha256": "61f4bcf6c4a074c2c48b2099511dd8435d37cad7c911c19684841d308cfd0918",
+   "claim": "Ppc64: linuxStart, op_lfs, op_fmr, bitsAt, toMemory"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/isa/ppc64.isa",
+   "sha256": "3ab653490cc92f017524f55756f85ac1cfa52c26f55e83473bfc23d192133822",
+   "claim": "14 new forms"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/tests/test_libc.rex",
+   "sha256": "1268495d3f6ed9cfc684e314ab2a5ef98f192483043db2f6b02925ab01a96108",
+   "claim": "10 checks with a program built from musl"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/tests/witness/float_ppc.py",
+   "sha256": "c1cf154ac77cae24f67708850fd3fa89aa480bdec22c36dd43022bf816cd73bc",
+   "claim": "since 0.1-dev57 the witness of these forms: QEMU, 0 differences"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev91/tests/witness/unicorn_ppc.py",
+   "sha256": "91a7c2a0a98abc4bdfe52d8d34a7ab669e9136a20efb5e69d741a3097eac7375",
+   "claim": "modelF: the 11 moves against a model in Python, 0 differences"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
