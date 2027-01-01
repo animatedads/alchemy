@@ -1,0 +1,46 @@
+# t21_date: a date is chosen in a date box, kept, shown in the list, and taken away.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Purchase Requests
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-lv >> text=Build server
+click .ood-lv >> text=Build server
+click .ood-dlg button >> text=Open
+wait .ood-dlg button >> text=File...
+sleep 300
+shot nn_70_nodate
+expect document.querySelector('.ood-dtp-check').checked ==> False
+click .ood-dtp-check
+sleep 200
+shot nn_71_date
+click .ood-dlg:has(.ood-title:has-text("Request")) >> nth=1 >> button >> text=Save
+wait .ood-static >> text=revision 2
+sleep 300
+expect document.querySelector('.ood-lv tbody tr').textContent.includes(new Date().toISOString().slice(0, 10)) ==> True
+click .ood-lv >> text=Build server
+click .ood-dlg button >> text=Open
+wait .ood-dlg button >> text=File...
+sleep 300
+expect document.querySelector('.ood-dtp-check').checked ==> True
+click .ood-dtp-check
+click .ood-dlg:has(.ood-title:has-text("Request")) >> nth=1 >> button >> text=Save
+wait .ood-static >> text=revision 3
+sleep 300
+shot nn_72_taken
+expect document.querySelector('.ood-lv tbody tr').textContent.includes('202') ==> False
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Close notNotes
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK

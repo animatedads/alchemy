@@ -1,0 +1,76 @@
+# t20_file: a file is attached to a document, a copy saved, and taken out again.  Coding: Claude (Opus 5.6).
+# The file is in t20_file.files.
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Purchase Requests
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-lv >> text=Build server
+wait .ood-lv >> text=Build server
+click .ood-lv >> text=Build server
+click .ood-dlg button >> text=Open
+wait .ood-dlg button >> text=File...
+sleep 500
+shot nn_60_empty
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=File...
+sleep 900
+shot nn_61_choose
+wait .ood-title >> text=Choose a file
+fill .ood-dlg:has(.ood-title:has-text("Choose a file")) input >> nth=1 => server.png
+sleep 300
+click .ood-dlg:has(.ood-title:has-text("Choose a file")) button >> text=Open
+sleep 700
+shot nn_62_chosen
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=File...
+wait .ood-title >> text=Quote
+shot nn_63_offer
+click .ood-dlg:has(.ood-title:has-text("Quote")) button >> text=Cancel
+sleep 300
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=Save
+wait .ood-static >> text=revision 2
+sleep 300
+click .ood-lv >> text=Build server
+click .ood-dlg button >> text=Open
+wait .ood-dlg button >> text=File...
+sleep 400
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=File...
+wait .ood-title >> text=Quote
+shot nn_64_saved
+select .ood-dlg:has(.ood-title:has-text("Quote")) select => Look at it
+click .ood-dlg:has(.ood-title:has-text("Quote")) button >> text=OK
+wait .ood-title >> text=600 x 400
+sleep 500
+shot nn_67_picture
+click .ood-dlg:has(.ood-title:has-text("600 x 400")) button >> text=Close
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=File...
+wait .ood-title >> text=Quote
+select .ood-dlg:has(.ood-title:has-text("Quote")) select => Save a copy
+click .ood-dlg:has(.ood-title:has-text("Quote")) button >> text=OK
+wait .ood-msgbox >> text=Written:
+shot nn_65_written
+click .ood-msgbox button >> text=OK
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=File...
+wait .ood-title >> text=Quote
+select .ood-dlg:has(.ood-title:has-text("Quote")) select => Take it out
+click .ood-dlg:has(.ood-title:has-text("Quote")) button >> text=OK
+sleep 300
+click .ood-dlg:has(.ood-title:has-text("Request")) button >> text=Save
+sleep 800
+shot nn_66_out
+wait .ood-static >> text=revision 3
+sleep 300
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Close notNotes
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
