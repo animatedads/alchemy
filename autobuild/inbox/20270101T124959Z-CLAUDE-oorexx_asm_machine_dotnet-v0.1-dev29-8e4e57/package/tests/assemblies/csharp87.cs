@@ -1,0 +1,4 @@
+using System; using System.Globalization;
+class P { static string R(Func<object> f) { try { return f() + ""; } catch (Exception e) { return e.Message; } }
+ static void Main() { foreach (string s in new[] { "114:08:51", "24:01:01", "24:00:00", "23:59:59", "25:60:00", "99999999:1:1", "24:24:00", "24:23:60", "-30:1:2" }) Console.WriteLine("[" + s + "] " + R(() => TimeSpan.Parse(s)) + "|" + R(() => TimeSpan.ParseExact(s, "g", CultureInfo.InvariantCulture)) + "|" + R(() => TimeSpan.ParseExact(s, "c", CultureInfo.InvariantCulture)));
+  foreach (long t in new long[] { 1, 3, 5, -5, 7, 1000000007, 8640001 }) foreach (double x in new[] { 0.5, 1.5, 2.5, -0.5, 0.1, 1e-9, 3.3333333333333335 }) Console.Write((new TimeSpan(t) * x).Ticks + " " + (new TimeSpan(t) / x).Ticks + " "); Console.WriteLine(); } }
