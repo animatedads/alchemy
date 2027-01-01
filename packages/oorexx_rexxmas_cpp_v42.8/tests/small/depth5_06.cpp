@@ -1,0 +1,2 @@
+ #include <future>
+int main(){ std::promise<int> p; std::future<int> f = p.get_future(); std::thread t([&p] { p.set_value(7); }); t.join(); std::cout << f.get(); std::promise<void> q; auto g = q.get_future(); std::thread u([&q] { try { throw std::runtime_error("bad"); } catch (...) { q.set_exception(std::current_exception()); } }); u.join(); try { g.get(); } catch (const std::exception& e) { std::cout << e.what(); } std::cout << '\n'; return 0; }

@@ -1,0 +1,18 @@
+std::vector<int> v{1,2,3}; for(auto x:v){ v.size(); std::cout<<x; } v.insert(v.begin()+1,{7,8}); for(auto x:v) std::cout<<x; std::cout<<' '<<v.capacity()-v.capacity();
+std::list<int> l{3,1,2}; l.sort(); l.reverse(); std::list<int> m{9,0}; l.splice(l.begin(),m); l.unique(); for(int x:l) std::cout<<x; std::cout<<m.size();
+std::multimap<int,char> m{{1,'a'},{1,'b'},{2,'c'}}; auto [lo,hi]=m.equal_range(1); for(auto it=lo;it!=hi;++it) std::cout<<it->second; std::cout<<m.count(1)<<m.erase(1)<<m.size();
+std::unordered_set<std::string> s{"a","b"}; std::cout<<s.insert("a").second<<s.insert("c").second<<s.size()<<s.count("c")<<(s.find("z")==s.end());
+std::vector<std::vector<int>> g(3,std::vector<int>(3,1)); g[1][1]=5; int t=0; for(auto& r:g) for(int x:r) t+=x; std::cout<<t;
+std::vector<std::pair<int,std::string>> v{{2,"b"},{1,"z"},{2,"a"}}; std::stable_sort(v.begin(),v.end(),[](auto&a,auto&b){return a.first<b.first;}); for(auto&[n,s]:v) std::cout<<n<<s; std::sort(v.begin(),v.end()); std::cout<<' '<<v[1].second;
+std::vector<int> v{1,2,2,3,3,3}; v.erase(std::unique(v.begin(),v.end()),v.end()); std::cout<<v.size(); auto it=std::find(v.begin(),v.end(),2); std::cout<<std::distance(v.begin(),it)<<*std::next(it)<<*std::prev(v.end());
+std::vector<int> v{3,1,4,1,5,9,2,6}; std::rotate(v.begin(),v.begin()+3,v.end()); for(int x:v) std::cout<<x; std::cout<<' '<<*std::max_element(v.begin(),v.end())<<std::count(v.begin(),v.end(),1);
+std::string s="racecar"; std::string r(s.rbegin(),s.rend()); std::cout<<(s==r); std::next_permutation(s.begin(),s.end()); std::cout<<s; std::reverse(s.begin(),s.end()); std::cout<<s;
+std::array<int,4> a{4,2,3,1}; std::sort(a.begin(),a.end(),std::greater<int>()); auto it=std::lower_bound(a.begin(),a.end(),2,std::greater<int>()); std::cout<<it-a.begin()<<a.front()<<a.back();
+std::map<std::string,std::vector<int>> m; m["x"].push_back(1); m["x"].push_back(2); m["y"]; for(const auto& [k,v]:m) std::cout<<k<<v.size(); std::cout<<m.begin()->first<<m.rbegin()->first;
+std::priority_queue<std::pair<int,int>> q; q.push({1,2}); q.emplace(3,0); q.push({3,1}); while(!q.empty()){ auto [a,b]=q.top(); q.pop(); std::cout<<a<<b<<';'; }
+auto v=std::views::iota(1,10)|std::views::filter([](int x){return x%2;})|std::views::transform([](int x){return x*x;})|std::views::take(3); for(int x:v) std::cout<<x<<' ';
+std::string s="one two  three"; for(auto part: s|std::views::split(' ')) std::cout<<'['<<std::string_view(part.begin(),part.end())<<']';
+std::vector<int> v{1,2,3}; std::cout<<std::accumulate(v.begin(),v.end(),std::string(),[](std::string a,int b){return a+std::to_string(b);})<<std::accumulate(v.begin(),v.end(),1,std::multiplies<>());
+std::chrono::seconds s(3725); auto h=std::chrono::duration_cast<std::chrono::hours>(s); auto m=std::chrono::duration_cast<std::chrono::minutes>(s%std::chrono::hours(1)); std::cout<<h.count()<<':'<<m.count();
+std::any a=1; std::cout<<std::any_cast<int>(a); a=std::string("s"); try{ std::any_cast<int>(a); }catch(const std::bad_any_cast&){ std::cout<<"bad"; } std::cout<<a.has_value();
+std::optional<std::string> o; std::cout<<o.value_or("n"); o="y"; std::cout<<*o<<o->size()<<o.has_value(); o.reset(); try{ o.value(); }catch(const std::bad_optional_access&){ std::cout<<"E"; }

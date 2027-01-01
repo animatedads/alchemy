@@ -1,0 +1,19 @@
+std::cout<<sum(1,2,3)<<sum(1.5,2); ||| template<class... T> auto sum(T... a){ return (a + ...); }
+std::cout<<F<5>::v<<F<0>::v; ||| template<int N> struct F{ static const int v = N*F<N-1>::v; }; template<> struct F<0>{ static const int v=1; };
+std::cout<<K<int>::n()<<K<int*>::n()<<K<const char>::n(); ||| template<class T> struct K{ static int n(){return 1;} }; template<class T> struct K<T*>{ static int n(){return 2;} };
+std::cout<<kind<int>()<<kind<double>()<<kind<std::string>(); ||| template<class T> int kind(){ if constexpr(std::is_integral_v<T>) return 1; else if constexpr(std::is_floating_point_v<T>) return 2; else return 3; }
+D d; d.run(); ||| template<class X> struct B{ void run(){ static_cast<X*>(this)->go(); } }; struct D:B<D>{ void go(){std::cout<<"go";} };
+std::cout<<has(1)<<has(std::string("a")); ||| template<class T> concept Sized = requires(T t){ t.size(); }; template<class T> int has(T){ if constexpr(Sized<T>) return 1; else return 0; }
+std::cout<<m(3)<<m(2.5); ||| template<std::integral T> int m(T){return 1;} template<std::floating_point T> int m(T){return 2;}
+Stack<int,3> s; s.push(1); s.push(2); std::cout<<s.pop()<<s.size(); ||| template<class T,int N> struct Stack{ T d[N]; int n=0; void push(T x){d[n++]=x;} T pop(){return d[--n];} int size() const {return n;} };
+std::cout<<mx(3,7)<<mx<double>(3,7.5)<<mx(std::string("a"),std::string("b")); ||| template<class T> T mx(T a,T b){return a<b?b:a;}
+V a{1,2}, b{3,4}; V c=a+b*2; std::cout<<c<<(a==b)<<(a!=b)<<(a<b); ||| struct V{int x,y; auto operator<=>(const V&) const = default; V operator+(const V& o) const {return {x+o.x,y+o.y};} V operator*(int k) const {return {x*k,y*k};} }; std::ostream& operator<<(std::ostream& o,const V& v){return o<<v.x<<';'<<v.y;}
+C c; ++c; c++; std::cout<<c<<(c?"T":"F")<<static_cast<int>(c)<<c[3]<<c(1,2); ||| struct C{int n=0; C& operator++(){++n;return *this;} C operator++(int){C t=*this;++n;return t;} explicit operator bool() const {return n>0;} explicit operator int() const {return n;} int operator[](int i) const {return i*n;} int operator()(int a,int b) const {return a+b+n;} }; std::ostream& operator<<(std::ostream& o,const C& c){return o<<c.n;}
+std::unique_ptr<A> p=std::make_unique<B>(); p->f(); auto q=std::move(p); std::cout<<(p==nullptr); if(auto* b=dynamic_cast<B*>(q.get())) std::cout<<b->k; ||| struct A{ virtual void f()=0; virtual ~A(){std::cout<<"~A";} }; struct B:A{ int k=5; void f()override{std::cout<<"f";} ~B(){std::cout<<"~B";} };
+A<B> x; std::cout<<x.n; A<int> y; std::cout<<y.n; ||| struct B{}; template<class T> struct A{int n=1;}; template<> struct A<B>{int n=2;};
+std::cout<<t<char>(); ||| template<class T> int t(){ return sizeof(T); }
+for(int x: gen()) std::cout<<x; ||| std::vector<int> gen(){ return {1,2,3}; }
+enum class E:char{a='a',b}; E e=E::b; switch(e){ case E::a: std::cout<<1; break; case E::b: std::cout<<2; [[fallthrough]]; default: std::cout<<3; } std::cout<<static_cast<char>(e);
+std::function<int(int)> f=[&](int n){ return n<2?n:f(n-1)+f(n-2); }; std::cout<<f(10);
+auto make=[](int k){ return [k](auto x){ return x*k; }; }; std::cout<<make(3)(4)<<' '<<make(2)(1.5);
+std::cout<<S::count; S a,b; { S c; std::cout<<S::count; } std::cout<<S::count; ||| struct S{ static inline int count=0; S(){++count;} ~S(){--count;} };

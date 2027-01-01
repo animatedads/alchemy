@@ -1,0 +1,1 @@
+int main(){ { std::ofstream o("t1.txt"); o << "alpha " << 12 << "\nbeta " << 34 << "\n"; } std::ifstream in("t1.txt"); std::string s; int n; int sum = 0; while (in >> s >> n) sum += n; std::cout << sum << in.eof() << in.fail(); return 0; }
