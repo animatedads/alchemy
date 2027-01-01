@@ -1,0 +1,88 @@
+# t05_signin: who may do what, on the screen.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+# a short password, and two that differ, are refused
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=2 => short
+click .ood-dlg button >> text=Set up
+wait .ood-static >> text=The password needs at least 8 characters.
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-2
+click .ood-dlg button >> text=Set up
+wait .ood-static >> text=The two passwords differ.
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+expect document.querySelectorAll('.ood-dlg input[type=password]').length ==> 1
+# a wrong password
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => not-the-password
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-static >> text=The name or the password is wrong.
+shot nn_9_wrong
+expect document.querySelectorAll('.ood-lv').length ==> 0
+# FIELD writes and is offered no Approve
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-lv >> text=Acme Engineering
+wait .ood-dlg button >> text=Sign out FIELD
+select .ood-dlg select >> nth=1 => Sales Orders by Customer
+wait .ood-lv th >> text=Order
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Sales Order
+fill .ood-dlg:has(.ood-title:has-text("New Sales Order")) input >> nth=0 => SO-9
+select .ood-dlg:has(.ood-title:has-text("New Sales Order")) select => Acme Engineering
+click .ood-dlg:has(.ood-title:has-text("New Sales Order")) button >> text=Save
+wait .ood-lv >> text=SO-9
+click .ood-lv >> text=SO-9
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=Manager approval: not yet given
+shot nn_10_field_order
+expect [...document.querySelectorAll('.ood-dlg')[1].querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>t=='Approve'||t=='Reject').length ==> 0
+click .ood-dlg >> nth=1 >> text=Cancel
+# signing out empties the list behind the sign-in box
+click .ood-dlg button >> text=Sign out FIELD
+wait .ood-title >> text=notNotes: sign in
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 0
+shot nn_11_signed_out
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => MANAGER - Manager
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-lv >> text=SO-9
+click .ood-lv >> text=SO-9
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=Manager approval: not yet given
+fill .ood-dlg >> nth=1 >> input >> nth=3 => 15000
+click .ood-dlg >> nth=1 >> text=Approve
+wait .ood-static >> text=revision 3
+click .ood-lv >> text=SO-9
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=Manager approval: approved by MANAGER at revision 3
+shot nn_12_approved_by
+click .ood-dlg >> nth=1 >> text=Cancel
+# AUDITOR reads: no New, no Replicate, no Save
+click .ood-dlg button >> text=Sign out MANAGER
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => AUDITOR - Auditor
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-lv >> text=SO-9
+expect [...document.querySelectorAll('.ood-dlg button')].filter(b=>b.disabled).map(b=>b.textContent.trim()).join() ==> New,Replicate
+click .ood-lv >> text=SO-9
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=approved by MANAGER
+expect [...document.querySelectorAll('.ood-dlg')[1].querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>t=='Save'||t=='Approve').length ==> 0
+shot nn_13_auditor
+click .ood-dlg >> nth=1 >> text=Cancel
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Close notNotes
+click .ood-dlg >> nth=1 >> button >> text=OK
