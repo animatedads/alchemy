@@ -1,0 +1,123 @@
+diff -ru a/assets/rexx/android.cls b/assets/rexx/android.cls
+--- a/assets/rexx/android.cls	2027-01-01 09:22:57.738571332 +0000
++++ b/assets/rexx/android.cls	2027-01-01 09:22:57.834320137 +0000
+@@ -662,6 +662,20 @@
+   end
+   .Android~sendWith("post", fields)
+   return self
++/* A game's screen (kind "surface"): one tick, MS long, and what changed in it; see GameScene.java */
++::method frame
++  expose id
++  use arg ms
++  fields = .array~of("surface.frame", id, ms)
++  do command over arg(2, "A")
++    fields~append(command)
++  end
++  .Android~sendWith("post", fields)
++  .Android~flush
++  return self
++::method frameStats                      -- "pictures mean worst": microseconds to draw one
++  expose id
++  return .Android~ask("surface.stats", id)
+ /* the picture as a PNG file */
+ ::method savePicture
+   expose id
+diff -ru a/assets/rexx/oodnative.cls b/assets/rexx/oodnative.cls
+--- a/assets/rexx/oodnative.cls	2027-01-01 09:22:57.738995731 +0000
++++ b/assets/rexx/oodnative.cls	2027-01-01 09:22:57.834973515 +0000
+@@ -679,6 +679,13 @@
+   if name == .nil then return .false
+   return images~hasIndex(name)
+ 
++/* A game's fast screen over a control (lane game-mobile): TARGET is .oodn~target(control) */
++::method surfaceOver
++  use strict arg target
++  d = self~dialog(target[1]~key)
++  if d == .nil then raise syntax 93.900 array("surfaceOver: the dialog is not shown")
++  return d~surfaceOver(target[2])
++
+ /* drawing calls that answer nothing, many in one call: calls apart by 1E, a
+    call's fields key, id, verb, values, style apart by 1D */
+ ::method gdiBatch
+@@ -1235,6 +1242,16 @@
+ /* ---- drawing and the mouse ---- */
+ 
+ /* the drawing layer of the client area (id 0) or of a control; made when first asked for */
++::method surfaceOver
++  use strict arg id
++  c = self~control(id)
++  if c == .nil then raise syntax 93.900 array("surfaceOver: the dialog has no control" id)
++  box = c~box
++  view = .Android~view("surface", self~client)
++  view~place(box[1], box[2], box[3], box[4])
++  view~toFront
++  return view
++
+ ::method layerOf
+   expose layer
+   use strict arg id, make = .true
+diff -ru a/java/com/rasenfalcon/oorexx/NativeViews.java b/java/com/rasenfalcon/oorexx/NativeViews.java
+--- a/java/com/rasenfalcon/oorexx/NativeViews.java	2027-01-01 09:22:57.737520786 +0000
++++ b/java/com/rasenfalcon/oorexx/NativeViews.java	2027-01-01 09:22:57.833983916 +0000
+@@ -618,6 +618,21 @@
+             case "device.pick":
+                 host.pickFile(field(f, 1), field(f, 2).isEmpty() ? "*/*" : field(f, 2));
+                 return "";
++            case "surface.frame": {        // a game's tick: what changed (GameScene.java has the commands)
++                View v = view(f);
++                if (!(v instanceof GameSurfaceView)) {
++                    throw new IllegalArgumentException("view " + field(f, 1) + " is not a surface");
++                }
++                for (int i = 3; i < f.length; i++) {
++                    f[i] = f[i].replace(GS, FS);
++                }
++                ((GameSurfaceView) v).frame(number(f, 2), f, 3);
++                return "";
++            }
++            case "surface.stats": {
++                View v = view(f);
++                return v instanceof GameSurfaceView ? ((GameSurfaceView) v).stats() : "0 0 0";
++            }
+             case "canvas.draw": {
+                 View v = view(f);
+                 if (!(v instanceof CanvasView)) {
+@@ -1160,6 +1175,9 @@
+                 return "";
+             }
+             case "view.on":
++                if (view(f) instanceof GameSurfaceView) {
++                    return "";
++                }
+                 listen(number(f, 1), view(f), field(f, 2));
+                 return "";
+             case "view.click":
+@@ -1273,6 +1291,9 @@
+             case "canvas":
+                 v = new CanvasView(themed);
+                 break;
++            case "surface":                // a game's screen: it tells its touch, pause and resume itself
++                v = new GameSurfaceView(themed, id);
++                break;
+             default:
+                 throw new IllegalArgumentException("there is no kind of view called " + kind);
+         }
+diff -ru a/tests/hosttest.cpp b/tests/hosttest.cpp
+--- a/tests/hosttest.cpp	2027-01-01 09:22:57.745429361 +0000
++++ b/tests/hosttest.cpp	2027-01-01 09:22:57.835228742 +0000
+@@ -303,6 +303,16 @@
+     if (op == "view.scale") { v.rules["scale"] = field(2); return ""; }
+     if (op == "view.turn") { v.rules["turn"] = field(2); return ""; }
+     if (op == "view.hint" || op == "view.image" || op == "canvas.save" || op == "view.gravity" || op == "view.compact" || op == "view.itemfont" || op == "view.order" || op == "view.lines") return "";
++    if (op == "surface.stats") return std::to_string(v.drawn) + " 0 0";
++    if (op == "surface.frame")
++    {
++        if (v.kind != "surface") return std::string("\x01") + "view " + field(1) + " is not a surface";
++        for (size_t i = 3; i < f.size(); i++)
++            if (!f[i].empty() && std::string("ZSPJVDC").find(f[i][0]) == std::string::npos)
++                return std::string("\x01") + "surface.frame: a game surface has no command " + f[i].substr(0, 1);
++        v.drawn++;
++        return "";
++    }
+     if (op == "canvas.draw")
+     {
+         if (v.kind != "canvas") return std::string("\x01") + "view " + field(1) + " is not a canvas";
