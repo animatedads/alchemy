@@ -1,0 +1,451 @@
+==== SAME t01_simple.rex STEPS taken 5, not taken 0 (), failed 0
+==== NO EXPECT t02_timed.rex STEPS taken 4, not taken 0 (), failed 0
+-- got
+timed returned 0
+ask returned 1
+info returned 1
+-- wanted
+==== SAME t03_views.rex STEPS taken 8, not taken 1 (expect), failed 0
+==== SAME t04_menu.rex STEPS taken 13, not taken 1 (expect), failed 0
+==== DIFFERENT t05_misc.rex STEPS taken 11, not taken 5 (click expect wait), failed 0
+-- got
+log: range 1 5 pos 3 buddy 3 track 20 0 50 date 2026-11-14 delta 3 1 delta 4 1 delta 5 0
+-- wanted
+log: range 1 5 pos 3 buddy 3 track 20 0 50 date 2026-11-14 delta 3 1 delta 4 1 delta 5 0 newdate 2026-01-14 newdate 2026-12-14 newdate 2026-12-02 newdate 2026-12-25
+==== SAME t06_resdialog.rex STEPS taken 6, not taken 0 (), failed 0
+==== SAME t07_bitmaps.rex STEPS taken 3, not taken 3 (expect wait), failed 0
+==== SAME t08_keys.rex STEPS taken 7, not taken 1 (wait), failed 0
+==== SAME t09_filedialog.rex STEPS taken 14, not taken 2 (expect), failed 0
+==== SAME t10_propsheet.rex STEPS taken 10, not taken 2 (expect), failed 0
+==== SAME t11_controldialog.rex STEPS taken 7, not taken 2 (expect), failed 0
+==== SAME t12_tips.rex STEPS taken 3, not taken 4 (expect mouse), failed 0
+==== DIFFERENT t13_resize.rex STEPS taken 3, not taken 4 (eval expect wait), failed 0
+-- got
+log:  size 400 464 ended
+-- wanted
+log:  size 500 300 ended drag 30 5 endtrack 30
+==== HUNG t14_owned.rex STEPS taken 2, not taken 4 (eval expect), failed 0
+-- got
+PROGRAM ERROR 4.1 Program interrupted with HALT condition. (line 362)
+-- wanted
+log: owner ended; palette left 1 windows Owner Palette
+    TRC|    46 *-* use arg seconds = 0
+    TRC|   811 *-*   event = .js~nextEvent(0.2)
+    TRC|  9112 *-* .oodn~pumpUntilFinished(self)
+    TRC|  9040 *-*       self~waitForDialog
+    TRC|Error 4 running /home/claude/android/appsim/files/js.cls line 46:  Program interrupted.
+    TRC|Error 4.1:  Program interrupted with HALT condition.
+==== SAME t15_shell.rex STEPS taken 17, not taken 4 (expect), failed 0
+==== SAME t16_winnames.rex STEPS taken 0, not taken 0 (), failed 0
+==== DIFFERENT t17_srcdir.rex STEPS taken 0, not taken 0 (), failed 0
+-- got
+log: main /home/claude/android/appsim/files/
+log: lib /home/claude/android/appsim/files/
+log: thread /home/claude/android/appsim/files/
+-- wanted
+log: main /home/rexx/
+log: lib /home/rexx/
+log: thread /home/rexx/
+==== SAME t18_pagedtab.rex STEPS taken 6, not taken 11 (eval expect), failed 0
+==== SAME t20_lvrows.rex STEPS taken 6, not taken 3 (expect), failed 0
+==== SAME t21_natives.rex STEPS taken 11, not taken 0 (), failed 0
+==== SAME t22_statusbar.rex STEPS taken 6, not taken 9 (expect), failed 0
+==== SAME t23_toolbar.rex STEPS taken 16, not taken 6 (expect), failed 0
+==== SAME t24_fit.rex STEPS taken 4, not taken 7 (eval expect), failed 0
+==== DIFFERENT t25_rebar.rex STEPS taken 6, not taken 9 (expect select), failed 1
+-- got
+band Tools CHILDEDGE 501 data-1 1 CHILD TEXT STYLE LPARAM ID
+insert 1 1 2
+third 1 3 2 1
+getBandInfo Pick NOGRIPPER 502 140 1 1 20 2 data-1
+index 3 0
+rects 1 1 258 1 1 1
+hit 2 CAPTION 0
+colours 4278190080 16443100 4278190080 8388608
+kept  DBLCLKTOGGLE 1 images 1
+move 1 Pick Tools
+setBandInfo 1 Choose 502 1 180
+show 1 1 1 1 2
+delete 1 2 0 0
+log:  new
+-- wanted
+band Tools CHILDEDGE 501 data-1 1 CHILD TEXT STYLE LPARAM ID
+insert 1 1 2
+third 1 3 2 1
+getBandInfo Pick NOGRIPPER 502 140 1 1 20 2 data-1
+index 3 0
+rects 1 1 140 1 1 1
+hit 2 CLIENT 0
+colours 4278190080 16443100 4278190080 8388608
+kept  DBLCLKTOGGLE 1 images 1
+move 1 Pick Tools
+setBandInfo 1 Choose 502 1 180
+show 1 1 1 1 2
+delete 1 2 0 0
+log:  new
+    OUT|STEP FAILED: wait .ood-rb >> text=Tools
+==== DIFFERENT t26_scrollbar.rex STEPS taken 21, not taken 14 (eval expect mouse), failed 0
+-- got
+start 10 10 0 50 0 50
+set 1 1 20 0 60 1 60 1
+vertical 5 1 9
+dtp range none 0 0
+dtp set 1 both 2026-11-01 2026-11-30
+dtp max only 1 both 2026-11-01 2026-12-31
+dtp ideal 1 0 1  WEEKNUMBERS -1 -1 255
+codes: 
+-- wanted
+start 10 10 0 50 0 50
+set 1 1 20 0 60 1 60 1
+vertical 5 1 9
+dtp range none 0 0
+dtp set 1 both 2026-11-01 2026-11-30
+dtp max only 1 both 2026-11-01 2026-12-31
+dtp ideal 1 1 1  WEEKNUMBERS -1 -1 255
+codes:  1 8 1 8 0 8 3 8 7 8 6 8 5 5 5 5 5 5 4 8 v-bottom v-top v-down:6
+==== SAME t27_sheetpages.rex STEPS taken 14, not taken 5 (expect), failed 0
+==== SAME t28_scattered.rex STEPS taken 4, not taken 2 (expect), failed 0
+==== SAME t29_sheetpopup.rex STEPS taken 14, not taken 4 (expect), failed 0
+==== SAME t30_usermsg.rex STEPS taken 20, not taken 4 (expect), failed 0
+==== SAME t31_kdeimages.rex STEPS taken 7, not taken 2 (expect), failed 0
+==== SAME t32_tabowner.rex STEPS taken 9, not taken 6 (expect), failed 0
+==== SAME t33_customize.rex STEPS taken 17, not taken 4 (expect), failed 0
+==== SAME t34_gridinfo.rex STEPS taken 4, not taken 0 (), failed 0
+==== SAME t35_imagelists.rex STEPS taken 14, not taken 8 (expect), failed 0
+==== DIFFERENT t37_lvtvevents.rex STEPS taken 55, not taken 12 (eval expect mouse), failed 1
+-- got
+lv beginEdit 10 0 Object ListView
+lv endEdit 0 text first
+lv beginEdit 10 1 Object ListView
+lv beginEdit 10 2 Object ListView
+lv endEdit 2 text bad
+lv beginEdit 10 2 Object ListView
+lv endEdit 2 cancelled
+tv keyDown 12 down
+tv beginEdit Root
+tv endEdit Renamed
+dropHighlight 0 1 INDROP
+after edits first | row 2 | row 3 | kept | Renamed | Gamma
+endEdit when none 0
+dropHighlighted after clear 0
+-- wanted
+lv beginEdit 10 0 Object ListView
+lv endEdit 0 text first
+lv beginEdit 10 1 Object ListView
+lv beginEdit 10 2 Object ListView
+lv endEdit 2 text bad
+lv beginEdit 10 2 Object ListView
+lv endEdit 2 cancelled
+lv beginScroll 10
+lv endScroll 10 dy>0 1
+lv drag 10 4 left 1 point words 2 ListView
+lv drag 10 6 left 0 point words 2 ListView
+lv tip 5 1023
+tv keyDown 12 down
+tv beginEdit Root
+tv endEdit Renamed
+tv drag 12 Other point words 2
+dropHighlight 0 1 INDROP
+after edits first | row 2 | row 3 | kept | Renamed | Gamma
+endEdit when none 0
+dropHighlighted after clear 0
+    OUT|STEP FAILED: wait .ood-tip >> text="Tip for row 6"
+==== DIFFERENT t38_dtpevents.rex STEPS taken 19, not taken 17 (click expect type wait), failed 1
+-- got
+setFormat 1
+formatQuery XX Size code 4294966541 DateTimePicker
+format XX 2026-03-15T09:30 code 4294966540
+check 2026-03-15T09:30:00 2026-07-04 2026-01-31
+-- wanted
+setFormat 1
+formatQuery XX Size code 4294966541 DateTimePicker
+format XX 2026-03-15T09:30 code 4294966540
+keyDown XX 2026-03-15 key 38 code 4294966539
+change 10 2026-03-15T09:30:01 code 4294966537
+format XX 2026-03-15T09:30 code 4294966540
+change 10 2026-02-15T09:30:01 code 4294966537
+format XX 2026-02-15T09:30 code 4294966540
+focus 11 code 4294967289 DateTimePicker
+userString 12/24/2026 2026-07-04 code 4294966538
+change 11 2026-12-24T12:00:00 code 4294966537
+drop 11 code 4294966542 DateTimePicker
+drop 11 code 4294966543 DateTimePicker
+change 11 2026-12-31T12:00:00 code 4294966537
+focus 11 code 4294967288 DateTimePicker
+change 12 2026-02-28T00:00:00 code 4294966537
+change 12 no date
+check 2026-02-15T09:30:01 2026-12-31 .nil
+    OUT|STEP FAILED: click .ood-dtp-grid >> text="31"
+==== DIFFERENT t39_dlgevents.rex STEPS taken 12, not taken 9 (click eval expect mouse), failed 0
+-- got
+main activate ACTIVE nobody edit 0
+help 10 WINDOW 1 1 0 Edit
+main activate INACTIVE second none 0
+main activate ACTIVE nobody none 0
+-- wanted
+main activate ACTIVE nobody edit 0
+help 10 WINDOW 1 1 0 Edit
+main activate INACTIVE second none 0
+main activate CLICKACTIVE second none 0
+main activate INACTIVE second edit 0
+main activate ACTIVE nobody none 0
+resizing BOTTOMRIGHT Rect wide 1
+==== SAME t40_ilmore.rex STEPS taken 11, not taken 9 (eval expect mouse), failed 0
+==== DIFFERENT t41_udaccel.rex STEPS taken 10, not taken 6 (eval expect mouse), failed 0
+-- got
+default 3: 0 1, 2 5, 5 20
+position over 5 0
+setAcceleration 1
+now 1: 0 3 a copy 1
+-- wanted
+default 3: 0 1, 2 5, 5 20
+position over 5 1
+setAcceleration 1
+now 1: 0 3 a copy 1
+==== NO EXPECT t44_gdibatch.rex STEPS taken 2, not taken 3 (eval expect), failed 0
+-- got
+t44 drew 4000 calls in 295 ms
+t44 ended
+-- wanted
+==== HUNG t45_dropfiles.rex STEPS taken 2, not taken 3 (eval expect), failed 1
+-- got
+PROGRAM ERROR 4.1 Program interrupted with HALT condition. (line 362)
+-- wanted
+drop on 100 at 25 26 files 2
+   /drop/1/hello.txt 11 bytes: Hello, drop
+   /drop/1/bytes.bin 2000000 bytes, as sent: 1
+drop on 0 at 300 4 files 1
+   /drop/2/one.txt 1 bytes: x
+drop on 100 at 25 26 files 1
+   /real/disk/name0 0 bytes: 
+disconnect 1
+t45 ended
+    OUT|STEP FAILED: wait .ood-dlg >> text=dropped 2 on 100
+    TRC|   324 *-*             call SysSleep 0.1
+    TRC|Error 4 running /home/claude/android/appsim/files/oodsteps.rex line 324:  Program interrupted.
+    TRC|Error 4.1:  Program interrupted with HALT condition.
+==== SAME t46_scaledrect.rex STEPS taken 2, not taken 1 (expect), failed 1
+==== SAME t47_onepaint.rex STEPS taken 8, not taken 4 (eval expect), failed 0
+==== SAME t48_catdlg.rex STEPS taken 19, not taken 2 (expect), failed 0
+==== SAME t49_testhooks.rex STEPS taken 2, not taken 0 (), failed 0
+==== DIFFERENT t50_messages.rex STEPS taken 4, not taken 2 (expect type), failed 0
+-- got
+t50 first line 1
+t50 after scroll 3
+t50 margins 10 20
+t50 pasted hello worldhello
+t50 cut worldhello
+t50 combo first visible 1
+t50 combo extent 300
+t50 list selected 2 3 4
+t50 list selected 2 4
+t50 tick set 1 1 0
+t50 ticks 4 first 5 second 15
+t50 ticks cleared 2
+t50 hover -1 400
+t50 per page 1 1
+t50 spacing 1
+t50 tree first pear
+t50 tree sorted first apple
+t50 tree indent 30
+t50 tree visible 1
+t50 version 6 5 unicode 1
+t50 dtp font 1
+t50 max selection 1 0
+t50 month delta 1 2
+t50 ensureVisible 0
+t50 undo 0 text []
+t50 rc 1
+-- wanted
+t50 first line 1
+t50 after scroll 3
+t50 margins 10 20
+t50 pasted hello worldhello
+t50 cut worldhello
+t50 combo first visible 1
+t50 combo extent 300
+t50 list selected 2 3 4
+t50 list selected 2 4
+t50 tick set 1 1 0
+t50 ticks 4 first 5 second 15
+t50 ticks cleared 2
+t50 hover -1 400
+t50 per page 1 1
+t50 spacing 1
+t50 tree first pear
+t50 tree sorted first apple
+t50 tree indent 30
+t50 tree visible 1
+t50 version 6 5 unicode 1
+t50 dtp font 1
+t50 max selection 1 0
+t50 month delta 1 2
+t50 ensureVisible 0
+t50 undo 1 text []
+t50 rc 1
+==== DIFFERENT t51_events.rex STEPS taken 38, not taken 2 (mouse), failed 0
+-- got
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967193 ListView
+t51 statusbar simple 106 4294966416 1
+t51 lv 100 4294967196 ListView
+t51 lv selectfocus item 0
+t51 lv selectfocus item 0
+t51 keydownex 100 88 1 0 0 ListView
+t51 tv selchanging to beta code 4294966895
+t51 tv selchanged to beta code 4294966894
+t51 tv selchanging to locked code 4294966895
+t51 keydownex 101 81 0 0 0 TreeView
+t51 tab keydown 102 39 Tab
+t51 listbox key 66 caret 2
+t51 track code 7 pos 10
+t51 track code 6 pos 0
+t51 track code 1 pos 1
+t51 track code 2 pos 0
+t51 statusbar click 106 4294967294 1 StatusBar
+t51 calendar released 107
+t51 lv 100 4294967192 ListView
+t51 tv delete 1
+t51 tree selected beta
+t51 rc 1
+-- wanted
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967194 ListView
+t51 lv 100 4294967193 ListView
+t51 statusbar simple 106 4294966416 1
+t51 lv 100 4294967196 ListView
+t51 lv selectfocus item 0
+t51 lv selectfocus item 0
+t51 keydownex 100 16 1 0 0 ListView
+t51 keydownex 100 88 1 0 0 ListView
+t51 tv selchanging to beta code 4294966895
+t51 tv selchanged to beta code 4294966894
+t51 tv selchanging to locked code 4294966895
+t51 keydownex 101 81 0 0 0 TreeView
+t51 tab keydown 102 39 Tab
+t51 hot 103 1 Button
+t51 hot 103 0 Button
+t51 listbox key 66 caret 2
+t51 track code 7 pos 10
+t51 track code 6 pos 0
+t51 track code 1 pos 1
+t51 track code 2 pos 0
+t51 statusbar click 106 4294967294 1 StatusBar
+t51 calendar released 107
+t51 lv 100 4294967192 ListView
+t51 tv delete 1
+t51 tree selected beta
+t51 rc 1
+==== DIFFERENT t52_barevents.rex STEPS taken 29, not taken 4 (click mouse), failed 0
+-- got
+t52 accepted 1 1
+t52 wrong keyword: error 93.915
+t52 view Monthly
+t52 set 1 Annual
+t52 viewchange month -> year 220
+t52 viewchange year -> month 220
+t52 released 200 ToolBar
+t52 command Alpha
+t52 click 200 4294967294 301 ToolBar 1
+t52 rclick 200 4294967291 302
+t52 beginadjust 4294966593 2
+t52 queryinsert 3 0
+t52 initcustomize
+t52 querydelete 1 301
+t52 querydelete 2 302
+t52 getbuttoninfo 1 127
+t52 getbuttoninfo 2 127
+t52 getbuttoninfo 3 127
+t52 getbuttoninfo 4 127
+t52 getbuttoninfo 5 127
+t52 queryinsert 3 303
+t52 toolbarchange 4294966588 3
+t52 queryinsert 2 301
+t52 deletingbutton 301
+t52 toolbarchange 4294966588 3
+t52 querydelete 1 302
+t52 deletingbutton 302
+t52 toolbarchange 4294966588 2
+t52 custhelp 4294966587
+t52 endadjust 4294966592 buttons 301 303
+t52 calendar view Monthly
+t52 rc 1
+-- wanted
+t52 accepted 1 1
+t52 wrong keyword: error 93.915
+t52 view Monthly
+t52 set 1 Annual
+t52 viewchange month -> year 220
+t52 viewchange year -> month 220
+t52 released 200 ToolBar
+t52 command Alpha
+t52 click 200 4294967294 301 ToolBar 1
+t52 rclick 200 4294967291 302
+t52 nchittest 210 1 NOWHERE ReBar
+t52 viewchange month -> year 220
+t52 viewchange year -> decade 220
+t52 viewchange decade -> year 220
+t52 click 200 4294967294 0 ToolBar 1
+t52 click 200 4294967294 0 ToolBar 1
+t52 beginadjust 4294966593 2
+t52 queryinsert 3 0
+t52 initcustomize
+t52 querydelete 1 301
+t52 querydelete 2 302
+t52 getbuttoninfo 1 127
+t52 getbuttoninfo 2 127
+t52 getbuttoninfo 3 127
+t52 getbuttoninfo 4 127
+t52 getbuttoninfo 5 127
+t52 queryinsert 3 303
+t52 toolbarchange 4294966588 3
+t52 queryinsert 2 301
+t52 deletingbutton 301
+t52 toolbarchange 4294966588 3
+t52 querydelete 1 302
+t52 deletingbutton 302
+t52 toolbarchange 4294966588 2
+t52 custhelp 4294966587
+t52 endadjust 4294966592 buttons 301 303
+t52 calendar view Annual
+t52 rc 1
+==== SAME t53_clipboard.rex STEPS taken 4, not taken 0 (), failed 0
+==== SAME t53_multifile.rex STEPS taken 8, not taken 2 (expect), failed 0
+==== SAME t54_sysini.rex STEPS taken 0, not taken 0 (), failed 0
+==== DIFFERENT t55_fastdrag.rex STEPS taken 4, not taken 1 (eval), failed 1
+-- got
+done
+-- wanted
+seen: down drag up
+done
+    OUT|STEP FAILED: wait .ood-dlg >> text=/seen: down drag up/
+==== HUNG t56_lastmove.rex STEPS taken 4, not taken 2 (eval), failed 1
+-- got
+PROGRAM ERROR 4.1 Program interrupted with HALT condition. (line 362)
+-- wanted
+drag moves 4 last move at the release: 1
+done
+    OUT|STEP FAILED: wait .ood-dlg >> text=/drags: 2/
+    TRC|    31 *-* expose page
+    TRC|    56 *-* return page~page~renderer
+    TRC|    61 *-* renderer = self~renderer
+    TRC|   320 *-*             if self~find(rest, text, .false) 
+    TRC|Error 4 running /home/claude/android/appsim/files/js.cls line 31:  Program interrupted.
+    TRC|Error 4.1:  Program interrupted with HALT condition.
+==== HUNG t57_sbarend.rex STEPS taken 4, not taken 1 (eval), failed 1
+-- got
+PROGRAM ERROR 4.1 Program interrupted with HALT condition. (line 362)
+-- wanted
+codes:  0 8 2 8 6 8 7 8 1 8 3 8 7 8
+    OUT|STEP FAILED: wait .ood-dlg >> text=/code 0 position 0 count 1/
+    TRC|    31 *-* expose page
+    TRC|    56 *-* return page~page~renderer
+    TRC|    61 *-* renderer = self~renderer
+    TRC|   320 *-*             if self~find(rest, text, .false) 
+    TRC|Error 4 running /home/claude/android/appsim/files/js.cls line 31:  Program interrupted.
+    TRC|Error 4.1:  Program interrupted with HALT condition.
+==== SAME t58_sizingmin.rex STEPS taken 6, not taken 5 (eval expect), failed 1
+==== SAME t59_trackbarsel.rex STEPS taken 2, not taken 0 (), failed 0
