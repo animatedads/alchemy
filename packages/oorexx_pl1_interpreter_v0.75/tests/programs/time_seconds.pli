@@ -1,0 +1,28 @@
+ SECST: PROCEDURE OPTIONS(MAIN);
+   /* answers worked out by hand before the run. Day 1 is 15 October 1582; 1 January 2000 */
+   /* is day 152385; seconds are day * 86400 plus the time of day                          */
+   DCL F FIXED DEC(15,3);
+   DCL G FIXED DEC(15,3);
+   DCL D FIXED BIN(31);
+   DCL C CHAR(30) VARYING;
+   F = SECS('15821015000000000');                 PUT SKIP LIST(F);    /* 86400.000 */
+   F = SECS('15821015010203500');                 PUT SKIP LIST(F);    /* 90123.500 */
+   F = SECS('20000101', 'YYYYMMDD');              PUT SKIP LIST(F);    /* 13166064000.000 */
+   F = SECS();                                    PUT SKIP LIST(F);    /* the clock: 13166064000.000 */
+   F = SECS('200001011230', 'YYYYMMDDHHMI');      PUT SKIP LIST(F);    /* 13166109000.000 */
+   F = SECS('20261231235959999');                 PUT SKIP LIST(F);    /* 14018140799.999 */
+   C = SECSTODATE(F);                             PUT SKIP LIST(C);    /* 20261231235959999 */
+   C = SECSTODATE(86400);                         PUT SKIP LIST(C);    /* 15821015000000000 */
+   C = SECSTODATE(13166109296.25, 'DD MMM YYYY HH:MI:SS.999'); PUT SKIP LIST(C); /* 01 JAN 2000 12:34:56.250 */
+   C = SECSTODATE(DAYSTOSECS(152444), 'YYYY-MM-DD HH:MI');     PUT SKIP LIST(C); /* 2000-02-29 00:00 */
+   F = DAYSTOSECS(1);                             PUT SKIP LIST(F);    /* 86400.000 */
+   D = SECSTODAYS(90123.5);                       PUT SKIP LIST(D);    /* 1 */
+   D = SECSTODAYS(86399);                         PUT SKIP LIST(D);    /* 0 */
+   F = SECS('20000301', 'YYYYMMDD'); G = SECS('20000228', 'YYYYMMDD');
+   F = F - G;                                     PUT SKIP LIST(F);    /* 172800.000: 2000 is a leap year */
+   D = DAYS('19000301', 'YYYYMMDD') - DAYS('19000228', 'YYYYMMDD');
+                                                  PUT SKIP LIST(D);    /* 1: 1900 is not */
+   F = SECS('20261231235959000') - SECS('20261231000000000'); PUT SKIP LIST(F); /* 86399.000 */
+   D = WEEKDAY(SECSTODAYS(SECS('20261231', 'YYYYMMDD')));     PUT SKIP LIST(D); /* 5, a Thursday */
+   PUT SKIP LIST(VALIDDATE('2000010124', 'YYYYMMDDHH'));      /* '0'B */
+ END SECST;
