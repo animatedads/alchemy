@@ -1,0 +1,94 @@
+# what is checked | statements, ~ is a new line | what DSPLY shows.  The fields of every case stand in test_rpg_dev92.rex.
+operators: IN with a list|dsply %char(%int(3 + 0));~if n in %list(1:3:5);~dsply 'in';~endif;~if not (n in %list(4:5));~dsply 'not';~endif;|3/in/not
+operators: IN with a range|if n in %range(1:5);~dsply 'yes';~endif;~if n in %range(4:5);~dsply 'no';~endif;|yes
+operators: power|dsply %char(2 ** 10);~n=2**10;~dsply %char(n);|+1.024000000000000E+003/1024
+SELECT with an operand|select n;~when-is 2;~dsply 'two';~when-in %list(3:4);~dsply 'three or four';~other;~dsply 'other';~endsl;|three or four
+FOR-EACH over a list|for-each n in %list(2:4:6);~m += n;~endfor;~dsply %char(m);|14.50
+FOR-EACH over an array|a(1)=5;~a(2)=6;~for-each x in a;~x += 1;~endfor;~dsply %char(a(1)*100+a(2)*10+a(3));|560
+SORTA down|a=%list(3:1:4:2);~sorta(d) a;~dsply %char(a(1)*1000+a(2)*100+a(3)*10+a(4));|4321
+SORTA of a part|a=%list(4:3:2:1);~sorta %subarr(a:2:2);~dsply %char(a(1)*1000+a(2)*100+a(3)*10+a(4));|4231
+SORTA by two fields|s(1).k='b';~s(1).q=1;~s(2).k='a';~s(2).q=2;~s(3).k='a';~s(3).q=1;~sorta s %fields(k:q);~dsply (s(1).k+%char(s(1).q)+s(2).k+%char(s(2).q)+s(3).k+%char(s(3).q));|a1a2b1
+an array expression|a=%list(1:2:3:4);~b=a*10+n;~dsply %char(b(1)+b(4));|56
+an array expression ends with the shorter array|a=7;~sm=%list(1:2);~a=sm+1;~dsply %char(a(1)*1000+a(2)*100+a(3)*10+a(4));|2377
+%SUBARR as source and target|a=%list(1:2:3:4);~b=0;~%subarr(b:2:2)=%subarr(a:3:2);~dsply %char(b(1)*1000+b(2)*100+b(3)*10+b(4));|340
+%SUBARR out of range|n=5;~monitor;~b=%subarr(a:n);~on-error 121;~dsply 'range';~endmon;|range
+%XFOOT of an array and of an expression|a=%list(1:2:3:4);~dsply %char(%xfoot(a));~dsply %char(%xfoot(a*a));|10/30
+%MAXARR and %MINARR|a=%list(1:9:3:4);~dsply %char(%maxarr(a)*10+%minarr(a));|21
+%LOOKUP finds the place|a=%list(1:9:3:4);~dsply %char(%lookup(3:a));|3
+%SPLIT with blanks|ca=%split('one two  three');~dsply (%trim(ca(1))+'.'+%trim(ca(2))+'.'+%trim(ca(3)));|one.two.three
+%SPLIT with two separators|ca=%split('a,b;c':',;');~dsply (%trim(ca(1))+'.'+%trim(ca(2))+'.'+%trim(ca(3)));|a.b.c
+%CONCAT|v=%concat('-':'a':'b':'c');~dsply v;|a-b-c
+%CONCAT with *NONE|v=%concat(*none:'a':'b');~dsply v;|ab
+%CONCATARR|ca(1)='x';~ca(2)='y';~ca(3)='z';~v=%concatarr('/':ca);~dsply v;|x     /y     /z
+%TRIM with characters|dsply ('<'+%trim('**a*b**':'*')+'>');~dsply ('<'+%triml('00120':'0')+'>');~dsply ('<'+%trimr('abcxyx':'xy')+'>');|<a*b>/<120>/<abc>
+%TRIM of nothing but those characters|dsply ('<'+%trim('***':'*')+'>');|<>
+%UPPER and %LOWER|dsply (%upper('aBc1')+%lower('XyZ'));|ABC1xyz
+%UPPER of a part|dsply %upper('abcd':2:2);|aBCd
+%SCANRPL|dsply %scanrpl('a':'oo':'banana');|boonoonoo
+%SCANR|dsply %char(%scanr('a':'banana'));|6
+%LEFT and %RIGHT|dsply (%left('abcdef':2)+%right('abcdef':2));|abef
+%LEN as the target|%len(v)=3;~dsply ('<'+v+'>');~%len(v)=5;~dsply ('<'+v+'>');|<hel>/<hel  >
+%LEN with *MAX|dsply %char(%len(v:*max));|20
+%LEN with *MAX as the target|dsply %char(%len(%trim('ab ')));|2
+%EDITC with currency|dsply ('<'+%editc(p:'1':'$')+'>');|< $1,234.50>
+%EDITC with asterisks|dsply ('<'+%editc(p:'1':*astfill)+'>');|<*1,234.50>
+%EDITC without commas|dsply ('<'+%editc(p:'3')+'>');|< 1234.50>
+%EDITC X|dsply %editc(p:'X');|0123450
+%EDITW|dsply ('<'+%editw(n:'   0  ')+'>');|NOT_MODELLED
+%EDITW with a currency sign in front|dsply ('<'+%editw(k5:'$  ,   ')+'>');|<$12,345>
+%EDITW with a sign that floats|dsply ('<'+%editw(k5:'   ,  $0')+'>');|NOT_MODELLED
+%DEC of characters|dsply %char(%dec('12.5':5:2));|12.50
+%DECH rounds|dsply %char(%dech(2.555:5:2));|2.56
+%INT and %INTH|dsply %char(%int(2.7)*10+%inth(2.7));|23
+%DIV and %REM|dsply %char(%div(17:5)*10+%rem(17:5));|32
+%ABS|dsply %char(%abs(-3));|3
+%SQRT|dsply %char(%int(%sqrt(144)));|12
+%BITAND, %BITOR, %BITXOR|dsply %char(%bitand(12:10)*10000+%bitor(12:10)*100+%bitxor(12:10));|81406
+%SIZE and %ELEM|dsply %char(%size(a)*10+%elem(a));|44
+%SIZE with *ALL|dsply %char(%size(a:*all));|16
+%DIFF in days and months|dsply %char(%diff(d'2024-03-15':d'2024-01-31':*days));~dsply %char(%diff(d'2024-03-15':d'2024-01-31':*months));|44/1
+a month more keeps to the end of the month|dsply %char(d'2024-01-31' + %months(1));|2024-02-29
+%SUBDT|dsply %char(%subdt(d:*years)*100+%subdt(d:*days));|202415
+%SUBDT with digits|dsply %char(%subdt(d:*years:4));|2024
+%CHAR of a date with a form|dsply %char(d:*usa);~dsply %char(d:*eur);~dsply %char(d:*ymd0);~dsply %char(d:*jul);|03/15/2024/15.03.2024/240315/24/075
+%DEC of a date|dsply %char(%dec(d));~dsply %char(%dec(d:*mdy));|20240315/31524
+%DATE of a number|dsply %char(%date(240315:*ymd));|2024-03-15
+time and duration|dsply %char(t + %hours(2) + %minutes(45));|13.05.30
+%TIMESTAMP moves over midnight|dsply %char(z + %hours(14));|2024-03-16-00.20.30.000000
+%DATE(), %TIME() of the clock|dsply %char(%date());~dsply %char(%time());|2027-01-02/09.05.07
+*DATE and its family|dsply %char(*year*10000+*month*100+*day);~dsply %char(*date);|19880621/6211988
+%STATUS and %ERROR|n=0;~monitor;~m=1/n;~on-error;~dsply %char(%status());~endmon;|102
+ON-EXCP|monitor;~snd-msg *escape 'x' %target(*self);~on-excp 'CPF9898';~dsply 'it';~on-error;~dsply 'other';~endmon;|it
+%ALLOC, a based field and DEALLOC|q=%alloc(8);~bs='based';~dsply %trim(bs);~dealloc(n) q;~if q=*null;~dsply 'null';~endif;|based/null
+%STR|dsply %str(%addr(zs));|ab
+%PARMS|dsply %char(%parms());|0
+%SHTDN|if not %shtdn();~dsply 'runs';~endif;|runs
+%OCCUR|%occur(mo)=2;~mk='B';~%occur(mo)=1;~mk='A';~%occur(mo)=2;~dsply (mk+%char(%occur(mo)));|B2
+*ALL and figurative constants|c=*all'ab';~dsply c;~c=*blanks;~if c=*blank;~dsply 'blank';~endif;|ababababab/blank
+RESET gives the first value|n=9;~c='zz';~reset n;~reset c;~dsply (%char(n)+%trim(c));|3abc
+RESET of a subfield|ds.x=8;~ds.y='w';~reset ds.x;~dsply (%char(ds.x)+%trim(ds.y));|1w
+CLEAR of a structure|clear ds;~dsply ('<'+%char(ds.x)+ds.y+'>');|<0     >
+EVAL-CORR|e2.y='k';~e2.x=5;~eval-corr ds=e2;~dsply (%char(ds.x)+%trim(ds.y));|5k
+EVALR|evalr c='ab';~dsply ('<'+c+'>');|<        ab>
+EVAL(H) rounds|eval(h) m=1.005;~dsply %char(m);~m=1.009;~dsply %char(m);|1.01/1.00
+DCL-ENUM|n=red;~dsply %char(n);~n=blue;~dsply %char(n);~if 7 in col;~dsply 'seven';~endif;|3/7/seven
+a literal that goes on with +|v='ab+~     cd';~dsply v;|abcd
+DSPLY with an answer|dsply 'name?' '*EXT' c;~dsply ('hello '+%trim(c));|name?/hello Tom
+DSPLY with a number as the answer|dsply 'age?' '*EXT' n;~dsply %char(n+1);|MESSAGE
+nested structures|q2.w(2).e='ab';~q2.w(1).e='cd';~q2.x='start';~dsply (q2.w(1).e+q2.w(2).e+%trim(q2.x)+%char(%size(q2)));|cdabstart14
+SAMEPOS|pos.num='1234';~dsply (pos.a2+'.'+%char(%size(pos)));|1234.4
+ALIGN|dsply %char(%size(al));|8
+OVERLAY and *NEXT|ov.whole='abcdef';~dsply (ov.b2+ov.a1);|cdefab
+integers of 8 bytes|i8=9000000000000000000;~dsply %char(i8);|9000000000000000000
+unsigned integers|u2=65535;~dsply %char(u2);|65535
+floating point|f8=0.5;~dsply %char(f8);|+5.000000000000000E-001
+indicators as an array|*in(5)=*on;~if *in05;~dsply 'five';~endif;|five
+LEAVE and ITER|for n=1 to 9;~if n=2;~iter;~endif;~if n=5;~leave;~endif;~m+=n;~endfor;~dsply %char(m);|10.50
+FOR goes down|m=0;~for n=10 downto 1 by 3;~m=m*10+n-n/10*0;~endfor;~dsply %char(n);|-2
+DOU runs once at least|dou n>0;~m+=1;~enddo;~dsply %char(m);|3.50
+a subroutine with LEAVESR|exsr sub;~dsply %char(n);~return;~begsr sub;~n=50;~if n=50;~leavesr;~endif;~n=60;~endsr;|50
+%MAX and %MIN|dsply %char(%max(3:9:4)*10+%min(3:9:4));|93
+%CHECK and %CHECKR|dsply %char(%check('0123':'0123x1')*10+%checkr(' ':'ab  '));|52
+%REPLACE|dsply %replace('XY':'abcd':2:1);|aXYcd
+%XLATE|dsply %xlate('abc':'xyz':'aabbccd');|xxyyzzd
+%HIGHPLACE|if c < *hival and c > *loval;~dsply 'between';~endif;|between
