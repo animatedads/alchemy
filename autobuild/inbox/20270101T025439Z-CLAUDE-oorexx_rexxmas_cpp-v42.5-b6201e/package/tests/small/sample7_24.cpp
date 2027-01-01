@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("  x 3.5e2 -7z"); char c; double d; int i; char z; in >> c >> d >> i >> z; std::cout << c << d << i << z; std::cout << in.peek() << in.eof(); in.unget(); std::cout << bool(in); return 0; }

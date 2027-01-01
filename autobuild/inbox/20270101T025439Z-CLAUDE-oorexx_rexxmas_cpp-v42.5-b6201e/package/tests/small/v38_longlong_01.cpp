@@ -1,0 +1,1 @@
+int main(){ long long a = 7; unsigned long long b = 9; auto c = a + b; auto d = a * 2; auto e = b - 1u; std::cout<<std::is_same_v<decltype(c), unsigned long long><<std::is_same_v<decltype(d), long long><<std::is_same_v<decltype(e), unsigned long long><<c<<d<<e; return 0; }

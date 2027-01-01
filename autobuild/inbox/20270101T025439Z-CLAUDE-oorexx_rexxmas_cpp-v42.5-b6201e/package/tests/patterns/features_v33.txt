@@ -1,0 +1,197 @@
+# lifetimes.txt - patterns for the gate about temporaries, moves and the end of objects.
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.6), 25 December 2026.  The format is that of the gate's features.txt.
+# No pattern holds undefined behaviour, whatever is filled in: so a refusal as undefined is wrong.
+== temporaries
+struct G{ int i; G(int k):i(k){ std::cout<<"+"<<i; } G(const G& o):i(o.i+100){ std::cout<<"y"<<i; } ~G(){ std::cout<<"~"<<i; } int twice() const { return i*2; } };
+G mk(int k){ return G(k); }
+G named(int k){ G g(k); std::cout<<"n"; return g; }
+int val(G g){ return g.i; }
+int ref(const G& g){ return g.i+1; }
+const G& pass(const G& g){ return g; }
+--
+G x($A);
+$~std::cout<<val(G($1))<<";";
+$~std::cout<<ref(G($2))<<";";
+$~std::cout<<ref(mk($3))<<";";
+$~std::cout<<val(x)<<";";
+$~mk($4);
+$~G($5);
+$~{ int z=mk($6).i; std::cout<<z<<";"; }
+$~{ int z=mk($6).twice()+G($7).twice(); std::cout<<z<<";"; }
+$~{ G y=mk($8); std::cout<<y.i<<";"; }
+$~{ G y=named($8); std::cout<<y.i<<";"; }
+$~{ G y(x); std::cout<<y.i<<";"; }
+$~{ const G& r=mk($9); std::cout<<r.i<<"in;"; }
+$~if(mk($1).i>4) std::cout<<"big;"; else std::cout<<"small;";
+$~for(int j=0;j<mk(2).i;j++) std::cout<<"j";
+$~std::cout<<pass(G($2)).i<<";";
+$~{ int s=0; for(int j=0;j<3;j++) s+=ref(G(j)); std::cout<<s<<";"; }
+std::cout<<"end";
+== moves
+struct G{ int i; G(int k=0):i(k){} G(const G& o):i(o.i){ std::cout<<"y"<<i; } G(G&& o)$[ noexcept$|$]:i(o.i){ o.i=0; std::cout<<"m"<<i; } G& operator=(const G& o){ i=o.i; std::cout<<"c"<<i; return *this; } G& operator=(G&& o){ i=o.i; o.i=0; std::cout<<"t"<<i; return *this; } ~G(){ std::cout<<"~"<<i; } };
+G mk(int k){ return G(k); }
+G pick(bool b){ G p(1); G q(2); if(b) return p; return q; }
+G through(G g){ return g; }
+void sink(G g){ std::cout<<"s"<<g.i; }
+void kind(const G&){ std::cout<<"L"; }
+void kind(G&&){ std::cout<<"R"; }
+--
+G a($A), b($B);
+$~{ G c(std::move(a)); std::cout<<a.i<<c.i<<" "; a.i=$1; }
+$~{ G c=b; std::cout<<b.i<<c.i<<" "; }
+$~{ a=b; std::cout<<a.i<<b.i<<" "; }
+$~{ a=std::move(b); std::cout<<a.i<<b.i<<" "; b.i=$2; }
+$~{ a=G($3); std::cout<<a.i<<" "; }
+$~{ a=mk($4); std::cout<<a.i<<" "; }
+$~{ sink(a); sink(std::move(b)); b.i=$5; std::cout<<" "; }
+$~{ sink(G($6)); std::cout<<" "; }
+$~{ kind(a); kind(std::move(a)); kind(G($7)); kind(mk($8)); std::cout<<" "; }
+$~{ G d=pick($[true$|false$]); std::cout<<d.i<<" "; }
+$~{ G d=through(b); std::cout<<d.i<<" "; }
+$~{ G d=through(mk($9)); std::cout<<d.i<<" "; }
+$~{ std::swap(a,b); std::cout<<a.i<<b.i<<" "; }
+std::cout<<"end";
+== vector_moves
+struct G{ int i; G(int k):i(k){} G(const G& o):i(o.i){ std::cout<<"y"<<i; } G(G&& o)$[ noexcept$|$]:i(o.i){ o.i=0; std::cout<<"m"<<i; } ~G(){ std::cout<<"~"<<i; } };
+--
+std::vector<G> v; G a($A);
+$?v.reserve($1);
+$*v.push_back(a);
+$*v.push_back(G($2));
+$?v.push_back(std::move(a));
+$*v.emplace_back($3);
+$?v.pop_back();
+$?{ std::vector<G> w=v; std::cout<<"w"<<w.size(); }
+$?{ std::vector<G> w=std::move(v); std::cout<<"w"<<w.size()<<v.size(); }
+std::cout<<"end"<<v.size();
+== members
+struct S{ int i; S(int k):i(k){ std::cout<<"+"<<i; } S(const S& o):i(o.i){ std::cout<<"y"<<i; } $[S(S&& o):i(o.i){ o.i=0; std::cout<<"m"<<i; }$|$] ~S(){ std::cout<<"~"<<i; } };
+struct H{ S s; int n; H(int k):s(k),n(k+1){} };
+struct J{ S s; S t; J(const S& q):s(q),t(S($C)){} };
+struct P{ S s; int n; };
+--
+$~{ H h($1); H k=h; std::cout<<k.s.i<<k.n<<" "; }
+$~{ H h($2); H k=std::move(h); std::cout<<h.s.i<<k.s.i<<k.n<<" "; }
+$~{ S q($3); J j(q); std::cout<<j.s.i<<j.t.i<<" "; }
+$~{ J j(S($4)); std::cout<<j.s.i<<" "; }
+$~{ P p{S($5),$6}; std::cout<<p.s.i<<p.n<<" "; }
+$~{ P p{$7,$8}; P q=p; std::cout<<q.s.i<<" "; }
+std::cout<<"end";
+== own_pointer
+struct R{ int i; R(int k):i(k){ std::cout<<"+"<<i; } ~R(){ std::cout<<"~"<<i; } int two() const { return i*2; } };
+struct Own{ std::unique_ptr<R> p; int n=1; Own(int k):p(std::make_unique<R>(k)){} int see() const { return p?p->i:-1; } };
+struct Shr{ std::shared_ptr<R> p; Shr(std::shared_ptr<R> q):p(q){} long c() const { return p.use_count(); } };
+std::unique_ptr<R> mk(int k){ return std::make_unique<R>(k); }
+std::shared_ptr<R> sh(int k){ auto s=std::make_shared<R>(k); std::cout<<"n"; return s; }
+int eat(std::unique_ptr<R> p){ return p?p->i:0; }
+int look(const std::shared_ptr<R>& p){ return p->i*10+p.use_count(); }
+int take(std::shared_ptr<R> p){ return p->i*10+p.use_count(); }
+--
+$~{ mk($1); std::cout<<";"; }
+$~{ std::cout<<mk($2)->two()<<";"; }
+$~{ std::cout<<eat(mk($3))<<";"; }
+$~{ auto p=mk($4); std::cout<<eat(std::move(p))<<(p==nullptr)<<";"; }
+$~{ Own a($5); Own b=std::move(a); std::cout<<a.see()<<b.see()<<";"; }
+$~{ Own a($5); Own b($6); a=std::move(b); std::cout<<a.see()<<b.see()<<";"; }
+$~{ std::vector<Own> v; v.push_back(Own($7)); v.push_back(Own($8)); v.emplace_back($9); std::cout<<v[0].see()<<v[2].see()<<";"; }
+$~{ std::make_shared<R>($1); std::cout<<";"; }
+$~{ std::cout<<look(sh($2))<<take(sh($3))<<";"; }
+$~{ auto s=sh($4); std::cout<<look(s)<<take(s)<<take(std::move(s))<<(s?1:0)<<";"; }
+$~{ auto s=sh($5); Shr a(s); { Shr b=a; std::cout<<b.c(); } std::cout<<a.c()<<s.use_count()<<";"; }
+$~{ auto s=sh($6); std::vector<std::shared_ptr<R>> v; v.push_back(s); v.push_back(std::move(s)); v.push_back(sh($7)); std::cout<<v[0].use_count()<<v[2].use_count()<<";"; }
+$~{ std::vector<std::unique_ptr<R>> v; v.push_back(mk($8)); v.push_back(std::make_unique<R>($9)); auto w=std::move(v); std::cout<<w.size()<<v.size()<<w[1]->i<<";"; }
+std::cout<<"end";
+== throwing
+struct G{ int i; G(int k):i(k){ std::cout<<"+"<<i; } G(const G& o):i(o.i){ std::cout<<"y"<<i; } ~G(){ std::cout<<"~"<<i; } };
+int bad(const G& g){ if(g.i>4) throw std::runtime_error("big"); return g.i; }
+int worse(G g){ G h(g.i+10); if(g.i>4) throw g.i; return h.i; }
+struct E{ int c; E(int k):c(k){} ~E(){ std::cout<<"e"; } };
+--
+$~try{ G a($1); std::cout<<bad(G($2))<<";"; }catch(const std::exception& e){ std::cout<<e.what()<<";"; }
+$~try{ G a($3); std::cout<<worse(G($4))<<";"; }catch(int k){ std::cout<<"k"<<k<<";"; }
+$~try{ for(int j=0;j<3;j++){ G a(j); if(j==1) throw j; std::cout<<"."; } }catch(int k){ std::cout<<"j"<<k<<";"; }
+$~try{ throw E($5); }catch(const E& e){ std::cout<<"c"<<e.c<<";"; }
+$~try{ try{ throw E($6); }catch(E& e){ e.c++; throw; } }catch(E& e){ std::cout<<"c"<<e.c<<";"; }
+std::cout<<"end";
+== operators_by_value
+struct V{ int x; V(int k):x(k){ std::cout<<"+"; } V(const V& o):x(o.x){ std::cout<<"y"; } ~V(){ std::cout<<"~"<<x; } V operator+(const V& o) const { return V(x+o.x); } V& operator+=(const V& o){ x+=o.x; return *this; } bool operator<(const V& o) const { return x<o.x; } };
+V operator*(const V& a,int k){ V r=a; r.x*=k; return r; }
+std::ostream& operator<<(std::ostream& o,const V& v){ return o<<"("<<v.x<<")"; }
+--
+V a($A),b($B);
+$~std::cout<<a+b<<" ";
+$~std::cout<<a+b+a<<" ";
+$~std::cout<<a*$2<<" ";
+$~{ V c=a+b; std::cout<<c<<" "; }
+$~{ V c=a*$3+b; std::cout<<c<<" "; }
+$~std::cout<<(a+b<a)<<" ";
+$~{ a+=V($4); std::cout<<a<<" "; }
+$~std::cout<<($5>4?a:b)<<" ";
+$~{ V c=$6>4?a:b; std::cout<<c<<" "; }
+$~{ auto f=[](const V& v){ return v+V(1); }; std::cout<<f(a)<<" "; }
+std::cout<<"end";
+== overload_category
+void f(const std::string&){ std::cout<<"L"; }
+void f(std::string&&){ std::cout<<"R"; }
+void g(const int&){ std::cout<<"l"; }
+void g(int&&){ std::cout<<"r"; }
+template<typename T> void fwd(T&& t){ f(std::forward<T>(t)); f(t); }
+std::string name(int k){ return std::string(k,'n'); }
+--
+std::string s="ab"; int n=$A;
+$~f(s);
+$~f(std::move(s));
+$~f(name($1));
+$~f(s+"c");
+$~g(n);
+$~g($2);
+$~g(n+1);
+$~g(std::move(n));
+$~fwd(s);
+$~fwd(name($3));
+$~{ std::string t=std::move(s); std::cout<<t.size()<<s.size(); s="abc"; }
+$~{ std::vector<int> v($4,1); auto w=std::move(v); std::cout<<w.size()<<v.size(); }
+std::cout<<"end"<<s<<n;
+== holders
+struct G{ int i; G(int k=0):i(k){} G(const G& o):i(o.i){ std::cout<<"y"<<i; } G(G&& o) noexcept:i(o.i){ o.i=0; std::cout<<"m"<<i; } G& operator=(const G& o){ i=o.i; std::cout<<"c"<<i; return *this; } G& operator=(G&& o){ i=o.i; o.i=0; std::cout<<"t"<<i; return *this; } ~G(){ std::cout<<"~"<<i; } };
+std::optional<G> maybe(int k){ if(k>4) return G(k); return std::nullopt; }
+--
+$~{ std::optional<G> o=G($1); std::cout<<o->i<<";"; }
+$~{ auto o=maybe($2); std::cout<<(o?o->i:0)<<";"; }
+$~{ std::map<int,G> m; m[$3]=G($4); std::cout<<m[$3].i<<m.size()<<";"; }
+$~{ G g($5); auto f=[g](int k){ return g.i+k; }; std::cout<<f($6)<<";"; }
+$~{ G a[2]={G($7),G($8)}; std::cout<<a[0].i<<a[1].i<<";"; }
+$~{ G* p=new G($9); G q=*p; delete p; std::cout<<q.i<<";"; }
+std::cout<<"end";
+== order_of_strings
+std::string pick(int k){ const char* t[]={"7","07","7.0","10","9","a","a ","","1e1","0x7","B","b"}; return t[k]; }
+--
+std::vector<std::string> v; std::set<std::string> s; std::map<std::string,int> m;
+$*{ std::string t=pick($1); v.push_back(t); s.insert(t); m[t]++; }
+$*{ std::string t=pick($2); v.push_back(t); s.insert(t); m[t]++; }
+v.push_back("07"); v.push_back("7"); v.push_back(pick($3)); v.push_back("a "); v.push_back("a");
+$~std::cout<<(v[0]==v[1])<<(v[0]<v[1])<<(v[1]>=v[0])<<(v[0]!="7")<<" ";
+$~std::cout<<v[0].compare(v[1])*0<<v[2].empty()<<std::string(" ").empty()<<" ";
+$~std::cout<<std::count(v.begin(),v.end(),std::string("7"))<<" ";
+$~std::cout<<(std::find(v.begin(),v.end(),"a")-v.begin())<<" ";
+$~std::cout<<std::min(v[0],v[1])<<"|"<<std::max(v[0],v[1])<<" ";
+$~std::cout<<s.size()<<m.size()<<s.count("7")<<m.count("7.0")<<" ";
+$~for(const auto& x:s) std::cout<<"["<<x<<"]";
+$~for(const auto& p:m) std::cout<<"("<<p.first<<p.second<<")";
+$~{ std::sort(v.begin(),v.end()); for(auto& x:v) std::cout<<x<<","; v.erase(std::unique(v.begin(),v.end()),v.end()); std::cout<<v.size()<<" "; }
+std::cout<<"end";
+== order_of_values
+struct K{ int a,b; bool operator<(const K& o) const { return a!=o.a?a<o.a:b>o.b; } };
+--
+std::vector<std::pair<int,std::string>> v{{$1,"x"},{$0,"b"},{$1,"a"},{$2,"10"},{$2,"9"}};
+$~{ std::sort(v.begin(),v.end()); for(auto& p:v) std::cout<<p.first<<p.second<<" "; }
+$~{ std::stable_sort(v.begin(),v.end(),[](const auto& x,const auto& y){ return x.first>y.first; }); for(auto& p:v) std::cout<<p.first<<p.second<<" "; }
+$~{ std::priority_queue<int> q; for(int k:{$3,$0,$4,$5}) q.push(k); while(!q.empty()){ std::cout<<q.top()<<","; q.pop(); } }
+$~{ std::priority_queue<int,std::vector<int>,std::greater<int>> q; for(int k:{$3,$0,$4,$5}) q.push(k); while(!q.empty()){ std::cout<<q.top()<<","; q.pop(); } }
+$~{ std::set<K> s; s.insert({$6,$7}); s.insert({$6,$8}); s.insert({$9,1}); s.insert({$6,$7}); for(const K& k:s) std::cout<<k.a<<k.b<<" "; std::cout<<s.size(); }
+$~{ std::set<int,std::greater<int>> s{$1,$2,$0,$3}; for(int k:s) std::cout<<k<<","; std::cout<<*s.begin(); }
+$~{ std::map<int,int,std::greater<int>> m; m[$1]=1; m[$0]=2; m[$2]=3; for(auto& p:m) std::cout<<p.first<<p.second<<","; }
+$~{ std::vector<int> n{$1,$2,$3,$4}; std::cout<<(std::max_element(n.begin(),n.end())-n.begin())<<(std::min_element(n.begin(),n.end())-n.begin())<<*std::max_element(n.begin(),n.end())<<" "; }
+$~{ std::vector<double> d{1.5,$1,2.25}; std::cout<<std::accumulate(d.begin(),d.end(),0.0)<<" "<<std::accumulate(d.begin(),d.end(),0)<<" "; }
+$~std::cout<<(std::vector<int>{$1,2}<std::vector<int>{$2,1})<<(std::make_pair($1,2)==std::make_pair($2,2))<<" ";
+std::cout<<"end";

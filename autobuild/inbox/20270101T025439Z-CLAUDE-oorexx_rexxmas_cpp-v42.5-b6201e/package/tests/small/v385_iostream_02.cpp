@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::fixed<<std::setprecision(2)<<3.14159<<' '<<2.0<<' '<<-0.005<<' '<<std::setprecision(0)<<2.5<<' '<<3.5<<' '<<std::setprecision(3)<<std::defaultfloat<<2.0<<' '<<std::setw(8)<<1.5<<'|'<<std::left<<std::setw(8)<<"ab"<<'|'<<std::setw(3)<<"abcdef"<<'|'<<'x'<<std::setw(4)<<'y'<<'|'; return 0; }

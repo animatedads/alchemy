@@ -1,0 +1,2 @@
+ struct L{ int k = 1; int a(){ return 10; } virtual char name(){ return 'L'; } virtual ~L(){} }; struct R{ int k = 2; int b(){ return 20; } virtual char name(){ return 'R'; } virtual ~R(){} }; struct D: L, R{ int x = 3; char name() override { return 'D'; } }; struct E: L, R{};
+int main(){ D d; std::cout<<d.a()<<d.b()<<d.x<<d.L::k<<d.R::k<<static_cast<R&>(d).name()<<static_cast<L*>(&d)->name()<<sizeof(E) % 8; L* l = &d; R* r = &d; std::cout<<(static_cast<D*>(l) == &d)<<(static_cast<D*>(r) == &d)<<(dynamic_cast<R*>(l) == r); return 0; }

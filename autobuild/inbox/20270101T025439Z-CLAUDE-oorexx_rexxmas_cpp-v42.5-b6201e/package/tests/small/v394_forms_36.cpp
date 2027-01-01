@@ -1,0 +1,1 @@
+int main(){ std::set<int> s{1,2,3}; auto nh = s.extract(2); std::cout << nh.value() << s.size() << nh.empty(); nh.value() = 9; s.insert(std::move(nh)); for (int x : s) std::cout << x; auto n2 = s.extract(77); std::cout << n2.empty(); return 0; }

@@ -1,0 +1,2 @@
+ struct S{ static int n; static int f(){ return n * 2; } static const int arr[2]; static constexpr const char* name = "S"; static constexpr double pi = 3.5; static S obj; } s1; int S::n = 1; const int S::arr[2] = {7, 8}; S S::obj; template<class T> struct TT{ static int count; }; template<class T> int TT<T>::count = 3;
+int main(){ std::cout<<S::n<<S::f()<<s1.n<<S::arr[1]<<S::name<<S::pi<<S::obj.n; S::n = 5; S s2; std::cout<<s2.n<<TT<int>::count<<TT<char>::count; TT<int>::count++; std::cout<<TT<int>::count<<TT<char>::count; return 0; }
