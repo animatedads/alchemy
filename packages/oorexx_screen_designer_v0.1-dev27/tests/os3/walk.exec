@@ -1,0 +1,69 @@
+/* REXX: what a walk along the trace must get right.  SEEN: names and values */
+g = 1
+do while g < 4; g = g + 1; end
+say 'SEEN G' g
+t = 0
+do i = 1 to 3
+  t = t + i
+end
+say 'SEEN T' t 'I' i
+do j = 5 to 1 by -2
+  do k = 1 to 2
+    m.j.k = j * k
+  end
+  last = j
+end
+say 'SEEN J' j 'K' k 'LAST' last 'M.3.2' m.3.2
+do n = 1 to 9
+  if n = 2 then iterate
+  if n = 4 then leave
+  kept = n
+end
+say 'SEEN N' n 'KEPT' kept
+z = 7
+do q = 3 to 1
+  z = 0
+end
+say 'SEEN Z' z 'Q' q
+do e = 1 to 3; end
+say 'SEEN E' e
+u = 0
+do until u >= 2
+  u = u + 1
+end
+say 'SEEN U' u
+do a = 1 to 2 while a + u < 9
+  b = a * 10
+end
+say 'SEEN A' a 'B' b
+f = fact(4)
+say 'SEEN F' f
+call swap 'x', 'y'
+say 'SEEN OUT' out 'RESULT' result
+parse value '10/20 30' with c1 '/' c2 c3
+say 'SEEN C1' c1 'C2' c2 'C3' c3
+interpret 'w = g * 2'
+say 'SEEN W' w
+p. = 0; p.g = 'set'
+say 'SEEN P.4' p.4
+do outer = 1 to 3
+  do inner = 1 to 3
+    if inner = 2 then iterate outer
+    both = outer || inner
+  end
+end
+say 'SEEN OUTER' outer 'INNER' inner 'BOTH' both
+long = copies('abcdefghij', 20)
+say 'SEEN LONG' long
+say '    12 *-* fake'
+drop b
+exit 0
+fact: procedure
+  arg n
+  if n <= 1 then return 1
+  return n * fact(n - 1)
+swap: procedure expose out
+  arg one, two
+  hidden = one
+  out = two || one
+  return 'done'
