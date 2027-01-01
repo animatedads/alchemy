@@ -1,0 +1,35 @@
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ %DCL (A, B) CHAR, N FIXED INIT(7), TXT CHAR INIT('''seven'''), W CHAR NOSCAN INIT('hidden');
+ %A = N; %B = 'X' || 1;
+ DCL S CHAR(20) VAR;
+ %DCL (QA, QB) CHAR; %QA = QUOTE(A); %QB = QUOTE(B);
+ PUT SKIP LIST('<' || QA || '>', '<' || QB || '>', TXT);                /* <       7> <X       1> seven */
+ DCL (V1, V2, V3) FIXED BIN INIT(5), ONE FIXED BIN INIT(1), TWO FIXED BIN INIT(2);
+ %DCL C1 CHAR, C2 CHAR NORESCAN, C3 CHAR; %C1 = 'C3'; %C2 = 'C3'; %C3 = 'ONE';
+ %DEACT C3; DCL C3 FIXED BIN INIT(99); %ACT C3;
+ PUT SKIP LIST(C1, C2);                                                  /* 1 99 */
+ %DCL I FIXED;
+ %DO I = 1 TO 3; PUT SKIP LIST('I', I); %END;  PUT SKIP LIST('AFTER', I); /* 1 2 3 AFTER 4 */
+ %I = 0; %DO WHILE(I < 5); %I = I + 2; %IF I = 4 %THEN %LEAVE; PUT SKIP LIST('W', I); %END; PUT SKIP LIST('AFTER', I); /* 2, AFTER 4 */
+ %L: %DO I = 1 TO 2; %DCL J FIXED; %DO J = 1 TO 3; %IF J = 2 %THEN %ITERATE L; PUT SKIP LIST(I, J); %END; %END;        /* 1 1, 2 1 */
+ %DO SKIP; THIS IS NOT PL/I AT ALL. %END;
+ %DO I = 1 REPEAT I * 2 UNTIL(I >= 8); PUT SKIP LIST('R', I); %END;      /* 1 2 4 8 */
+ %IF '1'B & ^(3 < 2) %THEN PUT SKIP LIST('TRUE'); %ELSE PUT SKIP LIST('FALSE');
+ %IF 'A' = 'A  ' %THEN PUT SKIP LIST('PADDED');
+ %MAX3: PROC(X, Y, Z) RETURNS(FIXED); DCL (X, Y, Z) FIXED; IF ^PARMSET(Z) THEN Z = -1; RETURN(MAX(X, Y, Z)); %END;
+ %ACT MAX3;
+ PUT SKIP LIST(MAX3(3, 9), MAX3(3, 9, 12, 77), MAX3(3,,4));              /* 9 12 4 */
+ %MOVE: PROC(FROM, TO, COUNT) STATEMENT RETURNS(CHAR); DCL (FROM, TO) CHAR, COUNT FIXED; IF ^PARMSET(COUNT) THEN COUNT = 1;
+   RETURN('DO; ' || TO || ' = ' || COUNT || ' * ' || FROM || '; END;'); %END;
+ %DCL MOVE ENTRY;
+ MOVE(V1) TO(V2); PUT SKIP LIST(V2);                                     /* 5 */
+ MOVE FROM(V1) COUNT(3) TO(V3); PUT SKIP LIST(V3);                       /* 15 */
+ %GEN: PROC(NM, K); DCL NM CHAR, (K, M) FIXED; DO M = 1 TO K; ANSWER('DCL ' || NM || TRIM(M) || ' FIXED BIN INIT(' || M || ');') SKIP; END; %END;
+ %DCL GEN ENTRY;
+ GEN(ITEM, 3) PUT SKIP LIST(ITEM1 + ITEM2 + ITEM3);                      /* 6 */
+ %DCL (COUNTER, LENGTH) BUILTIN; PUT SKIP LIST('COUNTER', COUNTER, COUNTER); %DEACT LENGTH;
+ PUT SKIP LIST(LENGTH('abc'));
+ %NOTE('MIND THE GAP', 4);
+ %PAGE; %SKIP(2); %;
+ END P;

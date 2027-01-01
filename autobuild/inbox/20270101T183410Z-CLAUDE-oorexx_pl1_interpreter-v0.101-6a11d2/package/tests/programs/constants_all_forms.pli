@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /* arithmetic, bit and hexadecimal constants in all their forms (LR, chapter 2, Data elements) */
+ L: PROC OPTIONS(MAIN);
+ DCL 1 T, 2 A FIXED DEC(9,4) INIT(101.1B), 2 B FLOAT BIN(53) INIT(-1.01E3B), 2 C FIXED DEC(9) INIT(1_200_300);
+ PUT LIST(T, 11.E1, 110.B, 11101E-28B);
+ PUT SKIP LIST('FFFF'XN, 'ffff_ffff'XN, '8000'XU, 'FFFFFFFF'XU);
+ PUT SKIP LIST(1S0, 1D0, 1Q0, 1S0B, 1D0B, '1100_0011'B, 'C1_C2'X, 'a_b', 11.01E+2B);
+ END L;

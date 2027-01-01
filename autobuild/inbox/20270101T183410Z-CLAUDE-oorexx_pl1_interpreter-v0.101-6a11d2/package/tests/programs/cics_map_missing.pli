@@ -1,0 +1,6 @@
+/*# expect: REFUSE CICS */
+/*# cics: cics_empty.cics */
+/*# says: the structure AO */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS SEND MAP('A');
+ END M;

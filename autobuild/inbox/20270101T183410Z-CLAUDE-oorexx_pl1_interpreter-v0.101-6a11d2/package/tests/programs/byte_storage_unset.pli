@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE UNINITIALIZED */
+ P: PROC OPTIONS(MAIN);
+ DCL A(4) FIXED BIN(31) INIT(1,2,3,4), B FIXED BIN(31) INIT(0), X FIXED BIN(31) BASED, (P, Q) PTR;
+ P = ADDR(A); Q = ADDR(B);
+ P = ALLOC(16); P->X = 5; PUT LIST(P->X); PUT LIST(PTRADD(P, 2)->X);
+ END P;

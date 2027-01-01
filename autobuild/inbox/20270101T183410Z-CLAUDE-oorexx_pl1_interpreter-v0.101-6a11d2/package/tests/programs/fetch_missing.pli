@@ -1,0 +1,6 @@
+/*# expect: CONDITION ERROR */
+/* nothing but what the caller gave is looked at */
+P: PROC OPTIONS(MAIN);
+ DCL NOSUCH ENTRY;
+ FETCH NOSUCH;
+END P;
