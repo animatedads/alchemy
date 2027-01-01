@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.intents",
+ "version": "0.31",
+ "sphere": "oorexx-android",
+ "title": "Intents: the class .Intent (intent.cls), out and in",
+ "summary": "State: 0.1-dev29, 31 Dec 2026; checked on the stand-in only, not yet seen on a phone. Asked for by Rony Flatscher (ooRexx on Android as a first-class citizen). Design by Tom Dyer: a singular intent object as a requireable class; it registers, and androidland uses send(message) to ooRexx. A program writes ::requires \"intent.cls\" and has the class .Intent. Out: .Intent~new(action, data, type); extras by key (intent[\"TEXT\"] = text; an array is an array of texts; a key beginning int:, long:, double:, boolean: or uri: gives another kind); ~chooser (a title: Android asks which app); ~package; ~start comes back at once; ~startForResult waits until the other app is left and answers an intent with ~ok, ~code, ~data and its extras. Short names are completed: an action without a dot gets android.intent.action. before it, an extra's key android.intent.extra. Three made of it: .Intent~open(uri), .Intent~share(text, subject, title), .Intent~dial(number). An intent no app takes is SYNTAX 98.900. In: an intent is also a pattern; pattern~register(target, message) asks that when an intent that fits (its action, or every action for an empty one; its type, where a star after the slash fits a whole kind) reaches the app, the target is sent the message with the arrived intent. ~unregister takes it back. The message is sent while the program takes events: .Android~pump, an ooDialog program's loop, or .Intent~wait(seconds), which answers the next arrived intent or .nil. An intent that arrives when no program has registered is kept (the last only), named in the console, and handed to the first that registers. A stream that came with it is copied into the app's cache and named by intent~file, because a Rexx program cannot read a content: URI. .Android~clear forgets the registrations. What reaches the app at all is in its manifest, fixed at build: VIEW of Rexx files (that starts the script) and SEND of text/plain (so ooRexx is in the share sheet for text). The activity is singleTask so that an intent from another app reaches the one running app. Java: operations device.intent (token, action, data, type, extras as kind-key-value apart by 1C, chooser, package) and device.intents (1 or 0), the root's events activity (a result) and intent (an arrival: action, data, type, then key=value, apart by 1C). Java holds no rule about which intents are allowed. 0.1-dev28 had the sending on .Android (~intent and others); 0.1-dev29 moved it to .Intent and removed those. Not made: a file of this app handed to another app (needs a content provider), broadcasts, notifications, a service, more filters in the manifest.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A comment that holds a slash and a star together (as in a MIME pattern) opens a nested comment in Rexx: Error 6.",
+  "Do not name a variable result: Rexx drops it after a message that answers nothing.",
+  "Register after .Android~clear, not before it."
+ ],
+ "procedure": [
+  "On the stand-in: ANDROIDFAKE=1 hosttest FILESDIR tests/androidextra.rex must print ANDROIDEXTRA 25 passed, 0 failed. The stand-in keeps the last intent (device.lastintent) and makes one arrive (device.arrive): both are its own, not the app's.",
+  "On a phone: menu, Samples, intents.rex; press each button; then share a text from another app to ooRexx."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "9b9292433a348ea355bf44504093c10af70bf06df4d933b2817dd62445091a96",
+   "member": "assets/rexx/intent.cls",
+   "claim": "The class .Intent."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "1e4c6c455d0284d0e2f50c11229d6fbeb50989e9824cbca4ad3d38be25984784",
+   "member": "samples/intents.rex",
+   "claim": "Each use, with buttons."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "a91c44724157d44df3399cbe775f4b7d9636079cd74137661fa272f3881e2d38",
+   "member": "tests/androidextra.rex",
+   "claim": "The checks."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "c2453e573b5e33051562136513da9d65f4d191c0aeaba6a6bc32943d1a489bd8",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "startIntent, intentArrived, intentsWanted."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "2b8e3f4ee71beef4a2d59bf6e0a7f49e120b2d417df989358183a8e0062ae026",
+   "member": "AndroidManifest.xml",
+   "claim": "The filters and singleTask."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev51",
+   "sha256": "4cf5658d5a8ea98cdb28638695b01c1a9fdd66f1141f92d51f2e4633d7a3684f",
+   "member": "README.md",
+   "claim": "0.1-dev28 and 0.1-dev29."
+  }
+ ]
+}
