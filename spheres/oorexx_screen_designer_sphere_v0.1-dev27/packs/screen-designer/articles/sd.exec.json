@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "sd.exec",
+ "sphere": "screen-designer",
+ "version": "0.1-dev27",
+ "title": "REXX for TSO (.exec)",
+ "section": "rpg",
+ "summary": "Since 0.1-dev26 a .exec member is an exec for TSO: classic REXX, not ooRexx (.rex and .rexx stay the designer's). With the folders of AlchemyOS3xx set, Check, Run, Test and Punch use BREXX/370 3.1.0 at TSO in batch (IKJEFT01, temporary library SYSEXEC with the execs it calls); TSO commands, OUTTRAP and EXECIO work and the exit code is shown. Without an MVS, and in the browser page, ExecEngine.cls lets ooRexx read it and runs nothing. /*< text */ is a line for PULL, /*% text */ the argument. ExecLanguage.cls marks ooRexx habits that were seen to fail on MVS. Since 0.1-dev27 Step walks the exec either way, into what it calls: the first Step runs it once more with TRACE I, and ExecTrace.cls reads that record.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "Never run an exec on the PC: its commands are for TSO and would go to the shell.",
+  "Lines for PULL go on the stack by the exec $$START, never into SYSTSIN: TSO runs lines that are not read as commands.",
+  "To check on MVS, EXIT 0 stands before the first line: BREXX reads the whole exec before it begins, and line numbers are one higher.",
+  "IKJEFT01 gives an exit code only for an exec started by RX NAME, not by %NAME.",
+  "TRACE I of BREXX prints the test of a loop behind the last clause of its body, and >>> with the limit (TO) or the new counter (BY): without the loops a reader takes those for what the clause set.",
+  "A clause at fault is printed a second time directly before its Error line.",
+  "A variable that the trace does not prove is not shown; do not read a missing one as unset.",
+  "BREXX is not TSO/E REXX: it takes -- as a comment, and NUMERIC DIGITS 30 does not give 30 right digits for 2**90."
+ ],
+ "procedure": [
+  "Add NAME exec with New, or a .exec document.",
+  "Check; with MVS also Run and Test; Punch for the deck."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/rpg/ExecLanguage.cls",
+   "sha256": "b0b4820f3410d886ba5e101286dd30339b22d168c33aaa8c14c6d8edbd4cc076",
+   "claim": "the editor kit and its marks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/rpg/ExecEngine.cls",
+   "sha256": "425dc08db8684a8b877badbb173bb71dc36eb0a5258fe3e5d67dd3197d1c0155",
+   "claim": "Check without an MVS"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/rpg/Decks.cls",
+   "sha256": "2ccee7d117430c206d56c3d5022f0f6dd8bde4a99f569fda46eb50852de69212",
+   "claim": "the deck"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/rpg/Os3Engine.cls",
+   "sha256": "7cc934f054d3a18b3d0d5c846fed1d47df5971e675d8446d2bbee747dac5e0b4",
+   "claim": "the reader of the printout"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/rpg/ExecTrace.cls",
+   "sha256": "31165c1d34b120adcfd65a117f39b43ff73b49bf06f36702bfdb3d62519b2039",
+   "claim": "Step: the reader of the trace"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/tests/t20_exec.rex",
+   "sha256": "e92f2e74929236d4213d333bdcc70dd4e8f9af7633c80f87544d92a72980e11c",
+   "claim": "74 checks with MVS"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}

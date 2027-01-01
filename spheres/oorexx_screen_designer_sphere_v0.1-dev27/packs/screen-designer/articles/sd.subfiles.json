@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "sd.subfiles",
+ "sphere": "screen-designer",
+ "version": "0.1-dev27",
+ "title": "Lists: subfiles",
+ "section": "rpg",
+ "summary": "Since 0.1-dev4 a list is drawn, checked, paged and typed in: the record of a line (SFL) and right behind it its control record (SFLCTL) with SFLPAG, SFLSIZ and SFLDSP. The program holds the records and the screen holds the page, so that the engine can take a step back. RPG does not run them yet: that waits for the engine (REQ-00015875).",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "out[\"SUBFILE\"] of exchange: record number -> its fields and IN01 to IN99 as they were when it was written",
+  "answer[\"CHANGED\"]: record number -> the fields typed in; READC gives these, in the order of their numbers",
+  "SFLSIZ not SFLPAG: the screen turns the pages, and the program gets PAGEDOWN or PAGEUP only when no page is left and the DDS names the key; SFLSIZ = SFLPAG: the program gets the key",
+  "What is typed on a page that is left stays with its record",
+  "SFLDSP with no records is refused, as is SFLRCDNBR outside the list",
+  "SFLDROP, SFLFOLD, SFLLIN, SFLMSG, SFLMSGRCD, SFLROLVAL and SFLSCROLL are kept in the source and refused at run",
+  "Where More... and + stand on their line is a choice of this package"
+ ],
+ "procedure": [
+  "Open examples/WRKSCR.dspf",
+  "5250 check on CUSTC: a whole page",
+  "Try on CUSTC: OPT.2=4; PAGEDOWN (sample records)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/plugins/screens/ScreenWorkstation.cls",
+   "sha256": "0388751d16189545673de33874c9cc82abbc205e697d8d727374a5bd8bc09258",
+   "claim": "pages and changed records"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/tests/t06_subfiles.rex",
+   "sha256": "6ddb379c8dd832abb6df8545e824251537c818e71126b35a6e2feb0c35158ea0",
+   "claim": "44 checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev27/examples/WRKSCR.dspf",
+   "sha256": "7c3e54bcd9ee3507753c920ee7f70fff8f80aeb2b8a469748321a567732804d6",
+   "claim": "a list"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
