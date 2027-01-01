@@ -1,0 +1,2 @@
+#include <tuple>
+int main(){ std::string s="a-b_c-"; std::cout<<s.find("zz")<<" "<<(s.find("zz")==std::string::npos)<<s.find("")<<s.find_first_of("_-")<<s.find_last_of("_-")<<s.find_first_not_of("ab-")<<s.find_last_not_of("-")<<s.rfind("-",3)<<" "; int a=1,b=2; std::tie(a,b)=std::make_pair(b,a); std::cout<<a<<b; auto t=std::make_tuple(a,2.5,std::string("x")); a=9; std::cout<<std::get<0>(t)<<std::get<1>(t)/2<<std::get<2>(t); return 0; }

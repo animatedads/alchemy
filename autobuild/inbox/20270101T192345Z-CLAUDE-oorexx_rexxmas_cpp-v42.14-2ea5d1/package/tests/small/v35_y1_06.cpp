@@ -1,0 +1,1 @@
+int main(){ std::string_view t="the quick"; auto j=t.find(' ',0); std::cout<<j; auto w=t.substr(0,j); std::string line; std::vector<std::string> out; line="ab"; out.push_back(std::exchange(line,{})); std::cout<<out[0]<<line.empty()<<w<<(t.find('z')==std::string_view::npos); return 0; }

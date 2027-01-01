@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::sqrt(2.0L)-1.4142135623730950488L<<' '<<std::setprecision(20)<<std::sqrt(2.0L)<<' '<<std::pow(2.0L,0.5L)<<' '<<std::exp(1.0L)<<' '<<std::log(10.0L)<<' '<<std::sin(1.0L)<<' '<<std::floor(-2.5L)<<' '<<std::abs(-1.5L)<<' '<<std::fabs(-2.5L); return 0; }

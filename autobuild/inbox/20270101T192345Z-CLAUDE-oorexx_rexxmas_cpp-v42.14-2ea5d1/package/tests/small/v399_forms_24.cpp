@@ -1,0 +1,1 @@
+int main(){ char t[] = "12ab"; char* e; long v = std::strtol(t, &e, 10); std::cout << v << e << (e - t) << *e; char u[] = "x9"; v = std::strtol(u, &e, 10); std::cout << v << (e == u); char d[] = " 2.5e1kg"; double r = std::strtod(d, &e); std::cout << r << e; char h[] = "0x1fz"; std::cout << std::strtol(h, &e, 0) << e << std::strtol(h, &e, 10) << e; return 0; }

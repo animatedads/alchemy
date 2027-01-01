@@ -1,0 +1,1 @@
+int main(){ int v=0; std::string s="42x"; auto r=std::from_chars(s.data(),s.data()+s.size(),v); std::cout<<v<<(r.ec==std::errc{})<<(r.ptr-s.data()); auto [p,ec]=std::from_chars(s.data()+2,s.data()+3,v); std::cout<<(ec==std::errc::invalid_argument)<<v; return 0; }

@@ -1,0 +1,2 @@
+ struct Circle { double r; }; struct Rect { double w, h; }; using Shape = std::variant<Circle, Rect>; template <class... Ts> struct overloaded : Ts... { using Ts::operator()...; }; template <class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
+int main(){ Shape s = Circle{2.0}; double a = std::visit(overloaded{[](const Circle& c) { return 3.0 * c.r * c.r; }, [](const Rect& r) { return r.w * r.h; }}, s); std::cout << a << '\n'; return 0; }

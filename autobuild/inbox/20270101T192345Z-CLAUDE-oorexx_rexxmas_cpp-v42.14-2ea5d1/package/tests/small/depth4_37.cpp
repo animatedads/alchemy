@@ -1,0 +1,2 @@
+ #include <unordered_map>
+int main(){ std::unordered_map<std::string, int> m; for (const char* w : {"a", "b", "a", "c", "a", "b"}) ++m[w]; std::vector<std::pair<std::string, int>> v(m.begin(), m.end()); std::sort(v.begin(), v.end(), [](auto& x, auto& y) { return x.second > y.second || (x.second == y.second && x.first < y.first); }); for (auto& [k, n] : v) std::cout << k << n; std::unordered_set<int> s{3, 1, 2}; s.insert(2); s.erase(1); std::cout << s.size() << s.count(3) << m.at("c") << (m.find("z") == m.end()); std::cout << '\n'; return 0; }

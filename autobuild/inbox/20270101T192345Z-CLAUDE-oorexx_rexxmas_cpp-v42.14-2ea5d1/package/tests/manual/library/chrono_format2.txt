@@ -1,0 +1,4 @@
+using namespace std::chrono; std::cout<<std::format("{:%T}|{:%S}|{:%S}|{:%T}",1500ms,1234567us,5ns,-90s);
+using namespace std::chrono; std::cout<<std::format("{:%j}|{:%Q}|{:%I %p}|{:%H:%M:%S}|{:%M%%}",50h,1500ms,15h,std::chrono::hours(25),61s);
+using namespace std::chrono; std::cout<<std::format("{:%M:%S}|{:%T}",milliseconds(61500),-1500ms)<<std::format("{}|{:>6}",5s,7ms);
+using namespace std::chrono; auto a=steady_clock::now(); std::this_thread::sleep_until(a+5ms); std::cout<<(steady_clock::now()-a>=5ms); std::cout<<std::format("{}|{}|{}|{}|{:<5}|",1us,3min,2h,-4ns,6s);

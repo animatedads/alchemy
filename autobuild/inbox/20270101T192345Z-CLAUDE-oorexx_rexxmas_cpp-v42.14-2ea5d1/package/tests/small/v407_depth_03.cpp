@@ -1,0 +1,2 @@
+ struct Base { int a; Base(int x) : a(x) {} virtual void show() const { std::cout << "B" << a << ' '; } virtual ~Base() = default; }; struct Derived : Base { int b; Derived(int x, int y) : Base(x), b(y) {} void show() const override { std::cout << "D" << a << b << ' '; } };
+int main(){ Derived d(1, 2); Base b = d; b.show(); d.show(); Base* p = &d; p->show(); Base& r = d; r.show(); std::vector<Base> v{d}; v[0].show(); std::cout << '\n'; return 0; }

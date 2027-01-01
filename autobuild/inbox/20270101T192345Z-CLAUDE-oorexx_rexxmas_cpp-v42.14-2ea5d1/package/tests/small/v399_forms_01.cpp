@@ -1,0 +1,1 @@
+int main(){ std::variant<int,std::string> v(std::in_place_type<std::string>, "ab"); std::cout << v.index(); std::variant<int,std::string> w(std::in_place_index<0>, 5); std::cout << std::get<0>(w); return 0; }
