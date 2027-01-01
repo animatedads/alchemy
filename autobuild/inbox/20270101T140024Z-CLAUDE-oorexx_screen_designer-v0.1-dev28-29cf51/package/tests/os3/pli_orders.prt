@@ -1,0 +1,603 @@
+                                                    PPPPPPPPPPP    AAAAAAAAAA   YY        YY
+                                                   PPPPPPPPPPPP  AAAAAAAAAAAA  YY        YY
+                                                  PP        PP  AA        AA   YY      YY
+                                                 PP        PP  AA        AA    YY    YY
+                                                PP        PP  AA        AA     YY  YY
+                                               PPPPPPPPPPPP  AAAAAAAAAAAA      YYYY
+                                              PPPPPPPPPPP   AAAAAAAAAAAA       YY
+                                             PP            AA        AA       YY
+                                            PP            AA        AA       YY
+                                           PP            AA        AA       YY
+                                          PP            AA        AA       YY
+                                         PP            AA        AA       YY
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  IEF677I WARNING MESSAGE(S) FOR JOB PAY      ISSUED
+10.01.57 JOB    1  $HASP373 PAY      STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I PAY - STARTED - TIME=10.01.57
+10.01.58 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.58 JOB    1  PAY        P         PL1L      IEMAA     RC= 0004
+10.01.59 JOB    1  PAY        P         LKED      IEWL      RC= 0000
+10.01.59 JOB    1  PAY        P         GO        PGM=*.DD  RC= 0000
+10.01.59 JOB    1  IEF404I PAY - ENDED - TIME=10.01.59
+10.01.59 JOB    1  $HASP395 PAY      ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+        31 CARDS READ
+
+
+       468 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.03 MINUTES EXECUTION TIME
+    1     //PAY      JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //P        EXEC PL1LFCLG,PARM.PL1L='LOAD,NODECK,SOURCE,STMT',
+          //             COND.LKED=(5,LT),COND.GO=(5,LT)
+    3     XXPL1LFCLG PROC SOUT='*'                                                00000100
+    4     XXPL1L   EXEC  PGM=IEMAA,PARM='LOAD,NODECK'                             00000200
+    5     XXSYSPRINT DD  SYSOUT=&SOUT                                             00000300
+    6     XXSYSLIN   DD  DSNAME=&&LOADSET,DISP=(MOD,PASS),UNIT=SYSSQ,            *00000400
+          XX             SPACE=(80,(250,100))                                     00000500
+    7     XXSYSUT3  DD  DSNAME=&&SYSUT3,UNIT=SYSDA,SPACE=(80,(250,250)),         *00000600
+          XX             DCB=BLKSIZE=80                                           00000700
+    8     XXSYSUT1   DD  DSNAME=&&SYSUT1,UNIT=SYSDA,SPACE=(1024,(60,60),,CONTIG),*00000800
+          XX             SEP=(SYSUT3,SYSLIN),DCB=BLKSIZE=1024                     00000900
+    9     //PL1L.SYSIN DD *
+   10     XXLKED   EXEC  PGM=IEWL,PARM='XREF,LIST',COND=(9,LT,PL1L)               00001000
+   11     XXSYSLIB   DD  DSNAME=SYS1.PL1LIB,DISP=SHR                              00001100
+   12     XXSYSLMOD  DD  DSNAME=&&GOSET(GO),DISP=(MOD,PASS),                     *00001200
+          XX             UNIT=SYSDA,SPACE=(1024,(50,20,1),RLSE)                   00001300
+   13     XXSYSUT1   DD  DSNAME=&&SYSUT1,UNIT=SYSDA,SPACE=(1024,(200,20)),       *00001400
+          XX             SEP=(SYSLMOD,SYSLIB),DCB=BLKSIZE=1024                    00001500
+   14     XXSYSPRINT DD  SYSOUT=&SOUT                                             00001600
+   15     XXSYSLIN   DD  DSNAME=&&LOADSET,DISP=(OLD,DELETE)                       00001700
+   16     XX         DD  DDNAME=SYSIN                                             00001800
+   17     XXGO     EXEC  PGM=*.LKED.SYSLMOD,COND=((9,LT,LKED),(9,LT,PL1L))        00001900
+   18     XXSYSPRINT DD  SYSOUT=&SOUT                                             00002000
+   19     //GO.SYSIN DD *
+          //
+ STMT NO. MESSAGE
+-
+    5     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   14     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   18     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   17     IEF686I DDNAME REFERRED TO ON DDNAME KEYWORD IN PRIOR STEP WAS NOT RESOLVED
+IEF236I ALLOC. FOR PAY PL1L P
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 293  ALLOCATED TO SYSLIN
+IEF237I 291  ALLOCATED TO SYSUT3
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I PAY PL1L P - STEP WAS EXECUTED - COND CODE 0004
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   SYS26361.T100157.RA000.PAY.LOADSET           PASSED        *-------50
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26361.T100157.RA000.PAY.SYSUT3            DELETED       *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.PAY.SYSUT1            DELETED       *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /PL1L    / START 26361.1001
+IEF374I STEP /PL1L    / STOP  26361.1001 CPU    0MIN 00.50SEC SRB    0MIN 00.12SEC VIRT   784K SYS   208K
+************************************************************************************************************************************
+*     1. Jobstep of job: PAY         Stepname: PL1L        Program name: IEMAA      Executed on 27.12.26 from 10.01.57 to 10.01.58 *
+*         elapsed time  00:00:01,23                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,62               Virtual Storage used:    784K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,62   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     20                                                                           *
+*     DMY.......0 293......50 291.......0 292.......0 DMY.......0                                                                  *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          1,03                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR PAY LKED P
+IEF237I 390  ALLOCATED TO SYSLIB
+IEF237I 291  ALLOCATED TO SYSLMOD
+IEF237I 292  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 293  ALLOCATED TO SYSLIN
+IEF237I DMY  ALLOCATED TO
+IEF142I PAY LKED P - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS1.PL1LIB                                  KEPT          *------160
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   SYS26361.T100157.RA000.PAY.GOSET             PASSED        *-------60
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.PAY.SYSUT1            DELETED       *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   JES2.JOB00001.SO0104                         SYSOUT
+IEF285I   SYS26361.T100157.RA000.PAY.LOADSET           DELETED       *-------51
+IEF285I   VOL SER NOS= WORK04.
+IEF373I STEP /LKED    / START 26361.1001
+IEF374I STEP /LKED    / STOP  26361.1001 CPU    0MIN 00.24SEC SRB    0MIN 00.04SEC VIRT   264K SYS   208K
+************************************************************************************************************************************
+*     2. Jobstep of job: PAY         Stepname: LKED        Program name: IEWL       Executed on 27.12.26 from 10.01.58 to 10.01.59 *
+*         elapsed time  00:00:00,44                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,28               Virtual Storage used:    264K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,28   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      0                                                                           *
+*     390.....160 291......60 292.......0 DMY.......0 293......51 DMY.......0                                                      *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,46                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR PAY GO P
+IEF237I 291  ALLOCATED TO PGM=*.DD
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I PAY GO P - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.PAY.GOSET             KEPT          *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SO0105                         SYSOUT
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1001 CPU    0MIN 00.05SEC SRB    0MIN 00.01SEC VIRT    52K SYS   212K
+************************************************************************************************************************************
+*     3. Jobstep of job: PAY         Stepname: GO          Program name: PGM=*.DD   Executed on 27.12.26 from 10.01.59 to 10.01.59 *
+*         elapsed time  00:00:00,11                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,06               Virtual Storage used:     52K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,06   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      3                                                                           *
+*     291.......0 DMY.......0 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,10                                             *
+************************************************************************************************************************************
+IEF237I 291  ALLOCATED TO SYS00001
+IEF285I   SYS26361.T100159.RA000.PAY.R0000001          KEPT          *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.PAY.GOSET             DELETED
+IEF285I   VOL SER NOS= WORK02.
+IEF375I  JOB /PAY     / START 26361.1001
+IEF376I  JOB /PAY     / STOP  26361.1001 CPU    0MIN 00.79SEC SRB    0MIN 00.17SEC
+                                                                                                            PAGE      1
+VERSION 5.5                                     OS/360 PL/I COMPILER (F)                                    DATE 26.361
+
+
+PL/I F COMPILER OPTIONS SPECIFIED ARE AS FOLLOWS--
+
+     LOAD,NODECK,SOURCE,STMT
+
+
+THE COMPLETE LIST OF OPTIONS USED DURING THIS COMPILATION IS--   EBCDIC
+                                                                 CHAR60
+                                                               NOMACRO
+                                                                 SOURCE2
+                                                               NOMACDCK
+                                                                 COMP
+                                                                 SOURCE
+                                                               NOATR
+                                                               NOXREF
+                                                               NOEXTREF
+                                                               NOLIST
+                                                                 LOAD
+                                                               NODECK
+                                                                 FLAGW
+                                                                 STMT
+                                                                 SIZE=0792184
+                                                                 LINECNT=050
+                                                                 OPT=01
+                                                                 SORMGIN=(002,072)
+                                                               NOEXTDIC
+                                                               NONEST
+                                                                 OPLIST
+                                                                 SYNCHKT
+
+
+*OPTIONS IN EFFECT*     EBCDIC,CHAR60,NOMACRO,SOURCE2,NOMACDCK,COMP,SOURCE,NOATR,NOXREF,NOEXTREF,NOLIST,LOAD,
+*OPTIONS IN EFFECT*     NODECK,FLAGW,STMT,SIZE=0792184,LINECNT=050,OPT=01,SORMGIN=(002,072),NOEXTDIC,
+*OPTIONS IN EFFECT*     NONEST,OPLIST,SYNCHKT
+           ORDERS: PROCEDURE OPTIONS(MAIN);                                                                 PAGE      2
+
+
+     1               ORDERS: PROCEDURE OPTIONS(MAIN);
+                       /* READS ORDERS FROM SYSIN.  THE CARDS ARE THE LINES AT THE END */
+     2                 DCL ITEM CHAR(8), QTY FIXED DEC(5), PRICE FIXED DEC(7,2);
+     3                 DCL (VALUE, TOTAL) FIXED DEC(9,2);
+     4                 DCL MORE BIT(1) INIT('1'B);
+     5                 ON ENDFILE(SYSIN) MORE = '0'B;
+     7                 TOTAL = 0;
+     8                 GET LIST(ITEM, QTY, PRICE);
+     9                 DO WHILE(MORE);
+    10                   VALUE = QTY * PRICE;
+    11                   TOTAL = TOTAL + VALUE;
+    12                   PUT SKIP EDIT(ITEM, QTY, PRICE, VALUE)
+                           (A(8), F(6), F(9,2), F(11,2));
+    13                   GET LIST(ITEM, QTY, PRICE);
+    14                 END;
+    15                 PUT SKIP EDIT('TOTAL', TOTAL) (A(8), X(15), F(11,2));
+    16               END ORDERS;
+                     /*< 'BOLTS' 120 0.25 */
+                     /*< 'NUTS'  300 0.10 */
+                     /*< 'HINGE'  12 4.50 */
+           ORDERS: PROCEDURE OPTIONS(MAIN);                                                                 PAGE      3
+
+
+          STORAGE REQUIREMENTS.
+          ----------------------
+
+          THE STORAGE AREA FOR THE PROCEDURE LABELLED ORDERS IS 236 BYTES LONG.
+
+          THE STORAGE AREA FOR THE ON UNIT AT STATEMENT NO. 5 IS 184 BYTES LONG.
+
+          THE PROGRAM CSECT IS NAMED ORDERS   AND IS 656 BYTES LONG.
+
+          THE STATIC  CSECT IS NAMED *ORDERSA AND IS 229 BYTES LONG.
+
+
+*STATISTICS*     SOURCE RECORDS =       20,PROG TEXT STMNTS =       16,OBJECT BYTES =      656
+           ORDERS: PROCEDURE OPTIONS(MAIN);                                                                 PAGE      4
+
+
+    COMPILER DIAGNOSTICS.
+
+
+
+
+ WARNINGS.
+
+
+    IEM0227I          NO FILE/STRING OPTION SPECIFIED IN ONE OR MORE GET/PUT STATEMENTS. SYSIN/SYSPRINT HAS BEEN
+
+
+                      ASSUMED IN EACH CASE.
+
+
+
+
+
+ END OF DIAGNOSTICS.
+
+
+AUXILIARY STORAGE WILL NOT BE USED FOR DICTIONARY WHEN SIZE = 120K
+
+
+COMPILE TIME         .00 MINS
+
+ELAPSED TIME         .01 MINS
+
+ F64-LEVEL LINKAGE EDITOR OPTIONS SPECIFIED XREF,LIST
+          DEFAULT OPTION(S) USED -  SIZE=(231424,55296)
+
+
+
+                                                CROSS REFERENCE TABLE
+
+
+  CONTROL SECTION                       ENTRY
+
+    NAME    ORIGIN  LENGTH                NAME   LOCATION     NAME   LOCATION     NAME   LOCATION     NAME   LOCATION
+  ORDERS        00     290
+  *ORDERSA     290      E5
+  IHEMAIN      378       4
+  IHENTRY      380       C
+  IHESPRT      390      38
+  SYSIN        3C8      38
+  IHEDOA  *    400     23A
+                                        IHEDOAA      400    IHEDOAB      402
+  IHEDBN  *    640     167
+                                        IHEDBNA      640
+  IHEDCN  *    7A8     256
+                                        IHEDCNA      7A8    IHEDCNB      7AA
+  IHEDMA  *    A00      F8
+                                        IHEDMAA      A00
+  IHEDNC  *    AF8     2B2
+                                        IHEDNCA      AF8
+  IHEIOD  *    DB0     29A
+                                        IHEIODG      DB0    IHEIODP      DB2    IHEIODT      EAA
+  IHEVQC  *   1050     268
+                                        IHEVQCA     1050
+  IHEERR  *   12B8     745
+                                        IHEERRD     12B8    IHEERRC     12C2    IHEERRB     12CC    IHEERRA     12D6
+                                        IHEERRE     1966
+  IHEUPA  *   1A00      E8
+                                        IHEUPAA     1A00    IHEUPAB     1A6A
+  IHEUPB  *   1AE8      E4
+                                        IHEUPBA     1AE8    IHEUPBB     1B50
+  IHEVFA  *   1BD0     16C
+                                        IHEVFAA     1BD0
+  IHEVFB  *   1D40      F0
+                                        IHEVFBA     1D40
+  IHEVFC  *   1E30      26
+                                        IHEVFCA     1E30
+  IHEVFD  *   1E58      66
+                                        IHEVFDA     1E58
+  IHEVFE  *   1EC0      20
+                                        IHEVFEA     1EC0
+  IHEVKB  *   1EE0     30A
+                                        IHEVKBA     1EE0
+  IHEVKC  *   21F0     2D0
+                                        IHEVKCA     21F0
+  IHEVKF  *   24C0     67C
+                                        IHEVKFA     24C0
+  IHEVKG  *   2B40     4DE
+
+
+    NAME    ORIGIN  LENGTH                NAME   LOCATION     NAME   LOCATION     NAME   LOCATION     NAME   LOCATION
+                                        IHEVKGA     2B40
+  IHEVPA  *   3020     1E0
+                                        IHEVPAA     3020
+  IHEVPB  *   3200     1A2
+                                        IHEVPBA     3200
+  IHEVPC  *   33A8     1F0
+                                        IHEVPCA     33A8
+  IHEVPD  *   3598     105
+                                        IHEVPDA     3598
+  IHEVPE  *   36A0     278
+                                        IHEVPEA     36A0
+  IHEVPF  *   3918      50
+                                        IHEVPFA     3918
+  IHEVPG  *   3968     229
+                                        IHEVPGA     3968
+  IHEVPH  *   3B98      B4
+                                        IHEVPHA     3B98
+  IHEABN  *   3C50       C
+                                        IHEABND     3C50
+  IHEM91  *   3C60     178
+                                        IHEM91B     3C60    IHEM91A     3C68    IHEM91C     3D7A
+  IHETER  *   3DD8     110
+                                        IHETERA     3DD8
+  IHEVQB  *   3EE8     4DC
+                                        IHEVQBA     3EE8
+  IHEVQA  *   43C8      FC
+                                        IHEVQAA     43C8
+  IHEVSB  *   44C8      CE
+                                        IHEVSBA     44C8
+  IHEVSC  *   4598      AC
+                                        IHEVSCA     4598
+  IHEVSE  *   4648     15D
+                                        IHEVSEA     4648    IHEVSEB     464A
+  IHEVSF  *   47A8      EC
+                                        IHEVSFA     47A8
+  IHEIOF  *   4898     2DC
+                                        IHEIOFB     4898    IHEIOFA     489A    IHEITAZ     4B36    IHEITAX     4B42
+                                        IHEITAA     4B56
+  IHEDOB  *   4B78     144
+                                        IHEDOBA     4B78    IHEDOBB     4B7A    IHEDOBC     4B7C
+  IHEIOB  *   4CC0     1E0
+                                        IHEIOBA     4CC0    IHEIOBB     4CC8    IHEIOBC     4CD0    IHEIOBD     4CD8
+                                        IHEIOBE     4CE0    IHEIOBT     4DC8
+  IHEIOP  *   4EA0     1F7
+                                        IHEIOPA     4EA0    IHEIOPB     4EA2    IHEIOPC     4EA6
+  IHEOCL  *   5098     580
+                                        IHEOCLA     5098    IHEOCLB     509A    IHEOCLC     509C    IHEOCLD     509E
+  IHEIOX  *   5618     14C
+                                        IHEIOXA     5618    IHEIOXB     561A    IHEIOXC     561E
+  IHELDI  *   5768     878
+                                        IHELDIA     5768    IHELDIB     576A    IHELDIC     576C    IHELDID     576E
+  IHEDNB  *   5FE0     112
+
+
+    NAME    ORIGIN  LENGTH                NAME   LOCATION     NAME   LOCATION     NAME   LOCATION     NAME   LOCATION
+                                        IHEDNBA     5FE0
+  IHEKCD  *   60F8     110
+                                        IHEKCDA     60F8    IHEKCDB     60FA
+  IHEVCA  *   6208     112
+                                        IHEVCAA     6208
+  IHEVCS  *   6320     1DC
+                                        IHEVCSA     6320    IHEVCSB     6322
+  IHEVSD  *   6500     1A0
+                                        IHEVSDA     6500    IHEVSDB     6502
+  IHEVSA  *   66A0     13E
+                                        IHEVSAA     66A0
+  IHESAP  *   67E0     B1C
+                                        IHESADA     67E0    IHESAPC     67FA    IHESAPD     6802    IHESAPA     680A
+                                        IHESAPB     6812    IHESADF     681A    IHESADB     6822    IHESADE     682A
+                                        IHESAFC     6832    IHESAFA     683A    IHESAFB     6842    IHESAFD     684A
+                                        IHESARA     6852    IHESAFQ     685A    IHESARC     704C    IHESADD     7160
+                                        IHESAFF     719A
+  IHEBEG  *   7300      80
+                                        IHEBEGN     7300    IHEBEGA     7340
+  IHEDDO  *   7380     288
+                                        IHEDDOA     7380    IHEDDOB     7382    IHEDDOC     7384    IHEDDOD     7386
+                                        IHEDDOE     7388
+  IHEPRT  *   7608     308
+                                        IHEPRTA     7608    IHEPRTB     760A
+  IHESIZ  *   7910       C
+                                        IHESIZE     7910
+  IHETAB  *   7920       C
+                                        IHETABS     7920
+  IHEDDP  *   7930     28C
+                                        IHEDDPA     7930    IHEDDPB     7932    IHEDDPC     7934    IHEDDPD     7936
+  IHELDO  *   7BC0     418
+                                        IHELDOA     7BC0    IHELDOB     7BC2    IHELDOC     7BC6
+  IHEIOA  *   7FD8     16A
+                                        IHEIOAA     7FD8    IHEIOAB     7FDA    IHEIOAC     7FDC    IHEIOAD     7FDE
+                                        IHEIOAT     80C8
+
+
+
+  LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION             LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION
+       10            *ORDERSA        *ORDERSA                     248            *ORDERSA        *ORDERSA
+      2B0            IHESADA         IHESAP                       2B4            IHESADB         IHESAP
+      2B8            ORDERS          ORDERS                       2BC            ORDERS          ORDERS
+      2D8            ORDERS          ORDERS                       2DC            ORDERS          ORDERS
+      2E0            IHELDIB         IHELDI                       2E4            IHEIOXB         IHEIOX
+      2E8            IHEIOXB         IHEIOX                       2EC            IHEDOBA         IHEDOB
+      2F0            IHEDOBA         IHEDOB                       2F4            IHEDOAA         IHEDOA
+      2F8            IHEDOAA         IHEDOA                       2FC            IHEIOBT         IHEIOB
+      300            IHEIOBC         IHEIOB                       304            IHEIOAT         IHEIOA
+      308            IHEIOAA         IHEIOA                       2C0            IHESAFA         IHESAP
+      30C            IHESPRT         IHESPRT                      310            SYSIN           SYSIN
+      340            IHESPRT         IHESPRT                      344            ORDERS          ORDERS
+      34C            SYSIN           SYSIN                        351            ORDERS          ORDERS
+
+
+  LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION             LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION
+      354            IHESPRT         IHESPRT                      358            ORDERS          ORDERS
+      360            SYSIN           SYSIN                        365            ORDERS          ORDERS
+      378            ORDERS          ORDERS                       388            IHESAPC         IHESAP
+      620            IHEIODP         IHEIOD                       624            IHEIODT         IHEIOD
+      628            IHEDMAA         IHEDMA                       62C            IHEDCNA         IHEDCN
+      630            IHEDBNA         IHEDBN                       634            IHEVQCA         IHEVQC
+      790            IHEDMAA         IHEDMA                       794            IHEUPBB         IHEUPB
+      798            IHEUPAB         IHEUPA                       79C            IHEERRB         IHEERR
+      9C4            IHEDMAA         IHEDMA                       9C8            IHEVQBA         IHEVQB
+      9CC            IHEERRB         IHEERR                       9D0            IHEUPAB         IHEUPA
+      9D4            IHEUPBB         IHEUPB                       9D8            IHEUPAA         IHEUPA
+      9DC            IHEUPBA         IHEUPB                       A6C            IHEVFBA         IHEVFB
+      A70            IHEVFCA         IHEVFC                       A78            IHEVFAA         IHEVFA
+      A7C            IHEVPAA         IHEVPA                       A80            IHEVKGA         IHEVKG
+      A84            IHEVPDA         IHEVPD                       A88            IHEVKFA         IHEVKF
+      A8C            IHEVPBA         IHEVPB                       A90            IHEVPCA         IHEVPC
+      ABC            IHEVFDA         IHEVFD                       AC0            IHEVFEA         IHEVFE
+      AC8            IHEVPHA         IHEVPH                       ACC            IHEVPGA         IHEVPG
+      AD0            IHEVKCA         IHEVKC                       AD4            IHEVPFA         IHEVPF
+      AD8            IHEVKBA         IHEVKB                       ADC            IHEVPEA         IHEVPE
+      D8C            IHEDMAA         IHEDMA                       D90            IHEUPAB         IHEUPA
+      D94            IHEVSCA         IHEVSC                       D98            IHEVSEB         IHEVSE
+      D9C            IHEVQCA         IHEVQC                      1038            IHEIOFA         IHEIOF
+     103C            IHEERRB         IHEERR                      1040            IHEERRC         IHEERR
+     11A0            IHEVSEB         IHEVSE                      1224            IHEERRC         IHEERR
+     1240            IHEERRB         IHEERR                      1294            IHEVSCA         IHEVSC
+     19AC            IHEM91A         IHEM91                      19B0            IHEM91B         IHEM91
+     19B4            IHEM91C         IHEM91                      19B8            IHEABND         IHEABN
+     19DC            IHETERA         IHETER                      1BC4            IHEDMAA         IHEDMA
+     1E18            IHEERRB         IHEERR                      2B34            IHEERRB         IHEERR
+     300C            IHEERRB         IHEERR                      31FC            IHEERRB         IHEERR
+     3380            IHEERRC         IHEERR                      3390            IHEERRB         IHEERR
+     3580            IHEERRC         IHEERR                      3584            IHEERRB         IHEERR
+     3690            IHEERRB         IHEERR                      3900            IHEERRB         IHEERR
+     3B84            IHEERRB         IHEERR                      3C48            IHEERRB         IHEERR
+     3DC0            IHEERRC         IHEERR                      42F8            IHEERRB         IHEERR
+     42FC            IHEVQAA         IHEVQA                      44AC            IHEERRB         IHEERR
+     4798            IHEERRB         IHEERR                      479C            IHEERRC         IHEERR
+     488C            IHEERRC         IHEERR                      4B64            IHEERRB         IHEERR
+     4B68            IHEERRC         IHEERR                      4C9C            IHEERRC         IHEERR
+     4CA0            IHEIODP         IHEIOD                      4CA4            IHEIODT         IHEIOD
+     4CA8            IHEDNCA         IHEDNC                      4CAC            IHEVSCA         IHEVSC
+     4CB0            IHEVSEA         IHEVSE                      4CB4            IHEVSBA         IHEVSB
+     4CB8            IHEVSFA         IHEVSF                      4E74            IHEIOPA         IHEIOP
+     4E78            IHEIOPB         IHEIOP                      4E7C            IHEIOPC         IHEIOP
+     4E80            IHEIOPA         IHEIOP                      4E84            IHEOCLC         IHEOCL
+     4E98            IHEERRB         IHEERR                      4E9C            IHEERRC         IHEERR
+     507C            IHEIOFA         IHEIOF                      5080            IHEERRB         IHEERR
+     5084            IHEERRC         IHEERR                      55F8            IHEIOFA         IHEIOF
+     5600            IHEERRB         IHEERR                      5604            IHEERRC         IHEERR
+     574C            IHEERRB         IHEERR                      5750            IHEERRC         IHEERR
+     5754            IHEIODG         IHEIOD                      5758            IHEIODP         IHEIOD
+
+
+  LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION             LOCATION  REFERS TO SYMBOL  IN CONTROL SECTION
+     575C            IHEIODT         IHEIOD                      5760            IHEIOFA         IHEIOF
+     5FA8            IHEUPAB         IHEUPA                      5FAC            IHEUPBB         IHEUPB
+     5FB0            IHEVCAA         IHEVCA                      5FB4            IHEDCNB         IHEDCN
+     5FB8            IHEVSCA         IHEVSC                      5FBC            IHEVSDB         IHEVSD
+     5FC0            IHEDNCA         IHEDNC                      5FC4            IHEDNBA         IHEDNB
+     5FC8            IHEIOFA         IHEIOF                      5FCC            IHEVCSA         IHEVCS
+     5FD0            IHEDMAA         IHEDMA                      5FD4            IHEERRB         IHEERR
+     5FD8            IHEKCDB         IHEKCD                      5FDC            IHEERRC         IHEERR
+     60DC            IHEDMAA         IHEDMA                      60E0            IHEVSAA         IHEVSA
+     6200            IHEERRB         IHEERR                      64EC            IHEDMAA         IHEDMA
+     64F0            IHEUPAB         IHEUPA                      64F4            IHEDNCA         IHEDNC
+     64F8            IHEDNBA         IHEDNB                      6694            IHEERRB         IHEERR
+     71FC            IHEMAIN         IHEMAIN                     721C            IHEOCLD         IHEOCL
+     7220            IHESIZE         IHESIZ                      7224            IHEBEGA         IHEBEG
+     72A8            IHEITAX         IHEIOF                      72AC            IHEERRB         IHEERR
+     72B0            IHEERRC         IHEERR                      72B4            IHETABS         IHETAB
+     72B8            IHEITAZ         IHEIOF                      6A4D            IHEERRA         IHEERR
+     72EC            IHEPRTA         IHEPRT                      72F0            IHEPRTB         IHEPRT
+     72F4            IHEDDOD         IHEDDO                      72F8            IHEOCLC         IHEOCL
+     75E8            IHEIOFA         IHEIOF                      75EC            IHELDOC         IHELDO
+     75F0            IHEPRTB         IHEPRT                      75F4            IHEDDPA         IHEDDP
+     75F8            IHEDDPB         IHEDDP                      75FC            IHEDDPC         IHEDDP
+     7600            IHEDDPD         IHEDDP                      78DC            IHEOCLA         IHEOCL
+     78E0            IHEIOFA         IHEIOF                      78E4            IHESPRT         IHESPRT
+     7FC4            IHEERRC         IHEERR                      7FC8            IHEIOFA         IHEIOF
+     7FCC            IHEVSBA         IHEVSB                      7FD0            IHEVSCA         IHEVSC
+     7FD4            IHEDNCA         IHEDNC                      8134            IHEERRC         IHEERR
+     8138            IHEERRB         IHEERR                      813C            IHEIOPB         IHEIOP
+
+  LOCATION   3EE4 REQUESTS CUMULATIVE PSEUDO REGISTER LENGTH
+
+ PSEUDO REGISTERS
+
+
+    NAME    ORIGIN  LENGTH        NAME    ORIGIN  LENGTH        NAME    ORIGIN  LENGTH        NAME    ORIGIN  LENGTH
+  IHEQINV       00       4      IHEQERR        4       4      IHEQTIC        8       4      *ORDERSB       C       4
+  *ORDERSC      10       4      IHEQSPR       14       4      SYSIN         18       4      IHEQLSA       1C       4
+  IHEQLW0       20       4      IHEQLW1       24       4      IHEQLW2       28       4      IHEQLW3       2C       4
+  IHEQLW4       30       4      IHEQLWE       34       4      IHEQLCA       38       4      IHEQVDA       3C       4
+  IHEQFVD       40       4      IHEQFOP       44       4      IHEQCFL       48       8      IHEQADC       50       4
+  IHEQLPR       54       4      IHEQXLV       58       8      IHEQEVT       60       8      IHEQSLA       68       4
+
+  IHEQSAR       6C       4      IHEQLWF       70       4      IHEQRTC       74       4      IHEQSFC       78       4
+ TOTAL LENGTH OF PSEUDO REGISTERS      7C
+ ENTRY ADDRESS      380
+
+ TOTAL LENGTH      8148
+****GO        DOES NOT EXIST BUT HAS BEEN ADDED TO DATA SET
+AUTHORIZATION CODE IS         0.
+
+BOLTS      120     0.25      30.00
+NUTS       300     0.10      30.00
+HINGE       12     4.50      54.00
+TOTAL                       114.00
+                                                    PPPPPPPPPPP    AAAAAAAAAA   YY        YY
+                                                   PPPPPPPPPPPP  AAAAAAAAAAAA  YY        YY
+                                                  PP        PP  AA        AA   YY      YY
+                                                 PP        PP  AA        AA    YY    YY
+                                                PP        PP  AA        AA     YY  YY
+                                               PPPPPPPPPPPP  AAAAAAAAAAAA      YYYY
+                                              PPPPPPPPPPP   AAAAAAAAAAAA       YY
+                                             PP            AA        AA       YY
+                                            PP            AA        AA       YY
+                                           PP            AA        AA       YY
+                                          PP            AA        AA       YY
+                                         PP            AA        AA       YY
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+

@@ -1,0 +1,433 @@
+                                             BBBBBBBBBBB    IIIIIIIIII   LL            LL
+                                            BBBBBBBBBBBB   IIIIIIIIII   LL            LL
+                                           BB        BB       II       LL            LL
+                                          BB        BB       II       LL            LL
+                                         BB       BB        II       LL            LL
+                                        BBBBBBBBBB         II       LL            LL
+                                       BBBBBBBBBB         II       LL            LL
+                                      BB       BB        II       LL            LL
+                                     BB        BB       II       LL            LL
+                                    BB        BB       II       LL            LL
+                                   BBBBBBBBBBBB   IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+                                  BBBBBBBBBBB    IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  $HASP373 BILL     STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I BILL - STARTED - TIME=10.01.57
+10.01.57 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.57 JOB    1  BILL       PUT                 IEBUPDTE  RC= 0000
+10.02.01 JOB    1  BILL       GO                  IKJEFT01  RC= 0004
+10.02.01 JOB    1  IEF404I BILL - ENDED - TIME=10.02.01
+10.02.01 JOB    1  $HASP395 BILL     ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+        66 CARDS READ
+
+
+       347 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.06 MINUTES EXECUTION TIME
+    1     //BILL     JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //PUT      EXEC PGM=IEBUPDTE,PARM=NEW
+    3     //SYSPRINT DD DUMMY
+    4     //SYSUT2   DD DSN=&&EXECS,DISP=(NEW,PASS),UNIT=SYSDA,
+          //            SPACE=(TRK,(15,15,20)),
+          //            DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+    5     //SYSIN    DD DATA,DLM=@@
+    6     //GO       EXEC PGM=IKJEFT01,DYNAMNBR=20,REGION=8192K,TIME=(0,20),
+          //             COND=(0,NE)
+    7     //SYSEXEC  DD DSN=&&EXECS,DISP=(OLD,PASS)
+    8     //SYSTSPRT DD SYSOUT=*
+    9     //SYSTSIN  DD *
+          //
+IEF236I ALLOC. FOR BILL PUT
+IEF237I DMY  ALLOCATED TO SYSPRINT
+IEF237I 291  ALLOCATED TO SYSUT2
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I BILL PUT - STEP WAS EXECUTED - COND CODE 0000
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            PASSED        *-------12
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /PUT     / START 26361.1001
+IEF374I STEP /PUT     / STOP  26361.1001 CPU    0MIN 00.04SEC SRB    0MIN 00.00SEC VIRT    32K SYS   192K
+************************************************************************************************************************************
+*     1. Jobstep of job: BILL        Stepname: PUT         Program name: IEBUPDTE   Executed on 27.12.26 from 10.01.57 to 10.01.57 *
+*         elapsed time  00:00:00,09                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,04               Virtual Storage used:     32K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,04   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     50                                                                           *
+*     DMY.......0 291......12 DMY.......0                                                                                          *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          0,06                                             *
+************************************************************************************************************************************
+IEF236I ALLOC. FOR BILL GO
+IEF237I 291  ALLOCATED TO SYSEXEC
+IEF237I JES2 ALLOCATED TO SYSTSPRT
+IEF237I JES2 ALLOCATED TO SYSTSIN
+IEF237I DMY  ALLOCATED TO AOSA2039
+IEF237I 292  ALLOCATED TO BILL
+IEF237I VIO  ALLOCATED TO BRXOUT
+IEF237I 390  ALLOCATED TO SYS00003
+IEF285I   SYS1.PARMLIB                                 KEPT          *--------0
+IEF285I   VOL SER NOS= TK5RES.
+IEF285I   SYS26361.T100201.RA000.BILL.R0000001         DELETED       *--------3
+IEF142I BILL GO - STEP WAS EXECUTED - COND CODE 0004
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            PASSED        *--------9
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   JES2.JOB00001.SI0102                         SYSIN
+IEF285I   SYS26361.T100200.RA000.BILL.R0000000         DELETED       *--------3
+IEF285I   VOL SER NOS= WORK03.
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1002 CPU    0MIN 03.46SEC SRB    0MIN 00.05SEC VIRT  1248K SYS   300K
+************************************************************************************************************************************
+*     2. Jobstep of job: BILL        Stepname: GO          Program name: IKJEFT01   Executed on 27.12.26 from 10.01.57 to 10.02.01 *
+*         elapsed time  00:00:03,98                      CPU-Identifier:  TK5R           Page-in:     13                           *
+*             CPU time  00:00:03,51               Virtual Storage used:   1248K         Page-out:      0                           *
+*           corr. CPU:  00:00:03,51   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:      1                                                                           *
+*     291.......9 DMY.......0 DMY.......0 292.......3                                                                              *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          5,85                                             *
+************************************************************************************************************************************
+IEF237I 291  ALLOCATED TO SYS00004
+IEF285I   SYS26361.T100201.RA000.BILL.R0000004         KEPT          *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   SYS26361.T100157.RA000.BILL.EXECS            DELETED
+IEF285I   VOL SER NOS= WORK02.
+IEF375I  JOB /BILL    / START 26361.1001
+IEF376I  JOB /BILL    / STOP  26361.1002 CPU    0MIN 03.50SEC SRB    0MIN 00.05SEC
+RX $$START
+     9 *-* CALL BILL ,                                                                       'vat 20'
+
+       >L>   "vat 20"
+     6 *-*  arg word rate .
+       >>>    "VAT"
+       >>>    "20"
+       >.>    ""
+     7 *-*  total = 0;
+       >L>    "0"
+     7 *-*  n = 0
+       >L>    "0"
+     8 *-*  do forever
+     8 *-*  do forever
+     9 *-*   pull item qty price .
+       >>>     "BOLTS"
+       >>>     "120"
+       >>>     "0.25"
+       >.>     ""
+    10 *-*   if item = ''
+       >V>     "BOLTS"
+       >L>     ""
+       >O>     "0"
+    11 *-*   value = qty * price
+       >V>     "120"
+       >V>     "0.25"
+       >O>     "30"
+    12 *-*   total = total + value
+       >V>     "0"
+       >V>     "30"
+       >O>     "30"
+    13 *-*   n = n + 1
+       >V>     "0"
+       >L>     "1"
+       >O>     "1"
+    14 *-*   o.n = left(item, 8) right(qty, 6) money(value)                                end
+
+       >C>     "O.1"
+       >V>     "BOLTS"
+       >L>     "8"
+       >F>     "BOLTS   "
+       >V>     "120"
+       >L>     "6"
+       >F>     "   120"
+       >O>     "BOLTS       120"
+       >V>     "30"
+     2 *-*   arg amount .
+       >>>     "30"
+       >.>     ""
+     3 *-*   return right(format(amount, 7, 2), 11)
+       >V>     "30"
+       >L>     "7"
+       >L>     "2"
+       >F>     "     30.00"
+       >L>     "11"
+       >F>     "      30.00"
+       >O>     "BOLTS       120       30.00"
+     8 *-*  do forever
+     9 *-*   pull item qty price .
+       >>>     "NUTS"
+       >>>     "300"
+       >>>     "0.10"
+       >.>     ""
+    10 *-*   if item = ''
+       >V>     "NUTS"
+       >L>     ""
+       >O>     "0"
+    11 *-*   value = qty * price
+       >V>     "300"
+       >V>     "0.10"
+       >O>     "30"
+    12 *-*   total = total + value
+       >V>     "30"
+       >V>     "30"
+       >O>     "60"
+    13 *-*   n = n + 1
+       >V>     "1"
+       >L>     "1"
+       >O>     "2"
+    14 *-*   o.n = left(item, 8) right(qty, 6) money(value)                                end
+
+       >C>     "O.2"
+       >V>     "NUTS"
+       >L>     "8"
+       >F>     "NUTS    "
+       >V>     "300"
+       >L>     "6"
+       >F>     "   300"
+       >O>     "NUTS        300"
+       >V>     "30"
+     2 *-*   arg amount .
+       >>>     "30"
+       >.>     ""
+     3 *-*   return right(format(amount, 7, 2), 11)
+       >V>     "30"
+       >L>     "7"
+       >L>     "2"
+       >F>     "     30.00"
+       >L>     "11"
+       >F>     "      30.00"
+       >O>     "NUTS        300       30.00"
+     8 *-*  do forever
+     9 *-*   pull item qty price .
+       >>>     "HINGE"
+       >>>     "12"
+       >>>     "4.50"
+       >.>     ""
+    10 *-*   if item = ''
+       >V>     "HINGE"
+       >L>     ""
+       >O>     "0"
+    11 *-*   value = qty * price
+       >V>     "12"
+       >V>     "4.50"
+       >O>     "54"
+    12 *-*   total = total + value
+       >V>     "60"
+       >V>     "54"
+       >O>     "114"
+    13 *-*   n = n + 1
+       >V>     "2"
+       >L>     "1"
+       >O>     "3"
+    14 *-*   o.n = left(item, 8) right(qty, 6) money(value)                                end
+
+       >C>     "O.3"
+       >V>     "HINGE"
+       >L>     "8"
+       >F>     "HINGE   "
+       >V>     "12"
+       >L>     "6"
+       >F>     "    12"
+       >O>     "HINGE        12"
+       >V>     "54"
+     2 *-*   arg amount .
+       >>>     "54"
+       >.>     ""
+     3 *-*   return right(format(amount, 7, 2), 11)
+       >V>     "54"
+       >L>     "7"
+       >L>     "2"
+       >F>     "     54.00"
+       >L>     "11"
+       >F>     "      54.00"
+       >O>     "HINGE        12       54.00"
+     8 *-*  do forever
+     9 *-*   pull item qty price .
+       >>>     ""
+       >>>     ""
+       >>>     ""
+       >.>     ""
+    10 *-*   if item = ''
+       >V>     ""
+       >L>     ""
+       >O>     "1"
+    10 *-*   then leave
+    16 *-*  o.0 = n
+       >C>    "O.0"
+       >V>    "3"
+    17 *-*  "ALLOC FI(BILL) UNIT(SYSDA) SPACE(1,1) TRACKS NEW DELETE",                        "RECFM(F,B) LRECL(80) BLKSIZE(800)"
+
+       >L>    "ALLOC FI(BILL) UNIT(SYSDA) SPACE(1,1) TRACKS NEW DELETE"
+       >L>    "RECFM(F,B) LRECL(80) BLKSIZE(800)"
+       >O>    "ALLOC FI(BILL) UNIT(SYSDA) SPACE(1,1) TRACKS NEW DELETE RECFM(F,B) LRECL(80) BLKSIZE(800)"
+    19 *-*  "EXECIO * DISKW BILL (STEM O. FINIS"
+       >L>    "EXECIO * DISKW BILL (STEM O. FINIS"
+    20 *-*  "EXECIO * DISKR BILL (STEM R. FINIS"
+       >L>    "EXECIO * DISKR BILL (STEM R. FINIS"
+    21 *-*  do i = 1 to r.0
+       >L>    "1"
+       >C>    "R.0"
+       >V>    "3"
+    21 *-*  do i = 1 to r.0
+    22 *-*   say strip(r.i, 'T')                                                           end
+
+       >C>     "R.1"
+       >V>     "BOLTS       120       30.00                                                     "
+       >L>     "T"
+       >F>     "BOLTS       120       30.00"
+BOLTS       120       30.00
+       >>>     "3"
+    21 *-*  do i = 1 to r.0
+    22 *-*   say strip(r.i, 'T')                                                           end
+
+       >C>     "R.2"
+       >V>     "NUTS        300       30.00                                                     "
+       >L>     "T"
+       >F>     "NUTS        300       30.00"
+NUTS        300       30.00
+       >>>     "3"
+    21 *-*  do i = 1 to r.0
+    22 *-*   say strip(r.i, 'T')                                                           end
+
+       >C>     "R.3"
+       >V>     "HINGE        12       54.00                                                     "
+       >L>     "T"
+       >F>     "HINGE        12       54.00"
+HINGE        12       54.00
+       >>>     "3"
+    24 *-*  say left('TOTAL', 15) money(total)
+       >L>    "TOTAL"
+       >L>    "15"
+       >F>    "TOTAL          "
+       >V>    "114"
+     2 *-*   arg amount .
+       >>>     "114"
+       >.>     ""
+     3 *-*   return right(format(amount, 7, 2), 11)
+       >V>     "114"
+       >L>     "7"
+       >L>     "2"
+       >F>     "    114.00"
+       >L>     "11"
+       >F>     "     114.00"
+       >O>     "TOTAL                114.00"
+TOTAL                114.00
+    25 *-*  say left(word rate'%', 15) money(total * rate / 100)
+       >V>    "VAT"
+       >V>    "20"
+       >O>    "VAT 20"
+       >L>    "%"
+       >O>    "VAT 20%"
+       >L>    "15"
+       >F>    "VAT 20%        "
+       >V>    "114"
+       >V>    "20"
+       >O>    "2280"
+       >L>    "100"
+       >O>    "22.8"
+     2 *-*   arg amount .
+       >>>     "22.8"
+       >.>     ""
+     3 *-*   return right(format(amount, 7, 2), 11)
+       >V>     "22.8"
+       >L>     "7"
+       >L>     "2"
+       >F>     "     22.80"
+       >L>     "11"
+       >F>     "      22.80"
+       >O>     "VAT 20%               22.80"
+VAT 20%               22.80
+    26 *-*  x = outtrap('L.')
+       >L>    "L."
+       >F>    "0"
+    27 *-*  "LISTDS 'SYS1.PARMLIB'"
+       >L>    "LISTDS 'SYS1.PARMLIB'"
+    28 *-*  x = outtrap('OFF')
+       >L>    "OFF"
+       >F>    "0"
+    29 *-*  say 'TSO KNOWS' strip(l.1)
+       >L>    "TSO KNOWS"
+       >C>    "L.1"
+       >V>    "SYS1.PARMLIB
+                "
+       >F>    "SYS1.PARMLIB"
+       >O>    "TSO KNOWS SYS1.PARMLIB"
+TSO KNOWS SYS1.PARMLIB
+    30 *-*  if total > 100
+       >V>    "114"
+       >L>    "100"
+       >O>    "1"
+    30 *-*  then exit 4
+       >L>    "4"
+                                             BBBBBBBBBBB    IIIIIIIIII   LL            LL
+                                            BBBBBBBBBBBB   IIIIIIIIII   LL            LL
+                                           BB        BB       II       LL            LL
+                                          BB        BB       II       LL            LL
+                                         BB       BB        II       LL            LL
+                                        BBBBBBBBBB         II       LL            LL
+                                       BBBBBBBBBB         II       LL            LL
+                                      BB       BB        II       LL            LL
+                                     BB        BB       II       LL            LL
+                                    BB        BB       II       LL            LL
+                                   BBBBBBBBBBBB   IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+                                  BBBBBBBBBBB    IIIIIIIIII   LLLLLLLLLLLL  LLLLLLLLLLLL
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  BILL      ALCHEMYOS             ROOM ....  10.02.01 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+

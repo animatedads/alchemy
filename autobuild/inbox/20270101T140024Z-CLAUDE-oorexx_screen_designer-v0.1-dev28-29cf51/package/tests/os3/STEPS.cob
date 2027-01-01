@@ -1,0 +1,58 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STEPS.
+      * WHAT A WALK THROUGH A PROGRAM MUST GET RIGHT.
+      * EACH LINE  SEEN NAME VALUE  HAS THE TRUTH OF THAT MOMENT.
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       77  N           PIC S9(4) COMP VALUE +0.
+       77  TOT         PIC S9(5)V99 COMP-3 VALUE +0.
+       77  SHOWN       PIC -(5)9.99.
+       77  WHO         PIC X(8) VALUE 'NOBODY'.
+       77  LONG-ONE    PIC X(200) VALUE SPACES.
+       77  TOO-LONG    PIC X(300) VALUE SPACES.
+       77  FL          COMP-1 VALUE +1.5E+0.
+       77  PACKED      PIC S9(5) COMP-3.
+       77  LOOKS REDEFINES PACKED PIC X(3).
+       77  SAID        PIC X(70) VALUE SPACES.
+       01  REC-A.
+           05  TWICE   PIC X(3) VALUE 'A'.
+           05  FILLER  PIC X.
+       01  REC-B.
+           05  TWICE   PIC X(3) VALUE 'B'.
+       01  TABLE-1.
+           05  T       PIC S9(3) COMP-3 OCCURS 3 TIMES.
+           05  LINE-1  OCCURS 2 TIMES.
+               10  CELL PIC 9 OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       FIRST-PART SECTION.
+       BEGIN.
+           MOVE 'DISPLAY THIS. MOVE THAT' TO SAID.
+           MOVE 'A LITERAL THAT GOES ON IN THE NEXT CARD AND SAYS MOV
+      -    'E AND STOP RUN' TO SAID. DISPLAY SAID.
+           PERFORM FILL VARYING N FROM 1 BY 1 UNTIL N > 3.
+           DISPLAY 'SEEN N ' N.
+           MOVE T (3) TO SHOWN. DISPLAY 'SEEN T(3) ' SHOWN.
+           MOVE TOT TO SHOWN. DISPLAY 'SEEN TOT ' SHOWN.
+           IF N = 4 IF TOT < 0 MOVE 'NEGATIVE' TO WHO
+                    ELSE MOVE 'POSITIVE' TO WHO
+           ELSE MOVE 'NEITHER' TO WHO.
+           DISPLAY 'SEEN WHO ' WHO.
+           MOVE ALL 'AB' TO LONG-ONE. MOVE 'X' TO TOO-LONG.
+           GO TO P-1 P-2 DEPENDING ON N.
+           MOVE 2 TO N. GO TO P-1 P-2 DEPENDING ON N.
+       P-1. MOVE 'P-1' TO WHO.
+       P-2. DISPLAY 'SEEN N ' N. DISPLAY 'SEEN WHO ' WHO.
+       LAST-PART SECTION.
+       P-3.
+           MOVE 'XYZ' TO LOOKS.
+           ADD 5 TO N.
+           ADD 1 TO PACKED.
+           DISPLAY 'NOT HERE'.
+           STOP RUN.
+       FILL SECTION.
+       F-1.
+           MULTIPLY N BY -7 GIVING T (N).
+           ADD T (N) TO TOT.
+           SUBTRACT .25 FROM TOT.
+       F-9. EXIT.

@@ -1,0 +1,292 @@
+                                                    PPPPPPPPPPP    AAAAAAAAAA   YY        YY
+                                                   PPPPPPPPPPPP  AAAAAAAAAAAA  YY        YY
+                                                  PP        PP  AA        AA   YY      YY
+                                                 PP        PP  AA        AA    YY    YY
+                                                PP        PP  AA        AA     YY  YY
+                                               PPPPPPPPPPPP  AAAAAAAAAAAA      YYYY
+                                              PPPPPPPPPPP   AAAAAAAAAAAA       YY
+                                             PP            AA        AA       YY
+                                            PP            AA        AA       YY
+                                           PP            AA        AA       YY
+                                          PP            AA        AA       YY
+                                         PP            AA        AA       YY
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+****A  START  JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1  START  A****
+                                                J E S 2   J O B   L O G
+
+
+10.01.57 JOB    1  IEF677I WARNING MESSAGE(S) FOR JOB PAY      ISSUED
+10.01.57 JOB    1  $HASP373 PAY      STARTED - INIT  1 - CLASS A - SYS TK5R
+10.01.57 JOB    1  IEF403I PAY - STARTED - TIME=10.01.57
+10.01.59 JOB    1  IEFACTRT - Stepname  Procstep  Program   Retcode
+10.01.59 JOB    1  PAY        P         PL1L      IEMAA     RC= 0012
+10.01.59 JOB    1  PAY        P         LKED      IEWL      *FLUSH*
+10.01.59 JOB    1  PAY        P         GO        PGM=*.DD  *FLUSH*
+10.01.59 JOB    1  IEF404I PAY - ENDED - TIME=10.01.59
+10.01.59 JOB    1  $HASP395 PAY      ENDED
+
+
+------ JES2 JOB STATISTICS ------
+
+
+ 27 DEC 26 JOB EXECUTION DATE
+
+
+        27 CARDS READ
+
+
+       162 SYSOUT PRINT RECORDS
+
+
+         0 SYSOUT PUNCH RECORDS
+
+
+      0.02 MINUTES EXECUTION TIME
+    1     //PAY      JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),       JOB    1
+          //             USER=TESTER,PASSWORD=XXXXXXXX
+    2     //P        EXEC PL1LFCLG,PARM.PL1L='LOAD,NODECK,SOURCE,STMT',
+          //             COND.LKED=(5,LT),COND.GO=(5,LT)
+    3     XXPL1LFCLG PROC SOUT='*'                                                00000100
+    4     XXPL1L   EXEC  PGM=IEMAA,PARM='LOAD,NODECK'                             00000200
+    5     XXSYSPRINT DD  SYSOUT=&SOUT                                             00000300
+    6     XXSYSLIN   DD  DSNAME=&&LOADSET,DISP=(MOD,PASS),UNIT=SYSSQ,            *00000400
+          XX             SPACE=(80,(250,100))                                     00000500
+    7     XXSYSUT3  DD  DSNAME=&&SYSUT3,UNIT=SYSDA,SPACE=(80,(250,250)),         *00000600
+          XX             DCB=BLKSIZE=80                                           00000700
+    8     XXSYSUT1   DD  DSNAME=&&SYSUT1,UNIT=SYSDA,SPACE=(1024,(60,60),,CONTIG),*00000800
+          XX             SEP=(SYSUT3,SYSLIN),DCB=BLKSIZE=1024                     00000900
+    9     //PL1L.SYSIN DD *
+   10     XXLKED   EXEC  PGM=IEWL,PARM='XREF,LIST',COND=(9,LT,PL1L)               00001000
+   11     XXSYSLIB   DD  DSNAME=SYS1.PL1LIB,DISP=SHR                              00001100
+   12     XXSYSLMOD  DD  DSNAME=&&GOSET(GO),DISP=(MOD,PASS),                     *00001200
+          XX             UNIT=SYSDA,SPACE=(1024,(50,20,1),RLSE)                   00001300
+   13     XXSYSUT1   DD  DSNAME=&&SYSUT1,UNIT=SYSDA,SPACE=(1024,(200,20)),       *00001400
+          XX             SEP=(SYSLMOD,SYSLIB),DCB=BLKSIZE=1024                    00001500
+   14     XXSYSPRINT DD  SYSOUT=&SOUT                                             00001600
+   15     XXSYSLIN   DD  DSNAME=&&LOADSET,DISP=(OLD,DELETE)                       00001700
+   16     XX         DD  DDNAME=SYSIN                                             00001800
+   17     XXGO     EXEC  PGM=*.LKED.SYSLMOD,COND=((9,LT,LKED),(9,LT,PL1L))        00001900
+   18     XXSYSPRINT DD  SYSOUT=&SOUT                                             00002000
+   19     //GO.SYSIN DD *
+          //
+ STMT NO. MESSAGE
+-
+    5     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   14     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   18     IEF653I SUBSTITUTION JCL - SYSOUT=*
+   17     IEF686I DDNAME REFERRED TO ON DDNAME KEYWORD IN PRIOR STEP WAS NOT RESOLVED
+IEF236I ALLOC. FOR PAY PL1L P
+IEF237I JES2 ALLOCATED TO SYSPRINT
+IEF237I 292  ALLOCATED TO SYSLIN
+IEF237I 293  ALLOCATED TO SYSUT3
+IEF237I 291  ALLOCATED TO SYSUT1
+IEF237I JES2 ALLOCATED TO SYSIN
+IEF142I PAY PL1L P - STEP WAS EXECUTED - COND CODE 0012
+IEF285I   JES2.JOB00001.SO0103                         SYSOUT
+IEF285I   SYS26361.T100157.RA000.PAY.LOADSET           PASSED        *-------53
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T100157.RA000.PAY.SYSUT3            DELETED       *--------0
+IEF285I   VOL SER NOS= WORK04.
+IEF285I   SYS26361.T100157.RA000.PAY.SYSUT1            DELETED       *--------0
+IEF285I   VOL SER NOS= WORK02.
+IEF285I   JES2.JOB00001.SI0101                         SYSIN
+IEF373I STEP /PL1L    / START 26361.1001
+IEF374I STEP /PL1L    / STOP  26361.1001 CPU    0MIN 00.60SEC SRB    0MIN 00.15SEC VIRT   784K SYS   204K
+************************************************************************************************************************************
+*     1. Jobstep of job: PAY         Stepname: PL1L        Program name: IEMAA      Executed on 27.12.26 from 10.01.57 to 10.01.59 *
+*         elapsed time  00:00:01,46                      CPU-Identifier:  TK5R           Page-in:      0                           *
+*             CPU time  00:00:00,75               Virtual Storage used:    784K         Page-out:      0                           *
+*           corr. CPU:  00:00:00,75   CPU time has been corrected by  1 / 1,0  multiplier                                          *
+*                                                                                                                                  *
+*     I/O Operation                                                                                                                *
+*     Number of records read via DD * or DD DATA:     19                                                                           *
+*     DMY.......0 292......53 293.......0 291.......0 DMY.......0                                                                  *
+*                                                                                                                                  *
+*                                          Charge for step (w/o SYSOUT):          1,25                                             *
+************************************************************************************************************************************
+IEF202I PAY LKED P - STEP WAS NOT RUN BECAUSE OF CONDITION CODES
+IEF272I PAY LKED P - STEP WAS NOT EXECUTED.
+IEF373I STEP /LKED    / START 26361.1001
+IEF374I STEP /LKED    / STOP  26361.1001 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     0K SYS     0K
+IEF202I PAY GO P - STEP WAS NOT RUN BECAUSE OF CONDITION CODES
+IEF272I PAY GO P - STEP WAS NOT EXECUTED.
+IEF373I STEP /GO      / START 26361.1001
+IEF374I STEP /GO      / STOP  26361.1001 CPU    0MIN 00.00SEC SRB    0MIN 00.00SEC VIRT     0K SYS     0K
+IEF237I 292  ALLOCATED TO SYS00001
+IEF285I   SYS26361.T100159.RA000.PAY.R0000001          KEPT          *--------0
+IEF285I   VOL SER NOS= WORK03.
+IEF285I   SYS26361.T100157.RA000.PAY.LOADSET           DELETED
+IEF285I   VOL SER NOS= WORK03.
+IEF375I  JOB /PAY     / START 26361.1001
+IEF376I  JOB /PAY     / STOP  26361.1001 CPU    0MIN 00.60SEC SRB    0MIN 00.15SEC
+                                                                                                            PAGE      1
+VERSION 5.5                                     OS/360 PL/I COMPILER (F)                                    DATE 26.361
+
+
+PL/I F COMPILER OPTIONS SPECIFIED ARE AS FOLLOWS--
+
+     LOAD,NODECK,SOURCE,STMT
+
+
+THE COMPLETE LIST OF OPTIONS USED DURING THIS COMPILATION IS--   EBCDIC
+                                                                 CHAR60
+                                                               NOMACRO
+                                                                 SOURCE2
+                                                               NOMACDCK
+                                                                 COMP
+                                                                 SOURCE
+                                                               NOATR
+                                                               NOXREF
+                                                               NOEXTREF
+                                                               NOLIST
+                                                                 LOAD
+                                                               NODECK
+                                                                 FLAGW
+                                                                 STMT
+                                                                 SIZE=0792184
+                                                                 LINECNT=050
+                                                                 OPT=01
+                                                                 SORMGIN=(002,072)
+                                                               NOEXTDIC
+                                                               NONEST
+                                                                 OPLIST
+                                                                 SYNCHKT
+
+
+*OPTIONS IN EFFECT*     EBCDIC,CHAR60,NOMACRO,SOURCE2,NOMACDCK,COMP,SOURCE,NOATR,NOXREF,NOEXTREF,NOLIST,LOAD,
+*OPTIONS IN EFFECT*     NODECK,FLAGW,STMT,SIZE=0792184,LINECNT=050,OPT=01,SORMGIN=(002,072),NOEXTDIC,
+*OPTIONS IN EFFECT*     NONEST,OPLIST,SYNCHKT
+           PAY: PROCEDURE OPTIONS(MAIN);                                                                    PAGE      2
+
+
+     1               PAY: PROCEDURE OPTIONS(MAIN);
+                       /* THREE WAGES AND THEIR TOTAL */
+     2                 DCL NAMES(3) CHAR(8) INIT('SMITH','JONES','BROWN');
+     3                 DCL HOURS(3) FIXED DEC(5,2) INIT(40, 37.5, 42);
+     4                 DCL RATES(3) FIXED DEC(5,2) INIT(12.50, 10, 15);
+     5                 DCL (GROSS, TOTAL) FIXED DEC(9,2);
+     6                 DCL I FIXED BIN(31);
+     7                 TOTAL = 0;
+     8                 DO I = 1 TO 3;
+     9                   CALL ONE(HOURS(I), RATES(I));
+    10                   PUT SKIP EDIT(NAMES(I), GROSS) (A(8), F(10,2));
+    11                   TOTAL = TOTAL + GROSS;
+    12                 END;
+    13                 PUT SKIP EDIT('TOTAL', TOTAL) (A(8), F(10,2));
+    14               ONE: PROCEDURE(H, R);
+    15                 DCL (H, R) FIXED DEC(5,2);
+    16                 GROSS = H * ;
+    17               END ONE;
+    18               END PAY;
+           PAY: PROCEDURE OPTIONS(MAIN);                                                                    PAGE      3
+
+
+          STORAGE REQUIREMENTS.
+          ----------------------
+
+          THE STORAGE AREA FOR THE PROCEDURE LABELLED PAY IS 300 BYTES LONG.
+
+          THE STORAGE AREA (IN STATIC) FOR THE PROCEDURE LABELLED ONE IS 232 BYTES LONG.
+
+          THE PROGRAM CSECT IS NAMED PAY      AND IS 1050 BYTES LONG.
+
+          THE STATIC  CSECT IS NAMED ****PAYA AND IS 504 BYTES LONG.
+
+
+*STATISTICS*     SOURCE RECORDS =       19,PROG TEXT STMNTS =       18,OBJECT BYTES =     1050
+           PAY: PROCEDURE OPTIONS(MAIN);                                                                    PAGE      4
+
+
+    COMPILER DIAGNOSTICS.
+
+
+
+
+ SEVERE ERRORS.
+
+
+    IEM0031I     16   OPERAND MISSING IN OR FOLLOWING STATEMENT NUMBER 16 .   DUMMY OPERAND INSERTED.
+
+
+
+
+ WARNINGS.
+
+
+    IEM0227I          NO FILE/STRING OPTION SPECIFIED IN ONE OR MORE GET/PUT STATEMENTS. SYSIN/SYSPRINT HAS BEEN
+
+
+                      ASSUMED IN EACH CASE.
+
+
+    IEM0764I          ONE OR MORE FIXED BINARY ITEMS OF PRECISION 15 OR LESS HAVE BEEN GIVEN HALFWORD STORAGE. THEY
+
+
+                      ARE FLAGGED '*********' IN THE XREF/ATR LIST.
+
+
+
+
+
+ END OF DIAGNOSTICS.
+
+
+AUXILIARY STORAGE WILL NOT BE USED FOR DICTIONARY WHEN SIZE = 120K
+
+
+COMPILE TIME         .00 MINS
+
+ELAPSED TIME         .02 MINS
+                                                    PPPPPPPPPPP    AAAAAAAAAA   YY        YY
+                                                   PPPPPPPPPPPP  AAAAAAAAAAAA  YY        YY
+                                                  PP        PP  AA        AA   YY      YY
+                                                 PP        PP  AA        AA    YY    YY
+                                                PP        PP  AA        AA     YY  YY
+                                               PPPPPPPPPPPP  AAAAAAAAAAAA      YYYY
+                                              PPPPPPPPPPP   AAAAAAAAAAAA       YY
+                                             PP            AA        AA       YY
+                                            PP            AA        AA       YY
+                                           PP            AA        AA       YY
+                                          PP            AA        AA       YY
+                                         PP            AA        AA       YY
+
+
+
+                    JJJJJJJJJJ       11                                                                AAAAAAAAAA
+                    JJJJJJJJJJ      111                                                               AAAAAAAAAAAA
+                        JJ         1111                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AA        AA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AAAAAAAAAAAA
+                        JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJ    JJ           11                                                               AA        AA
+                  JJJJJJJJ       1111111111                                                           AA        AA
+                   JJJJJJ        1111111111                                                           AA        AA
+
+
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+****A   END   JOB    1  PAY       ALCHEMYOS             ROOM ....  10.01.59 AM 27 DEC 26  PRINTER1  SYS TK5R  JOB    1   END   A****
+
