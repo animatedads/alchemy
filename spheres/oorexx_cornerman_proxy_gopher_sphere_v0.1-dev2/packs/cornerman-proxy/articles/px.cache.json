@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "px.cache",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev2",
+ "title": "What is kept, for whom, how long",
+ "section": "architecture",
+ "summary": "Two shelves: shared, and one for each session. Shared only when nothing in request or answer is personal. Who asks for the same thing at the same time waits for the first one's answer.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31 and 2027-01-01)",
+ "invariants": [
+  "Nothing goes from a session's shelf to the shared one, whatever the rules say",
+  "no-cache from a browser goes to the server",
+  "An answer that may not be kept is fetched by each asker, all at once"
+ ],
+ "procedure": [
+  "Tests that drive Chromium with Playwright: do not give it the proxy's password, it then switches the cache off and every request says no-cache; tests/chromium.py shows the other way"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev2/docs/DESIGN.md",
+   "sha256": "9f3e7e7e44b216cc232b97e3f83e5fa4d6729266efe27614f41e03860a35c7a5",
+   "claim": "What is kept, for whom, how long"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20270101T124511Z-926f1c68f6f2-b192de02: 191 checks in four programs; the Chromium test ran in Claude's workspace only, PASS",
+  "field": "One machine: ooRexx 5.4.0 trunk and 5.3.0 beta 17d0d8c in Claude's workspace, Chromium 159, a booted RexxOS MI under QEMU. No estate node and no public web site yet"
+ }
+}
