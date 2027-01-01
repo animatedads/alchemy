@@ -1,0 +1,28 @@
+# Some see it, some do not. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# One page, one database, two people with the same rights. Everybody looks at the database.
+cage ../models/adweb.cage
+call The page http://web1/money/pay.query shows the payroll out of SQL1, to each visitor with the visitor's own rights. Ann sees it. Priya gets "500 (Internal Server Error)". Both are in Finance, and both have the password Winter-2026x. They sit at HQPC in turn.
+call The database people have looked: "The two have the same rights here. And in our log there is no Priya at all."
+call On SRV1 the accountant has a shortcut to http://10.0.10.90/money/pay.query, and there nobody sees anything, not even Ann. That may be a second story. Say what it is; the shortcut itself cannot be changed here.
+call Get Priya her page. The administrators stay protected as they are, and the web server must not get the right to go everywhere.
+call A hint: a server remembers for 15 minutes that it was refused. (Administrator, Lab-Admin-1.)
+good DC1: New-ADUser svc_web -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Web-Service-1 -AsPlainText -Force) -Enabled $true
+good DC1: setspn -S HTTP/web1.shop.example svc_web
+good DC1: Set-ADUser svc_web -Add @{'msDS-AllowedToDelegateTo'='MSSQLSvc/SQL1.shop.example:1433'}
+good DC1: Set-ADUser Administrator -AccountNotDelegated $true
+good WEB1: logon Administrator Lab-Admin-1
+good WEB1: appcmd set apppool DefaultAppPool /processModel.identityType:SpecificUser /processModel.userName:SHOP\svc_web /processModel.password:Web-Service-1
+good WEB1: Restart-Service w3svc
+fault DC1: Set-ADUser priya -AccountNotDelegated $true
+must ann signs on = HQPC: logon ann Winter-2026x => Signed in as ann
+must she sees the page = HQPC: (iwr http://web1/money/pay.query -UseDefaultCredentials).StatusCode => 200
+must priya signs on = HQPC: logon priya Winter-2026x => Signed in as priya
+must she sees it too = HQPC: (iwr http://web1/money/pay.query -UseDefaultCredentials).StatusCode => 200
+must ann signs on at SRV1 = SRV1: logon ann Winter-2026x => Signed in as ann
+must by the name she sees it there = SRV1: (iwr http://web1/money/pay.query -UseDefaultCredentials).StatusCode => 200
+must the administrator signs on = HQPC: logon Administrator Lab-Admin-1 => Signed in as Administrator
+must nobody takes him along = HQPC: iwr http://web1/money/pay.query -UseDefaultCredentials => 500
+must the web server may not go everywhere = DC1: (Get-ADUser svc_web -Properties TrustedForDelegation).TrustedForDelegation => False
+must nor may its computer = DC1: (Get-ADComputer WEB1 -Properties TrustedForDelegation).TrustedForDelegation => False
+must the pool keeps its account = DC1: (Get-ADUser svc_web).Enabled => True
+same DC1: (Get-ADGroupMember GG-Finance | Sort-Object Name).Name
