@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.patch",
+ "version": "0.35",
+ "sphere": "oorexx-android",
+ "title": "The changes to ooRexx, and why each is there",
+ "summary": "oorexx-android.patch changes 8 files of ooRexx trunk (GitHub mirror 934f38cb, 5.4.0). (1) CMake sets ORX_INPROCESS_RXAPI on Android: the API server (queues, registrations, macrospace) is linked into librexxapi and reached through SysLoopbackConnection, the in-process connection the WebAssembly build already has; the five rexxapi files that tested ORX_WASM for this now test either name. An app cannot start the rxapi daemon: it may not run its own files, and Android kills background processes. Consequence: queues, registered functions and macros are not shared with another process. (2) CMake skips the ncurses extension when curses is not found. (3) SysRexxUtil.cpp keeps named semaphores in a table of the process on Android, because Android's C library has none (sem_open fails with ENOSYS); a name goes with its last close, where Linux keeps it. (4) SysSemaphore.cpp: post, wait and reset on a closed semaphore do nothing. The ooRexx test suite found this: an UNINIT method posted an EventSemaphore whose own cleanup had run; glibc lets a destroyed mutex be locked, Android's C library ends the process (FORTIFY: pthread_mutex_lock called on a destroyed mutex). This fault is not Android-only and can be reported upstream. With these, ooRexx compiles for arm64-v8a and x86_64 with no other source change; CMake on Android drops versioned library names by itself, so the libraries are librexx.so and librexxapi.so.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Keep the Android changes behind ANDROID / __ANDROID__ / ORX_INPROCESS_RXAPI: a Linux build of the patched tree must behave as before, except the SysSemaphore guard, which is for every platform.",
+  ".RexxInfo~platform and PARSE SOURCE say ANDROID. Code and tests that ask for LINUX do not match it.",
+  "No in-process image creation: RexxCreateInterpreterImage never returns, it ends the process."
+ ],
+ "procedure": [
+  "Clone https://github.com/ooRexx/ooRexx, apply oorexx-android.patch with git apply.",
+  "Configure with tools/configure-oorexx.sh (NDK toolchain file, ANDROID_PLATFORM android-28, c++_shared, flexible page sizes, IPO off).",
+  "Build with ninja. The rexx.img step fails when the build machine cannot run the target; the app builds its image on the device instead."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev55",
+   "sha256": "9d298a9fb7527af77a888f56f06607d9cb3a226ad85d5c0d6e94487d8313a4d9",
+   "member": "oorexx-android.patch",
+   "claim": "All four changes."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev55",
+   "sha256": "4d3ac6f006e1f45573f2259e75ef6c466a4a254f9cb473fbc3c199affa1cb7e5",
+   "member": "tools/configure-oorexx.sh",
+   "claim": "The configure line."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev55",
+   "sha256": "bc9df9b89fb8628bc8bd99e0159229e466d43696f037f91e977badedbaea5d0b",
+   "member": "README.md",
+   "claim": "The reason for each change."
+  }
+ ]
+}
