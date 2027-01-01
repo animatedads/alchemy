@@ -1,0 +1,24 @@
+Make me a class review in the package shop.
+A review has a comment, a writer and a state.
+The comment is text from 1 to 400 letters.
+The writer is text from 1 to 40 letters.
+The state is one of waiting, shown and held back.
+A new review starts with a state of waiting.
+I can show a review. The state becomes shown. Call it show.
+I can hold back a review. The state becomes held back. Call it hold.
+In a show the state must not be shown.
+In a hold the state must not be held back.
+I keep a list of reviews.
+I can add a review to the list. I can change a review in the list.
+The newest review comes first.
+The list is kept. The title of the screen is Reviews. The screen shows the list of reviews.
+The app uses the known API llm from claude with the model claude-haiku-5-5.
+The app uses the known API vat.invoice.
+I can ask the llm about a review. Call it judge.
+The API question of a judge is: Is this comment about the product polite, rude or an advertisement? If you doubt, say not sure.
+The API question of a judge sends the comment.
+The API response to a judge is one of polite, rude, advertisement and not sure.
+When the API response to a judge is polite I show the review.
+When the API response to a judge is rude I hold the review.
+When the API response to a judge is advertisement I hold the review.
+The app asks the known API at most 50 times a day.

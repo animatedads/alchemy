@@ -1,0 +1,45 @@
+# The owner at a desk: the thing stands beside the list
+viewport 1280 800
+wait .ood-dlg >> text=Log on
+fill .ood-dlg input >> nth=0 => boss
+fill .ood-dlg input >> nth=1 => boss password 1
+click .ood-dlg button >> text=Log on
+wait .ood-dlg >> text=3 products
+click .ood-lv tbody tr >> text=Oat and honey soap
+sleep 400
+expect document.querySelector('textarea').value.startsWith('Oat and honey soap') ==> True
+shot p42_desk_1_product
+click .ood-dlg button >> text=Change
+wait .ood-title >> text=Change Oat and honey soap
+fill .ood-dlg:has(.ood-title:has-text("Change Oat")) input >> nth=1 => 4.5
+click .ood-dlg:has(.ood-title:has-text("Change Oat")) button >> text=OK
+sleep 600
+expect document.querySelector('textarea').value.includes('Price: 4.50') ==> True
+select .ood-dlg select >> nth=0 => Customers
+wait .ood-dlg >> text=2 customers
+click .ood-lv tbody tr >> text=Bob Byre
+sleep 300
+click .ood-dlg button >> text="Block"
+sleep 500
+expect document.querySelector('textarea').value.includes('Standing: blocked') ==> True
+expect [...document.querySelectorAll('.ood-dlg button')].filter(b => b.offsetParent).map(b => b.textContent).includes('Block') ==> False
+shot p42_desk_2_customer
+click .ood-dlg button >> text=Close it
+wait .ood-msgbox
+click .ood-msgbox button >> text=Yes
+wait .ood-dlg >> text=Closed.
+expect document.querySelector('textarea').value.includes('Closed: ') ==> True
+select .ood-dlg select >> nth=0 => Orders
+wait .ood-dlg >> text=2 orders
+click .ood-dlg button >> text=Add an order
+wait .ood-title >> text=Add an order
+expect [...[...document.querySelectorAll('.ood-dlg')].pop().querySelectorAll('option')].map(o => o.text).join() ==> Ann Archer
+select .ood-dlg:has(.ood-title:has-text("Add an order")) select => Ann Archer
+click .ood-dlg:has(.ood-title:has-text("Add an order")) button >> text=OK
+wait .ood-dlg >> text=3 orders
+click .ood-lv tbody tr >> text=Birthday present
+sleep 400
+shot p42_desk_3_order
+click .ood-dlg button >> text=Log off
+wait .ood-title >> text=log on
+click .ood-dlg button >> text=Close
