@@ -1,0 +1,13 @@
+-- Lane game-mobile's plugin for the ooDialog Designer.  Merge this stanza into the designer's
+-- plugins/index.txt and put the folder gamestage beside its other plugins.
+-- Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+plugin gamestage
+  class = GameStagePlugin
+  main = gamestage/GameStagePlugin.cls
+  files = gamestage/GameStagePlugin.cls gamestage/gamestage-component.txt gamestage/OodGameStageComponent.cls gamestage/OodGameStageSettings.cls
+  provides = component
+  components = gamestage
+  title.en = Game stage
+  title.de = Spielbühne
+  summary.en = A game on a form: a stage for a game class made with the gaming API, with touch and its events.
+  summary.de = Ein Spiel auf einem Formular: eine Bühne für eine Spielklasse der Spiele-API, mit Berührung und ihren Ereignissen.
