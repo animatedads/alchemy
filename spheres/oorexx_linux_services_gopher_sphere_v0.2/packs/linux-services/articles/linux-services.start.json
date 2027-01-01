@@ -1,0 +1,36 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.start",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "start",
+ "title": "Start here: virtual Linux servers that can be broken, and that can tell who broke them",
+ "summary": "Tom Dyer's order of 1 January 2027: emulate the normal operation of a Linux box (PAM, BIND, Apache with modules, MySQL, lock-down, cron, Docker), configurable, so that when somebody runs a script that makes 'a few changes' the emulation gives the faults and the inspectable route to what happened. The configuration files must be genuine. oorexx_linux_services is the machine; oorexx_linux_genuine_configs has the files. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "Lane on Rasen Falcon: linux-services. Packages: oorexx_linux_services v0.1-dev2, oorexx_linux_genuine_configs v0.1-dev2.",
+  "Systems: debian12, ubuntu2404, leap156 (openSUSE Leap 15.6), rocky9 (Rocky Linux 9, which is Red Hat Enterprise Linux 9 built again). Subsystems: pam, ldap, ssh, sudo, apache, bind, mysql, docker, cron, and apparmor or, on rocky9, selinux. .LinuxServer~offers(distro) has the list.",
+  "Try: rexx tools/linuxbox.rex labs/a_few_changes.lab report. That is a script written for Red Hat, run on an openSUSE; it ends with status 0. labs/a_few_changes_rocky.lab runs it on rocky9: log-on and sudo survive, Docker does not, the site moves from port 80 to 8080, and the accounts of the directory are no longer asked.",
+  "From ooRexx: s = .LinuxServer~new('leap156'); s~add('apache'); s~begin; r = s~run('systemctl restart apache2'); say s~report. Or .LinuxLab~fromFile(path)~server.",
+  "Every step after begin is in the ledger. Before begin nothing is.",
+  "It stands on oorexx_steel_cage_machines v0.1-dev58 and changes no file of it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev2.zip",
+   "sha256": "c8087f33d6d9ef1e561f5f2d197ae3f605867d61c7579614a0bbcb24a9fc8dc5"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev2.zip",
+   "sha256": "1f2b169644dc9a8f97323b3c4c952a2cc382ceb3085851d1afabfdae0696a783"
+  }
+ ],
+ "related": [
+  "linux-services.files",
+  "linux-services.route",
+  "linux-services.faults",
+  "linux-services.selinux",
+  "linux-services.cage",
+  "linux-services.limits"
+ ],
+ "version": "0.2"
+}

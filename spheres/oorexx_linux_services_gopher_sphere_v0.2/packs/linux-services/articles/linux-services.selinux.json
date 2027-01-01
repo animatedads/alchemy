@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.selinux",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "SELinux on rocky9: labels, ports and booleans out of the genuine policy",
+ "summary": "SvcSelinux.cls. SelinuxPolicy reads the file_contexts of selinux-policy-targeted and gives the label of a path as matchpathcon does (1240 paths compared). What a service may read and bind was asked of the compiled policy with sesearch. SubSelinux keeps the mode, the ports and booleans of the administrator, and looks at each service that is on the machine. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "A file has the label of the policy until something gives it another: born(path) gives a new file the type of its folder, mv takes the label along, cp does not, chcon and restorecon set it. The label is in the node: n['label'].",
+  "Findings: selinux.label (a configuration file that the service may not read), selinux.port, selinux.content (pages: 403), selinux.zone, selinux.proxy (httpd_can_network_connect), selinux.permissive, selinux.off-at-boot, selinux.no-policy, selinux.domain-permissive.",
+  "refuses(unit) is asked by LinuxServer~startUnit after the service itself had nothing to say.",
+  "semanage fcontext writes /etc/selinux/targeted/contexts/files/file_contexts.local as libsemanage does. It is a rule only: the files keep their label until restorecon.",
+  "Mode: setenforce holds until the next boot, /etc/selinux/config from the next boot on.",
+  "tests/test_selinux.rex carries out the cure that each finding names and looks whether the fault is gone.",
+  "Who is refused comes from the policy. The words that a service writes then are from general knowledge: no kernel with SELinux was there."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev2.zip",
+   "sha256": "c8087f33d6d9ef1e561f5f2d197ae3f605867d61c7579614a0bbcb24a9fc8dc5"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev2.zip",
+   "sha256": "1f2b169644dc9a8f97323b3c4c952a2cc382ceb3085851d1afabfdae0696a783"
+  }
+ ],
+ "related": [
+  "linux-services.start",
+  "linux-services.limits"
+ ],
+ "version": "0.2"
+}

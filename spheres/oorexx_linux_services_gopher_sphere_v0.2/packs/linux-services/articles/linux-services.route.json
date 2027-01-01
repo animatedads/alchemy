@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.route",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "The route: how a fault is led back to the line of the script that did it",
+ "summary": "RecordingExec is the shell with a recorder. Each simple command of each script is a step: script, line, user, status, standard error, and the scripts that called it. After each step every file is compared with what it was; each line of a file keeps the step that wrote it. A finding names a file and a line; the ledger names the step. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "stepFor(finding) asks in this order: the step that the finding carries; the last change that took out a text that should be there (sought); the step that wrote the line; the last change of the file; the last change of anything that the subsystem reads.",
+  "Shipped means: the same finding was there at begin (the baseline). It does not mean that the line is an old one. In the sudoers case the dangerous line is the distribution's, and the step is the one that removed 'Defaults targetpw'.",
+  "The history of a line goes with it through cp, mv, install and sed -i. sed -i on a link (conf-enabled/x.conf) makes a file of it, as the real one does, and the step says so.",
+  "A finding may name a link. The ledger is asked for that name and for the file it leads to (LinuxServer~namesOf).",
+  "A service runs with what it read when it started. A fault in its files is reported as 'at the next start of UNIT'. server~reboot starts everything again and returns what did not start.",
+  "A change that no file shows (aa-teardown) puts its step into the finding: f~steps~append(ledger~current).",
+  "Words on the machine: server~report(only, shipped), server~history(path), server~ledger~steps."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev2.zip",
+   "sha256": "c8087f33d6d9ef1e561f5f2d197ae3f605867d61c7579614a0bbcb24a9fc8dc5"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev2.zip",
+   "sha256": "1f2b169644dc9a8f97323b3c4c952a2cc382ceb3085851d1afabfdae0696a783"
+  }
+ ],
+ "related": [
+  "linux-services.start",
+  "linux-services.faults"
+ ],
+ "version": "0.2"
+}
