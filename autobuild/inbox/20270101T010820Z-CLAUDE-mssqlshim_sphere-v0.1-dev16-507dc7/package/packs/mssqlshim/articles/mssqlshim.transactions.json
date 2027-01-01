@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.transactions",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev16",
+ "title": "Transactions, locks, and what a cut line does",
+ "section": "use",
+ "summary": "BEGIN TRANSACTION, COMMIT and ROLLBACK, and the same three as requests of a client (what SqlTransaction sends).",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "A transaction works in a copy of its database. Others see nothing of it until COMMIT; ROLLBACK throws the copy away.",
+  "One session writes at a time. While a transaction is open, every other session, also one that only reads, waits house~lockSeconds (5) and then gets error 1222 'Lock request time out period exceeded'.",
+  "A line that is cut takes its open work and its lock with it.",
+  "Copies that a kill of the server left behind are cleared at the next start; they never committed.",
+  "COMMIT without BEGIN is 3902, ROLLBACK without BEGIN is 3903. BEGIN inside BEGIN counts up @@TRANCOUNT; ROLLBACK ends all.",
+  "Not as SQL Server: numbers of IDENTITY that a rolled-back transaction took are given again. SAVE TRANSACTION is refused.",
+  "Each transaction copies the database once. This is made for tests and small databases."
+ ],
+ "procedure": [
+  "rexx tests/test_wire.rex    (the part 'transactions by the client's own requests')"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev16/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
