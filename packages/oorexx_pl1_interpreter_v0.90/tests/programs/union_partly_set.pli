@@ -1,0 +1,3 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNINITIALIZED */
+ M: PROC OPTIONS(MAIN); DCL 1 U UNION, 2 C CHAR(8), 2 N FIXED BIN(31); N = 1; PUT LIST(C); END M;

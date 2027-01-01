@@ -1,0 +1,6 @@
+/*# expect: REFUSE RECORD_LAYOUT */
+/* the bytes are not modelled */
+P: PROC OPTIONS(MAIN);
+ DCL X COMPLEX FIXED INIT(1), F FILE RECORD OUTPUT;
+ WRITE FILE(F) FROM(X);
+END P;

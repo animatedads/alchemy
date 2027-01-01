@@ -1,0 +1,41 @@
+ /*# flavour: f */
+ /* witness: PL/I (F) on AlchemyOS3xx and on Hercules printed these lines (REQ-00016563, REQ-00016583) */
+ PLW2: PROCEDURE OPTIONS(MAIN);
+   /* STRINGS, BITS AND THE ORDER OF CHARACTERS */
+   DCL S CHARACTER(20) VARYING;
+   DCL F CHARACTER(8);
+   DCL N FIXED BINARY(31);
+   DCL M FIXED BINARY(15);
+   DCL P FIXED DECIMAL(5,2);
+   DCL FLAG BIT(1);
+   DCL B8 BIT(8);
+   N = 42; M = 42; P = 42;
+   S = 'N=' || N;
+   PUT SKIP LIST('W2.01', '<' || S || '>');
+   S = 'M=' || M;
+   PUT SKIP LIST('W2.02', '<' || S || '>');
+   S = 'P=' || P;
+   PUT SKIP LIST('W2.03', '<' || S || '>');
+   FLAG = 1;
+   PUT SKIP LIST('W2.04', FLAG);
+   FLAG = '1'B;
+   PUT SKIP LIST('W2.05', FLAG);
+   B8 = 5;
+   PUT SKIP LIST('W2.06', B8);
+   F = 'ABC';
+   PUT SKIP LIST('W2.07', '<' || F || '>', LENGTH(F));
+   SUBSTR(F, 4, 2) = 'XY';
+   PUT SKIP LIST('W2.08', '<' || F || '>');
+   S = 'HELLO, WORLD';
+   PUT SKIP LIST('W2.09', SUBSTR(S, 8, 5), INDEX(S, 'WORLD'),
+                 LENGTH(S));
+   IF 'A' < '1' THEN PUT SKIP LIST('W2.10 LETTERS BEFORE DIGITS');
+   ELSE PUT SKIP LIST('W2.10 DIGITS BEFORE LETTERS');
+   IF 'ABC' = 'ABC   ' THEN PUT SKIP LIST('W2.11 PADDED EQUAL');
+   ELSE PUT SKIP LIST('W2.11 PADDED NOT EQUAL');
+   PUT SKIP LIST('W2.12', '1100'B & '1010'B, '1100'B | '1010'B);
+   PUT SKIP LIST('W2.13', 'IT''S', (3)'AB');
+   S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+   PUT SKIP LIST('W2.14', '<' || S || '>');
+   PUT SKIP LIST('W2.15 END');
+ END PLW2;
