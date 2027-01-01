@@ -1,0 +1,809 @@
+# A 1200 pupil high school
+
+One essay for the whole school: timetable, sets, attendance, detentions, dinner snacks, sports, safeguarding, work experience and camp. Earlier versions were three essays that leaned on each other; this one stands alone, in the order things must be said before they are used, with who may do what last.
+
+Two lessons from the engine shaped this version. First, several things having a value with the same name made some sentences lose track of whose it was, so value names here are distinct wherever they might collide: teacherdepartment is not subjectdepartment, detentionprogress is not placementprogress. It reads worse and means better. Second, the central trick remains splitting by need. Lab lessons, gym lessons, older girls gym, science exams, sets by subject and camp by season are separate kinds, because the language can say a new gym lesson needs a sportshall but not if the subject is gym then the room must be a sportshall. The price is many lists instead of one timetable, and the cannot say list at the end names what that price does not buy, starting with clashes.
+
+Choices I made where the school did not say: five days, six periods, groups up to 36, teachers at most 30 periods, years 7 to 9 are the little ones for summer camp and 10 to 13 the older ones for winter, set levels are foundation, core and advanced, and signing in twice a day means two sign ins with sign outs counted alongside. The school should be asked about its real day, one week or two week timetable, where the camp age line falls, whether year 9 go to camp as well as work experience every term, and whether parents see any of this. I have given parents no way in.
+
+## Subjects
+
+A subject knows its department, the room it needs, periods needed, lab periods needed, and counts scheduled and labs done, so chemistry with no lab time is visible. The mark is a fixed threshold because a count cannot yet be compared with each subject's own need.
+
+- Make me a class subject in the package school.
+- A subject has a subjectname, a subjectdepartment, a roomneed, a periodsneeded, a labperiodsneeded, a subjectscheduled and a labsdone.
+- The subjectname is text from 1 to 40 letters.
+- The subjectdepartment is one of science, maths, english, humanities, languages, arts, technology and sport.
+- The roomneed is one of classroom, lab, sportshall, workshop, studio and hall.
+- The periodsneeded is a number from 0 to 30 with 0 decimal places.
+- The labperiodsneeded is a number from 0 to 30 with 0 decimal places.
+- The subjectscheduled is a number from 0 to 999 with 0 decimal places.
+- The labsdone is a number from 0 to 999 with 0 decimal places.
+- A new subject starts with a subjectscheduled of 0.
+- A new subject starts with a labsdone of 0.
+- I can cover a subject. The subjectscheduled goes up by 1. Call it cover.
+- I can do lab work in a subject. The labsdone goes up by 1. Call it labdone.
+- I keep a list of subjects.
+- I can add a subject to the list.
+- I can change a subject in the list.
+- I can close a subject in the list.
+- The screen does not show a closed subject.
+- The list is kept.
+- The list is in the order of the subjectname.
+- The title of the screen is Subjects.
+- The screen shows the list of subjects.
+- I can find a subject by the subjectname.
+- I can show the subjects where the subjectdepartment is science.
+- I can show the subjects where the roomneed is lab.
+- A subject is marked on the screen when the labsdone is under 1.
+
+## Teachers
+
+A teacher has a department, a maximum load, a count taught, a state, and a gym clearance. The clearance is the safeguarding restriction: cleared or restricted, starting cleared, with no reason written anywhere in the app. Only the headteacher may change it, below. The count stops at 30 for everyone because a teacher cannot yet be stopped at their own maximum.
+
+- Make me a class teacher in the package school.
+- A teacher has a teachername, a teacheremail, a teacherdepartment, a maximumperiods, a taught, a teacherstate and a gymclearance.
+- The teachername is text from 1 to 60 letters.
+- The teacheremail is text from 3 to 100 letters.
+- The teacherdepartment is one of science, maths, english, humanities, languages, arts, technology and sport.
+- The maximumperiods is a number from 0 to 30 with 0 decimal places.
+- The taught is a number from 0 to 30 with 0 decimal places.
+- The teacherstate is one of available, leave and left.
+- The gymclearance is one of cleared and restricted.
+- A new teacher starts with a taught of 0.
+- A new teacher starts with a teacherstate of available.
+- A new teacher starts with a gymclearance of cleared.
+- I can teach with a teacher. The taught goes up by 1. Call it teach.
+- The taught must not go over 30.
+- I can send on leave a teacher. The teacherstate becomes leave. Call it grantleave.
+- I can bring back a teacher. The teacherstate becomes available. Call it returnteacher.
+- I can restrict a teacher. The gymclearance becomes restricted. Call it restrict.
+- I can clear a teacher. The gymclearance becomes cleared. Call it clearteacher.
+- In a restrict the gymclearance must be cleared.
+- In a clearteacher the gymclearance must be restricted.
+- I keep a list of teachers.
+- I can add a teacher to the list.
+- I can change a teacher in the list.
+- I can close a teacher in the list.
+- The screen does not show a closed teacher.
+- The list is kept.
+- The list is in the order of the teachername.
+- The title of the screen is Teachers.
+- The screen shows the list of teachers.
+- I can find a teacher by the teachername.
+- I can show the teachers where the teacherdepartment is science.
+- I can show the teachers where the teacherstate is available.
+- A teacher is marked on the screen when the taught is over 24.
+
+## Rooms, cohorts and timeslots
+
+A room has a kind and capacity and counts bookings. A cohort is a pupil group timetabled together, counting periods scheduled to a full week of 30. A timeslot is one period on one day, so lessons can belong to a time and the screen can say how many lessons a slot holds, the nearest the language gets to seeing a clash it cannot yet refuse.
+
+- Make me a class room in the package school.
+- A room has a roomname, a roomkind, a capacity and a booked.
+- The roomname is text from 1 to 40 letters.
+- The roomkind is one of classroom, lab, sportshall, workshop, studio and hall.
+- The capacity is a number from 1 to 300 with 0 decimal places.
+- The booked is a number from 0 to 30 with 0 decimal places.
+- A new room starts with a booked of 0.
+- I can book a room. The booked goes up by 1. Call it book.
+- The booked must not go over 30.
+- I keep a list of rooms.
+- I can add a room to the list.
+- I can change a room in the list.
+- I can close a room in the list.
+- The screen does not show a closed room.
+- The list is kept.
+- The list is in the order of the roomname.
+- The title of the screen is Rooms.
+- The screen shows the list of rooms.
+- I can find a room by the roomname.
+- I can show the rooms where the roomkind is lab.
+- I can show the rooms where the roomkind is sportshall.
+- A room is marked on the screen when the booked is over 27.
+- Make me a class cohort in the package school.
+- A cohort has a cohortname, a cohortyear, a cohortsize and a cohortscheduled.
+- The cohortname is text from 1 to 20 letters.
+- The cohortyear is a number from 7 to 13 with 0 decimal places.
+- The cohortsize is a number from 1 to 36 with 0 decimal places.
+- The cohortscheduled is a number from 0 to 30 with 0 decimal places.
+- A new cohort starts with a cohortscheduled of 0.
+- I can attend with a cohort. The cohortscheduled goes up by 1. Call it attendcohort.
+- The cohortscheduled must not go over 30.
+- I keep a list of cohorts.
+- I can add a cohort to the list.
+- I can change a cohort in the list.
+- I can close a cohort in the list.
+- The screen does not show a closed cohort.
+- The list is kept.
+- The list is in the order of the cohortname.
+- The title of the screen is Pupil groups.
+- The screen shows the list of cohorts.
+- I can find a cohort by the cohortname.
+- A cohort is marked on the screen when the cohortscheduled is over 27.
+- Make me a class timeslot in the package school.
+- A timeslot has a slotlabel, a slotday and a period.
+- The slotlabel is text from 1 to 20 letters.
+- The slotday is one of monday, tuesday, wednesday, thursday and friday.
+- The period is a number from 1 to 6 with 0 decimal places.
+- I keep a list of timeslots.
+- I can add a timeslot to the list.
+- I can change a timeslot in the list.
+- The list is kept.
+- The list is in the order of the slotlabel.
+- The title of the screen is Timeslots.
+- The screen shows the list of timeslots.
+- I can show the timeslots where the slotday is monday.
+- I can show the timeslots where the slotday is friday.
+
+## Sets and students
+
+Some pupils are good at maths, some at english, hardly any at computing, so sets are split by subject and a pupil belongs to one of each, separately from their cohort. An advanced computing set is marked because it will be small and needs protecting. A student also counts lates and detentions and has a dinner choice for snack ordering.
+
+- Make me a class mathsset in the package school.
+- A mathsset has a mathsname and a mathslevel.
+- The mathsname is text from 1 to 20 letters.
+- The mathslevel is one of foundation, core and advanced.
+- I keep a list of mathssets.
+- I can add a mathsset to the list.
+- I can change a mathsset in the list.
+- The list is kept.
+- The list is in the order of the mathsname.
+- The title of the screen is Maths sets.
+- The screen shows the list of mathssets.
+- I can show the mathssets where the mathslevel is advanced.
+- Make me a class englishset in the package school.
+- An englishset has an englishname and an englishlevel.
+- The englishname is text from 1 to 20 letters.
+- The englishlevel is one of foundation, core and advanced.
+- I keep a list of englishsets.
+- I can add an englishset to the list.
+- I can change an englishset in the list.
+- The list is kept.
+- The list is in the order of the englishname.
+- The title of the screen is English sets.
+- The screen shows the list of englishsets.
+- I can show the englishsets where the englishlevel is advanced.
+- Make me a class computingset in the package school.
+- A computingset has a computingname and a computinglevel.
+- The computingname is text from 1 to 20 letters.
+- The computinglevel is one of foundation, core and advanced.
+- I keep a list of computingsets.
+- I can add a computingset to the list.
+- I can change a computingset in the list.
+- The list is kept.
+- The list is in the order of the computingname.
+- The title of the screen is Computing sets.
+- The screen shows the list of computingsets.
+- A computingset is marked on the screen when the computinglevel is advanced.
+- I can show the computingsets where the computinglevel is foundation.
+- Make me a class student in the package school.
+- A student has a studentname, a studentemail, a studentyear, a dinner, a lates and a detentioncount.
+- The studentname is text from 1 to 60 letters.
+- The studentemail is text from 3 to 100 letters.
+- The studentyear is a number from 7 to 13 with 0 decimal places.
+- The dinner is one of schooldinner, packedlunch and none.
+- The lates is a number from 0 to 999 with 0 decimal places.
+- The detentioncount is a number from 0 to 999 with 0 decimal places.
+- A new student starts with a lates of 0.
+- A new student starts with a detentioncount of 0.
+- I can record a late for a student. The lates goes up by 1. Call it recordlate.
+- I can record a detention for a student. The detentioncount goes up by 1. Call it recorddetention.
+- I keep a list of students.
+- I can add a student to the list.
+- I can change a student in the list.
+- I can close a student in the list.
+- The screen does not show a closed student.
+- The list is kept.
+- The list is in the order of the studentname.
+- A student belongs to a cohort.
+- A student belongs to a mathsset.
+- A student belongs to an englishset.
+- A student belongs to a computingset.
+- The screen shows how many students a cohort has.
+- The screen shows how many students a mathsset has.
+- The screen shows how many students an englishset has.
+- The screen shows how many students a computingset has.
+- The title of the screen is Students.
+- The screen shows the list of students.
+- I can find a student by the studentname.
+- I can show the students where the dinner is schooldinner.
+- A student is marked on the screen when the lates is over 2.
+- A student is marked on the screen when the detentioncount is over 2.
+
+## Employers
+
+An employer offers work experience, starts pending, and must be approved before a pupil is sent, or barred so they are not used again. Employers log on to write reports and see only their own placements. What checking involves is the school's to say; approved here is one person's say so.
+
+- Make me a class employer in the package school.
+- An employer has an employername, a contact, an employeremail, a trade and an employerstate.
+- The employername is text from 1 to 80 letters.
+- The contact is text from 1 to 60 letters.
+- The employeremail is text from 3 to 100 letters.
+- The trade is text from 1 to 60 letters.
+- The employerstate is one of pending, approved and barred.
+- A new employer starts with an employerstate of pending.
+- I can approve an employer. The employerstate becomes approved. Call it approveemployer.
+- I can bar an employer. The employerstate becomes barred. Call it baremployer.
+- In an approveemployer the employerstate must be pending.
+- In a baremployer the employerstate must not be barred.
+- I keep a list of employers.
+- I can add an employer to the list.
+- I can change an employer in the list.
+- I can close an employer in the list.
+- The screen does not show a closed employer.
+- The list is kept.
+- The list is in the order of the employername.
+- An employer remembers the day and the time it was added.
+- The title of the screen is Employers.
+- The screen shows the list of employers.
+- I can find an employer by the employername.
+- I can show the employers where the employerstate is approved.
+- I can show the employers where the employerstate is pending.
+- An employer is marked on the screen when the employerstate is barred.
+
+## Lessons of each kind
+
+Every lesson belongs to a subject, teacher, room, cohort and timeslot, requires an available teacher, and counts against teacher, room, cohort and subject; if a count is refused nothing is added. General lessons need a classroom so they do not eat the labs. Lab lessons need a lab holding at least 24 and a subject needing a lab, and count lab time done. Gym lessons need a sportshall holding at least 30. Older girls gym is its own kind and requires the teacher's gym clearance to be cleared, so a restricted teacher cannot be put on one; the weakness, that booking it as ordinary gym bypasses the rule, is in the cannot say list, as is which cohorts count as older girls. Science exams need a lab and a science subject needing a lab, so biology exams are not in maths rooms, and are due in 14 days as a nudge to sort papers and invigilation.
+
+- Make me a class lesson in the package school.
+- A lesson has a lessonote.
+- The lessonote is text from 0 to 100 letters.
+- I keep a list of lessons.
+- I can add a lesson to the list.
+- I can change a lesson in the list.
+- I can close a lesson in the list.
+- The screen does not show a closed lesson.
+- The list is kept.
+- The oldest lesson comes first.
+- A lesson belongs to a subject.
+- A lesson belongs to a teacher.
+- A lesson belongs to a room.
+- A lesson belongs to a cohort.
+- A lesson belongs to a timeslot.
+- In a new lesson the teacherstate of the teacher must be available.
+- In a new lesson the roomkind of the room must be classroom.
+- When I add a lesson I teach the teacher.
+- When I add a lesson I book the room.
+- When I add a lesson I attendcohort the cohort.
+- When I add a lesson I cover the subject.
+- The screen shows how many lessons a teacher has.
+- The screen shows how many lessons a room has.
+- The screen shows how many lessons a cohort has.
+- The screen shows how many lessons a timeslot has.
+- The title of the screen is Lessons.
+- The screen shows the list of lessons.
+- Make me a class lablession in the package school.
+- A lablession has a labnote.
+- The labnote is text from 0 to 100 letters.
+- I keep a list of lablessions.
+- I can add a lablession to the list.
+- I can change a lablession in the list.
+- I can close a lablession in the list.
+- The screen does not show a closed lablession.
+- The list is kept.
+- The oldest lablession comes first.
+- A lablession belongs to a subject.
+- A lablession belongs to a teacher.
+- A lablession belongs to a room.
+- A lablession belongs to a cohort.
+- A lablession belongs to a timeslot.
+- In a new lablession the teacherstate of the teacher must be available.
+- In a new lablession the roomkind of the room must be lab.
+- In a new lablession the capacity of the room must not be under 24.
+- In a new lablession the roomneed of the subject must be lab.
+- When I add a lablession I teach the teacher.
+- When I add a lablession I book the room.
+- When I add a lablession I attendcohort the cohort.
+- When I add a lablession I cover the subject.
+- When I add a lablession I labdone the subject.
+- The screen shows how many lablessions a teacher has.
+- The screen shows how many lablessions a room has.
+- The screen shows how many lablessions a cohort has.
+- The screen shows how many lablessions a subject has.
+- The title of the screen is Lab lessons.
+- The screen shows the list of lablessions.
+- Make me a class gymlesson in the package school.
+- A gymlesson has a gymnote.
+- The gymnote is text from 0 to 100 letters.
+- I keep a list of gymlessons.
+- I can add a gymlesson to the list.
+- I can change a gymlesson in the list.
+- I can close a gymlesson in the list.
+- The screen does not show a closed gymlesson.
+- The list is kept.
+- The oldest gymlesson comes first.
+- A gymlesson belongs to a subject.
+- A gymlesson belongs to a teacher.
+- A gymlesson belongs to a room.
+- A gymlesson belongs to a cohort.
+- A gymlesson belongs to a timeslot.
+- In a new gymlesson the teacherstate of the teacher must be available.
+- In a new gymlesson the roomkind of the room must be sportshall.
+- In a new gymlesson the capacity of the room must not be under 30.
+- In a new gymlesson the roomneed of the subject must be sportshall.
+- When I add a gymlesson I teach the teacher.
+- When I add a gymlesson I book the room.
+- When I add a gymlesson I attendcohort the cohort.
+- When I add a gymlesson I cover the subject.
+- The screen shows how many gymlessons a teacher has.
+- The screen shows how many gymlessons a room has.
+- The screen shows how many gymlessons a cohort has.
+- The title of the screen is Gym lessons.
+- The screen shows the list of gymlessons.
+- Make me a class oldergirlsgym in the package school.
+- An oldergirlsgym has an oldernote.
+- The oldernote is text from 0 to 100 letters.
+- I keep a list of oldergirlsgyms.
+- I can add an oldergirlsgym to the list.
+- I can change an oldergirlsgym in the list.
+- I can close an oldergirlsgym in the list.
+- The screen does not show a closed oldergirlsgym.
+- The list is kept.
+- The oldest oldergirlsgym comes first.
+- An oldergirlsgym belongs to a subject.
+- An oldergirlsgym belongs to a teacher.
+- An oldergirlsgym belongs to a room.
+- An oldergirlsgym belongs to a cohort.
+- An oldergirlsgym belongs to a timeslot.
+- In a new oldergirlsgym the teacherstate of the teacher must be available.
+- In a new oldergirlsgym the gymclearance of the teacher must be cleared.
+- In a new oldergirlsgym the roomkind of the room must be sportshall.
+- In a new oldergirlsgym the capacity of the room must not be under 30.
+- In a new oldergirlsgym the roomneed of the subject must be sportshall.
+- When I add an oldergirlsgym I teach the teacher.
+- When I add an oldergirlsgym I book the room.
+- When I add an oldergirlsgym I attendcohort the cohort.
+- When I add an oldergirlsgym I cover the subject.
+- The screen shows how many oldergirlsgyms a teacher has.
+- The screen shows how many oldergirlsgyms a cohort has.
+- The title of the screen is Older girls gym.
+- The screen shows the list of oldergirlsgyms.
+- Make me a class scienceexam in the package school.
+- A scienceexam has an examnote and an examprogress.
+- The examnote is text from 0 to 100 letters.
+- The examprogress is one of planned and done.
+- A new scienceexam starts with an examprogress of planned.
+- I can finish a scienceexam. The examprogress becomes done. Call it finishexam.
+- In a finishexam the examprogress must be planned.
+- I keep a list of scienceexams.
+- I can add a scienceexam to the list.
+- I can change a scienceexam in the list.
+- I can close a scienceexam in the list.
+- The screen does not show a closed scienceexam.
+- The list is kept.
+- The oldest scienceexam comes first.
+- A scienceexam remembers the day and the time it was added.
+- A scienceexam belongs to a subject.
+- A scienceexam belongs to a teacher.
+- A scienceexam belongs to a room.
+- A scienceexam belongs to a cohort.
+- A scienceexam belongs to a timeslot.
+- In a new scienceexam the teacherstate of the teacher must be available.
+- In a new scienceexam the roomkind of the room must be lab.
+- In a new scienceexam the capacity of the room must not be under 24.
+- In a new scienceexam the subjectdepartment of the subject must be science.
+- In a new scienceexam the roomneed of the subject must be lab.
+- When I add a scienceexam I book the room.
+- A scienceexam is due 14 days after it was added.
+- A scienceexam is marked on the screen when it is overdue.
+- The screen shows the day a scienceexam is due.
+- A scienceexam is not overdue when the examprogress is done.
+- When a scienceexam is overdue I tell the outside exams officer.
+- The screen shows how many scienceexams a room has.
+- The screen shows how many scienceexams a cohort has.
+- The title of the screen is Science exams.
+- The screen shows the list of scienceexams.
+- I can show the scienceexams where the examprogress is planned.
+
+## Attendance and detentions
+
+Attendance is one record per student per day, counting sign ins and sign outs, marked while sign ins are under 2. State carries present, late, sick and absent, so a virus shows as that day's sick list before snacks are ordered. It cannot prove the pupil was on the school wifi or know the time, so lateness is recorded, not prevented. A detention belongs to student, teacher, room and timeslot, starts issued, must be attended, and if missed or still issued when due in 1 day it is marked and the pastoral lead is told. Adding one counts against the student.
+
+- Make me a class attendance in the package school.
+- An attendance has a daylabel, an attendancestate, a signins and a signouts.
+- The daylabel is text from 1 to 20 letters.
+- The attendancestate is one of expected, present, late, sick and absent.
+- The signins is a number from 0 to 9 with 0 decimal places.
+- The signouts is a number from 0 to 9 with 0 decimal places.
+- A new attendance starts with an attendancestate of expected.
+- A new attendance starts with a signins of 0.
+- A new attendance starts with a signouts of 0.
+- I can sign in an attendance. The signins goes up by 1. The attendancestate becomes present. Call it signin.
+- I can sign out an attendance. The signouts goes up by 1. Call it signout.
+- I can mark late an attendance. The attendancestate becomes late. Call it marklate.
+- I can mark sick an attendance. The attendancestate becomes sick. Call it marksick.
+- I can mark absent an attendance. The attendancestate becomes absent. Call it markabsent.
+- In a signin the attendancestate must not be sick.
+- In a signin the attendancestate must not be absent.
+- I keep a list of attendances.
+- I can add an attendance to the list.
+- I can change an attendance in the list.
+- The list is kept.
+- The newest attendance comes first.
+- An attendance remembers the day and the time it was added.
+- An attendance belongs to a student.
+- The screen shows how many attendances a student has.
+- The screen shows the total of the signins of the attendances.
+- The title of the screen is Attendance today.
+- The screen shows the list of attendances.
+- An attendance is marked on the screen when the signins is under 2.
+- An attendance is marked on the screen when the attendancestate is late.
+- An attendance is marked on the screen when the attendancestate is sick.
+- I can show the attendances where the attendancestate is sick.
+- I can show the attendances where the attendancestate is late.
+- I can show the attendances where the attendancestate is absent.
+- I can show the attendances where the attendancestate is expected.
+- Make me a class detention in the package school.
+- A detention has a reason and a detentionprogress.
+- The reason is text from 1 to 100 letters.
+- The detentionprogress is one of issued, attended and missed.
+- A new detention starts with a detentionprogress of issued.
+- I can attend a detention. The detentionprogress becomes attended. Call it showup.
+- I can miss a detention. The detentionprogress becomes missed. Call it noshow.
+- In a showup the detentionprogress must be issued.
+- In a noshow the detentionprogress must be issued.
+- I keep a list of detentions.
+- I can add a detention to the list.
+- I can change a detention in the list.
+- I can close a detention in the list.
+- The screen does not show a closed detention.
+- The list is kept.
+- The newest detention comes first.
+- A detention remembers the day and the time it was added.
+- A detention belongs to a student.
+- A detention belongs to a teacher.
+- A detention belongs to a room.
+- A detention belongs to a timeslot.
+- In a new detention the teacherstate of the teacher must be available.
+- When I add a detention I recorddetention the student.
+- A detention is due 1 days after it was added.
+- A detention is marked on the screen when it is overdue.
+- The screen shows the day a detention is due.
+- A detention is not overdue when the detentionprogress is attended.
+- When a detention is overdue I tell the outside pastoral lead.
+- A detention is marked on the screen when the detentionprogress is missed.
+- The screen shows how many detentions a student has.
+- The screen shows how many detentions a teacher has.
+- The title of the screen is Detentions.
+- The screen shows the list of detentions.
+- The screen shows only the detentions where the detentionprogress is issued.
+- I can show the detentions where the detentionprogress is missed.
+- I can show the detentions where the detentionprogress is attended.
+
+## Dinner snacks
+
+Snacks are stock: deliveries in, servings out, never below nought, marked under 50. Orders contain snacks with quantity and copied price and a total. The sickness link is human: whoever orders looks at the sick list and total sign ins first, so half the school off means a smaller order. Working the quantity out from attendance is in the cannot say list, because that was the request.
+
+- Make me a class snack in the package school.
+- A snack has a snackname, a snackprice and a snackstock.
+- The snackname is text from 1 to 40 letters.
+- The snackprice is a number from 0 to 10 with 2 decimal places.
+- The snackstock is a number from 0 to 9999 with 0 decimal places.
+- A new snack starts with a snackstock of 0.
+- The portions is a number from 1 to 999 with 0 decimal places.
+- I can take delivery of a snack. The snackstock goes up by the portions. Call it delivery.
+- I can serve a snack. The snackstock goes down by the portions. Call it serve.
+- The snackstock must not go under 0.
+- I keep a list of snacks.
+- I can add a snack to the list.
+- I can change a snack in the list.
+- I can close a snack in the list.
+- The screen does not show a closed snack.
+- The list is kept.
+- The list is in the order of the snackname.
+- The title of the screen is Dinner snacks.
+- The screen shows the list of snacks.
+- A snack is marked on the screen when the snackstock is under 50.
+- The screen shows the total of the snackstock of the snacks.
+- Make me a class snackorder in the package school.
+- A snackorder has an orderday and an orderprogress.
+- The orderday is text from 1 to 20 letters.
+- The orderprogress is one of planned, ordered and delivered.
+- A new snackorder starts with an orderprogress of planned.
+- I can place a snackorder. The orderprogress becomes ordered. Call it placeorder.
+- I can receive a snackorder. The orderprogress becomes delivered. Call it receiveorder.
+- In a placeorder the orderprogress must be planned.
+- In a receiveorder the orderprogress must be ordered.
+- I keep a list of snackorders.
+- I can add a snackorder to the list.
+- I can change a snackorder in the list.
+- The list is kept.
+- The newest snackorder comes first.
+- A snackorder remembers the day and the time it was added.
+- A snackorder contains several snacks, each with a quantity and a snackprice.
+- The quantity is a number from 1 to 999 with 0 decimal places.
+- The ordervalue is the quantity times the snackprice.
+- When I add a snackorder snack I delivery the snack with the quantity.
+- The screen shows the total of the ordervalue of the snackorder snacks a snackorder has.
+- The title of the screen is Snack orders.
+- The screen shows the list of snackorders.
+- I can show the snackorders where the orderprogress is planned.
+
+## Sports teams and slots
+
+Teams are split from classes: a team has a coach and contains students with a position and shirt number, whatever cohort or set they are in. A sports slot is training or a fixture for a team, with a teacher, in a sportshall, at a timeslot. Away fixtures and opponents are only a note; the school should be asked if they need to be real things.
+
+- Make me a class team in the package school.
+- A team has a teamname, a sport and a teamstate.
+- The teamname is text from 1 to 40 letters.
+- The sport is one of football, rugby, netball, hockey, basketball, athletics and swimming.
+- The teamstate is one of active and folded.
+- A new team starts with a teamstate of active.
+- I can fold a team. The teamstate becomes folded. Call it foldteam.
+- In a foldteam the teamstate must be active.
+- I keep a list of teams.
+- I can add a team to the list.
+- I can change a team in the list.
+- I can close a team in the list.
+- The screen does not show a closed team.
+- The list is kept.
+- The list is in the order of the teamname.
+- A team belongs to a teacher.
+- In a new team the teacherstate of the teacher must be available.
+- A team contains several students, each with a position and a shirtnumber.
+- The position is text from 1 to 30 letters.
+- The shirtnumber is a number from 1 to 99 with 0 decimal places.
+- The screen shows how many team students a team has.
+- The title of the screen is Sports teams.
+- The screen shows the list of teams.
+- I can find a team by the teamname.
+- I can show the teams where the sport is football.
+- I can show the teams where the teamstate is active.
+- Make me a class sportslot in the package school.
+- A sportslot has a sportnote and a sportkind.
+- The sportnote is text from 0 to 100 letters.
+- The sportkind is one of training and fixture.
+- I keep a list of sportslots.
+- I can add a sportslot to the list.
+- I can change a sportslot in the list.
+- I can close a sportslot in the list.
+- The screen does not show a closed sportslot.
+- The list is kept.
+- The oldest sportslot comes first.
+- A sportslot belongs to a team.
+- A sportslot belongs to a teacher.
+- A sportslot belongs to a room.
+- A sportslot belongs to a timeslot.
+- In a new sportslot the teacherstate of the teacher must be available.
+- In a new sportslot the roomkind of the room must be sportshall.
+- In a new sportslot the capacity of the room must not be under 20.
+- When I add a sportslot I book the room.
+- The screen shows how many sportslots a team has.
+- The screen shows how many sportslots a room has.
+- The screen shows how many sportslots a timeslot has.
+- The title of the screen is Sports slots.
+- The screen shows the list of sportslots.
+- I can show the sportslots where the sportkind is fixture.
+- I can show the sportslots where the sportkind is training.
+
+## Work experience placements
+
+Year 9 go for a week every term and are not in school. A placement belongs to a student who must be year 9, an approved employer, and a teacher keeping an eye on it, with a term, a week label and a report the employer writes. Progress is planned, reminded, away, reported. Reminding counts 21 days from when the placement was added, because days cannot yet be counted backwards from a start date, so placements should be created about six weeks ahead for the nudge to land three weeks in advance. That workaround is stated on the screen when one is added, because a late creation means a late reminder.
+
+- Make me a class placement in the package school.
+- A placement has a term, a placementweek, a report and a placementprogress.
+- The term is one of autumn, spring and summer.
+- The placementweek is text from 1 to 40 letters.
+- The report is text from 0 to 2000 letters.
+- The placementprogress is one of planned, reminded, away and reported.
+- A new placement starts with a placementprogress of planned.
+- I can remind about a placement. The placementprogress becomes reminded. Call it remindplacement.
+- I can start a placement. The placementprogress becomes away. Call it startplacement.
+- I can report on a placement. The placementprogress becomes reported. Call it reportplacement.
+- In a remindplacement the placementprogress must be planned.
+- In a startplacement the placementprogress must be reminded.
+- In a reportplacement the placementprogress must be away.
+- I keep a list of placements.
+- I can add a placement to the list.
+- I can change a placement in the list.
+- I can close a placement in the list.
+- The screen does not show a closed placement.
+- The list is kept.
+- The oldest placement comes first.
+- A placement remembers the day and the time it was added.
+- A placement belongs to a student.
+- A placement belongs to an employer.
+- A placement belongs to a teacher.
+- In a new placement the studentyear of the student must not be under 9.
+- In a new placement the studentyear of the student must not be over 9.
+- In a new placement the employerstate of the employer must be approved.
+- In a new placement the teacherstate of the teacher must be available.
+- A placement is due 21 days after it was added.
+- A placement is marked on the screen when it is overdue.
+- The screen shows the day a placement is due.
+- A placement is not overdue when the placementprogress is reminded.
+- A placement is not overdue when the placementprogress is away.
+- A placement is not overdue when the placementprogress is reported.
+- When a placement is overdue I tell the outside employer.
+- The screen shows how many placements a student has.
+- The screen shows how many placements an employer has.
+- The screen shows how many placements a teacher has.
+- The title of the screen is Work experience placements.
+- The screen shows the list of placements.
+- The screen shows only the placements where the placementprogress is planned.
+- I can show the placements where the placementprogress is away.
+- I can show the placements where the placementprogress is reported.
+- I can show the placements where the term is autumn.
+- I can show the placements where the term is spring.
+- I can show the placements where the term is summer.
+- After I add a placement the screen says Placement noted create these six weeks ahead so the reminder lands three weeks before.
+
+## Camp
+
+Every year group goes for one week a year, little ones in summer for leeches, older ones in winter for frostbite and rain, taken at face value as a rule. Camp is split by season: summer camp requires cohort year 9 or under, winter camp year 10 or over, so neither can be booked into the wrong season. A camp belongs to a cohort and teacher, has a place and week label, lasts one week as a starting value nobody can stretch, and contains students with a tent group, because who sleeps where is the argument that actually happens. Kit, permission and medical needs are not here and the school should be asked, because winter camp with the wrong kit is not a clerical problem.
+
+- Make me a class summercamp in the package school.
+- A summercamp has a summerplace, a summerweek, a summerweeks and a summerprogress.
+- The summerplace is text from 1 to 80 letters.
+- The summerweek is text from 1 to 40 letters.
+- The summerweeks is a number from 1 to 1 with 0 decimal places.
+- The summerprogress is one of planned, away and returned.
+- A new summercamp starts with a summerweeks of 1.
+- A new summercamp starts with a summerprogress of planned.
+- I can leave for a summercamp. The summerprogress becomes away. Call it summerdepart.
+- I can return from a summercamp. The summerprogress becomes returned. Call it summercomeback.
+- In a summerdepart the summerprogress must be planned.
+- In a summercomeback the summerprogress must be away.
+- I keep a list of summercamps.
+- I can add a summercamp to the list.
+- I can change a summercamp in the list.
+- I can close a summercamp in the list.
+- The screen does not show a closed summercamp.
+- The list is kept.
+- The oldest summercamp comes first.
+- A summercamp remembers the day and the time it was added.
+- A summercamp belongs to a cohort.
+- A summercamp belongs to a teacher.
+- In a new summercamp the cohortyear of the cohort must not be over 9.
+- In a new summercamp the teacherstate of the teacher must be available.
+- A summercamp contains several students, each with a summertent and a summernote.
+- The summertent is text from 1 to 30 letters.
+- The summernote is text from 0 to 100 letters.
+- The screen shows how many summercamp students a summercamp has.
+- The screen shows how many summercamps a cohort has.
+- The title of the screen is Summer camp.
+- The screen shows the list of summercamps.
+- I can show the summercamps where the summerprogress is planned.
+- I can show the summercamps where the summerprogress is away.
+- Make me a class wintercamp in the package school.
+- A wintercamp has a winterplace, a winterweek, a winterweeks and a winterprogress.
+- The winterplace is text from 1 to 80 letters.
+- The winterweek is text from 1 to 40 letters.
+- The winterweeks is a number from 1 to 1 with 0 decimal places.
+- The winterprogress is one of planned, away and returned.
+- A new wintercamp starts with a winterweeks of 1.
+- A new wintercamp starts with a winterprogress of planned.
+- I can leave for a wintercamp. The winterprogress becomes away. Call it winterdepart.
+- I can return from a wintercamp. The winterprogress becomes returned. Call it wintercomeback.
+- In a winterdepart the winterprogress must be planned.
+- In a wintercomeback the winterprogress must be away.
+- I keep a list of wintercamps.
+- I can add a wintercamp to the list.
+- I can change a wintercamp in the list.
+- I can close a wintercamp in the list.
+- The screen does not show a closed wintercamp.
+- The list is kept.
+- The oldest wintercamp comes first.
+- A wintercamp remembers the day and the time it was added.
+- A wintercamp belongs to a cohort.
+- A wintercamp belongs to a teacher.
+- In a new wintercamp the cohortyear of the cohort must not be under 10.
+- In a new wintercamp the teacherstate of the teacher must be available.
+- A wintercamp contains several students, each with a wintertent and a winternote.
+- The wintertent is text from 1 to 30 letters.
+- The winternote is text from 0 to 100 letters.
+- The screen shows how many wintercamp students a wintercamp has.
+- The screen shows how many wintercamps a cohort has.
+- The title of the screen is Winter camp.
+- The screen shows the list of wintercamps.
+- I can show the wintercamps where the winterprogress is planned.
+- I can show the wintercamps where the winterprogress is away.
+
+## Who may do what
+
+Roles are timetabler, headteacher, pastoral, teacher, kitchen and coordinator. Only the timetabler builds lessons and sports slots. Only the headteacher restricts or clears a teacher and bars an employer. Attendance and detentions belong to pastoral and teachers, snacks to the kitchen, employers placements and camp to the coordinator. Teachers, students and employers log on with their email and see only their own things; students can sign themselves in and out but cannot mark themselves sick or late, and employers can change and report a placement, which lets them change more than the report, as the cannot say list admits.
+
+- The app needs a log on.
+- The accounts are kept in the database.
+- A teacher logs on with the teacheremail.
+- A student logs on with the studentemail.
+- An employer logs on with the employeremail.
+- Only the timetabler can manage a lesson.
+- Only the timetabler can manage a lablession.
+- Only the timetabler can manage a gymlesson.
+- Only the timetabler can manage an oldergirlsgym.
+- Only the timetabler can manage a scienceexam.
+- Only the timetabler can manage a sportslot.
+- Only the timetabler and the headteacher can manage a subject.
+- Only the timetabler and the headteacher can manage a teacher.
+- Only the timetabler and the headteacher can manage a room.
+- Only the timetabler and the headteacher can manage a cohort.
+- Only the timetabler and the headteacher can manage a timeslot.
+- Only the timetabler and the headteacher can manage a mathsset.
+- Only the timetabler and the headteacher can manage an englishset.
+- Only the timetabler and the headteacher can manage a computingset.
+- Only the timetabler and the headteacher can manage a team.
+- Only the headteacher can restrict and clearteacher a teacher.
+- Only the pastoral and the headteacher can manage a student.
+- Only the pastoral and the teacher can add and change an attendance.
+- Only the pastoral and the teacher can marklate and marksick and markabsent an attendance.
+- Only the pastoral and the teacher can manage a detention.
+- Only the kitchen and the headteacher can manage a snack.
+- Only the kitchen and the headteacher can manage a snackorder.
+- Only the coordinator and the headteacher can manage an employer.
+- Only the headteacher can baremployer an employer.
+- Only the coordinator and the headteacher can add and close a placement.
+- Only the coordinator and the headteacher can remindplacement and startplacement a placement.
+- Only the coordinator and the headteacher can manage a summercamp.
+- Only the coordinator and the headteacher can manage a wintercamp.
+- A teacher sees only the lessons of the teacher.
+- A teacher sees only the lablessions of the teacher.
+- A teacher sees only the gymlessons of the teacher.
+- A teacher sees only the oldergirlsgyms of the teacher.
+- A teacher sees only the scienceexams of the teacher.
+- A teacher sees only the detentions of the teacher.
+- A teacher sees only the sportslots of the teacher.
+- A teacher sees only the placements of the teacher.
+- A teacher sees only the summercamps of the teacher.
+- A teacher sees only the wintercamps of the teacher.
+- A student sees only the attendances of the student.
+- A student sees only the detentions of the student.
+- A student sees only the placements of the student.
+- A student can signin and signout an attendance.
+- An employer sees only the placements of the employer.
+- An employer can change a placement.
+- An employer can reportplacement a placement.
+
+## What I cannot say
+
+Everything asked for across all three rounds that the language cannot yet say, deduplicated. The first lines are the heart of timetabling, then comparisons, then time and place, then being away, then the edges. Without the first group this is well kept lists with good room rules, not yet a timetable that can be trusted.
+
+- I cannot say: a teacher cannot have two lessons in the same timeslot across all the kinds of lesson.
+- I cannot say: a room cannot have two lessons or sports slots in the same timeslot.
+- I cannot say: a cohort cannot have two lessons in the same timeslot.
+- I cannot say: the capacity of the room must be at least the size of the cohort.
+- I cannot say: the department of the teacher must match the department of the subject.
+- I cannot say: the kind of the room must be the room need of the subject so lessons are one list again.
+- I cannot say: a teacher stops at their own maximum periods rather than at 30.
+- I cannot say: a part time teacher is only available on some days.
+- I cannot say: each cohort gets its share of lab periods for chemistry rather than the subject as a whole.
+- I cannot say: a subject is spread across the week rather than bunched on one day.
+- I cannot say: some lessons are double periods and must sit side by side.
+- I cannot say: nobody has more than a set number of lessons in a row without a break.
+- I cannot say: lunch and break fall at the same time for everyone or are staggered by year.
+- I cannot say: a gym lesson or sports slot may be in a sportshall or on a field.
+- I cannot say: an exam may be in a hall or a classroom but not a lab unless it is science.
+- I cannot say: a workshop subject needs a workshop and a studio subject needs a studio without more kinds of lesson.
+- I cannot say: sets split a cohort by subject so different pupils go to different teachers at the same time.
+- I cannot say: a student moves set when their attainment changes and their lessons move with them.
+- I cannot say: hardly any pupils are good at computing so computing needs fewer advanced groups and more support.
+- I cannot say: a teacher needs a free period for planning and marking in a particular part of the week.
+- I cannot say: cover is arranged when a teacher is absent on the day.
+- I cannot say: the timetable is worked out for you rather than entered lesson by lesson.
+- I cannot say: signing in only works on the school wifi.
+- I cannot say: a sign in after a set time is late by itself.
+- I cannot say: a student who has not signed in twice by the end of the day is chased that day.
+- I cannot say: a new attendance record is made for every student every morning.
+- I cannot say: a late student gets a detention by itself.
+- I cannot say: a detention cannot be given to a student who is sick that day.
+- I cannot say: the snack order quantity is worked out from how many students are present and eat school dinner.
+- I cannot say: an order is refused when half the school is sick and the quantity is plainly too many.
+- I cannot say: a student cannot be in two teams that train at the same time.
+- I cannot say: the restricted teacher cannot be given older girls gym under the ordinary gym lesson kind.
+- I cannot say: which cohorts count as older girls is worked out from year and who is in them.
+- I cannot say: only some staff may see that a teacher is restricted while others see nothing.
+- I cannot say: a year 9 student on placement that week has no lessons and is not expected to sign in.
+- I cannot say: a cohort at camp that week has no lessons, no detentions and no dinner snacks ordered.
+- I cannot say: the reminder is sent three weeks before the placement week whatever day the placement was created.
+- I cannot say: each year 9 student has exactly one placement in each term and not two in one term and none in another.
+- I cannot say: two students cannot be sent to the same employer in the same week if the employer can only take one.
+- I cannot say: an employer is reminded again if the report has not arrived after the placement.
+- I cannot say: an employer may change the report and nothing else on the placement.
+- I cannot say: a report must be written before a placement counts as reported.
+- I cannot say: every year group goes to camp exactly once a year.
+- I cannot say: two cohorts cannot be at the same camp place in the same week if it only holds one.
+- I cannot say: camp falls in summer or winter by the actual date rather than by which list it was put on.
+- I cannot say: a student cannot be on work experience and at camp in the same week.
+- I cannot say: parents have given permission and medical needs are known before a pupil goes.
+- I cannot say: leeches in summer and frostbite in winter are planned for rather than merely suffered.

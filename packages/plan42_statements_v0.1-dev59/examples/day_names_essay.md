@@ -1,0 +1,20 @@
+- Make me a class trip in the package school.
+- A trip has a date, a day, an end, an is day, a year, a datetime and a value.
+- The date is a date.
+- The day is a date.
+- The end is a date.
+- The is day is a date.
+- The year is a number from 1 to 9 with 0 decimal places.
+- The datetime is a date.
+- The value is a date.
+- The value must not be after the datetime.
+- The end must not be before the value.
+- I keep a list of trips.
+- I can add a trip to the list. I can change a trip in the list. I can remove a trip from the list.
+- The list is kept.
+- The newest trip comes first.
+- I can find a trip by the day.
+- A trip is due 0 days after the is day.
+- A trip is marked on the screen when it is overdue.
+- The screen shows the list of trips.
+- The title of the screen is Trips.
