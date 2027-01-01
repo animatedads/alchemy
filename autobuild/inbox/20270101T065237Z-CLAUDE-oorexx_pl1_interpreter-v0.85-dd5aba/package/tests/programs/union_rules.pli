@@ -1,0 +1,18 @@
+/*# flavour: zos */
+ /* UNION: INITIAL in the order of the members, nesting, BASED, arrays, LIKE, a parameter, UNION = UNION */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 NT1 UNION, 2 TAB CHAR(20) INIT((20)'-'), 2 *, 3 * CHAR(5), 3 * CHAR(10) INIT('0123456789'), 2 * CHAR(0);
+ DCL 1 CLIENT, 2 NUMBER PIC '999999' INIT(7), 2 TYPE BIT(1) INIT('1'B), 2 * BIT(7),
+       2 NM UNION, 3 INDIVIDUAL, 5 LAST_NAME CHAR(6), 5 FIRST_NAME UNION, 7 FIRST CHAR(5), 7 INITIAL_ CHAR(1),
+                   3 COMPANY CHAR(11);
+ DCL 1 U(2) UNION, 2 C CHAR(4), 2 N FIXED BIN(31), 2 B(4) CHAR(1), 1 W LIKE U;
+ DCL 1 V UNION BASED(P), 2 C CHAR(4), 2 D(2) CHAR(2), P PTR, X CHAR(4) INIT('ABCD');
+ PUT SKIP LIST(TAB);                                            /* -----0123456789----- */
+ LAST_NAME = 'DYER'; FIRST = 'TOM'; PUT SKIP LIST(COMPANY, INITIAL_);        /* DYER  TOM, T */
+ COMPANY = 'RASEN FALCO'; PUT SKIP LIST(LAST_NAME, FIRST, INITIAL_, STORAGE(CLIENT));  /* RASEN, FALCO, F, 18 */
+ U(1).N = 240; U(2).C = '1234'; U(2).B(2) = '*';
+ PUT SKIP LIST(HEX(U(1).C), U(2).C); W = U(2); U(2).C = ' '; PUT LIST(W.C);  /* 000000F0 1*34 1*34 */
+ P = ADDR(X); D(1) = 'ZZ'; PUT SKIP LIST(X, V.C);               /* ZZCD twice */
+ CALL Q(U(1).N); PUT LIST(U(1).C);                              /* WXYZ */
+ Q: PROC(M); DCL M FIXED BIN(31); U(1).C = 'WXYZ'; PUT SKIP LIST(HEX(M)); END Q;        /* E6E7E8E9 */
+ END M;
