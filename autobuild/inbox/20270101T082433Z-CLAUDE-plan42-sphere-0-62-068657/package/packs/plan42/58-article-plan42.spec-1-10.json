@@ -1,0 +1,86 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-10",
+ "version": "0.15",
+ "sphere": "plan42",
+ "title": "Node specification 1.10 (dev28): Python's comparison on Rexx, C strings, strcmp",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev28: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev28, node specification 1.10 (spec section 15), c2plan42 0.12. Six faults that gave wrong results without a message: Rexx comparison was Rexx's (\" a\" == \"a\" true); C string literals as pointers and char arrays from literals were Plan42 text (s[0] == 'c' false); puts/fputs/%s of a char array printed a pointer object; a routine named like a Rexx built-in replaced it for the runtime; --compatibility called a top-level invoke native. New library preferred.c.bytes and preferred.c.text; strcmp compared with 0 lifts.",
+ "instruction": "Tom Dyer, 24 Dec 2026 21:21: Continue (strcmp, comma operator, assignment in expressions; strcmp done, the other two proposed for dev29).",
+ "decided": [
+  "eq, neq, lt, lte, gt, gte have Python's meaning on every target. Rexx: a text literal on either side compares strictly; a number literal uses Rexx's numeric comparison; otherwise p42_cmp at run time (numbers by value, other strings strictly, other objects by their own operators).",
+  "A C string is a list of char codes (signed, as for gcc on x86-64) ending in 0; a char pointer is a pointer into it. preferred.c.bytes(text): a string literal used as a value. preferred.c.text(p): the text a char pointer or array points at (fails loudly without a 0 or with bytes that are not UTF-8). python3 and ooRexx carry both; Classic Rexx, C and Bash refuse.",
+  "c2plan42 0.12: literal used as a pointer -> preferred.c.bytes; char array from a literal -> char codes padded to the array's size; puts, fputs, %s -> preferred.c.text; strcmp compared with 0 (six ways, either side) and as a truth value -> text comparison; other strcmp raw.",
+  "Rexx: a program name equal to a Rexx built-in function name gets _ added everywhere.",
+  "--compatibility for python3, ooRexx and Classic Rexx runs the target's compile; a loud failure it emits makes the spec not deliverable."
+ ],
+ "faults_fixed": [
+  "Rexx: \" a\" == \"a\", \"1.0\" == \"1\" true; \"10\" < \"9\" (texts) false.",
+  "c2plan42: string literal used as a pointer was text (s[0] the text \"c\").",
+  "c2plan42: char a[8] = \"ab\" was text (a[1] == 'b' false; writing a[0] failed).",
+  "c2plan42: puts/fputs/%s of a char array printed the pointer object.",
+  "Rexx: a routine named length replaced the built-in length for the runtime.",
+  "--compatibility: a top-level invoke was native."
+ ],
+ "measured": {
+  "c_strings_fixture": "tests/frontend/c_strings.c: python3 and ooRexx equal to gcc (stdout and exit status); Classic Rexx refuses",
+  "c_witness_defined_cases": "0 faults (unchanged; the corpus has no strings)",
+  "c_harvest": {
+   "dev26": "18,049 raw of 64,091 (28.2%); 2,006 patterns (266 cross-project); strcmp 258",
+   "dev28": "17,943 raw of 64,231 (27.9%); 2,041 patterns (267 cross-project); strcmp 0; 1,736 of 8,024 samples carry C strings (text before)"
+  },
+  "unit_tests": {
+   "dev27": 249,
+   "dev28": 256
+  },
+  "autobuild": "run 20261224T221633Z-b1f4c1b249ca-224e7fff: PASS, 5 of 5 tests (256 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "Comma operator (236 raw) and assignment or ++ inside an expression to a place that is not a local scalar (225, 148): proposed for dev29.",
+  "Rexx: two variables holding number-like texts still compare as numbers (Rexx cannot tell the text \"1\" from the number 1).",
+  "__FILE__ and the undefined-behaviour options: Tom's call."
+ ],
+ "invariants": [
+  "One spec has one meaning on every target; a target that cannot carry it refuses.",
+  "A value is taken from the compiler's own evaluation, not from source text, wherever the compiler offers it.",
+  "A status that says deliverable must hold for the program the target emits."
+ ],
+ "related": [
+  "plan42.compatibility-dev27",
+  "plan42.c-literals-dev26",
+  "plan42.spec-1-9",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "e287a155c11813327406cb4bf64cf0163e02f353cc9cd3df533b5b01f925a54f"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/docs/PLAN42_SPEC_1_10_DEV28.md",
+   "sha256": "4d9d77a0fae192220112fa4c792365d0a3607dd3ff2ed5a9deb03e94811a0473"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/tools/c2plan42.py",
+   "sha256": "cd202527c5a2ee1dd656aab9fcc5f9d819df36d6106565dd36c29e3bb6d08746"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/tools/plan42c.py",
+   "sha256": "513fd59d0135b2bdd39328873c3f546c3759cfbd5352186638daeba8bb90980e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/tools/plan42_v14.py",
+   "sha256": "3aabfac017bab29ae064f0d33962f617f7b9f65602f29dee24d958a583c0dc17"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/tests/test_plan42_dev28.py",
+   "sha256": "f8f5613303b70c2c8e8d3e65a19ae0dd8e9c77a5a42c6ea47d8a9f3eb59afb47"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev28/tests/frontend/c_strings.c",
+   "sha256": "007b019e64f90348a0d5dee8a558c962d37b96285467a9531c0c62f1d73084c9"
+  }
+ ]
+}
