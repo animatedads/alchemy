@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.database",
+ "sphere": "as400-platform",
+ "version": "0.1-dev88",
+ "title": "Files are the database",
+ "section": "architecture",
+ "summary": "A physical file is a table of its library's schema. SQL and a program's READ and CHAIN see the same rows. A record goes to a program as EBCDIC, zoned, packed and binary bytes and comes back only if the table can hold it exactly.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "One library, one database root, one schema",
+  "Bytes that are no text or no number are refused, not changed",
+  "A row that a program did not touch keeps its stored value",
+  "NoSQLServer 0.92-dev1 refuses rows for CHAR(n) columns, so tables here are made with VARCHAR(n); UPDATE SET X = X + 1 fails there",
+  "What stands in quotes is stored as it is, blanks and tabs too (As400Db2). Up to dev30 two blanks became one"
+ ],
+ "procedure": [
+  "CRTPF from DDS or RCDLEN",
+  "RUNSQL SQL('CREATE TABLE LIB/NAME (...)') makes a *FILE too"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev88/src/As400Database.cls",
+   "sha256": "ad39a2586afe2c730c8d64f1caa63aa267180e1875e9ad54129529292a38f735",
+   "claim": "files, records, SQL names"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
