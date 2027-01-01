@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.rules",
+ "version": "0.12",
+ "sphere": "notnotes-oodialog",
+ "title": "Rules in notNotes: the names a rule may use, the three kinds, and the traps",
+ "summary": "Rules are FEEL/1.5-profile2 of oorexx_business_rules 0.1-dev13, whose paths are numbers only. NotNotesRuleBook~namesFor gives every form its names: Field for a number, a computed field, a date (days) or a yes-or-no (1 or 0); Field.Choice_words, 1 when that choice is made; Field.given, 1 when it is filled in; Reference.Field for the document pointed at; today. NotNotesFacts answers them, a method for each. Kinds: COMPUTE fills a computed field (before the checks), CHECK refuses the save with its message, APPROVAL makes the document wait. A check that needs an empty field is passed over; an approval that does is asked for. A condition a person asks for (Amount > 1000) is a rule too, tried with NotNotesRuleBook~try.",
+ "authority": "project-artifact",
+ "invariants": [
+  "No rule is evaluated here: the engine decides.",
+  "A field cannot have a name that a document already answers (Supplier, Items, Revision): badFieldName refuses it, because views send the name as a message.",
+  "Text cannot be compared: the profile has no text paths."
+ ],
+ "procedure": [
+  "A new kind of field: TYPES in NotNotesFieldDesign, namesFor and NotNotesFacts~answer, prepare in the workspace, and the field and document dialogs."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "ce5ad9322304b0c5f385aca493c910a7437a4992cf867fa1f56e49d996d8e3d0",
+   "member": "src/NotNotesRules.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev15",
+   "sha256": "38545178ce87ac176a6fe9840e7c0427067c0b1ecf0027bdf0f0e701825b6755",
+   "member": "tests/t06_design.rex",
+   "claim": "53 checks."
+  }
+ ]
+}
