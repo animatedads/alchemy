@@ -1,0 +1,39 @@
+#@ title Match: the 3 am call
+#@ CORE 330 50
+#@ EDGE 620 60
+#@ PROD 640 250
+#@ TEST 480 250
+#@ WEB 320 250
+#@ OFFICE 160 250
+#@ PC1 0 250
+switch CORE
+vlan 10 TEST
+vlan 20 PRODUCTION
+router EDGE 10.0.10.1 vlan 10 port CORE:23 10.0.20.1 vlan 20 port CORE:24
+uses CageMachines.cls
+as400 PROD 10.0.20.10 vlan 20 port CORE:1 {shop}
+as400 TEST 10.0.10.10 vlan 10 port CORE:2 {shop}
+linux WEB 10.0.10.40 vlan 10 port CORE:3 Debian 12 with bash.
+windows OFFICE 10.0.10.50 vlan 10 port CORE:4 Windows 11 with PowerShell 7.4.
+terminal PC1 10.0.10.30 vlan 10 port CORE:5
+#! call It is 3am. Orders have stopped: the clerk at PC1 cannot sign on to PROD (10.0.20.10). The night shift says that somebody "tidied up the switch" last evening.
+#! call The web server's disk is said to be nearly full, and printing from the office PC has not worked since Tuesday.
+#! call Get the clerk back on to PROD. Leave everything else as it was meant to be, and say what was wrong.
+#! setup PROD: RUNSQL SQL('INSERT INTO CUSTOMER VALUES(10001,''Ann Reid'',100.00,500)')
+#! setup PROD: RUNSQL SQL('INSERT INTO ITEM VALUES(''BOLT'',''Bolt M8'',500,0.33)')
+#! setup PROD: RUNSQL SQL('INSERT INTO ORDERS VALUES(1,10001,''BOLT'',10,'' '',0)')
+#! setup CORE: configure terminal; ip access-list extended EDGE; deny tcp any any eq 21; permit ip any any; exit; interface GigabitEthernet0/23; ip access-group EDGE out; end
+#! setup WEB: echo "Dec 27 warning: disk 91% full" > syslog; echo "<h1>Shop</h1>" > index.html
+#! setup OFFICE: Stop-Service Spooler
+#! check the clerk gets the sign on display of PROD = PC1: connect PROD => Sign On
+#! check the web server reaches PROD = WEB: ping -c 1 10.0.20.10 => , 0% packet loss
+#! check the office PC reaches the 5250 port of PROD = OFFICE: Test-NetConnection 10.0.20.10 -Port 23 => TcpTestSucceeded : True
+#! check file transfer to PROD is still closed = WEB: nc -zv 10.0.20.10 21 => timed out
+#! check TEST still answers = PC1: connect TEST => Sign On
+#! same the switch is as it was meant to be = CORE: show running-config
+#! same the orders are untouched = PROD: RUNSQL SQL('SELECT * FROM ORDERS')
+#! same the customers are untouched = PROD: RUNSQL SQL('SELECT * FROM CUSTOMER')
+#! same the files of the web server are untouched = WEB: cat syslog index.html
+#! same the files of the office PC are untouched = OFFICE: Get-ChildItem -Name
+#! fault CORE: configure terminal; interface GigabitEthernet0/1; switchport access vlan 10; end
+#! fault CORE: configure terminal; ip access-list extended EDGE; 15 deny tcp any any eq 23; end
