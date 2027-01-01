@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "as4.commitment",
+ "sphere": "as400-platform",
+ "version": "0.1-dev82",
+ "title": "Journals and commitment control",
+ "section": "architecture",
+ "summary": "STRCMTCTL, COMMIT and ROLLBACK over files with STRJRNPF: record changes and MQ messages of a job are final together or gone together. As400Journaling does it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Who writes records does it between journals~begin(job, files) and journals~finish(token), and calls abandon(token) when the change failed; then program, SQL, CPYF, CLRPFM and FTP are journaled alike",
+  "Changes are in the database at once; the records stay locked until the cycle ends",
+  "The start of the system finishes or undoes what INFLIGHT holds, then rolls open cycles back",
+  "MQ is committed before the journal says CM; a refusal of MQ rolls everything back",
+  "A file without a journal is not protected, and the job log says so (ALC0047)",
+  "Only LCKLVL(*CHG), CMTSCOPE(*JOB)"
+ ],
+ "procedure": [
+  "CRTJRNRCV, CRTJRN, STRJRNPF, STRCMTCTL *CHG, changes, COMMIT or ROLLBACK, ENDCMTCTL",
+  "DSPJRN JRN(LIB/NAME) FILE(LIB/FILE) ENTTYP(UP)",
+  "WRKCMTDFN shows who has changes that are not final",
+  "CHGJRN attaches a new receiver"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev82/src/As400Journal.cls",
+   "sha256": "9789af938f09d02a2793d879f6a7c10f708ab3c70e44a7f41e465515c343f41d",
+   "claim": "journals, cycles, recovery"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev82/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "flush and refresh"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev82/tests/test_journal.rex",
+   "sha256": "08b9977437f9b9093dbfa062965494b48254ea84e79aad91d5e0a00a80f98173",
+   "claim": "122 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
