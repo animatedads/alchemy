@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.app",
+ "version": "0.38",
+ "sphere": "oorexx-android",
+ "title": "The app: host, threads, image, screen, scripts, ADDRESS ANDROID",
+ "summary": "Three layers. native/orxhost.cpp is the host with no Java in it: orxhost_prepare(filesDir) makes the files folder the interpreter's home (current directory, HOME, TMPDIR, REXX_PATH with scripts/ added), orxhost_run(program, io, result) creates an interpreter, runs the program and ends the interpreter, orxhost_halt() raises HALT. SAY, trace and error text go out and PULL comes in through the RXSIO exit (DIRECT_EXITS); ADDRESS ANDROID is a direct command environment that hands the command text to the host and raises FAILURE when the host answers a negative code; the reply text is in ANDROID.REPLY. native/orxhost_jni.cpp is the Java face: JNI_OnLoad registers nativePrepare, nativeRun and nativeHalt by hand on com.rasenfalcon.oorexx.RexxHost and looks up onOutput, onInput and onCommand, so a mismatch stops the load with the reason in logcat; text crosses as bytes; a Rexx-made thread that reaches the exit is attached to the Java VM and detached when it ends. java/: RexxHost runs one program at a time on a thread with a 16 MB stack; Assets unpacks assets/rexx into files/rexx and builds rexx.img there by running ooRexx's rexximage, shipped as lib/ABI/librexximage.so, from the native library folder (so no image crosses processor types, and android:extractNativeLibs is true); MainActivity is an ordinary screen made in code (action bar, scrolling text, input line, Send) with menu items Halt, Open script, Scripts, Self-test, Clear, Restart. The image is found because the current directory is files/rexx: ooRexx looks beside librexx, then in the current directory, then on PATH. The first program is assets/rexx/console.rex, which runs each line with INTERPRET in a routine that shares the main variables, traps SYNTAX and HALT, keeps RESULT from line to line, and says 'prompt console' to ADDRESS ANDROID before its own PULL so the app can tell the console's prompt from a program's PULL. Open script copies the chosen file to files/rexx/scripts and types call 'path' into the console, so a script runs inside the console's session. ADDRESS ANDROID commands in 0.1-dev3: toast TEXT, title TEXT, and prompt console (the console's own).",
+ "authority": "project-artifact",
+ "invariants": [
+  "The main (UI) thread never waits on Rexx. Rexx threads hand text to the screen through a Handler.",
+  "One program at a time. A script is run by the console calling it, not by a second interpreter.",
+  "Design rule (Tom Dyer, 30 Dec 2026): the console is always there. Each display (ooDialog's dialogs now, Wire later) is a tab beside the console, and none of them takes the screen away from it.",
+  "A Java native method and its C++ function are tied by the RegisterNatives table, not by name mangling; tools/audit_apk.rex checks the table against the dex file.",
+  "Native libraries in the APK have plain lib*.so names, every LOAD segment aligned to 16 KB, and are stored uncompressed and zip-aligned to 16 KB.",
+  "The debug keystore is not in git. An APK signed with another key cannot be installed over one signed with this session's key: uninstall first."
+ ],
+ "procedure": [
+  "Build the host per ABI: tools/build-native.sh ABI OOREXX_BUILD_DIR OUT_DIR.",
+  "Build the APK without Gradle: tools/build-apk.sh OUT.apk (aapt2, javac, d8, zipalign -P 16, apksigner).",
+  "Audit it: rexx tools/audit_apk.rex APK [READELF [DEXDUMP]]; the exit code is the number of failures."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "4decef7eb3552360faac05a810e50fb9d5713afb5d88c758fb0c4c827c400f5a",
+   "member": "native/orxhost.cpp",
+   "claim": "The host and the ANDROID command environment."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "a8a38fa1cfa88a629676a36fdbc110350ba8cb69568d763df5cd6c2af7c80188",
+   "member": "native/orxhost_jni.cpp",
+   "claim": "RegisterNatives and the callbacks."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "25a68c288a30fb3641a6ca14042cd96e5a4ad4710b0de1b6d726145f0a0d5cee",
+   "member": "java/com/rasenfalcon/oorexx/Assets.java",
+   "claim": "Unpacking and the image built on the device."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "8e471848d1cbe7b2ab9b7f12933bd887b9bef1aa32b926abbf7d56dd991bb6ce",
+   "member": "java/com/rasenfalcon/oorexx/MainActivity.java",
+   "claim": "The screen, scripts and the menu."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "afa0c212a029f3d18dc94a4cb18da3de2c404eae4dd57c0257a8f9d0b8572e7d",
+   "member": "assets/rexx/console.rex",
+   "claim": "The console."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev58",
+   "sha256": "0d435af7f7800198891003551efd1b50314e5297733684fbf83ae9b585e3b3fc",
+   "member": "tools/audit_apk.rex",
+   "claim": "The static audit."
+  }
+ ]
+}
