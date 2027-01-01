@@ -1,0 +1,6 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# flavour: f */
+ P: PROC OPTIONS(MAIN);
+ %DCL N FIXED; %DO WHILE(N < 2); %N = N + 1; %END;
+ PUT LIST('NO');
+ END P;
