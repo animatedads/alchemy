@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "oorexx-android.testing",
+ "version": "0.29",
+ "sphere": "oorexx-android",
+ "title": "How it is tested without a phone, the results, and what only a phone can show",
+ "summary": "Method: Android's real C library, linker and shell are taken out of Google's API 28 x86_64 system image (system.img, a GPT disk with one ext4 partition, read with debugfs) and placed at /system on an x86_64 Linux machine. An x86_64 Android build of ooRexx then runs there as an ordinary process, because the kernel is Linux in both cases. This tests the C library differences, which is where the port's risks were; it does not test arm64, ART or the screen. Results on 30 Dec 2026: the ooRexx test suite (github.com/ooRexx/test) ran 26,770 tests on the Android build with 109 failures; the Linux reference build beside it ran 27,186 with 15; 14 failures are common. Of the 95 Android-only failures about 90 are tests in which a second process shares queues, registrations or macros through the rxapi daemon (ProcessInvocation 54, ProcessRexxStart 20, rxqueue 8, rxsubcom 5, and single tests in RexxQueue, Macrospace and RexxContext), which is the design; 4 are socket tests (abstract Unix socket names, multicast loopback, a datagram socket without a path) and 1 expects .RexxInfo~platform to equal uname's name. Those 5 are not investigated. 19 test groups did not run because the framework selects groups by platform name and does not know ANDROID. tests/hosttest.cpp drives the app's host without Java: output and input through the exit, a Rexx-made thread, a syntax error, Halt, a second run in one process, the image built in place, the console calling a script, RESULT kept, ADDRESS ANDROID. assets/rexx/selftest.rex: 29 checks through the host on Android's C library, 27 on Linux (the two ADDRESS ANDROID checks skipped). tools/audit_apk.rex: 233 checks on the APK. On a phone (0.1-dev1, Tom Dyer, 30 Dec 2026): install, first launch, image built on the device, SAY, PULL, a host command with RC 127, Halt, rotation. Not yet seen on a phone: anything new in 0.1-dev2 and 0.1-dev3 (Open script, Scripts, the self-test, the font, the prompts, ADDRESS ANDROID).",
+ "authority": "project-artifact",
+ "invariants": [
+  "Say which of the three a result comes from: a phone, Android's C library on a PC, or the Linux reference.",
+  "Run the package's tests in the order Autobuild will, stopping at the first failure, before submitting. 0.1-dev2 was submitted with a failing self-test because the command chain did not stop.",
+  "Linux keeps a named semaphore after its last close (/dev/shm/sem.NAME); a test that creates one by a fixed name must open and reset a name left behind."
+ ],
+ "procedure": [
+  "Reference build: cmake and ninja on the unpatched or patched tree with gcc.",
+  "Android x86_64 build: ABI=x86_64 tools/configure-oorexx.sh DIR, then ninja with LD_LIBRARY_PATH set to DIR/lib so the image step can run.",
+  "Test suite: tests/run-ootest.sh host and tests/run-ootest.sh and, then compare the two logs.",
+  "On a phone: install the APK, open the menu, choose Self-test, and read the SELFTEST line."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_android_v0.1-dev49",
+   "sha256": "5a86fda4f052dddc7f18900594eaacd66e4afca0d75db28c1a6165652de44db1",
+   "member": "README.md",
+   "claim": "The figures."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev49",
+   "sha256": "a2ba27769706df307e81dc2da495a32d595fecaad6885ae66e17c5cdc1c3f3bc",
+   "member": "tests/hosttest.cpp",
+   "claim": "The host driven without Java."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev49",
+   "sha256": "bffbacd931c869a85970a8c7190db3154b6718f78c62a3c2640eb35eff79006a",
+   "member": "tests/run-ootest.sh",
+   "claim": "The test-suite runner."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev49",
+   "sha256": "518c307e2586e17a1ceed23f4a045be629f478cef670b437036e8c0b08052490",
+   "member": "assets/rexx/selftest.rex",
+   "claim": "The self-test."
+  },
+  {
+   "artifact": "oorexx_android_v0.1-dev49",
+   "sha256": "ce6111082f41a0cc55623fcab75b048cacc88b6616c4c4cc874a5c73ec2b9311",
+   "member": "tests/audit-0.1-dev29.txt",
+   "claim": "The audit's lines for 0.1-dev29."
+  }
+ ]
+}
