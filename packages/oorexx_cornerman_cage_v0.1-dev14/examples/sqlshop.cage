@@ -1,0 +1,12 @@
+#@ title An office with a SQL Server
+#@ CORE 330 50
+#@ SQL1 560 240
+#@ OFFICE 120 240
+#@ WEB 340 260
+switch CORE
+vlan 10 OFFICE
+uses CageMachines.cls
+uses CageMsSqlServer.cls
+mssql SQL1 10.0.10.30 vlan 10 port 1
+windows OFFICE 10.0.10.50 vlan 10 port 2 Windows 11 with PowerShell 7.4.
+linux WEB 10.0.10.40 vlan 10 port 3 Debian 12 with bash.

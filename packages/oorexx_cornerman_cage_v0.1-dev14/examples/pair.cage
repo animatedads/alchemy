@@ -1,0 +1,15 @@
+#@ title An AS/400 that has a partner
+#@ LEFT 200 60
+#@ RIGHT 560 60
+#@ NODEA 120 270
+#@ NODEB 480 270
+#@ CLERK 700 270
+switch LEFT
+switch RIGHT
+vlan 10 SHOP
+cable LEFT:24 RIGHT:24
+as400 NODEA 10.0.10.11 vlan 10 port LEFT:1
+as400 NODEB 10.0.10.12 vlan 10 port RIGHT:1
+terminal CLERK 10.0.10.30 vlan 10 port RIGHT:5
+pair NODEA NODEB 10.0.10.100 SHOPHA
+user CLERK1 NODEA NODEB
