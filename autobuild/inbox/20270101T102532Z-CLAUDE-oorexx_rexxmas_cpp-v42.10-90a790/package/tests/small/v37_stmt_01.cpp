@@ -1,0 +1,2 @@
+ int f(){ return 3; } int v = 5; int* g(){ return &v; } int h(){ static int n = 2; return n--; }
+int main(){ if(int x = f(); x > 2) std::cout<<x; else std::cout<<-x; if(auto p = g(); !p) std::cout<<"n"; else if(*p > 1) std::cout<<*p; switch(int k = f(); k){ case 3: std::cout<<"t"; break; default: std::cout<<"d"; } for(int n = 2; auto x : {1, 2}) std::cout<<x * n; if(auto [a, b] = std::pair(1, 2); a < b) std::cout<<a + b; while(int z = h()) std::cout<<z; return 0; }

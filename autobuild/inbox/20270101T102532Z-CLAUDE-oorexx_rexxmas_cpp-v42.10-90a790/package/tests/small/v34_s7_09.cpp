@@ -1,0 +1,1 @@
+int main(){ try{ try{ throw std::logic_error("a"); }catch(...){ std::cout<<"r"; throw; } }catch(const std::logic_error& e){ std::cout<<e.what(); } auto f=[](int n){ if(n<0) throw std::invalid_argument("neg "+std::to_string(n)); return n; }; try{ f(-2); }catch(std::invalid_argument& e){ std::cout<<e.what(); } return 0; }

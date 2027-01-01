@@ -1,0 +1,2 @@
+ struct Order { int a; int b; int c; Order() : c(1), b(a + 1), a(5) { c = a + b; } }; struct Base { std::string log; Base() { log += "B"; init(); } virtual void init() { log += "b"; } virtual ~Base() = default; }; struct Member { Member(std::string& l) { l += "M"; } }; struct Derived : Base { Member m; Derived() : m(log) { log += "D"; init(); } void init() override { log += "d"; } };
+int main(){ Order o; std::cout << o.c << o.a << o.b << '\n'; Derived d; std::cout << d.log << '\n'; return 0; }

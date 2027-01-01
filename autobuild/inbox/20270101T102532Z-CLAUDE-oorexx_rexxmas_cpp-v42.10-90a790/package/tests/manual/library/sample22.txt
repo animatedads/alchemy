@@ -1,0 +1,18 @@
+std::stringstream s("12 34 x"); int a,b; s>>a>>b; std::cout<<a+b<<s.good()<<s.fail(); int c; s>>c; std::cout<<s.fail()<<c;
+std::istringstream in("a,b,,c"); std::string t; while(std::getline(in,t,',')) std::cout<<'['<<t<<']';
+std::ostringstream o; o<<std::hex<<255<<' '<<std::oct<<8<<std::dec<<' '<<std::showbase<<std::hex<<255; std::cout<<o.str();
+std::cout<<std::setw(6)<<std::setfill('*')<<std::left<<42<<'|'<<std::right<<std::setw(5)<<"ab"<<'|';
+std::cout<<std::fixed<<std::setprecision(3)<<3.14159<<' '<<std::scientific<<1234.5<<' '<<std::defaultfloat<<0.1;
+std::cout<<std::boolalpha<<true<<' '<<false<<std::noboolalpha<<' '<<true;
+std::string s="Hello, World"; std::cout<<s.find("o")<<' '<<s.rfind('o')<<' '<<s.substr(7)<<' '<<s.find_first_of("lW")<<' '<<s.find_last_not_of("d")<<' '<<(s.find("zz")==std::string::npos);
+std::string s="abc"; s.insert(1,"XY"); s.erase(0,1); s.replace(0,2,"__"); std::cout<<s<<s.size()<<s.compare("zz")<<s.starts_with("_")<<s.ends_with('c');
+std::cout<<std::stoi("  42abc")<<std::stod("2.5e1")<<std::stol("-7")<<std::to_string(3.5)<<std::to_string(-4);
+char b[32]; std::snprintf(b,sizeof b,"%05d|%-6.2f|%x %c %s %%",42,3.14159,255,'z',"ok"); std::puts(b);
+std::printf("%+d %08.3f %10.4s| %lu %lld %zu",5,-3.5,"abcdefg",7UL,123456789012LL,sizeof(int));
+std::string_view v="  trim  "; v.remove_prefix(2); v.remove_suffix(2); std::cout<<v<<v.size()<<v.substr(1,2);
+char b[16]; auto r=std::to_chars(b,b+16,255,16); std::cout<<std::string(b,r.ptr);
+std::stringstream s; s<<1<<' '<<2.5<<" w"; int i; double d; std::string w; s>>i>>d>>w; std::cout<<i<<d<<w<<s.eof();
+std::cout<<std::format("{:>6}|{:<6}|{:^6}|{:06.2f}|{:+}|{:#x}|{:b}",1,"a",'c',3.14159,5,255,5);
+std::cin.tie(nullptr); std::ios::sync_with_stdio(false); std::cout<<'a'<<std::endl<<std::flush<<std::ends;
+std::cout<<std::quoted("a \"b\"");
+int w=5; std::cout<<std::format("{:{}}|{:.{}f}",7,w,2.0/3,3);

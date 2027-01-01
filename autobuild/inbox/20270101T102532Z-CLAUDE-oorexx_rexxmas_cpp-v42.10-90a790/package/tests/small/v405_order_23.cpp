@@ -1,0 +1,2 @@
+ struct T { int n; T(int x = 0) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { o.n = -1; std::cout << "M" << n << " "; } ~T() { std::cout << "d" << n << " "; } }; int two(T a, T b) { return a.n * 10 + b.n; } int refs(const T& a, const T& b) { return a.n * 10 + b.n; } int id(int x) { std::cout << "i" << x << " "; return x; } struct P { T a, b; P(T x, T y) : a(std::move(x)), b(std::move(y)) {} };
+int main(){ std::cout << two(T(1), T(2)) << "| "; return 0; }

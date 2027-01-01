@@ -1,0 +1,2 @@
+ #include <string_view>
+int main(){ std::string_view sv = "  hello world  "; sv.remove_prefix(2); sv.remove_suffix(2); auto sp = sv.find(' '); std::string_view a = sv.substr(0, sp), b = sv.substr(sp + 1); std::cout << a << '|' << b << '|' << sv.size() << sv.starts_with("he") << sv.ends_with('d') << (a < b) << a.compare(b) << sv.rfind('o') << sv.find_first_of("ow") << std::string(b).append("!") << sv.data()[0] << (sv == "hello world") << '\n'; return 0; }
