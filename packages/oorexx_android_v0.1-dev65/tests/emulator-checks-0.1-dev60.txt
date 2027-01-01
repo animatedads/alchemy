@@ -1,0 +1,196 @@
+===== oodbarcheck
+PROGRAM ERROR SYNTAX Deadlock detected on a guarded method. line 218
+----- ended oodbarcheck
+
+===== oodbmpcheck
+PASS  the picture replaces the text
+PASS  the first button shows its picture: face.bmp center 0 0
+PASS  STRETCH fits it to the button: face.bmp fit 0 0
+PASS  disabled, it shows the disabled picture: off.bmp center 0 0
+PASS  enabled again, the normal one: face.bmp center 0 0
+PASS  the bar has two buttons: 2
+PASS  the first shows the first picture: face.bmp 0 0 center
+PASS  the second the second: off.bmp 0 0 center
+PASS  the first list row has the second picture, the next none: off.bmp|
+PASS  the tree item made with a picture has it: |face.bmp
+PASS  selected, it shows its selected picture: |off.bmp
+PASS  the dialog ended with OK
+
+OODBMPCHECK 12 passed, 0 failed
+----- ended oodbmpcheck
+
+pressed OK
+===== oodcalcheck
+PASS  it starts on today
+PASS  the date set is the date read: 2026-11-14
+PASS  the view shows it: 11/14/2026
+PASS  the week starts on Sunday until set
+PASS  and on Monday when set
+PASS  the month shown is November 2026
+PASS  with the days around it: 26 October to 6 December
+FAIL  a day picked in Android's dialog is the date: 2026-11-14
+FAIL  the program was told: 
+FAIL  a range moves the date inside it: 2026-12-01
+FAIL  a day picked outside the range changes nothing: 2026-12-01
+PASS  the dialog ended with OK
+
+OODCALCHECK 8 passed, 4 failed
+----- ended oodcalcheck
+
+===== ooddragcheck
+PASS  the row at a point: 1
+PASS  a row is picked up, dragged and dropped: down 1 1 1 move up dropped
+PASS  it went to the other list-view: two
+PASS  let go where it was, it is no drag: down 1 0 1 up
+PASS  a touch still chooses a row, and is no mouse: 0
+PASS  the dialog ended with OK
+
+OODDRAGCHECK 6 passed, 0 failed
+----- ended ooddragcheck
+
+===== oodfocuscheck
+PASS  a new dialog has its focus on the first control: edit+
+PASS  a touch in it then says nothing: 
+PASS  the button takes it from the edit box: edit-,one+
+PASS  a second touch says nothing: 
+PASS  back to the edit box, which kept Android's focus: one-,edit+
+PASS  the second column's title, numbered from 0: edit-,column 1
+PASS  the dialog ended with OK
+
+OODFOCUSCHECK 7 passed, 0 failed
+----- ended oodfocuscheck
+
+===== oodgdicheck
+PASS  the owner-drawn button has a drawing layer
+PASS  ooDialog asked the draw method (1)
+FAIL  the layer was told the density and made transparent
+FAIL  a line with its pen
+FAIL  a rectangle, filled and outlined
+FAIL  a whole pie is a filled oval
+FAIL  an arc from 3 to 12 o'clock goes counter-clockwise
+FAIL  a text, transparent
+FAIL  a dialog with sizing rules fills the screen (411.4 681.7)
+PASS  the canvas followed the dialog (390 585)
+PASS  the scroll bar kept under it, as wide
+PASS  the OK button kept to the corner
+PASS  ooDialog sees the canvas's new size (390 585)
+FAIL  a stroke is the left button, a long press the right (down 23 34 move 57 69 up 57 69 right 114 57)
+FAIL  a straight run of 30 points is one move to its end (down 11 11 move 114 80 up 114 80)
+FAIL  a circle of 72 waiting moves keeps its shape in fewer (17 moves)
+FAIL  the scroll bar sends track, position and end (sb 5 118 sb 4 118 sb 8 0)
+PASS  its position stays the program's (50)
+FAIL  the bar was drawn
+PASS  the dialog ended with OK
+
+OODGDICHECK 8 passed, 12 failed
+----- ended oodgdicheck
+
+===== oodinnercheck
+PASS  the owner is still the top dialog
+PASS  three dialogs are open: 3
+FAIL  the drive broke: SYNTAX  Android: view.get: view.get does not know rule.parent.
+PASS  the dialog ended with OK
+
+OODINNERCHECK 3 passed, 1 failed
+----- ended oodinnercheck
+
+===== oodlongcheck
+PASS  a row gives its info tip: tip 1
+PASS  and is the chosen row: 1
+PASS  a row asks for the context menu: context 1 1
+FAIL  so does a tree item, chosen first: 
+PASS  the dialog ended with OK
+
+OODLONGCHECK 4 passed, 1 failed
+----- ended oodlongcheck
+
+===== oodmulticheck
+PASS  it is a list of several
+PASS  two touched lines are chosen: 1 3
+PASS  the program was told twice: 2
+PASS  a second touch takes a line out: 3
+PASS  the mark moves with its line: 2
+PASS  all cleared: 
+PASS  the dialog ended with OK
+
+OODMULTICHECK 7 passed, 0 failed
+----- ended oodmulticheck
+
+===== oodopscheck
+PASS  sorted rows: apple banana cherry
+PASS  the second title sits right of the first: 1 140 0 280 32
+PASS  the child at a point of the track bar: 102
+PASS  no child in the corner: 0
+PASS  the track bar let go: position,end
+PASS  the dialog ended with OK
+
+OODOPSCHECK 6 passed, 0 failed
+----- ended oodopscheck
+
+===== oodpictcheck
+PASS  a button has its picture over its words: pict.bmp 0 0 top
+PASS  one without words has it in the middle: pict.bmp 0 0 center
+PASS  disabled, its fourth picture: pictoff.bmp 0 0 top
+PASS  the first title has a picture, the second none: pict.bmp 0 0 left 
+FAIL  the drive broke: SYNTAX  Android: view.get: view.get does not know rule.colors.
+FAIL  the dialog ended with OK: 2
+
+OODPICTCHECK 4 passed, 2 failed
+----- ended oodpictcheck
+
+===== oodrebarcheck
+PASS  a re-bar is made
+PASS  two bands are in: 2
+PASS  a band is read back
+PASS  with its words whole: Find "it"
+PASS  two rows: 2
+PASS  the bar is as tall as its bands: 74
+PASS  the first band's control is in the band: 61.1 2.0 284.9 33.2
+PASS  a band is moved up
+PASS  a hidden band takes no row: 1
+PASS  a band is deleted: 1
+PASS  bands that fit share a row: 1
+PASS  the dialog ended with OK
+
+OODREBARCHECK 12 passed, 0 failed
+----- ended oodrebarcheck
+
+===== oodrescheck
+PASS  the dialog is read from the file
+PROGRAM ERROR SYNTAX WinResources: cannot open /data/data/com.rasenfalcon.oorexx/files/rexx/toolbar.res. line 150
+----- ended oodrescheck
+
+===== oodrevealcheck
+PASS  the dialog shown is the active one:  ACTIVE
+FAIL  the drive broke: SYNTAX  Android: view.get: view.get does not know rule.reveal.
+FAIL  the dialog ended with OK
+
+OODREVEALCHECK 1 passed, 2 failed
+----- ended oodrevealcheck
+
+===== oodtextcheck
+FAIL  the drive broke: SYNTAX  Android: view.get: view.get does not know rule.password.
+FAIL  the dialog ended with OK
+
+OODTEXTCHECK 0 passed, 2 failed
+----- ended oodtextcheck
+
+===== oodviewcheck
+PASS  a report has its titles above the first row: REPORT 29
+PASS  the program changes the view: ICON
+FAIL  the icon view has no titles: 1
+PASS  the other columns are kept: 20
+PASS  a touch still chooses the right row: 1
+PASS  a list-view made as LIST is one
+FAIL  NOHEADER shows no titles
+PASS  the button is found at its place
+PASS  the dialog at its title
+PASS  nothing off the screen
+PASS  the dialog ended with OK
+
+OODVIEWCHECK 9 passed, 2 failed
+----- ended oodviewcheck
+
+pressed YES
+
+ALLDONE
