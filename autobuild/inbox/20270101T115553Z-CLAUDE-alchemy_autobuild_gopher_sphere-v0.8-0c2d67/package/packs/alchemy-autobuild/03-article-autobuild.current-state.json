@@ -1,0 +1,48 @@
+{
+  "kind": "article",
+  "id": "autobuild.current-state",
+  "version": "0.8",
+  "sphere": "alchemy-autobuild",
+  "title": "Current state of autobuild (2027-01-01, 11:55 UTC)",
+  "summary": "The service on Tom's workstation runs v0.5.10 (started 1 Jan 2027, 11:48:30 UTC; bootstrap.sh --check printed PASS) and is building in three slots. It removed the stale maintenance.lock two seconds after it started (queue.log: maintenance-unlocked, packs 1346) and logged the three held-back submissions. Git then began its own housekeeping; at 11:55 that had not been seen to finish. A build cut off by the restart was started again by itself. tools/alchemy_submit.py on main can withdraw waiting submissions (autobuild.withdraw).",
+  "invariants": [
+    "A version is installed only when bootstrap.sh --check of that version prints PASS on the build host. Being on main is not being installed, and a written unit file is not a running service.",
+    "v0.5.10 loads v0.5.8, v0.5.7, v0.5.6, v0.5.4, v0.5.2, v0.5.1, v0.5, v0.4.2, v0.4.1, v0.4 and v0.3: all of these folders must be in the checkout the service runs from.",
+    "v0.5.3 (the Python gate) is not in that chain; joining them is the Architect's decision. v0.5.5 was withdrawn and v0.5.9 failed."
+  ],
+  "procedure": [
+    "To check the service: sh ~/alchemy-autobuild/repo/packages/alchemy_autobuild_v0.5.10/bootstrap.sh --check",
+    "To see whether Git's housekeeping ended: .git/objects/maintenance.lock in the service's checkout is gone and the pack count has fallen. Read only; nobody but the service works in that checkout.",
+    "An empty maintenance.lock that stays for hours with no Git process at work is the old fault again (autobuild.housekeeping)."
+  ],
+  "evidence": {
+    "category": "FIELD_OBSERVATION",
+    "scope": "queue.log and runner-state.json read 1 Jan 2027 11:55 UTC; the --check PASS line as pasted by the Architect. Seen: started 0.5.10, maintenance-unlocked, 3 held-back, slot builds with PASS results. Not seen: the end of Git's housekeeping."
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 28,
+      "line_end": 28,
+      "claim": "The newest version."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "568966bcf3fa3ead6eca33276c6cdfa8ec5db96810e0780858338dc16e4c05b5",
+      "member": "packages/alchemy_autobuild_v0.5.10/bootstrap.sh",
+      "line_start": 43,
+      "line_end": 43,
+      "claim": "The folders that v0.5.10 needs."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "5ac6351e01368498bd33968eba415cc0373a1bb18d3d6b72bf72cac71f059089",
+      "member": "packages/alchemy_autobuild_v0.5.10/README.md",
+      "line_start": 42,
+      "line_end": 48,
+      "claim": "How v0.5.10 is installed and checked."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "kind": "article",
+  "id": "autobuild.v06-specification",
+  "version": "0.7",
+  "sphere": "alchemy-autobuild",
+  "title": "Alchemy Autobuild v0.6 specification (proposal: nothing is built)",
+  "summary": "One flat program that does what the chain v0.3 to v0.5.10 does, with no version loading another and no patched module globals. This is a list of what it must keep, taken from each version's own description and test names on main. It is not approved and nothing is started. The older tests of v0.3 to v0.5.4 are not run against v0.5.10, so their behaviours have not been proven again on the current chain: v0.6 must run all of them.",
+  "invariants": [
+    "Since 0.3: A package with integration.json is tested by argv arrays with timeouts; the tree is published only on PASS, never over different content; unpacking refuses paths that escape. Proved by test_autobuild.py: test_argv_only, test_safe_extract, test_publish_tree_collision_protection, test_failed_tests_do_not_promote_source_tree.",
+    "Since 0.3: Git inbox: only a submission with ready.json and no receipt; it survives a restart; a bad one gets an ERROR receipt. Proved by test_autobuild.py: test_git_inbox_requires_ready_marker_and_skips_receipt, test_git_submission_is_durable_and_runs_after_restart, test_bad_git_submission_gets_persistent_error_receipt.",
+    "Since 0.4: Per-test environment, REXX_PATH, required exports, environment evidence in the result. Proved by test_env_contract.py (4).",
+    "Since 0.4.2: main is brought up to date from the named remote ref, fast-forward only. Proved by test_sync.py.",
+    "Since 0.5: Submission branches are read, never checked out or merged. Proved by test_branch_inbox.py (3).",
+    "Since 0.5.1: Every ZIP that arrives in Downloads after the start is processed once, oldest first; intake.log; --status; --list-pending runs nothing; git_intake. Proved by test_end_to_end.py (5).",
+    "Since 0.5.2: File modes survive unpacking. Proved by test_file_modes.py (4).",
+    "Since 0.5.4: The queue is read again before every submission; spheres first; what a test leaves running is ended and named. Proved by test_queue.py (14).",
+    "Since 0.5.6: Slots, rooms, a FAIL only from a run alone, dependency holds, one build per publish path, withdraw, disk room check. Proved by test_parallel.py (32).",
+    "Since 0.5.6: The installer also corrects systemd drop-ins, and --check passes only for the running version. Proved by test_bootstrap.py (7).",
+    "Since 0.5.7: One runner per root; a checkout left wrong puts itself right and keeps what was in the way; Git's own words in errors. Proved by test_one_runner.py (14).",
+    "Since 0.5.8: Crash damage is mended; a new clone is the last resort, at most once a day; every log line is printed; cut-off builds are named. Proved by test_mend.py (19).",
+    "Since 0.5.10: Added files are found with --no-renames; held_back; stale maintenance.lock removed; config written only when different; --status summary. Proved by test_v0510.py (10)."
+  ],
+  "procedure": [
+    "State file <root>/runner-state.json: what runs, waits and is held, now.",
+    "State file <root>/queue.log: one JSON line per event.",
+    "State file <root>/intake.log: one line per ZIP decision.",
+    "State file <root>/runner.lock: held while the runner lives; names its version.",
+    "State file <root>/publish.lock: one push at a time.",
+    "State file <root>/slots/N: job, state, outcome, checkout, staging, tmp, worker.log.",
+    "State file <root>/strays/<time>: what a repair took out. <root>/repo.broken-<time>: an old checkout.",
+    "State file <root>/config.json: Tom's. A model never edits it.",
+    "Needs: Linux with unprivileged user namespaces (rooms: own /tmp, /dev/shm, IPC, network) and mount.",
+    "Needs: flock, process groups and sessions, signals, a readable /proc (leftover processes, git at work).",
+    "Needs: systemd user units. Git 2.34 or later if proposal 2 is taken (git add --sparse).",
+    "Needs: Today Python 3.12 or later (os.unshare).",
+    "Needs: Estate parts to examine before writing any: oorexx_process, oorexx_logging and oorexx_queue_fabric (names found on main; their suitability is NOT checked). ALCHEMYTEST runs tests in a sandbox and has a sphere.",
+    "Question 1 for Tom: Language of v0.6? Recommended: ooRexx, with a small helper only for what ooRexx cannot call (unshare, mount). Check oorexx_process first.",
+    "Question 2 for Tom: Keep ZIP intake from Downloads? Recommended: Keep it unless queue.log shows that nobody has used it in a month.",
+    "Question 3 for Tom: Join the v0.5.3 Python gate? Recommended: Include it, switched off.",
+    "Question 4 for Tom: Go on committing every artifact ZIP to git? They are 4.9 GB and history is never rewritten. Recommended: Stop for new builds: keep the ZIP on the PC and its sha256 in the result. This changes what evidence is in git.",
+    "Question 5 for Tom: The three held-back submissions? Recommended: Drop them and the held_back key, unless ChatGPT asks for one.",
+    "Question 6 for Tom: Keep FAIL only from a run alone? Recommended: Yes."
+  ],
+  "evidence": {
+    "category": "DESIGN",
+    "scope": "Read from the module descriptions and test names on main. No test was run for this article. Nothing is built or approved."
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "fcb842936dbc22152390f9d5a51114bcb25a65d20faabc56ccb1c5e0231450f3",
+      "member": "packages/alchemy_autobuild_v0.5.4/alchemy_autobuild.py",
+      "line_start": 1,
+      "line_end": 30,
+      "claim": "What v0.5.4 says it does."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "edeae9d5054c598e83b96c37fd2caef4de8ac064bf55c2cbea9c2fff56d77d30",
+      "member": "packages/alchemy_autobuild_v0.5.6/alchemy_autobuild.py",
+      "line_start": 1,
+      "line_end": 53,
+      "claim": "What v0.5.6 says it does."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "4489b0646089c33ee2bb9303f3724fd226bc158c558a6fd269de3d38fad0d76c",
+      "member": "packages/alchemy_autobuild_v0.5.7/alchemy_autobuild.py",
+      "line_start": 1,
+      "line_end": 13,
+      "claim": "What v0.5.7 says it does."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "dd7e204a5a38f3960cf774aa1f6644bab197477e7ae012cae8916881520c5f53",
+      "member": "packages/alchemy_autobuild_v0.5.8/alchemy_autobuild.py",
+      "line_start": 1,
+      "line_end": 26,
+      "claim": "What v0.5.8 says it does."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "sha256": "016d3713d2de5f3fedf2a9eadef2d40362815c0c8e8f26a894e7d8eb4f7a4245",
+      "member": "packages/alchemy_autobuild_v0.5.10/alchemy_autobuild.py",
+      "line_start": 1,
+      "line_end": 13,
+      "claim": "What v0.5.10 says it does."
+    }
+  ]
+}
