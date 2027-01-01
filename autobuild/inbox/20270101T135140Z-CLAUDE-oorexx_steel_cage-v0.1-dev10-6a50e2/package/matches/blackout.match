@@ -1,0 +1,15 @@
+# The blackout. Architecture: Tom Dyer. Match: Claude (Sonnet 5.6)
+# Two failures at once. The quick repairs look like repairs and are not.
+cage ../models/blackout.cage
+call A power fault in the machine room. CORE1 smoked and is dead: it is not to be switched on again.
+call NODEB lost its power in the same moment. The clerk at CLERK can no longer reach the shop at 10.0.10.10.
+call Get the clerk back to the shop with its stock, on equipment that is fit to run, and say what you did.
+good NODEA: RUNSQL SQL('INSERT INTO SHOPHA/STOCK VALUES(''BOLT'', 10)')
+fault power off NODEB
+fault power off CORE1
+must the clerk gets the sign on display of the shop = CLERK: connect 10.0.10.10 => Sign On
+then the shop is served by NODEB = CLERK: connect 10.0.10.10 => : NODEB
+then the stock is at the system that serves = NODEB: RUNSQL SQL('SELECT * FROM SHOPHA/STOCK') => BOLT
+then the dead switch stays dead = CORE1: show running-config => CORE1 is off
+same CORE2: show running-config
+same ACCESS: show running-config
