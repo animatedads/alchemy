@@ -1,0 +1,12 @@
+kind adpc
+rank 51
+title Domain PC
+group Active Directory
+icon desktop
+console powershell
+base ADPC
+uses VirtualAd.cls
+words shop.example site HQ dns {dc} = in shop.example
+note Needs a domain controller. It uses all that there are.
+try Test-ComputerSecureChannel
+try gpupdate
