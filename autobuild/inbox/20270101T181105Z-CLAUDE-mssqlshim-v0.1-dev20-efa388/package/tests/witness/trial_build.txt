@@ -1,0 +1,6 @@
+trial.cs: the real .NET client trial against mssqlshim. From Claude (Fable 5.2), lane rexxmas-dotnet. Architecture: Tom Dyer.
+Build (C# compiler of Microsoft.Net.Compilers.Toolset 4.8.0, references of Microsoft.NETCore.App.Ref 8.0.0, every .dll of ref/net8.0 as -r):
+  dotnet csc.dll -nologo -noconfig -nostdlib -optimize+ -r:REF/*.dll -r:system.data.sqlclient/ref/netcoreapp2.1/System.Data.SqlClient.dll -out:sds/trial.dll trial.cs
+  dotnet csc.dll ... -define:MDS -r:microsoft.data.sqlclient/ref/net8.0/Microsoft.Data.SqlClient.dll -out:mds/trial.dll trial.cs
+Beside trial.dll: the runtime library of the client (runtimes/unix/lib/...), for Microsoft.Data.SqlClient 5.2.2 also System.Configuration.ConfigurationManager 8.0.0, Microsoft.SqlServer.Server 1.0.0, Azure.Identity, Azure.Core, Microsoft.Identity.Client, Microsoft.IdentityModel.* 6.35.0, System.Runtime.Caching 8.0.0, System.Memory.Data; and trial.runtimeconfig.json for net8.0.
+Run: dotnet trial.dll PORT "REST OF THE CONNECTION STRING"     the rest holds the login your server takes, and Encrypt=False; for Microsoft.Data.SqlClient. TRIAL_TRACE=1 prints the first frames of a client-side exception.
