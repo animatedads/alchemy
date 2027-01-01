@@ -1,0 +1,35 @@
+# t03_sites: the second application, chosen at start.  Coding: Claude (Sonnet 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Site Visits
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Site Visits
+select .ood-dlg select >> nth=1 => All Sites
+wait .ood-lv >> text=Harbour Depot
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 2
+click .ood-dlg >> text=Replicate
+wait .ood-lv >> text=Town Studio
+select .ood-dlg select >> nth=1 => Visits by Site
+wait .ood-lv th >> text=Engineer
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Visit
+fill .ood-dlg:has(.ood-title:has-text("New Visit")) input >> nth=0 => V-7
+select .ood-dlg:has(.ood-title:has-text("New Visit")) select => North Mast
+click .ood-dlg:has(.ood-title:has-text("New Visit")) button >> text=Save
+wait .ood-lv >> text=V-7
+shot nn_6_sites
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Close notNotes
+click .ood-dlg >> nth=1 >> button >> text=OK
