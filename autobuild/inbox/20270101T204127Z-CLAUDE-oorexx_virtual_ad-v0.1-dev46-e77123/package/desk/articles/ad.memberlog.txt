@@ -1,0 +1,26 @@
+id: ad.memberlog
+title: Who signed on at this machine: events 4624 and 4625
+section: use
+summary: Find out at a virtual PC or server who came in, by which way, and who was refused. For whoever practises reading the security log.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- Each machine of a domain that is no controller has its own log; controllers write tickets, not these logons
+- Type 2 is the keyboard, 11 stored credentials, 3 the network
+- SubStatus of 4625 tells a wrong name from a wrong password
+- A good logon is written also when the work is refused afterwards
+- Administrators of the machine and its group Event Log Readers read it; from elsewhere by Invoke-Command
+- The collector fetches it from a machine where WinRM runs and where its account is in that group: subscribe NAME
+- 4647 and 4634 tell the end, with the number of the logon; a power cut leaves a logon without an end
+- 4672 marks an administrator
+- TimeCreated is a date: compare it, sort by it; typed dates are read month first
+- 4634 also ends a visit at the web server or the SQL Server
+- Not modelled: 4648, these events at a controller
+commands:
+- HQPC: Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}
+- HQPC: Clear-EventLog -LogName Security
+files:
+- src/AdMemberLog.cls: the log
+- src/AdEvents.cls: the names of the fields, and the reader
+- tests/test_memberlog.rex: 44 checks
+- tests/test_sources.rex: 28 checks
+- matches/twoplaces.match: Two places at once

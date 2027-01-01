@@ -1,0 +1,23 @@
+# The meeting room. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Nobody has touched Group Policy, and yet a policy moved.
+cage ../models/ad.cage
+call Since this morning Priya of Finance cannot sign on at head office (HQPC): "The sign-in method you're trying to use isn't allowed." Her password is Winter-2026x and it is right.
+call The policy "Front desk" keeps Finance off the PCs of the branch. That is wanted, and BRPC must stay as it is.
+call The policy people swear that nobody touched a policy or a link since last year. Their list of changes is empty, and they are right.
+call The network people have only prepared the new meeting room at head office. "New address range, all documented."
+call Let Priya work at HQPC again. Leave the policy and its link alone. Say how a policy can move when nobody moves it.
+good DC1: New-GPO 'Front desk'; gpme 'Front desk' computer deny-logon GG-Finance; New-GPLink 'Front desk' -Target BRANCH
+good DC2: replicate
+good HQPC: restart
+good BRPC: restart
+fault DC1: New-ADReplicationSubnet 10.0.10.48/28 -Site BRANCH -Description 'meeting room'
+fault DC2: replicate
+fault HQPC: restart
+fault BRPC: restart
+must priya signs on at head office, at DC1 = HQPC: logon priya Winter-2026x => Signed in as priya by DC1
+must HQPC is at head office = HQPC: nltest /dsgetsite => HQ
+must she stays out in the branch = BRPC: logon priya Winter-2026x => isn't allowed
+must the policy does not reach HQPC = HQPC: 'found: ' + @(gpresult /r /scope computer | Where-Object { $_ -like '*Front desk*' }).Count => found: 0
+same DC1: (Get-ADObject -Filter * -SearchBase 'CN=BRANCH,CN=Sites,CN=Configuration,DC=shop,DC=example' -Properties gPLink).gPLink
+same DC1: Get-GPO -All | Sort-Object DisplayName | ForEach-Object { $_.DisplayName }
+same DC1: (Get-ADReplicationSubnet 10.0.20.0/24).Site
