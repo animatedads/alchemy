@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "as4.pli",
+ "sphere": "as400-platform",
+ "version": "0.1-dev87",
+ "title": "PL/I: CRTPLIPGM",
+ "section": "architecture",
+ "summary": "PL/I programs run on the platform. The language is oorexx_pl1_interpreter v0.6 (lane rexxmas-pl1), used unchanged; As400Pli.cls is its host: source members, files, parameters, printer, calls, messages. FLAVOUR chooses *AS400, *ZOS or *F (PL/I F).",
+ "authority": "built and tested offline (architecture Tom Dyer; interpreter Claude (Fable 5.2); platform side Claude (Opus 5.6), who wrote this; 2026-12-29, dev40)",
+ "invariants": [
+  "CRTPLIPGM asks the interpreter to check the source; a refusal gives a listing and no program",
+  "A PL/I program is interpreted: there is no Machine Interface code, and STEP_LIMIT stops an endless loop",
+  "%INCLUDE puts the member into the text before the interpreter sees it, so a message names the member and its own line",
+  "Files are read and written through the locks, the journal and the commitment control of the job",
+  "Parameters go by reference between CL, RPG and PL/I: CHARACTER and FIXED DECIMAL",
+  "CONDITION, REFUSE and STEP_LIMIT are escape messages: MONMSG catches them",
+  "OPTIONS of READ and %INCLUDE of data base formats are from IBM SC09-1156-00, pages 7-14 to 7-20 and 8-73 to 8-82",
+  "A KEY shorter than the key of the file is generic; key fields need not be neighbours in the record",
+  "Since v0.1-dev47 (engine v0.10) ENVIRONMENT(INDEXED) gives the records by the key; without it they come as they were written, and KEY is refused. Older programs need the word added",
+  "A negative zoned number is PICTURE with R in the last place; NXTEQL and PRVEQL without an equal key raise KEY, ONCODE 51",
+  "A program that fails when PL/I calls it raises ERROR, ONCODE 9000; without an ON-unit its message goes to the caller",
+  "Since v0.1-dev56 the engine is oorexx_pl1_interpreter v0.26 (v0.10 before); tests/test_pli.rex and tests/test_splitbrain.rex pass on it unchanged"
+ ],
+ "procedure": [
+  "CRTSRCPF QPLISRC, CRTPLIPGM PGM(X) FLAVOUR(*AS400), CALL X",
+  "A new hook of the interpreter: As400PliHost in As400Pli.cls, and a check in tests/test_pli.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev87/src/As400Pli.cls",
+   "sha256": "3d4a153e713ff39d6cb062ff533ce55c0fda39e65b3f265439a6ca034cd06625",
+   "claim": "host of the interpreter, files, calls, command"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev87/tests/test_pli.rex",
+   "sha256": "724be2cb063c9fcbfbd5a8b86306d66d0f945b85bdcb858a9bd30fdc3f7e575a",
+   "claim": "164 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
