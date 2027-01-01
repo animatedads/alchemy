@@ -1,0 +1,262 @@
+/* TariffBook.cls -- the UK list of commodity codes in NoSQLServer, searched with the text extender.
+ *  book = .TariffBook~open(FILE, DATA)     FILE is made from the lists in the folder DATA when it is not there
+ *  book~find("electric kettle")            headings that may fit, the best first, each with the words that led to it
+ *  book~below("8516")                      what is under a code; book~path("8516797000") the way down to it
+ *  It names candidates. It does not classify: HMRC gives a binding ruling, and the one who declares answers for the code.
+ *  Architecture: Tom Dyer. Code: Claude (Opus 5.6), 2027-01-01. Lists: Department for Business and Trade and HMRC, Open Government Licence v3.0. */
+::class TariffBook public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2027-01-01"
+::attribute made get
+::attribute list get
+::method open class
+  use strict arg file, data
+  return self~new(file, data)
+::method init
+  expose sql tx codes kids first data made list
+  use strict arg file, data
+  self~readCodes
+  /* FILE.ready says from which list the book was made, and is written last. A book that is half made or of another list is made again, under a
+     name of this process, so that two that start at once do not write into one file. */
+  s = .Stream~new(data"/list.txt"); x = s~open("read"); list = s~lineIn; s~close; was = ""
+  if SysFileExists(file".ready") then do; s = .Stream~new(file".ready"); x = s~open("read"); was = s~lineIn; s~close; end
+  made = was \== list
+  if made then do
+    own = file"."SysQueryProcess("PID"); ends = .Array~of("", ".words", ".headings", ".db2.yaml")
+    sql = .NoSQLServerDB2Personality~new(.SQLiteWritableDatabaseEngine~create(own), "TRADE"); self~fill; self~index(own); drop sql tx
+    do x over .Array~of(".ready")~~appendAll(ends); if SysFileExists(file || x) then y = SysFileDelete(file || x); end
+    do x over ends; if SysFileExists(own || x) then do; y = SysFileMove(own || x, file || x); if y \= 0 then raise syntax 93.900 array("the book cannot be put in its place:" y); end; end
+    s = .Stream~new(file".ready"); x = s~open("write replace"); s~lineOut(list); s~close
+  end
+  engine = .SQLiteWritableDatabaseEngine~new(file)
+  sql = .NoSQLServerDB2Personality~new(engine, "TRADE")
+  self~index(file)
+::method index private
+  expose sql tx data
+  use strict arg file
+  tx = .TextExtender~new; tx~enableDatabase(.SQLFunctionRegistry); tx~addThesaurus("trade", data"/own_words.txt")
+  x = tx~enableTextColumn(sql, "WORDS", "FINDS", "LINGUISTIC", file".words"); x = tx~enableTextColumn(sql, "HEADINGS", "FINDS", "LINGUISTIC", file".headings")
+/* the list itself stays in memory: 26,000 short lines */
+::method readCodes private
+  expose codes kids first data
+  codes = .StringTable~new; kids = .StringTable~new; first = .StringTable~new; tab = "09"x
+  in = .Stream~new(data"/codes.tsv"); if in~open("read") \== "READY:" then raise syntax 93.900 array("no list of codes in" data); x = in~lineIn
+  do while in~lines > 0
+    parse value in~lineIn with sid (tab) code (tab) suffix (tab) parent (tab) from (tab) says
+    c = .TariffCode~new(sid, code, suffix, parent, from, says); codes[sid] = c
+    if \kids~hasIndex(parent) then kids[parent] = .Array~new; kids[parent]~append(c)
+    if suffix == "80" then if \first~hasIndex(code) then first[code] = c
+  end
+  in~close
+::method fill private
+  expose sql kids first data
+  self~must("CREATE TABLE WORDS (ID INTEGER PRIMARY KEY, CODE VARCHAR(10), WORDS VARCHAR(600), FINDS VARCHAR(600))")
+  self~must("CREATE TABLE HEADINGS (ID INTEGER PRIMARY KEY, CODE VARCHAR(10), FINDS VARCHAR(200000))")
+  in = .Stream~new(data"/words.tsv"); x = in~open("read"); x = in~lineIn; rows = .Array~new; n = 0
+  do while in~lines > 0
+    parse value in~lineIn with words "09"x code "09"x .; n = n + 1
+    rows~append(n","self~lit(code)","self~lit(words)","self~lit(.TariffWords~without(words)))
+  end
+  in~close
+  /* the list's own short titles are everyday words too: "Vacuum cleaners", "Umbrellas and sun umbrellas" */
+  do code over first~allIndexes~sort
+    if code~right(4) \== "0000" | code~substr(3, 2) == "00" then iterate
+    do part over first[code]~says~makeArray(";")
+      part = .TariffWords~without(part); if part == "" | part~length > 90 | part~left(5) == "other" | part~left(5) == "parts" then iterate
+      n = n + 1; rows~append(n","self~lit(code)","self~lit(part)","self~lit(part))
+    end
+  end
+  self~putAll("INSERT INTO WORDS (ID,CODE,WORDS,FINDS) VALUES", rows); rows = .Array~new
+  do code over first~allIndexes~sort
+    if code~right(6) \== "000000" | code~substr(3, 2) == "00" then iterate
+    seen = .Set~new; text = .MutableBuffer~new
+    do c over self~under(first[code]); s = .TariffWords~without(c~says); if \seen~hasIndex(s~lower) then do; seen~put(s~lower); text~append(s". "); end; end
+    rows~append(code~left(4)~strip("L", "0")","self~lit(code)","self~lit(text~string))
+  end
+  self~putAll("INSERT INTO HEADINGS (ID,CODE,FINDS) VALUES", rows)
+/* many rows in one statement: about nineteen times as fast here as a statement for each */
+::method putAll private
+  expose sql
+  use strict arg head, rows
+  t = sql~transaction; part = .Array~new; size = 0
+  do r over rows
+    part~append("("r")"); size = size + r~length
+    if part~items = 100 | size > 200000 then do; self~take(t, head part~makeString("L", ", ")); part = .Array~new; size = 0; end
+  end
+  if part~items > 0 then self~take(t, head part~makeString("L", ", "))
+  self~done(t~commit)
+::method take private
+  use strict arg t, text
+  x = t~execute(text); if x~message \== "QUEUED" then raise syntax 93.900 array("the book was not written:" x~status x~message)
+::method done private
+  use strict arg x
+  if x~status \== "COMMITTED" then raise syntax 93.900 array("the book was not written:" x~status x~message)
+::method must private
+  expose sql
+  use strict arg text
+  r = sql~execute(text); if r~status \== "SUCCESS" then raise syntax 93.900 array("the book cannot answer:" r~message)
+  return r~rows
+::method lit private
+  use strict arg text
+  return "'" || text~changeStr("'", "''") || "'"
+/* a code and all that is below it */
+::method under private
+  expose kids
+  use strict arg c
+  out = .Array~of(c); i = 1
+  do while i <= out~items; if kids~hasIndex(out[i]~sid) then out~appendAll(kids[out[i]~sid]); i = i + 1; end
+  return out
+/* the day of the list */
+::method day
+  expose list
+  parse var list "as it is on " day .; return day~strip("T", ";")
+/* ---- asking ---- */
+/* headings that may fit: directories code, title, score, how, words (what led there). how: WORDS the list has these words; ALIKE only words
+   of like meaning, a wider word or a likely spelling were found, so look twice. */
+::method find
+  expose tx
+  use strict arg goods, limit = 5
+  goods = .TariffWords~plain(goods); real = .false; do w over goods~makeArray(" "); if \tx~language~isStop(w~lower) then real = .true; end
+  if \real then return .Array~new
+  best = .StringTable~new; main = .TariffWords~main(goods)
+  n = self~ask(best, 'IS ABOUT "'goods'"', 1, .true, main)
+  name = .TariffWords~name(goods); if name~words > 1 then n = n + self~ask(best, '"'name'"', 1.15, .true, main)   -- "washing machine" side by side
+  do own over .Set~of(goods~lower, name~lower, main~lower); n = n + self~ask(best, 'THESAURUS "trade" EXPAND "SYN" TERM OF "'own'"', 1, .false); end
+  if main \== goods then n = n + self~ask(best, '"'main'"', 0.7, .true, main)
+  how = "WORDS"
+  if n = 0 then do; how = "ALIKE"; way = self~alike(main); if way \== "" then n = self~ask(best, way, 0.7, .false); end
+  keys = .Array~new; do k over best~allIndexes; keys~append(format(9 - best[k]["score"], 1, 4) k); end
+  out = .Array~new
+  do z over keys~sort; if out~items = limit then leave; b = best[z~word(2)]; b["how"] = how; out~append(b); end
+  return out
+/* adds to best what the argument finds, and gives how many everyday words it found. A short entry says more than a long one that has the
+   same words: "bicycles" is nearer to bicycles than "bicycle accessories". */
+::method ask private
+  use strict arg best, argument, worth, texts, main = ""
+  /* words side by side are one place; the goods may have several words, and an entry with all of them is worth more */
+  side = 1; wanted = 1; if argument~left(1) == '"' then side = argument~words; else if argument~left(8) == "IS ABOUT" then wanted = .TariffWords~size(argument~substr(10)~strip("B", '"'))
+  if side > 1 then wanted = side
+  a = self~lit(argument); found = .StringTable~new; n = 0
+  do r over self~must("SELECT CODE, WORDS, FINDS, RANK(FINDS,"a") AS R, NO_OF_MATCHES(FINDS,"a") AS M FROM WORDS WHERE CONTAINS(FINDS,"a") = 1 ORDER BY R DESC FETCH FIRST 120 ROWS ONLY")
+    k = r["CODE"]~left(4); if k~right(2) == "00" then iterate
+    n = n + 1; size = .TariffWords~size(r["FINDS"]); m = r["M"] * side; near = worth * r["R"] * (0.4 + 0.6 * min(1, m / size)); if wanted > 1 & m >= wanted then near = near * 1.4
+    if main \== "" then if \.TariffWords~same(.TariffWords~thing(r["FINDS"]), main) then near = near * 0.65
+    if \found~hasIndex(k) then found[k] = .Array~new; found[k]~append(format(near, 1, 4) r["CODE"] r["WORDS"])
+  end
+  do k over found~allIndexes
+    b = self~entry(best, k); hits = found[k]~sortWith(.DescendingComparator~new); top = hits[1]~word(1) + 0.03 * min(5, hits~items - 1)
+    if top > b["near"] then do; b["score"] = b["score"] - b["near"] + top; b["near"] = top; b["deep"] = hits[1]~word(2); b["words"]~empty; do h over hits; if b["words"]~items < 3 then b["words"]~append(h~subWord(3)); end; end
+  end
+  if texts then do r over self~must("SELECT CODE, RANK(FINDS,"a") AS R FROM HEADINGS WHERE CONTAINS(FINDS,"a") = 1 ORDER BY R DESC FETCH FIRST 30 ROWS ONLY")
+    b = self~entry(best, r["CODE"]~left(4)); new = 0.35 * worth * r["R"]; if new > b["text"] then do; b["score"] = b["score"] - b["text"] + new; b["text"] = new; end
+  end
+  return n
+::method entry private
+  expose first
+  use strict arg best, k
+  if best~hasIndex(k) then return best[k]
+  b = .Directory~new; b["code"] = k; b["title"] = ""; if first~hasIndex(k"000000") then b["title"] = first[k"000000"]~says
+  b["score"] = 0; b["near"] = 0; b["text"] = 0; b["words"] = .Array~new; b["deep"] = ""; best[k] = b
+  return b
+/* the list does not have the words: words of like meaning, then a wider word, then a likely spelling, for the last word that can be found so */
+::method alike private
+  use strict arg goods
+  w = goods~makeArray(" "); parts = .Array~new
+  do i = w~items to 1 by -1
+    t = w[i]; if t~length < 3 then iterate
+    do way over .Array~of('SYNONYM FORM OF "'t'"', 'THESAURUS "wordnet" COUNT "1" EXPAND "BT" TERM OF "'t'"', 'FUZZY FORM OF 4 "'t'"')
+      r = self~must("SELECT COUNT(*) AS N FROM WORDS WHERE CONTAINS(FINDS,"self~lit(way)") = 1")
+      if r[1]["N"] > 0 then return way
+    end
+  end
+  return ""
+/* ---- the tree ---- */
+::method code
+  expose first
+  use strict arg code
+  code = code~translate("", " .")~space(0)~left(10, "0"); if first~hasIndex(code) then return first[code]
+  return .nil
+::method below
+  expose kids
+  use strict arg code
+  c = self~code(code); if c == .nil then return .nil
+  if kids~hasIndex(c~sid) then return kids[c~sid]; return .Array~new
+::method isFinal
+  expose kids
+  use strict arg c
+  return c~suffix == "80" & \kids~hasIndex(c~sid)
+::method path
+  expose codes
+  use strict arg code
+  c = self~code(code); if c == .nil then return .nil
+  out = .Array~new; do while c \== .nil; out~insert(c, .nil); c = codes[c~parent]; end
+  return out
+
+::class TariffCode public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2027-01-01"
+::attribute sid get
+::attribute code get
+::attribute suffix get
+::attribute parent get
+::attribute from get
+::attribute says get
+::method init
+  expose sid code suffix parent from says
+  use strict arg sid, code, suffix, parent, from, says
+
+/* what a text says that it does not mean must not be found */
+::class TariffWords public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2027-01-01"
+::method without class
+  use strict arg text
+  t = text~lower~changeStr("non-", "non")
+  do cut over .Array~of("other than", "excluding", "(excl", "excl.", "except", "not including", "without")
+    do forever
+      p = t~pos(cut); if p = 0 then leave
+      e = t~verify(";.:)", "M", p + cut~length); if e = 0 then e = t~length + 1
+      t = t~left(p - 1) t~substr(e)
+    end
+  end
+  return t~space
+/* what it is called, without what it is for, made of or sold with */
+::method name class
+  use strict arg text
+  out = ""
+  do w over text~makeArray(" "); if wordPos(w~lower, "for with in of from to made by and or without") > 0 then leave; out = out w; end
+  if out == "" then return text; return out~strip
+/* the thing itself: the last word before what it is for, made of or sold with */
+::method main class
+  use strict arg text
+  out = ""
+  do w over text~makeArray(" "); if wordPos(w~lower, "for with in of from to made by and or without") > 0 then leave; out = w; end
+  if out == "" then return text
+  return out
+/* what an everyday entry is an entry of: "kettles, electric" and "footwear - canvas" name it first, "duvet covers" last */
+::method thing class
+  use strict arg entry
+  entry = entry~changeStr(" - ", ",")~changeStr(";", ",")~changeStr("(", ","); parse var entry one "," .
+  return self~main(one~space)
+::method same class
+  use strict arg one, two
+  return self~stem(one) == self~stem(two)
+::method stem class private
+  use strict arg w
+  w = w~lower~strip("B", ".'()")
+  if w~right(3) == "ies" then return w~left(w~length - 3)"y"; if w~length > 4 & wordPos(w~right(3), "hes ses xes zes") > 0 then return w~left(w~length - 2)
+  if w~right(1) == "s" & w~right(2) \== "ss" then return w~left(w~length - 1); return w
+::method size class
+  use strict arg text
+  n = 0; do w over text~translate("  ", ",;")~makeArray(" "); if wordPos(w~strip("B", ".()"), "a an the of for and or in with to other - not whether but on by") = 0 then if w \== "" then n = n + 1; end
+  return max(1, n)
+/* the words of what was asked: letters, digits and bytes above 127; "" when there is none */
+::method plain class
+  use strict arg text
+  keep = xrange("a", "z") || xrange("A", "Z") || xrange("0", "9") || xrange("80"x, "FF"x) || "-'"
+  junk = xrange("00"x, "FF"x)~changeStr("'", "")~changeStr("-", ""); do c over keep~makeArray(""); junk = junk~changeStr(c, ""); end
+  out = ""; do w over text~left(min(400, text~length))~translate("", junk)~space~makeArray(" "); w = w~strip("B", "-'"); if w \== "" & out~length + w~length < 200 then out = out w; end
+  return out~strip
+::requires "NoSQLServerSQLiteWritable.cls"
+::requires "NoSQLServerDB2Personality.cls"
+::requires "TextExtender.cls"
