@@ -1,0 +1,391 @@
+We need answer statements only, following shapes. Need compose application. Need be careful. Need include classes package toolshed. Three lists: tools, members, loans. Need all requirements. Need decide names, values, limits, starts, actions, rules, lists, orders, persistence, timestamps, messages, screen titles/shows, labels, computed values, belongs, counts, find, marking, choices, set actions, preconditions, new belongs rules, automatic changes, totals, trigger on add, due overdue, notes maybe. Need not code. Need statements one per line. Need no headings/explanations. Need ensure every statement one of shapes. Need names lower case. Text as shown. Need class before list etc. Need say class, value, action before use. "Say a class, a value and an action before you use it. Say a list after its class is made, and say what can be done to the list after the list." Need order statements about one class before next class. But belongs requires both classes and lists first, so after classes/lists/actions? Shape 17: "Make both classes and both lists first." Can do class tool with all values/actions/list, then member class/list, then loan class/list, then belongs? But "write all statements about one class before you start next class" conflicts with belongs and counts. We need arrange within constraints: Need class tool, values, starts, actions, rules, list, list actions, order, kept, remembers, messages, screen, computed, find, marked, choices, set actions, preconditions, automatic, total. Then member class. But loan belongs to tool and member; shape 17 requires both classes and both lists first. So cannot say loan belongs to tool until member class/list made. But "all statements about one class before next class" maybe belongs statement after both is exception. Need maybe make all classes and lists first? But shape says list after class made; actions before use. We can make class tool and values, then list? But actions before list? "Say a class, a value and an action before you use it. Say a list after its class is made, and say what can be done to the list after the list." Need for action on tool, class values first. We can make tool class, values, starts, choices, actions, rules, list, list actions, order, etc. Then member. Then loan. Then belongs after both classes/lists. But loan class values and list before belongs? Shape 17 says make both classes and both lists first; then belongs. We can make loan class/list after member and tool. Then belongs statements. But loan needs tool number/member number? Shape 17 says "To add a reading, the number of its tank is given." Does not require explicit value? For belongs, likely no value needed. Need loan has days, maybe due? Need "which tool, which member, and for how many days". Belongs gives tool and member. Loan has days. Maybe loan remembers added. Need order happened: oldest first or list in order? Use "The oldest loan comes first." or "The list is in the order of the day and time it was added"? Shape 10 only newest/oldest/order by X. Use oldest loan comes first. Need count loans each tool: "The screen shows how many loans a tool has." Shape 18. Need total replacement: "The screen shows the total of the replacement cost of the tools." Need friendly after add tool/member: After I add a tool the screen says ... After add member. Need tool due? Not needed. Loan overdue text message cannot say? Shape 28 due/marked/screen shows due; text message sending not shape. Need "I cannot say: send a text message to a member when a loan is overdue." Also print label cannot say: "I cannot say: print a label for each tool." Need include. Need maybe "I cannot say" lines.
+
+Need decide wear scale. "We score wear from new to worn out; you choose scale. Stop silly numbers." Use number 0 to 10 with 0 decimal places. New starts 0. Worn out at 10? Need too worn must not be lent; has to repair first. Need define "too worn" threshold. Choose wear over? "A tool that is too worn must not be lent" need precondition "In a lend the wear must not be over 8." Or "under"? Let wear 0 new to 10 worn out; too worn when over 8. Precondition lend: wear must not be over 8. Also only shelf. State choice shelf, on loan, repair. New shelf. Actions:
+
+    lend tool: state becomes on loan; loans count goes up by 1? Wait "count how many times each tool has been lent." Could have value loans count with start 0, action increments? Shape 5 action changes X goes up by A. But no value given? Shape 22 set value no given, or shape 5 requires A given. For count increment by one, shape 5 action given a value? "I can lend a tool. The loan count goes up by 1. Call it lend." Is A can be number? Shape 5 says A is value given to action; give kind limits. It says "The A (here volume) is the value given to the action. Give it a kind and limits with shape 3." But shape 22 "You may also write a number in place of the word, for a value that is a number. One action may change more than one value. ... The X goes up by the A." Hmm can action change state becomes on loan and count goes up by 1? Shape 22 says one action may change more than one value; sentence for each change before Call it, includes "The X becomes WORD. The Y goes up by the A." So can use shape 22 with number? It says in place of word a number for value that is number, not for increment. For count increment by fixed 1, shape 22 doesn't list "goes up by 1" except example uses A. Maybe shape 5 can say "I can lend a tool. The loan count goes up by 1. Call it lend." But A must be given? Maybe 1 is not a value given. Shape 5 says X goes up by the A; A is value given. Need action given nothing for state set. Count increment cannot be done without given? Maybe action "lend" sets state on loan and count? Shape 22 says "The X becomes WORD. The Y goes up by the A." with A given? It says one action may change more than one value, write one sentence for each change, before Call it: I can DO WORDS a NAME. The X becomes WORD. The Y goes up by the A. Call it SHORT NAME. So lend could be given a value? But lend shouldn't require count. Could use "The loan count goes up by the borrow count."? No. Need "We want to count how many times each tool has been lent." Could use a number value "loan count" starts 0; action lend: "The loan count goes up by 1." Is that shape 5 with A = 1? But shape 5 says give A kind and limits; 1 is number not name. However shape 22 explicitly allows number in place of word for set value, not increment. Maybe a new action with no given sets count? No set to computed? Hmm.
+
+Alternative count loans via belongs: "The screen shows how many loans a tool has." Shape 18 counts loans belonging to tool. That satisfies count how many loans each tool has had, without a stored loan count. But "We want to count how many times each tool has been lent." Could be shown by count of loans. Shape 18 screen shows how many loans a tool has. That likely satisfies. But also "see how many loans each tool has had" exactly shape 18. So no loan count value needed. Good. Lend action sets state on loan; no count increment. Loan created when tool goes out? Actually every time tool goes out we write loan. Could be separate add loan, but shape 27 can say when I add a loan I lend the tool? Need "When I add a loan I lend the tool." That triggers action on tool. But lend has no value? It sets state on loan, allowed. Need loan belongs to tool and member; when add loan, lend tool. Need precondition in lend state shelf, wear not over 8. Also new loan rule: In a new loan the state of the tool must be shelf? Shape 24 can use "In a new loan the state of the tool must be shelf." and wear not over 8? But shape 24 allows X of OTHER must not be over NUMBER. Could also do. Need member not barred? "A barred member gets no more tools" So new loan member state must not be barred? Member state choice good, barred. Precondition "In a new loan the state of the member must not be barred." Shape 24. Also lend action precondition tool state shelf and wear not over 8. If add loan triggers lend, rules hold. But shape 24 also ensure. Good.
+
+Need action return tool: only out can come back, say how much more worn it is. Action "return" given wear increase, state becomes shelf, wear goes up by wear increase. Shape 22 can combine state becomes shelf and wear goes up by the wear increase. Need define wear increase number 0 to 10? Must be more than zero? "say how much more worn it is" could be zero? More than zero maybe. But if zero no more. Use 0 to 10 with 0 decimals; rule wear increase must not be under 0? Shape 7 says "A A must be more than NUMBER." Only more than. Could say "A wear increase must be more than zero." Then can't return with zero. Fine. Precondition in return state must be on loan. Also wear must not go over 10? Shape 6 rule wear must not go over 10. Good.
+
+Action repair: "A tool goes for repair from the shelf, never while it is out." Action send for repair sets state repair. Precondition in send for repair state must be shelf. Need name maybe "send a tool for repair" call it send for repair? Short name can be "send for repair"? Shape short name maybe multiword? Names can several words. Use "repair out"? Need clear. Action DO WORDS a tool: "I can send a tool for repair. The state becomes repair. Call it send for repair." Is short name "send for repair" okay? Shape says SHORT NAME, name may several words. Precondition "In a send for repair the state must be shelf." Good. Action finish repair: "When a repair is done the tool is back on shelf and we say how much better it is." Action given improvement, state shelf, wear goes down by improvement. Precondition state must be repair. Need wear improvement number 1 to 10? "A wear improvement must be more than zero." Rule wear must not go under 0? If wear down by improvement could under 0; add rule "The wear must not go under 0." Shape 6. Good. Also repair done from repair? yes.
+
+Need "when comes back say how much more worn" return action; "when repair done say how much better" finish repair.
+
+Need "A tool that is too worn must not be lent; it has to go for repair first." Precondition lend wear must not be over 8 (too worn over 8). But repair from shelf. Good. Mark tools away for repair: "A tool is marked on the screen when the state is repair." Shape 20 allows equal to word of choice. Good.
+
+Need computed "still worth": replacement cost less tenth for every point wear. Shape 16 steps order. Need computed value name "still worth". Need formula: "The still worth is the replacement cost minus the wear times 0.1 times the replacement cost." But shape 16 operands: "the Y" or number; operations plus/minus/times/divided by. It says steps in order. Can write "The still worth is the replacement cost minus the wear times the replacement cost divided by 10." Need parse. Better: "The still worth is the replacement cost minus the replacement cost times the wear divided by 10." That uses operands replacement cost, wear, numbers. Shape 16: The X is the A plus the B (also minus, times, divided by; as many steps as need). An operand is "the Y" or a number. So can chain? "The still worth is the replacement cost minus the replacement cost times the wear divided by 10." It is one statement with multiple operations? Shape says as many steps as need; likely okay. Need ensure not stored. Good. Replacement cost number from 0 to 100000 with 2 decimal places? Money. Use 0 to 100000 with 2 decimal places. Wear 0 to 10 with 0 decimal. Still worth computed maybe number? Need no type? Shape 16 doesn't specify type/limits. Fine.
+
+Need "Newest tool at top" order. Use "The newest tool comes first." Good.
+
+Need "never throw tool record away, but fix mistakes" list actions: add and change, no remove. Good. Need "I can add a tool to the list." "I can change a tool in the list." no remove. Need screen title and shows list. After add tool friendly. Need list kept. Need tool remembers day/time added. Need find by name. Need lookup name. Need total replacement cost screen. Need count loans per tool after loan belongs.
+
+Need member class. Values: name text 1-50; phone text 1-20? Phone number as text. State choice good, barred. Strikes number 0 to 3? Start 0. At three strikes barred. "barred member gets no more strikes and no more tools." Need action give strike: state? increments strikes by 1? Again no given. Need action "give a member a strike" sets? Could use shape 22? It says action sets a value; can set strike? Need increment. Shape 5 needs A given. Could have action given "strike count"? But "give a member a strike" no value. Count increment by 1 not directly allowed? Shape 22 allows "The Y goes up by the A" with A given. No fixed 1. But shape 5: "I can give a member a strike. The strikes go up by 1. Call it give strike." Is 1 allowed as A? It says A is value given to action. Hmm maybe not. But shape 22 "You may also write a number in place of the word, for a value that is a number." Only for X becomes WORD. It doesn't say number in place of A. But maybe shape 5 A can be number? "The X goes up by the A. ... The A (here volume) is the value given to the action. Give it a kind and limits with shape 3." So A must be a name. Could define "strike amount" with start? But action would require amount. Not desired. Could instead action "give strike" sets strikes to? Need set to a word? No. Could use automatic change: "When the strikes is 3 the state becomes barred." But need increase strike. Hmm.
+
+Can we write "I can give a member a strike. The strikes goes up by one. Call it give strike." "one" not digits? Rule numbers digits only; "one" no. Shape 5 requires A name. Not allowed. Could use "The strikes goes up by a strike." But strike is value given to action? We can define "A strike is a number from 1 to 1 with 0 decimal places." Then action "I can give a member a strike. The strikes goes up by the strike. Call it give strike." But then adding a strike would require value? Actually action A is "strike", a value given to action; user would give 1? But name same as action? Weird. Shape 5 says give A kind and limits with shape 3. We can say "A strike is a number from 1 to 1 with 0 decimal places." Then action given a strike? But "give a member a strike" maybe action takes no input; but A is given. Could call action "add strikes to a member" given "strike amount". But requirement "give the member a strike" can be action with value? Hmm.
+
+Alternative use shape 22 action sets strikes? "I can give a member a strike. The strikes becomes 1. Call it give strike." But not always. No.
+
+Maybe use automatic change with strikes count? Need count increment impossible without input. But maybe shape 22 allows "The strikes goes up by the strike." and define strike as number from 1 to 1. That is acceptable; action is given a value of 1. But user must supply 1; not ideal but statement shape. We can name action "give strike" and A = "strike count"? Wait action sentence "I can give a member a strike. The strikes goes up by the strike. Call it give strike." Then "A strike is a number from 1 to 1 with 0 decimal places." This says action given a strike? But "give a member a strike" includes a strike? Hmm.
+
+Need "At three strikes a member is barred" automatic: When strikes is 3 state becomes barred. Shape 25: "When the X is NUMBER the Y becomes WORD." Good. But if strikes can go over 3? Rule strikes must not go over 3. Also "barred gets no more strikes" precondition in give strike state must not be barred. But if strikes at 3 and state barred automatic, precondition prevents. Need "no more tools" new loan member state must not be barred. Good. "We can take a strike off again if wrong." Action remove strike: strikes down by 1. Need value? Similar. Could define "strike removal" number 1 to 1. Action "I can take a strike off a member. The strikes goes down by the strike removal. Call it take strike off." Precondition state must not be barred? If barred and take strike off? Requirement says "we can take a strike off again if we were wrong. At three strikes a member is barred, and a barred member gets no more strikes and no more tools. We can let a barred member back in, and then strikes start again from none." If barred at 3, can we take strike off? It says barred gets no more strikes. Taking off? maybe no? But "take a strike off again if wrong" maybe before barred? Hmm. To let barred back, action "reinstate member" sets state good and strikes 0. Need shape 22: "I can let a barred member back in. The state becomes good. The strikes becomes 0. Call it reinstate." Precondition in reinstate state must be barred. Good. Need take strike off precondition maybe state must not be barred? Since barred gets no more strikes; removing a strike could unbar? But automatic when strikes under 3? No automatic for unbar. Requirement "barred member gets no more strikes" so precondition take strike off state must not be barred. Fine. Need rule strikes must not go under 0. Good. Action remove member: "I can remove a member from the list." List actions include add, change, remove. Need "A member can leave, then remove them." Good. Need order name order. "The list is in the order of the name." Need find by name. Screen title, shows list, after add member friendly. Kept, remembers added. Need remove? After remove message? Shape 13 optional; could include after remove member screen says. Not required but can. Need "member starts in good standing" start state good, strikes 0. Need strikes at 3 barred automatic. Need "barred gets no more strikes and no more tools": precondition give strike state must not be barred; new loan member state must not be barred (in loan class). Good. Need "we can let barred back in, strikes start again none": action reinstate sets state good and strikes 0, precondition state barred. Need "take strike off": action given strike removal? Maybe use A value. Need "A strike removal is a number from 1 to 1 with 0 decimal places." But then action requires 1. Fine. Could avoid action given by using shape 22? No. We'll do.
+
+Need loan class. Values: days number 1 to 365? start? "for how many days" no start? It is given when made, no start. Need due? Overdue text message: "We would like text message sent when loan overdue." Shape 28 can mark overdue if due days after added. Need loan due the days days after it was added? "A loan is due the days days after it was added." But shape 28: A NAME is due the X days after it was added. X is whole number NAME holds. Good. Then "A loan is marked on the screen when it is overdue." "The screen shows the day a loan is due." That addresses overdue and due. Text message cannot say. Need loan list order oldest first. Kept. Remembers added. No change/remove: only "I can add a loan to the list." no change/remove. Screen title shows list. After add loan message? Not required? Friendly only tool/member. Could omit. Need belongs to tool and member. Need "A loan belongs to a tool." and "A loan belongs to a member." Need counts: "The screen shows how many loans a tool has." Need new loan rules: In a new loan the state of the tool must be shelf. In a new loan the wear of the tool must not be over 8. In a new loan the state of the member must not be barred. Also maybe "A loan must be for a tool we really have and member we really have" belongs ensures? Shape 17 says to add reading number of tank is given. Good. Need trigger when add loan I lend the tool. Shape 27: "When I add a loan I lend the tool." Since lend action no given. But wait lend action sets state on loan. Need lend action defined in tool class before. Yes. Need new loan rules hold. Also "When I add a loan I lend the tool." But lend precondition state shelf and wear not over 8. New loan rule duplicate okay. Need if lend refused nothing added. Good.
+
+Need "Every time a tool goes out we write a loan" Could be via adding loan triggers lend. Good.
+
+Need class "tool" in package toolshed; member; loan. Need "Make me a class tool in the package toolshed." etc.
+
+Need text names: "name", "replacement cost", "wear", "state" maybe choice. Use "tool name"? Since member has name too, same name? Names can be same across classes? "Use same name for same thing every time." Tool name and member name different things; but can both be "name" within class? Shape "A tool has a name..." and "A member has a name..." okay. But shape 16/17 references X of OTHER; "the name" ambiguous? Fine. For find tool by name and member by name. Use "name" both. Maybe better tool has "tool name" and member has "member name" to avoid ambiguity? But screen labels? The class context. Use "name" for both? "A tool has a name..." and "A member has a name..." okay. But in new loan rules state of tool. Fine. For clarity use "name" each class. Names may be same? It says use same name for same thing every time, not forbid same word different classes. Fine.
+
+Need "phone number" text 1 to 20 letters? Shape 3 only text from LOW to HIGH letters. Phone number as text? "The phone number is text from 1 to 20 letters." Letters maybe text length. Good.
+
+Need "replacement cost is a number from 0 to 100000 with 2 decimal places." "wear is a number from 0 to 10 with 0 decimal places." "strikes number 0 to 3 with 0 decimal places." "days number 1 to 365 with 0 decimal places." "wear increase number from 0 to 10 with 0 decimal places" but rule more than zero. "wear improvement number from 0 to 10 with 0 decimal places" rule more than zero. "strike removal number from 1 to 1 with 0 decimal places." Maybe "strike" value? For give strike A must be number from 1 to 1. Let's name "strike" maybe conflicts with strikes. Use "strike amount" number from 1 to 1 with 0 decimal places. But shape 7: "A strike amount must be more than zero." Good. Action: "I can give a member a strike. The strikes goes up by the strike amount. Call it give strike." Then "A strike amount is a number from 1 to 1 with 0 decimal places." But action requires input; okay. For take off: "A strike removal is a number from 1 to 1 with 0 decimal places." "I can take a strike off a member. The strikes goes down by the strike removal. Call it take strike off." Rule more than zero? Good.
+
+Need actions order: For tool class, define values first, starts, choices, actions. Shape 5 actions need A kind and limits with shape 3; for return/finish repair, define A before action? "Say a class, a value and an action before you use it." A is value? Need say "A wear increase is a number..." before action. Then action uses it. Good. Need rule about A after? "A wear increase must be more than zero." Shape 7. Could put before or after action? Say rule after action? Fine. Need action changes state and wear; shape 22. Preconditions after actions. Rules after values. Need list after class? "Say a list after its class is made, and say what can be done to the list after the list." It doesn't say list must after all class statements? But "write all statements about one class before next class." We can include list/actions/messages etc in tool class. But shape 17 belongs after both lists. We can put tool list near end of tool section. Need "I keep a list of tools." after actions/rules? It is about class. Then list actions. Need screen title etc after list. Need computed still worth before? It's about class value; can be before list. Need find by name after list? Shape 19 "I can find a tool by the name." It uses list? Put after list actions. Need count loans per tool only after loan belongs; cannot in tool section if "all class before next" but shape 18 requires other list. Could place after loan belongs. That's a tool statement after loan class; potential conflict. But shape 18 is explicitly cross-list; must after both. Do after belongs. Similarly total tools can be in tool section (screen shows total of replacement cost of tools) after list. Good. Tool marked repair in tool section. Need screen title/show list in tool section. Need after add tool message. Need kept and remembers. Good.
+
+Need member list remove action. If member removed, loans belong to member? Shape 17 says a tank that still has readings cannot be removed. For member with loans, cannot remove if still loans? Requirement "A member can leave, and then we remove them." But shape 17 says to add reading number tank given; tank that still has readings cannot be removed. So if member has loans, cannot remove? But member can leave then remove; maybe if no loans. We need not say; shape 17 automatically. But could be problem: loans never removed, so member with loans cannot be removed. Requirement says member can leave remove. But language says belongs prevents removal if still has readings. Hmm cannot override. We could note "I cannot say: remove a member who still has loans." But requirement wants remove them. Maybe we should include remove member; language automatically blocks if loans. That's okay? But if members have loans, cannot remove. But "member can leave, and then remove them" maybe no loans? Not specified. Could include "I cannot say: remove a member who still has loans." But not necessary? Need answer statements. Maybe include a cannot say for "remove a member who still has loans" due to shape? But shape 17 already says cannot remove if readings. For loans, member with loans cannot be removed. If requirement wants remove member regardless, impossible. But can still say remove member; system blocks if loans. Should we add "I cannot say: remove a member who still has loans." This is truthful. But maybe not needed. Need include cannot say for text message and print label. Also maybe "send text message" and "print label." Good.
+
+Need "The pages should say something friendly when we add a tool or member." Use after add tool/member. Could also after add loan? Not required. Use text with capital letters as shown no quotes. Need TEXT can include spaces punctuation. Good. "After I add a tool the screen says A new tool is on the shelf." "After I add a member the screen says Welcome to the tool library." Good.
+
+Need "Nothing may be forgotten overnight. We want to know when each tool, member and loan was written down." Use "The list is kept." for each list, and "A tool remembers the day and the time it was added." etc. Good.
+
+Need "The pages should say..." screen title. For each list: title and shows list. Use "The title of the screen is Tools." "The screen shows the list of tools." Member "Members"; loan "Loans". Need "The screen shows the total of the replacement cost of the tools." Shape 26 exact: "The screen shows the total of the X of the NAMES." X = replacement cost, NAMES = tools. So "The screen shows the total of the replacement cost of the tools." Good. "The screen shows how many loans a tool has." Exact shape 18: "The screen shows how many NAMES a OTHER has." NAMES = loans, OTHER = tool. So "The screen shows how many loans a tool has." Good. Need if in tool section? after belongs. Fine.
+
+Need "Tools away for repair should stand out": "A tool is marked on the screen when the state is repair." Shape 20 allows equal word of choice. Good.
+
+Need "Only a tool on shelf can be lent": action lend precondition. Need action lend? We need define lend action; it sets state on loan. Shape 22 no given. "I can lend a tool. The state becomes on loan. Call it lend." Good. Precondition "In a lend the state must be shelf." "In a lend the wear must not be over 8." Good. But "A tool that is too worn must not be lent" wear over 8. Good.
+Need action return: "I can take a tool back. The state becomes shelf. The wear goes up by the wear increase. Call it return." But shape 22 with "goes up by the A" and "Call it return." Good. Need define wear increase before. Precondition "In a return the state must be on loan." Good.
+Need action send for repair: "I can send a tool for repair. The state becomes repair. Call it send for repair." Precondition "In a send for repair the state must be shelf." Good.
+Need action finish repair: "I can finish a repair on a tool. The state becomes shelf. The wear goes down by the wear improvement. Call it finish repair." Precondition "In a finish repair the state must be repair." Good.
+Need rule wear must not go under 0 and not over 10. For return wear increase might go over; rule. For finish repair wear down under; rule.
+Need "A new tool starts with a state of shelf." and "A new tool starts with a wear of 0." Maybe replacement cost no start; name no start? Name given when made. State start. Wear start. Need "A new tool starts with a state of shelf." Good. Need "The state is one of shelf, on loan and repair." Choice. Good.
+Need "A tool has a name, a replacement cost, a wear and a state." Good. Need "The name is text from 1 to 50 letters." "The replacement cost is a number from 0 to 100000 with 2 decimal places." "The wear is a number from 0 to 10 with 0 decimal places." "The state is one of shelf, on loan and repair." Good.
+Need "A wear increase is a number from 0 to 10 with 0 decimal places." "A wear increase must be more than zero." "A wear improvement is a number from 0 to 10 with 0 decimal places." "A wear improvement must be more than zero." Good.
+Need "The wear must not go under 0." "The wear must not go over 10." Shape 6 exact "The wear must not go under 0." "The wear must not go over 10." Good.
+Need "The still worth is the replacement cost minus the replacement cost times the wear divided by 10." Is this shape 16? It has multiple operations. Could be ambiguous. Maybe split? Shape 16 says as many steps as need, one statement? "The X is the A plus the B." It doesn't allow intermediate variable? Could define "The wear loss is the replacement cost times the wear divided by 10." Then "The still worth is the replacement cost minus the wear loss." But shape 16 computed value can use other computed? It says operand is "the Y" or number. Y could be computed value? Maybe yes. But "wear loss" is computed. Need "The wear loss is the replacement cost times the wear divided by 10." Then "The still worth is the replacement cost minus the wear loss." This is clearer and shape 16. But "wear loss" not stored. Good. Need no type limits. Use two computed statements. Great.
+Need "The screen shows how many loans a tool has." after belongs. Good.
+
+Need list order for tool newest first. "The newest tool comes first." Good.
+Need list kept. "The list is kept."
+Need remembers. "A tool remembers the day and the time it was added."
+Need screen title and show list. "The title of the screen is Tools." "The screen shows the list of tools."
+Need find: "I can find a tool by the name." Shape 19 exact. Good.
+Need add/change. "I can add a tool to the list." "I can change a tool in the list." No remove. Good.
+Need after add tool message. "After I add a tool the screen says A new tool is in the tool library." Good. Could use TEXT with capital letters. Fine.
+
+Member section:
+Make class member.
+A member has a name, a phone number, a state and a strikes.
+The name is text from 1 to 50 letters.
+The phone number is text from 1 to 20 letters.
+The state is one of good and barred.
+The strikes is a number from 0 to 3 with 0 decimal places.
+A new member starts with a state of good.
+A new member starts with a strikes of 0.
+A strike amount is a number from 1 to 1 with 0 decimal places.
+A strike amount must be more than zero.
+A strike removal is a number from 1 to 1 with 0 decimal places.
+A strike removal must be more than zero.
+Actions:
+I can give a member a strike. The strikes goes up by the strike amount. Call it give strike.
+I can take a strike off a member. The strikes goes down by the strike removal. Call it take strike off.
+I can let a barred member back in. The state becomes good. The strikes becomes 0. Call it reinstate.
+Rules:
+The strikes must not go under 0.
+The strikes must not go over 3.
+Preconditions:
+In a give strike the state must not be barred.
+In a take strike off the state must not be barred.
+In a reinstate the state must be barred.
+Automatic:
+When the strikes is 3 the state becomes barred.
+Need maybe automatic when? Shape 25: "When the X is NUMBER the Y becomes WORD." Good. This happens after every action. Good. If give strike to strikes 3, state barred. If take off from 3? precondition barred prevents. Reinstate sets strikes 0 state good; automatic when strikes is 3 false. Good.
+List:
+I keep a list of members.
+I can add a member to the list.
+I can change a member in the list.
+I can remove a member from the list.
+The list is in the order of the name.
+The list is kept.
+A member remembers the day and the time it was added.
+After I add a member the screen says Welcome to the village tool library.
+After I remove a member the screen says The member has left the library. (optional)
+The title of the screen is Members.
+The screen shows the list of members.
+I can find a member by the name.
+Need "Member starts good" yes.
+Need "barred gets no more tools" in loan new rule.
+
+Loan section:
+Make class loan.
+A loan has a days.
+The days is a number from 1 to 365 with 0 decimal places.
+No start? It is given when made. Good.
+Maybe action? No actions on loan? Need list. But shape 17 belongs after both classes/lists. Need make loan class and list first. Then belongs. But loan list actions should after list. We can do:
+Make class loan...
+A loan has a days.
+The days...
+I keep a list of loans.
+I can add a loan to the list.
+The oldest loan comes first.
+The list is kept.
+A loan remembers...
+The title...
+The screen shows...
+A loan is due the days days after it was added.
+A loan is marked on the screen when it is overdue.
+The screen shows the day a loan is due.
+A loan belongs to a tool.
+A loan belongs to a member.
+In a new loan the state of the tool must be shelf.
+In a new loan the wear of the tool must not be over 8.
+In a new loan the state of the member must not be barred.
+When I add a loan I lend the tool.
+The screen shows how many loans a tool has.
+I cannot say: send a text message to a member when a loan is overdue.
+I cannot say: print a label for each tool.
+Need order: Shape 17 says say belongs first before shape 24/27. We do belongs then new rules then trigger. Good. But "When I add a loan I lend the tool" uses lend action defined. Good. Need new loan rules after belongs. Good. Count after belongs. Good.
+Need "A loan must be for a tool we really have and member we really have" belongs handles. But to add loan, number of tool/member given. Not say. Good.
+Need "Every time a tool goes out we write a loan" trigger? Actually adding loan triggers lend. But does lending action create loan? Not via shape. The app user adds loan. Good.
+Need "We never change a loan and never remove one." We only say add. Good.
+Need "loans in order they happened" oldest first. Good.
+Need "see how many loans each tool has had" count. Good.
+Need "text message sent to member when loan overdue" cannot say. "print label" cannot. Good.
+Need "Nothing may be forgotten overnight" kept for all lists. Good.
+Need "want to know when each tool, member and loan was written down" remembers all.
+
+Potential issue: "I can give a member a strike. The strikes goes up by the strike amount." Shape 5 requires "The X goes up by the A. Call it SHORT NAME." But shape 5 says action on one thing, what it changes, short name. Write these statements on one line. "I can DO WORDS a NAME. The X goes up by the A. Call it SHORT NAME." It doesn't allow setting state in same action via shape 5. But give strike only increments; automatic bars. Fine. Take off only decrements. Reinstate uses shape 22 sets two values. Good.
+Need "I can lend a tool. The state becomes on loan. Call it lend." Shape 22 no given. Good.
+Need "I can take a tool back. The state becomes shelf. The wear goes up by the wear increase. Call it return." Shape 22 with one set and one increment. Good. It says "One action may change more than one value. Write one sentence for each change, on same line, before Call it: I can DO WORDS a NAME. The X becomes WORD. The Y goes up by the A. Call it SHORT NAME." Good. We use "return" short name. Precondition "In a return the state must be on loan." Good.
+Need "finish repair" similarly.
+Need "send for repair" only sets state. Good.
+Need "lend" no given. Good.
+
+Need "I can add a loan to the list." Then "When I add a loan I lend the tool." Shape 27 says "When I add a NAME I SHORT NAME the OTHER." We use "When I add a loan I lend the tool." Good. But "lend" short name is verb? Yes short name. Good.
+Need "In a new loan the wear of the tool must not be over 8." Shape 24 exact: "In a new NAME the X of the OTHER must not be over NUMBER." Good. "In a new loan the state of the tool must be shelf." Shape 24: must be WORD. Good. "In a new loan the state of the member must not be barred." Good.
+Need "The screen shows how many loans a tool has." Shape 18 exact. Good.
+Need "The screen shows the total of the replacement cost of the tools." Good.
+Need "The still worth is ..." computed value not shown? Requirement "see what tool is still worth" maybe screen should show? Shape 16 says computed value; screen shows list maybe not necessarily. To show computed value? Shape 15 call X? Shape 14 screen shows list. Shape 16 computed. There is no shape "screen shows computed value" except maybe screen shows list includes values? It shows list. Could call computed on screen? "Call the still worth Still worth on the screen." Shape 15. But does screen show it? The list shows values? Probably yes. Need include "Call the still worth Still worth on the screen." This says words beside value. Good. Also "Call the replacement cost Replacement cost on screen"? Not needed. Need "The screen shows the total..." Good.
+Need "Tools away repair stand out" mark. Good.
+Need "Members in name order" order by name. Good.
+Need "look members up by name" find. Good.
+Need "look tools up by name" find. Good.
+Need "A member can leave, and then we remove them." remove. Good.
+Need "At three strikes barred" automatic. Good.
+Need "barred gets no more strikes" precondition give strike and take? We set take strike off state must not be barred. Is that too restrictive? It says barred gets no more strikes, maybe no more strikes added; taking off could be okay? But "barred member gets no more strikes" ambiguous. We'll keep no take off if barred. Reinstate resets. Good.
+Need "no more tools" new loan rule member state not barred. Good.
+Need "We can let barred member back in, and then strikes start again from none" reinstate sets state good and strikes 0. Good.
+Need "A member starts in good standing" state good. Good.
+
+Need maybe "member can leave and then remove them" but if member has loans cannot remove due belongs. We might add cannot say? The language itself says a thing with readings cannot be removed. But requirement wants remove. If we include remove member, program blocks if loans. Should we include "I cannot say: remove a member who still has loans." This is a limitation. Good maybe include. But answer should not overdo. Include at end maybe.
+
+Need "The pages should say something friendly when we add a tool or a member." We have.
+
+Need "The tools. For each tool we want its name, what it would cost to replace, and how worn it is." yes.
+
+Need "We score wear from new to worn out; you choose scale." wear 0 to 10. Maybe call "Call the wear Wear on the screen."? optional. Not needed.
+Need "Stop us typing silly numbers." limits and rules.
+Need "tool is on shelf, out on loan, or away being repaired" state choice shelf, on loan, repair. Good.
+Need "A new tool is on shelf" start.
+Need "Only tool on shelf can be lent" precondition.
+Need "Only tool that is out can come back" precondition return state on loan.
+Need "when it comes back we say how much more worn it is" return action given wear increase.
+Need "A tool too worn must not be lent; it has to go repair first" precondition lend wear not over 8; send repair from shelf. Good.
+Need "A tool goes for repair from shelf, never while out" precondition send repair state shelf. Good.
+Need "When repair done tool back shelf and say how much better" finish repair action given wear improvement. Good.
+Need "count how many times each tool lent" count loans. Good. Could also count via screen. Good.
+Need "see what tool still worth" computed still worth. Need perhaps call on screen. Good.
+Need "Tools away repair stand out" mark. Good.
+Need "look tools up by name" find. Good.
+Need "Newest top" order. Good.
+Need "never throw tool record away, fix mistakes" add/change no remove. Good.
+
+Need "members. Name and phone." yes. "Member starts good." yes. "When tool comes back late we give member strike" give strike action; but how know late? Not shape maybe overdue? We can give strike manually. Good. "take strike off if wrong" take off. "At three strikes barred" automatic. "barred gets no more strikes and no more tools" preconditions. "let barred back in strikes start none" reinstate. "Members in name order" order by name. "look up by name" find. "member can leave remove" remove. Good.
+
+Need "loans. Every time tool goes out write loan: which tool, which member, days, order happened." Belongs tool/member, days, oldest first. "loan must be for tool really have and member really have" belongs. "see how many loans each tool has had" count. "never change/remove loan" only add. Good.
+Need "Nothing forgotten overnight. know when each tool member loan written down." kept and remembers. Good.
+Need "pages say friendly when add tool/member" yes.
+Need "total replacement cost" yes.
+Need "text message sent to member when loan overdue" cannot say. "print label each tool" cannot say.
+Need "Other wishes" include cannot say lines.
+
+Need ensure "I cannot say:" lines allowed. They should start exactly "I cannot say:" and then thing in own words. Good. Use one line each. No bullets.
+
+Need maybe include "Need:"? Not necessary. Avoid notes.
+
+Need final answer only statements. Need no headings. Use line breaks. Good.
+
+Need be careful with "a" vs "an": "A tool has a name, a replacement cost, a wear and a state." "A member has a name, a phone number, a state and a strikes." "a strikes" wrong English; shape says where shape has "a" in front name write an when English wants. But "a strikes" plural awkward. Need value name "strike count" singular. Use "a strike count" instead of strikes. Then rules "The strike count must not go under 0." Automatic "When the strike count is 3 the state becomes barred." Action increments strike count. Good. Use "strike count" singular. "A new member starts with a strike count of 0." Good. Avoid "a strikes". Good.
+Tool "wear" singular; "a wear" okay? Maybe "a wear" awkward but shape. Could name "wear score" to be singular. Use "wear score" value. Then action "The wear score goes up by the wear increase." Rules. Mark? Good. Use "wear score" consistently. Computed: replacement cost minus replacement cost times wear score divided by 10. Good. New loan rule "the wear score of the tool must not be over 8." Good.
+State value "state" singular. Choice "shelf, on loan and repair". Good.
+Loan "days" plural; "A loan has a days" awkward. Use "loan days" singular? "A loan has a loan days" still. Use "duration" number of days. But requirement "for how many days"; name "days" can be plural but shape "a days" bad. Use "day count" number. "A loan has a day count." "The day count is a number from 1 to 365 with 0 decimal places." "A loan is due the day count days after it was added." Shape 28 X is whole number the NAME holds; X = day count. Good. Good.
+Member "phone number" singular. Good.
+Tool "replacement cost" singular.
+Use "loan list" etc.
+
+Need "A member has a name, a phone number, a state and a strike count." Good.
+Need "A new member starts with a state of good." "A new member starts with a strike count of 0."
+Need "A strike amount is a number from 1 to 1 with 0 decimal places." "A strike amount must be more than zero." Good.
+Action "I can give a member a strike. The strike count goes up by the strike amount. Call it give strike." This uses A "strike amount" which is value given. Good.
+Action take off: "I can take a strike off a member. The strike count goes down by the strike removal. Call it take strike off." Good.
+Rule "The strike count must not go under 0." "The strike count must not go over 3." Good.
+Precondition "In a give strike the state must not be barred." "In a take strike off the state must not be barred." "In a reinstate the state must be barred." Good.
+Automatic "When the strike count is 3 the state becomes barred." Good.
+Potential issue: If state barred and strike count 3, reinstate sets state good and strike count 0. Good.
+Need "barred member gets no more tools" new loan rule "In a new loan the state of the member must not be barred." Good.
+
+Need "The state is one of good and barred." Shape 21 exact "one of WORD, WORD and WORD." For two? It says one of WORD, WORD and WORD; example three. Can use two? "The state is one of good and barred." likely okay. For tool three. Good.
+Need "The state is one of shelf, on loan and repair." Good.
+
+Need "The screen shows how many loans a tool has." This is after belongs. Good.
+Need "The screen shows the total of the replacement cost of the tools." In tool section after list. Good.
+
+Need "The list is in the order of the name." For member. For tool "The newest tool comes first." For loan "The oldest loan comes first." Good.
+Need "The list is kept." For each.
+Need "A tool remembers the day and the time it was added." etc.
+
+Need "The title of the screen is Tools." etc. Good.
+Need "The screen shows the list of tools." Good.
+Need "Call the still worth Still worth on the screen." Shape 15: "Call the X TEXT on the screen." X = still worth, TEXT = Still worth. Good. This statement after computed value? Should be after computed. It is about tool class. Good. Need maybe "Call the wear score Wear on the screen." not necessary.
+Need "A tool is marked on the screen when the state is repair." Good.
+
+Need "I can find a tool by the name." Shape 19 exact. Good.
+Need "I can find a member by the name." Good.
+
+Need "After I add a tool the screen says A new tool is on the shelf." Good. "After I add a member the screen says Welcome to the village tool library." Good. Maybe after remove member. Not required. Include optional? It is allowed. But answer length okay. Could include after remove member. Not necessary. Avoid extra.
+
+Need "The pages should say friendly when add tool or member" yes.
+
+Need "I cannot say: send a text message to a member when a loan is overdue." and "I cannot say: print a label for each tool." Good.
+
+Need "I cannot say: remove a member who still has loans." Maybe include? Hmm. The shape 17 says tank that still has readings cannot be removed. We say remove member. If member has loans, cannot. Requirement doesn't explicitly say remove with loans. Could include cannot say line at end. But "A member can leave, and then we remove them" not conditional. We included remove. No need. But if someone expects, fine. Maybe not include extra cannot say for member because it might be interpreted as missing. But shape automatically. The instructions say if something application must do cannot be said, write cannot say. Removing member with loans cannot be said due belongs. But requirement didn't say "with loans." So skip.
+
+Need check "Say a class, a value and an action before you use it." We use "lend" in loan class after defined tool class. Good. Use "tool" class before loan. Use "member" before loan. Use "loans" in count after loan list. Good. Use "replacement cost" in total after defined. Good. Use "day count" in due after defined. Good.
+Potential issue: In tool class, we define computed "wear loss" and "still worth" before list? It uses wear score and replacement cost defined. Good.
+Need "A tool has a name, a replacement cost, a wear score and a state." Then type statements. Good.
+Need "The name is text from 1 to 50 letters." Good.
+Need "The replacement cost is a number from 0 to 100000 with 2 decimal places." Good.
+Need "The wear score is a number from 0 to 10 with 0 decimal places." Good.
+Need "The state is one of shelf, on loan and repair." Good.
+Need "A new tool starts with a wear score of 0." "A new tool starts with a state of shelf." Order okay.
+Need "The wear score must not go under 0." "The wear score must not go over 10." Good.
+
+Need "A wear increase is a number from 0 to 10 with 0 decimal places." "A wear increase must be more than zero." Good.
+Need "A wear improvement is a number from 0 to 10 with 0 decimal places." "A wear improvement must be more than zero." Good.
+Actions:
+"I can lend a tool. The state becomes on loan. Call it lend."
+"I can take a tool back. The state becomes shelf. The wear score goes up by the wear increase. Call it return."
+"I can send a tool for repair. The state becomes repair. Call it send for repair."
+"I can finish a repair on a tool. The state becomes shelf. The wear score goes down by the wear improvement. Call it finish repair."
+Preconditions:
+"In a lend the state must be shelf."
+"In a lend the wear score must not be over 8."
+"In a return the state must be on loan."
+"In a send for repair the state must be shelf."
+"In a finish repair the state must be repair."
+Need "Only a tool that is out can come back" state on loan. Good.
+Need "A tool goes repair from shelf never while out" precondition.
+Need "finish repair" state must repair. Good.
+
+Need computed:
+"The wear loss is the replacement cost times the wear score divided by 10."
+"The still worth is the replacement cost minus the wear loss."
+"Call the still worth Still worth on the screen."
+Good. Shape 16 exact? It says "The X is the A plus the B." For "times divided by" multiple operations. Should be okay "as many steps as you need." Good.
+
+Need list:
+"I keep a list of tools."
+"I can add a tool to the list."
+"I can change a tool in the list."
+"The newest tool comes first."
+"The list is kept."
+"A tool remembers the day and the time it was added."
+"After I add a tool the screen says A new tool is in the tool library."
+"The title of the screen is Tools."
+"The screen shows the list of tools."
+"I can find a tool by the name."
+"A tool is marked on the screen when the state is repair."
+"The screen shows the total of the replacement cost of the tools."
+Good.
+
+Need member list:
+"I keep a list of members."
+"I can add a member to the list."
+"I can change a member in the list."
+"I can remove a member from the list."
+"The list is in the order of the name."
+"The list is kept."
+"A member remembers the day and the time it was added."
+"After I add a member the screen says Welcome to the village tool library."
+"The title of the screen is Members."
+"The screen shows the list of members."
+"I can find a member by the name."
+Good.
+
+Need loan class:
+"Make me a class loan in the package toolshed."
+"A loan has a day count."
+"The day count is a number from 1 to 365 with 0 decimal places."
+"I keep a list of loans."
+"I can add a loan to the list."
+"The oldest loan comes first."
+"The list is kept."
+"A loan remembers the day and the time it was added."
+"The title of the screen is Loans."
+"The screen shows the list of loans."
+"A loan is due the day count days after it was added."
+"A loan is marked on the screen when it is overdue."
+"The screen shows the day a loan is due."
+"A loan belongs to a tool."
+"A loan belongs to a member."
+"In a new loan the state of the tool must be shelf."
+"In a new loan the wear score of the tool must not be over 8."
+"In a new loan the state of the member must not be barred."
+"When I add a loan I lend the tool."
+"The screen shows how many loans a tool has."
+"I cannot say: send a text message to a member when a loan is overdue."
+"I cannot say: print a label for each tool."
+Need order: Shape 17 says "Say that a thing of one list belongs to a thing of another list. Make both classes and both lists first." We did. "Say belongs first" before new rules/trigger. Good.
+Need "A loan belongs to a tool." and member after loan list. Good.
+Need "When I add a loan I lend the tool." after lend action. Good.
+Need "The screen shows how many loans a tool has." after belongs. Good.
+
+Potential issue: The screen shows how many loans a tool has is a tool screen statement, after loan class. The instruction "write all statements about one class before next class" might be violated. But shape 18 requires other list. Could place it in tool class? But loan list not made. Shape says both lists first? For shape 18 maybe need other list. It says "Say that the screen shows, beside each thing, how many things of the other list belong to it." It likely requires belongs. So after. Accept.
+
+Need "The screen shows the total..." in tool class before member. Good.
+
+Need "I cannot say" lines at end. Good.
+
+Need final no explanations. Ensure each statement one sentence. "I cannot say:" lines maybe not full sentence? allowed. Good.
+Need no bullet marks. Just lines. Good.
+
+Need maybe use "an" before "on loan"? Not names? "A new tool starts with a state of shelf." Good. "A tool has a name, a replacement cost, a wear score and a state." "a wear score" okay.
+Need "a strike amount" okay.
+Need "a strike removal" okay.
+Need "a day count" okay.
+Need "a phone number" okay.
+
+Need "The title of the screen is Tools." TEXT "Tools" capital. Good.
+Need "After I add a tool the screen says A new tool is in the tool library." TEXT has capital A. Good.
+Need "After I add a member the screen says Welcome to the village tool library." Good.
+Need "The screen shows the total of the replacement cost of the tools." exact.
+Need "The screen shows how many loans a tool has." exact.
+Need "A tool is marked on the screen when the state is repair." Shape 20 allows equal to word of choice. Good.
+Need "A loan is marked on the screen when it is overdue." Shape 28 exact. Good.
+Need "A loan is due the day count days after it was added." Shape 28 exact? It says "A NAME is due the X days after it was added. (the X is a whole number the NAME holds)" Here X = day count. The statement "A loan is due the day count days after it was added." Yes. Good.
+Need "The screen shows the day a loan is due." exact.
+
+Need "The list is in the order of the name." For member. Good.
+Need "The newest tool comes first." Good.
+Need "The oldest loan comes first." Good.
+
+Need "I can add a loan to the list." Then no change/remove. Good.
+Need "I can remove a member from the list." Good.
+Need "I can change a member in the list." Good.
+Need "I can change a tool in the list." Good.
+
+Need "A member can leave" no separate. remove.
+
+Need final. Ensure no headings. Use exactly statements. Good.
+

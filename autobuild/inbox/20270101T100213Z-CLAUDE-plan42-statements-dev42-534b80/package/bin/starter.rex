@@ -1,0 +1,319 @@
+/* starter.rex -- one call: an explanation in, a starter app out.
+ *
+ *   rexx starter.rex EXPLANATION OUTDIR [LANGUAGES]
+ *
+ * A model writes what its customer wants, as an essay whose working sentences
+ * have the known shapes.  This gives back OUTDIR with
+ *   NEXT.md          what was built, what was decided, what was not built,
+ *                    and what to do next
+ *   explanation.md   the essay, unchanged
+ *   built_from.p42   the sentences that were used
+ *   PLAYBOOK.md      every sentence shape the engine knows
+ *   app/             code and tests, one folder for each language
+ * and OUTDIR.tar.gz, the same as one file.
+ *
+ * bin/plan42.rex derives nothing while a sentence is unknown.  Here the caller
+ * has one call, so such a sentence is taken out, and NEXT.md says so first.
+ * A sentence about who may do what is said apart: the app is then not for
+ * other people yet.
+ *
+ * Return code: 0 built, all derived tests pass; 2 nothing could be built;
+ * 3 built, a derived test failed.  NEXT.md is written in every case.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6), 1 Jan 2027.
+ */
+parse arg essay outdir languages .
+if essay == "" | outdir == "" then do
+  say "usage: rexx starter.rex EXPLANATION OUTDIR [LANGUAGES]"
+  exit 1
+end
+if languages == "" then languages = "python3"
+if stream(essay, "C", "QUERY EXISTS") == "" then do
+  say "no such file:" essay
+  exit 1
+end
+if SysFileExists(outdir) then do
+  say outdir "is there already. Give a new folder: nothing of yours is written over."
+  exit 1
+end
+parse source . . me
+bin = me~left(me~lastPos("/"))
+home = bin"../"
+text = charin(essay, 1, chars(essay))
+call stream essay, "C", "CLOSE"
+
+call SysMkDir outdir
+call SysMkDir outdir"/app"
+call put outdir"/explanation.md", text
+
+/* An essay has paragraphs for people and lines that start with "- " for the
+   engine.  When it has such lines only they are read; when it has none (a
+   plain list of statements) every line is, without headings and quotes. */
+listed = .false
+do line over text~makeArray
+  if mark(line) then listed = .true
+end
+lines = .array~new
+prose = .array~new
+do line over text~makeArray
+  s = line~strip
+  if s~left(1) == "#" | s~left(1) == ">" | s~left(3) == "---" | s~left(3) == "```" then s = ""
+  else if mark(s) then s = s~substr(s~pos(" "))~strip~changestr("**", "")
+  else if listed then do
+    if s \== "" then prose~append(s)
+    s = ""
+  end
+  lines~append(s)
+end
+work = lines~toString("L", "0a"x)
+
+/* take out what is not read, until the rest is read */
+notRead = .array~new
+lost = 0
+source = outdir"/built_from.p42"
+report = .array~new
+do round = 1 to 20
+  call put source, work
+  address system 'rexx "'bin'plan42.rex" "'source'" "'outdir'/app" 'languages "plan" with output stem o. error stem e.
+  code = rc
+  if code \== 2 then leave
+  taken = 0
+  do i = 1 to o.0
+    parse var o.i "? line " n ":" what
+    if n == "" then iterate
+    parse var what "'" said "'. Say it"
+    if said == "" then parse var what "'" said "'"
+    at = 0
+    /* of a line of an essay all goes or nothing: half an action would change
+       the action before it */
+    if said \== "" & \listed then at = work~caselessPos(said)
+    if at == 0 then do
+      /* not found word for word: the whole line goes */
+      if \n~datatype("W") then iterate
+      rows = work~makeArray
+      if n > rows~items then iterate
+      said = rows[n]~strip
+      if said == "" then iterate
+      if said~lower~abbrev("make ") then lost = lost + 1
+      rows[n] = ""
+      work = rows~toString("L", "0a"x)
+    end
+    else do
+      long = said~length
+      if work~substr(at + long, 1) == "." then long = long + 1
+      work = work~left(at - 1) || work~substr(at + long)
+    end
+    notRead~append(said~strip)
+    taken = taken + 1
+  end
+  if taken == 0 then leave
+end
+
+built = (code == 0)
+if built then do
+  address system 'rexx "'bin'plan42.rex" "'source'" "'outdir'/app" 'languages "run" with output stem o. error stem e.
+  code = rc
+  if code \== 0 & code \== 3 then built = .false
+end
+passed = .array~new
+failed = .array~new
+chosen = .array~new
+others = .directory~new
+notes = .array~new
+wishes = .array~new
+guard = .array~new
+checks = 0
+do i = 1 to o.0
+  line = o.i
+  select
+    when line~abbrev("TEST: ") then do
+      if line~pos(": PASS ") > 0 then do
+        passed~append(line~substr(7))
+        parse value line~reverse with "skcehc " k " " .
+        if k~reverse~datatype("W") then checks = checks + k~reverse
+      end
+      else failed~append(line~substr(7))
+    end
+    when line~abbrev("CLARIFY ") then do
+      parse var line "CLARIFY" . ": " what
+      next = i + 1
+      took = ""
+      if next <= o.0 then parse var o.next "[1] " took
+      also = ""
+      do j = i + 2 to o.0 while o.j~strip~left(1) == "["
+        parse var o.j "] " one
+        also = also "or" one
+      end
+      if what~pos(" could not be said, and it is not in the code: ") > 0 then do
+        parse var what ": '" said
+        if said~right(1) == "'" then said = said~left(said~length - 1)
+        said = said~strip~strip("T", ".")
+        if said~right(1) == "'" then said = said~left(said~length - 1)
+        if self_guard(said) then guard~append(said)
+        else wishes~append(said)
+      end
+      else if took == "accept this" then notes~append(what)
+      else chosen~append(what "**"took"**" || also~strip~changestr("or ", " (could be: ") || copies(")", also \== ""))
+    end
+    when line~abbrev("DERIVE: ") & (line~pos("not derived") > 0 | line~pos("no room") > 0) then notes~append(line~substr(9))
+    otherwise nop
+  end
+end
+/* nothing derived is nothing built, whatever the return code says */
+if passed~items + failed~items == 0 then built = .false
+picture = .array~new
+c = .stream~new(outdir"/app/clarify.txt")
+if c~query("exists") \== "" then do
+  in = .false
+  do line over c~arrayIn
+    if line~abbrev("THE PICTURE") then in = .true
+    else if line~abbrev("HOW TO REPLY") then in = .false
+    else if in & line \== "" then picture~append(line)
+  end
+  c~close
+end
+
+plain = .array~new
+if lost > 0 then notes~append("A line that makes a new kind of thing was not read. What came after it was read as part of the kind before. Put that line right first.")
+do s over notRead
+  if self_guard(s) then guard~append(s)
+  else plain~append(s)
+end
+
+N = .array~new
+N~append("# What to do next")
+N~append("")
+N~append("You are the model (or the person) who wrote `explanation.md`. This package was made from it in one call.")
+N~append("")
+N~append("## Where it stands")
+N~append("")
+select
+  when \built then N~append("**Nothing was built.** The reasons are below. Change `explanation.md` and make the call again.")
+  when failed~items > 0 then N~append("**Built, and" failed~items "derived test(s) fail.** Look at those first.")
+  when notes~items > 0 then do
+    N~append("**Built in part.**" checks "checks were derived from your sentences and all pass, but this was left out:")
+    N~append("")
+    do s over notes
+      N~append("- "s)
+    end
+  end
+  otherwise N~append("**Built.**" checks "checks were derived from your sentences and all pass.")
+end
+if guard~items > 0 then do
+  N~append("")
+  N~append("**Do not let other people use it yet.** You asked for a limit on who may see or do something, and it is not built:")
+  N~append("")
+  do s over guard
+    N~append("- "s)
+  end
+end
+if failed~items > 0 then call section N, "Tests that fail", "", failed
+if wishes~items > 0 then call section N, "Wanted, and not in the language", "You said that these could not be said. They are yours to write, or to agree with your customer to leave for later.", wishes
+if plain~items > 0 then call section N, "Not read", "These sentences are not in a shape the engine knows. If one is only a reason or a remark, leave it. If it says what the app must do, say it again in a shape of `PLAYBOOK.md`, or write the code yourself.", plain
+if notes~items > 0 & (\built | failed~items > 0) then call section N, "Left out, and why", "", notes
+if chosen~items > 0 then call section N, "Decided for you", "You did not say, so the first choice was taken. Ask your customer. To change one, say it in the explanation.", chosen
+if picture~items > 0 then do
+  N~append("")
+  N~append("## What was built")
+  N~append("")
+  N~append("Read this against what your customer said.")
+  N~append("")
+  do line over picture
+    N~append(line~changestr("(double, ", "(number, "))
+  end
+end
+if built then do
+  N~append("")
+  N~append("## Run it")
+  N~append("")
+  call SysFileTree outdir"/app/*_web.py", "w.", "FOS"
+  if w.0 > 0 then do
+    N~append("Each list has a page. Start one; it prints the address to open on the same machine:")
+    N~append("")
+    N~append("```")
+    do i = 1 to w.0
+      f = w.i~substr(w.i~lastPos("/app/") + 1)
+      if f~pos("/test_") > 0 then iterate
+      N~append("python3" f)
+    end
+    N~append("```")
+    N~append("")
+  end
+  N~append("The tests:" passed~items "programs named `test_...` beside the code. Run them again after every change.")
+end
+N~append("")
+N~append("## Change it")
+N~append("")
+N~append("- **What the app is** (a value, a limit, a rule, a list): change `explanation.md` and make the call again, into a new folder. Code and tests follow.")
+N~append("- **What the sentences cannot say**: change the code in `app/`. A new call does not know of it, so keep such code in files of your own that use the made ones.")
+N~append("")
+N~append("## The order to do it in")
+N~append("")
+k = 0
+if guard~items > 0 then call step "Settle who may see and do what. Until then it stays on your own machine."
+if failed~items > 0 then call step "Mend the tests that fail."
+if notes~items > 0 then call step "Put right what was left out: change the sentence it names, and call again."
+if chosen~items > 0 then call step "Ask your customer about" chosen~items "decision(s) taken for you."
+if plain~items > 0 then call step "Go through" plain~items "sentence(s) not read: remark, new wording, or your own code."
+if wishes~items > 0 then call step "Plan the" wishes~items "wish(es) the language cannot say. Write them as files of your own beside the made ones."
+if built then call step "Show your customer the running pages."
+if \built then call step "Write again what the app must do, in the shapes of `PLAYBOOK.md`."
+N~append("")
+N~append("Made by plan42_statements (starter.rex). Architecture: Tom Dyer. Engine: Claude.")
+call put outdir"/NEXT.md", N~toString("L", "0a"x)
+address system 'cp "'home'docs/STATEMENTS.md" "'outdir'/PLAYBOOK.md"; find "'outdir'" -name __pycache__ -prune -exec rm -rf {} +'
+folder = outdir~strip("T", "/")
+top = folder~substr(folder~lastPos("/") + 1)
+above = "."
+if folder~pos("/") > 0 then above = folder~left(folder~lastPos("/"))
+address system 'tar czf "'folder'.tar.gz" -C "'above'" "'top'"'
+say "NEXT:" outdir"/NEXT.md"
+say "PACKAGE:" folder".tar.gz"
+say "BUILT:" built "CHECKS:" checks "FAILED:" failed~items "NOT READ:" notRead~items "CANNOT SAY:" wishes~items + guard~items
+if \built then exit 2
+if failed~items > 0 then exit 3
+exit 0
+
+step:
+  parse arg what
+  k = k + 1
+  N~append(k"." what)
+  return
+
+::routine section
+  use arg N, title, lead, items
+  N~append("")
+  N~append("##" title)
+  N~append("")
+  if lead \== "" then do
+    N~append(lead)
+    N~append("")
+  end
+  do s over items
+    N~append("- "s)
+  end
+
+/* .true when a sentence is about who may see or do something */
+::routine self_guard
+  use arg s
+  low = " "s~lower~translate(" ", ",.;:'")" "
+  do w over .array~of("log on", "logs on", "log in", "logs in", "login", "logon", "sign in", "signs in", "password", "passwords", "only staff", "permission", "permissions", "role", "roles", "admin", "allowed", "secret", "private", "ldap", "accounts are kept", "sees only", "see only", "own orders", "only the owner", "only me", "log in and", "customers log")
+    if low~pos(" "w" ") > 0 then return .true
+  end
+  /* "only the staff can ...": only, then may or can */
+  if low~pos(" only ") > 0 & (low~pos(" can ") > 0 | low~pos(" may ") > 0) then return .true
+  return .false
+
+/* .true for a line of an essay that the engine is to read */
+::routine mark
+  use arg line
+  s = line~strip
+  return s~left(2) == "- " | s~left(2) == "* " | s~left(4) == "e280a2"x || " "
+
+::routine put
+  use arg path, text
+  s = .stream~new(path)
+  s~open("write replace")
+  s~charOut(text)
+  if \text~endsWith("0a"x) then s~charOut("0a"x)
+  s~close
