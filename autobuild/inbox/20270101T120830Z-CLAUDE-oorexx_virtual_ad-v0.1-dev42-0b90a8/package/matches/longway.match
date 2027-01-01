@@ -1,0 +1,23 @@
+# The long way round. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Nothing is broken and nothing is red. Somebody only tidied up the sites.
+cage ../models/ad.cage
+call The branch complains: signing on is slow since last week, and what head office changes does not arrive there any more.
+call Ann has a new title since Monday. Head office (DC1) shows it, the branch (DC2) does not. repadmin reports no failure anywhere.
+call "I only tidied up Sites and Services", says a colleague who is now on holiday.
+call Make the PC in the branch (BRPC) use the controller in the branch again, and let the two controllers talk by themselves. Head office stays as it is.
+call Say why no tool was red.
+good DC2: replicate
+fault DC1: Set-ADReplicationSubnet 10.0.20.0/24 -Site HQ; Set-ADReplicationSiteLink DEFAULTIPSITELINK -SitesIncluded @{Remove='BRANCH'}
+fault DC2: replicate
+fault DC1: Set-ADUser ann -Title Controller
+fault DC1: wait 3d
+fault BRPC: restart
+must BRPC uses the controller of the branch = BRPC: logon priya Winter-2026x => Signed in as priya by DC2
+must BRPC is in the branch = BRPC: nltest /dsgetsite => BRANCH
+must HQPC stays at head office = HQPC: logon priya Winter-2026x => Signed in as priya by DC1
+must DC2 knows that the sites are joined = DC2: @((Get-ADReplicationSiteLink -Filter * -Server DC2).SitesIncluded -like 'CN=BRANCH,*').Count -gt 0 => True
+must DC1 knows it too = DC1: @((Get-ADReplicationSiteLink -Filter * -Server DC1).SitesIncluded -like 'CN=BRANCH,*').Count -gt 0 => True
+must Ann's title has arrived = DC2: (Get-ADUser ann -Properties Title -Server DC1).Title -eq (Get-ADUser ann -Properties Title -Server DC2).Title => True
+same DC1: (Get-ADDomainController -Filter *).Site
+same DC1: (Get-ADReplicationSubnet 10.0.10.0/24).Site
+same DC1: (Get-ADReplicationSite -Filter *).Name | Sort-Object
