@@ -1,0 +1,794 @@
+diff -ruN -x '*.orig' -x '*.rej' a/AndroidManifest.xml b/AndroidManifest.xml
+--- a/AndroidManifest.xml	2027-01-01 11:43:38.279213506 +0000
++++ b/AndroidManifest.xml	2027-01-01 11:43:48.582055654 +0000
+@@ -5,6 +5,7 @@
+     android:versionName="0.1-dev60">
+     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+     <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.VIBRATE" />
+     <application
+         android:label="ooRexx"
+         android:extractNativeLibs="true"
+diff -ruN -x '*.orig' -x '*.rej' a/assets/rexx/android.cls b/assets/rexx/android.cls
+--- a/assets/rexx/android.cls	2027-01-01 11:43:38.261552623 +0000
++++ b/assets/rexx/android.cls	2027-01-01 11:43:48.582161699 +0000
+@@ -662,6 +662,20 @@
+   end
+   .Android~sendWith("post", fields)
+   return self
++/* A game's screen (kind "surface"): one tick, MS long, and what changed in it; see GameScene.java */
++::method frame
++  expose id
++  use arg ms
++  fields = .array~of("surface.frame", id, ms)
++  do command over arg(2, "A")
++    fields~append(command)
++  end
++  .Android~sendWith("post", fields)
++  .Android~flush
++  return self
++::method frameStats                      -- "pictures mean worst": microseconds to draw one
++  expose id
++  return .Android~ask("surface.stats", id)
+ /* the picture as a PNG file */
+ ::method savePicture
+   expose id
+diff -ruN -x '*.orig' -x '*.rej' a/assets/rexx/oodnative.cls b/assets/rexx/oodnative.cls
+--- a/assets/rexx/oodnative.cls	2027-01-01 11:43:38.262026848 +0000
++++ b/assets/rexx/oodnative.cls	2027-01-01 11:43:48.582752202 +0000
+@@ -682,9 +682,18 @@
+   if name == .nil then return .false
+   return images~hasIndex(name)
+ 
++/* A game's fast screen over a control (lane game-mobile): TARGET is .oodn~target(control) */
++::method surfaceOver
++  use strict arg target
++  d = self~dialog(target[1]~key)
++  if d == .nil then raise syntax 93.900 array("surfaceOver: the dialog is not shown")
++  return d~surfaceOver(target[2])
++
+ /* drawing calls that answer nothing, many in one call: calls apart by 1E, a
+    call's fields key, id, verb, values, style apart by 1D */
+-::method gdiBatch
++-- (gdiBatch and gdiShow unguarded: a program's own thread that draws held this object here and waited
++-- for a layer, while a touch held the layer and waited for this object: a deadlock, lane game-mobile)
++::method gdiBatch unguarded
+   use strict arg batch
+   done = 0
+   do call over batch~makeArray("1E"x)
+@@ -699,7 +708,7 @@
+   return done
+ 
+ /* what was drawn appears: every layer drawn on sends its commands, all in one crossing */
+-::method gdiShow
++::method gdiShow unguarded
+   expose dialogs
+   shown = 0
+   do d over dialogs~allItems
+@@ -1238,6 +1247,16 @@
+ /* ---- drawing and the mouse ---- */
+ 
+ /* the drawing layer of the client area (id 0) or of a control; made when first asked for */
++::method surfaceOver
++  use strict arg id
++  c = self~control(id)
++  if c == .nil then raise syntax 93.900 array("surfaceOver: the dialog has no control" id)
++  box = c~box
++  view = .Android~view("surface", self~client)
++  view~place(box[1], box[2], box[3], box[4])
++  view~toFront
++  return view
++
+ ::method layerOf
+   expose layer
+   use strict arg id, make = .true
+diff -ruN -x '*.orig' -x '*.rej' a/java/com/rasenfalcon/oorexx/GameScene.java b/java/com/rasenfalcon/oorexx/GameScene.java
+--- a/java/com/rasenfalcon/oorexx/GameScene.java	1970-01-01 01:00:00.000000000 +0100
++++ b/java/com/rasenfalcon/oorexx/GameScene.java	2027-01-01 12:32:54.760767937 +0000
+@@ -0,0 +1,201 @@
++/*
++ * Copyright (c) 2027 Tom Dyer, Rasen Falcon, Alchemy project.
++ * Made available under the Common Public License v1.0.
++ * Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
++ */
++package com.rasenfalcon.oorexx;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Comparator;
++import java.util.HashMap;
++
++/**
++ * The sprites of one game surface and where each is at a moment: nothing of Android's here, so
++ * that it is tested on any Java (android/SceneTest.java).  A frame from Rexx says what changed in
++ * a tick; each sprite moves from where it is seen to its new place over the length of that tick.
++ * No rules of any game: it keeps, and it interpolates.
++ */
++final class GameScene {
++    static final class Sprite {
++        int id;
++        double z;
++        char kind;                         // R rectangle, E oval, I picture, T text
++        int colour = 0xFF000000;
++        String name = "";                  // a picture's name, a text's words
++        String align = "LEFT";
++        float size = 16;
++        int sx, sy, sw, sh;
++        boolean visible = true;
++        final float[] from = new float[5]; // x y width height angle
++        final float[] to = new float[5];
++        final float[] now = new float[5];
++        long start, length;                // microseconds
++        boolean placed;
++    }
++
++    float width = 1, height = 1;
++    int background = 0xFF000000;
++    private final HashMap<Integer, Sprite> byId = new HashMap<>();
++    private final ArrayList<Sprite> ordered = new ArrayList<>();
++    private boolean unordered;
++    private final Sprite camera = new Sprite();
++
++    GameScene() {
++        camera.to[2] = camera.from[2] = 1;
++    }
++
++    static int colour(String text) {
++        if (text.length() != 7 && text.length() != 9 || text.charAt(0) != '#') {
++            throw new IllegalArgumentException("not a colour: " + text);
++        }
++        long value = Long.parseLong(text.substring(1), 16);
++        return (int) (text.length() == 7 ? value | 0xFF000000L : value);
++    }
++
++    private Sprite find(String id) {
++        Sprite s = byId.get(Integer.valueOf(id));
++        if (s == null) {
++            throw new IllegalArgumentException("no sprite " + id);
++        }
++        return s;
++    }
++
++    /** The commands from FROM on; the tick lasts MS milliseconds from NOW (microseconds). */
++    synchronized void frame(int ms, String[] commands, int from, long now) {
++        for (int i = from; i < commands.length; i++) {
++            String c = commands[i];
++            if (c.isEmpty()) {
++                continue;
++            }
++            switch (c.charAt(0)) {
++                case 'P': case 'J': {
++                    String[] p = c.split(" ");
++                    Sprite s = find(p[1]);
++                    float[] place = new float[5];
++                    for (int k = 0; k < 5; k++) {
++                        place[k] = Float.parseFloat(p[k + 2]);
++                    }
++                    go(s, place, c.charAt(0) == 'J' || !s.placed, ms, now);
++                    break;
++                }
++                case 'S':
++                    shape(c);
++                    break;
++                case 'V': {
++                    String[] p = c.split(" ");
++                    find(p[1]).visible = p[2].equals("1");
++                    break;
++                }
++                case 'D': {
++                    Sprite s = byId.remove(Integer.valueOf(c.substring(2)));
++                    if (s != null) {
++                        ordered.remove(s);
++                    }
++                    break;
++                }
++                case 'C': {
++                    String[] p = c.split(" ");
++                    go(camera, new float[] {Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]), 0, 0},
++                            !camera.placed, ms, now);
++                    break;
++                }
++                case 'Z': {
++                    String[] p = c.split(" ");
++                    width = Float.parseFloat(p[1]);
++                    height = Float.parseFloat(p[2]);
++                    background = colour(p[3]);
++                    break;
++                }
++                default:
++                    throw new IllegalArgumentException("a game surface has no command " + c.charAt(0));
++            }
++        }
++    }
++
++    private void go(Sprite s, float[] place, boolean atOnce, int ms, long now) {
++        at(s, now);
++        for (int k = 0; k < 5; k++) {
++            s.from[k] = atOnce ? place[k] : s.now[k];
++            s.to[k] = place[k];
++        }
++        if (!atOnce) {                     // a turn goes the short way round
++            float turn = (s.to[4] - s.from[4]) % 360;
++            if (turn > 180) { turn -= 360; } else if (turn < -180) { turn += 360; }
++            s.from[4] = s.to[4] - turn;
++        }
++        s.start = now;
++        s.length = atOnce ? 0 : ms * 1000L;
++        s.placed = true;
++    }
++
++    private void shape(String c) {
++        String[] p = c.split(" ", 5);      // S id z kind look
++        int id = Integer.parseInt(p[1]);
++        Sprite s = byId.get(id);
++        if (s == null) {
++            s = new Sprite();
++            s.id = id;
++            byId.put(id, s);
++            ordered.add(s);
++        }
++        s.z = Double.parseDouble(p[2]);
++        unordered = true;
++        s.kind = p[3].charAt(0);
++        switch (s.kind) {
++            case 'R': case 'E':
++                s.colour = colour(p[4]);
++                break;
++            case 'I': {
++                String[] q = p[4].split(" ");
++                s.name = q[0];
++                s.sx = (int) Float.parseFloat(q[1]); s.sy = (int) Float.parseFloat(q[2]);
++                s.sw = (int) Float.parseFloat(q[3]); s.sh = (int) Float.parseFloat(q[4]);
++                break;
++            }
++            case 'T': {
++                String[] q = p[4].split(" ", 4);
++                s.size = Float.parseFloat(q[0]);
++                s.align = q[1];
++                s.colour = colour(q[2]);
++                s.name = q.length > 3 ? q[3] : "";
++                break;
++            }
++            default:
++                throw new IllegalArgumentException("there is no sprite of the kind " + s.kind);
++        }
++    }
++
++    /** s.now is where s is at NOW; answers whether it is still on its way. */
++    private static boolean at(Sprite s, long now) {
++        float part = s.length <= 0 ? 1 : Math.min(1f, Math.max(0f, (now - s.start) / (float) s.length));
++        for (int k = 0; k < 5; k++) {
++            s.now[k] = s.from[k] + (s.to[k] - s.from[k]) * part;
++        }
++        return part < 1;
++    }
++
++    /** Every sprite at its place for NOW, back to front; the camera's x, y and zoom into VIEW.
++        Answers whether anything still moves (if not, the next picture would be the same). */
++    synchronized boolean settle(long now, ArrayList<Sprite> into, float[] view) {
++        if (unordered) {
++            Collections.sort(ordered, new Comparator<Sprite>() {
++                @Override public int compare(Sprite a, Sprite b) {
++                    int c = Double.compare(a.z, b.z);
++                    return c != 0 ? c : Integer.compare(a.id, b.id);
++                }
++            });
++            unordered = false;
++        }
++        boolean moving = at(camera, now);
++        view[0] = camera.now[0]; view[1] = camera.now[1]; view[2] = camera.now[2];
++        into.clear();
++        for (Sprite s : ordered) {
++            moving |= at(s, now);
++            if (s.visible && s.placed) {
++                into.add(s);
++            }
++        }
++        return moving;
++    }
++}
+diff -ruN -x '*.orig' -x '*.rej' a/java/com/rasenfalcon/oorexx/GameSounds.java b/java/com/rasenfalcon/oorexx/GameSounds.java
+--- a/java/com/rasenfalcon/oorexx/GameSounds.java	1970-01-01 01:00:00.000000000 +0100
++++ b/java/com/rasenfalcon/oorexx/GameSounds.java	2027-01-01 12:32:54.761376519 +0000
+@@ -0,0 +1,139 @@
++/*
++ * Copyright (c) 2027 Tom Dyer, Rasen Falcon, Alchemy project.
++ * Made available under the Common Public License v1.0.
++ * Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
++ */
++package com.rasenfalcon.oorexx;
++
++import android.app.Activity;
++import android.app.Application;
++import android.content.Context;
++import android.media.AudioAttributes;
++import android.media.SoundPool;
++import android.os.Bundle;
++import android.os.VibrationEffect;
++import android.os.Vibrator;
++import java.util.HashMap;
++
++/**
++ * A game's short sounds (operations sound.start, load, play, loop, stop, end) and the phone's buzz
++ * (device.vibrate).  SoundPool keeps them unpacked and plays up to sixteen at once.  It knows no
++ * game: Rexx says what is heard and when.  All calls on the main thread, as every operation is.
++ * They fall silent while the app is off the screen.
++ */
++final class GameSounds implements Application.ActivityLifecycleCallbacks, SoundPool.OnLoadCompleteListener {
++    private final Activity activity;
++    private SoundPool pool;
++    private final HashMap<String, Integer> sounds = new HashMap<>();     // name -> SoundPool's number
++    private final HashMap<Integer, Boolean> ready = new HashMap<>();
++    private final HashMap<Integer, float[]> early = new HashMap<>();     // asked for before it was unpacked
++    private final HashMap<String, Integer> streams = new HashMap<>();    // name -> its last stream
++
++    GameSounds(Activity activity) {
++        this.activity = activity;
++    }
++
++    void start() {
++        end();
++        pool = new SoundPool.Builder().setMaxStreams(16).setAudioAttributes(new AudioAttributes.Builder()
++                .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
++        pool.setOnLoadCompleteListener(this);
++        activity.getApplication().registerActivityLifecycleCallbacks(this);
++    }
++
++    void end() {
++        if (pool == null) {
++            return;
++        }
++        activity.getApplication().unregisterActivityLifecycleCallbacks(this);
++        pool.release();
++        pool = null;
++        sounds.clear();
++        ready.clear();
++        early.clear();
++        streams.clear();
++    }
++
++    private SoundPool started() {
++        if (pool == null) {
++            throw new IllegalStateException("sound.start comes first");
++        }
++        return pool;
++    }
++
++    void load(String name, String file) {
++        if (!new java.io.File(file).canRead()) {
++            throw new IllegalArgumentException("the sound file " + file + " cannot be read");
++        }
++        sounds.put(name, started().load(file, 1));
++    }
++
++    void play(String name, float volume, float pan, boolean again) {
++        Integer sound = sounds.get(name);
++        if (sound == null) {
++            throw new IllegalArgumentException("no sound is called " + name);
++        }
++        float[] how = {volume * Math.min(1, 1 - pan), volume * Math.min(1, 1 + pan), again ? -1 : 0};
++        if (!ready.containsKey(sound)) {
++            early.put(sound, how);
++            return;
++        }
++        begin(name, sound, how);
++    }
++
++    private void begin(String name, int sound, float[] how) {
++        streams.put(name, started().play(sound, how[0], how[1], 1, (int) how[2], 1f));
++    }
++
++    void stop(String name) {
++        Integer stream = streams.remove(name);
++        if (stream != null) {
++            started().stop(stream);
++        }
++        Integer sound = sounds.get(name);
++        if (sound != null) {
++            early.remove(sound);
++        }
++    }
++
++    /** Without the permission VIBRATE in the manifest this does nothing: a game does not end for a buzz. */
++    void vibrate(int ms) {
++        if (activity.checkSelfPermission(android.Manifest.permission.VIBRATE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
++            return;
++        }
++        Vibrator v = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
++        if (v != null && v.hasVibrator()) {
++            v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
++        }
++    }
++
++    @Override public void onLoadComplete(SoundPool from, int sound, int status) {
++        if (from != pool || status != 0) {
++            return;
++        }
++        ready.put(sound, Boolean.TRUE);
++        float[] how = early.remove(sound);
++        if (how != null) {
++            for (String name : sounds.keySet()) {
++                if (sounds.get(name).intValue() == sound) {
++                    begin(name, sound, how);
++                    break;
++                }
++            }
++        }
++    }
++
++    @Override public void onActivityPaused(Activity a) {
++        if (a == activity && pool != null) { pool.autoPause(); }
++    }
++    @Override public void onActivityResumed(Activity a) {
++        if (a == activity && pool != null) { pool.autoResume(); }
++    }
++    @Override public void onActivityDestroyed(Activity a) {
++        if (a == activity) { end(); }
++    }
++    @Override public void onActivityCreated(Activity a, Bundle b) { }
++    @Override public void onActivityStarted(Activity a) { }
++    @Override public void onActivityStopped(Activity a) { }
++    @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
++}
+diff -ruN -x '*.orig' -x '*.rej' a/java/com/rasenfalcon/oorexx/GameSurfaceView.java b/java/com/rasenfalcon/oorexx/GameSurfaceView.java
+--- a/java/com/rasenfalcon/oorexx/GameSurfaceView.java	1970-01-01 01:00:00.000000000 +0100
++++ b/java/com/rasenfalcon/oorexx/GameSurfaceView.java	2027-01-01 12:32:54.761591343 +0000
+@@ -0,0 +1,232 @@
++/*
++ * Copyright (c) 2027 Tom Dyer, Rasen Falcon, Alchemy project.
++ * Made available under the Common Public License v1.0.
++ * Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
++ */
++package com.rasenfalcon.oorexx;
++
++import android.content.Context;
++import android.graphics.Bitmap;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.Paint;
++import android.graphics.Rect;
++import android.graphics.RectF;
++import android.view.MotionEvent;
++import android.view.SurfaceHolder;
++import android.view.SurfaceView;
++import java.util.ArrayList;
++
++/**
++ * A game's screen for android.cls (view kind "surface"; REQ-00018477).  GameScene keeps the
++ * sprites; this draws them on a thread of its own with the phone's graphics processor, once a
++ * screen refresh while anything moves, and not at all while nothing does.
++ */
++final class GameSurfaceView extends SurfaceView implements SurfaceHolder.Callback, Runnable {
++    private final int id;
++    private final GameScene scene = new GameScene();
++    private final Object wake = new Object();
++    private boolean dirty = true;
++    private volatile boolean alive;
++    private Thread painter;
++    private volatile float fitScale = 1, fitLeft, fitTop;
++    private long drawn, spent, worst;
++
++    GameSurfaceView(Context context, int id) {
++        super(context);
++        this.id = id;
++        getHolder().addCallback(this);
++        setFocusable(false);
++    }
++
++    private static long micros() {
++        return System.nanoTime() / 1000;
++    }
++
++    /** surface.frame: any thread. */
++    void frame(int ms, String[] commands, int from) {
++        scene.frame(ms, commands, from, micros());
++        synchronized (wake) {
++            dirty = true;
++            wake.notifyAll();
++        }
++    }
++
++    /** surface.stats: pictures drawn, mean and worst microseconds for one. */
++    synchronized String stats() {
++        return drawn + " " + (drawn == 0 ? 0 : spent / drawn) + " " + worst;
++    }
++
++    private void tell(String event, String extra) {
++        RexxHost.postNativeEvent(id + "\u001f" + event + "\u001f" + extra);
++    }
++
++    @Override public void surfaceCreated(SurfaceHolder holder) {
++        alive = true;
++        dirty = true;
++        painter = new Thread(this, "game-surface-" + id);
++        painter.start();
++        tell("resume", "");
++    }
++
++    @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
++        synchronized (wake) {
++            dirty = true;
++            wake.notifyAll();
++        }
++    }
++
++    /** Android takes the surface away when this returns: the painter must have ended. */
++    @Override public void surfaceDestroyed(SurfaceHolder holder) {
++        alive = false;
++        synchronized (wake) {
++            wake.notifyAll();
++        }
++        boolean waiting = true;
++        while (waiting) {
++            try {
++                painter.join();
++                waiting = false;
++            } catch (InterruptedException again) {
++                // the wait has to end with the painter
++            }
++        }
++        tell("pause", "");
++    }
++
++    @Override public void run() {
++        final ArrayList<GameScene.Sprite> sprites = new ArrayList<>();
++        final float[] view = new float[3];
++        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
++        final RectF box = new RectF();
++        final Rect part = new Rect();
++        boolean moving = false;
++        while (alive) {
++            synchronized (wake) {
++                while (alive && !dirty && !moving) {
++                    try {
++                        wake.wait();
++                    } catch (InterruptedException end) {
++                        return;
++                    }
++                }
++                dirty = false;
++            }
++            if (!alive) {
++                return;
++            }
++            Canvas canvas = null;
++            try {
++                canvas = getHolder().lockHardwareCanvas();      // (waits for the screen's refresh)
++            } catch (IllegalStateException changing) {
++                // as for null
++            }
++            if (canvas == null) {      // the surface is being given a new size (the phone was turned): ask again
++                synchronized (wake) {  // (0.1-dev3 ended the thread here, and the old picture stayed; seen in the emulator)
++                    dirty = true;
++                }
++                android.os.SystemClock.sleep(10);
++                continue;
++            }
++            long began = micros();
++            try {
++                moving = scene.settle(began, sprites, view);
++                paint(canvas, sprites, view, paint, box, part);
++            } finally {
++                long took = micros() - began;
++                getHolder().unlockCanvasAndPost(canvas);
++                synchronized (this) {
++                    drawn++;
++                    spent += took;
++                    worst = Math.max(worst, took);
++                }
++            }
++        }
++    }
++
++    private void paint(Canvas canvas, ArrayList<GameScene.Sprite> sprites, float[] view, Paint paint, RectF box, Rect part) {
++        float scale = Math.min(canvas.getWidth() / scene.width, canvas.getHeight() / scene.height);
++        fitScale = scale;
++        fitLeft = (canvas.getWidth() - scene.width * scale) / 2;
++        fitTop = (canvas.getHeight() - scene.height * scale) / 2;
++        canvas.drawColor(Color.BLACK);
++        canvas.save();
++        canvas.translate(fitLeft, fitTop);
++        canvas.scale(scale, scale);
++        canvas.clipRect(0, 0, scene.width, scene.height);
++        canvas.drawColor(scene.background);
++        canvas.scale(view[2], view[2]);
++        canvas.translate(-view[0], -view[1]);
++        paint.setStyle(Paint.Style.FILL);
++        for (GameScene.Sprite s : sprites) {
++            float[] n = s.now;
++            paint.setColor(s.colour);
++            boolean turned = n[4] != 0;
++            if (turned) {
++                canvas.save();
++                canvas.rotate(n[4], n[0] + n[2] / 2, n[1] + n[3] / 2);
++            }
++            box.set(n[0], n[1], n[0] + n[2], n[1] + n[3]);
++            switch (s.kind) {
++                case 'R': canvas.drawRect(box, paint); break;
++                case 'E': canvas.drawOval(box, paint); break;
++                case 'T':
++                    paint.setTextSize(s.size);
++                    paint.setTextAlign(s.align.equals("CENTER") ? Paint.Align.CENTER
++                            : s.align.equals("RIGHT") ? Paint.Align.RIGHT : Paint.Align.LEFT);
++                    canvas.drawText(s.name, n[0], n[1] - paint.ascent(), paint);
++                    break;
++                case 'I': {
++                    Bitmap picture = CanvasView.images.get(s.name);
++                    if (picture == null || picture.isRecycled()) {
++                        break;
++                    }
++                    int w = s.sw > 0 ? s.sw : picture.getWidth(), h = s.sh > 0 ? s.sh : picture.getHeight();
++                    part.set(s.sx, s.sy, s.sx + w, s.sy + h);
++                    paint.setColor(0xFFFFFFFF);
++                    canvas.drawBitmap(picture, part, box, paint);
++                    break;
++                }
++                default: break;
++            }
++            if (turned) {
++                canvas.restore();
++            }
++        }
++        canvas.restore();
++    }
++
++    private void finger(StringBuilder to, String what, MotionEvent e, int index) {
++        if (to.length() > 0) {
++            to.append('|');
++        }
++        to.append(what).append(' ').append(e.getPointerId(index)).append(' ')
++                .append(Math.round((e.getX(index) - fitLeft) / fitScale * 10) / 10f).append(' ')
++                .append(Math.round((e.getY(index) - fitTop) / fitScale * 10) / 10f);
++    }
++
++    /** Every finger, in the stage's units: "down 0 120.5 300", several apart by "|". */
++    @Override public boolean onTouchEvent(MotionEvent e) {
++        StringBuilder extra = new StringBuilder();
++        switch (e.getActionMasked()) {
++            case MotionEvent.ACTION_DOWN:
++                if (getParent() != null) {
++                    getParent().requestDisallowInterceptTouchEvent(true);
++                }
++                finger(extra, "down", e, 0);
++                break;
++            case MotionEvent.ACTION_POINTER_DOWN: finger(extra, "down", e, e.getActionIndex()); break;
++            case MotionEvent.ACTION_POINTER_UP: finger(extra, "up", e, e.getActionIndex()); break;
++            case MotionEvent.ACTION_UP: finger(extra, "up", e, 0); break;
++            case MotionEvent.ACTION_MOVE:
++                for (int i = 0; i < e.getPointerCount(); i++) { finger(extra, "move", e, i); }
++                break;
++            case MotionEvent.ACTION_CANCEL:
++                for (int i = 0; i < e.getPointerCount(); i++) { finger(extra, "cancel", e, i); }
++                break;
++            default: return true;
++        }
++        tell("touch", extra.toString());
++        return true;
++    }
++}
+diff -ruN -x '*.orig' -x '*.rej' a/java/com/rasenfalcon/oorexx/NativeViews.java b/java/com/rasenfalcon/oorexx/NativeViews.java
+--- a/java/com/rasenfalcon/oorexx/NativeViews.java	2027-01-01 11:43:38.261058871 +0000
++++ b/java/com/rasenfalcon/oorexx/NativeViews.java	2027-01-01 11:43:48.583139898 +0000
+@@ -74,6 +74,7 @@
+ 
+     private static final char FS = '\u001f', RS = '\u001e', GS = '\u001d', BAD = '\u0001';
+     private final Activity activity;
++    private final GameSounds sounds;
+     // The views are made in a light theme on a light ground, as a dialog is.  In the app's
+     // own dark theme their text was dim grey on dark (seen on the phone, 0.1-dev13).
+     private final Context themed;
+@@ -264,6 +265,7 @@
+ 
+     NativeViews(Activity activity, FrameLayout root, Host host) {
+         this.activity = activity;
++        this.sounds = new GameSounds(activity);
+         this.themed = new android.view.ContextThemeWrapper(activity, android.R.style.Theme_DeviceDefault_Light);
+         this.root = root;
+         root.setBackgroundColor(0xFFFAFAFA);
+@@ -624,6 +626,28 @@
+             case "device.pick":
+                 host.pickFile(field(f, 1), field(f, 2).isEmpty() ? "*/*" : field(f, 2));
+                 return "";
++            case "sound.start": sounds.start(); return "";
++            case "sound.end": sounds.end(); return "";
++            case "sound.load": sounds.load(field(f, 1), field(f, 2)); return "";
++            case "sound.play": sounds.play(field(f, 1), Float.parseFloat(field(f, 2)), Float.parseFloat(field(f, 3)), false); return "";
++            case "sound.loop": sounds.play(field(f, 1), Float.parseFloat(field(f, 2)), 0, true); return "";
++            case "sound.stop": sounds.stop(field(f, 1)); return "";
++            case "device.vibrate": sounds.vibrate(number(f, 1)); return "";
++            case "surface.frame": {        // a game's tick: what changed (GameScene.java has the commands)
++                View v = view(f);
++                if (!(v instanceof GameSurfaceView)) {
++                    throw new IllegalArgumentException("view " + field(f, 1) + " is not a surface");
++                }
++                for (int i = 3; i < f.length; i++) {
++                    f[i] = f[i].replace(GS, FS);
++                }
++                ((GameSurfaceView) v).frame(number(f, 2), f, 3);
++                return "";
++            }
++            case "surface.stats": {
++                View v = view(f);
++                return v instanceof GameSurfaceView ? ((GameSurfaceView) v).stats() : "0 0 0";
++            }
+             case "canvas.draw": {
+                 View v = view(f);
+                 if (!(v instanceof CanvasView)) {
+@@ -1166,6 +1190,9 @@
+                 return "";
+             }
+             case "view.on":
++                if (view(f) instanceof GameSurfaceView) {
++                    return "";
++                }
+                 listen(number(f, 1), view(f), field(f, 2));
+                 return "";
+             case "view.click":
+@@ -1280,6 +1307,9 @@
+             case "canvas":
+                 v = new CanvasView(themed);
+                 break;
++            case "surface":                // a game's screen: it tells its touch, pause and resume itself
++                v = new GameSurfaceView(themed, id);
++                break;
+             default:
+                 throw new IllegalArgumentException("there is no kind of view called " + kind);
+         }
+diff -ruN -x '*.orig' -x '*.rej' a/tests/hosttest.cpp b/tests/hosttest.cpp
+--- a/tests/hosttest.cpp	2027-01-01 11:43:38.267056243 +0000
++++ b/tests/hosttest.cpp	2027-01-01 12:55:19.544249901 +0000
+@@ -131,6 +131,7 @@
+ static std::deque<std::string> fakeAnswers;   // the buttons a test will press in message boxes, in order
+ static std::string fakeFocused;   // the view that has the focus
+ static std::map<std::string, int> fakeImages;
++static std::map<std::string, int> fakeSounds;
+ static std::string fakeIntent, fakeWaitingIntent;
+ static bool fakeIntentsWanted = false;
+ static std::mutex fakeLock;
+@@ -229,6 +230,19 @@
+         double size = atof(field(1).c_str()); if (size <= 0) size = 14;
+         return std::to_string((long)(field(2).length() * size * 1.1)) + " " + std::to_string((long)(size * 2.4));
+     }
++    if (op == "sound.start" || op == "sound.end") { fakeSounds.clear(); return ""; }
++    if (op == "sound.load")
++    {
++        FILE *f = fopen(field(2).c_str(), "rb");
++        if (!f) return std::string("\x01") + "the sound file " + field(2) + " cannot be read";
++        fclose(f); fakeSounds[field(1)] = 1; return "";
++    }
++    if (op == "sound.play" || op == "sound.loop" || op == "sound.stop")
++    {
++        if (!fakeSounds.count(field(1))) return std::string("\x01") + "no sound is called " + field(1);
++        printf("SOUND|%s %s %s %s\n", op.c_str(), field(1).c_str(), field(2).c_str(), field(3).c_str()); return "";
++    }
++    if (op == "device.vibrate") { printf("SOUND|%s %s\n", op.c_str(), field(1).c_str()); return ""; }
+     if (op == "image.put") { fakeImages[field(1)] = 1; return "1 8 8"; }
+     if (op == "image.has") return fakeImages.count(field(1)) ? "1" : "0";
+     if (op == "view.new") { FakeView v; v.kind = field(2); v.rules["parent"] = field(3); fakeViews[field(1)] = v; return ""; }
+@@ -313,6 +327,16 @@
+     if (op == "view.scale") { v.rules["scale"] = field(2); return ""; }
+     if (op == "view.turn") { v.rules["turn"] = field(2); return ""; }
+     if (op == "view.hint" || op == "view.image" || op == "canvas.save" || op == "view.gravity" || op == "view.compact" || op == "view.itemfont" || op == "view.order" || op == "view.lines") return "";
++    if (op == "surface.stats") return std::to_string(v.drawn) + " 0 0";
++    if (op == "surface.frame")
++    {
++        if (v.kind != "surface") return std::string("\x01") + "view " + field(1) + " is not a surface";
++        for (size_t i = 3; i < f.size(); i++)
++            if (!f[i].empty() && std::string("ZSPJVDC").find(f[i][0]) == std::string::npos)
++                return std::string("\x01") + "surface.frame: a game surface has no command " + f[i].substr(0, 1);
++        v.drawn++;
++        return "";
++    }
+     if (op == "canvas.draw")
+     {
+         if (v.kind != "canvas") return std::string("\x01") + "view " + field(1) + " is not a canvas";
+@@ -344,7 +368,8 @@
+         bool rows = k == "list" || k == "table";
+         bool has = e == "click" || e == "repeat" || e == "focus" || e == "long" || e == "touch" || e == "key"
+             || (e == "header" && k == "table") || (e == "drag" && rows) || (e == "release" && k == "slider")
+-            || (e == "change" && (text || k == "slider")) || (e == "select" && (rows || k == "combo")) || (e == "enter" && text);
++            || (e == "change" && (text || k == "slider")) || (e == "select" && (rows || k == "combo")) || (e == "enter" && text)
++            || (k == "surface" && (e == "pause" || e == "resume"));
+         if (!has) return std::string("\x01") + "view " + field(1) + " has no event called " + e;
+     }
+     if (op == "view.on") { if (field(2) == "click") v.wantsClick = true; if (field(2) == "change") v.wantsChange = true; if (field(2) == "select") v.wantsSelect = true; if (field(2) == "focus") v.wantsFocus = true; if (field(2) == "repeat") v.rules["repeat"] = "1"; return ""; }

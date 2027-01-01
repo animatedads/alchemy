@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "oorexx_game_mobile", "version": "0.1-dev4", "kind": "oorexx" },
+  "tests": [
+    { "name": "manifest", "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], "timeout_seconds": 30 },
+    { "name": "game-mobile", "argv": ["sh", "run-tests.sh"], "timeout_seconds": 300 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/oorexx_game_mobile_v0.1-dev4" } }
+}
