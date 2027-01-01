@@ -1,0 +1,5 @@
+/*# flavour: zos */
+ T: PROC OPTIONS(MAIN);
+ /* ZY: ONE DIGIT AT LEAST */
+ PUT LIST('<' || REPATTERN('20000228', 'ZD.ZM.ZY', 'YYYYMMDD', 1950) || '>', '<' || REPATTERN('20050228', 'ZY-ZM-ZD', 'YYYYMMDD', 1950) || '>', '<' || REPATTERN('19900228', 'ZD.ZM.ZY', 'YYYYMMDD', 1950) || '>');
+ END T;

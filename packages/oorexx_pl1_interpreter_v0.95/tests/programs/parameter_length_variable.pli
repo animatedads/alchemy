@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* the length of a parameter is * or a constant */
+ M: PROC OPTIONS(MAIN);
+ CALL S(3, 'abcde'); S: PROC(N, C); DCL N FIXED BIN(31), C CHAR(N); PUT LIST(C); END S;
+ END M;

@@ -1,0 +1,9 @@
+ /* the shorter string of a comparison is filled up at its right end, in the preprocessor too */
+ %DCL (A, B, R1, R2, R3) CHAR;
+ %A = 'B'; %B = 'AC'; %R1 = '''NO'''; %R2 = '''NO'''; %R3 = '''NO''';
+ %IF A > B %THEN %R1 = '''YES''';
+ %IF B < A %THEN %R2 = '''YES''';
+ %IF 'AB ' = 'AB' %THEN %R3 = '''YES''';
+ P: PROC OPTIONS(MAIN);
+ PUT LIST(R1, R2, R3);
+ END P;

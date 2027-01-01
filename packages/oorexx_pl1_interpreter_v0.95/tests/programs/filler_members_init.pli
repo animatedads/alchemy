@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /* members named * with INITIAL, set anew at each ALLOCATE and each entry */
+ F: PROC OPTIONS(MAIN);
+ DCL 1 C CONTROLLED, 2 * CHAR(2) INIT('aa'), 2 N FIXED BIN(15) INIT(3), 2 * CHAR(2) INIT('bb'), V CHAR(6) BASED(ADDR(C)), I FIXED BIN(31);
+ DO I = 1 TO 2; ALLOCATE C; PUT SKIP LIST(SUBSTR(V, 1, 2), N, SUBSTR(V, 5, 2)); V = 'zzzzzz'; CALL S; END;
+ S: PROC; DCL 1 L, 2 * CHAR(1) INIT('x'), 2 M CHAR(1) INIT('m'), 2 * CHAR(1) INIT('y'), W CHAR(3) BASED(ADDR(L)); PUT LIST(W); W = '---'; END S;
+ END F;
