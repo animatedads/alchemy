@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "as4.active",
+ "sphere": "as400-platform",
+ "version": "0.1-dev77",
+ "title": "LR off: programs that stay active",
+ "section": "architecture",
+ "summary": "An RPG program that returns with LR off keeps its storage, its open files with their place, its subfiles and its spooled file for its next call in the job, whoever calls it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "One storage for a program in a job, not one for each caller",
+  "LR on, an error, a new compilation, RCLRSC and the end of the job begin anew",
+  "Between two calls the open files keep their locks, and a record read for update stays locked",
+  "A record keeps its number in an open file, also when another job changed it: As400Run~arrange",
+  "Each CALL is a new machine: As400Run~leaveActive takes the storage out, awaken lays it in, and only when the layout is the same",
+  "Pointers in static storage are not carried over"
+ ],
+ "procedure": [
+  "DSPJOB shows the active programs and their files",
+  "RCLRSC ends them",
+  "job~activation(program) is what a program keeps, or .nil"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev77/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "leaveActive, awaken, arrange"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev77/src/As400Job.cls",
+   "sha256": "87932ba2c7c8e0f715d18878b7e500b217ba92db2d105186eefa3c92fa8a10b3",
+   "claim": "activation, activeHolds, reclaim"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev77/tests/test_storage.rex",
+   "sha256": "4fe9fd2400ca4009a73de60e82da9d323de6f949dc79a1b466dce706c1086b15",
+   "claim": "73 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
