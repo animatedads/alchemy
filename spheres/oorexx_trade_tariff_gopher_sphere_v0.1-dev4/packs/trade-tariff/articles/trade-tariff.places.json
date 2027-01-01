@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "trade-tariff.places",
+ "kind": "article",
+ "section": "use",
+ "sphere": "trade-tariff",
+ "version": "0.1-dev4",
+ "title": "Four places",
+ "summary": "TariffBook~ofPlace takes UK, EU, US or AU. The first six digits of a code are the same in all four, the rest is not. One process can hold all four lists in 763 MB, because one text extender serves tables with different names. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "tools/make_book.rex makes all three books in about 60 seconds.",
+  "EU: 42 of 50 goods first and 46 in the first five; US: 30 and 41, and 32 and 46 after American words were added. Each set was asked once before changes.",
+  "EU details: 289 of 300 the same as HMRC for Northern Ireland. US rates: 1,500 of 1,500 the same as the schedule read in a second way."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_trade_tariff_v0.1-dev5.zip",
+   "sha256": "2de0835cf74440848cef3b5f15f71b38817afa2c080a2ad2897bed4836719718"
+  }
+ ],
+ "related": [
+  "trade-tariff.us",
+  "trade-tariff.eu",
+  "trade-tariff.measured"
+ ]
+}
