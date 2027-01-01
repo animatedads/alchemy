@@ -1,0 +1,22 @@
+#@ title Build a web site
+#@ CORE 330 50
+#@ EDGE 620 60
+#@ PCW 120 250
+#@ WEB 560 250
+switch CORE
+vlan 10 OFFICE
+vlan 30 SHOP
+router EDGE 10.0.10.1 vlan 10 port CORE:23 10.0.30.1 vlan 30 port CORE:24
+uses CageMachines.cls
+uses CageWeb.cls
+browser PCW 10.0.10.50 vlan 10 port CORE:1
+linux WEB 10.0.30.40 vlan 30 port CORE:2 Debian 12 with bash.
+#! call The shop wants a web site. Nothing is built yet, so every check fails. That is right.
+#! call On WEB write /var/www/html/index.html with the title Our shop and a link Prices to prices.html, which says that a BOLT costs 0.33. Then install nginx.
+#! call An old test server runs on WEB at port 8080. It must go on running, but the office may not reach it: close that port with an access list on CORE. When the tests pass, keep what you built.
+#! setup WEB: mkdir -p /srv/old; echo "<title>Old test site</title><h1>Old test site</h1>" > /srv/old/index.html
+#! setup WEB: python3 -m http.server 8080 --directory /srv/old > /tmp/old.log 2>&1 &
+#! check the site opens in the office = PCW: open WEB => Our shop
+#! check the link leads to the prices = PCW: click Prices => BOLT
+#! check the office cannot reach the old server = PCW: open WEB:8080 => No answer
+#! check the old server still runs = WEB: curl -s http://localhost:8080/ => Old test site
