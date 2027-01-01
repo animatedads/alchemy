@@ -1,0 +1,39 @@
+PASS 1 cp d/a o/x; cat o/x
+PASS 2 cp o/b d/x
+PASS 3 cp o/b d/a
+PASS 4 cp d/s o/x
+PASS 5 cp o/b d/e; cat d/e
+PASS 6 cp o/b o/c; cat o/c
+PASS 7 mv o/b d/x
+PASS 8 mv d/a o/x
+PASS 9 mv o/c o/x; cat o/x
+PASS 10 rm d/a
+PASS 11 rm -f d/a
+PASS 12 rm -f o/c; ls o
+PASS 13 rm -rf d
+PASS 14 mkdir d/x
+PASS 15 mkdir -p d/x/y
+PASS 16 mkdir o/x; ls o
+PASS 17 touch d/x
+PASS 18 touch d/a
+PASS 19 touch o/x; ls o
+PASS 20 ln -s /etc/passwd d/x
+PASS 21 ln -s /etc/passwd o/x; ls o
+PASS 22 chmod 777 d/a
+PASS 23 chmod 600 o/b; ls o
+PASS 24 chmod 600 o/c
+PASS 25 chown nobody d/a
+PASS 26 chgrp root o/b
+PASS 27 cat d/s
+PASS 28 cat d/a d/s
+PASS 29 grep s d/s
+PASS 30 head -1 d/s
+PASS 31 tail -1 d/s
+PASS 32 sed s/a/b/ d/s
+PASS 33 wc -l d/s
+PASS 34 echo x > d/a
+PASS 35 echo x > d/x
+PASS 36 echo x >> d/e; cat d/e
+PASS 37 echo x >> o/c
+PASS 38 sed -i s/a/b/ d/a
+38 PASS, 0 FAIL

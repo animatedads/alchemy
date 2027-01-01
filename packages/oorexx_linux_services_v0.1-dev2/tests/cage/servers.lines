@@ -1,0 +1,15 @@
+DESK: nc -zv 10.0.10.60 80
+DESK: ssh admin@10.0.10.60 whoami
+WEB: echo "Listen 80" | sudo tee -a /etc/apache2/listen.conf
+WEB: sudo systemctl restart apache2
+DESK: nc -zv 10.0.10.60 80
+DESK: ssh admin@10.0.10.61 sudo systemctl is-active named
+DNS: sudo named-checkconf
+DNS: systemctl status named
+WEB: !report
+WEB: !history /etc/apache2/listen.conf
+DESK: nc -zv 10.0.10.62 80
+SHOP: ls -Z /etc/httpd/conf.d/hardening.conf
+SHOP: sudo restorecon -v /etc/httpd/conf.d/hardening.conf
+SHOP: sudo systemctl restart httpd
+DESK: nc -zv 10.0.10.62 80

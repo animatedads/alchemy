@@ -1,0 +1,39 @@
+PASS 1 the script itself ends well: that is the trap
+PASS 2 apache.port-gone came from the line with: /etc/httpd/conf/httpd.conf
+PASS 3 ldap.not-asked came from the line with: /etc/nsswitch.conf
+PASS 4 docker.json came from the line with: cat > /etc/docker/daemon.json
+PASS 5 pam.nobody-reads came from the line with: cat > /etc/pam.d/common-auth
+PASS 6 pam.nobody-reads came from the line with: cat > /etc/nslcd.conf
+PASS 7 pam.changed-by-hand came from the line with: /etc/nsswitch.conf
+PASS 8 commands.foreign came from the line with: authconfig
+PASS 9 commands.failed came from the line with: yum install
+PASS 10 commands.failed came from the line with: systemctl stop apparmor
+PASS 11 commands.failed came from the line with: cp /etc/pam.d/common-auth
+PASS 12 commands.failed came from the line with: systemctl restart nslcd
+PASS 13 commands.failed came from the line with: echo "Listen 80"
+PASS 14 Rocky: the administrator still gets in
+PASS 15 Rocky: sudo works
+PASS 16 Rocky: who stands in the directory does not
+PASS 17 Rocky: SELinux enforces as before
+PASS 18 Rocky: Apache runs, on another port than before
+PASS 19 Rocky: after the next boot this is down
+PASS 20 the script itself ends well: that is the trap
+PASS 21 pam.local-gone came from the line with: cat > /etc/pam.d/common-auth
+PASS 22 pam.slow-names came from the line with: /etc/nsswitch.conf
+PASS 23 ldap.unreachable came from the line with: cat > /etc/nslcd.conf
+PASS 24 ldap.no-certificate-check came from the line with: cat > /etc/nslcd.conf
+PASS 25 sudo.pam came from the line with: cat > /etc/pam.d/common-auth
+PASS 26 sudo.everybody came from the line with: Defaults targetpw
+PASS 27 apache.port-twice came from the line with: echo "Listen 80"
+PASS 28 docker.json came from the line with: cat > /etc/docker/daemon.json
+PASS 29 apparmor.off-at-boot came from the line with: systemctl disable apparmor
+PASS 30 apparmor.files-gone came from the line with: rm -f /etc/apparmor.d
+PASS 31 apparmor.selinux-file came from the line with: cat > /etc/selinux/config
+PASS 32 commands.foreign came from the line with: setenforce 1
+PASS 33 commands.foreign came from the line with: authconfig
+PASS 34 commands.foreign came from the line with: yum install
+PASS 35 commands.failed came from the line with: /etc/httpd/conf/httpd.conf
+PASS 36 sudo refuses the administrator with the right password
+PASS 37 after the next boot these are down
+PASS 38 and AppArmor has nothing loaded
+38 PASS, 0 FAIL

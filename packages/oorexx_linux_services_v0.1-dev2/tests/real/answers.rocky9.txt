@@ -1,0 +1,508 @@
+# What the programs of Rocky Linux 9 said; written by record.py on 1 January 2027. Do not edit.
+# httpd 2.4.62-18.el9_9.1,  bind 9.16.50-12.el9_9.1, openssh-server 9.9p1-17.el9_9.rocky.0.1, cronie 1.5.7-16.el9, sudo 1.9.17p2-4.el9_9.3,  docker-ce 29.10.2-1.el9
+=== apache rewrite
+--- file /etc/httpd/conf.d/p.conf
+<VirtualHost *:80>
+ServerName s
+RewriteEngine On
+</VirtualHost>
+--- command apachectl configtest
+--- status 0
+Syntax OK
+=== apache unclosed
+--- file /etc/httpd/conf.d/p.conf
+<Directory /srv/private>
+  Require ip 10.0.0.0/8
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: /etc/httpd/conf.d/p.conf:1: <Directory> was not closed.
+=== apache wrong end
+--- file /etc/httpd/conf.d/p.conf
+<Directory /srv/private>
+</VirtualHost>
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 2 of /etc/httpd/conf.d/p.conf: Expected </Directory> but saw </VirtualHost>
+=== apache end alone
+--- file /etc/httpd/conf.d/p.conf
+</VirtualHost>
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: </VirtualHost> without matching <VirtualHost> section
+=== apache options
+--- file /etc/httpd/conf.d/p.conf
+<Directory /srv>
+Options Indexes +FollowSymLinks
+</Directory>
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 2 of /etc/httpd/conf.d/p.conf:
+Either all Options must start with + or -, or no Option may.
+=== apache illegal option
+--- file /etc/httpd/conf.d/p.conf
+<Directory /srv>
+Options Foo
+</Directory>
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 2 of /etc/httpd/conf.d/p.conf:
+Illegal option Foo
+=== apache load
+--- file /etc/httpd/conf.d/p.conf
+LoadModule x_module /usr/lib64/httpd/modules/mod_x.so
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Cannot load /usr/lib64/httpd/modules/mod_x.so into server: /usr/lib64/httpd/modules/mod_x.so: cannot open shared object file: No such file or directory
+=== apache include
+--- file /etc/httpd/conf.d/p.conf
+Include /etc/httpd/x.conf
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Could not open configuration file /etc/httpd/x.conf: No such file or directory
+=== apache include glob
+--- file /etc/httpd/conf.d/p.conf
+Include /etc/httpd/*.conf
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Include/IncludeOptional: No matches for the wildcard '*.conf' in '/etc/httpd', failing
+=== apache docroot
+--- file /etc/httpd/conf.d/p.conf
+DocumentRoot /nope
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 1 of /etc/httpd/conf.d/p.conf:
+DocumentRoot '/nope' is not a directory, or is not readable
+=== apache docroot of a site
+--- file /etc/httpd/conf.d/p.conf
+<VirtualHost *:80>
+DocumentRoot /nope
+</VirtualHost>
+--- command apachectl configtest
+--- status 0
+AH00112: Warning: DocumentRoot [/nope] does not exist
+Syntax OK
+=== apache user
+--- file /etc/httpd/conf.d/p.conf
+User apache
+--- command apachectl configtest
+--- status 0
+Syntax OK
+=== apache well
+--- file /etc/httpd/conf.d/p.conf
+ServerTokens Prod
+--- command apachectl configtest
+--- status 0
+Syntax OK
+=== bind semicolon
+--- file /etc/named.conf
+options {
+	listen-on-v6 { any; };
+	recursion yes
+	allow-query { any; };
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:4: missing ';' before 'allow-query'
+=== bind after a block
+--- file /etc/named.conf
+options {
+	listen-on-v6 { any; }
+	recursion yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:3: missing ';' before 'recursion'
+=== bind unknown
+--- file /etc/named.conf
+options {
+	foo yes;
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:2: unknown option 'foo'
+=== bind option outside
+--- file /etc/named.conf
+recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/named.conf:1: unknown option 'recursion'
+=== bind end of file
+--- file /etc/named.conf
+options {
+	recursion yes;
+--- command named-checkconf
+--- status 1
+/etc/named.conf:3: '}' expected near end of file
+=== bind brace too many
+--- file /etc/named.conf
+options {
+	recursion yes;
+};
+};
+--- command named-checkconf
+--- status 1
+/etc/named.conf:4: syntax error near '}'
+=== bind dnssec-enable
+--- file /etc/named.conf
+options {
+	dnssec-enable yes;
+};
+--- command named-checkconf
+--- status 0
+/etc/named.conf:2: option 'dnssec-enable' is obsolete and should be removed 
+=== bind include
+--- file /etc/named.conf
+include "/nope.conf";
+--- command named-checkconf
+--- status 1
+/etc/named.conf:1: open: /nope.conf: file not found
+=== bind zone twice
+--- file /etc/named.conf
+zone "a.com" { type master; file "x"; };
+zone "a.com" { type master; file "x"; };
+--- command named-checkconf
+--- status 1
+/etc/named.conf:2: zone 'a.com': already exists previous definition: /etc/named.conf:1
+=== zone cname
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+www IN CNAME a.com.
+www IN TXT x
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_master_load: /root/z:6: www.a.com: CNAME and other data
+zone a.com/IN: loading from master file /root/z failed: CNAME and other data
+zone a.com/IN: not loaded due to errors.
+=== zone no soa
+--- file /root/z
+$TTL 3600
+@ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has 0 SOA records
+zone a.com/IN: not loaded due to errors.
+=== zone no ns
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN A 1.2.3.4
+--- command named-checkzone a.com /root/z
+--- status 1
+zone a.com/IN: has no NS records
+zone a.com/IN: not loaded due to errors.
+=== zone bad address
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.444
+--- command named-checkzone a.com /root/z
+--- status 1
+dns_rdata_fromtext: /root/z:4: near '1.2.3.444': bad dotted quad
+zone a.com/IN: loading from master file /root/z failed: bad dotted quad
+zone a.com/IN: not loaded due to errors.
+=== zone bad type
+--- file /root/z
+$TTL 3600
+@ IN SOA ns1.a.com. x.a.com. ( 1 2 3 4 5 )
+ IN NS ns1.a.com.
+ns1 IN A 1.2.3.4
+x IN FOO y
+--- command named-checkzone a.com /root/z
+--- status 1
+/root/z:5: unknown RR type 'FOO'
+zone a.com/IN: loading from master file /root/z failed: unknown class/type
+zone a.com/IN: not loaded due to errors.
+=== zone no file
+--- file -
+--- command named-checkzone a.com /root/nofile
+--- status 1
+zone a.com/IN: loading from master file /root/nofile failed: file not found
+zone a.com/IN: not loaded due to errors.
+=== sshd bad option
+--- file /etc/ssh/sshd_config
+PermitRootLogon no
+UsePAM yes
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config: line 1: Bad configuration option: PermitRootLogon
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== sshd Protocol
+--- file /etc/ssh/sshd_config
+Protocol 2
+--- command sshd -t
+--- status 0
+=== sshd UsePrivilegeSeparation
+--- file /etc/ssh/sshd_config
+UsePrivilegeSeparation yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option UsePrivilegeSeparation
+=== sshd RSAAuthentication
+--- file /etc/ssh/sshd_config
+RSAAuthentication yes
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option RSAAuthentication
+=== sshd KeyRegenerationInterval
+--- file /etc/ssh/sshd_config
+KeyRegenerationInterval 3600
+--- command sshd -t
+--- status 0
+/etc/ssh/sshd_config line 1: Deprecated option KeyRegenerationInterval
+=== sshd bad value
+--- file /etc/ssh/sshd_config
+PermitRootLogin maybe
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: unsupported option "maybe".
+=== sshd no value
+--- file /etc/ssh/sshd_config
+PasswordAuthentication
+--- command sshd -t
+--- status 255
+/etc/ssh/sshd_config line 1: no argument after keyword "PasswordAuthentication"
+/etc/ssh/sshd_config: terminating, 1 bad configuration options
+=== cron bad minute
+--- file /root/t
+61 * * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad minute
+Invalid crontab file, can't install.
+=== cron bad hour
+--- file /root/t
+1 25 * * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad hour
+Invalid crontab file, can't install.
+=== cron bad day
+--- file /root/t
+1 * 32 * * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad day-of-month
+Invalid crontab file, can't install.
+=== cron bad month
+--- file /root/t
+1 * * foo * true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad month
+Invalid crontab file, can't install.
+=== cron bad weekday
+--- file /root/t
+1 * * * 8 true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad day-of-week
+Invalid crontab file, can't install.
+=== cron no command
+--- file /root/t
+1 * * * *
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad command
+Invalid crontab file, can't install.
+=== cron no newline
+--- file /root/t
+1 * * * * true<no newline>
+--- command crontab /root/t
+--- status 1
+"/root/t":1: premature EOF
+Invalid crontab file, can't install.
+=== cron bad word
+--- file /root/t
+@never true
+--- command crontab /root/t
+--- status 1
+"/root/t":1: bad time specifier
+Invalid crontab file, can't install.
+=== apache group other
+--- file /etc/httpd/conf.d/p.conf
+Group www-data
+--- command apachectl configtest
+--- status 1
+AH00544: httpd: bad group name www-data
+=== apache certificate
+--- file /etc/httpd/conf.d/p.conf
+<VirtualHost *:8443>
+SSLEngine on
+SSLCertificateFile /nope.pem
+</VirtualHost>
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 3 of /etc/httpd/conf.d/p.conf:
+SSLCertificateFile: file '/nope.pem' does not exist or is empty
+=== apache user www-data
+--- file /etc/httpd/conf.d/p.conf
+User www-data
+--- command apachectl configtest
+--- status 1
+AH00543: httpd: bad user name www-data
+=== apache include debian
+--- file /etc/httpd/conf.d/p.conf
+Include /etc/apache2/mods-enabled/*.load
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Include/IncludeOptional: Could not open directory /etc/apache2/mods-enabled: No such file or directory
+=== sudo syntax
+--- file /etc/sudoers.d/t
+backup ALL NOPASSWD
+--- command visudo -c
+--- status 1
+/etc/sudoers.d/t:1:12: syntax error
+backup ALL NOPASSWD
+           ^~~~~~~~
+=== sudo three words
+--- file /etc/sudoers.d/t
+backup ALL NOPASSWD ALL
+--- command visudo -c
+--- status 1
+/etc/sudoers.d/t:1:12: syntax error
+backup ALL NOPASSWD ALL
+           ^~~~~~~~
+=== dockerd comma
+--- file /etc/docker/daemon.json
+{
+  "log-driver": "json-file",
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: invalid JSON: invalid character '}' looking for beginning of object key string
+=== dockerd key
+--- file /etc/docker/daemon.json
+{
+  "log-drivers": "json-file"
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: the following directives don't match any configuration option: log-drivers
+=== dockerd brace
+--- file /etc/docker/daemon.json
+{
+  "debug": true
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: invalid JSON: unexpected end of JSON input
+=== dockerd word
+--- file /etc/docker/daemon.json
+{
+  "debug": yes
+}
+--- command dockerd --validate
+--- status 1
+unable to configure the Docker daemon with file /etc/docker/daemon.json: invalid JSON: invalid character 'y' looking for beginning of value
+=== dockerd well
+--- file /etc/docker/daemon.json
+{
+  "debug": true
+}
+--- command dockerd --validate
+--- status 0
+configuration OK
+=== apache relative load
+--- file /etc/httpd/conf.d/p.conf
+LoadModule x_module modules/mod_x.so
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Cannot load modules/mod_x.so into server: /etc/httpd/modules/mod_x.so: cannot open shared object file: No such file or directory
+=== apache relative include
+--- file /etc/httpd/conf.d/p.conf
+Include conf.d/nope.conf
+--- command apachectl configtest
+--- status 1
+httpd: Syntax error on line 358 of /etc/httpd/conf/httpd.conf: Syntax error on line 1 of /etc/httpd/conf.d/p.conf: Could not open configuration file /etc/httpd/conf.d/nope.conf: No such file or directory
+=== apache two mpm
+--- file /etc/httpd/conf.d/p.conf
+LoadModule mpm_prefork_module modules/mod_mpm_prefork.so
+--- command apachectl configtest
+--- status 1
+AH00534: httpd: Configuration error: More than one MPM loaded.
+=== apache no mpm
+--- file /etc/httpd/conf.modules.d/00-mpm.conf
+# none
+--- command apachectl configtest
+--- status 1
+AH00534: httpd: Configuration error: No MPM loaded.
+=== apache prefork with threads
+--- file /etc/httpd/conf.modules.d/00-mpm.conf
+LoadModule mpm_prefork_module modules/mod_mpm_prefork.so
+ThreadsPerChild 25
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 2 of /etc/httpd/conf.modules.d/00-mpm.conf:
+Invalid command 'ThreadsPerChild', perhaps misspelled or defined by a module not included in the server configuration
+=== apache prefork
+--- file /etc/httpd/conf.modules.d/00-mpm.conf
+LoadModule mpm_prefork_module modules/mod_mpm_prefork.so
+MinSpareServers 5
+--- command apachectl configtest
+--- status 0
+Syntax OK
+=== apache loaded twice
+--- file /etc/httpd/conf.d/p.conf
+LoadModule dir_module modules/mod_dir.so
+--- command apachectl configtest
+--- status 0
+AH01574: module dir_module is already loaded, skipping
+Syntax OK
+=== apache php
+--- file /etc/httpd/conf.d/p.conf
+php_admin_flag engine on
+--- command apachectl configtest
+--- status 1
+AH00526: Syntax error on line 1 of /etc/httpd/conf.d/p.conf:
+Invalid command 'php_admin_flag', perhaps misspelled or defined by a module not included in the server configuration
+=== httpd -t
+--- file /etc/httpd/conf.d/p.conf
+Foo bar
+--- command httpd -t
+--- status 1
+AH00526: Syntax error on line 1 of /etc/httpd/conf.d/p.conf:
+Invalid command 'Foo', perhaps misspelled or defined by a module not included in the server configuration
+=== matchpathcon
+--- file -
+--- command matchpathcon /var/www/html/x.html /srv/web/index.html /srv/www/htdocs /data/web /root/x /etc/httpd/conf.d/x.conf /home/tom/public_html/a.html /tmp/x /etc/ssh/sshd_config /var/named/db.a /etc/named.conf /opt/x /etc/my.cnf.d/x.cnf /usr/local/bin/x /etc/cron.d/x /var/lib/mysql/x /etc/passwd /etc/shadow /var/www/cgi-bin/a.cgi /etc/sssd/sssd.conf /home/tom/.ssh/authorized_keys /root/.ssh/authorized_keys /etc/docker/daemon.json /var/log/httpd/a
+--- status 0
+/var/www/html/x.html	system_u:object_r:httpd_sys_content_t:s0
+/srv/web/index.html	system_u:object_r:var_t:s0
+/srv/www/htdocs	system_u:object_r:httpd_sys_content_t:s0
+/data/web	system_u:object_r:default_t:s0
+/root/x	system_u:object_r:admin_home_t:s0
+/etc/httpd/conf.d/x.conf	system_u:object_r:etc_t:s0
+/home/tom/public_html/a.html	unconfined_u:object_r:httpd_user_content_t:s0
+/tmp/x	<<none>>
+/etc/ssh/sshd_config	system_u:object_r:etc_t:s0
+/var/named/db.a	system_u:object_r:named_cache_t:s0
+/etc/named.conf	system_u:object_r:named_conf_t:s0
+/opt/x	system_u:object_r:usr_t:s0
+/etc/my.cnf.d/x.cnf	system_u:object_r:mysqld_etc_t:s0
+/usr/local/bin/x	system_u:object_r:bin_t:s0
+/etc/cron.d/x	system_u:object_r:system_cron_spool_t:s0
+/var/lib/mysql/x	system_u:object_r:mysqld_db_t:s0
+/etc/passwd	system_u:object_r:passwd_file_t:s0
+/etc/shadow	system_u:object_r:shadow_t:s0
+/var/www/cgi-bin/a.cgi	system_u:object_r:httpd_sys_script_exec_t:s0
+/etc/sssd/sssd.conf	system_u:object_r:sssd_conf_t:s0
+/home/tom/.ssh/authorized_keys	unconfined_u:object_r:ssh_home_t:s0
+/root/.ssh/authorized_keys	system_u:object_r:ssh_home_t:s0
+/etc/docker/daemon.json	system_u:object_r:container_config_t:s0
+/var/log/httpd/a	system_u:object_r:httpd_log_t:s0
+=== authselect check well
+--- file -
+--- command authselect select sssd --force >/dev/null 2>&1; authselect check
+--- status 0
+Current configuration is valid.
+=== authselect bad feature
+--- file -
+--- command authselect enable-feature nosuch
+--- status 1
+[error] Unknown profile feature [nosuch]
+[error] Unable to activate profile [sssd] [22]: Invalid argument
+Unable to enable feature [22]: Invalid argument

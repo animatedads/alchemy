@@ -1,0 +1,19 @@
+PASS 1 authselect test sssd
+PASS 2 authselect test sssd with-silent-lastlog
+PASS 3 authselect test sssd with-faillock with-mkhomedir
+PASS 4 authselect test sssd with-sudo with-files-domain without-nullok
+PASS 5 authselect test sssd with-smartcard with-smartcard-required
+PASS 6 authselect test sssd with-group-merging with-pwhistory with-pamaccess
+PASS 7 authselect test sssd with-custom-passwd with-custom-services with-altfiles
+PASS 8 authselect test sssd with-pam-u2f-2fa with-fingerprint with-gssapi
+PASS 9 authselect test minimal
+PASS 10 authselect test minimal with-faillock with-silent-lastlog
+PASS 11 authselect test minimal with-altfiles with-pwhistory without-nullok
+PASS 12 authselect test winbind
+PASS 13 authselect test winbind with-krb5 with-mkhomedir with-faillock
+PASS 14 pam-config --add --ldap: common-auth
+PASS 15 pam-config --add --ldap: common-account
+PASS 16 pam-config --add --ldap: common-password
+PASS 17 pam-config --add --ldap: common-session
+PASS 18 pam-config --delete --ldap gives the file of the installation
+18 PASS, 0 FAIL

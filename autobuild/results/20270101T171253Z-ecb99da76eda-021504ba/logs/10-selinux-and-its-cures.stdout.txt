@@ -1,0 +1,52 @@
+PASS 1 semanage port -a -t http_port_t -p tcp 8081
+PASS 2 semanage port -a -t http_port_t -p tcp 80
+PASS 3 semanage port -a -t nosuch_t -p tcp 9100
+PASS 4 semanage port -a -t ssh_port_t -p tcp 2222
+PASS 5 semanage port -m -t http_port_t -p tcp 3306
+PASS 6 semanage port -d -p tcp 9999
+PASS 7 semanage port -a 8081
+PASS 8 semanage fcontext -a -t httpd_sys_content_t "/data/web(/.*)?"
+PASS 9 semanage fcontext -a -t httpd_sys_content_t "/data/web(/.*)?"
+PASS 10 semanage fcontext -a -t nosuch_t "/x(/.*)?"
+PASS 11 semanage fcontext -d "/nope(/.*)?"
+PASS 12 matchpathcon /data/web/x
+PASS 13 semanage boolean -m --on nosuch
+PASS 14 setenforce
+PASS 15 getenforce
+PASS 16 the rule stands in the file of libsemanage
+PASS 17 semanage port -l shows what was added first
+PASS 18 selinux.permissive: there
+PASS 19 selinux.permissive: gone after setenforce 1
+PASS 20 selinux.permissive: httpd runs
+PASS 21 selinux.permissive: sshd runs
+PASS 22 selinux.port: there
+PASS 23 selinux.port: gone after semanage port -a -t http_port_t -p tcp 8081; systemctl restart httpd
+PASS 24 selinux.port: httpd runs
+PASS 25 selinux.port: sshd runs
+PASS 26 selinux.ssh-port: there
+PASS 27 selinux.ssh-port: gone after semanage port -a -t ssh_port_t -p tcp 2222; systemctl restart sshd
+PASS 28 selinux.ssh-port: httpd runs
+PASS 29 selinux.ssh-port: sshd runs
+PASS 30 selinux.moved: there
+PASS 31 selinux.moved: gone after restorecon -v /etc/httpd/conf.d/hardening.conf; systemctl restart httpd
+PASS 32 selinux.moved: httpd runs
+PASS 33 selinux.moved: sshd runs
+PASS 34 selinux.content: there
+PASS 35 selinux.content: gone after semanage fcontext -a -t httpd_sys_content_t "/data/web(/.*)?"; restorecon -Rv /data/web
+PASS 36 selinux.content: httpd runs
+PASS 37 selinux.content: sshd runs
+PASS 38 selinux.rule-only: there
+PASS 39 selinux.rule-only: gone after restorecon -Rv /data/web
+PASS 40 selinux.rule-only: httpd runs
+PASS 41 selinux.rule-only: sshd runs
+PASS 42 selinux.proxy: there
+PASS 43 selinux.proxy: gone after setsebool -P httpd_can_network_connect on
+PASS 44 selinux.proxy: httpd runs
+PASS 45 selinux.proxy: sshd runs
+PASS 46 cp and mv
+PASS 47 restorecon -v says what it did
+PASS 48 permissive: httpd starts
+PASS 49 after the boot it does not
+PASS 50 for SELinux enforces again
+PASS 51 who is not root changes nothing
+51 PASS, 0 FAIL

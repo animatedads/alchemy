@@ -1,0 +1,3460 @@
+# random stacks and what libpam 1.5.3-5ubuntu5.7 of Ubuntu 24.04 answered; written by record_pam.py. Do not edit.
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=die default=reset ignore=3] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=ok default=1 user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-a: auth substack zz-b
+zz-a: auth [success=bad default=2] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=done default=ignore user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=user_unknown
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=2 default=2] pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=1 user_unknown=reset] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth substack zz-c
+=== user_unknown
+zz-c: auth [success=bad default=3 user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=ok default=bad user_unknown=die] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=die default=1 ignore=ok] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth [success=ignore default=3] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=1 user_unknown=bad] pam_debug.so auth=ignore
+zz-a: auth [success=die default=bad] pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=1 user_unknown=reset] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=2 default=1] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=reset user_unknown=ok] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=reset ignore=3] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=reset default=ignore ignore=reset] pam_debug.so auth=success
+zz-b: auth [success=3 default=done user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth [success=bad default=3 ignore=2] pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+=== success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=ok default=die user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=reset default=done] pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth [success=2 default=2 ignore=1] pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=ignore user_unknown=bad] pam_debug.so auth=success
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=3 ignore=1] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth [success=reset default=die] pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth [success=3 default=3] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=ignore default=3] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=ignore default=die ignore=1] pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth [success=2 default=die] pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=reset ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth [success=ignore default=2 user_unknown=2] pam_debug.so auth=success
+zz-c: auth [success=3 default=ok ignore=bad] pam_debug.so auth=user_unknown
+zz-b: auth [success=die default=1 user_unknown=ignore] pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=bad] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=3 default=2] pam_debug.so auth=ignore
+zz-b: auth [success=ok default=2] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+=== user_unknown
+zz-c: auth [success=ignore default=done] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=3 default=1 ignore=die] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=ignore user_unknown=bad] pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=3 user_unknown=die] pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth [success=3 default=1 ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=die user_unknown=2] pam_debug.so auth=perm_denied
+zz-c: auth [success=1 default=bad user_unknown=reset] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=bad default=2 user_unknown=die] pam_debug.so auth=ignore
+zz-b: auth [success=1 default=done user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=ignore default=ignore user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=reset default=die ignore=1] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=2 default=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth [success=die default=1] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ignore default=reset user_unknown=bad] pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=reset] pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=reset user_unknown=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=bad user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=1 ignore=1] pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth [success=3 default=done user_unknown=1] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=done default=bad ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth include zz-b
+=== authinfo_unavail
+zz-c: auth [success=done default=reset ignore=die] pam_debug.so auth=ignore
+zz-c: auth [success=ignore default=die ignore=3] pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=bad user_unknown=1] pam_debug.so auth=success
+zz-a: auth [success=reset default=done ignore=reset] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=1 default=reset user_unknown=done] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=3 default=1] pam_debug.so auth=ignore
+zz-b: auth [success=1 default=ignore user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=1 user_unknown=ignore] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=ignore
+=== user_unknown
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=die default=3 ignore=ok] pam_debug.so auth=ignore
+zz-b: auth [success=ignore default=1 user_unknown=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=1 default=done] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=1 default=ok] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth [success=2 default=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=die default=bad user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=die user_unknown=1] pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=ok ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=reset default=ignore ignore=1] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=ok default=1 user_unknown=ignore] pam_debug.so auth=success
+zz-c: auth [success=bad default=1 user_unknown=bad] pam_debug.so auth=success
+zz-b: auth [success=2 default=ignore user_unknown=3] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== auth_err
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth [success=1 default=2] pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=1 user_unknown=1] pam_debug.so auth=success
+zz-b: auth [success=done default=bad ignore=1] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=bad default=2 user_unknown=reset] pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=2 default=ignore] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+zz-a: auth [success=ok default=ok ignore=ok] pam_debug.so auth=authinfo_unavail
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=2 default=2 ignore=die] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=done default=3 user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth [success=1 default=2 user_unknown=die] pam_debug.so auth=success
+zz-b: auth [success=done default=reset user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=ignore default=bad user_unknown=2] pam_debug.so auth=auth_err
+zz-b: auth [success=die default=2 user_unknown=bad] pam_debug.so auth=success
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=2 default=ignore] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-a: auth include zz-b
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth [success=2 default=1 user_unknown=2] pam_debug.so auth=authinfo_unavail
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=ok] pam_debug.so auth=perm_denied
+zz-c: auth [success=ok default=1 user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=3 default=die user_unknown=done] pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=1] pam_debug.so auth=ignore
+zz-a: auth [success=2 default=1 user_unknown=ok] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=ok ignore=bad] pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=1 ignore=done] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+=== user_unknown
+zz-c: auth [success=bad default=ignore user_unknown=done] pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=2] pam_debug.so auth=ignore
+zz-c: auth [success=ok default=reset user_unknown=reset] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+=== ignore
+zz-c: auth [success=done default=1] pam_debug.so auth=success
+zz-b: auth [success=1 default=reset] pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=ok default=ignore] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=2 default=done] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=1 default=ok ignore=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== authinfo_unavail
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth [success=3 default=bad user_unknown=ok] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=3 default=bad user_unknown=3] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth [success=ignore default=3] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth [success=3 default=ignore ignore=ignore] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=3] pam_debug.so auth=auth_err
+=== success
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=1 user_unknown=ignore] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth [success=ignore default=ok ignore=done] pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth [success=reset default=ignore] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=done default=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== authinfo_unavail
+zz-c: auth [success=ignore default=1 user_unknown=bad] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=perm_denied
+=== success
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=3 default=bad user_unknown=2] pam_debug.so auth=perm_denied
+zz-a: auth include zz-c
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=3 default=ignore user_unknown=done] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=ignore user_unknown=ok] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=1 default=2] pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth [success=ignore default=ok ignore=1] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=ok user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=die default=done] pam_debug.so auth=perm_denied
+zz-a: auth [success=reset default=1 ignore=1] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=success
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=die default=2 user_unknown=ok] pam_debug.so auth=success
+zz-b: auth [success=reset default=reset user_unknown=ok] pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=done default=done] pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth [success=ok default=reset] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=1 default=reset user_unknown=2] pam_debug.so auth=perm_denied
+zz-c: auth [success=die default=3] pam_debug.so auth=perm_denied
+zz-c: auth [success=1 default=die ignore=die] pam_debug.so auth=success
+zz-b: auth [success=die default=done ignore=ignore] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth [success=done default=reset] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=ignore
+=== authinfo_unavail
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=die] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=success
+=== auth_err
+zz-c: auth [success=bad default=1] pam_debug.so auth=success
+zz-c: auth [success=2 default=2 ignore=2] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth [success=ok default=ignore ignore=reset] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=ignore
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth [success=ok default=bad ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=reset default=2 user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth [success=2 default=ignore ignore=bad] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=die default=reset ignore=reset] pam_debug.so auth=user_unknown
+zz-b: auth [success=ok default=2 ignore=die] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=3 default=3 ignore=done] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=1 user_unknown=bad] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=ok default=ok user_unknown=2] pam_debug.so auth=auth_err
+zz-b: auth [success=ok default=die ignore=die] pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=bad user_unknown=2] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth [success=bad default=ok ignore=die] pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth [success=3 default=ok user_unknown=1] pam_debug.so auth=user_unknown
+=== user_unknown
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth substack zz-b
+zz-a: auth [success=1 default=reset] pam_debug.so auth=auth_err
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth [success=2 default=reset] pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=1 default=reset ignore=2] pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=3 default=ignore ignore=reset] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=die default=3 user_unknown=3] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=die] pam_debug.so auth=auth_err
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=2 default=die ignore=done] pam_debug.so auth=user_unknown
+zz-b: auth [success=done default=done user_unknown=ok] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ignore default=die] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=bad] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=1 default=bad ignore=3] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=done default=1] pam_debug.so auth=ignore
+zz-a: auth [success=die default=ignore] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth [success=reset default=1 user_unknown=die] pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth include zz-b
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=1 default=3 ignore=2] pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=1 default=die user_unknown=ok] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=ignore user_unknown=done] pam_debug.so auth=user_unknown
+=== success
+zz-c: auth [success=1 default=2 ignore=reset] pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth [success=bad default=bad ignore=done] pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth [success=ok default=2 ignore=bad] pam_debug.so auth=ignore
+zz-b: auth [success=done default=1] pam_debug.so auth=user_unknown
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth [success=done default=ok ignore=ignore] pam_debug.so auth=success
+zz-b: auth [success=bad default=2 user_unknown=ignore] pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth [success=1 default=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=reset ignore=ok] pam_debug.so auth=auth_err
+zz-c: auth [success=reset default=die] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth [success=3 default=die ignore=2] pam_debug.so auth=ignore
+zz-a: auth [success=bad default=die] pam_debug.so auth=perm_denied
+zz-a: auth [success=bad default=reset] pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=bad default=die] pam_debug.so auth=auth_err
+zz-c: auth [success=bad default=3 ignore=reset] pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=2 user_unknown=1] pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=ok default=1 user_unknown=bad] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth [success=3 default=3] pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=reset default=done user_unknown=reset] pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth [success=reset default=2 user_unknown=1] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=2 default=reset user_unknown=ignore] pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth [success=1 default=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=reset default=2] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth [success=ok default=1 user_unknown=done] pam_debug.so auth=perm_denied
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth include zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth [success=ignore default=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth [success=1 default=ok ignore=die] pam_debug.so auth=perm_denied
+zz-b: auth [success=reset default=done user_unknown=done] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth [success=ignore default=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=done user_unknown=ignore] pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=reset ignore=ignore] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth include zz-b
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=3 default=bad ignore=bad] pam_debug.so auth=ignore
+zz-b: auth [success=bad default=bad user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth [success=reset default=ok ignore=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth [success=bad default=bad user_unknown=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=reset default=ignore ignore=1] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=1 user_unknown=3] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=1 default=1 user_unknown=ignore] pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=done] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=bad ignore=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=done default=bad ignore=reset] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=bad default=3 ignore=die] pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth [success=ok default=3] pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=3 user_unknown=3] pam_debug.so auth=ignore
+zz-b: auth [success=reset default=1 user_unknown=reset] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth include zz-b
+zz-a: auth [success=die default=reset user_unknown=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=done] pam_debug.so auth=authinfo_unavail
+=== success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-b: auth [success=reset default=ignore] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth [success=1 default=1] pam_debug.so auth=success
+zz-b: auth [success=reset default=die user_unknown=1] pam_debug.so auth=success
+zz-a: auth [success=bad default=1 user_unknown=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=ok default=1 ignore=ignore] pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth [success=3 default=ignore ignore=done] pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=2] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=done] pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=reset user_unknown=1] pam_debug.so auth=perm_denied
+=== success
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=1 default=ignore ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=bad default=die ignore=1] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=success
+=== authinfo_unavail
+zz-c: auth [success=ok default=1 user_unknown=reset] pam_debug.so auth=success
+zz-c: auth [success=ok default=die user_unknown=2] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=ok default=bad] pam_debug.so auth=success
+zz-a: auth [success=1 default=bad ignore=1] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=bad default=3] pam_debug.so auth=success
+zz-c: auth [success=bad default=ignore ignore=2] pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=done user_unknown=2] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=2 default=3 ignore=3] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth [success=ok default=ok user_unknown=2] pam_debug.so auth=success
+zz-a: auth [success=1 default=2 ignore=reset] pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=success
+=== perm_denied
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=bad] pam_debug.so auth=success
+zz-b: auth [success=1 default=2 ignore=done] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=1] pam_debug.so auth=user_unknown
+zz-a: auth include zz-b
+zz-a: auth [success=3 default=done] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=2 default=2 ignore=bad] pam_debug.so auth=success
+zz-c: auth [success=bad default=3 user_unknown=1] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth substack zz-c
+zz-a: auth [success=bad default=3 ignore=2] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth [success=1 default=2 user_unknown=reset] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth [success=reset default=1 ignore=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=1] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=reset ignore=bad] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== authinfo_unavail
+zz-c: auth [success=1 default=reset user_unknown=reset] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=ignore user_unknown=die] pam_debug.so auth=success
+zz-b: auth [success=3 default=die user_unknown=ok] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth include zz-c
+zz-a: auth [success=ignore default=ok ignore=bad] pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=2 default=2] pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=done] pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=2 ignore=2] pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth [success=2 default=3 user_unknown=3] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=3 default=ignore user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=done default=1 user_unknown=3] pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=reset ignore=ok] pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=ignore user_unknown=bad] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth [success=done default=2 user_unknown=ignore] pam_debug.so auth=auth_err
+=== success
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=die user_unknown=ok] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth [success=ok default=3 user_unknown=done] pam_debug.so auth=success
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=done ignore=bad] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth [success=ok default=die] pam_debug.so auth=auth_err
+zz-c: auth [success=3 default=1 ignore=die] pam_debug.so auth=success
+zz-b: auth [success=reset default=done ignore=die] pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== auth_err
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=1 user_unknown=1] pam_debug.so auth=success
+zz-b: auth [success=reset default=bad] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=bad default=1 user_unknown=1] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=success
+=== authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=ignore default=1 user_unknown=1] pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=ok default=ok] pam_debug.so auth=perm_denied
+zz-a: auth [success=done default=1 user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-c
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=ignore default=die user_unknown=die] pam_debug.so auth=success
+zz-c: auth [success=reset default=done ignore=die] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=success
+zz-a: auth [success=1 default=1 ignore=bad] pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth [success=1 default=2 user_unknown=done] pam_debug.so auth=success
+zz-c: auth [success=done default=ok ignore=ignore] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+zz-a: auth required pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth [success=ignore default=ignore ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth [success=3 default=ok ignore=die] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth [success=2 default=1] pam_debug.so auth=user_unknown
+zz-a: auth [success=2 default=die user_unknown=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=2 default=1 ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=1 user_unknown=1] pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=bad default=die user_unknown=done] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth [success=3 default=2 user_unknown=3] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=ok default=2] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=ok] pam_debug.so auth=ignore
+zz-a: auth include zz-b
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=2 default=die ignore=2] pam_debug.so auth=perm_denied
+=== success
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=1] pam_debug.so auth=success
+zz-b: auth [success=die default=done] pam_debug.so auth=ignore
+zz-a: auth [success=reset default=bad] pam_debug.so auth=success
+zz-a: auth [success=done default=reset user_unknown=1] pam_debug.so auth=success
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=ok default=done user_unknown=bad] pam_debug.so auth=success
+zz-c: auth [success=3 default=1 ignore=ignore] pam_debug.so auth=perm_denied
+zz-b: auth [success=reset default=bad ignore=die] pam_debug.so auth=ignore
+zz-b: auth [success=ok default=1 ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=ok default=ok user_unknown=die] pam_debug.so auth=user_unknown
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=done default=2] pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== auth_err
+zz-c: auth [success=1 default=reset ignore=reset] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth [success=done default=ignore user_unknown=die] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=done default=ignore user_unknown=3] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth [success=done default=2] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth [success=done default=1 ignore=ignore] pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=2 default=die] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=3 ignore=1] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth [success=ignore default=bad ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=success
+=== success
+zz-c: auth [success=done default=2 ignore=done] pam_debug.so auth=auth_err
+zz-b: auth [success=2 default=done ignore=ignore] pam_debug.so auth=ignore
+zz-b: auth [success=2 default=1 ignore=3] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=1 default=ignore ignore=3] pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=done default=2 ignore=die] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth [success=2 default=2 user_unknown=2] pam_debug.so auth=success
+zz-a: auth [success=3 default=1 user_unknown=reset] pam_debug.so auth=success
+=== auth_err
+zz-c: auth [success=done default=done ignore=reset] pam_debug.so auth=auth_err
+zz-c: auth [success=done default=ignore ignore=3] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth include zz-c
+zz-a: auth include zz-c
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=1 ignore=reset] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=1 ignore=ok] pam_debug.so auth=success
+zz-a: auth [success=ok default=1] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=reset ignore=ignore] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=die ignore=die] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=done default=done user_unknown=done] pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=die default=bad ignore=2] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=reset] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=ignore user_unknown=ignore] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=2 user_unknown=ok] pam_debug.so auth=authinfo_unavail
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=1 ignore=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth [success=3 default=2] pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=die default=1] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=1 user_unknown=1] pam_debug.so auth=success
+zz-a: auth [success=done default=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=done default=1 ignore=die] pam_debug.so auth=user_unknown
+zz-c: auth [success=ignore default=2 ignore=reset] pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=ignore ignore=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=ok ignore=3] pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=1 default=reset] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=3 default=reset] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=done default=2] pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=ok default=ignore] pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=done default=2] pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=ok default=3 ignore=bad] pam_debug.so auth=user_unknown
+zz-b: auth [success=die default=ok user_unknown=reset] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth [success=ignore default=done] pam_debug.so auth=success
+zz-a: auth [success=reset default=reset] pam_debug.so auth=auth_err
+zz-a: auth [success=2 default=1 user_unknown=reset] pam_debug.so auth=perm_denied
+zz-a: auth [success=done default=ignore user_unknown=die] pam_debug.so auth=user_unknown
+=== user_unknown
+zz-c: auth [success=die default=die] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=reset default=die ignore=die] pam_debug.so auth=success
+zz-b: auth [success=reset default=die user_unknown=2] pam_debug.so auth=ignore
+zz-b: auth [success=bad default=2] pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=bad default=ignore user_unknown=reset] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=3 ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=3 ignore=die] pam_debug.so auth=success
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=done default=die ignore=die] pam_debug.so auth=auth_err
+zz-b: auth [success=bad default=done ignore=1] pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=3 user_unknown=ok] pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth [success=done default=die user_unknown=bad] pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=1 ignore=die] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== success
+zz-c: auth [success=bad default=bad ignore=done] pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=die default=1 ignore=ok] pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+=== success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=bad default=1] pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=ignore default=ignore user_unknown=done] pam_debug.so auth=success
+zz-a: auth [success=done default=reset] pam_debug.so auth=success
+zz-a: auth substack zz-b
+zz-a: auth [success=ignore default=ok user_unknown=die] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth [success=reset default=3 ignore=ignore] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=bad default=ignore user_unknown=3] pam_debug.so auth=success
+zz-a: auth substack zz-b
+zz-a: auth [success=1 default=2 user_unknown=done] pam_debug.so auth=perm_denied
+=== success
+zz-c: auth [success=ignore default=ok user_unknown=die] pam_debug.so auth=ignore
+zz-c: auth [success=die default=done user_unknown=1] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=success
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=ok default=1] pam_debug.so auth=success
+zz-b: auth [success=reset default=done user_unknown=done] pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=ok ignore=die] pam_debug.so auth=success
+zz-b: auth [success=die default=ignore user_unknown=reset] pam_debug.so auth=auth_err
+zz-b: auth [success=die default=bad] pam_debug.so auth=success
+zz-a: auth [success=ignore default=bad] pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth [success=1 default=1 user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=die default=1] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=3 default=bad] pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=done ignore=bad] pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=2 user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=reset] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+=== success
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=3 user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=reset ignore=ok] pam_debug.so auth=user_unknown
+zz-a: auth [success=done default=ok] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== success
+zz-c: auth [success=1 default=reset user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=die default=ignore] pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=2 ignore=1] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth include zz-c
+zz-a: auth include zz-b
+=== authinfo_unavail
+zz-c: auth [success=1 default=1] pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-c: auth [success=die default=1] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=done default=2 ignore=3] pam_debug.so auth=success
+zz-c: auth [success=2 default=1] pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=die ignore=ok] pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=1 default=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth [success=ignore default=die ignore=2] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=2 default=3] pam_debug.so auth=authinfo_unavail
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=1 user_unknown=ok] pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=2 ignore=done] pam_debug.so auth=success
+zz-b: auth [success=done default=2] pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth [success=1 default=done user_unknown=ignore] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=bad default=ok ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth [success=done default=3] pam_debug.so auth=ignore
+zz-a: auth [success=ignore default=die] pam_debug.so auth=perm_denied
+=== success
+zz-c: auth [success=die default=bad user_unknown=bad] pam_debug.so auth=success
+zz-c: auth [success=ignore default=1 user_unknown=1] pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=die default=bad] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=1 default=1] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=bad ignore=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=1 default=ignore] pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=die user_unknown=1] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=bad default=reset ignore=3] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth [success=2 default=reset ignore=die] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=ignore
+=== ignore
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=done user_unknown=bad] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=ignore default=ok ignore=reset] pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=bad default=ok user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=3 default=bad user_unknown=die] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth substack zz-b
+zz-a: auth include zz-b
+zz-a: auth [success=2 default=2] pam_debug.so auth=auth_err
+zz-a: auth [success=done default=2 user_unknown=1] pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=ignore default=ignore user_unknown=2] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth [success=reset default=1 user_unknown=3] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=reset ignore=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=1 default=done] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=1 ignore=done] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth [success=die default=die ignore=reset] pam_debug.so auth=success
+=== auth_err
+zz-c: auth [success=2 default=ok] pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=3 user_unknown=1] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=ignore ignore=ok] pam_debug.so auth=ignore
+zz-a: auth [success=done default=ok] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=done default=1] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=1 default=1 user_unknown=bad] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth [success=2 default=ignore ignore=3] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=1 default=2 user_unknown=done] pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth [success=1 default=done ignore=1] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=1] pam_debug.so auth=user_unknown
+zz-b: auth [success=ok default=ignore ignore=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth [success=ok default=reset ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=1 default=reset user_unknown=die] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+=== user_unknown
+zz-c: auth [success=ignore default=2 user_unknown=done] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-a: auth substack zz-b
+zz-a: auth [success=bad default=reset ignore=die] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+=== success
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ok default=reset user_unknown=die] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=die default=1 user_unknown=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth [success=2 default=reset] pam_debug.so auth=success
+zz-b: auth [success=ok default=1 ignore=die] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=ignore user_unknown=reset] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=1 default=ignore ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=ok ignore=2] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=done ignore=1] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth [success=die default=ok] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth [success=reset default=1 ignore=1] pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=3 user_unknown=3] pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=die user_unknown=ignore] pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth [success=3 default=3] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=bad] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=ok ignore=3] pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth [success=1 default=ignore ignore=1] pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth [success=ignore default=ignore user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=die ignore=1] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=2 user_unknown=ok] pam_debug.so auth=success
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=1 default=2 user_unknown=1] pam_debug.so auth=ignore
+=== authinfo_unavail
+zz-c: auth [success=1 default=bad user_unknown=ok] pam_debug.so auth=user_unknown
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=3 ignore=die] pam_debug.so auth=ignore
+zz-b: auth [success=ignore default=ignore user_unknown=bad] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=die default=3] pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=3 default=1] pam_debug.so auth=auth_err
+zz-c: auth [success=3 default=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=done default=3 ignore=ok] pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=ok default=2] pam_debug.so auth=success
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=1] pam_debug.so auth=success
+zz-a: auth [success=ignore default=2 ignore=bad] pam_debug.so auth=ignore
+=== success
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=success
+=== auth_err
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ok default=2 ignore=1] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=die default=bad ignore=ignore] pam_debug.so auth=user_unknown
+zz-a: auth [success=ok default=2] pam_debug.so auth=success
+=== auth_err
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=2 ignore=bad] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=1 ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=ignore] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=ok default=1] pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=3] pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=2 user_unknown=ok] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth [success=2 default=3] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth [success=ignore default=die ignore=ok] pam_debug.so auth=user_unknown
+zz-b: auth [success=die default=done] pam_debug.so auth=perm_denied
+zz-a: auth include zz-c
+zz-a: auth [success=die default=1 user_unknown=2] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+=== success
+zz-c: auth [success=1 default=done ignore=ok] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth [success=done default=done ignore=done] pam_debug.so auth=success
+zz-a: auth [success=3 default=1 user_unknown=ok] pam_debug.so auth=success
+zz-a: auth [success=3 default=reset user_unknown=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=1 user_unknown=reset] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=2 default=ignore user_unknown=done] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=ignore ignore=reset] pam_debug.so auth=success
+zz-a: auth [success=die default=ok ignore=reset] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=perm_denied
+=== success
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+=== ignore
+zz-c: auth [success=reset default=reset] pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=bad default=1 ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth [success=done default=done] pam_debug.so auth=ignore
+zz-a: auth [success=2 default=die ignore=reset] pam_debug.so auth=authinfo_unavail
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=done default=ok] pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=reset ignore=done] pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=done default=ignore user_unknown=2] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=3 default=3] pam_debug.so auth=success
+zz-c: auth [success=1 default=1 ignore=ignore] pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth include zz-b
+=== auth_err
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=3 ignore=bad] pam_debug.so auth=ignore
+zz-b: auth [success=reset default=reset ignore=2] pam_debug.so auth=ignore
+zz-a: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth [success=die default=done] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth [success=bad default=ok user_unknown=done] pam_debug.so auth=ignore
+zz-b: auth [success=reset default=ok ignore=die] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=2] pam_debug.so auth=ignore
+zz-a: auth [success=done default=done] pam_debug.so auth=user_unknown
+zz-a: auth [success=3 default=die user_unknown=ok] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=die default=bad ignore=2] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=die user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=reset user_unknown=bad] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=1 user_unknown=3] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth [success=1 default=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=die ignore=1] pam_debug.so auth=ignore
+zz-b: auth [success=die default=bad user_unknown=1] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+=== authinfo_unavail
+zz-c: auth [success=1 default=1 ignore=1] pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=bad] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=bad ignore=1] pam_debug.so auth=ignore
+zz-b: auth [success=1 default=die user_unknown=1] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== success
+zz-c: auth [success=reset default=ignore] pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth [success=3 default=reset user_unknown=1] pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=ok ignore=bad] pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=success
+=== success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=reset default=1] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=3 default=reset] pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=3 ignore=reset] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=1 user_unknown=2] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=ignore
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=done default=bad] pam_debug.so auth=user_unknown
+zz-b: auth [success=reset default=3 ignore=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=done default=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth [success=2 default=1] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=3 default=bad user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth include zz-b
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth substack zz-b
+zz-a: auth [success=reset default=done ignore=ok] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth [success=reset default=ok user_unknown=3] pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth [success=die default=ok user_unknown=ignore] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=reset default=ignore user_unknown=bad] pam_debug.so auth=ignore
+zz-b: auth [success=ignore default=bad] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth [success=ignore default=bad ignore=bad] pam_debug.so auth=success
+zz-a: auth [success=reset default=bad user_unknown=reset] pam_debug.so auth=user_unknown
+zz-a: auth [success=2 default=1 user_unknown=bad] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=bad default=bad] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=bad default=1] pam_debug.so auth=authinfo_unavail
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=2 default=ignore ignore=ok] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=2 default=ignore user_unknown=bad] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=3 default=ignore ignore=bad] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=ok default=1 ignore=1] pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth [success=2 default=1 user_unknown=ok] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=3 user_unknown=reset] pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=ignore
+=== authinfo_unavail
+zz-c: auth [success=done default=2] pam_debug.so auth=user_unknown
+zz-c: auth [success=ok default=3 user_unknown=reset] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=ok default=1] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=die default=die ignore=ok] pam_debug.so auth=authinfo_unavail
+=== ignore
+zz-c: auth [success=reset default=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth [success=reset default=3 ignore=done] pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth [success=reset default=ignore user_unknown=1] pam_debug.so auth=ignore
+zz-b: auth [success=bad default=1 user_unknown=ignore] pam_debug.so auth=success
+zz-b: auth [success=bad default=bad user_unknown=die] pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=reset] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth include zz-b
+=== authinfo_unavail
+zz-c: auth [success=1 default=die ignore=ignore] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=2 user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=reset default=done ignore=3] pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=3 default=ignore ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=done default=die ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=reset default=1] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth [success=1 default=1] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth [success=1 default=1 user_unknown=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=bad default=ok ignore=die] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth [success=1 default=die] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth [success=done default=done] pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=3 ignore=3] pam_debug.so auth=ignore
+zz-a: auth include zz-b
+zz-a: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=die default=1 user_unknown=1] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=3 default=2] pam_debug.so auth=ignore
+zz-b: auth [success=bad default=1 ignore=reset] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=3 default=done ignore=bad] pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth [success=done default=ok] pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=2 default=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== auth_err
+zz-c: auth [success=3 default=die user_unknown=done] pam_debug.so auth=ignore
+zz-c: auth [success=ok default=2 ignore=ok] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth [success=2 default=ignore ignore=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=reset] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=ok ignore=bad] pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=die ignore=done] pam_debug.so auth=user_unknown
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=bad default=1 ignore=ok] pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=ignore ignore=2] pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=reset user_unknown=ok] pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=bad] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=2] pam_debug.so auth=user_unknown
+zz-b: auth [success=die default=3 user_unknown=die] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth [success=done default=die] pam_debug.so auth=ignore
+zz-a: auth [success=2 default=1] pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth [success=ignore default=3 ignore=bad] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth [success=done default=die user_unknown=2] pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+=== auth_err
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=2 default=reset ignore=reset] pam_debug.so auth=perm_denied
+zz-c: auth [success=die default=1 ignore=1] pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=1 default=ignore ignore=reset] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=ok user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=die default=3 user_unknown=bad] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=bad default=3] pam_debug.so auth=perm_denied
+zz-c: auth [success=3 default=1] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth substack zz-c
+zz-a: auth include zz-b
+zz-a: auth [success=done default=die ignore=3] pam_debug.so auth=success
+zz-a: auth include zz-c
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=2 user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=2 default=ok ignore=die] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=bad default=2] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=3 default=1 ignore=reset] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=ok default=die user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=1 default=ok user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=reset default=1 user_unknown=ok] pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth [success=1 default=bad] pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=1 default=bad ignore=ok] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=done default=reset ignore=1] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=ignore default=1 ignore=1] pam_debug.so auth=success
+zz-b: auth [success=2 default=bad] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=ignore
+=== user_unknown
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=ignore default=3] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=reset] pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-a: auth [success=done default=reset ignore=1] pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=die default=reset user_unknown=ok] pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=done ignore=die] pam_debug.so auth=user_unknown
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=ignore ignore=reset] pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=1 ignore=reset] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=bad ignore=reset] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=3 default=1] pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth [success=done default=die ignore=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth [success=2 default=2 user_unknown=done] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=1 default=bad user_unknown=done] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=1 default=reset user_unknown=done] pam_debug.so auth=success
+zz-b: auth [success=2 default=1] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth include zz-c
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== success
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth [success=reset default=2 ignore=ignore] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=2 default=3 user_unknown=2] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth [success=1 default=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=3 default=2] pam_debug.so auth=ignore
+zz-c: auth [success=done default=1 user_unknown=bad] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth [success=ignore default=ignore user_unknown=done] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=ignore default=die ignore=die] pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+zz-a: auth [success=reset default=ok] pam_debug.so auth=ignore
+zz-a: auth [success=bad default=ok user_unknown=reset] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=reset default=reset ignore=die] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=bad user_unknown=ignore] pam_debug.so auth=success
+zz-b: auth [success=ignore default=2] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=ok user_unknown=1] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=bad default=1 ignore=3] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=1 default=done ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=ignore default=1 ignore=reset] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth [success=die default=1] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth [success=bad default=ok user_unknown=ok] pam_debug.so auth=perm_denied
+zz-b: auth [success=ok default=1 ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=reset default=die] pam_debug.so auth=user_unknown
+zz-b: auth [success=reset default=2 user_unknown=ignore] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=reset] pam_debug.so auth=success
+zz-a: auth [success=2 default=1 ignore=3] pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth [success=2 default=1 ignore=die] pam_debug.so auth=ignore
+zz-a: auth [success=3 default=bad] pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=3 user_unknown=2] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth [success=ok default=3] pam_debug.so auth=success
+zz-b: auth [success=1 default=done ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=1 default=1 ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=3 default=reset ignore=1] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=bad] pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=reset] pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=bad ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=done user_unknown=ignore] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=1 default=bad ignore=ignore] pam_debug.so auth=success
+=== success
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=2 default=1] pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=3 ignore=bad] pam_debug.so auth=ignore
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=ignore default=die] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+=== ignore
+zz-c: auth [success=ok default=2] pam_debug.so auth=user_unknown
+zz-c: auth [success=3 default=done] pam_debug.so auth=ignore
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth [success=die default=1 user_unknown=2] pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth [success=ignore default=bad user_unknown=3] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=done default=ignore user_unknown=3] pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=1 user_unknown=bad] pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=die default=ignore ignore=reset] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth [success=1 default=ignore ignore=3] pam_debug.so auth=user_unknown
+zz-a: auth include zz-c
+zz-a: auth [success=bad default=1 user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=reset default=3] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=3 default=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+zz-a: auth [success=reset default=1 user_unknown=done] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-c
+=== auth_err
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth [success=reset default=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth include zz-c
+=== success
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth [success=ignore default=3 ignore=ignore] pam_debug.so auth=user_unknown
+zz-c: auth [success=ok default=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=bad ignore=1] pam_debug.so auth=auth_err
+zz-b: auth [success=die default=ok user_unknown=done] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=1 user_unknown=ignore] pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=ok default=1] pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth [success=3 default=die ignore=die] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=1 ignore=done] pam_debug.so auth=success
+zz-b: auth [success=die default=done user_unknown=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=ok default=ignore ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=2 default=1 user_unknown=ignore] pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=3] pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=done default=ok ignore=3] pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth [success=done default=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=bad ignore=ok] pam_debug.so auth=success
+zz-a: auth [success=1 default=done user_unknown=die] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth [success=1 default=ignore ignore=1] pam_debug.so auth=user_unknown
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=ignore
+zz-a: auth [success=3 default=reset] pam_debug.so auth=auth_err
+=== success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth [success=1 default=done] pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=ignore] pam_debug.so auth=perm_denied
+zz-b: auth [success=die default=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=done default=3] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=ok ignore=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=1 default=ok user_unknown=ok] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth [success=done default=1 ignore=ignore] pam_debug.so auth=user_unknown
+zz-a: auth [success=2 default=ok user_unknown=3] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== success
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=die default=done ignore=ignore] pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=1 ignore=ok] pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=bad default=ignore] pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=bad] pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=reset] pam_debug.so auth=success
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth [success=3 default=ok] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth [success=1 default=1 user_unknown=3] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=2 default=1 ignore=ignore] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=die default=die] pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== success
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth [success=ignore default=bad] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ok default=1 user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=reset default=1 user_unknown=die] pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=2 user_unknown=reset] pam_debug.so auth=success
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth [success=reset default=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=ignore default=2 ignore=die] pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=reset] pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=ok default=die user_unknown=ok] pam_debug.so auth=user_unknown
+zz-a: auth [success=2 default=1 user_unknown=1] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=2] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth include zz-c
+zz-a: auth optional pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=bad default=ok user_unknown=ignore] pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth [success=ok default=done user_unknown=bad] pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=3 default=bad user_unknown=done] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=1 ignore=ok] pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=2 user_unknown=reset] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=reset default=1 ignore=done] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=done default=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=bad default=3] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=2] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=reset user_unknown=1] pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== auth_err
+zz-c: auth [success=3 default=2] pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth [success=done default=ok] pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=auth_err
+=== user_unknown
+zz-c: auth [success=3 default=bad user_unknown=ignore] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=ignore ignore=done] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth [success=2 default=1 ignore=1] pam_debug.so auth=success
+zz-a: auth [success=1 default=1] pam_debug.so auth=user_unknown
+zz-a: auth [success=done default=ignore user_unknown=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ok default=bad ignore=bad] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=1 default=2] pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=bad default=1] pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=2 default=3 ignore=ignore] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth [success=2 default=die user_unknown=ok] pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth [success=die default=bad ignore=done] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+=== user_unknown
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=bad] pam_debug.so auth=success
+zz-c: auth [success=bad default=done] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth include zz-c
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=1 default=1 user_unknown=done] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=1 default=2 user_unknown=done] pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth [success=reset default=1 ignore=ok] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-b: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=done default=3 user_unknown=reset] pam_debug.so auth=ignore
+zz-a: auth [success=3 default=1 ignore=done] pam_debug.so auth=perm_denied
+=== authinfo_unavail
+zz-c: auth [success=done default=die user_unknown=1] pam_debug.so auth=success
+zz-c: auth [success=1 default=3 ignore=1] pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=1 user_unknown=bad] pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=ok] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=3] pam_debug.so auth=success
+zz-a: auth [success=reset default=die ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth [success=done default=reset ignore=die] pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=2 user_unknown=3] pam_debug.so auth=success
+=== user_unknown
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-a: auth [success=die default=3 ignore=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth [success=bad default=1 ignore=1] pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=reset ignore=reset] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth [success=bad default=done user_unknown=1] pam_debug.so auth=success
+zz-a: auth include zz-b
+=== user_unknown
+zz-c: auth [success=1 default=2 ignore=ignore] pam_debug.so auth=auth_err
+zz-c: auth [success=die default=ignore] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=bad default=1] pam_debug.so auth=auth_err
+zz-a: auth [success=ignore default=ignore user_unknown=bad] pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth [success=ignore default=reset ignore=done] pam_debug.so auth=success
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth [success=bad default=2 ignore=done] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=2 default=die ignore=reset] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=1 user_unknown=2] pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth [success=1 default=ignore user_unknown=reset] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=1 ignore=bad] pam_debug.so auth=success
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=3 default=bad user_unknown=done] pam_debug.so auth=ignore
+zz-c: auth [success=3 default=ignore ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=done default=bad ignore=die] pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=ok] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=1 default=ignore user_unknown=ok] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=3 default=3 ignore=2] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=1 default=3 user_unknown=done] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== authinfo_unavail
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-c
+zz-a: auth include zz-b
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=2 default=bad user_unknown=3] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth [success=1 default=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=ignore default=reset ignore=2] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=2] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=success
+zz-a: auth [success=ignore default=die ignore=bad] pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=1 default=done] pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=3 user_unknown=1] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=ignore default=done] pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=2 default=reset ignore=2] pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=done default=reset] pam_debug.so auth=perm_denied
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=3 default=done ignore=bad] pam_debug.so auth=perm_denied
+zz-a: auth [success=bad default=done] pam_debug.so auth=success
+zz-a: auth substack zz-c
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=die default=reset ignore=die] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=bad default=reset] pam_debug.so auth=perm_denied
+zz-c: auth [success=die default=bad] pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth [success=reset default=die user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=done default=ignore] pam_debug.so auth=perm_denied
+zz-a: auth [success=1 default=ok ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== authinfo_unavail
+zz-c: auth [success=done default=2 user_unknown=done] pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=ok default=3] pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=ignore default=reset user_unknown=reset] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=3 default=reset] pam_debug.so auth=ignore
+zz-c: auth [success=1 default=3] pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-a: auth [success=1 default=1 ignore=die] pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=ignore
+=== user_unknown
+zz-c: auth [success=ok default=reset user_unknown=ignore] pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth [success=reset default=bad ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=bad user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=3 ignore=1] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=2] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth include zz-c
+=== success
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=1 default=done user_unknown=1] pam_debug.so auth=auth_err
+zz-c: auth [success=2 default=2 user_unknown=die] pam_debug.so auth=user_unknown
+zz-c: auth [success=2 default=2 user_unknown=bad] pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=3 default=bad user_unknown=reset] pam_debug.so auth=success
+zz-a: auth [success=1 default=ok ignore=die] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=success
+=== user_unknown
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=2 user_unknown=1] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=die default=3] pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth include zz-c
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth [success=1 default=1] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=ok default=1 user_unknown=1] pam_debug.so auth=ignore
+zz-b: auth [success=ok default=1 user_unknown=reset] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=ok default=ignore ignore=ignore] pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth [success=ok default=1 user_unknown=2] pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=die ignore=ok] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== success
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=3 default=reset ignore=3] pam_debug.so auth=success
+zz-b: auth [success=die default=2] pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth [success=reset default=1 user_unknown=ok] pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=done] pam_debug.so auth=success
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth [success=1 default=1] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth [success=3 default=3 user_unknown=1] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth [success=die default=ignore ignore=reset] pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=done default=bad] pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth [success=1 default=reset user_unknown=bad] pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=bad default=bad] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=ok default=bad user_unknown=ok] pam_debug.so auth=perm_denied
+zz-c: auth [success=done default=bad] pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth include zz-b
+zz-a: auth [success=bad default=die ignore=ok] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=1 default=3 ignore=ignore] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=1 user_unknown=die] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+=== success
+zz-c: auth [success=die default=3 user_unknown=done] pam_debug.so auth=perm_denied
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth sufficient pam_debug.so auth=success
+zz-a: auth [success=die default=1] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=done default=3 ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=3 default=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+=== user_unknown
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=bad user_unknown=ok] pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=1 default=ignore ignore=ignore] pam_debug.so auth=success
+zz-b: auth [success=ok default=ok ignore=die] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth include zz-c
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=2 default=1 ignore=ignore] pam_debug.so auth=user_unknown
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=1 default=die] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth [success=die default=1 ignore=2] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=die default=bad] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=ignore default=bad user_unknown=reset] pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth [success=bad default=1 ignore=1] pam_debug.so auth=success
+zz-a: auth [success=done default=ok ignore=2] pam_debug.so auth=user_unknown
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth [success=done default=1 ignore=2] pam_debug.so auth=ignore
+zz-b: auth [success=3 default=ignore user_unknown=1] pam_debug.so auth=success
+zz-a: auth [success=ok default=ignore ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+=== auth_err
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth [success=reset default=done user_unknown=3] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth [success=3 default=reset ignore=ok] pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=reset ignore=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth [success=3 default=ok] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=2 default=ok] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=2 default=1 user_unknown=ok] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=success
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth [success=reset default=1 user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=1 ignore=1] pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-b: auth [success=1 default=3 user_unknown=3] pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+=== auth_err
+zz-c: auth [success=3 default=2 ignore=die] pam_debug.so auth=ignore
+zz-c: auth [success=ignore default=bad user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=ignore user_unknown=done] pam_debug.so auth=success
+zz-b: auth [success=done default=done] pam_debug.so auth=success
+zz-b: auth [success=ignore default=ignore user_unknown=2] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=done default=2 user_unknown=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=3 ignore=ok] pam_debug.so auth=auth_err
+zz-a: auth [success=ok default=ok ignore=2] pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=bad default=ignore] pam_debug.so auth=auth_err
+zz-c: auth [success=done default=reset ignore=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=1 ignore=3] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=2 ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=success
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=3 default=1] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=1 default=die ignore=3] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth [success=1 default=done] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth [success=2 default=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=1 user_unknown=1] pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=1 default=1] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth include zz-c
+zz-b: auth [success=3 default=ok] pam_debug.so auth=ignore
+zz-b: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=2 default=die ignore=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=3 default=ignore ignore=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=reset default=bad] pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth [success=bad default=1 ignore=1] pam_debug.so auth=success
+zz-b: auth [success=die default=die user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth [success=1 default=1 ignore=1] pam_debug.so auth=perm_denied
+zz-a: auth include zz-c
+zz-a: auth [success=ignore default=1 user_unknown=done] pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=2 user_unknown=2] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth [success=done default=1 ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=ok default=reset user_unknown=3] pam_debug.so auth=auth_err
+zz-b: auth [success=die default=ignore] pam_debug.so auth=user_unknown
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-a: auth substack zz-b
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth [success=reset default=1 ignore=1] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth [success=die default=die user_unknown=1] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=1 default=ignore] pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth [success=done default=done] pam_debug.so auth=ignore
+zz-a: auth [success=reset default=ok user_unknown=1] pam_debug.so auth=success
+zz-a: auth [success=ok default=1] pam_debug.so auth=ignore
+zz-a: auth [success=1 default=die ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth [success=ignore default=1 user_unknown=done] pam_debug.so auth=auth_err
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+=== auth_err
+zz-c: auth [success=ok default=3 ignore=ok] pam_debug.so auth=perm_denied
+zz-c: auth [success=ignore default=2] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-a: auth [success=ignore default=done] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=done default=die ignore=ok] pam_debug.so auth=auth_err
+zz-b: auth [success=3 default=die ignore=ok] pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth [success=ok default=ok user_unknown=3] pam_debug.so auth=perm_denied
+=== success
+zz-c: auth [success=done default=done ignore=die] pam_debug.so auth=authinfo_unavail
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=ok default=1 ignore=done] pam_debug.so auth=ignore
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=success
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=reset ignore=done] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-b: auth [success=ignore default=1 ignore=ignore] pam_debug.so auth=perm_denied
+zz-a: auth [success=2 default=ok] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=ignore default=done] pam_debug.so auth=ignore
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth [success=die default=reset] pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=die user_unknown=ok] pam_debug.so auth=ignore
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=reset default=3 ignore=reset] pam_debug.so auth=authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth [success=ignore default=bad user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=ok ignore=3] pam_debug.so auth=perm_denied
+zz-a: auth [success=3 default=2 user_unknown=done] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+=== user_unknown
+zz-c: auth required pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=3 user_unknown=done] pam_debug.so auth=ignore
+zz-b: auth [success=1 default=1 user_unknown=ignore] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth [success=3 default=die user_unknown=ignore] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth [success=ok default=1 ignore=die] pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth [success=reset default=die ignore=done] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=3 default=done] pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-b
+=== success
+zz-c: auth [success=reset default=ignore user_unknown=ignore] pam_debug.so auth=authinfo_unavail
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-a: auth include zz-b
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-a: auth [success=done default=3] pam_debug.so auth=perm_denied
+zz-a: auth [success=bad default=reset] pam_debug.so auth=success
+zz-a: auth [success=1 default=reset] pam_debug.so auth=success
+zz-a: auth [success=die default=die] pam_debug.so auth=perm_denied
+=== authinfo_unavail
+zz-c: auth [success=reset default=1] pam_debug.so auth=user_unknown
+zz-c: auth [success=1 default=die ignore=reset] pam_debug.so auth=user_unknown
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=done default=bad user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=bad] pam_debug.so auth=user_unknown
+zz-a: auth [success=ok default=1 ignore=done] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+=== success
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=bad ignore=3] pam_debug.so auth=perm_denied
+zz-c: auth [success=ignore default=1] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=ignore ignore=bad] pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth [success=ignore default=ok ignore=1] pam_debug.so auth=success
+zz-b: auth [success=2 default=die user_unknown=done] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=2 ignore=1] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+=== user_unknown
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=ok default=ok user_unknown=3] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth substack zz-c
+zz-a: auth [success=die default=ok user_unknown=die] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth [success=1 default=ok] pam_debug.so auth=ignore
+zz-c: auth required pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth [success=bad default=die user_unknown=2] pam_debug.so auth=auth_err
+zz-c: auth [success=1 default=reset] pam_debug.so auth=ignore
+zz-c: auth [success=ignore default=reset ignore=die] pam_debug.so auth=user_unknown
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=1 default=2] pam_debug.so auth=auth_err
+zz-b: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth substack zz-c
+zz-a: auth include zz-b
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=auth_err
+=== auth_err
+zz-c: auth [success=1 default=reset user_unknown=bad] pam_debug.so auth=success
+zz-c: auth [success=3 default=ok user_unknown=3] pam_debug.so auth=user_unknown
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=done default=reset user_unknown=done] pam_debug.so auth=perm_denied
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth [success=reset default=ok user_unknown=3] pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth include zz-b
+zz-a: auth substack zz-b
+zz-a: auth requisite pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=1 default=1] pam_debug.so auth=success
+zz-c: auth [success=2 default=bad user_unknown=die] pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=success
+zz-a: auth include zz-c
+=== authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=bad user_unknown=ok] pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth [success=die default=done] pam_debug.so auth=perm_denied
+zz-a: auth [success=ignore default=done ignore=2] pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth [success=1 default=ok] pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=success
+zz-b: auth [success=die default=reset user_unknown=ok] pam_debug.so auth=user_unknown
+zz-a: auth include zz-b
+zz-a: auth [success=done default=3 user_unknown=ok] pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=bad] pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth optional pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=ignore
+zz-b: auth [success=die default=ok user_unknown=ok] pam_debug.so auth=user_unknown
+zz-b: auth [success=done default=ok user_unknown=die] pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=1] pam_debug.so auth=ignore
+zz-b: auth [success=bad default=1 ignore=ignore] pam_debug.so auth=perm_denied
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=ignore
+zz-a: auth [success=die default=bad] pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth [success=die default=ok] pam_debug.so auth=ignore
+zz-c: auth [success=done default=bad user_unknown=done] pam_debug.so auth=auth_err
+zz-b: auth include zz-c
+zz-a: auth [success=die default=1 user_unknown=ok] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth [success=ignore default=done ignore=die] pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth required pam_debug.so auth=auth_err
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth [success=2 default=ok ignore=done] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=3 default=die ignore=reset] pam_debug.so auth=auth_err
+zz-a: auth include zz-b
+zz-a: auth include zz-b
+zz-a: auth substack zz-b
+zz-a: auth [success=1 default=done] pam_debug.so auth=success
+=== user_unknown
+zz-c: auth [success=bad default=ok user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth [success=bad default=done ignore=die] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=bad] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=ok ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== authinfo_unavail
+zz-c: auth [success=3 default=bad user_unknown=1] pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=ok default=die] pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth requisite pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=die default=ok user_unknown=3] pam_debug.so auth=ignore
+=== auth_err
+zz-c: auth [success=2 default=die] pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth sufficient pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=ok default=bad user_unknown=reset] pam_debug.so auth=auth_err
+=== success
+zz-c: auth [success=1 default=2 user_unknown=ok] pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ok default=1] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=ignore
+zz-a: auth [success=ok default=1 user_unknown=done] pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth sufficient pam_debug.so auth=success
+=== auth_err
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=reset default=bad user_unknown=done] pam_debug.so auth=auth_err
+zz-b: auth [success=bad default=bad ignore=done] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=ignore default=reset ignore=1] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=user_unknown
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=ignore
+zz-b: auth [success=1 default=ok user_unknown=1] pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=done] pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=1 user_unknown=die] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=3] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=ignore
+=== success
+zz-c: auth required pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=ignore user_unknown=die] pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth include zz-c
+zz-a: auth [success=2 default=2 ignore=ignore] pam_debug.so auth=authinfo_unavail
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+zz-a: auth [success=ok default=ignore user_unknown=2] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth optional pam_debug.so auth=auth_err
+zz-b: auth [success=done default=1 user_unknown=2] pam_debug.so auth=ignore
+zz-a: auth [success=reset default=ignore ignore=1] pam_debug.so auth=success
+zz-a: auth substack zz-b
+zz-a: auth [success=2 default=1] pam_debug.so auth=perm_denied
+=== user_unknown
+zz-c: auth [success=1 default=ok ignore=1] pam_debug.so auth=perm_denied
+zz-c: auth [success=bad default=die] pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-b: auth include zz-c
+zz-a: auth substack zz-c
+zz-a: auth [success=bad default=1] pam_debug.so auth=ignore
+zz-a: auth requisite pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=authinfo_unavail
+zz-a: auth optional pam_debug.so auth=success
+=== perm_denied
+zz-c: auth [success=1 default=2 user_unknown=ok] pam_debug.so auth=authinfo_unavail
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=1 user_unknown=die] pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-b: auth [success=2 default=1] pam_debug.so auth=ignore
+zz-b: auth [success=ok default=done ignore=1] pam_debug.so auth=success
+zz-b: auth requisite pam_debug.so auth=auth_err
+zz-a: auth optional pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=die default=3] pam_debug.so auth=success
+zz-a: auth [success=done default=die user_unknown=bad] pam_debug.so auth=perm_denied
+zz-a: auth substack zz-b
+zz-a: auth substack zz-b
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth [success=ignore default=2 user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=done ignore=1] pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth [success=2 default=ignore ignore=die] pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=1 ignore=2] pam_debug.so auth=authinfo_unavail
+=== perm_denied
+zz-c: auth [success=3 default=3] pam_debug.so auth=ignore
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth [success=1 default=1 user_unknown=1] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=1 ignore=bad] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-c
+zz-a: auth [success=3 default=ignore user_unknown=ok] pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=1 default=2] pam_debug.so auth=success
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=perm_denied
+zz-b: auth required pam_debug.so auth=auth_err
+zz-a: auth substack zz-c
+zz-a: auth [success=reset default=2 ignore=ok] pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=ignore
+=== success
+zz-c: auth requisite pam_debug.so auth=auth_err
+zz-c: auth required pam_debug.so auth=user_unknown
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=ignore
+zz-a: auth required pam_debug.so auth=success
+zz-a: auth [success=bad default=ignore] pam_debug.so auth=user_unknown
+zz-a: auth [success=ignore default=1] pam_debug.so auth=user_unknown
+zz-a: auth substack zz-c
+=== authinfo_unavail
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-c: auth requisite pam_debug.so auth=success
+zz-b: auth [success=bad default=die user_unknown=reset] pam_debug.so auth=authinfo_unavail
+zz-b: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=1 default=3] pam_debug.so auth=success
+zz-a: auth requisite pam_debug.so auth=success
+zz-a: auth include zz-b
+zz-a: auth sufficient pam_debug.so auth=success
+=== perm_denied
+zz-c: auth sufficient pam_debug.so auth=ignore
+zz-c: auth sufficient pam_debug.so auth=user_unknown
+zz-c: auth [success=2 default=bad] pam_debug.so auth=success
+zz-b: auth sufficient pam_debug.so auth=auth_err
+zz-b: auth [success=1 default=1 ignore=1] pam_debug.so auth=auth_err
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth required pam_debug.so auth=ignore
+zz-b: auth optional pam_debug.so auth=user_unknown
+zz-b: auth [success=3 default=3 user_unknown=die] pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=1 user_unknown=2] pam_debug.so auth=perm_denied
+zz-a: auth [success=reset default=bad ignore=ignore] pam_debug.so auth=success
+zz-a: auth [success=3 default=done] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth [success=reset default=reset user_unknown=2] pam_debug.so auth=perm_denied
+zz-c: auth required pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=bad default=1] pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=1 ignore=done] pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-a: auth required pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=ignore
+zz-a: auth [success=1 default=bad ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth optional pam_debug.so auth=perm_denied
+=== perm_denied
+zz-c: auth [success=ignore default=ok ignore=ok] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth include zz-c
+zz-b: auth [success=bad default=1 ignore=bad] pam_debug.so auth=ignore
+zz-b: auth [success=done default=die] pam_debug.so auth=perm_denied
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth optional pam_debug.so auth=user_unknown
+zz-c: auth sufficient pam_debug.so auth=perm_denied
+zz-b: auth [success=ignore default=ignore user_unknown=1] pam_debug.so auth=auth_err
+zz-a: auth [success=1 default=1 user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth [success=bad default=1] pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-c: auth [success=die default=2 user_unknown=3] pam_debug.so auth=success
+zz-b: auth include zz-c
+zz-b: auth substack zz-c
+zz-a: auth [success=1 default=1] pam_debug.so auth=authinfo_unavail
+zz-a: auth [success=1 default=1] pam_debug.so auth=ignore
+zz-a: auth include zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+=== ignore
+zz-c: auth [success=die default=bad ignore=1] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=reset default=die ignore=1] pam_debug.so auth=success
+zz-b: auth [success=1 default=reset] pam_debug.so auth=user_unknown
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-a: auth [success=reset default=done user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth [success=ok default=done ignore=ok] pam_debug.so auth=success
+zz-a: auth optional pam_debug.so auth=perm_denied
+zz-a: auth include zz-c
+=== user_unknown
+zz-c: auth [success=die default=ok] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=die ignore=3] pam_debug.so auth=ignore
+zz-b: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=success
+zz-a: auth substack zz-c
+zz-a: auth required pam_debug.so auth=user_unknown
+=== perm_denied
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth requisite pam_debug.so auth=ignore
+zz-b: auth include zz-c
+zz-a: auth [success=3 default=3] pam_debug.so auth=ignore
+zz-a: auth [success=3 default=ignore ignore=2] pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=success
+=== user_unknown
+zz-c: auth optional pam_debug.so auth=perm_denied
+zz-b: auth [success=2 default=1 user_unknown=bad] pam_debug.so auth=ignore
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=3 default=2 ignore=ignore] pam_debug.so auth=ignore
+zz-a: auth include zz-c
+zz-a: auth substack zz-c
+zz-a: auth optional pam_debug.so auth=auth_err
+zz-a: auth required pam_debug.so auth=user_unknown
+zz-a: auth requisite pam_debug.so auth=success
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=auth_err
+zz-c: auth optional pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=ok default=ok user_unknown=ok] pam_debug.so auth=auth_err
+zz-b: auth [success=done default=1] pam_debug.so auth=authinfo_unavail
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-b: auth optional pam_debug.so auth=ignore
+zz-a: auth optional pam_debug.so auth=auth_err
+=== perm_denied
+zz-c: auth optional pam_debug.so auth=success
+zz-c: auth required pam_debug.so auth=success
+zz-c: auth sufficient pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth required pam_debug.so auth=authinfo_unavail
+zz-b: auth [success=3 default=done ignore=done] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-a: auth [success=die default=ok user_unknown=1] pam_debug.so auth=perm_denied
+zz-a: auth optional pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=ok ignore=1] pam_debug.so auth=user_unknown
+zz-a: auth required pam_debug.so auth=ignore
+=== perm_denied
+zz-c: auth [success=1 default=done user_unknown=1] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth [success=done default=1 user_unknown=die] pam_debug.so auth=authinfo_unavail
+zz-a: auth substack zz-b
+=== auth_err
+zz-c: auth [success=bad default=ok ignore=done] pam_debug.so auth=ignore
+zz-c: auth [success=done default=die user_unknown=die] pam_debug.so auth=success
+zz-c: auth [success=done default=2 user_unknown=2] pam_debug.so auth=auth_err
+zz-b: auth requisite pam_debug.so auth=authinfo_unavail
+zz-b: auth include zz-c
+zz-b: auth requisite pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=done] pam_debug.so auth=auth_err
+zz-a: auth substack zz-b
+zz-a: auth [success=ok default=1 user_unknown=1] pam_debug.so auth=ignore
+zz-a: auth [success=1 default=ignore ignore=1] pam_debug.so auth=success
+=== perm_denied
+zz-c: auth requisite pam_debug.so auth=perm_denied
+zz-c: auth [success=done default=done] pam_debug.so auth=user_unknown
+zz-c: auth [success=2 default=ignore] pam_debug.so auth=auth_err
+zz-b: auth required pam_debug.so auth=user_unknown
+zz-b: auth [success=ignore default=ignore] pam_debug.so auth=success
+zz-b: auth substack zz-c
+zz-b: auth [success=2 default=1 user_unknown=3] pam_debug.so auth=user_unknown
+zz-a: auth [success=1 default=1] pam_debug.so auth=ignore
+zz-a: auth [success=ok default=1 user_unknown=3] pam_debug.so auth=authinfo_unavail
+zz-a: auth include zz-c
+=== perm_denied
+zz-c: auth [success=1 default=reset user_unknown=bad] pam_debug.so auth=auth_err
+zz-b: auth substack zz-c
+zz-b: auth substack zz-c
+zz-a: auth sufficient pam_debug.so auth=perm_denied
+zz-a: auth sufficient pam_debug.so auth=ignore
+zz-a: auth substack zz-c
+zz-a: auth [success=reset default=2] pam_debug.so auth=auth_err
+zz-a: auth requisite pam_debug.so auth=user_unknown

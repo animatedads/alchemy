@@ -1,0 +1,77 @@
+# what the programs of Ubuntu 24.04 (coreutils 9.4-3ubuntu6.3 grep 3.11-4build1 sed 4.9-2ubuntu0.24.04.1 ) say to who is not root; written by record_rights.sh. Do not edit.
+cp d/a o/x; cat o/x
+=0 aa
+cp o/b d/x
+=1 cp: cannot create regular file 'd/x': Permission denied
+cp o/b d/a
+=1 cp: cannot create regular file 'd/a': Permission denied
+cp d/s o/x
+=1 cp: cannot open 'd/s' for reading: Permission denied
+cp o/b d/e; cat d/e
+=0 bb
+cp o/b o/c; cat o/c
+=0 cp: cannot create regular file 'o/c': Permission denied|cc
+mv o/b d/x
+=1 mv: cannot move 'o/b' to 'd/x': Permission denied
+mv d/a o/x
+=1 mv: cannot move 'd/a' to 'o/x': Permission denied
+mv o/c o/x; cat o/x
+=0 cc
+rm d/a
+=1 rm: cannot remove 'd/a': Permission denied
+rm -f d/a
+=1 rm: cannot remove 'd/a': Permission denied
+rm -f o/c; ls o
+=0 b
+rm -rf d
+=1 rm: cannot remove 'd/e': Permission denied|rm: cannot remove 'd/s': Permission denied|rm: cannot remove 'd/a': Permission denied
+mkdir d/x
+=1 mkdir: cannot create directory 'd/x': Permission denied
+mkdir -p d/x/y
+=1 mkdir: cannot create directory 'd/x': Permission denied
+mkdir o/x; ls o
+=0 b|c|x
+touch d/x
+=1 touch: cannot touch 'd/x': Permission denied
+touch d/a
+=1 touch: cannot touch 'd/a': Permission denied
+touch o/x; ls o
+=0 b|c|x
+ln -s /etc/passwd d/x
+=1 ln: failed to create symbolic link 'd/x': Permission denied
+ln -s /etc/passwd o/x; ls o
+=0 b|c|x
+chmod 777 d/a
+=1 chmod: changing permissions of 'd/a': Operation not permitted
+chmod 600 o/b; ls o
+=0 b|c
+chmod 600 o/c
+=1 chmod: changing permissions of 'o/c': Operation not permitted
+chown nobody d/a
+=1 chown: changing ownership of 'd/a': Operation not permitted
+chgrp root o/b
+=1 chgrp: changing group of 'o/b': Operation not permitted
+cat d/s
+=1 cat: d/s: Permission denied
+cat d/a d/s
+=1 aa|cat: d/s: Permission denied
+grep s d/s
+=2 grep: d/s: Permission denied
+head -1 d/s
+=1 head: cannot open 'd/s' for reading: Permission denied
+tail -1 d/s
+=1 tail: cannot open 'd/s' for reading: Permission denied
+sed s/a/b/ d/s
+=2 sed: can't read d/s: Permission denied
+wc -l d/s
+=1 wc: d/s: Permission denied
+echo x > d/a
+=1 bash: line 1: d/a: Permission denied
+echo x > d/x
+=1 bash: line 1: d/x: Permission denied
+echo x >> d/e; cat d/e
+=0 ee|x
+echo x >> o/c
+=1 bash: line 1: o/c: Permission denied
+sed -i s/a/b/ d/a
+=4 sed: couldn't open temporary file d/sedawBAOk: Permission denied
