@@ -1,0 +1,25 @@
+ /*# expect: REFUSE FREE */
+ F: PROCEDURE OPTIONS(MAIN);
+   DCL A(5) FIXED BIN(15) INIT(11,22,33,44,55);
+   DCL E FIXED BIN(15) BASED(P), V(3) FIXED BIN(15) BASED(Q);
+   DCL (P, Q, R) POINTER, PTRS(2) POINTER;
+   DCL 1 REC BASED(R), 2 N CHAR(3), 2 C FIXED DEC(3);
+   DCL 1 COPY LIKE REC;
+   DCL S CHAR(2) CONTROLLED;
+   DCL Z FIXED BIN(15) BASED;
+   P = ADDR(A(3));         PUT SKIP LIST(E);              /* 33 */
+   E = 99;                 PUT SKIP LIST(A(3));           /* 99 */
+   ALLOCATE REC;           N = 'abc'; C = 7;
+   PTRS(1) = R;
+   ALLOCATE REC;           N = 'def'; C = 8;
+   PTRS(2) = R;
+   PUT SKIP LIST(PTRS(1)->REC.N, PTRS(2)->REC.C);         /* abc 8 */
+   COPY = PTRS(1)->REC;    PUT SKIP LIST(COPY.N, COPY.C); /* abc 7 */
+   IF PTRS(1) = PTRS(2) THEN PUT SKIP LIST('same'); ELSE PUT SKIP LIST('differ'); /* differ */
+   ALLOCATE S; S = 'ok';
+   CALL T(S);              PUT SKIP LIST(S);              /* ZZ */
+   FREE S;
+   FREE S;                 PUT SKIP LIST(ALLOCATION(S)); /* 0: FREE with none is nothing */
+   PUT SKIP LIST(Z);
+   T: PROCEDURE(X); DCL X CHAR(2); X = 'ZZ'; END T;
+ END F;

@@ -1,0 +1,9 @@
+/*# expect: REFUSE ARGUMENTS */
+/* an AREA goes only to a parameter of the same size */
+P: PROC OPTIONS(MAIN);
+ DCL A AREA(100), Q OFFSET(A), V FIXED BIN(31) BASED(Q);
+ CALL F(A, Q); PUT SKIP LIST(Q->V);
+ CALL G(A);
+ F: PROC(X, O); DCL X AREA(100), O OFFSET(X); ALLOCATE V IN(X) SET(O); O->V = 42; END F;
+ G: PROC(Y); DCL Y AREA(50); END G;
+END P;
