@@ -1,0 +1,20 @@
+ /*# flavour: zos */
+ SETPAD: PROC OPTIONS(MAIN);
+   DCL M FILE RECORD SEQL, P PTR;
+   DCL 1 R, 2 K CHAR(1), 2 N FIXED BIN(31), 2 A PIC'999', 2 V CHAR(5) VAR, 2 Z FIXED DEC(5);
+   DCL 1 X BASED(P), 2 K CHAR(1), 2 N FIXED BIN(31), 2 A PIC'999', 2 V CHAR(5) VAR, 2 Z FIXED DEC(5);
+   DCL TX CHAR(20) BASED(P);
+   OPEN FILE(M) OUTPUT;
+   R.K = 'A'; R.N = 7; R.A = 12; R.V = 'one'; R.Z = -5; WRITE FILE(M) FROM(R);
+   R.K = 'B'; R.N = 8; R.A = 13; R.V = 'two'; R.Z = 50; WRITE FILE(M) FROM(R);
+   CLOSE FILE(M);
+   OPEN FILE(M) UPDATE;
+   READ FILE(M) SET(P);
+   X.N = X.N * 100; X.Z = X.Z - 1; REWRITE FILE(M);
+   READ FILE(M) SET(P);
+   X.K = 'Q'; X.V = 'three'; REWRITE FILE(M);
+   CLOSE FILE(M);
+   OPEN FILE(M) INPUT;
+   READ FILE(M) INTO(R); PUT SKIP LIST(R.K, R.N, R.A, R.V, R.Z);
+   READ FILE(M) INTO(R); PUT SKIP LIST(R.K, R.N, R.A, R.V, R.Z);
+ END SETPAD;

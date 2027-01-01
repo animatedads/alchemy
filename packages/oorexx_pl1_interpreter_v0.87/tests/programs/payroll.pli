@@ -1,0 +1,44 @@
+ /*# dd: EMPLOYEE=payroll.emp */
+ /*# include: PAYREC=payroll.inc */
+ /* a small report program in the old style: one record in, one line out,   */
+ /* totals at the end, the page heading by ON ENDPAGE                        */
+ PAYROLL: PROCEDURE OPTIONS(MAIN);
+   %INCLUDE PAYREC;
+   DCL EMPLOYEE FILE RECORD INPUT;
+   DCL MORE BIT(1) INIT('1'B);
+   DCL (GROSS, TAX, NET) FIXED DEC(9,2);
+   DCL (TGROSS, TTAX, TNET) FIXED DEC(11,2) INIT(0);
+   DCL COUNT FIXED BIN(15) INIT(0);
+   DCL RATES(3) FIXED DEC(3,2) INIT(0.10, 0.20, 0.40);
+   DCL LIMITS(3) FIXED DEC(7,2) INIT(1000, 3000, 99999.99);
+   DCL I FIXED BIN(15);
+   ON ENDFILE(EMPLOYEE) MORE = '0'B;
+   ON ENDPAGE(SYSPRINT) BEGIN;
+     PUT PAGE EDIT('PAYROLL REPORT', 'PAGE', PAGENO())(A, COLUMN(50), A, F(4));
+     PUT SKIP(2) EDIT('NO', 'NAME', 'HOURS', 'RATE', 'GROSS', 'TAX', 'NET')
+                     (A(6), A(16), A(7), A(8), 3 (A(12)));
+     PUT SKIP;
+   END;
+   SIGNAL ENDPAGE(SYSPRINT);
+   READ FILE(EMPLOYEE) INTO(PAYREC);
+   DO WHILE(MORE);
+     COUNT = COUNT + 1;
+     GROSS = HOURS * RATE;
+     IF HOURS > 40 THEN GROSS = GROSS + (HOURS - 40) * RATE * 0.5;
+     TAX = 0;
+     DO I = 1 TO 3;
+       IF GROSS <= LIMITS(I) THEN DO;
+         TAX = ROUND(GROSS * RATES(I), 2);
+         GO TO TAXED;
+       END;
+     END;
+ TAXED:
+     NET = GROSS - TAX;
+     TGROSS = TGROSS + GROSS; TTAX = TTAX + TAX; TNET = TNET + NET;
+     PUT SKIP EDIT(EMPNO, NAME, HOURS, RATE, GROSS, TAX, NET)
+                  (A(6), A(16), F(5,1), F(8,2), 3 (P'ZZZ,ZZ9V.99', X(2)));
+     READ FILE(EMPLOYEE) INTO(PAYREC);
+   END;
+   PUT SKIP(2) EDIT(COUNT, ' EMPLOYEES', TGROSS, TTAX, TNET)
+                   (F(3), A(32), 3 (P'ZZZ,ZZ9V.99', X(2)));
+ END PAYROLL;

@@ -1,0 +1,6 @@
+/*# expect: RETURN */
+/* (*) as iteration factor: all that is left; a factor below zero gives nothing */
+P: PROC OPTIONS(MAIN);
+ DCL A(4) FIXED INIT(1, (*) 7), B(2) FIXED INIT((-1) 5, 6, 8), C(3) CHAR(2) INIT((*) 'z');
+ PUT LIST(A, B, C);
+END P;
