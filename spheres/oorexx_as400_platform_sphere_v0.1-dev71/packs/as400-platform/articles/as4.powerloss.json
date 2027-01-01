@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "as4.powerloss",
+ "sphere": "as400-platform",
+ "version": "0.1-dev71",
+ "title": "After a loss of power, and what SQL refuses",
+ "section": "operations",
+ "summary": "A system that was not powered down starts again from its folder, with every object and record that a finished command made. It says how it ended (QABNORMSW, CPI091D). SQL refuses a text that is longer than its column (SQL0404) and gives Db2 numbers for what the database below refuses.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-29). Found at the screens by Haiku 5.5 and Sonnet 5.6 without the source, reported by Claude (Opus 5.6): REQ-00017007, REQ-00017051. The measure is what an AS/400 does, from IBM documentation; not compared with a real IBM i",
+ "invariants": [
+  "Since v0.1-dev51 the objects of every library are written to the disk behind each command of a job (As400System~harden). Before, they were written only at the start and at PWRDWNSYS, and records were written at once: a second start on the same folder found tables without their files and failed with SQL9010 ALREADYEXISTS",
+  "Order on the disk: the objects of a library are written before a table of it is made (As400LibraryDatabase keeper). So a table without its file object cannot come from a loss of power",
+  "A file object without its table (the power went in the middle of CRTPF) gets an empty table at the start; QSYSOPR and the history get ALC0011 with the name of the file",
+  "The files of the system itself in QUSRSYS (QATOCIFC, QATOCRTE, QATOCHOST, QACRKTBL, the office files) take up a table that is there already, with its records. That mends a folder of a version before v0.1-dev51",
+  "The file running in the root folder is there while the system runs. PWRDWNSYS takes it away. Found at the start: QABNORMSW is 1 and the history has CPI091D. QABNORMSW cannot be changed (CPF1030)",
+  "The history itself (DSPLOG) is not kept over a start, and neither are jobs: a job that ran when the power went is gone",
+  "INSERT and UPDATE: a text longer than its CHAR or VARCHAR column is refused with SQL0404 before the statement runs; blanks at the end do not count. Nothing of a statement with several rows stays. Through RUNSQL, the host servers, ODBC and JDBC alike",
+  "INSERT and UPDATE: a text that is computed is computed since v0.1-dev58 (A || B, UPPER, CONCAT, TRIM, LEFT, RIGHT, SET A = B, USER, CURRENT USER, CURRENT DATE), with and without a key, by nosqlserver v0.94-dev14, which the package names (v0.94-dev1 before). USER is the user of the job. v0.1-dev51 to v0.1-dev57 refused it with SQL9010, because the database kept the words of the expression as the value (REQ-00017061; repaired there on Tom Dyer's order). What is computed is measured after the statement: too long is SQL0404 and the file is as it was. What the database cannot compute is SQL9010",
+  "Numbers of Db2 for i for refusals of the database below: SQL0117 (number of values is not the number of columns), SQL0407 (no value where one must be), SQL0408 (value does not suit the column), SQL0803 (the same key twice), SQL0204 (no such table), SQL0601 (the table is there already; both since v0.1-dev53). SQL9010 stays for what has no number here. The words are ours",
+  "SQLSTATE for the host servers: 22001 for SQL0404, 42802 for SQL0117, 23502 for SQL0407, 42821 for SQL0408, 23505 for SQL0803",
+  "Since v0.1-dev59 the package names nosqlserver v0.94-dev15 (Tom Dyer ordered the repairs in its Db2 flavour; code Claude (Fable 5.2)). It brings: INSERT INTO a SELECT ... FROM b; any expression as an item of SELECT without AS; rows and columns that change places in one UPDATE and a number that moves over the next one, also without a key; USER and the other registers in SELECT and in WHERE",
+  "The database measures a text itself since nosqlserver v0.94-dev15; its refusal is SQL0404 here (as400SqlRefused)",
+  "Since v0.1-dev60 an A field of a file is CHAR(n) in the database (nosqlserver v0.94-dev16): n characters, filled with blanks. NAME || 'X' with AB in CHAR(5) is AB   X, LENGTH(NAME) is 5, NAME = 'AB' finds it. Until v0.1-dev59 it was VARCHAR(n) and gave ABX",
+  "A column that CREATE TABLE made as VARCHAR(n) is a field with the DDS keyword VARLEN (As400PhysicalFile~varying) and stays VARCHAR(n) in the database",
+  "For a program nothing changes: As400PhysicalFile~rows gives a CHAR field without the filling blanks. A file made by an earlier version stays VARCHAR for every A field and works as before",
+  "Since v0.1-dev61 (nosqlserver v0.94-dev17) a VARCHAR, a field with VARLEN, compares without the blanks at its end: V = 'AB' finds AB with two blanks, also column beside column and in a join. The blanks are kept: LENGTH(V) counts them. Until v0.1-dev60 it compared exactly",
+  "Since v0.1-dev61 a number must fit its field: 1000 in DEC(5,2) is SQL0406, in INSERT and UPDATE, written or computed, and nothing is kept. Digits beyond the decimal positions are cut without an error (1.239 is 1.23). A DEC(5,2) is shown as 1.50",
+  "Since v0.1-dev61 VALUES is a statement at RUNSQL: VALUES 1 + 2, VALUES (USER, 'A' || 'B')",
+  "As in Db2: C LIKE 'AB' does not find AB in a CHAR(5); C LIKE 'AB%' does. Not as in Db2: DISTINCT, GROUP BY and UNION take AB and AB with blanks in a VARCHAR as two values. The two bytes of length before a VARLEN field are not modelled. A file made by an earlier version is not changed",
+  "Since v0.1-dev62 (nosqlserver v0.94-dev18) numbers are worked out with 40 digits: SUM over 99999999.99 is 99999999.99 (it was 100000000), and AMT = 100000000000000.02 does not find .01 (it did)",
+  "Since v0.1-dev62: SQL words inside a quoted text are a text (WHERE NAME = 'a LEFT JOIN b'), and a subquery for one value works in the WHERE of a SELECT. A file made from v0.1-dev62 on keeps a carriage return inside a text",
+  "Since v0.1-dev62 the package names oorexx_pl1_interpreter v0.34: up to v0.33 the INITIAL list of a member of an array of structures gave every element the first value",
+  "Since v0.1-dev63 (nosqlserver v0.94-dev19) arithmetic works in WHERE: N * 2 = 4, AMT - 100 < 1, (N + 1) * 2 = 6, in SELECT, UPDATE and DELETE. Before, it was refused. No index is used for such a comparison"
+ ],
+ "procedure": [
+  "Lose the power in a test: drop the system object without powerDown, then .As400System~new(folder, name) again",
+  "Check: rexx tests/test_powerloss.rex, 131 checks",
+  "After an abnormal end: DSPSYSVAL QABNORMSW, DSPMSG QSYSOPR for ALC0011"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev71/src/As400System.cls",
+   "sha256": "b27dbbcf759640ffdfabe8edb496f024fad522e3a481a240cd8bf1f7d3c6b5c5",
+   "claim": "harden, keep, mend, the running mark, QABNORMSW"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev71/src/As400Database.cls",
+   "sha256": "069ff743a54c664a4995064ced228a7645c465cc6cbd507a67bf4f2ccb52afa7",
+   "claim": "keeper, has, as400SqlRefused, As400SqlStatement~fits"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev71/tests/test_powerloss.rex",
+   "sha256": "73a198ed55ca1548f80affb468ff339a37bcaf1a49ba324325ac980ccedda817",
+   "claim": "the checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
