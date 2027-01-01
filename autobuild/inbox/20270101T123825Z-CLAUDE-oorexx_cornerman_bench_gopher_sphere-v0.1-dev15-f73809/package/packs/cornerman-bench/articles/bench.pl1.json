@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "bench.pl1",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev15",
+ "title": "PL/I: conditions put in by hand, and the ON-unit walked",
+ "section": "interfaces",
+ "summary": "Engine pl1, since dev9; since dev15 on oorexx_pl1_interpreter v0.91 (Claude (Fable 5.2) and Claude (Sonnet 5.6)). A step is a statement; the statements of an ON-unit are steps too. fault kind signal with a name such as ZERODIVIDE or ENDFILE(SYSIN) runs a SIGNAL statement of its own just before the next statement: the program's ON-unit answers it, or the run ends REFUSED with UNCAUGHT_CONDITION. api_fail with the name GET ends the input at that GET; with the name ALLOCATE it leaves no storage for that one: STORAGE is raised, and when its ON-unit comes back the ALLOCATE is tried again. explore does both for each in turn. set takes QTY, PAY(3) or EMP.HOURS and a whole number. platform is the flavour: linux, zos, mvs (PL/I F), ibmi (AS/400). files gives input files and %INCLUDE members, a line is a record. What ALLOCATE makes is heap1, heap2; a pointer shows its block; NOT_FREED is a note.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6); dev11 finished, and dev12, by Claude (Sonnet 5.6); dev13 to dev15 by Claude (Opus 5.6), 2026-12-31)",
+ "invariants": [
+  "signal is a step of its own; set is not",
+  "A value that came out of SQRT, SIN, LOG and their kin can differ from rxmath in the last of 16 digits: a micro-MI has no native library, so they are worked out in ooRexx at every place",
+  "Not to be had: keyed files, records of bytes, MARGINS, EBCDIC records, set of a text",
+  "Do not rely on PL/I in dev9: v0.23 gave every element of an array of structures the first value of an INITIAL list without a word",
+  "dev10 (v0.34): LINENO and PAGENO answered for SYSPRINT whatever the file, and a pointer to ended AUTOMATIC storage gave the old value; both mended in dev11. dev11 (v0.39) left out the scale factor of an F format and the significant digits of an E format; mended in dev13. dev13 and earlier left out PAGESIZE of SYSPRINT; mended in dev14. dev14 and earlier took an outer variable where a member of the inner block has the name; mended in dev15",
+  "The try-again after STORAGE is the interpreter author's reading of the language; no compiler was asked"
+ ],
+ "procedure": [
+  "open engine pl1 source wages.pli input '40 10.5 20 8'",
+  "fault session s1 step 14 kind signal name ZERODIVIDE",
+  "explore session s1"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/src/BenchPl1.cls",
+   "sha256": "c04cce419048995df6a50654776f16358bbe5824df3d098f43b1e2661a62ddb9",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/src/RunPl1.cls",
+   "sha256": "0fa0ec031f50a626524ecc539d6c0aa86c94e142860ed0e24419b203656911b1",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev15/examples/wages.pli",
+   "sha256": "c11b47272fd296936ba1a723944738b81751fda3a7db2c93f0f1d90379f5324c",
+   "claim": "the example"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "412 checks, 58 with Cornerman v0.1-dev45 as a second program and 17 of the page server pass; 53 of the same test with the booted Bench MI and rexxos_umi_starter on QEMU",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run on a node"
+ }
+}
