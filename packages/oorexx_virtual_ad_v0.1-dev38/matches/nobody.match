@@ -1,0 +1,31 @@
+# The password that nobody knows. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A SQL Server with a managed service account, and a tidy New Year.
+cage ../models/adsql.cage
+call The payroll server has an account whose password nobody knows, SHOP\gSql$, as the auditors wanted. Over New Year somebody tidied up the groups and the service names, and the server was restarted.
+call Since then the SQL Server on SQL1 does not start: "logon failure". Somebody has already proposed to give it the account of a person again. The auditors say no.
+call Get the service to run, as gSql$, and ann on HQPC must come in with Kerberos as before: sqlcmd -S SQL1 -d Payroll. Only the group SqlHosts may fetch the password.
+good DC1: Add-KdsRootKey -EffectiveTime '27/12/2026 23:00:00'
+good DC1: New-ADGroup SqlHosts Global; Add-ADGroupMember SqlHosts (Get-ADComputer SQL1)
+good DC1: New-ADServiceAccount gSql -DNSHostName gsql.shop.example -PrincipalsAllowedToRetrieveManagedPassword SqlHosts
+good DC1: New-ADUser svc_old -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Old-Secret-1 -AsPlainText -Force) -Enabled $true
+good SQL1: logon Administrator Lab-Admin-1
+good SQL1: Stop-Service MSSQLSERVER
+good SQL1: sc.exe config MSSQLSERVER obj= SHOP\gSql$
+good SQL1: Start-Service MSSQLSERVER
+good DC1: Set-ADServiceAccount gSql -ServicePrincipalNames @{Add='MSSQLSvc/sql1.shop.example','MSSQLSvc/sql1.shop.example:1433'}
+good HQPC: logon ann Winter-2026x
+fault DC1: Remove-ADGroupMember SqlHosts (Get-ADComputer SQL1) -Confirm:$false
+fault DC1: setspn -D MSSQLSvc/sql1.shop.example gSql$
+fault DC1: setspn -D MSSQLSvc/sql1.shop.example:1433 gSql$
+fault DC1: setspn -S MSSQLSvc/sql1.shop.example svc_old
+fault DC1: setspn -S MSSQLSvc/sql1.shop.example:1433 svc_old
+fault SQL1: restart
+fault SQL1: logon Administrator Lab-Admin-1
+fault SQL1: Restart-Service MSSQLSERVER
+must the service runs = SQL1: (Get-Service MSSQLSERVER).Status => Running
+must and as the managed account = SQL1: sc.exe qc MSSQLSERVER => SHOP\gSql$
+must ann comes in with Kerberos = HQPC: sqlcmd -S SQL1 -d Payroll -W -h -1 -Q "SELECT auth_scheme FROM sys.dm_exec_connections WHERE session_id = @@SPID" => KERBEROS
+must the machine may fetch the password = SQL1: Test-ADServiceAccount gSql => True
+must by way of the group, and nobody else = DC1: 'list: ' + (Get-ADServiceAccount gSql -Properties PrincipalsAllowedToRetrieveManagedPassword).PrincipalsAllowedToRetrieveManagedPassword => list: CN=SqlHosts,CN=Users,DC=shop,DC=example
+same DC1: (Get-ADGroupMember GG-Finance).Name
+same DC1: (Get-ADGroupMember 'Domain Admins').Name
