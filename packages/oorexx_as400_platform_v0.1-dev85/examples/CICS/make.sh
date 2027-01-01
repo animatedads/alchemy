@@ -1,0 +1,8 @@
+#!/bin/sh
+# make.sh FOLDER - the accounts transaction in a system: file, map set, program, group.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+H=$(cd "$(dirname "$0")" && pwd); A="$H/../../as400.rex"; S="$1"
+set -e
+rexx "$A" "$S" run "CRTSRCPF QMAPSRC" "CRTSRCPF QRPGSRC" "RUNSQL SQL('CREATE TABLE ACCT (ID CHAR(5) NOT NULL, NAME CHAR(20), PRIMARY KEY (ID))')" "RUNSQL SQL('INSERT INTO ACCT VALUES(''10001'', ''Smith'')')"
+rexx "$A" "$S" source "$H/ACSET.bms" QGPL/QMAPSRC
+rexx "$A" "$S" source "$H/ACCT.rpg" QGPL/QRPGSRC
+rexx "$A" "$S" run "CRTCICSMAP QGPL/ACSET LMAPMBR(ACSETS)" "CRTRPGPGM QGPL/ACCT" "CRTCICSGRP QGPL ACCT" "ADDCICSPCT QGPL ACCT ACCT PGMID(ACCT)" "ADDCICSPPT QGPL ACCT ACCT" "ADDCICSPPT QGPL ACCT ACSET CICSMAP(*YES)" "ADDCICSFCT QGPL ACCT ACCT FILE(QGPL/ACCT) RECOVER(*NO)" "ADDCICSGLT QGPL ACCT QGPL ACCT" "ADDCICSSIT QGPL ACCT QGPL ACCT"
