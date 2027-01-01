@@ -18,12 +18,23 @@ HOST = "libwire_mobile_host.so"
 JNI = "Java_org_oorexx_wire_mobile_WireOoRexxRuntime_nativeStart"
 
 def readelf(flag, path):
-    p = subprocess.run(["readelf", flag, str(path)], text=True, capture_output=True)
+    p = subprocess.run(["readelf", "-W", flag, str(path)], text=True, capture_output=True)
     if p.returncode:
         raise RuntimeError(p.stderr.strip() or "readelf failed")
     return p.stdout
 
-def inspect(apk, require_host=False):
+def exported_symbol(symbols, name):
+    # readelf dynamic symbol table: Num Value Size Type Bind Vis Ndx Name
+    for line in symbols.splitlines():
+        fields = line.split()
+        if len(fields) >= 8 and fields[0].endswith(":"):
+            if (fields[3] == "FUNC" and fields[4] in {"GLOBAL", "WEAK"}
+                    and fields[5] in {"DEFAULT", "PROTECTED"} and fields[6] != "UND"
+                    and fields[7] == name):
+                return True
+    return False
+
+def inspect(apk, require_host=False, release=False):
     apk = Path(apk)
     findings, needed, exports = [], {}, {}
     def error(kind, **kw):
@@ -40,7 +51,7 @@ def inspect(apk, require_host=False):
                 path = Path(temp) / name
                 path.write_bytes(z.read(member))
                 try:
-                    header, dynamic, symbols = (readelf(f, path) for f in ("-h", "-d", "-Ws"))
+                    header, dynamic, symbols = (readelf(f, path) for f in ("-h", "-d", "--dyn-syms"))
                 except (OSError, RuntimeError) as exc:
                     error("elf_read", library=name, detail=str(exc))
                     continue
@@ -52,7 +63,16 @@ def inspect(apk, require_host=False):
                 for dep in deps:
                     if dep not in libs and dep not in SYSTEM:
                         error("unresolved_needed", library=name, needed=dep)
-                exports[name] = JNI in symbols
+                exports[name] = exported_symbol(symbols, JNI)
+                soname = re.search(r"\(SONAME\).*?\[(.*?)\]", dynamic)
+                if soname and soname.group(1) != name:
+                    error("soname_mismatch", library=name, soname=soname.group(1))
+                for match in re.finditer(r"\((?:RUNPATH|RPATH)\).*?\[(.*?)\]", dynamic):
+                    for entry in match.group(1).split(":"):
+                        if entry not in {"$ORIGIN", "${ORIGIN}"}:
+                            finding = dict(level="error" if release else "warning",
+                                           kind="nonportable_runpath", library=name, path=entry)
+                            findings.append(finding)
                 if "(RUNPATH)" in dynamic or "(RPATH)" in dynamic:
                     findings.append(dict(level="warning", kind="rpath_present", library=name))
         if HOST in libs:
@@ -72,9 +92,10 @@ def main():
     p.add_argument("apk", nargs="+")
     p.add_argument("--require-host", action="store_true")
     p.add_argument("--output")
+    p.add_argument("--release", action="store_true", help="reject nonportable loader paths")
     args = p.parse_args()
     report = {"schema": "android.native.closure.audit/1",
-              "results": [inspect(x, args.require_host) for x in args.apk]}
+              "results": [inspect(x, args.require_host, args.release) for x in args.apk]}
     data = json.dumps(report, indent=2)
     if args.output:
         Path(args.output).write_text(data + "\n")
@@ -83,3 +104,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
