@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "aos.evidence",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev5",
+ "title": "What was run, and what is not the same as z/OS",
+ "section": "evidence",
+ "summary": "31 December 2026, on the 4361: zos/probe.txt 55 of 93 rows the same, 34 other, 4 missing; zos/tasks.txt 36 of 39. From this version's folder, by hand: build, plex (both systems work and answer the displays), desk3270.sh PASS, sorttest.sh PASS, and a sort of 4 variable-length records.",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6, Opus 5.6), 31 December 2026",
+ "invariants": [
+  "A row that is 'other' answers, but not as z/OS does",
+  "These are our expectations of z/OS, not runs of a real z/OS: corrections are welcome",
+  "The variable-length sort was tried with 4 records only"
+ ],
+ "procedure": [
+  "sh aos.sh zos VOLUMES WORK",
+  "sh aos.sh zos VOLUMES WORK @zos/tasks.txt",
+  "sh run_tests.sh   (no MVS)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev5/zos/report-2026-12-31.txt",
+   "sha256": "8527882d6b3414ac5f22e6e437cbdbbfbcf7da4c4eb8a91d0ed9230843eebe8c",
+   "claim": "probe table on the 4361"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev5/zos/probe.txt",
+   "sha256": "68308031d764c5763302084d454f5aa2f8ed6db6c158a7dc8626d3062d5346d0",
+   "claim": "rows"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev5/tests/desk3270.rex",
+   "sha256": "f19089b1dd92d689d1106fa3da0e34b6dcca173dab542fce6fbecf990cd75a56",
+   "claim": "desk test"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}
