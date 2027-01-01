@@ -1,0 +1,33 @@
+# ts01_sheet: readings as an instrument shows them, judged; one that decides nothing; saved only when signed.
+# The page and Qt, as it is.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=Save
+sleep 500
+fill .ood-dlg input >> nth=0 => >200
+press Tab
+wait .ood-static >> text=pass
+fill .ood-dlg input >> nth=1 => lots
+press Tab
+wait .ood-static >> text=Earth bond is not a reading: a number, or N/A.
+fill .ood-dlg input >> nth=1 => 0.25
+press Tab
+wait .ood-static >> text=FAIL
+fill .ood-dlg input >> nth=1 => <0.5
+press Tab
+wait .ood-static >> text=not decided
+fill .ood-dlg input >> nth=2 => na
+press Tab
+sleep 400
+click .ood-dlg button >> text=Save
+wait .ood-static >> text=The sheet has to be signed.
+mouse move .ood-dlg button >> text=signature @ 40 50
+mouse down .ood-dlg button >> text=signature @ 40 50
+mouse move .ood-dlg button >> text=signature @ 90 20
+sleep 60
+mouse move .ood-dlg button >> text=signature @ 200 45
+sleep 60
+mouse up .ood-dlg button >> text=signature @ 200 45
+sleep 400
+click .ood-dlg button >> text=Save
+sleep 500
+shot ts_1
+click .ood-dlg button >> text=Close
