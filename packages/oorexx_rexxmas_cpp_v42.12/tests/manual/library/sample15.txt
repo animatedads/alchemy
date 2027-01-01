@@ -1,0 +1,15 @@
+std::cout<<std::is_same_v<std::common_type_t<int,double>,double><<std::is_base_of_v<A,B><<std::is_polymorphic_v<A><<std::is_abstract_v<A>; ||| struct A{virtual void f()=0;}; struct B:A{void f()override{}};
+std::cout<<std::is_trivially_copyable_v<P><<std::is_default_constructible_v<P><<std::is_standard_layout_v<P>; ||| struct P{int a;double b;};
+using T=std::conditional_t<(sizeof(int)>2),long,short>; std::cout<<sizeof(T); std::cout<<std::is_signed_v<unsigned><<std::is_unsigned_v<unsigned long>;
+std::cout<<sizeof(std::make_unsigned_t<int>)<<std::is_same_v<std::underlying_type_t<E>,short>; ||| enum class E:short{a};
+static_assert(sq(3)==9); constexpr int a[sq(2)]={1,2,3,4}; std::cout<<a[3]; ||| constexpr int sq(int x){return x*x;}
+std::cout<<t<1,2,3>(); ||| template<int... N> int t(){return (N+...);}
+auto f=[]<class T>(std::vector<T> const& v){return v.size();}; std::cout<<f(std::vector<int>{1,2});
+std::cout<<[](auto... x){return (x*...*1);}(2,3,4)<<[](auto... x){ return (... - x);}(10,2,3)<<[](auto... x){ return (x - ...);}(10,2,3);
+std::tuple t{1,2.5,"s"}; std::cout<<std::tuple_size_v<decltype(t)>; std::tuple_element_t<1,decltype(t)> d=std::get<double>(t); std::cout<<d;
+auto t=std::tuple_cat(std::tuple(1,2),std::tuple('c')); int a,b; std::tie(a,b,std::ignore)=t; std::cout<<a<<b<<std::get<2>(t);
+std::cout<<std::cmp_less(-1,1u)<<std::in_range<unsigned>(-1)<<std::ssize(std::vector<int>{1,2});
+auto s=std::source_location::current(); std::cout<<(s.line()>0);
+char buf[20]; auto r=std::to_chars(buf,buf+20,1234); std::cout<<std::string_view(buf,r.ptr-buf); int v; std::from_chars(buf,r.ptr,v); std::cout<<v+1;
+std::cout<<std::midpoint(2.0,5.0)<<std::lerp(0.0,10.0,0.25)<<std::hypot(3.0,4.0)<<std::cbrt(27.0);
+std::mt19937 g(42); std::cout<<g()<<' '<<std::uniform_int_distribution<int>(1,6)(g);

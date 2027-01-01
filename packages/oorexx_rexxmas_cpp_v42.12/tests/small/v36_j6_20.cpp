@@ -1,0 +1,2 @@
+ struct P{ std::string s; int n; };
+int main(){ std::vector<P> v{{"b",2},{"a",2},{"c",1}}; std::stable_sort(v.begin(),v.end(),[](auto& a,auto& b){return a.n<b.n;}); for(auto& p:v) std::cout<<p.s; std::sort(v.begin(),v.end(),[](const P& a,const P& b){ return std::tie(b.n,a.s)<std::tie(a.n,b.s); }); for(auto& p:v) std::cout<<p.s; auto it=std::partition(v.begin(),v.end(),[](auto& p){return p.n==1;}); std::cout<<(it-v.begin()); std::nth_element(v.begin(),v.begin()+1,v.end(),[](auto& a,auto& b){return a.s<b.s;}); std::cout<<v[1].s; return 0; }

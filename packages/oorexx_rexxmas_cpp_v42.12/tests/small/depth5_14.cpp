@@ -1,0 +1,2 @@
+ #include <ranges>
+int main(){ std::vector<int> v{1, 2, 3, 4, 5, 6, 7, 8}; auto r = v | std::views::filter([](int x) { return x % 2 == 0; }) | std::views::transform([](int x) { return x * x; }) | std::views::take(3); int s = 0; for (int x : r) s += x; for (int x : v | std::views::reverse | std::views::drop(5)) std::cout << x; for (int x : std::views::iota(1, 4)) std::cout << x; std::cout << s << std::ranges::count_if(v, [](int x) { return x > 5; }) << *std::ranges::max_element(v) << std::ranges::distance(r) << '\n'; return 0; }
