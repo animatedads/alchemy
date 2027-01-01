@@ -1,0 +1,15 @@
+-- The bank application with limits on its values. A limit is one fact;
+-- it is the stored kind, the validation, the input and the display.
+-- Architecture: Tom Dyer. Written out by Claude (Fable 5.2), 29 Dec 2026.
+
+Make me a class bank account in the package bank.
+A bank account balance is a number from -1000000 to 1000000 with 2 decimal places.
+The amount is a number from 0 to 50000 with 2 decimal places.
+A bank account has a customer and a limit.
+The limit is a number from -1000000 to 0 with 2 decimal places.
+A new bank account starts with a balance of zero.
+
+I can put money into a bank account. The balance goes up by the amount.
+I can take money out of a bank account. The balance goes down by the amount.
+I must remember: the balance must not go under the limit.
+An amount must be more than zero.
