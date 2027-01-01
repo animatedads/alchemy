@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.sign",
+ "version": "0.2",
+ "sphere": "oodialog-extensions",
+ "title": "A box to sign in",
+ "summary": "OodSign.cls: .OodSignBox~new(title, hint) is a control drawn on a push button; the dialog inherits OodSurfaceHost, calls defineSurface(id, x, y, cx, cy, \"signature\") in defineDialog and attachSurface(id, box, 0) in initDialog. isEmpty, problem (needed and not signed, or only a dot), clear, undo, readOnly. text is the signature as one line to keep; fromText(line) shows it again in a box of any size, in its own proportions. svg is the picture for a page or a report. listener~signChanged(box) is called after each stroke, undo and clear. Tried with the mouse on Qt6 and in Chromium; not with a finger or a pen.",
+ "authority": "project-artifact",
+ "invariants": [
+  "It is a picture of what was drawn, no proof of who drew it. The program keeps who was signed in, and when.",
+  "Someone who cannot draw needs another way: offer a typed name as well.",
+  "fromText answers .false and changes nothing when the line is no signature.",
+  "A signature holds 20000 points at most; after that the pen draws no more."
+ ],
+ "procedure": [
+  "1. self~defineSurface(200, 8, 22, 214, 60, \"signature\") in defineDialog.",
+  "2. sign = .OodSignBox~new(\"Signature of the engineer\"); sign~needed = .true; self~attachSurface(200, sign, 0) in initDialog.",
+  "3. Before saving: if sign~problem is not \"\", show it and stop.",
+  "4. Keep sign~text with the record. To show it later: another box, readOnly = .true, fromText(line)."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev3",
+   "sha256": "9324ede8b51bafc45249b157b2f58e94b8f36d64bca7d518533992b6d874a278",
+   "member": "src/OodSign.cls",
+   "claim": "The box."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev3",
+   "sha256": "2599257a337ab6b3631d930e4034d7eb0369a4161963cba0b23e44b2c9572a25",
+   "member": "tests/t03_sign.rex",
+   "claim": "28 checks without a screen."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev3",
+   "sha256": "649598d8380a489b9bfd71c1516026b6abb30ece14b3bb5cd1d0c9f7bf39e1f3",
+   "member": "examples/signdemo.rex",
+   "claim": "A report signed, kept and shown again."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev3",
+   "sha256": "14fea98d0e185c2b8046a55a783f1effbadc97f8091cf84e06700a7dbb259032",
+   "member": "tests/ood/sg01_sign.steps",
+   "claim": "The same with the mouse."
+  }
+ ]
+}
