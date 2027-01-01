@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "dotnet.strings",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev31",
+ "title": "The methods of string, char and StringBuilder: indexes count UTF-16 code units, and what a culture would decide is not guessed",
+ "section": "architecture",
+ "summary": "From 0.1-dev12 the chip has the methods of System.String that programs use most, the tests of System.Char, System.Text.StringBuilder, String.Join and Array.Reverse, in CilStrings.cls. String: Substring, IndexOf and LastIndexOf (a char or a text, from an index), Contains, StartsWith, EndsWith, Replace, Trim, TrimStart, TrimEnd, PadLeft, PadRight, Insert, Remove, ToUpper, ToLower, Split (by a char, by several, by a text, at white space, with a count, with RemoveEmptyEntries and TrimEntries), Join (arrays of strings and objects, lists of anything), ToCharArray, new string(char, n), new string(char[]), String.Empty, IsNullOrEmpty, IsNullOrWhiteSpace, Equals with Ordinal and OrdinalIgnoreCase, CompareOrdinal. A string of the CLI is a row of UTF-16 code units and every index and length counts those; the heap keeps a text as UTF-8. CilStrings~wide turns a text into two bytes for every code unit, the work on indexes is done there, and ~narrow turns the result back; a search must begin at an odd byte, which find and findLast see to. The texts of the exceptions are those of the runtime, with the second line some have (Actual value was -1.). What the culture of the machine would decide is not guessed. The runtime compares by culture in IndexOf(string), StartsWith(string), EndsWith(string), Compare and CompareTo. For texts of plain ASCII without control characters the first three give what the plain comparison gives and are done; other texts are refused by name. Compare and CompareTo are done only for texts of a-z and 0-9, as Sort is. Upper and lower case and the tests of a char are done for ASCII and refused beyond. Measured: CompareOrdinal gives the number the walk of the runtime gives (the first code unit, the second, then two at a time while the shorter text lasts, a text that has ended counting as zero; else the difference of the lengths): 98 for ab against a, 4 for BBb..a against BB. A counted Split with RemoveEmptyEntries passes over empty entries before the last one. Both were found by part J on the last runs before the push, and a third: on .NET 11 CompareOrdinal does not look past the end of the shorter text (abcd against abc is 1 there, 100 on .NET 8 to 10), which is a personality; Split() of ' a  b ' gives 5 parts. A StringBuilder is an object of the heap whose text is the heap key SB.n, so it is on the tape and a step back takes the last Append away; its methods give the same object back, so calls can be chained. AppendFormat uses the same code as String.Format. The end of a line is a line feed (AppendLine, WriteLine), as on the Linux runtimes that were the witness; a Windows machine would have carriage return and line feed, which is not done yet. Evidence: tests/assemblies/csharp16.cs prints 48 lines, the same on the chip as on .NET 8, 9, 10 and 11; part J of the witness compares random operations on short random texts, 2500 on each runtime, 0 differences. Not in this version: typeof, GetType, Enum.Parse, HasFlag.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "An index is a count of UTF-16 code units: go through CilStrings~wide and ~narrow, never pos on the UTF-8 text",
+  "What a culture decides is refused unless every culture agrees; do not widen that from memory, ask the runtime with two cultures",
+  "CilConsole~serve asks .CilStrings~has(o) early; has() leaves Concat, Format, get_Length, get_Chars, op_Equality and ToString to the older code",
+  "The text of a StringBuilder changes only through heap~set('SB.'n, text)",
+  "A new method of String gets a line in csharp16.cs or in tests/answers.txt first, and its exception texts from the runtime",
+  "In ooRexx a literal followed at once by a variable named b or x is a binary or hexadecimal literal: name such variables otherwise"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp16.dll",
+  "s=.CilStrings; w=s~wide('Zoë €5'); say w~length%2 s~find(w,s~wide('€')) s~narrow(w~substr(9,4))     -- 6 units, the euro at 4",
+  "rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 8     (part J)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev31/src/CilStrings.cls",
+   "claim": "String, Char, StringBuilder, Join, Split, Array.Reverse",
+   "sha256": "897b70f2ae61cbfebbffb7a6723a64f813505cb4ae7413526f6788cf9ca5a548"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev31/src/CilEnvironment.cls",
+   "claim": "serve asks CilStrings early; String.Empty; the text of a StringBuilder",
+   "sha256": "29b7d6949b53d20b068f7c89bb25b7f961d267742f59949c9078fc06f96f663a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev31/tests/assemblies/csharp16.cs",
+   "claim": "the program",
+   "sha256": "dbc23b06b268dbf5dc62c01f158893c5023672e96a01d4b32a08f275b50f0fa0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev31/tests/assemblies/csharp16.expected",
+   "claim": "what the four runtimes printed",
+   "sha256": "6f4bf88817ada6c588cc3aff2bb2a0294c586d081dc0b9c29c69c5e264d41fd2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev31/tests/witness/real_dotnet.rex",
+   "claim": "part J",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev31: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 10 on the session for a host, 12000 random formats, 16000 random dates, 23 door checks and 52 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev17; witness on .NET 8: 0 unexplained; 24 defects planted, 21 caught, 3 without an effect that can be seen; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
