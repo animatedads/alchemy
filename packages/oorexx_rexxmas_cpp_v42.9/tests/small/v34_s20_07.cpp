@@ -1,0 +1,2 @@
+std::tuple<double,int> f(){ return {1,2}; }
+int main(){ std::tuple<int,double> t=std::make_tuple(1,1); std::cout<<std::get<1>(t)/2; std::tuple<double,std::string> u{3,"s"}; std::cout<<std::get<0>(u)/2; auto w=std::make_tuple(1,2); t=w; std::cout<<std::get<1>(t)/4; std::vector<std::tuple<double,char>> v; v.push_back(std::make_tuple(1,'c')); v.emplace_back(3,'d'); v.push_back({5,'e'}); std::cout<<std::get<0>(v[0])/2<<std::get<0>(v[1])/2<<std::get<0>(v[2])/2; std::cout<<std::get<0>(f())/2; return 0; }

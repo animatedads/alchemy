@@ -1,0 +1,1 @@
+int main(){ std::string a{}; std::string b("abc",2), c(std::string("hello"),2), d(std::string("hello"),1,3), e(3,65); std::cout<<"["<<a<<"]"<<b<<c<<d<<e<<std::string("xyz",1); int k{}; double q{}; bool z{}; std::cout<<k<<q<<z; const char* w="hi"; std::vector<std::string> v{"a","b"}; for(const char* p:{"x","yy"}) v.push_back(p); std::cout<<v.size()<<v[3]<<w; return 0; }

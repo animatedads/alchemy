@@ -1,0 +1,1 @@
+int main(){ std::cout << std::popcount(0b1011u) << std::countl_zero(1u) << std::countr_zero(8u) << std::has_single_bit(64u) << std::bit_ceil(5u) << std::bit_floor(5u) << std::bit_width(255u) << std::rotl(std::uint8_t(0x81), 1) + 0 << std::rotr(std::uint8_t(1), 1) + 0 << (std::endian::native == std::endian::little); return 0; }
