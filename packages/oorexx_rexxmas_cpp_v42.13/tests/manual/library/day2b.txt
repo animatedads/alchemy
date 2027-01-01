@@ -1,0 +1,9 @@
+std::mt19937 g(5); std::discrete_distribution<int> d{1.0, 2.0, 3.0}; for (int i = 0; i < 12; ++i) std::cout << d(g);
+std::mt19937 g(7); std::discrete_distribution<> d({10, 0, 1, 5}); for (int i = 0; i < 20; ++i) std::cout << d(g);
+std::minstd_rand g(3); std::discrete_distribution<int> d{0.1, 0.2, 0.7}; for (int i = 0; i < 20; ++i) std::cout << d(g);
+std::mt19937 g(1); std::discrete_distribution<int> a, b{4.0}; std::cout << a(g) << b(g) << g() % 1000;
+std::mt19937 g(1); std::discrete_distribution<int> d{0, 0, 1}; auto e = d; std::cout << e(g) << e(g) << g() % 1000;
+std::vector<double> w{1, 1, 2}; std::mt19937 g(9); std::discrete_distribution<int> d(w.begin(), w.end()); for (int i = 0; i < 12; ++i) std::cout << d(g);
+std::filesystem::path p("/a/b/c"); std::cout << p.lexically_relative("/a/d").string();
+std::cout << std::filesystem::path("/a/b").lexically_relative("/a/b").string() << '|' << std::filesystem::path("/a/b/c").lexically_relative("/a").string() << '|' << std::filesystem::path("/a").lexically_relative("/a/b/c").string() << '|' << std::filesystem::path("a/b").lexically_relative("c/d").string() << '|';
+std::cout << std::filesystem::path("/a/b").lexically_relative("c").string() << '|' << std::filesystem::path("a").lexically_relative("/c").string() << '|' << std::filesystem::path("/").lexically_relative("/a/b").string() << '|' << std::filesystem::path("x/y").lexically_relative("").string() << '|' << std::filesystem::path("/x/y").lexically_relative("/").string();

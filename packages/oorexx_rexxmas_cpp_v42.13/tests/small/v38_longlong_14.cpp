@@ -1,0 +1,2 @@
+ template<class T> struct M { T x; T get() const { return x * 2; } static const char* name(){ return std::is_same_v<T, long long> ? "LL" : "other"; } };
+int main(){ M<long long> m{4}; M<unsigned long long> u{5}; M<long> l{6}; std::pair<long long, unsigned long long> p{1, 2}; std::tuple<long long, long> t{3, 4}; std::variant<long, long long> v = 5LL; std::cout<<m.get()<<u.get()<<l.get()<<p.first + p.second<<std::get<0>(t)<<v.index()<<std::get<long long>(v)<<M<long long>::name(); return 0; }

@@ -1,0 +1,2 @@
+ struct Config { int value = 10; int bump() { return ++value; } static Config& get() { static Config c; return c; } private: Config() = default; }; struct Counter { static int made; int id; Counter() : id(++made) {} }; int Counter::made = 0; int twice() { static int n = 1; n *= 2; return n; }
+int main(){ std::cout << Config::get().value << Config::get().bump() << Config::get().value << Counter::made << Counter().id << Counter().id << Counter::made << twice() << twice() << '\n'; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::istringstream ss("12 x 3.5e2abc -7"); int a; char c; double d; std::string r; ss>>a>>c>>d>>r>>a; std::cout<<a<<c<<d<<r<<ss.eof()<<ss.fail(); if(!(ss>>a)) std::cout<<"F"<<a; return 0; }

@@ -1,0 +1,2 @@
+ #include <mutex>
+int main(){ std::mutex m; std::unique_lock<std::mutex> l(m, std::defer_lock); std::cout << l.owns_lock(); l.lock(); std::cout << l.owns_lock(); l.unlock(); std::cout << l.owns_lock() << m.try_lock(); m.unlock(); { std::unique_lock<std::mutex> a(m); std::unique_lock<std::mutex> b = std::move(a); std::cout << a.owns_lock() << b.owns_lock(); } std::cout << m.try_lock() << '\n'; m.unlock(); return 0; }

@@ -1,0 +1,2 @@
+ struct R { int n; R(int x) : n(x) { std::cout << "+" << n << " "; } ~R() { std::cout << "-" << n << " "; } };
+int main(){ { std::vector<std::unique_ptr<R>> v; v.push_back(std::make_unique<R>(1)); v.push_back(std::make_unique<R>(2)); std::stack<std::unique_ptr<R>> s; s.push(std::make_unique<R>(3)); std::queue<std::shared_ptr<R>> q; q.push(std::make_shared<R>(4)); q.push(std::make_shared<R>(5)); std::cout << "| "; } std::cout << '\n'; return 0; }
