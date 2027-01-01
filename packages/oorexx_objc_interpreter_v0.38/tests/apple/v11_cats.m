@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#include <stdio.h>
+@interface NSString (Rev) - (NSString *)rev; @property (nonatomic, readonly) NSUInteger half; + (NSString *)hi; @end @implementation NSString (Rev) - (NSString *)rev { NSMutableString *m = [NSMutableString string]; for (NSInteger i = self.length - 1; i >= 0; i--) [m appendFormat:@"%C", [self characterAtIndex:i]]; return m; } - (NSUInteger)half { return self.length / 2; } + (NSString *)hi { return @"hi"; } @end
+@interface C : NSObject - (int)v; @end @implementation C + (void)load { printf("load C\n"); } + (void)initialize { printf("init %s\n", NSStringFromClass(self).UTF8String); } - (int)v { return 1; } @end @interface C (X) - (int)w; @end @implementation C (X) + (void)load { printf("load C(X)\n"); } - (int)w { return [self v] + 1; } @end @interface E : C @end @implementation E - (int)v { return [super v] * 10; } @end
+@compatibility_alias Cee C;
+int main(void) { @autoreleasepool { printf("%s %lu %s\n", @"abc".rev.UTF8String, (unsigned long)@"abcdef".half, [NSString hi].UTF8String); Cee *c = [E new]; printf("%d\n", [c w]); Class k = [C class]; printf("%d %d %d\n", [c isKindOfClass:k], [c isMemberOfClass:k], [k isSubclassOfClass:[NSObject class]]); id z = [[k alloc] init]; printf("%d\n", [z v]); printf("%s\n", NSStringFromClass([z class]).UTF8String); } return 0; }

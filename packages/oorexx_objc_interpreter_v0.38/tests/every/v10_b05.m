@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+#import <objc/runtime.h>
+#include <string.h>
+#include <math.h>
+int main(){ @autoreleasepool{ NSString*p=@"kayak"; BOOL ok=YES; for(NSUInteger i=0;i<p.length/2;i++) if([p characterAtIndex:i]!=[p characterAtIndex:p.length-1-i]){ ok=NO; break; } printf("%d\n",ok); NSMutableString*b=[NSMutableString string]; for(int n=37;n;n/=2) [b insertString:n%2?@"1":@"0" atIndex:0]; puts(b.UTF8String); NSArray*w=[@"the cat sat on the mat" componentsSeparatedByString:@" "]; NSMutableDictionary*c=NSMutableDictionary.dictionary; for(NSString*s in w) c[s]=@([c[s] integerValue]+1); NSArray*k=[c keysSortedByValueUsingComparator:^(id a,id b){ return [b compare:a]; }]; printf("%s %s\n",[k[0] UTF8String],[c[k[0]] stringValue].UTF8String); NSMutableArray*pr=[NSMutableArray new]; for(int i=2;pr.count<10;i++){ BOOL q=YES; for(NSNumber*x in pr) if(i%x.intValue==0){ q=NO; break; } if(q) [pr addObject:@(i)]; } puts([pr componentsJoinedByString:@" "].UTF8String); NSString*r=@""; for(NSString*s in w.reverseObjectEnumerator) r=[r stringByAppendingFormat:@"%@%@",r.length?@" ":@"",s]; puts(r.UTF8String); unichar u[3]={'x','y','z'}; puts([NSString stringWithCharacters:u length:3].UTF8String); printf("%s\n",[@"hello world" stringByReplacingCharactersInRange:NSMakeRange(0,1) withString:@"J"].UTF8String); } return 0; }

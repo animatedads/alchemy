@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+int main() { int a[20], n = 20; for (int i = 0; i < n; i++) a[i] = i * i; int want[] = {49, 50, 0, 361, -1}; for (size_t w = 0; w < sizeof want / sizeof *want; w++) { int lo = 0, hi = n - 1, at = -1; while (lo <= hi) { int mid = lo + (hi - lo) / 2; if (a[mid] == want[w]) { at = mid; break; } else if (a[mid] < want[w]) lo = mid + 1; else hi = mid - 1; } printf("%d -> %d\n", want[w], at); }
+  unsigned x = 0xF0F0; int bits = 0; for (unsigned y = x; y; y &= y - 1) bits++; printf("%d %#x %o %u\n", bits, x >> 4, x, ~x); char buf[32]; int len = snprintf(buf, sizeof buf, "%05d|%-5s|%+d|%e", 42, "ab", 7, 12345.678); printf("%s %d\n", buf, len); return 0; }

@@ -1,0 +1,21 @@
+#import <Foundation/Foundation.h>
+#include <dispatch/dispatch.h>
+static void show(void *c) { printf("f %s\n", (char *)c); }
+static void each(void *c, size_t i) { ((int *)c)[i] = (int)i * 10; }
+static void ended(void *c) { printf("end %s\n", (char *)c); }
+static int kKey, kOther;
+int main(void) { @autoreleasepool {
+  dispatch_queue_t q = dispatch_queue_create("q.one", DISPATCH_QUEUE_SERIAL); dispatch_semaphore_t done = dispatch_semaphore_create(0); __block int n = 0;
+  dispatch_source_t t = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, q); dispatch_source_set_timer(t, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_MSEC), 10 * NSEC_PER_MSEC, 0);
+  dispatch_source_set_event_handler(t, ^{ n++; printf("tick %d %lu\n", n, (unsigned long)dispatch_source_get_data(t)); if (n == 3) dispatch_source_cancel(t); }); dispatch_source_set_cancel_handler(t, ^{ printf("cancelled %ld\n", (long)dispatch_source_testcancel(t)); dispatch_semaphore_signal(done); }); dispatch_source_set_registration_handler(t, ^{ printf("reg\n"); });
+  dispatch_resume(t); dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+  dispatch_source_t a = dispatch_source_create(DISPATCH_SOURCE_TYPE_DATA_ADD, 0, 0, q), o = dispatch_source_create(DISPATCH_SOURCE_TYPE_DATA_OR, 0, 0, q); dispatch_source_set_event_handler(a, ^{ printf("sum %lu\n", dispatch_source_get_data(a)); dispatch_semaphore_signal(done); }); dispatch_source_set_event_handler(o, ^{ printf("or %lu\n", dispatch_source_get_data(o)); dispatch_semaphore_signal(done); });
+  dispatch_source_merge_data(a, 1); dispatch_source_merge_data(a, 2); dispatch_resume(a); dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER); dispatch_source_merge_data(o, 5); dispatch_source_merge_data(o, 8); dispatch_activate(o); dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+  dispatch_suspend(a); dispatch_source_merge_data(a, 3); dispatch_source_merge_data(a, 4); dispatch_resume(a); dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER); dispatch_source_cancel(a); dispatch_source_cancel(o);
+  dispatch_async_f(q, "async", show); dispatch_sync_f(q, "sync", show); int v[4]; dispatch_apply_f(4, q, v, each); printf("%d %d\n", v[1], v[3]); dispatch_group_t g = dispatch_group_create(); dispatch_group_async_f(g, q, "group", show); dispatch_group_wait(g, DISPATCH_TIME_FOREVER); static dispatch_once_t once; dispatch_once_f(&once, "once", show); dispatch_once_f(&once, "once", show);
+  dispatch_queue_set_specific(q, &kKey, "mark", ended); printf("%s %d\n", (char *)dispatch_queue_get_specific(q, &kKey), dispatch_get_specific(&kKey) == NULL); dispatch_queue_t kid = dispatch_queue_create("q.kid", DISPATCH_QUEUE_CONCURRENT); dispatch_set_target_queue(kid, q); dispatch_sync(kid, ^{ printf("%s %s %d\n", (char *)dispatch_get_specific(&kKey), dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL), dispatch_get_specific(&kOther) == NULL); dispatch_assert_queue(kid); dispatch_assert_queue(q); });
+  dispatch_block_t b = dispatch_block_create(0, ^{ printf("block\n"); }), c = dispatch_block_create(0, ^{ printf("never\n"); }); dispatch_block_notify(b, q, ^{ printf("told\n"); dispatch_semaphore_signal(done); }); dispatch_async(q, b); printf("%ld\n", (long)dispatch_block_wait(b, DISPATCH_TIME_FOREVER)); dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER); dispatch_block_cancel(c); dispatch_async(q, c); dispatch_sync(q, ^{ }); printf("%d %d\n", dispatch_block_testcancel(c) != 0, dispatch_block_testcancel(b) != 0); dispatch_block_perform(0, ^{ printf("performed\n"); });
+  dispatch_queue_t w = dispatch_queue_create("q.idle", dispatch_queue_attr_make_initially_inactive(DISPATCH_QUEUE_SERIAL)); dispatch_async(w, ^{ printf("woken\n"); }); printf("still\n"); dispatch_activate(w); dispatch_sync(w, ^{ });
+  dispatch_queue_t u = dispatch_queue_create("q.util", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, (dispatch_qos_class_t)0x11, 0)); printf("%x\n", dispatch_queue_get_qos_class(u, NULL)); dispatch_set_context(u, "ctx"); printf("%s\n", (char *)dispatch_get_context(u)); dispatch_set_finalizer_f(u, ended); u = nil;
+  dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW, 1000000), q, "after", show); [NSThread sleepForTimeInterval:0.02]; dispatch_sync(q, ^{ printf("last\n"); });
+} return 0; }
