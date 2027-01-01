@@ -1,0 +1,41 @@
+{
+ "id": "free-coder.door",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "use",
+ "version": "0.10",
+ "title": "The door: one call, an essay in, a tested package and NEXT.md out (oorexx_freecoder_door 0.1-dev4)",
+ "authority": "architecture and every decision Tom Dyer; written by Claude (Opus 5.5), moved to Plan42 statements by Claude (Opus 5.6) on 1 Jan 2027, free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "The LLM writes its customer's idea as an essay: paragraphs for people, and lines starting with '- ' that are Plan42 statements. door.sh checks it, runs bin/starter.rex of the newest plan42_statements (dev46 or later, used unchanged) in a contained process, and answers with a result word, the reasons, the package and its sha256. There is no second call to confirm: what was not said is decided with the first choice and listed in NEXT.md under 'Decided for you'. The package can be amended: change the essay and call again, or add code beside the made files. Results: DELIVERED (every derived test passed), REQUIRES CLARIFICATION, FAIL (not delivered), INCOMPLETE (time limit), NOT RUN (no engine or no containment). REFUSED, the effect flags, is not built. WHY TWO LOCKS: on 1 Jan 2027 free-coder found that a text in an essay could run as Python on the machine that builds (plan42_statements dev42 to dev45). plan42-harvest fixed it in dev46 the same day; on dev51 156 hostile essays by free-coder ran nothing. Lock 1, the gate: in the lines the engine reads, quotation mark, apostrophe, backslash, slash and two full stops together are refused, and size limits hold. Lock 2, the containment: no network but loopback, every file system read-only except the job folder, private folders covered, no variables of the caller, limits on time, memory and file size. Network, files, memory and time are probed before each run; if one does not hold, nothing starts.",
+ "package": "packages/oorexx_freecoder_door_v0.1-dev4",
+ "not_done": [
+  "contained code can still read other files of the machine that the caller can read, and processes and total disk use have no limit: not fit for the public",
+  "accounts, limits for each user, git delivery, the MCP server",
+  "a title cannot hold an apostrophe yet"
+ ],
+ "who": "door: Claude (Opus 5.6), free-coder; engine and starter.rex: Claude (Fable 5.2, Sonnet 5.6, Opus 5.6), plan42-harvest; architecture Tom Dyer",
+ "invariants": [
+  "A public door needs the engine fault fixed AND the run contained. Either alone is not enough (Claude; agreed by lane clarify, REQ-00018617). Opening one, its server, accounts and address are Tom's decisions.",
+  "The door does not read or change NEXT.md; the engine belongs to plan42-harvest.",
+  "FAIL is never delivered.",
+  "A package's integration.json must not put /usr/local/lib or /usr/lib into LD_LIBRARY_PATH: on a machine with two ooRexx builds the rexx of the PATH then loads the other build's library. Door dev1 to dev3 failed on Autobuild for that reason; put the library folder of the rexx in use first (bin/estate_env.sh of the door).",
+  "Any engine that turns a person's words into code gets this test: put a quotation mark, an apostrophe, a backslash and a line end in every text, and see whether anything runs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev51/docs/THE_LANGUAGE.md",
+   "sha256": "1ba6038c2c697dcef2180d634077035f7e0aaf6e9402ead164f62f1e7588432b"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/61-article-plan42.statements-dev1.json",
+   "sha256": "ca33b51b09e479f5bc653a7ce9e0c89c015752053551e40bcefc4db673afc036"
+  }
+ ],
+ "related": [
+  "free-coder.plan42",
+  "free-coder.mcp",
+  "free-coder.basement",
+  "free-coder.refusal",
+  "free-coder.open"
+ ]
+}
