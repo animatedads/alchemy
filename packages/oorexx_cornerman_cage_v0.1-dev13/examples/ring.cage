@@ -1,0 +1,18 @@
+#@ title Three switches in a ring
+#@ CORE1 140 60
+#@ CORE2 560 60
+#@ ACCESS 350 210
+#@ WEB 120 340
+#@ OFFICE 350 370
+#@ STUDIO 580 340
+switch CORE1
+switch CORE2
+switch ACCESS
+vlan 10 OFFICE
+cable CORE1:24 CORE2:24
+cable ACCESS:23 CORE1:23
+cable ACCESS:24 CORE2:23
+uses CageMachines.cls
+linux WEB 10.0.10.40 vlan 10 port CORE1:1 Debian 12 with bash.
+windows OFFICE 10.0.10.50 vlan 10 port ACCESS:1 Windows 11 with PowerShell 7.4.
+mac STUDIO 10.0.10.60 vlan 10 port CORE2:1 macOS 15 with zsh.
