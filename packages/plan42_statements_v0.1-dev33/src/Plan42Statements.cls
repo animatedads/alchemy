@@ -1,0 +1,4937 @@
+/* Plan42Statements.cls -- Plan42 as plain statements.
+ *
+ *   statements  ->  facts (the intermediate)  ->  a construction  ->  code
+ *
+ * P42Reader reads statements from a closed set of sentence shapes.  Each
+ * statement adds facts to a P42Model.  A sentence outside the set gets a
+ * question back, never a guess.  P42Builder turns the firm facts into a
+ * construction: classes, fields, actions, where each rule is checked, what
+ * is still open, and a test plan.  The emitters (Plan42Emit.cls) write the
+ * construction in one language each.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2), plan42-harvest chat,
+ * 29 Dec 2026.
+ */
+
+::class P42Model public
+::attribute facts
+::attribute questions
+::attribute notes
+::attribute doubts
+::attribute answers
+::attribute confirm
+::attribute cannot
+
+::attribute defs
+::attribute aliases
+
+::method init
+  expose facts questions notes doubts answers confirm cannot defs aliases
+  defs = .directory~new
+  aliases = .directory~new
+  facts = .array~new
+  questions = .array~new
+  notes = .array~new
+  doubts = .array~new
+  answers = .directory~new
+  confirm = ""
+  cannot = .array~new
+
+::method module_version
+  return "0.1-dev33"
+
+::method module_lastChanged
+  return "2026-12-30"
+
+::method add
+  expose facts
+  use arg kind, line, text, status
+  f = .directory~new
+  f~kind = kind
+  f~line = line
+  /* an action is known by its line.  Two actions on one line (an answer
+     written all on one line) must not be one action: the second and later
+     ones get a line of their own kind, 1.001, 1.002. */
+  if kind == "action" then do
+    same = 0
+    do g over facts
+      if g~kind == "action" then do
+        if g~line % 1 == line then same = same + 1
+      end
+    end
+    if same > 0 then f~line = line + same / 1000
+  end
+  f~text = text
+  f~status = status
+  f~remember = .false
+  f~correction = .false
+  facts~append(f)
+  return f
+
+/* the firm facts of one kind, in the order they were said */
+::method firm
+  expose facts
+  use arg kind
+  out = .array~new
+  do f over facts
+    if f~kind == kind then do
+      if f~status == "firm" then out~append(f)
+    end
+  end
+  return out
+
+::method ask
+  expose questions
+  use arg line, text
+  questions~append("line" line":" text)
+
+
+::class P42Reader public
+::attribute model
+
+::method init
+  expose model curClass curAction lastIdea curExtra curList
+  model = .P42Model~new
+  curClass = ""
+  curAction = .nil
+  curExtra = .nil
+  curList = ""
+  lastIdea = .array~new
+
+::method module_version
+  return "0.1-dev33"
+
+::method module_lastChanged
+  return "2026-12-30"
+
+/* read a whole text: one or more statements on a line, each ended by "." */
+::method read
+  expose model
+  use arg text
+  lineNo = 0
+  do raw over text~makearray
+    lineNo = lineNo + 1
+    line = raw~strip
+    if line == "" then iterate
+    if line~left(2) == "--" then iterate
+    do while line \== ""
+      /* a full stop ends a statement when a blank or the end of the line follows: 0.30 is a number */
+      stop = line~pos(". ")
+      ask = line~pos("? ")
+      if ask > 0 & (stop == 0 | ask < stop) then do
+        sentence = line~left(ask)~strip
+        line = line~substr(ask + 2)~strip
+      end
+      else if stop == 0 then do
+        sentence = line~strip~strip("T", ".")
+        line = ""
+      end
+      else do
+        sentence = line~left(stop - 1)~strip
+        line = line~substr(stop + 2)~strip
+      end
+      if sentence \== "" then self~statement(sentence, lineNo)
+    end
+  end
+  self~tables(lineNo)
+  return model
+
+/* a table of fees must say a fee for every value: no gap, and a last line "of N and more" */
+::method tables
+  expose model
+  use arg lastLine
+  lines = .array~new
+  do f over model~firm("fee")
+    if \lines~hasItem(f~action) then lines~append(f~action)
+  end
+  do line over lines
+    bands = .array~new
+    do f over model~firm("fee")
+      if f~action == line then bands~append(f)
+    end
+    name = ""
+    do a over model~facts
+      if a~kind == "action" & a~line == line then name = a~name
+    end
+    edge = 0
+    open = .false
+    do while bands~items > 0
+      next = .nil
+      do b over bands
+        if b~from = edge then next = b
+      end
+      if next == .nil then do
+        model~ask(lastLine, "The table of fees of '"name"' has a gap: what does it cost from" edge "up?")
+        leave
+      end
+      bands~removeItem(next)
+      if next~upTo == "" then do
+        open = .true
+        leave
+      end
+      edge = next~upTo
+    end
+    if \open & bands~items == 0 then model~ask(lastLine, "The table of fees of '"name"' stops at" edge": what does it cost of" edge "and more?")
+  end
+
+::method statement
+  expose model curClass curAction lastIdea curExtra
+  use arg sentence, lineNo
+  s = sentence~lower~space
+  status = "firm"
+  remember = .false
+  correction = .false
+  replyTo = ""
+  /* the reply keywords of the clarify step (the Intention Service's forms):
+       Clarify N: K.          choice K of point N
+       Clarify N: STATEMENT.  a statement, folded back into the plan
+       Yes. / No.             the picture is right / is not right
+       Start over.            earlier replies are dropped */
+  if s == "start over" then do
+    model~answers~empty
+    model~confirm = ""
+    return
+  end
+  if s == "yes" | s == "y" | s == "correct" then do
+    model~confirm = "YES"
+    return
+  end
+  if s == "no" | s == "n" | s == "wrong" then do
+    model~confirm = "NO"
+    return
+  end
+  if s~abbrev("clarify ") then do
+    parse var s "clarify " n ":" reply
+    n = n~strip
+    reply = reply~strip
+    if \n~datatype("W") | reply == "" then do
+      model~ask(lineNo, "A reply is 'Clarify N: K.' or 'Clarify N: STATEMENT.': '"sentence"'.")
+      return
+    end
+    model~answers[n] = reply
+    if reply~datatype("W") then return
+    /* a statement: it is read as a statement of the plan */
+    sentence = sentence~substr(sentence~pos(":") + 1)~strip
+    s = reply
+    replyTo = n
+  end
+  /* a doubt: the engine answers it from the facts, and derivation goes on */
+  doubt = ""
+  do lead over .array~of("not sure:", "but:", "hmm:")
+    if doubt == "" & s~abbrev(lead) then doubt = s~substr(lead~length + 1)~strip
+  end
+  if doubt == "" & s~right(1) == "?" then doubt = s
+  if doubt \== "" then do
+    d = .directory~new
+    d~line = lineNo
+    d~text = sentence
+    d~asks = doubt~strip("T", "?")~strip
+    model~doubts~append(d)
+    return
+  end
+  /* the short leads a model uses in its own notes */
+  if s == "good" | s == "ok" then do
+    do f over lastIdea
+      f~status = "firm"
+    end
+    return
+  end
+  if s~abbrev("need to ") then s = "i must remember to" s~substr(9)
+  else if s~abbrev("need:") then s = "i must remember:" s~substr(6)
+  else if s~abbrev("wait:") then s = "correction:" s~substr(6)
+  else if s~abbrev("wait,") then s = "correction:" s~substr(6)
+  else if s~abbrev("could:") then s = "idea:" s~substr(7)
+  else if s~abbrev("maybe:") then s = "idea:" s~substr(7)
+  if s~abbrev("i must remember to ") then do
+    remember = .true
+    s = s~substr(20)
+  end
+  else if s~abbrev("i must remember:") then do
+    remember = .true
+    s = s~substr(17)~strip
+  end
+  if s~abbrev("correction:") then do
+    correction = .true
+    s = s~substr(12)~strip
+  end
+  if s~abbrev("idea:") then do
+    status = "tentative"
+    s = s~substr(6)~strip
+  end
+  else if s~abbrev("try:") then do
+    status = "tentative"
+    s = s~substr(5)~strip
+  end
+  before = model~facts~items
+  known = self~parse(s, lineNo, sentence, status)
+  if \known then do
+    /* a reply that is no choice and no known statement is not taken, and the
+       point stays open: raw text is never accepted in silence */
+    if replyTo \== "" then model~answers[replyTo] = "?" || sentence
+    else model~ask(lineNo, "I do not know this statement: '"sentence"'. Say it in one of the known shapes.")
+    return
+  end
+  fresh = .array~new
+  count = 0
+  do f over model~facts
+    count = count + 1
+    if count > before then fresh~append(f)
+  end
+  do f over fresh
+    f~remember = remember
+    f~correction = correction
+    if correction then self~replaceEarlier(f)
+  end
+  if status == "tentative" then lastIdea = fresh
+
+/* one statement, already in lower case.  Returns .false when no shape fits. */
+::method parse
+  expose model curClass curAction lastIdea curExtra curList
+  use arg s, lineNo, text, status
+
+  /* i cannot say: RULE -- the author could not say a rule in the known shapes */
+  if s~abbrev("i cannot say:") then do
+    d = .directory~new
+    d~line = lineNo
+    d~text = text~substr(text~pos(":") + 1)~strip
+    model~cannot~append(d)
+    return .true
+  end
+
+  if s == "keep the idea" then do
+    do f over lastIdea
+      f~status = "firm"
+    end
+    return .true
+  end
+
+  /* A sentence that carries a text for the screen (a label, a title, what
+     the screen says) is read by its own shape only.  The words of the text
+     are the author's: "Wear score from 0 to 10" is a label and no limit. */
+  screenText = (s~abbrev("call the ") & s~right(14) == " on the screen") | s~abbrev("the title of the screen is ") | (s~abbrev("after i ") & s~pos(" the screen says ") > 0)
+
+  /* dev21: one name, two meanings.  "The state is one of shelf, on loan and
+     repair." for a tool and "The state is one of good and barred." for a
+     member.  Every table of the engine is by the name of a value, so the
+     second one took the place of the first in some of them.  The second is
+     now kept under a name of its own, the class in front ("member state"),
+     and every later sentence that means it is read with that name. */
+  if \screenText then do
+    def = self~definitionIn(s)
+    if def \== .nil & curClass \== "" then do
+      nm = def[1]
+      if \model~defs~hasIndex(nm) then model~defs[nm] = .array~of(def[2], curClass)
+      else if model~defs[nm][1] \== def[2] & model~defs[nm][2] \== curClass & \model~aliases~hasIndex(curClass"."nm) then do
+        alias = curClass nm
+        model~aliases[curClass"."nm] = alias
+        do f over model~facts
+          if f~kind == "field" & f~cls == curClass & f~name == nm then f~name = alias
+        end
+        model~notes~append("line" lineNo": 'the" nm"' was said before for a" model~defs[nm][2]", with other limits or words. For a" curClass "it is kept under the name '"alias"' in the code and in the report; the sentences are read as they are.")
+      end
+    end
+    s = self~aliased(s, curClass)
+  end
+
+  /* a list of things, said in sentences:
+       I keep a list of NAMES.
+       I can add a NAME to the list.  I can change a NAME in the list.
+       I can remove a NAME from the list.   (or: I can add, change and remove a NAME in the list.)
+       The newest NAME comes first.  The oldest NAME comes first.
+       The list is in the order of the X.
+       The list is kept.
+       The screen shows the list of NAMES. */
+  many = ""
+  if s~abbrev("i keep a list of ") then many = s~substr(18)
+  else if s~abbrev("i keep many ") then many = s~substr(13)
+  else if s~abbrev("there is a list of ") then many = s~substr(20)
+  if many \== "" then do
+    one = self~oneOf(many~strip)
+    if one == "" then do
+      model~ask(lineNo, "A list of what? No class was made whose name fits '"many~strip"': '"text"'.")
+      return .true
+    end
+    f = model~add("list", lineNo, text, status)
+    f~cls = one
+    f~plural = many~strip
+    curList = one
+    return .true
+  end
+  if s~right(9) == " the list" & s~abbrev("i can ") then do
+    parse var s "i can " verbs " a " name
+    if name == "" then parse var s "i can " verbs " an " name
+    wn = name~words
+    if wn < 3 then return .false
+    name = name~subword(1, wn - 3)
+    if \self~hasClass(name) then do
+      model~ask(lineNo, "There is no class '"name"': '"text"'.")
+      return .true
+    end
+    if \self~hasList(name) then do
+      model~ask(lineNo, "There is no list of '"name"' yet. Say first: I keep a list of ... : '"text"'.")
+      return .true
+    end
+    do verb over self~items(verbs)
+      select
+        when verb == "add" then op = "add"
+        when verb == "change" | verb == "edit" | verb == "update" then op = "change"
+        when verb == "remove" | verb == "delete" then op = "remove"
+        when verb == "close" then op = "close"
+        otherwise do
+          model~ask(lineNo, "What is '"verb"' on a list? Known: add, change, remove, close: '"text"'.")
+          return .true
+        end
+      end
+      f = model~add("listop", lineNo, text, status)
+      f~cls = name
+      f~op = op
+    end
+    return .true
+  end
+  /* more than one list, and what the screen does with a list (dev11):
+       A VISIT belongs to a CAT.
+       I can find a NAME by the X.
+       A NAME is marked on the screen when the X is over | under N.   (or: is N)
+       The screen shows how many VISITS a CAT has. */
+  /* dev18: what a thing of another list must be like before a new thing is added:
+       In a new LOAN the STANDING of the MEMBER must be GOOD.
+       (or: must not be WORD | must not be over N | must not be under N) */
+  if s~abbrev("in a new ") & s~pos(" must ") > 0 & \screenText then do
+    parse var s "in a new " nChild " the " nField " of the " nOwner " must " nRest
+    nOp = ""
+    nWord = ""
+    select
+      when nRest~abbrev("not be over ") then do
+        nOp = "over"
+        nWord = nRest~substr(13)
+      end
+      when nRest~abbrev("not be under ") then do
+        nOp = "under"
+        nWord = nRest~substr(14)
+      end
+      when nRest~abbrev("not be ") then do
+        nOp = "not"
+        nWord = nRest~substr(8)
+      end
+      when nRest~abbrev("be ") then do
+        nOp = "is"
+        nWord = nRest~substr(4)
+      end
+      otherwise nop
+    end
+    if nOp == "" then do
+      model~ask(lineNo, "I need 'In a new NAME the X of the OTHER must be V' (or: must not be V, must not be over N, must not be under N): '"text"'.")
+      return .true
+    end
+    nChild = nChild~strip
+    nOwner = nOwner~strip
+    nField = nField~strip
+    if \self~hasList(nChild) | \self~hasList(nOwner) then do
+      model~ask(lineNo, "Both need a list first: I keep a list of ... for '"nChild"' and for '"nOwner"': '"text"'.")
+      return .true
+    end
+    nValue = self~number(self~choiceIndex(nField, nWord~strip))
+    if nValue == .nil then do
+      model~ask(lineNo, "What is '"nWord~strip"'? I need a number, or one of the choices of the" nField": '"text"'.")
+      return .true
+    end
+    f = model~add("newrule", lineNo, text, status)
+    f~cls = nChild
+    f~owner = nOwner
+    f~field = nField
+    f~op = nOp
+    f~value = nValue
+    f~word = nWord~strip
+    f~plain = s
+    return .true
+  end
+  /* dev20: a day worked out from the day a thing was added:
+       A LOAN is due the DURATION days after it was added.     (or: NUMBER days)
+       A LOAN is marked on the screen when it is overdue.
+       The screen shows the day a LOAN is due. */
+  if s~pos(" is due ") > 0 & s~right(19) == " after it was added" & \screenText then do
+    parse var s dLead dName " is due " dWhat " after it was added"
+    if dWhat~word(dWhat~words) == "days" | dWhat~word(dWhat~words) == "day" then dWhat = dWhat~subword(1, dWhat~words - 1)
+    else dWhat = ""
+    dName = dName~strip
+    if (dLead \== "a" & dLead \== "an") | dWhat == "" then do
+      model~ask(lineNo, "I need 'A NAME is due the X days after it was added' (or: NUMBER days): '"text"'.")
+      return .true
+    end
+    if \self~hasList(dName) then do
+      model~ask(lineNo, "A list is needed first: I keep a list of ... for '"dName"': '"text"'.")
+      return .true
+    end
+    f = model~add("listdue", lineNo, text, status)
+    f~cls = dName
+    if dWhat~abbrev("the ") then do
+      f~how = "field"
+      f~field = dWhat~substr(5)~strip
+    end
+    else do
+      n = self~number(dWhat)
+      if n == .nil then do
+        model~facts~removeItem(f)
+        model~ask(lineNo, "How many days? I need a number, or 'the X' for a value of the" dName": '"text"'.")
+        return .true
+      end
+      f~how = "number"
+      f~days = n
+    end
+    return .true
+  end
+  if s~right(43) == " is marked on the screen when it is overdue" & \screenText then do
+    parse var s dLead dName " is marked on the screen when it is overdue"
+    if (dLead == "a" | dLead == "an") & self~hasList(dName~strip) then do
+      f = model~add("listduemark", lineNo, text, status)
+      f~cls = dName~strip
+      return .true
+    end
+  end
+  if s~abbrev("the screen shows the day a ") | s~abbrev("the screen shows the day an ") then do
+    parse var s "the screen shows the day " . dName " is due"
+    if dName \== "" & self~hasList(dName~strip) then do
+      f = model~add("listdueshown", lineNo, text, status)
+      f~cls = dName~strip
+      return .true
+    end
+  end
+  /* dev19: an add that acts on the thing it belongs to:
+       When I add a LOAN I LEND the TOOL.
+       When I add a LOAN I RETURN the TOOL with NUMBER.
+       When I add a LOAN I RETURN the TOOL with the X.     (a given value of the new thing) */
+  /* dev25: When I add a NAME I tell the outside HOOK.
+            When a NAME is overdue I tell the outside HOOK. */
+  if s~abbrev("when ") & s~pos(" i tell the outside ") > 0 & \screenText then do
+    parse var s "when " head " i tell the outside " hook
+    hook = hook~strip
+    kind = ""
+    name = ""
+    if head~word(1) == "i" & head~word(2) == "add" & (head~word(3) == "a" | head~word(3) == "an") then do
+      kind = "listtelladd"
+      name = head~subword(4)
+    end
+    else if (head~word(1) == "a" | head~word(1) == "an") & head~words > 3 & head~subword(head~words - 1) == "is overdue" then do
+      kind = "listtelldue"
+      name = head~subword(2, head~words - 3)
+    end
+    if kind == "" | hook == "" | hook~verify("abcdefghijklmnopqrstuvwxyz0123456789 -") > 0 then do
+      model~ask(lineNo, "I need 'When I add a NAME I tell the outside HOOK' or 'When a NAME is overdue I tell the outside HOOK', the HOOK in plain words: '"text"'.")
+      return .true
+    end
+    if \self~hasList(name) then do
+      model~ask(lineNo, "A list is needed first: I keep a list of ... for '"name"': '"text"'.")
+      return .true
+    end
+    f = model~add(kind, lineNo, text, status)
+    f~cls = name
+    f~short = hook
+    return .true
+  end
+  if (s~abbrev("when i add a ") | s~abbrev("when i add an ") | ((s~abbrev("when i close a ") | s~abbrev("when i close an ")) & s~pos(" i ", 12) > 0)) & \screenText then do
+    wOn = s~word(3)
+    parse var s "when i " . " " . wRest
+    parse var wRest wChild " i " wDo
+    wWith = ""
+    if wDo~pos(" with ") > 0 then do
+      at = wDo~lastPos(" with ")
+      wWith = wDo~substr(at + 6)~strip
+      wDo = wDo~left(at - 1)
+    end
+    at = wDo~lastPos(" the ")
+    if at == 0 | wChild == "" then do
+      model~ask(lineNo, "I need 'When I add a NAME I SHORT NAME the OTHER' (or: ... with NUMBER, ... with the X): '"text"'.")
+      return .true
+    end
+    wShort = wDo~left(at - 1)~strip
+    wOwner = wDo~substr(at + 5)~strip
+    wChild = wChild~strip
+    if \self~hasList(wChild) | \self~hasList(wOwner) then do
+      model~ask(lineNo, "Both need a list first: I keep a list of ... for '"wChild"' and for '"wOwner"': '"text"'.")
+      return .true
+    end
+    f = model~add("addact", lineNo, text, status)
+    f~on = wOn
+    f~cls = wChild
+    f~owner = wOwner
+    f~short = wShort
+    f~withKind = ""
+    f~with = ""
+    if wWith \== "" then do
+      if wWith~abbrev("the ") then do
+        f~withKind = "field"
+        f~with = wWith~substr(5)~strip
+      end
+      else do
+        n = self~number(wWith)
+        if n == .nil then do
+          model~facts~removeItem(f)
+          model~ask(lineNo, "After 'with' I need a number, or 'the X' for a value of the new" wChild": '"text"'.")
+          return .true
+        end
+        f~withKind = "number"
+        f~with = n
+      end
+    end
+    f~plain = s
+    return .true
+  end
+  /* dev18: a change that happens by itself:
+       When the STRIKES is 3 the STANDING becomes BARRED.
+       (or: is over N | is under N | is WORD; "the STRIKES of a MEMBER" names the class) */
+  if s~abbrev("when the ") & s~pos(" becomes ") > 0 & \screenText then do
+    parse var s "when the " aLeft " becomes " aWord
+    at = aLeft~lastPos(" the ")
+    aCond = ""
+    aTarget = ""
+    if at > 0 then do
+      aCond = aLeft~left(at - 1)
+      aTarget = aLeft~substr(at + 5)~strip
+    end
+    parse var aCond aField " is " aHow
+    aCls = ""
+    if aField~pos(" of a ") > 0 then parse var aField aField " of a " aCls
+    else if aField~pos(" of an ") > 0 then parse var aField aField " of an " aCls
+    aField = aField~strip
+    aHow = aHow~strip
+    aOp = "is"
+    if aHow~word(1) == "over" | aHow~word(1) == "under" then do
+      aOp = aHow~word(1)
+      aHow = aHow~subword(2)
+    end
+    if aTarget == "" | aHow == "" | aWord~strip == "" then do
+      model~ask(lineNo, "I need 'When the X is V the Y becomes W' (or: is over N, is under N): '"text"'.")
+      return .true
+    end
+    aValue = self~number(self~choiceIndex(aField, aHow))
+    if aValue == .nil then do
+      model~ask(lineNo, "What is '"aHow"'? I need a number, or one of the choices of the" aField": '"text"'.")
+      return .true
+    end
+    tValue = self~number(self~choiceIndex(aTarget, aWord~strip))
+    if tValue == .nil then do
+      model~ask(lineNo, "What is '"aWord~strip"'? I need a number, or one of the choices of the" aTarget": '"text"'.")
+      return .true
+    end
+    f = model~add("auto", lineNo, text, status)
+    f~cls = aCls~strip
+    f~field = aField
+    f~op = aOp
+    f~value = aValue
+    f~how = aHow
+    f~target = aTarget
+    f~tvalue = tValue
+    f~tword = aWord~strip
+    f~plain = s
+    return .true
+  end
+  /* dev24: The screen shows the total of the X of the NAMES a OTHER has. */
+  if s~abbrev("the screen shows the total of the ") & s~right(4) == " has" then do
+    parse var s "the screen shows the total of the " tField " of " tRest
+    tRest = tRest~strip
+    if tRest~abbrev("the ") then tRest = tRest~substr(5)~strip
+    n = tRest~words
+    if n >= 4 & (tRest~word(n - 2) == "a" | tRest~word(n - 2) == "an") then do
+      tOne = self~oneOf(tRest~subword(1, n - 3))
+      owner = tRest~word(n - 1)
+      if tField \== "" & tOne \== "" & self~hasList(tOne) & self~hasList(owner) then do
+        f = model~add("listownertotal", lineNo, text, status)
+        f~cls = tOne
+        f~field = tField~strip
+        f~owner = owner
+        return .true
+      end
+    end
+    model~ask(lineNo, "I need 'The screen shows the total of the X of the NAMES a OTHER has', with a list for both: '"text"'.")
+    return .true
+  end
+  /* dev24: The screen shows only the NAMES where the X is WORD.
+            I can show the NAMES where the X is WORD. */
+  if s~abbrev("the screen shows only the ") | s~abbrev("i can show the ") then do
+    kind = "listshow"
+    if s~abbrev("the screen shows only the ") then do
+      kind = "listonly"
+      parse var s "the screen shows only the " wMany " where the " wField " is " wWord
+    end
+    else parse var s "i can show the " wMany " where the " wField " is " wWord
+    wOne = self~oneOf(wMany~strip)
+    wValue = .nil
+    if wField \== "" then wValue = self~number(self~choiceIndex(wField~strip, wWord~strip))
+    if wOne == "" | wValue == .nil then do
+      model~ask(lineNo, "I need 'where the X is WORD', with a list of the NAMES and a choice word or a number: '"text"'.")
+      return .true
+    end
+    if \self~hasList(wOne) then do
+      model~ask(lineNo, "A list is needed first: I keep a list of" wMany~strip": '"text"'.")
+      return .true
+    end
+    f = model~add(kind, lineNo, text, status)
+    f~cls = wOne
+    f~field = wField~strip
+    f~value = wValue
+    f~tword = wWord~strip
+    return .true
+  end
+  /* dev18: a total over a list:
+       The screen shows the total of the COST of the TOOLS.   (or: of all the TOOLS) */
+  if s~abbrev("the screen shows the total of the ") then do
+    parse var s "the screen shows the total of the " tField " of " tMany
+    tMany = tMany~strip
+    if tMany~abbrev("all ") then tMany = tMany~substr(5)~strip
+    if tMany~abbrev("the ") then tMany = tMany~substr(5)~strip
+    tOne = self~oneOf(tMany)
+    if tField == "" | tOne == "" then do
+      model~ask(lineNo, "I need 'The screen shows the total of the X of the NAMES', with a list of the NAMES: '"text"'.")
+      return .true
+    end
+    if \self~hasList(tOne) then do
+      model~ask(lineNo, "A list is needed first: I keep a list of" tMany": '"text"'.")
+      return .true
+    end
+    f = model~add("listtotal", lineNo, text, status)
+    f~cls = tOne
+    f~field = tField~strip
+    return .true
+  end
+  if s~pos(" belongs to ") > 0 & \screenText then do
+    parse var s lead child " belongs to " art owner
+    if (lead == "a" | lead == "an" | lead == "each" | lead == "every") & (art == "a" | art == "an") then do
+      child = child~strip
+      owner = owner~strip
+      if \self~hasList(child) | \self~hasList(owner) then do
+        model~ask(lineNo, "Both need a list first: I keep a list of ... for '"child"' and for '"owner"': '"text"'.")
+        return .true
+      end
+      /* "A visit has a visitor, a duration and a cat." and then "A visit
+         belongs to a cat.": the held cat and the owner are one thing, said
+         twice.  The held value is taken out; the owner stays. */
+      merged = .false
+      do g over model~facts~copy
+        if g~kind == "field" then do
+          if g~cls == child & g~name == owner then do
+            model~facts~removeItem(g)
+            merged = .true
+          end
+        end
+      end
+      f = model~add("belongs", lineNo, text, status)
+      f~cls = child
+      f~owner = owner
+      f~merged = (merged == .true)
+      return .true
+    end
+  end
+  if s~abbrev("i can find a ") | s~abbrev("i can find an ") then do
+    parse var s "i can find " . name " by the " field
+    if field \== "" & self~hasList(name~strip) then do
+      f = model~add("listfind", lineNo, text, status)
+      f~cls = name~strip
+      f~field = field~strip
+      self~needField(f~cls, f~field, lineNo, text, status)
+      return .true
+    end
+  end
+  if s~pos(" is marked on the screen when the ") > 0 & \screenText then do
+    parse var s lead name " is marked on the screen when the " field " is " how
+    op = "is"
+    if how~word(1) == "over" | how~word(1) == "under" then do
+      op = how~word(1)
+      how = how~subword(2)
+    end
+    value = self~number(self~choiceIndex(field~strip, how~strip))
+    if (lead == "a" | lead == "an") & self~hasList(name~strip) then do
+      if value == .nil then do
+        model~ask(lineNo, "I need a number after 'is', 'is over' or 'is under': '"text"'.")
+        return .true
+      end
+      f = model~add("listmark", lineNo, text, status)
+      f~cls = name~strip
+      f~field = field~strip
+      f~op = op
+      f~value = value
+      self~needField(f~cls, f~field, lineNo, text, status)
+      return .true
+    end
+  end
+  /* dev23: The screen does not show a closed NAME. */
+  if s~abbrev("the screen does not show a closed ") | s~abbrev("the screen does not show an closed ") then do
+    parse var s "the screen does not show " . "closed " name
+    name = name~strip
+    if self~hasList(name) then do
+      f = model~add("listhideclosed", lineNo, text, status)
+      f~cls = name
+      return .true
+    end
+    model~ask(lineNo, "A list is needed first: I keep a list of ... for '"name"': '"text"'.")
+    return .true
+  end
+  if s~abbrev("the screen shows how many ") then do
+    parse var s "the screen shows how many " many " a " owner " has"
+    if owner == "" then parse var s "the screen shows how many " many " an " owner " has"
+    kind = "listcount"
+    many = many~strip
+    if many~abbrev("open ") then do
+      kind = "listopencount"
+      many = many~substr(6)~strip
+    end
+    child = self~oneOf(many)
+    if child \== "" & self~hasList(owner~strip) then do
+      f = model~add(kind, lineNo, text, status)
+      f~cls = child
+      f~owner = owner~strip
+      return .true
+    end
+  end
+  /* After I add a NAME the screen says TEXT.   (add, change, remove) */
+  if s~abbrev("after i ") & s~pos(" says ") > 0 then do
+    parse var s "after i " verb " a " name " the screen says " .
+    if name == "" then parse var s "after i " verb " an " name " the screen says " .
+    name = name~strip
+    op = ""
+    if verb == "add" then op = "add"
+    else if verb == "change" then op = "change"
+    else if verb == "remove" then op = "remove"
+    else if verb == "close" then op = "close"
+    if op \== "" & name \== "" then do
+      if \self~hasList(name) then do
+        model~ask(lineNo, "There is no list of '"name"' yet. Say first: I keep a list of ... : '"text"'.")
+        return .true
+      end
+      words = text~substr(text~caselessPos(" says ") + 6)~strip~strip("T", ".")~strip
+      if words~left(1) == '"' & words~right(1) == '"' & words~length > 1 then words = words~substr(2, words~length - 2)
+      f = model~add("listsay", lineNo, text, status)
+      f~cls = name
+      f~op = op
+      f~words = words~changestr('"', "'")
+      return .true
+    end
+  end
+  /* A NAME remembers the day and the time it was added. */
+  if s~right(13) == " it was added" & s~pos(" remembers ") > 0 then do
+    parse var s lead name " remembers " .
+    if lead == "a" | lead == "an" | lead == "each" | lead == "every" then do
+      if \self~hasClass(name~strip) then do
+        model~ask(lineNo, "There is no class '"name~strip"': '"text"'.")
+        return .true
+      end
+      f = model~add("liststamp", lineNo, text, status)
+      f~cls = name~strip
+      return .true
+    end
+  end
+  if s~right(12) == " comes first" & \screenText then do
+    parse var s "the " age name " comes first"
+    if (age == "newest" | age == "oldest") & self~hasList(name~strip) then do
+      f = model~add("listorder", lineNo, text, status)
+      f~cls = name~strip
+      f~order = age
+      f~field = ""
+      return .true
+    end
+  end
+  if s~abbrev("the list ") | s~abbrev("the screen shows the list") then do
+    which = curList
+    rest = s
+    if s~abbrev("the screen shows the list") then rest = ("the list" s~substr(26) "is shown")~space
+    if rest~abbrev("the list of ") then do
+      parse var rest "the list of " many " is " tail
+      which = self~oneOf(many~strip)
+      rest = "the list is" tail
+    end
+    if which == "" | \self~hasList(which) then do
+      model~ask(lineNo, "Which list? Say first: I keep a list of ... : '"text"'.")
+      return .true
+    end
+    select
+      when rest == "the list is kept" | rest == "the list is stored" | rest == "the list is saved" then do
+        f = model~add("listkept", lineNo, text, status)
+        f~cls = which
+        return .true
+      end
+      when rest~strip == "the list is shown" then do
+        f = model~add("listshown", lineNo, text, status)
+        f~cls = which
+        return .true
+      end
+      when rest~abbrev("the list is in the order of the ") then do
+        f = model~add("listorder", lineNo, text, status)
+        f~cls = which
+        f~order = "field"
+        f~field = rest~substr(33)~strip
+        self~needField(which, f~field, lineNo, text, status)
+        return .true
+      end
+      otherwise nop
+    end
+  end
+
+  /* make [me] a class NAME [in the package P] */
+  if s~abbrev("make me a class ") | s~abbrev("make a class ") then do
+    parse var s . "class " name " in the package " pkg .
+    name = name~strip
+    if name == "" then return .false
+    f = model~add("class", lineNo, text, status)
+    f~name = name
+    curClass = name
+    if pkg \== "" then do
+      p = model~add("package", lineNo, text, status)
+      p~cls = name
+      p~name = pkg
+    end
+    return .true
+  end
+
+  /* use BASE to create a NAME: a kind of BASE */
+  if s~abbrev("use ") then do
+    parse var s "use " base " to create " name
+    if name == "" then return .false
+    first = name~word(1)
+    if first == "a" | first == "an" then name = name~subword(2)
+    if \self~hasClass(base) then do
+      model~ask(lineNo, "There is no class '"base"' yet. Make it first.")
+      return .true
+    end
+    f = model~add("class", lineNo, text, status)
+    f~name = name
+    f~base = base
+    curClass = name
+    return .true
+  end
+
+  /* [a] variable X will be added: the last thing holds X */
+  added = ""
+  if s~abbrev("variable ") then parse var s "variable " added " will be added" .
+  else if s~abbrev("a variable ") then parse var s "a variable " added " will be added" .
+  if added \== "" then do
+    if curClass == "" then do
+      model~ask(lineNo, "Which class? No class was made before '"text"'.")
+      return .true
+    end
+    self~needField(curClass, added, lineNo, text, status)
+    return .true
+  end
+
+  /* ACTIONS have the F deducted the value of X: more that the action does, in this kind.
+     With "Before the D, " in front: only on a day before the date D. */
+  early = ""
+  rest = s
+  if s~abbrev("before the ") then parse var s "before the " early ", " rest
+  parse var rest who " have the " field " deducted the value of " operand
+  if operand \== "" then do
+    act = self~actionCalled(who)
+    if act == .nil then do
+      model~ask(lineNo, "I do not know the action '"who"'. Give an action that name with 'Call it NAME.'")
+      return .true
+    end
+    x = model~add("extra", lineNo, text, status)
+    x~cls = curClass
+    x~action = act~line
+    x~field = field
+    x~dir = "down"
+    x~operand = operand
+    x~thing = ""
+    x~when = early
+    curExtra = x
+    return .true
+  end
+
+  /* X will be added to the F of THING: the same action also changes another thing */
+  parse var s operand " will be added to the " field " of " thing
+  if thing \== "" then do
+    if curExtra == .nil then do
+      model~ask(lineNo, "In which action? Say first what the action does, as in 'Withdrawals have the balance deducted the value of X.'")
+      return .true
+    end
+    x = model~add("extra", lineNo, text, status)
+    x~cls = curExtra~cls
+    x~action = curExtra~action
+    x~field = field
+    x~dir = "up"
+    x~operand = operand
+    x~thing = thing
+    x~when = curExtra~when
+    return .true
+  end
+
+  /* make the class part of the package P */
+  pkg = ""
+  if s~abbrev("make the class part of the package ") then parse var s "make the class part of the package " pkg .
+  else if s~abbrev("the class is part of the package ") then parse var s "the class is part of the package " pkg .
+  if pkg \== "" then do
+    if curClass == "" then do
+      model~ask(lineNo, "Which class? No class was made before '"text"'.")
+      return .true
+    end
+    p = model~add("package", lineNo, text, status)
+    p~cls = curClass
+    p~name = pkg
+    return .true
+  end
+
+  /* call it NAME: a shorter name for the action just described */
+  if s~abbrev("call it ") then do
+    if curAction == .nil then return .false
+    curAction~name = s~substr(9)~strip~translate("_", " ")
+    return .true
+  end
+
+  /* i can PHRASE from one C to another: an action on two things */
+  if s~abbrev("i can ") then do
+    if s~pos(" from one ") > 0 then do
+      parse var s "i can " phrase " from one " cls " to another" .
+      if \self~hasClass(cls) then do
+        model~ask(lineNo, "There is no class '"cls"' yet. Make it first.")
+        return .true
+      end
+      a = model~add("action", lineNo, text, status)
+      a~phrase = phrase
+      a~name = phrase~translate("_", " ")
+      a~cls = cls
+      a~composite = .true
+      a~steps = .array~new
+      a~effects = .array~new
+      a~args = .array~new
+      curAction = a
+      return .true
+    end
+    /* i can PHRASE a|an C */
+    rest = s~substr(7)
+    cls = self~classAtEnd(rest)
+    if cls == "" then do
+      /* the class inside the sentence: "I can send a cat to a foster family".
+         It is taken only when one class, in one place, fits. */
+      found = ""
+      hits = 0
+      do f over model~facts
+        if f~kind \== "class" then iterate
+        do art over .array~of("a", "an")
+          at = (" "rest" ")~pos(" "art f~name" ")
+          if at > 0 then do
+            hits = hits + 1
+            found = f~name
+            before = rest~left(at - 1)~strip
+            after = rest~substr(at + art~length + f~name~length + 1)~strip
+          end
+        end
+      end
+      if hits == 1 & before \== "" then do
+        cls = found
+        rest = (before after)~space "a" cls
+      end
+      /* dev21: words between "a" and the class: "I can let a barred member
+         back in".  Taken only when one class is named, once, as a word, with
+         "a" or "an" somewhere before it. */
+      if cls == "" & hits == 0 then do
+        found = ""
+        do f over model~facts
+          if f~kind \== "class" then iterate
+          at = rest~wordPos(f~name)
+          if at == 0 then iterate
+          if rest~subword(at + f~name~words)~wordPos(f~name) > 0 then hits = hits + 9
+          art = 0
+          do w = 1 to at - 1
+            if rest~word(w) == "a" | rest~word(w) == "an" then art = w
+          end
+          if art == 0 | art == 1 then iterate
+          hits = hits + 1
+          found = f~name
+          before = rest~subword(1, art - 1) rest~subword(art + 1, at - art - 1)
+          after = rest~subword(at + f~name~words)
+        end
+        if hits == 1 then do
+          cls = found
+          rest = (before after)~space "a" cls
+        end
+      end
+    end
+    if cls == "" then do
+      /* dev21: what follows on the line (what it changes, "Call it") must not
+         go to the action said before this one */
+      curAction = .nil
+      model~ask(lineNo, "Which thing is this action on? '"text"' names no class that was made, or more than one.")
+      return .true
+    end
+    n = rest~words - cls~words
+    if n < 2 then return .false
+    art = rest~word(n)
+    if art \== "a" then do
+      if art \== "an" then return .false
+    end
+    n = n + 1
+    a = model~add("action", lineNo, text, status)
+    a~phrase = rest~subword(1, n - 2)
+    a~name = a~phrase~translate("_", " ")
+    a~cls = cls
+    a~composite = .false
+    a~steps = .array~new
+    a~effects = .array~new
+    a~args = .array~new
+    curAction = a
+    return .true
+  end
+
+  /* first PHRASE the first C, then PHRASE the second C */
+  if s~abbrev("first ") then do
+    if curAction == .nil then return .false
+    if \curAction~composite then return .false
+    parse var s "first " step1 ", then " step2
+    do step over .array~of(step1, step2)
+      parse var step phrase " the " which .
+      target = .nil
+      do other over model~facts
+        if other~kind == "action" then do
+          if other~phrase == phrase then target = other
+        end
+      end
+      if target == .nil then do
+        model~ask(lineNo, "I do not know the action '"phrase"'. Say 'I can "phrase" a ...' first.")
+        iterate
+      end
+      st = .directory~new
+      st~who = which
+      st~action = target~line
+      curAction~steps~append(st)
+      do argName over target~args
+        if \curAction~args~hasItem(argName) then curAction~args~append(argName)
+      end
+    end
+    return .true
+  end
+
+  /* the F becomes V: the action sets a value (a choice word or a number) */
+  parse var s "the " bField " becomes " bWord
+  if bWord \== "" & curAction \== .nil & \screenText then do
+    bValue = self~number(self~choiceIndex(bField~strip, bWord~strip))
+    if bValue == .nil then do
+      model~ask(lineNo, "What is '"bWord~strip"'? I need a number, or one of the choices of the" bField~strip": '"text"'.")
+      return .true
+    end
+    e = .directory~new
+    e~field = bField~strip
+    e~dir = "set"
+    e~value = bValue
+    e~word = bWord~strip
+    e~arg = ""
+    e~line = lineNo
+    curAction~effects~append(e)
+    return .true
+  end
+
+  /* the F goes up|down by the A */
+  parse var s "the " field " goes " dir " by the " argName
+  if argName \== "" then do
+    if dir \== "up" then do
+      if dir \== "down" then return .false
+    end
+    if curAction == .nil then do
+      model~ask(lineNo, "Which action does this belong to? Say 'I can ...' first.")
+      return .true
+    end
+    e = .directory~new
+    e~field = field
+    e~dir = dir
+    e~arg = argName
+    e~line = lineNo
+    curAction~effects~append(e)
+    if \curAction~args~hasItem(argName) then curAction~args~append(argName)
+    return .true
+  end
+
+  /* ACTIONS under N cost F | ACTIONS of N and more cost F plus P percent of the A:
+     one line of the table of fees of an action */
+  who = ""
+  parse var s who " under " least " cost " price
+  from = 0
+  upTo = least
+  if price == "" then do
+    parse var s who " of " least " and more cost " price
+    from = least
+    upTo = ""
+  end
+  if price \== "" then do
+    act = self~actionCalled(who)
+    if act == .nil then do
+      model~ask(lineNo, "I do not know the action '"who"'.")
+      return .true
+    end
+    fixed = 0
+    percent = 0
+    parse var price a " plus " b " percent of the " .
+    if b \== "" then do
+      fixed = a
+      percent = b
+    end
+    else do
+      parse var price b " percent of the " rest
+      if rest \== "" then percent = b
+      else fixed = price
+    end
+    if \least~datatype("N") | \fixed~datatype("N") | \percent~datatype("N") then do
+      model~ask(lineNo, "I need numbers in the fee: '"text"'.")
+      return .true
+    end
+    f = model~add("fee", lineNo, text, status)
+    f~action = act~line
+    f~from = from
+    f~upTo = upTo
+    f~fixed = fixed
+    f~percent = percent
+    return .true
+  end
+
+  /* the fee of a ACTION is paid to THING */
+  parse var s "the fee of a " who " is paid to " thing
+  if thing == "" then parse var s "the fees of " who " are paid to " thing
+  if thing \== "" then do
+    act = self~actionCalled(who)
+    if act == .nil then do
+      model~ask(lineNo, "I do not know the action '"who"'.")
+      return .true
+    end
+    f = model~add("feeto", lineNo, text, status)
+    f~action = act~line
+    f~thing = thing
+    return .true
+  end
+
+  /* in a ACTION the X must be V | must not be V | must not be over N | must not be under N:
+     what a thing must be like before the action */
+  parse var s "in a " sWho " the " sField " must " sRest
+  if sRest == "" then parse var s "in an " sWho " the " sField " must " sRest
+  if sRest \== "" & sRest~pos("more than the") == 0 & \screenText then do
+    sOp = ""
+    select
+      when sRest~abbrev("not be over ") then do
+        sOp = "over"
+        sWord = sRest~substr(13)
+      end
+      when sRest~abbrev("not be under ") then do
+        sOp = "under"
+        sWord = sRest~substr(14)
+      end
+      when sRest~abbrev("not be ") then do
+        sOp = "not"
+        sWord = sRest~substr(8)
+      end
+      when sRest~abbrev("be ") then do
+        sOp = "is"
+        sWord = sRest~substr(4)
+      end
+      otherwise nop
+    end
+    if sOp \== "" then do
+      act = self~actionCalled(sWho~strip)
+      if act == .nil then do
+        model~ask(lineNo, "I do not know the action '"sWho~strip"'.")
+        return .true
+      end
+      sValue = self~number(self~choiceIndex(sField~strip, sWord~strip))
+      if sValue == .nil then do
+        model~ask(lineNo, "What is '"sWord~strip"'? I need a number, or one of the choices of the" sField~strip": '"text"'.")
+        return .true
+      end
+      r = model~add("staterule", lineNo, text, status)
+      r~action = act~line
+      r~field = sField~strip
+      r~op = sOp
+      r~value = sValue
+      r~word = sWord~strip
+      r~plain = s
+      return .true
+    end
+  end
+
+  /* in a ACTION the A must not be more than the F: a rule inside one action */
+  parse var s "in a " who " the " argName " must not be more than the " field
+  if field \== "" then do
+    act = self~actionCalled(who)
+    if act == .nil then do
+      model~ask(lineNo, "I do not know the action '"who"'.")
+      return .true
+    end
+    r = model~add("actrule", lineNo, text, status)
+    r~action = act~line
+    r~arg = argName
+    r~field = field
+    r~plain = s
+    return .true
+  end
+
+  /* a|an C does not permit ACTIONS: this kind refuses the action */
+  parse var s art cls " does not permit " who
+  if who \== "" then do
+    act = self~actionCalled(who)
+    if act == .nil | \self~hasClass(cls) then do
+      model~ask(lineNo, "I do not know the action '"who"' or the class '"cls"'.")
+      return .true
+    end
+    r = model~add("forbid", lineNo, text, status)
+    r~cls = cls
+    r~action = act~line
+    r~plain = s
+    return .true
+  end
+
+  /* a|an NAME is a kind of ACTION: the same action under another name, for the last thing */
+  parse var s art name " is a kind of " who
+  if who \== "" then do
+    base = self~actionCalled(who)
+    if base == .nil then do
+      model~ask(lineNo, "I do not know the action '"who"'.")
+      return .true
+    end
+    a = model~add("action", lineNo, text, status)
+    a~phrase = name
+    a~name = name~translate("_", " ")
+    a~cls = curClass
+    a~composite = .false
+    a~steps = .array~new
+    a~effects = .array~new
+    do e over base~effects
+      a~effects~append(e)
+    end
+    a~args = .array~new
+    do argName over base~args
+      a~args~append(argName)
+    end
+    curAction = a
+    return .true
+  end
+
+  /* the F must not go under|over N: a limit that is a number */
+  parse var s "the " field " must not go " dir number
+  if number \== "" & number~word(1) \== "the" then do
+    if dir \== "under" then do
+      if dir \== "over" then return .false
+    end
+    value = self~number(number~strip)
+    if value == .nil then do
+      model~ask(lineNo, "What number is '"number~strip"'?")
+      return .true
+    end
+    r = model~add("rule", lineNo, text, status)
+    r~field = field
+    r~dir = dir
+    r~bound = ""
+    r~number = value
+    r~cls = curClass
+    r~plain = s
+    return .true
+  end
+
+  /* the F must not go under|over the G */
+  parse var s "the " field " must not go " dir " the " bound
+  if bound \== "" then do
+    if dir \== "under" then do
+      if dir \== "over" then return .false
+    end
+    r = model~add("rule", lineNo, text, status)
+    r~field = field
+    r~dir = dir
+    r~bound = bound
+    r~cls = curClass
+    r~plain = s
+    return .true
+  end
+
+  /* a|an A must be more than N */
+  parse var s art argName " must be more than " least
+  if least \== "" then do
+    value = self~number(least)
+    if value == .nil then do
+      model~ask(lineNo, "What number is '"least"'?")
+      return .true
+    end
+    r = model~add("argrule", lineNo, text, status)
+    r~arg = argName
+    r~least = value
+    r~plain = s
+    return .true
+  end
+
+  /* a new C starts with a F of N */
+  parse var s "a new " cls " starts with a " field " of " amount
+  if amount == "" then parse var s "a new " cls " starts with an " field " of " amount
+  if amount \== "" then do
+    amount = self~choiceIndex(field, amount)
+    value = self~number(amount)
+    if value == .nil then do
+      model~ask(lineNo, "What number is '"amount"'?")
+      return .true
+    end
+    /* saying what a new thing starts with says that it holds it */
+    if self~hasClass(cls) then do
+      if \self~holds(cls, field) then self~needField(cls, field, lineNo, text, status)
+    end
+    i = model~add("initial", lineNo, text, status)
+    i~cls = cls
+    i~field = field
+    i~value = value
+    return .true
+  end
+
+  /* put X in the C */
+  parse var s "put " thing " in the " cls
+  if cls \== "" then do
+    if \self~hasClass(cls) then do
+      model~ask(lineNo, "There is no class '"cls"' yet. Make it first.")
+      return .true
+    end
+    f = model~add("field", lineNo, text, status)
+    f~cls = cls
+    f~name = thing
+    return .true
+  end
+
+  /* the X, the Y and the Z are whole numbers | a C X is a number, the value
+     range is a signed double | the X is text */
+  kind = ""
+  parse var s things ", the value range is " range
+  range = range~strip
+  /* ... from A to B [with N decimal places]: the limits of the value */
+  low = ""
+  high = ""
+  places = 0
+  /* the X is one of A, B and C: a choice. It is kept as a whole number from 1,
+     in the order the choices are said, so every rule and limit works on it. */
+  parse var s "the " cField " is one of " cOptions
+  if cOptions \== "" & \screenText then do
+    names = self~items(cOptions)
+    if names~items < 2 then do
+      model~ask(lineNo, "A choice needs two or more words: '"text"'.")
+      return .true
+    end
+    ch = model~add("choices", lineNo, text, status)
+    ch~name = cField~strip
+    ch~options = names
+    return self~parse("the" cField~strip "is a number from 1 to" names~items "with 0 decimal places", lineNo, text, status)
+  end
+  /* the X is text from A to B letters: the limits of a text */
+  minLen = ""
+  maxLen = ""
+  parse var things tBefore " from " tLow " to " tHigh " letter" tTail
+  if things~pos(" letter") > 0 & tHigh \== "" & (tTail == "" | tTail == "s") & \screenText then do
+    if \tLow~strip~datatype("W") | \tHigh~strip~datatype("W") then do
+      model~ask(lineNo, "I need whole numbers in 'text from A to B letters': '"text"'.")
+      return .true
+    end
+    minLen = tLow~strip
+    maxLen = tHigh~strip
+    things = tBefore
+  end
+  parse var things before " from " lowText " to " rest
+  if rest \== "" & \screenText then do
+    parse var rest highText " with " placesText " decimal place" .
+    low = lowText~strip
+    high = highText~strip
+    if low == "zero" then low = 0
+    if high == "zero" then high = 0
+    if placesText \== "" then places = placesText~strip
+    if \low~datatype("N") | \high~datatype("N") | \places~datatype("W") then do
+      model~ask(lineNo, "I need numbers in 'from A to B with N decimal places': '"text"'.")
+      return .true
+    end
+    things = before
+  end
+  do ending over .array~of(" are whole numbers", " is a whole number", " are numbers", " is a number", " are text", " is text", " are dates", " is a date")
+    if kind == "" then do
+      if things~right(ending~length) == ending then do
+        kind = ending~word(ending~words)
+        if kind == "numbers" then kind = "number"
+        if kind == "dates" then kind = "date"
+        if ending~pos("whole") > 0 then kind = "whole"
+        things = things~left(things~length - ending~length)
+      end
+    end
+  end
+  if kind \== "" then do
+    code = ""
+    if range \== "" then do
+      if range~word(1) == "a" then range = range~subword(2)
+      select
+        when range == "signed double" then code = "double"
+        when range == "signed 32 bit whole number" then code = "int32"
+        when range == "signed 64 bit whole number" then code = "int64"
+        otherwise do
+          model~ask(lineNo, "I do not know the value range '"range"'. Known: a signed double, a signed 32 bit whole number, a signed 64 bit whole number.")
+          return .true
+        end
+      end
+    end
+    do thing over self~items(things)
+      /* "bank account balance": the balance of a bank account */
+      owner = self~classAtStart(thing)
+      /* "loan period", when a loan was said to have a "loan period", is that
+         value by its whole name, and not the "period" of a loan */
+      if owner \== "" then do
+        if self~holds(owner, thing) then owner = ""
+      end
+      if owner \== "" then do
+        thing = thing~subword(owner~words + 1)
+        self~needField(owner, thing, lineNo, text, status)
+      end
+      t = model~add("type", lineNo, text, status)
+      t~name = thing
+      t~type = kind
+      t~range = code
+      t~low = low
+      t~high = high
+      t~places = places
+      t~minLen = minLen
+      t~maxLen = maxLen
+      if minLen \== "" & kind \== "text" then do
+        model~ask(lineNo, "Only a text has a number of letters: '"text"'.")
+        return .true
+      end
+    end
+    return .true
+  end
+
+  /* the screen, said in sentences.  Texts keep the letters as they were written.
+       The screen of a NAME shows the X, the Y and the Z.
+       The title of the screen is TEXT.
+       Put the X beside the Y.      Put the X under the Y.
+       Call the X TEXT on the screen. */
+  shows = ""
+  if s~abbrev("the screen of ") then do
+    parse var s "the screen of " who " shows " shows
+    do lead over .array~of("a ", "an ", "the ")
+      if who~abbrev(lead) then who = who~substr(lead~length + 1)
+    end
+    if shows \== "" then do
+      if \self~hasClass(who) then do
+        model~ask(lineNo, "I do not know the class '"who"'.")
+        return .true
+      end
+      curClass = who
+    end
+  end
+  else if s~abbrev("the screen shows ") then parse var s "the screen shows " shows
+  if shows \== "" then do
+    if curClass == "" then do
+      model~ask(lineNo, "Which class? No class was made before '"text"'.")
+      return .true
+    end
+    f = model~add("layout", lineNo, text, status)
+    f~cls = curClass
+    f~what = "order"
+    f~names = self~items(shows)
+    return .true
+  end
+  if s~abbrev("the title of the screen is ") then do
+    f = model~add("layout", lineNo, text, status)
+    f~cls = curClass
+    f~what = "title"
+    f~text = text~substr(text~lower~pos(" is ") + 4)~strip~strip("T", ".")
+    return .true
+  end
+  if s~abbrev("put the ") then do
+    how = ""
+    do word over .array~of(" beside the ", " under the ")
+      if how == "" & s~pos(word) > 0 then how = word
+    end
+    if how \== "" then do
+      parse var s "put the " name (how) other
+      f = model~add("layout", lineNo, text, status)
+      f~cls = curClass
+      f~what = how~strip~word(1)
+      f~name = name~strip
+      f~other = other~strip
+      return .true
+    end
+  end
+  if s~abbrev("call the ") & s~right(14) == " on the screen" then do
+    rest = text~substr(10)
+    rest = rest~left(rest~lower~lastPos(" on the screen") - 1)
+    name = ""
+    do f over model~facts
+      if f~kind == "field" | f~kind == "computed" then do
+        if rest~lower~abbrev(f~name" ") & f~name~length > name~length then name = f~name
+      end
+    end
+    if name == "" then do
+      parse var rest first .
+      name = first~lower
+    end
+    f = model~add("layout", lineNo, text, status)
+    f~cls = curClass
+    f~what = "label"
+    f~text = rest~substr(name~length + 2)~strip
+    if model~aliases~hasIndex(curClass"."name) then name = model~aliases[curClass"."name]
+    f~name = name
+    return .true
+  end
+
+  /* the X is the A plus|minus|times|divided by the B ...: a value worked out
+     from other values, in the order written.  An operand is "the Y", "the Y of
+     the OTHER", a number, or "N percent of the Y". */
+  if s~abbrev("the ") & s~pos(" is ") > 0 then do
+    parse var s "the " name " is " formula
+    first = formula~word(1)
+    if (first == "the" | self~number(first) \== .nil) & curClass \== "" & name~pos(" must ") == 0 then do
+      parts = .array~new
+      rest = formula
+      op = ""
+      do forever
+        at = 0
+        found = ""
+        do word over .array~of(" plus ", " minus ", " times ", " divided by ")
+          pos = rest~pos(word)
+          if pos > 0 & (at == 0 | pos < at) then do
+            at = pos
+            found = word
+          end
+        end
+        piece = rest
+        if at > 0 then piece = rest~left(at - 1)
+        operand = self~operand(piece~strip)
+        if operand == .nil then do
+          model~ask(lineNo, "What is '"piece~strip"' in '"text"'? An operand is 'the Y', 'the Y of the OTHER', a number, or 'N percent of the Y'.")
+          return .true
+        end
+        operand~op = op
+        parts~append(operand)
+        if at == 0 then leave
+        op = found~strip
+        rest = rest~substr(at + found~length)
+      end
+      f = model~add("computed", lineNo, text, status)
+      f~cls = curClass
+      f~name = name
+      f~parts = parts
+      f~plain = s
+      return .true
+    end
+  end
+
+  /* a NAME is backed by a OTHER (or "backed against"): a NAME holds one OTHER,
+     given when the NAME is made; its rules may read "the X of the OTHER" */
+  who = ""
+  other = ""
+  if s~pos(" is backed by ") > 0 then parse var s who " is backed by " other
+  else if s~pos(" is backed against ") > 0 then parse var s who " is backed against " other
+  if other \== "" then do
+    do lead over .array~of("a ", "an ", "the ")
+      if who~abbrev(lead) then who = who~substr(lead~length + 1)
+      if other~abbrev(lead) then other = other~substr(lead~length + 1)
+    end
+    if \self~hasClass(who) then do
+      model~ask(lineNo, "I do not know the class '"who"'. Make it first.")
+      return .true
+    end
+    if \self~hasClass(other) then do
+      model~ask(lineNo, "I do not know the class '"other"'. Make it before the class that it backs.")
+      return .true
+    end
+    self~needField(who, other, lineNo, text, status)
+    b = model~add("back", lineNo, text, status)
+    b~cls = who
+    b~other = other
+    return .true
+  end
+
+  /* THING is a C: one named thing of a class */
+  parse var s thing " is a " cls
+  if cls == "" then parse var s thing " is an " cls
+  if cls \== "" then do
+    if self~hasClass(cls) then do
+      t = model~add("thing", lineNo, text, status)
+      t~name = thing
+      t~cls = cls
+      return .true
+    end
+  end
+
+  /* a|an C has a X, a Y and a Z */
+  parse var s art cls " has " things
+  if things \== "" then do
+    if art \== "a" then do
+      if art \== "an" then return .false
+    end
+    /* saying what a thing has makes the thing */
+    if \self~hasClass(cls) then do
+      f = model~add("class", lineNo, text, status)
+      f~name = cls
+      model~notes~append("line" lineNo": this made the class '"cls"'; it was not made before.")
+    end
+    curClass = cls
+    do thing over self~items(things)
+      self~needField(cls, thing, lineNo, text, status)
+    end
+    return .true
+  end
+
+  return .false
+
+/* does the class, or a class it was made from, hold the field? */
+::method holds
+  expose model
+  use arg cls, name
+  do while cls \== .nil & cls \== ""
+    base = ""
+    do f over model~facts
+      if f~kind == "field" & f~cls == cls & f~name == name then return .true
+      if f~kind == "class" & f~name == cls then do
+        if f~base \== .nil then base = f~base
+      end
+    end
+    cls = base
+  end
+  return .false
+
+/* the class a field belongs to gets the field once */
+::method needField
+  expose model
+  use arg cls, name, lineNo, text, status
+  do f over model~facts
+    if f~kind == "field" then do
+      if f~cls == cls then do
+        if f~name == name then return
+      end
+    end
+  end
+  f = model~add("field", lineNo, text, status)
+  f~cls = cls
+  f~name = name
+
+/* dev21: the name and the meaning in a sentence that says what a value is:
+   "the X is one of ...", "the X is a number from ...", "the X is text from
+   ...", also with "a" or "an" in front.  .nil for any other sentence. */
+::method definitionIn
+  use arg s
+  lead = s~word(1)
+  if lead \== "the" & lead \== "a" & lead \== "an" then return .nil
+  at = s~pos(" is ")
+  if at == 0 then return .nil
+  name = s~substr(lead~length + 2, at - lead~length - 2)~strip
+  meaning = s~substr(at + 4)~strip
+  if name == "" | name~pos(" must ") > 0 then return .nil
+  if meaning~abbrev("one of ") | meaning~abbrev("a number from ") | meaning~abbrev("text from ") then return .array~of(name, meaning)
+  return .nil
+
+/* dev21: a sentence with the names that are kept for a class.  "the state
+   of the member" and, in the sentences of a member, "the state". */
+::method aliased
+  expose model
+  use arg s, cls
+  if model~aliases~items == 0 then return s
+  classes = .array~new
+  do f over model~facts
+    if f~kind == "class" then classes~append(f~name)
+  end
+  out = " "s" "
+  /* said with its class: the X of the C, of a C, of its C */
+  do key over model~aliases~allIndexes
+    parse var key c "." nm
+    alias = model~aliases[key]
+    do q over .array~of("of the", "of a", "of an", "of its")
+      do stop over .array~of(" ", ",")
+        out = out~changeStr(" "nm q c || stop, " "alias q c || stop)
+      end
+    end
+  end
+  /* said in the sentences of the class, with "the", "a" or "an" in front,
+     and not "of" another class */
+  do key over model~aliases~allIndexes
+    parse var key c "." nm
+    if c \== cls then iterate
+    alias = model~aliases[key]
+    do art over .array~of("the", "a", "an")
+      from = 1
+      do forever
+        at = out~pos(" "art nm, from)
+        if at == 0 then leave
+        after = out~substr(at + art~length + nm~length + 2)
+        next = out~substr(at + art~length + nm~length + 2, 1)
+        from = at + 1
+        if next \== " " & next \== "," then iterate
+        other = .false
+        do q over .array~of("of the ", "of a ", "of an ", "of its ")
+          if after~strip("L")~abbrev(q) then do
+            who = after~strip("L")~substr(q~length + 1)
+            do cn over classes
+              if cn \== cls & (who" ")~abbrev(cn" ") then other = .true
+              if cn \== cls & (who",")~abbrev(cn",") then other = .true
+            end
+          end
+        end
+        if other then iterate
+        out = out~left(at) || art alias || out~substr(at + art~length + nm~length + 2)
+        from = at + art~length + alias~length + 1
+      end
+    end
+  end
+  return out~strip
+
+/* one operand of a formula, or .nil */
+::method operand
+  use arg piece
+  o = .directory~new
+  o~percent = ""
+  o~via = ""
+  if piece~pos(" percent of ") > 0 then do
+    parse var piece n " percent of " piece
+    if self~number(n~strip) == .nil then return .nil
+    o~percent = self~number(n~strip)
+    piece = piece~strip
+  end
+  value = self~number(piece)
+  if value \== .nil & piece~words == 1 then do
+    o~kind = "number"
+    o~value = value
+    return o
+  end
+  if \piece~abbrev("the ") then return .nil
+  piece = piece~substr(5)
+  if piece~pos(" of the ") > 0 then parse var piece piece " of the " via
+  else via = ""
+  o~kind = "value"
+  o~name = piece~strip
+  o~via = via~strip
+  return o
+
+/* the longest known class name that the words end with, or "" */
+::method classAtEnd
+  expose model
+  use arg words
+  best = ""
+  do f over model~facts
+    if f~kind == "class" then do
+      n = f~name~words
+      if words~words > n then do
+        if words~subword(words~words - n + 1) == f~name then do
+          if n > best~words then best = f~name
+        end
+      end
+    end
+  end
+  return best
+
+/* the longest known class name that the words start with, or "" */
+::method classAtStart
+  expose model
+  use arg words
+  best = ""
+  do f over model~facts
+    if f~kind == "class" then do
+      n = f~name~words
+      if words~words > n then do
+        if words~subword(1, n) == f~name then do
+          if n > best~words then best = f~name
+        end
+      end
+    end
+  end
+  return best
+
+/* the action a word names: its name, or its name with s */
+::method actionCalled
+  expose model
+  use arg word
+  /* a short name of two words is kept with an underscore ("record_wear");
+     it is said with a blank ("In a record wear ...") */
+  joined = word~translate("_", " ")
+  do f over model~facts
+    if f~kind == "action" then do
+      if f~name == word | f~name"s" == word | f~phrase == word | f~phrase"s" == word | f~name == joined | f~name"s" == joined then return f
+    end
+  end
+  return .nil
+
+::method hasClass
+  expose model
+  use arg name
+  do f over model~facts
+    if f~kind == "class" then do
+      if f~name == name then return .true
+    end
+  end
+  return .false
+
+/* the number of a choice word of a field, or the word itself when it is none */
+::method choiceIndex
+  expose model
+  use arg field, word
+  do f over model~facts
+    if f~kind == "choices" then do
+      if f~name == field then do
+        at = f~options~index(word)
+        if at \== .nil then return at
+      end
+    end
+  end
+  return word
+
+::method hasList
+  expose model
+  use arg name
+  do f over model~facts
+    if f~kind == "list" then do
+      if f~cls == name then return .true
+    end
+  end
+  return .false
+
+/* "cats" -> "cat": the class that a word for many of them names, or "" */
+::method oneOf
+  use arg many
+  tries = .array~of(many)
+  if many~right(3) == "ies" then tries~append(many~left(many~length - 3) || "y")
+  if many~right(2) == "es" then tries~append(many~left(many~length - 2))
+  if many~right(1) == "s" then tries~append(many~left(many~length - 1))
+  do t over tries
+    if self~hasClass(t) then return t
+  end
+  return ""
+
+/* "a x, the y and a z" -> the names x, y, z */
+::method items
+  use arg things
+  out = .array~new
+  things = things~changestr(",", " and ")~space
+  do while things \== ""
+    parse var things one " and " things
+    one = one~strip
+    first = one~word(1)
+    if first == "a" | first == "an" | first == "the" then one = one~subword(2)
+    if one \== "" then out~append(one)
+  end
+  return out
+
+::method number
+  use arg word
+  if word == "zero" then return 0
+  if word~datatype("W") then return word
+  /* a number with a decimal point: 3.75 */
+  if word~datatype("N") & word~verify("0123456789.-") == 0 then return word
+  return .nil
+
+/* a correction replaces the earlier firm fact about the same thing */
+::method replaceEarlier
+  expose model
+  use arg fresh
+  key = self~keyOf(fresh)
+  found = .false
+  do old over model~facts
+    if old == fresh then iterate
+    if old~status \== "firm" then iterate
+    if old~kind \== fresh~kind then iterate
+    if self~keyOf(old) == key then do
+      old~status = "replaced"
+      old~replacedBy = fresh~line
+      found = .true
+    end
+  end
+  if \found then model~notes~append("line" fresh~line": the correction replaced nothing; it was added as a new fact.")
+
+::method keyOf
+  use arg f
+  select
+    when f~kind == "package" then return f~cls
+    when f~kind == "initial" then return f~cls"."f~field
+    when f~kind == "rule" then return f~cls"."f~field"."f~dir
+    when f~kind == "argrule" then return f~arg
+    when f~kind == "fee" then return f~action"."f~from
+    when f~kind == "back" then return f~cls"."f~other
+    when f~kind == "computed" then return f~cls"."f~name
+    when f~kind == "layout" then return f~cls"."f~what"."f~name
+    when f~kind == "choices" then return f~name
+    when f~kind == "staterule" then return f~action"."f~field"."f~op"."f~value
+    when f~kind == "list" then return f~cls
+    when f~kind == "listop" then return f~cls"."f~op
+    when f~kind == "listorder" then return f~cls
+    when f~kind == "listkept" then return f~cls
+    when f~kind == "listshown" then return f~cls
+    when f~kind == "listsay" then return f~cls"."f~op
+    when f~kind == "liststamp" then return f~cls
+    when f~kind == "belongs" then return f~cls"."f~owner
+    when f~kind == "newrule" then return f~cls"."f~owner"."f~field"."f~op"."f~value
+    when f~kind == "auto" then return f~cls"."f~field"."f~op"."f~value"."f~target
+    when f~kind == "listtotal" then return f~cls"."f~field
+    when f~kind == "listownertotal" then return f~cls"."f~field"."f~owner
+    when f~kind == "listonly" then return f~cls
+    when f~kind == "listshow" then return f~cls"."f~field"."f~value
+    when f~kind == "addact" then return f~on"."f~cls"."f~owner"."f~short
+    when f~kind == "listhideclosed" then return f~cls
+    when f~kind == "listopencount" then return f~cls"."f~owner
+    when f~kind == "listdue" then return f~cls
+    when f~kind == "listtelladd" | f~kind == "listtelldue" then return f~cls"."f~short
+    when f~kind == "listduemark" then return f~cls
+    when f~kind == "listdueshown" then return f~cls
+    when f~kind == "listfind" then return f~cls"."f~field
+    when f~kind == "listmark" then return f~cls"."f~field"."f~op"."f~value
+    when f~kind == "listcount" then return f~cls"."f~owner
+    when f~kind == "feeto" then return f~action
+    when f~kind == "type" then return f~name
+    when f~kind == "class" then return f~name
+    when f~kind == "field" then return f~cls"."f~name
+    otherwise return f~line
+  end
+
+
+/* facts -> construction */
+::class P42Builder public
+
+/* the replies of the clarify step, by the key of the point */
+::attribute settled
+
+::method init
+  expose settled
+  settled = .directory~new
+
+::method module_version
+  return "0.1-dev33"
+
+::method module_lastChanged
+  return "2026-12-30"
+
+::method build
+  use arg model
+  c = .directory~new
+  c~classes = .array~new
+  c~points = .array~new
+  /* an idea: the reply keeps it or leaves it out, before anything is built */
+  do f over model~facts
+    if f~status \== "tentative" then iterate
+    pick = self~choice("idea line" f~line)
+    if self~settled~hasIndex("idea line" f~line) then do
+      if pick == 2 then f~status = "dropped"
+      else f~status = "firm"
+      f~wasIdea = .true
+    end
+  end
+  c~open = .array~new
+  c~placed = .array~new
+  c~remembered = .array~new
+  c~tests = .array~new
+  c~remarks = .array~new
+
+  c~values = .array~new
+  ranges = .directory~new
+  types = .directory~new
+  lengths = .directory~new
+  do t over model~firm("type")
+    if t~minLen \== "" & t~minLen \== .nil then do
+      tl = .directory~new
+      tl~name = t~name
+      tl~min = t~minLen
+      tl~max = t~maxLen
+      tl~line = t~line
+      tl~said = t~text
+      tl~text = "the" t~name "must be from" t~minLen "to" t~maxLen "letters"
+      lengths[t~name] = tl
+      c~placed~append("line" t~line "('"t~text"') gives: the width of the stored text, the width of the field on a screen, and the check when it is given.")
+    end
+  end
+  c~lengths = lengths
+  do t over model~firm("type")
+    types[t~name] = t~type
+    if t~range \== "" then types[t~name] = t~range
+    else if t~type == "number" then do
+      types[t~name] = "double"
+      if t~low == "" then self~point(c, "What is the value range of '"t~name"'? None was said; a signed double is used.")
+    end
+    /* limits: one fact; it is storage, validation, input and display */
+    if t~low \== "" then do
+      v = .directory~new
+      v~name = t~name
+      v~low = t~low
+      v~high = t~high
+      v~places = t~places
+      v~whole = (t~type == "whole")
+      if v~whole then v~places = 0
+      v~width = max(v~low~format(, v~places)~length, v~high~format(, v~places)~length)
+      v~text = "the" t~name "must be from" v~low "to" v~high
+      v~line = t~line
+      v~said = t~text
+      v~cases = .array~new
+      v~cases~append(self~valueCase("read", v~high, v~high))
+      v~cases~append(self~valueCase("refuse", v~high + 1, ""))
+      v~cases~append(self~valueCase("refuse", "abc", ""))
+      v~cases~append(self~valueCase("refuse", "1." || "1"~copies(v~places + 1), ""))
+      v~cases~append(self~valueCase("show", v~high, v~high~format(, v~places)~right(v~width)))
+      v~cases~append(self~valueCase("show", v~low, v~low~format(, v~places)~right(v~width)))
+      c~values~append(v)
+      ranges[t~name] = v
+      c~placed~append("line" t~line "('"t~text"') gives: the stored kind, a read routine for typed text, a show routine" v~width "wide, and the checks listed below.")
+    end
+  end
+  firstPackage = ""
+  do p over model~firm("package")
+    if firstPackage == "" then firstPackage = p~name
+  end
+  summed = .directory~new
+  do a over model~firm("action")
+    do e over a~effects
+      summed[e~field] = .true
+      summed[e~arg] = .true
+    end
+  end
+  do r over model~firm("rule")
+    summed[r~field] = .true
+    summed[r~bound] = .true
+  end
+
+  built = .directory~new
+  c~things = .array~new
+  do cf over model~firm("class")
+    cls = .directory~new
+    cls~name = cf~name
+    cls~base = ""
+    cls~parent = .nil
+    if cf~base \== .nil then do
+      cls~base = cf~base
+      cls~parent = built[cf~base]
+    end
+    built[cf~name] = cls
+    cls~package = ""
+    if cls~parent \== .nil then cls~package = cls~parent~package
+    do p over model~firm("package")
+      if p~cls == cf~name then cls~package = p~name
+    end
+    if cls~package == "" then do
+      if firstPackage == "" then self~point(c, "Which package is the class '"cf~name"' part of? None was said; it is put at the top level.")
+      else do
+        cls~package = firstPackage
+        self~point(c, "Which package is the class '"cf~name"' part of? None was said; it is put in '"firstPackage"'.")
+      end
+    end
+
+    cls~fields = .array~new
+    do ff over model~firm("field")
+      if ff~cls \== cf~name then iterate
+      fld = .directory~new
+      fld~name = ff~name
+      fld~type = self~typeOf(ff~name, types, summed, c~open)
+      fld~initial = .nil
+      do b over model~firm("back")
+        if b~cls == cf~name & b~other == ff~name then do
+          fld~type = "any"
+          do known over c~classes
+            if known~name == b~other then fld~ofCls = known
+          end
+          c~placed~append("line" b~line "('" || b~text || "'): a" cf~name "holds one" b~other", given when it is made.")
+        end
+      end
+      do i over model~firm("initial")
+        if i~cls == cf~name then do
+          if i~field == ff~name then fld~initial = i~value
+        end
+      end
+      cls~fields~append(fld)
+      if ff~remember then c~remembered~append("line" ff~line "('"ff~text"'): field '"ff~name"' of class '"cf~name"'.")
+    end
+
+    /* a limited value given when the thing is made is checked there */
+    cls~givenChecks = .array~new
+    do fld over cls~fields
+      if fld~initial == .nil then do
+        if ranges~hasIndex(fld~name) then do
+          v = ranges[fld~name]
+          chk = .directory~new
+          chk~kind = "argrange"
+          chk~arg = fld~name
+          chk~low = v~low
+          chk~high = v~high
+          chk~text = v~text
+          chk~line = v~line
+          cls~givenChecks~append(chk)
+          cls~givenChecks~append(self~placesCheck(fld~name, v))
+          c~placed~append("line" v~line "('"v~said"') is checked when a '"cf~name"' is made.")
+        end
+        if lengths~hasIndex(fld~name) then do
+          tl = lengths[fld~name]
+          fld~minLen = tl~min
+          fld~maxLen = tl~max
+          chk = .directory~new
+          chk~kind = "textlen"
+          chk~arg = fld~name
+          chk~low = tl~min
+          chk~high = tl~max
+          chk~text = tl~text
+          chk~line = tl~line
+          cls~givenChecks~append(chk)
+          c~placed~append("line" tl~line "('"tl~said"') is checked when a '"cf~name"' is made.")
+        end
+      end
+    end
+
+    cls~actions = .array~new
+    do af over model~firm("action")
+      if af~cls \== cf~name then iterate
+      act = .directory~new
+      act~name = af~name
+      act~phrase = af~phrase
+      act~line = af~line
+      act~composite = af~composite
+      act~effects = .array~new
+      do e over af~effects
+        act~effects~append(e)
+      end
+      act~args = .array~new
+      do argName over af~args
+        arg1 = .directory~new
+        arg1~name = argName
+        arg1~type = self~typeOf(argName, types, summed, c~open)
+        act~args~append(arg1)
+      end
+      act~steps = .array~new
+      do st over af~steps
+        step = .directory~new
+        step~who = st~who
+        do other over model~firm("action")
+          if other~line == st~action then step~name = other~name
+        end
+        act~steps~append(step)
+      end
+      if af~composite then do
+        if act~steps~items == 0 then self~point(c, "What does '"af~phrase"' do? No steps were said.")
+      end
+      else if af~effects~items == 0 then self~point(c, "What does '"af~phrase"' change? No effect was said.")
+
+      act~checks = .array~new
+      self~fees(model, act, ranges, c)
+      cls~actions~append(act)
+    end
+
+    /* what was said about the screen */
+    cls~layout = .array~new
+    do lf over model~firm("layout")
+      if lf~cls == cf~name then cls~layout~append(lf)
+    end
+
+    /* the values worked out from other values */
+    cls~computed = .array~new
+    do cf2 over model~firm("computed")
+      if cf2~cls \== cf~name then iterate
+      comp = .directory~new
+      comp~name = cf2~name
+      comp~parts = cf2~parts
+      comp~line = cf2~line
+      comp~text = cf2~plain
+      comp~places = 2
+      if ranges~hasIndex(cf2~name) then comp~places = ranges[cf2~name]~places
+      comp~round = "half up"
+      scaled = .false
+      do part over cf2~parts
+        if part~op == "times" | part~op == "divided by" | part~percent \== "" then scaled = .true
+      end
+      if scaled then do
+        if self~choice("rounding value" cf2~name "of" cf~name) == 2 then comp~round = "down"
+        self~point(c, "How is '"cf2~name"' of '"cf~name"' rounded to" comp~places "decimal places? Nobody said.", "rounding value" cf2~name "of" cf~name, .array~of("a half goes up", "always down"))
+      end
+      cls~computed~append(comp)
+      c~placed~append("line" cf2~line "('" || cf2~text || "'): '"cf2~name"' of '"cf~name"' is worked out each time it is read; it is not stored.")
+    end
+    cls~allComputed = .array~new
+    if cls~parent \== .nil then do comp over cls~parent~allComputed
+      cls~allComputed~append(comp)
+    end
+    do comp over cls~computed
+      cls~allComputed~append(comp)
+    end
+
+    /* all the fields, the ones of the thing it was made from first */
+    cls~allFields = .array~new
+    if cls~parent \== .nil then do f over cls~parent~allFields
+      cls~allFields~append(f)
+    end
+    do f over cls~fields
+      cls~allFields~append(f)
+    end
+
+    /* a kind: the actions that do more in it, or are held by a rule of its own */
+    if cls~parent \== .nil then self~kind(model, cls, ranges, types, summed, c)
+
+    /* dev18: what changes by itself in a thing of this class */
+    cls~autos = .array~new
+    if cls~parent \== .nil then do a over cls~parent~autos
+      cls~autos~append(a)
+    end
+    do af over model~firm("auto")
+      if af~cls \== "" & af~cls \== cls~name then iterate
+      hasField = .false
+      hasTarget = .false
+      do f over cls~fields
+        if f~name == af~field & f~type \== "text" then hasField = .true
+        if f~name == af~target & f~type \== "text" then hasTarget = .true
+      end
+      if cls~parent \== .nil then do f over cls~parent~allFields
+        if f~name == af~field & f~type \== "text" then hasField = .true
+        if f~name == af~target & f~type \== "text" then hasTarget = .true
+      end
+      if \(hasField & hasTarget) then iterate
+      af~placedIn = .true
+      if ranges~hasIndex(af~target) then do
+        lim = ranges[af~target]
+        if af~tvalue < lim~low | af~tvalue > lim~high then do
+          self~point(c, "Line" af~line":" af~tvalue "is outside the limits of the" af~target "(from" lim~low "to" lim~high"). The change is left out of the code.")
+          iterate
+        end
+      end
+      a = .directory~new
+      a~field = af~field
+      a~op = af~op
+      a~value = af~value
+      a~how = af~how
+      a~target = af~target
+      a~tvalue = af~tvalue
+      a~tword = af~tword
+      a~text = af~plain
+      a~line = af~line
+      cls~autos~append(a)
+      c~placed~append("line" af~line "('" || af~text || "') happens by itself in a" cls~name": when it is made, and after each action.")
+    end
+
+    /* a rule is stated once; it is checked in every action that could break it */
+    do act over cls~actions
+      self~recheck(model, cls, act, ranges, c)
+      act~autos = cls~autos
+    end
+
+    /* a rule that no action can break yet is still held, and said */
+    do r over model~firm("rule")
+      if r~cls \== cf~name then iterate
+      held = .false
+      do line over c~placed
+        if line~abbrev("line" r~line" ") then held = .true
+      end
+      if r~remember then do
+        if held then c~remembered~append("line" r~line "('"r~text"'): a rule of class '"cf~name"', checked where the list below says.")
+        else c~remembered~append("line" r~line "('"r~text"'): held, but no action can break it yet.")
+      end
+    end
+    c~classes~append(cls)
+  end
+
+  do t over model~firm("thing")
+    if built~hasIndex(t~cls) then do
+      th = .directory~new
+      th~name = t~name
+      th~cls = built[t~cls]
+      c~things~append(th)
+    end
+  end
+  do cls over c~classes
+    do act over cls~actions
+      do e over act~effects
+        if e~thing \== .nil then do
+          if e~thing \== "" then do
+            known = .false
+            do th over c~things
+              if th~name == e~thing then known = .true
+            end
+            if \known then self~point(c, "What is '"e~thing"'? Say '"e~thing "is a NAME.' It is used in '"act~name"' of '"cls~name"'.")
+          end
+        end
+      end
+    end
+  end
+
+  /* the lists: what is kept, what can be done to it, its order, its storage */
+  c~lists = .array~new
+  do lf over model~firm("list")
+    cls = self~classNamed(c, lf~cls)
+    if cls == .nil then iterate
+    lst = .directory~new
+    lst~cls = cls
+    lst~plural = lf~plural
+    lst~line = lf~line
+    lst~ops = .array~new
+    do of over model~firm("listop")
+      if of~cls == lf~cls & \lst~ops~hasItem(of~op) then lst~ops~append(of~op)
+    end
+    if lst~ops~items == 0 then do
+      lst~ops~append("add")
+      self~point(c, "What can be done to the list of" lf~plural"? Nothing was said; a" lf~cls "can be added, and no more.")
+    end
+    lst~order = ""
+    lst~orderField = ""
+    do of over model~firm("listorder")
+      if of~cls == lf~cls then do
+        lst~order = of~order
+        lst~orderField = of~field
+      end
+    end
+    if lst~order == "" then do
+      key = "list order" lf~cls
+      self~point(c, "In what order is the list of" lf~plural "shown? Nobody said.", key, .array~of("the oldest" lf~cls "first", "the newest" lf~cls "first"))
+      lst~order = "oldest"
+      if self~choice(key) == 2 then lst~order = "newest"
+    end
+    lst~kept = .false
+    said = .false
+    do of over model~firm("listkept")
+      if of~cls == lf~cls then said = .true
+    end
+    if said then lst~kept = .true
+    else do
+      key = "list kept" lf~cls
+      self~point(c, "Is the list of" lf~plural "kept when the program stops? Nobody said.", key, .array~of("no: it lasts while the program runs", "yes: it is kept"))
+      if self~choice(key) == 2 then lst~kept = .true
+    end
+    lst~shown = .false
+    do of over model~firm("listshown")
+      if of~cls == lf~cls then lst~shown = .true
+    end
+    lst~owner = .nil
+    lst~owners = .array~new
+    lst~newRules = .array~new
+    lst~ownerSets = .array~new
+    lst~totals = .array~new
+    lst~addActs = .array~new
+    lst~closeActs = .array~new
+    lst~closable = lst~ops~hasItem("close")
+    lst~hideClosed = .false
+    lst~openCounts = .array~new
+    lst~ownerTotals = .array~new
+    lst~tellsAdd = .array~new
+    lst~tellsDue = .array~new
+    lst~shows = .array~new
+    lst~only = .nil
+    do of over model~firm("listhideclosed")
+      if of~cls \== lf~cls then iterate
+      if lst~closable then lst~hideClosed = .true
+      else self~point(c, "Line" of~line": can a" lf~cls "be closed? Say 'I can close a" lf~cls "in the list.' first. The line is left out of the code.")
+    end
+    lst~fresh = .array~new
+    lst~due = .nil
+    lst~dueMark = .false
+    lst~dueShown = .false
+    lst~owned = .array~new
+    lst~counts = .array~new
+    lst~finds = .array~new
+    do of over model~firm("listfind")
+      if of~cls == lf~cls then lst~finds~append(of~field)
+    end
+    /* every "is marked when": a thing is marked when one of them holds.
+       (Before dev16 the last one said took the place of the others.) */
+    lst~mark = .nil
+    lst~marks = .array~new
+    do of over model~firm("listmark")
+      if of~cls == lf~cls then do
+        lst~marks~append(of)
+        if lst~mark == .nil then lst~mark = of
+      end
+    end
+    lst~says = .directory~new
+    do of over model~firm("listsay")
+      if of~cls == lf~cls then lst~says[of~op] = of~words
+    end
+    lst~stamp = .false
+    do of over model~firm("liststamp")
+      if of~cls == lf~cls then do
+        lst~stamp = .true
+        c~placed~append("line" of~line "('"of~text"') gives: a value 'added' that the list sets from the clock when a" lf~cls "is added; nobody gives it and a change leaves it.")
+      end
+    end
+    /* the actions that can be done to a thing of the list: those of its class
+       on one thing with one value or none */
+    lst~actions = .array~new
+    k = cls
+    do while k \== .nil
+      do act over k~actions
+        if act~composite | act~override == .true then iterate
+        if act~args~items > 1 then iterate
+        lst~actions~append(act)
+      end
+      k = k~parent
+    end
+    /* what a stored thing holds: every field that is a number or a text */
+    lst~columns = .array~new
+    lst~given = .array~new
+    lst~ok = .true
+    do f over cls~allFields
+      if f~ofCls \== .nil | f~type == "any" | f~type == "date" then do
+        lst~ok = .false
+        self~point(c, "The list of" lf~plural "cannot hold '"f~name"' yet: a stored value is a number or a text. The list is left out of the code.")
+        iterate
+      end
+      if f~type == "text" & f~maxLen == .nil then do
+        key = "text width" f~name
+        self~point(c, "How long can the text '"f~name"' be? Nobody said, and a stored text needs a width.", key, .array~of("from 0 to 50 letters"), .true)
+        f~minLen = 0
+        f~maxLen = 50
+      end
+      lst~columns~append(f)
+      if f~initial == .nil then lst~given~append(f)
+    end
+    /* rows for the tests: three that are accepted, one that changes a row, and
+       one that a rule refuses */
+    lst~rows = .array~new
+    do n = 1 to 4
+      row = .array~new
+      do f over lst~given
+        row~append(self~sample(f, n, ranges))
+      end
+      lst~rows~append(row)
+    end
+    lst~bad = .nil
+    lst~badText = ""
+    idx = 0
+    do f over lst~given
+      idx = idx + 1
+      if lst~bad \== .nil then iterate
+      wrong = ""
+      why = ""
+      if f~type == "text" then do
+        if f~maxLen \== .nil then do
+          wrong = "x"~copies(f~maxLen + 1)
+          why = "the" f~name "must be from" f~minLen "to" f~maxLen "letters"
+        end
+      end
+      else if ranges~hasIndex(f~name) then do
+        wrong = ranges[f~name]~high + 1
+        why = ranges[f~name]~text
+      end
+      if why \== "" then do
+        row = lst~rows[1]~copy
+        row[idx] = wrong
+        lst~bad = row
+        lst~badText = why
+      end
+    end
+    words = ""
+    do op over lst~ops
+      words = words op
+    end
+    store = "it lasts while the program runs"
+    if lst~kept then store = "it is kept: a database table, a file or records, by the language"
+    orderWords = "the" lst~order "first"
+    if lst~order == "field" then orderWords = "in the order of the" lst~orderField
+    c~placed~append("line" lf~line "('"lf~text"') gives: a list of" lf~plural "("words~strip")," orderWords";" store".")
+    if lst~ok then c~lists~append(lst)
+  end
+
+  choicesOf = .directory~new
+  do ch over model~firm("choices")
+    choicesOf[ch~name] = ch~options
+  end
+  c~choicesEarly = choicesOf
+  /* a thing of one list that belongs to a thing of another */
+  do bf over model~firm("belongs")
+    child = .nil
+    owner = .nil
+    do lst over c~lists
+      if lst~cls~name == bf~cls then child = lst
+      if lst~cls~name == bf~owner then owner = lst
+    end
+    if child == .nil | owner == .nil then iterate
+    /* dev18: a thing can belong to more than one other thing (a loan to a
+       tool and to a member).  The first one said is "the owner"; each one
+       is a number of its own in the thing.  Up to dev17 the second was a
+       point and was left out of the code. */
+    if child == owner then do
+      self~point(c, "Line" bf~line": a" bf~cls "cannot belong to a" bf~cls". It is left out of the code.")
+      iterate
+    end
+    if child~owners~hasItem(owner) then iterate
+    /* a ring (A belongs to B, B belongs to A) cannot be made: neither could be added first */
+    if owner~owners~hasItem(child) then do
+      self~point(c, "Line" bf~line": a" bf~owner "already belongs to a" bf~cls", so a" bf~cls "cannot belong to a" bf~owner". It is left out of the code.")
+      iterate
+    end
+    child~owners~append(owner)
+    if child~owner == .nil then child~owner = owner
+    owner~owned~append(child)
+    c~placed~append("line" bf~line "('" || bf~text || "') gives: a" bf~cls "is added with the number of its" bf~owner", which must be in its list; a" bf~owner "that still has" child~plural "cannot be removed.")
+    if bf~merged == .true then c~placed~append("line" bf~line": a" bf~cls "was also said to hold a" bf~owner". The held" bf~owner "and the owner are one thing; it is kept once, as the owner.")
+  end
+  /* dev18: what the other thing must be like before a new thing is added */
+  do nf over model~firm("newrule")
+    child = .nil
+    do lst over c~lists
+      if lst~cls~name == nf~cls then child = lst
+    end
+    if child == .nil then iterate
+    k = 0
+    at = 0
+    do own over child~owners
+      k = k + 1
+      if own~cls~name == nf~owner then at = k
+    end
+    if at == 0 then do
+      self~point(c, "Line" nf~line": a" nf~cls "does not belong to a" nf~owner". Say 'A" nf~cls "belongs to a" nf~owner".' first. The rule is left out of the code.")
+      iterate
+    end
+    held = .nil
+    do f over child~owners[at]~columns
+      if f~name == nf~field & f~type \== "text" then held = f
+    end
+    if held == .nil then do
+      self~point(c, "Line" nf~line": a" nf~owner "of the list has no number or choice called '"nf~field"'. The rule is left out of the code.")
+      iterate
+    end
+    r = .directory~new
+    r~slot = at
+    r~owner = child~owners[at]
+    r~field = nf~field
+    r~op = nf~op
+    r~value = nf~value
+    r~text = nf~plain
+    r~line = nf~line
+    child~newRules~append(r)
+    c~placed~append("line" nf~line "('" || nf~text || "') is checked when a" nf~cls "is added, on the" nf~owner "it is added to, before anything is kept.")
+  end
+  /* for the tests: a value of each read field that every rule accepts, and
+     for each rule a value that it refuses */
+  do lst over c~lists
+    do k = 1 to lst~owners~items
+      lst~ownerSets[k] = .directory~new
+    end
+    seen = .array~new
+    do r over lst~newRules
+      r~breaks = .nil
+      tries = self~valuesOf(c, ranges, r~field)
+      do v over tries
+        if \self~accepts(r, v) & r~breaks == .nil then r~breaks = v
+      end
+      key = r~slot r~field
+      if seen~hasItem(key) then iterate
+      seen~append(key)
+      good = .nil
+      do v over tries
+        fits = .true
+        do other over lst~newRules
+          if other~slot == r~slot & other~field == r~field then do
+            if \self~accepts(other, v) then fits = .false
+          end
+        end
+        if fits & good == .nil then good = v
+      end
+      if good == .nil then do
+        self~point(c, "Line" r~line": no" r~field "of a" r~owner~cls~name "fits every rule of a new" lst~cls~name", so no" lst~cls~name "can ever be added.")
+        lst~ok = .false
+      end
+      else lst~ownerSets[r~slot][r~field] = good
+    end
+  end
+  /* dev19: an add that acts on the thing it belongs to */
+  do wf over model~firm("addact")
+    child = .nil
+    do lst over c~lists
+      if lst~cls~name == wf~cls then child = lst
+    end
+    if child == .nil then iterate
+    if wf~on == "close" & \child~closable then do
+      self~point(c, "Line" wf~line": can a" wf~cls "be closed? Say 'I can close a" wf~cls "in the list.' first. The line is left out of the code.")
+      iterate
+    end
+    slot = 0
+    k = 0
+    do own over child~owners
+      k = k + 1
+      if own~cls~name == wf~owner then slot = k
+    end
+    if slot == 0 then do
+      self~point(c, "Line" wf~line": a" wf~cls "does not belong to a" wf~owner". Say 'A" wf~cls "belongs to a" wf~owner".' first. The line is left out of the code.")
+      iterate
+    end
+    owner = child~owners[slot]
+    act = .nil
+    do a over owner~actions
+      if a~name == wf~short | a~phrase == wf~short then act = a
+    end
+    if act == .nil then do
+      self~point(c, "Line" wf~line": a" wf~owner "has no action called '"wf~short"' that the list can do. The line is left out of the code.")
+      iterate
+    end
+    w = .directory~new
+    w~slot = slot
+    w~owner = owner
+    w~act = act
+    w~kind = "none"
+    w~value = ""
+    w~field = .nil
+    w~text = wf~plain
+    w~line = wf~line
+    if act~args~items == 0 then do
+      if wf~withKind \== "" then do
+        self~point(c, "Line" wf~line": '"act~name"' is given nothing, so 'with" wf~with"' is left out.")
+      end
+    end
+    else do
+      an = act~args[1]
+      if \an~isA(.String) then an = an~name
+      select
+        when wf~withKind == "number" then do
+          w~kind = "number"
+          w~value = wf~with
+        end
+        when wf~withKind == "field" then do
+          do g over child~given
+            if g~name == wf~with & g~type \== "text" then w~field = g
+          end
+          if w~field == .nil then do
+            self~point(c, "Line" wf~line": a" wf~cls "is not given a number called '"wf~with"'. The line is left out of the code.")
+            iterate
+          end
+          w~kind = "field"
+        end
+        otherwise do
+          one = .nil
+          if ranges~hasIndex(an) then do
+            if ranges[an]~low = ranges[an]~high then one = ranges[an]~low
+          end
+          if one == .nil then do
+            self~point(c, "Line" wf~line": '"act~name"' is given a" an". Say it: '... the" wf~owner "with NUMBER' or '... with the X'. The line is left out of the code.")
+            iterate
+          end
+          w~kind = "number"
+          w~value = one
+        end
+      end
+    end
+    if wf~on == "close" then do
+      child~closeActs~append(w)
+      c~placed~append("line" wf~line "('" || wf~text || "') gives: to close a" wf~cls "does '"act~name"' on its" wf~owner "first, with the rules of that action; when it is refused, the" wf~cls "stays open.")
+    end
+    else do
+      child~addActs~append(w)
+      c~placed~append("line" wf~line "('" || wf~text || "') gives: to add a" wf~cls "does '"act~name"' on its" wf~owner "first, with the rules of that action; when it is refused, no" wf~cls "is added.")
+    end
+    if \child~fresh~hasItem(slot) then child~fresh~append(slot)
+  end
+  /* the test adds to a new thing of the other list each time, as it stands
+     when it is made (with the values the rules of a new thing ask for).  If
+     the action refuses that, no derived test could add anything: a point. */
+  do lst over c~lists
+    do w over lst~addActs
+      do n = 1 to 4
+        state = self~startOf(w~owner~cls, ranges, .directory~new)
+        g = 0
+        do f over w~owner~given
+          g = g + 1
+          if f~type \== "text" then state[f~name] = w~owner~rows[1][g]
+        end
+        do name over lst~ownerSets[w~slot]~allIndexes
+          state[name] = lst~ownerSets[w~slot][name]
+        end
+        value = w~value
+        if w~kind == "field" then do
+          g = 0
+          do f over lst~given
+            g = g + 1
+            if f == w~field then value = lst~rows[n][g]
+          end
+        end
+        if w~kind == "none" then value = 1
+        if self~happens(w~act, state, value) & lst~ok then do
+          self~point(c, "Line" w~line": '"w~act~name"' refuses a new" w~owner~cls~name "(with" value"), so the derived tests could add no" lst~cls~name". Look at the rules of '"w~act~name"' and of a new" lst~cls~name". The list is left out of the code.")
+          lst~ok = .false
+        end
+        /* for the test: what the other thing holds after the first add, and
+           whether a second add to the same one is refused */
+        if n == 1 then do
+          w~expect = .directory~new
+          do e over w~act~effects
+            if e~thing \== .nil & e~thing \== "" then iterate
+            if state~hasIndex(e~field) then w~expect[e~field] = state[e~field]
+          end
+          w~twice = self~happens(w~act, state, value)
+        end
+      end
+    end
+  end
+  /* dev23: what the other thing holds after a thing was added and then
+     closed, and whether it can be added to again */
+  do lst over c~lists
+    do w over lst~closeActs
+      state = self~startOf(w~owner~cls, ranges, .directory~new)
+      g = 0
+      do f over w~owner~given
+        g = g + 1
+        if f~type \== "text" then state[f~name] = w~owner~rows[1][g]
+      end
+      do name over lst~ownerSets[w~slot]~allIndexes
+        state[name] = lst~ownerSets[w~slot][name]
+      end
+      do a over lst~addActs
+        if a~slot == w~slot then self~happens(a~act, state, self~actValue(lst, a))
+      end
+      if self~happens(w~act, state, self~actValue(lst, w)) & lst~ok then do
+        self~point(c, "Line" w~line": '"w~act~name"' is refused when a" lst~cls~name "that was just added is closed, so the derived tests could close none. Look at the rules of '"w~act~name"'. The list is left out of the code.")
+        lst~ok = .false
+      end
+      w~expect = .directory~new
+      do e over w~act~effects
+        if e~thing \== .nil & e~thing \== "" then iterate
+        if state~hasIndex(e~field) then w~expect[e~field] = state[e~field]
+      end
+      w~again = .true
+      do a over lst~addActs
+        if a~slot == w~slot then do
+          if self~happens(a~act, state, self~actValue(lst, a)) then w~again = .false
+        end
+      end
+    end
+  end
+  kept = .array~new
+  do lst over c~lists
+    if lst~ok then kept~append(lst)
+  end
+  c~lists = kept
+  /* dev20: the day a thing is due */
+  do df over model~firm("listdue")
+    do lst over c~lists
+      if lst~cls~name \== df~cls then iterate
+      d = .directory~new
+      d~how = df~how
+      d~text = df~text
+      d~line = df~line
+      d~field = .nil
+      d~days = 0
+      if df~how == "number" then do
+        if \df~days~datatype("W") | df~days < 0 then do
+          self~point(c, "Line" df~line": the days must be a whole number, 0 or more. The line is left out of the code.")
+          iterate
+        end
+        d~days = df~days
+        d~sample = df~days
+      end
+      else do
+        g = 0
+        do f over lst~columns
+          if f~name == df~field & f~type \== "text" then d~field = f
+        end
+        whole = .true
+        if ranges~hasIndex(df~field) then do
+          if ranges[df~field]~places > 0 | ranges[df~field]~low < 0 then whole = .false
+        end
+        if d~field == .nil | \whole then do
+          self~point(c, "Line" df~line": a" df~cls "of the list has no whole number, 0 or more, called '"df~field"'. The line is left out of the code.")
+          iterate
+        end
+        /* the value of the first row of the tests */
+        d~sample = d~field~initial
+        g = 0
+        do f over lst~given
+          g = g + 1
+          if f == d~field then d~sample = lst~rows[1][g]
+        end
+      end
+      if \lst~stamp then do
+        lst~stamp = .true
+        c~placed~append("line" df~line "('" || df~text || "') needs the day a" df~cls "was added: the list remembers the day and the time, though nobody said so.")
+      end
+      /* for the tests: the due day of a thing added on two days, one of them at the end of a year */
+      d~addedOn = .array~of("2027-01-02", "2027-12-31")
+      d~dueOn = .array~of(self~dayPlus("2027-01-02", d~sample), self~dayPlus("2027-12-31", d~sample))
+      d~after = self~dayPlus(d~dueOn[1], 1)
+      lst~due = d
+      c~placed~append("line" df~line "('" || df~text || "') gives: the day a" df~cls "is due, worked out from the day it was added each time it is read; it is not stored.")
+    end
+  end
+  do mf over model~firm("listduemark")
+    do lst over c~lists
+      if lst~cls~name \== mf~cls then iterate
+      if lst~due == .nil then self~point(c, "Line" mf~line": when is a" mf~cls "due? Say 'A" mf~cls "is due the X days after it was added.' first. The line is left out of the code.")
+      else do
+        lst~dueMark = .true
+        c~placed~append("line" mf~line "('" || mf~text || "') gives: a" mf~cls "stands out on the screen from the day after the day it is due.")
+      end
+    end
+  end
+  do sf over model~firm("listdueshown")
+    do lst over c~lists
+      if lst~cls~name \== sf~cls then iterate
+      if lst~due == .nil then self~point(c, "Line" sf~line": when is a" sf~cls "due? Say 'A" sf~cls "is due the X days after it was added.' first. The line is left out of the code.")
+      else lst~dueShown = .true
+    end
+  end
+  /* dev18: a total over a list */
+  do tf over model~firm("listtotal")
+    do lst over c~lists
+      if lst~cls~name \== tf~cls then iterate
+      held = .nil
+      do f over lst~columns
+        if f~name == tf~field & f~type \== "text" then held = f
+      end
+      if held == .nil | choicesOf~hasIndex(tf~field) then do
+        self~point(c, "Line" tf~line": a" tf~cls "of the list has no number called '"tf~field"' to add up. The total is left out of the code.")
+        iterate
+      end
+      tot = .directory~new
+      tot~field = held
+      tot~places = 0
+      if ranges~hasIndex(tf~field) then tot~places = ranges[tf~field]~places
+      tot~line = tf~line
+      tot~text = tf~text
+      given = .false
+      do g over lst~given
+        if g == held then given = .true
+      end
+      tot~given = given
+      lst~totals~append(tot)
+      c~placed~append("line" tf~line "('" || tf~text || "') gives: the total of the" tf~field "of every" tf~cls "of the list; the screen shows it.")
+    end
+  end
+  /* dev25: the outside is told; after the due day of a list is known */
+  do kind over .array~of("listtelladd", "listtelldue")
+    do hf over model~firm(kind)
+      do lst over c~lists
+        if lst~cls~name \== hf~cls then iterate
+        h = .directory~new
+        h~hook = hf~short
+        h~line = hf~line
+        h~text = hf~text
+        if kind == "listtelladd" then do
+          if \lst~ops~hasItem("add") then do
+            self~point(c, "Line" hf~line": can a" hf~cls "be added? Say 'I can add a" hf~cls "to the list.' first. The line is left out of the code.")
+            iterate
+          end
+          lst~tellsAdd~append(h)
+          c~placed~append("line" hf~line "('" || hf~text || "') gives: after a" hf~cls "is added, the outside is told '"hf~short"'; nothing is sent until a routine is given.")
+        end
+        else do
+          if lst~due == .nil then do
+            self~point(c, "Line" hf~line": when is a" hf~cls "due? Say 'A" hf~cls "is due the X days after it was added.' first. The line is left out of the code.")
+            iterate
+          end
+          lst~tellsDue~append(h)
+          c~placed~append("line" hf~line "('" || hf~text || "') gives: tell_overdue() tells the outside '"hf~short"' once for each overdue" hf~cls"; nothing is sent until a routine is given.")
+        end
+      end
+    end
+  end
+  /* dev24: a total for each owner, and a list shown by a value */
+  do tf over model~firm("listownertotal")
+    do lst over c~lists
+      if lst~cls~name \== tf~owner then iterate
+      do kid over lst~owned
+        if kid~cls~name \== tf~cls then iterate
+        held = .nil
+        do f over kid~columns
+          if f~name == tf~field & f~type \== "text" then held = f
+        end
+        if held == .nil | choicesOf~hasIndex(tf~field) then do
+          self~point(c, "Line" tf~line": a" tf~cls "of the list has no number called '"tf~field"' to add up. The total is left out of the code.")
+          iterate
+        end
+        tot = .directory~new
+        tot~kid = kid
+        tot~field = held
+        tot~places = 0
+        if ranges~hasIndex(tf~field) then tot~places = ranges[tf~field]~places
+        tot~line = tf~line
+        tot~text = tf~text
+        lst~ownerTotals~append(tot)
+        c~placed~append("line" tf~line "('" || tf~text || "') gives: the total of the" tf~field "of the" kid~plural "of each" tf~owner"; the screen shows it beside the" tf~owner".")
+      end
+    end
+  end
+  do kind over .array~of("listonly", "listshow")
+    do wf over model~firm(kind)
+      do lst over c~lists
+        if lst~cls~name \== wf~cls then iterate
+        held = .nil
+        do f over lst~columns
+          if f~name == wf~field & f~type \== "text" then held = f
+        end
+        if held == .nil then do
+          self~point(c, "Line" wf~line": a" wf~cls "of the list has no number or choice called '"wf~field"'. The line is left out of the code.")
+          iterate
+        end
+        w = .directory~new
+        w~field = held
+        w~value = wf~value
+        w~word = wf~tword
+        w~line = wf~line
+        w~text = wf~text
+        if kind == "listshow" then lst~shows~append(w)
+        else if lst~only \== .nil then do
+          self~point(c, "Line" wf~line": the screen already shows only the" lst~plural "where the" lst~only~field~name "is" lst~only~word". This line is left out of the code.")
+          iterate
+        end
+        else lst~only = w
+        c~placed~append("line" wf~line "('" || wf~text || "') gives: the list can be asked for the" lst~plural "where the" wf~field "is" wf~tword".")
+      end
+    end
+  end
+  do cf over model~firm("listopencount")
+    do lst over c~lists
+      if lst~cls~name \== cf~owner then iterate
+      do kid over lst~owned
+        if kid~cls~name \== cf~cls then iterate
+        if kid~closable then lst~openCounts~append(kid)
+        else self~point(c, "Line" cf~line": can a" cf~cls "be closed? Say 'I can close a" cf~cls "in the list.' first. The line is left out of the code.")
+      end
+    end
+  end
+  do cf over model~firm("listcount")
+    do lst over c~lists
+      if lst~cls~name \== cf~owner then iterate
+      do kid over lst~owned
+        if kid~cls~name == cf~cls then lst~counts~append(kid)
+      end
+    end
+  end
+
+  /* the tests, when every class and named thing is known */
+  do cls over c~classes
+    feed = .false
+    do act over cls~actions
+      if act~fee \== .nil then feed = .true
+    end
+    /* the fixed plan is kept only for a class with an action on two things,
+       which running the facts does not do yet.  It makes a thing with 0 for
+       every given value, and a value whose limits do not hold 0 (a weight from
+       0.5 to 15) then refuses to be made. */
+    both = .false
+    do act over cls~actions
+      if act~composite then both = .true
+    end
+    if cls~parent == .nil & \feed & both then self~plan(cls, c~tests)
+    else do
+      /* every test of a kind comes from running the facts. The fixed plan that
+         was here (planKind) took for granted that a new thing accepts its first
+         action, which a kind with a rule of its own may refuse. */
+      self~planRun(cls, c, ranges)
+    end
+  end
+  c~valuesPackage = firstPackage
+  do f over model~facts
+    if f~status == "tentative" | f~wasIdea == .true then self~point(c, "Line" f~line "is an idea: '" || f~text || "'.", "idea line" f~line, .array~of("keep it: it goes into the code", "leave it out of the code"))
+  end
+  /* two of them can stand on one line: each is a point of its own */
+  seenAt = .directory~new
+  do d over model~cannot
+    key = "cannot line" d~line
+    if seenAt~hasIndex(d~line) then do
+      seenAt[d~line] = seenAt[d~line] + 1
+      key = key "number" seenAt[d~line]
+    end
+    else seenAt[d~line] = 1
+    self~point(c, "Line" d~line "could not be said, and it is not in the code: '" || d~text || "'.", key, .array~of("leave it out of the code"), .true)
+  end
+  /* choices: a whole number with a word for each value */
+  c~choices = .directory~new
+  do ch over model~firm("choices")
+    c~choices[ch~name] = ch~options
+    words = ""
+    do n = 1 to ch~options~items
+      words = words n "=" ch~options[n]","
+    end
+    c~placed~append("line" ch~line "('" || ch~text || "') gives: a whole number," words~strip("T", ",")"; the limit, the check and the field on a screen come from it.")
+  end
+  c~aliases = model~aliases
+  c~usesState = (model~firm("staterule")~items > 0)
+  do af over model~firm("auto")
+    if af~placedIn == .true then c~usesState = .true
+    else self~point(c, "Line" af~line": no class holds both a number or choice called '"af~field"' and one called '"af~target"'. The change is left out of the code.")
+  end
+  do a over model~firm("action")
+    do e over a~effects
+      if e~dir == "set" then c~usesState = .true
+    end
+  end
+  /* remarks: statements that are read and derived, and that guard nothing or
+     say a thing twice.  They change no code and open no point. */
+  /* (made with the tests: a test plan may add a remark) */
+  do r over model~firm("rule")
+    if r~bound \== "" then iterate
+    want = "down"
+    if r~dir == "over" then want = "up"
+    moved = .false
+    do a over model~firm("action")
+      do e over a~effects
+        if e~field == r~field & (e~dir == want | e~dir == "set") then moved = .true
+      end
+    end
+    if \moved then c~remarks~append("line" r~line "('" || r~text || "'): no action makes the" r~field "go" want", so this rule can never refuse anything.")
+  end
+  do r over model~firm("argrule")
+    if \ranges~hasIndex(r~arg) then iterate
+    if ranges[r~arg]~low > r~least then c~remarks~append("line" r~line "('" || r~text || "'): the limits of the" r~arg "(from" ranges[r~arg]~low "to" ranges[r~arg]~high") already say so.")
+  end
+  c~ranges = ranges
+  c~types = types
+  /* where the plan stands, in the Intention Service's words */
+  c~status = "CONFIRM"
+  do pt over c~points
+    if \pt~settled then c~status = "CLARIFY"
+  end
+  if c~status == "CONFIRM" & model~confirm == "YES" then c~status = "READY"
+  c~picture = .array~new
+  do cls over c~classes
+    c~picture~append(self~answer("what does a" cls~name "hold", c))
+    do comp over cls~computed
+      c~picture~append("In a" cls~name", '"comp~name"' is" self~formulaText(comp)", rounded to" comp~places "decimal places ("comp~round"). It is worked out each time it is read.")
+    end
+    do act over cls~actions
+      if act~override \== .true & cls~parent \== .nil & act~line \== .nil then do
+        if self~findAction(cls~parent, act~line) \== .nil then iterate
+      end
+      c~picture~append(self~describe(act, cls))
+    end
+  end
+  do lst over c~lists
+    words = ""
+    sep = ""
+    do op over lst~ops
+      words = words || sep || op
+      sep = ", "
+    end
+    store = "It lasts while the program runs."
+    if lst~kept then store = "It is kept when the program stops."
+    orderWords = "The" lst~order lst~cls~name "comes first."
+    if lst~order == "field" then orderWords = "It is in the order of the" lst~orderField"."
+    c~picture~append("There is a list of" lst~plural". I can:" words"." orderWords store)
+    if lst~stamp then c~picture~append("Each" lst~cls~name "of the list remembers the day and the time it was added.")
+    do own over lst~owners
+      c~picture~append("Each" lst~cls~name "belongs to one" own~cls~name "of the list of" own~plural". A" own~cls~name "that still has" lst~plural "cannot be removed.")
+    end
+    do r over lst~newRules
+      c~picture~append("A" lst~cls~name "is added only when this holds of its" r~owner~cls~name":" r~text~substr(r~text~pos(" the ") + 1)".")
+    end
+    do w over lst~addActs
+      c~picture~append("To add a" lst~cls~name "does '"w~act~name"' on its" w~owner~cls~name "first; when that is refused, no" lst~cls~name "is added.")
+    end
+    if lst~closable then do
+      c~picture~append("A closed" lst~cls~name "stays in the list, with the day and the time it was closed. It cannot be changed, closed again or acted on.")
+      do own over lst~owners
+        c~picture~append("A" own~cls~name "can be closed only when all its" lst~plural "are closed, where a" own~cls~name "can be closed.")
+      end
+    end
+    do own over lst~owners
+      if own~closable then c~picture~append("No" lst~cls~name "is added to a closed" own~cls~name".")
+    end
+    do w over lst~closeActs
+      c~picture~append("To close a" lst~cls~name "does '"w~act~name"' on its" w~owner~cls~name "first; when that is refused, it stays open.")
+    end
+    if lst~hideClosed then c~picture~append("The screen does not show a closed" lst~cls~name".")
+    if lst~due \== .nil then do
+      days = lst~due~days
+      if lst~due~how == "field" then days = "as many days as its" lst~due~field~name
+      else days = days "days"
+      line = "A" lst~cls~name "is due" days "after the day it was added."
+      if lst~dueMark then line = line "It is marked on the screen from the day after that."
+      if lst~dueShown then line = line "The screen shows the day."
+      c~picture~append(line)
+    end
+    do tot over lst~totals
+      c~picture~append("The screen shows the total of the" tot~field~name "of all the" lst~plural".")
+    end
+    do field over lst~finds
+      c~picture~append("I can find a" lst~cls~name "by a part of its" field".")
+    end
+    do tot over lst~ownerTotals
+      c~picture~append("The screen shows, beside each" lst~cls~name", the total of the" tot~field~name "of its" tot~kid~plural".")
+    end
+    if lst~only \== .nil then c~picture~append("The screen shows only the" lst~plural "where the" lst~only~field~name "is" lst~only~word".")
+    do h over lst~tellsAdd
+      c~picture~append("After a" lst~cls~name "is added the outside is told '"h~hook"'.")
+    end
+    do h over lst~tellsDue
+      c~picture~append("When a" lst~cls~name "is overdue the outside is told '"h~hook"', once for each day it was due.")
+    end
+    do w over lst~shows
+      c~picture~append("I can show the" lst~plural "where the" w~field~name "is" w~word".")
+    end
+    if lst~mark \== .nil then c~picture~append("A" lst~cls~name "is marked on the screen when the" lst~mark~field "is" lst~mark~op~changestr("is", "")~strip lst~mark~value".")
+    do op over lst~says~allIndexes~sort
+      c~picture~append("After I" op "a" lst~cls~name "the screen says '" || lst~says[op] || "'.")
+    end
+    do act over lst~actions
+      c~picture~append("I can '" || act~name || "' a" lst~cls~name "that is in the list; the list keeps what it changed.")
+    end
+  end
+  /* what follows from the statements: for each word of a choice, what can
+     and cannot be done.  Nobody said these lines; they are worked out by
+     running the facts, so an author can see a rule that is missing. */
+  c~follows = self~consequences(c, ranges)
+  do line over c~follows
+    c~picture~append(line)
+  end
+  c~answers = .array~new
+  do d over model~doubts
+    c~answers~append("line" d~line "('" || d~text || "'):" self~answer(d~asks, c))
+  end
+  return c
+
+/* ---- what follows, and the check of an answer against a brief */
+
+/* the actions on one thing of a class and its kinds' parents */
+::method actionsOf
+  use arg cls
+  out = .array~new
+  do k over self~chain(cls)
+    do act over k~actions
+      if act~composite | act~override == .true | act~args~items > 1 then iterate
+      plain = .true
+      do e over act~effects
+        if e~thing \== .nil then do
+          if e~thing \== "" then plain = .false
+        end
+      end
+      if plain then out~append(act)
+    end
+  end
+  return out
+
+/* .true when some thing of the class, with the fixed values, lets the action
+   be done.  Every other value with limits is tried low, middle and high, and
+   the value the action is given is tried over its limits. */
+::method canDo
+  use arg cls, act, fixed, ranges
+  start = self~startOf(cls, ranges, .directory~new)
+  vary = .array~new
+  do name over start~allIndexes~sort
+    if fixed~hasIndex(name) then iterate
+    if ranges~hasIndex(name) & vary~items < 5 then vary~append(name)
+  end
+  values = .array~of(1)
+  if act~args~items == 1 then do
+    an = act~args[1]
+    if \an~isA(.String) then an = an~name
+    if ranges~hasIndex(an) then do
+      lim = ranges[an]
+      values = .array~of(lim~low, min(lim~high, lim~low + 1), (lim~low + lim~high) % 2, lim~high)
+    end
+  end
+  /* the values each other value is tried with.  A whole number with few
+     values is tried with every one of them: with low, middle and high only,
+     a strike count from 0 to 3 was never 2, and "a third strike when the
+     count is 2" was said to be impossible (dev15, dev16). */
+  tries = .array~new
+  combos = 1
+  do name over vary
+    lim = ranges[name]
+    list = .array~new
+    if lim~places == 0 & lim~high - lim~low <= 10 & combos * (lim~high - lim~low + 1) <= 4000 then do
+      do v = lim~low to lim~high
+        list~append(v)
+      end
+    end
+    else do
+      list~append(lim~low)
+      list~append((lim~low + lim~high) % 2)
+      list~append(lim~high)
+    end
+    tries~append(list)
+    combos = combos * list~items
+  end
+  do n = 0 to combos - 1
+    state = .directory~new
+    do key over start~allIndexes
+      state[key] = start[key]
+    end
+    do key over fixed~allIndexes
+      state[key] = fixed[key]
+    end
+    rest = n
+    do k = 1 to vary~items
+      list = tries[k]
+      state[vary[k]] = list[rest // list~items + 1]
+      rest = rest % list~items
+    end
+    do value over values
+      trial = .directory~new
+      do key over state~allIndexes
+        trial[key] = state[key]
+      end
+      if \self~happens(act, trial, value) then return .true
+    end
+  end
+  return .false
+
+::method consequences
+  use arg c, ranges
+  out = .array~new
+  do cls over c~classes
+    acts = self~actionsOf(cls)
+    if acts~items == 0 then iterate
+    do f over cls~allFields
+      if \c~choices~hasIndex(f~name) then iterate
+      words = c~choices[f~name]
+      do n = 1 to words~items
+        fixed = .directory~new
+        fixed[f~name] = n
+        can = ""
+        cannot = ""
+        do act over acts
+          if self~canDo(cls, act, fixed, ranges) then can = can", "act~phrase
+          else cannot = cannot", "act~phrase
+        end
+        if can == "" then can = ", nothing"
+        if cannot == "" then cannot = ", nothing"
+        out~append("It follows: when the" f~name "of a" cls~name "is" words[n]", I can:" can~substr(3)". I cannot:" cannot~substr(3)".")
+      end
+    end
+  end
+  return out
+
+/* the action of a class that a word of a brief means: its short name, its
+   phrase, or the first word of its phrase */
+::method actionMeant
+  use arg cls, word
+  do act over self~actionsOf(cls)
+    if act~name == word~translate("_", " ") | act~phrase == word then return act
+  end
+  do act over self~actionsOf(cls)
+    if act~phrase~word(1) == word~word(1) then return act
+  end
+  return .nil
+
+/* the value of a class that has the word among its choices: field and number */
+::method wordMeant
+  use arg c, cls, word
+  do f over cls~allFields
+    if \c~choices~hasIndex(f~name) then iterate
+    at = c~choices[f~name]~index(word)
+    if at \== .nil then return .array~of(f~name, at)
+  end
+  return .nil
+
+/* Checks of a brief.  The owner of a brief writes what must be true of any
+   answer, in sentences; each is run against the facts of the answer.
+     A new NAME is WORD.
+     When a NAME is WORD I can SHORT it.
+     When a NAME is WORD I cannot SHORT it.
+     When the X of a NAME is over | under N I cannot SHORT it.    (or: I can)
+     There is a list of NAMES.       The list of NAMES is kept.
+     I can add | change | remove a NAME.      I cannot remove a NAME.
+     A NAME belongs to a OTHER.
+   The result of each: met, NOT MET, or cannot be checked (with the reason). */
+::method brief
+  use arg c, ranges, lines
+  out = .array~new
+  met = 0
+  all = 0
+  lineNo = 0
+  /* dev22: the words of the answer are read first, from anywhere in the file:
+     By "out" I mean "on loan". */
+  words = .directory~new
+  do raw over lines
+    s = raw~strip~lower~strip("T", ".")~space
+    if \s~abbrev('by "') then iterate
+    parse var s 'by "' mine '" i mean "' theirs '"' rest
+    mine = mine~space
+    if mine == "" | theirs~space == "" | rest \== "" then iterate
+    words[mine] = theirs~space
+  end
+  used = .set~new
+  do raw over lines
+    lineNo = lineNo + 1
+    text = raw~strip
+    if text == "" | text~abbrev("--") then iterate
+    s = text~lower~strip("T", ".")~space
+    if s~abbrev('by "') then do
+      parse var s 'by "' mine '" i mean "' theirs '"' rest
+      if mine~space \== "" & theirs~space \== "" & rest == "" then iterate
+      all = all + 1
+      out~append("BRIEF check" lineNo": cannot be checked (a word line is: By "'"'"a"'"'" I mean "'"'"b"'"'".) -" text)
+      iterate
+    end
+    all = all + 1
+    s = self~inTheirWords(s, words, used)
+    verdict = self~briefOne(c, ranges, s)
+    if verdict == "met" then met = met + 1
+    out~append("BRIEF check" lineNo":" verdict "-" text)
+  end
+  do mine over words~allIndexes
+    if \used~hasIndex(mine) then out~append("BRIEF note: the word" "'"mine"'" "is in no check")
+  end
+  out~append("BRIEF:" met "of" all "checks met")
+  c~briefMet = met
+  c~briefAll = all
+  return out
+
+/* dev22: a check with the brief's words, said in the answer's words.  One
+   pass from the left, the longest phrase first, and what is put in is not
+   read again: "in repair" may become "repair" while "repair" becomes
+   "send for repair". */
+::method inTheirWords
+  use arg s, words, used
+  if words~items == 0 then return s
+  out = ""
+  i = 1
+  n = s~words
+  do while i <= n
+    best = ""
+    len = 0
+    do mine over words~allIndexes
+      k = mine~words
+      if k > len & i + k - 1 <= n then
+        if s~subword(i, k) == mine then do
+          best = mine
+          len = k
+        end
+    end
+    if len == 0 then do
+      out = out s~word(i)
+      i = i + 1
+    end
+    else do
+      out = out words[best]
+      used~put(best)
+      i = i + len
+    end
+  end
+  return out~strip
+
+/* dev23: the value an action of an add or a close is given, for the first row */
+::method actValue
+  use arg lst, w
+  if w~kind == "none" then return 1
+  if w~kind == "field" then do
+    g = 0
+    do f over lst~given
+      g = g + 1
+      if f == w~field then return lst~rows[1][g]
+    end
+  end
+  return w~value
+
+::method listOf
+  use arg c, name
+  do lst over c~lists
+    if lst~cls~name == name | lst~plural == name then return lst
+  end
+  return .nil
+
+::method briefOne
+  use arg c, ranges, s
+  /* dev21: a name that is kept under a name of its own for a class */
+  if c~aliases \== .nil then do key over c~aliases~allIndexes
+    parse var key cn "." nm
+    do q over .array~of("of the", "of a", "of an", "of its")
+      s = (s" ")~changeStr(" "nm q cn" ", " "c~aliases[key] q cn" ")~strip
+    end
+  end
+  /* lists */
+  if s~abbrev("there is a list of ") then do
+    if self~listOf(c, s~substr(20)) == .nil then return "NOT MET (no such list)"
+    return "met"
+  end
+  parse var s "the list of " many " is kept"
+  if many \== "" then do
+    lst = self~listOf(c, many)
+    if lst == .nil then return "NOT MET (no such list)"
+    if lst~kept then return "met"
+    return "NOT MET (the list is not kept)"
+  end
+  /* dev23: a closed NAME cannot be changed */
+  parse var s "a closed " name " cannot be changed"
+  if name \== "" & s~right(18) == " cannot be changed" then do
+    lst = self~listOf(c, name~strip)
+    if lst == .nil then return "NOT MET (no list of '"name~strip"')"
+    if lst~closable then return "met"
+    return "NOT MET (a" name~strip "cannot be closed)"
+  end
+  do verb over .array~of("add", "change", "remove", "close")
+    do art over .array~of("a", "an")
+      if s == "i can" verb art s~subword(5) | s == "i cannot" verb art s~subword(5) then do
+        lst = self~listOf(c, s~subword(5))
+        if lst == .nil then return "NOT MET (no list of '"s~subword(5)"')"
+        has = lst~ops~hasItem(verb)
+        if s~word(2) == "can" then do
+          if has then return "met"
+          return "NOT MET (the list has no '"verb"')"
+        end
+        if has then return "NOT MET (the list has '"verb"')"
+        return "met"
+      end
+    end
+  end
+  if s~pos(" belongs to ") > 0 then do
+    parse var s . child " belongs to " . owner
+    lst = self~listOf(c, child~strip)
+    if lst == .nil then return "NOT MET (no list of '"child~strip"')"
+    if lst~owner == .nil then return "NOT MET (it belongs to nothing)"
+    names = ""
+    do own over lst~owners
+      if own~cls~name == owner~strip then return "met"
+      names = names "a" own~cls~name "and"
+    end
+    return "NOT MET (it belongs to" names~strip~left(names~strip~length - 4)")"
+  end
+  /* dev25 */
+  if s~abbrev("when ") & s~pos(" i tell the outside ") > 0 then do
+    parse var s "when " head " i tell the outside " hook
+    onAdd = head~word(2) == "add"
+    if onAdd then name = head~subword(4)
+    else name = head~subword(2, max(0, head~words - 3))
+    lst = self~listOf(c, name~strip)
+    if lst == .nil then return "NOT MET (no list of '"name~strip"')"
+    if onAdd then told = lst~tellsAdd
+    else told = lst~tellsDue
+    do h over told
+      if h~hook == hook~strip then return "met"
+    end
+    return "NOT MET (no sentence tells the outside '"hook~strip"' then)"
+  end
+  /* dev24 */
+  if s~abbrev("the screen shows the total of the ") & s~right(4) == " has" then do
+    parse var s "the screen shows the total of the " field " of " rest
+    rest = rest~strip
+    if rest~abbrev("the ") then rest = rest~substr(5)~strip
+    n = rest~words
+    if n < 4 then return "NOT MET (not a shape I know)"
+    lst = self~listOf(c, rest~word(n - 1))
+    if lst == .nil then return "NOT MET (no list of '"rest~word(n - 1)"')"
+    do tot over lst~ownerTotals
+      if tot~field~name == field~strip & (tot~kid~plural == rest~subword(1, n - 3) | tot~kid~cls~name == rest~subword(1, n - 3)) then return "met"
+    end
+    return "NOT MET (no total of the" field~strip "beside each" lst~cls~name")"
+  end
+  if s~abbrev("the screen shows only the ") | s~abbrev("i can show the ") then do
+    if s~abbrev("i can show the ") then parse var s "i can show the " many " where the " field " is " word
+    else parse var s "the screen shows only the " many " where the " field " is " word
+    lst = self~listOf(c, many~strip)
+    if lst == .nil then return "NOT MET (no list of '"many~strip"')"
+    if s~abbrev("i can show the ") then do
+      do w over lst~shows
+        if w~field~name == field~strip & w~word == word~strip then return "met"
+      end
+    end
+    else if lst~only \== .nil then do
+      if lst~only~field~name == field~strip & lst~only~word == word~strip then return "met"
+    end
+    return "NOT MET (the list of" lst~plural "does not show by the" field~strip word~strip")"
+  end
+  /* dev18: the screen shows the total of the X of the NAMES */
+  if s~abbrev("the screen shows the total of the ") then do
+    parse var s "the screen shows the total of the " field " of " many
+    many = many~strip
+    if many~abbrev("all ") then many = many~substr(5)~strip
+    if many~abbrev("the ") then many = many~substr(5)~strip
+    lst = self~listOf(c, many)
+    if lst == .nil then return "NOT MET (no list of '"many"')"
+    do tot over lst~totals
+      if tot~field~name == field~strip then return "met"
+    end
+    return "NOT MET (the list of" lst~plural "has no total of the" field~strip")"
+  end
+  /* dev20: a NAME is due | a NAME is marked when it is overdue */
+  if s~word(1) == "a" | s~word(1) == "an" then do
+    if s~subword(3) == "is due" | s~subword(3) == "is marked when it is overdue" | s~subword(3) == "is marked on the screen when it is overdue" then do
+      lst = self~listOf(c, s~word(2))
+      if lst == .nil then return "NOT MET (no list of '"s~word(2)"')"
+      if lst~due == .nil then return "NOT MET (nobody said when a" s~word(2) "is due)"
+      if s~subword(3) == "is due" | lst~dueMark then return "met"
+      return "NOT MET (a" s~word(2) "that is overdue is not marked)"
+    end
+  end
+  /* dev19: when I add a NAME its OTHER becomes WORD */
+  /* dev23: when I close a NAME its OTHER becomes WORD */
+  parse var s "when i close " . name " its " other " becomes " word
+  if word \== "" then do
+    lst = self~listOf(c, name~strip)
+    if lst == .nil then return "NOT MET (no list of '"name~strip"')"
+    slot = 0
+    k = 0
+    do own over lst~owners
+      k = k + 1
+      if own~cls~name == other~strip then slot = k
+    end
+    if slot == 0 then return "NOT MET (a" name~strip "does not belong to a" other~strip")"
+    to = self~wordMeant(c, lst~owners[slot]~cls, word~strip)
+    if to == .nil then return "cannot be checked (no choice has the word '"word~strip"')"
+    if lst~closeActs~items == 0 then return "NOT MET (closing a" name~strip "does nothing to its" other~strip")"
+    state = self~startOf(lst~owners[slot]~cls, ranges, .directory~new)
+    do key over lst~ownerSets[slot]~allIndexes
+      state[key] = lst~ownerSets[slot][key]
+    end
+    do w over lst~addActs
+      if w~slot == slot then self~happens(w~act, state, self~actValue(lst, w))
+    end
+    do w over lst~closeActs
+      if w~slot == slot then self~happens(w~act, state, self~actValue(lst, w))
+    end
+    if state[to[1]] = to[2] then return "met"
+    return "NOT MET (the" to[1] "of the" other~strip "does not become" word~strip")"
+  end
+  parse var s "when i add " . name " its " other " becomes " word
+  if word \== "" then do
+    lst = self~listOf(c, name~strip)
+    if lst == .nil then return "NOT MET (no list of '"name~strip"')"
+    slot = 0
+    k = 0
+    do own over lst~owners
+      k = k + 1
+      if own~cls~name == other~strip then slot = k
+    end
+    if slot == 0 then return "NOT MET (a" name~strip "does not belong to a" other~strip")"
+    to = self~wordMeant(c, lst~owners[slot]~cls, word~strip)
+    if to == .nil then return "cannot be checked (no choice has the word '"word~strip"')"
+    state = self~startOf(lst~owners[slot]~cls, ranges, .directory~new)
+    do key over lst~ownerSets[slot]~allIndexes
+      state[key] = lst~ownerSets[slot][key]
+    end
+    do w over lst~addActs
+      if w~slot \== slot then iterate
+      value = w~value
+      if w~kind == "none" then value = 1
+      if w~kind == "field" then do
+        g = 0
+        do f over lst~given
+          g = g + 1
+          if f == w~field then value = lst~rows[1][g]
+        end
+      end
+      self~happens(w~act, state, value)
+    end
+    if state[to[1]] = to[2] then return "met"
+    return "NOT MET (the" to[1] "of the" other~strip "does not become" word~strip")"
+  end
+  /* dev18: a new NAME is refused when the X of its OTHER is WORD | is over N | is under N */
+  parse var s "a new " name " is refused when the " field " of its " other " is " how
+  if how \== "" then do
+    lst = self~listOf(c, name~strip)
+    if lst == .nil then return "NOT MET (no list of '"name~strip"')"
+    slot = 0
+    k = 0
+    do own over lst~owners
+      k = k + 1
+      if own~cls~name == other~strip then slot = k
+    end
+    if slot == 0 then return "NOT MET (a" name~strip "does not belong to a" other~strip")"
+    field = field~strip
+    how = how~strip
+    select
+      when how~word(1) == "over" & how~word(2)~datatype("N") then value = how~word(2) + 1
+      when how~word(1) == "under" & how~word(2)~datatype("N") then value = how~word(2) - 1
+      when how~datatype("N") then value = how
+      otherwise do
+        at = self~wordMeant(c, lst~owners[slot]~cls, how)
+        if at == .nil then return "cannot be checked (no choice has the word '"how"')"
+        if at[1] \== field then return "cannot be checked ('"how"' is a word of the" at[1]", not of the" field")"
+        value = at[2]
+      end
+    end
+    do r over lst~newRules
+      if r~slot == slot & r~field == field then do
+        if \self~accepts(r, value) then return "met"
+      end
+    end
+    /* dev19: or the action that an add does on the other thing refuses it */
+    do w over lst~addActs
+      if w~slot \== slot then iterate
+      state = self~startOf(w~owner~cls, ranges, .directory~new)
+      do key over lst~ownerSets[slot]~allIndexes
+        state[key] = lst~ownerSets[slot][key]
+      end
+      if \state~hasIndex(field) then iterate
+      state[field] = value
+      given = w~value
+      if w~kind == "none" then given = 1
+      if w~kind == "field" then do
+        g = 0
+        do f over lst~given
+          g = g + 1
+          if f == w~field then given = lst~rows[1][g]
+        end
+      end
+      if self~happens(w~act, state, given) then return "met"
+    end
+    return "NOT MET (a" name~strip "is added then)"
+  end
+  /* dev18: when the X of a NAME is N the NAME is WORD: a change by itself */
+  if s~abbrev("when the ") & s~pos(" i can ") == 0 & s~pos(" i cannot ") == 0 then do
+    parse var s "when the " field " of " . name " is " rest
+    at = rest~lastPos(" is ")
+    if name \== "" & at > 0 then do
+      value = rest~left(at - 1)~strip
+      word = rest~substr(at + 4)~strip
+      if value~wordPos("the") > 0 then value = value~subword(1, value~wordPos("the") - 1)
+      cls = self~classNamed(c, name~strip)
+      if cls == .nil then return "cannot be checked (no class '"name~strip"')"
+      to = self~wordMeant(c, cls, word)
+      if to == .nil then return "cannot be checked (no choice has the word '"word"')"
+      field = field~strip
+      op = "is"
+      if value~word(1) == "over" | value~word(1) == "under" then do
+        op = value~word(1)
+        value = value~subword(2)
+      end
+      if \value~datatype("N") then do
+        from = self~wordMeant(c, cls, value)
+        if from == .nil then return "cannot be checked (I need a number or a choice word after 'is')"
+        value = from[2]
+      end
+      if op == "over" then value = value + 1
+      if op == "under" then value = value - 1
+      state = self~startOf(cls, ranges, .directory~new)
+      if \state~hasIndex(field) then return "cannot be checked (a" cls~name "has no number or choice called '"field"')"
+      state[field] = value
+      self~settle(cls~autos, state)
+      if state[to[1]] = to[2] then return "met"
+      return "NOT MET (the" to[1] "does not become" word "by itself)"
+    end
+  end
+  /* a new NAME is WORD */
+  parse var s "a new " name " is " word
+  if word \== "" then do
+    cls = self~classNamed(c, name~strip)
+    if cls == .nil then return "cannot be checked (no class '"name~strip"')"
+    at = self~wordMeant(c, cls, word~strip)
+    if at == .nil then return "cannot be checked (no choice has the word '"word~strip"')"
+    start = self~startOf(cls, ranges, .directory~new)
+    if start~hasIndex(at[1]) then do
+      if start[at[1]] = at[2] then return "met"
+    end
+    return "NOT MET (a new" cls~name "does not start with that)"
+  end
+  /* when ... i can | cannot SHORT it */
+  if s~abbrev("when ") then do
+    may = .true
+    parse var s "when " cond " i can " short " it"
+    if short == "" then do
+      may = .false
+      parse var s "when " cond " i cannot " short " it"
+    end
+    if short == "" then return "cannot be checked (I do not know this check)"
+    fixed = .directory~new
+    cond = cond~strip
+    if cond~abbrev("the ") then do
+      parse var cond "the " field " of " . name " is " how limit
+      limit = limit~strip
+      cls = self~classNamed(c, name~strip)
+      if cls == .nil then return "cannot be checked (no class '"name~strip"')"
+      if \ranges~hasIndex(field) | \limit~datatype("N") then return "cannot be checked (no value '"field"' with limits)"
+      if how == "over" then fixed[field] = min(ranges[field]~high, limit + 1)
+      else if how == "under" then fixed[field] = max(ranges[field]~low, limit - 1)
+      else return "cannot be checked (I know 'is over' and 'is under')"
+    end
+    else do
+      parse var cond . name " is " word
+      cls = self~classNamed(c, name~strip)
+      if cls == .nil then return "cannot be checked (no class '"name~strip"')"
+      at = self~wordMeant(c, cls, word~strip)
+      if at == .nil then return "cannot be checked (no choice has the word '"word~strip"')"
+      fixed[at[1]] = at[2]
+    end
+    act = self~actionMeant(cls, short~strip)
+    if act == .nil then return "cannot be checked (no action '"short~strip"')"
+    can = self~canDo(cls, act, fixed, ranges)
+    if can == may then return "met"
+    if may then return "NOT MET ('"act~name"' is refused then)"
+    return "NOT MET ('"act~name"' is allowed then)"
+  end
+  return "cannot be checked (I do not know this check)"
+
+/* a value for row N of a test that the limits of the field accept */
+::method sample
+  use arg f, n, ranges
+  if f~type == "text" then do
+    value = f~name n
+    low = 0
+    high = 50
+    if f~maxLen \== .nil then do
+      low = f~minLen
+      high = f~maxLen
+    end
+    if value~length > high then value = n~left(high, "a")
+    if value~length < low then value = value~left(low, "a")
+    return value
+  end
+  if ranges~hasIndex(f~name) then do
+    v = ranges[f~name]
+    value = v~low + n
+    if value > v~high then value = v~high
+    return value
+  end
+  return n
+
+/* ---- values worked out from other values */
+
+/* the formula in words, with brackets that show the order */
+::method formulaText
+  use arg comp
+  out = ""
+  do part over comp~parts
+    one = ""
+    if part~kind == "number" then one = part~value
+    else do
+      one = "the" part~name
+      if part~via \== "" then one = one "of the" part~via
+    end
+    if part~percent \== "" then one = part~percent "percent of" one
+    if part~op == "" then out = one
+    else out = "("out part~op one")"
+  end
+  return out
+
+/* the value of one operand in a state, or .nil when the state does not hold it */
+::method operandValue
+  use arg part, state, cls
+  numeric digits 20
+  if part~kind == "number" then value = part~value
+  else do
+    key = part~name
+    if part~via \== "" then key = part~name "of the" part~via
+    if state~hasIndex(key) then value = state[key]
+    else do
+      value = .nil
+      do comp over cls~allComputed
+        if comp~name == part~name & part~via == "" then value = self~evaluate(comp, state, cls)
+      end
+      if value == .nil then return .nil
+    end
+  end
+  if part~percent \== "" then value = value * part~percent / 100
+  return value
+
+/* the value of a worked-out value in a state, or .nil */
+::method evaluate
+  use arg comp, state, cls
+  numeric digits 20
+  total = 0
+  do part over comp~parts
+    value = self~operandValue(part, state, cls)
+    if value == .nil then return .nil
+    select
+      when part~op == "" then total = value
+      when part~op == "plus" then total = total + value
+      when part~op == "minus" then total = total - value
+      when part~op == "times" then total = total * value
+      otherwise do
+        if value = 0 then return .nil
+        total = total / value
+      end
+    end
+  end
+  if comp~round == "down" then return total~trunc(comp~places)
+  return total~format(, comp~places)
+
+/* ---- the clarify step */
+
+/* the choice the reply gave for a point: 1 when there is no reply */
+::method choice
+  use arg key
+  if \self~settled~hasIndex(key) then return 1
+  reply = self~settled[key]
+  if reply~datatype("W") then return reply
+  return 1
+
+/* one open point: a question, numbered choices, and the reply when there is one.
+   Choice 1 is always what the engine does when nobody replies. */
+::method point
+  use arg c, text, key = "", choices = .nil, statementToo = .false
+  if key == "" then do
+    key = text
+    choices = .array~of("accept this")
+    statementToo = .true
+  end
+  pt = .directory~new
+  pt~key = key
+  pt~text = text
+  pt~choices = choices
+  pt~statementToo = statementToo
+  pt~settled = .false
+  pt~reply = ""
+  pt~why = ""
+  if self~settled~hasIndex(key) then do
+    reply = self~settled[key]
+    pt~reply = reply
+    if reply~left(1) == "?" then do
+      pt~reply = reply~substr(2)
+      pt~why = "it is not the number of a choice, and not a statement in a known shape"
+    end
+    else if reply~datatype("W") then do
+      if reply >= 1 & reply <= choices~items then pt~settled = .true
+      else pt~why = "there is no choice" reply
+    end
+    else if statementToo then pt~settled = .true
+    else pt~why = "the reply must be the number of a choice"
+  end
+  c~points~append(pt)
+  c~open~append(text)
+
+/* ---- answers to doubts, from the facts */
+::method classNamed
+  use arg c, name
+  name = name~strip
+  do lead over .array~of("a ", "an ", "the ")
+    if name~abbrev(lead) then name = name~substr(lead~length + 1)
+  end
+  do cls over c~classes
+    if cls~name == name then return cls
+  end
+  return .nil
+
+/* the action a name means in a class: its short name, with or without the s of the plural */
+::method actionOf
+  use arg cls, name
+  name = name~strip
+  do lead over .array~of("a ", "an ", "the ")
+    if name~abbrev(lead) then name = name~substr(lead~length + 1)
+  end
+  do k over self~chain(cls)
+    do act over k~actions
+      known = act~name~translate(" ", "_")
+      if known == name | known"s" == name then return act
+    end
+  end
+  return .nil
+
+::method answer
+  use arg asks, c
+  can = "I can answer: 'Does a NAME permit ACTIONS?', 'What does a ACTION do in a NAME?', 'What does a NAME hold?'"
+  /* does a NAME permit ACTIONS */
+  parse var asks "does " who " permit " what
+  if what \== "" then do
+    cls = self~classNamed(c, who)
+    if cls == .nil then return "I do not know the class '"who"'."
+    act = self~actionOf(cls, what)
+    if act == .nil then return "No. A" cls~name "has no action called '"what"'."
+    if act~forbidden \== .nil then return "No. Line" act~forbidden~line "says: '" || act~forbidden~text || "'."
+    return "Yes."
+  end
+  /* what does a NAME hold */
+  who = ""
+  if asks~right(5) == " hold" then parse var asks "what does " who " hold"
+  if who \== "" then do
+    cls = self~classNamed(c, who)
+    if cls == .nil then return "I do not know the class '"who"'."
+    out = "A" cls~name "holds:"
+    sep = ""
+    do f over cls~allFields
+      out = out || sep f~name "("f~type
+      if f~initial \== .nil then out = out", starts at" f~initial
+      else out = out", given when it is made"
+      out = out")"
+      sep = ","
+    end
+    return out"."
+  end
+  /* what does a ACTION do [in a NAME] */
+  parse var asks "what does " what " do" rest
+  if what \== "" then do
+    parse var rest " in " who
+    found = .nil
+    cls = .nil
+    if who \== "" then do
+      cls = self~classNamed(c, who)
+      if cls == .nil then return "I do not know the class '"who"'."
+      found = self~actionOf(cls, what)
+    end
+    else do k over c~classes
+      if found == .nil then do
+        found = self~actionOf(k, what)
+        if found \== .nil then cls = k
+      end
+    end
+    if found == .nil then return "I do not know the action '"what"'."
+    return self~describe(found, cls)
+  end
+  return "I cannot answer this." can
+
+/* one action in words: what it changes, in order, and every rule it is checked against */
+::method describe
+  use arg act, cls
+  if act~forbidden \== .nil then return "In a" cls~name", '"act~name~translate(" ", "_")"' is always refused. Line" act~forbidden~line "says: '" || act~forbidden~text || "'."
+  out = "In a" cls~name", '"act~name~translate(" ", "_")"'"
+  if act~composite then return out "is an action on two things."
+  sep = ":"
+  do e over act~effects
+    by = e~arg
+    if e~arg == "due" then by = act~cond~operand "(only on a day before the" act~cond~date")"
+    if e~arg == "fee" then by = "fee from its table of fees"
+    if e~thing \== .nil & e~thing \== "" then out = out || sep "the" e~field "of" e~thing "goes up by the" by
+    else if e~dir == "set" then out = out || sep "the" e~field "becomes" e~word
+    else out = out || sep "the" e~field "goes" e~dir "by the" by
+    sep = ";"
+  end
+  out = out"."
+  if act~checks~items > 0 then do
+    out = out "It is refused when a rule would be broken:"
+    sep = ""
+    do chk over act~checks
+      out = out || sep chk~text
+      sep = ";"
+    end
+    out = out"."
+  end
+  return out
+
+/* the table of fees of an action: the action takes the fee as well, and pays it on */
+::method fees
+  use arg model, act, ranges, c
+  bands = .array~new
+  do f over model~firm("fee")
+    if f~action == act~line then bands~append(f)
+  end
+  if bands~items == 0 then return
+  field = ""
+  do e over act~effects
+    if field == "" & e~dir == "down" then field = e~field
+  end
+  if field == "" | act~args~items == 0 then do
+    self~point(c, "The fee of '"act~name"' is not in the code: the action takes nothing from a value.")
+    return
+  end
+  fee = .directory~new
+  fee~arg = act~args[1]~name
+  fee~field = field
+  fee~places = 2
+  if ranges~hasIndex(field) then fee~places = ranges[field]~places
+  fee~bands = .array~new
+  edge = 0
+  do while bands~items > 0
+    next = .nil
+    do b over bands
+      if b~from = edge then next = b
+    end
+    if next == .nil then leave
+    bands~removeItem(next)
+    band = .directory~new
+    band~from = next~from
+    band~fixed = next~fixed
+    band~rate = next~percent / 100
+    fee~bands~append(band)
+    c~placed~append("line" next~line "('" || next~text || "') is in the fee of '"act~name"'.")
+    if next~upTo == "" then leave
+    edge = next~upTo
+  end
+  fee~to = ""
+  do f over model~firm("feeto")
+    if f~action == act~line then fee~to = f~thing
+  end
+  act~fee = fee
+  e = .directory~new
+  e~field = field
+  e~dir = "down"
+  e~arg = "fee"
+  e~isField = .false
+  e~thing = ""
+  act~effects~append(e)
+  if fee~to \== "" then do
+    e = .directory~new
+    e~field = field
+    e~dir = "up"
+    e~arg = "fee"
+    e~isField = .false
+    e~thing = fee~to
+    act~effects~append(e)
+  end
+  else self~point(c, "Who gets the fee of '"act~name"'? Nobody said; it is taken and paid to nobody.")
+  fee~round = "half up"
+  if self~choice("rounding" act~name) == 2 then fee~round = "down"
+  self~point(c, "How is the fee of '"act~name"' rounded to" fee~places "decimal places? Nobody said.", "rounding" act~name, .array~of("a half goes up: 1.655 is 1.66", "always down: 1.655 is 1.65"))
+
+/* the fee for a value, from the table */
+::method feeOf
+  use arg fee, value
+  chosen = fee~bands[1]
+  do band over fee~bands
+    if value >= band~from then chosen = band
+  end
+  if fee~round == "down" then return (chosen~fixed + value * chosen~rate)~trunc(fee~places)
+  return (chosen~fixed + value * chosen~rate)~format(, fee~places)
+
+/* the class and the classes it was made from, nearest first */
+::method chain
+  use arg cls
+  out = .array~new
+  do while cls \== .nil
+    out~append(cls)
+    cls = cls~parent
+  end
+  return out
+
+::method findAction
+  use arg cls, line
+  do k over self~chain(cls)
+    do act over k~actions
+      if act~line == line then return act
+    end
+  end
+  return .nil
+
+/* the actions of a kind that are written again: they do more in it, a rule
+   of the kind holds them, or the kind does not permit them */
+::method kind
+  use arg model, cls, ranges, types, summed, c
+  lines = .array~new
+  own = .array~new
+  do act over cls~actions
+    own~append(act~line)
+  end
+  do x over model~firm("extra")
+    if x~cls == cls~name then do
+      if \lines~hasItem(x~action) then lines~append(x~action)
+    end
+  end
+  do x over model~firm("forbid")
+    if x~cls == cls~name then do
+      if \lines~hasItem(x~action) then lines~append(x~action)
+    end
+  end
+  do r over model~firm("rule")
+    if r~cls \== cls~name then iterate
+    do k over self~chain(cls~parent)
+      do from over k~actions
+        if from~composite then iterate
+        do e over from~effects
+          if e~field == r~field then do
+            if \lines~hasItem(from~line) then lines~append(from~line)
+          end
+        end
+      end
+    end
+  end
+  do line over lines
+    if own~hasItem(line) then iterate
+    from = self~findAction(cls~parent, line)
+    if from == .nil then iterate
+    act = .directory~new
+    act~name = from~name
+    act~phrase = from~phrase
+    act~line = from~line
+    act~composite = .false
+    act~override = .true
+    act~args = from~args
+    act~fee = from~fee
+    act~steps = .array~new
+    act~effects = .array~new
+    act~checks = .array~new
+    do x over model~firm("forbid")
+      if x~cls == cls~name & x~action == line then do
+        act~forbidden = x
+        c~placed~append("line" x~line "('" || x~text || "'): '"act~name"' of '"cls~name"' is always refused.")
+      end
+    end
+    if act~forbidden == .nil then do
+      do e over from~effects
+        act~effects~append(e)
+      end
+      do x over model~firm("extra")
+        if x~cls \== cls~name | x~action \== line then iterate
+        e = .directory~new
+        e~field = x~field
+        e~dir = x~dir
+        e~arg = x~operand
+        e~isField = .true
+        e~thing = x~thing
+        /* only before a date: the action works out what is due, then takes that */
+        if x~when \== .nil & x~when \== "" then do
+          if act~cond == .nil then do
+            act~cond = .directory~new
+            act~cond~date = x~when
+            act~cond~operand = x~operand
+            act~cond~given = (self~choice("day" act~name "of" cls~name) == 2)
+            self~point(c, "What day is it in '"act~name"' of '"cls~name"'? Nobody said. A date is kept as a number, year month day: 20270630.", "day" act~name "of" cls~name, .array~of("the day of the clock, unless the caller gives a day", "the caller must always give the day"))
+            if types[x~when] \== "date" then self~point(c, "Is '" || x~when || "' a date? Nobody said so; it is compared as one.")
+          end
+          if act~cond~date == x~when & act~cond~operand == x~operand then do
+            e~arg = "due"
+            e~isField = .false
+            e~cond = .true
+          end
+          else self~point(c, "line" x~line || ": one action can have one 'before the DATE' value; this one is taken every day.")
+        end
+        e~via = ""
+        e~line = x~line
+        act~effects~append(e)
+        c~placed~append("line" x~line "('" || x~text || "') is in '"act~name"' of '"cls~name"'.")
+      end
+    end
+    cls~actions~append(act)
+  end
+
+/* all the checks of one action, from the facts */
+::method recheck
+  use arg model, cls, act, ranges, c
+  checks = .array~new
+  act~checks = checks
+  if act~composite then do
+    do r over model~firm("argrule")
+      do arg1 over act~args
+        if arg1~name == r~arg then checks~append(self~check("least", r, cls, act, c))
+      end
+    end
+    return
+  end
+  if act~forbidden \== .nil then do
+    chk = .directory~new
+    chk~kind = "never"
+    chk~text = act~forbidden~plain
+    chk~line = act~forbidden~line
+    checks~append(chk)
+    return
+  end
+  do r over model~firm("argrule")
+    do arg1 over act~args
+      if arg1~name == r~arg then checks~append(self~check("least", r, cls, act, c))
+    end
+  end
+  do arg1 over act~args
+    if ranges~hasIndex(arg1~name) then do
+      v = ranges[arg1~name]
+      chk = .directory~new
+      chk~kind = "argrange"
+      chk~arg = arg1~name
+      chk~low = v~low
+      chk~high = v~high
+      chk~text = v~text
+      chk~line = v~line
+      checks~append(chk)
+      checks~append(self~placesCheck(arg1~name, v))
+      c~placed~append("line" v~line "('" || v~said || "') is checked in '"act~name"' of '"cls~name"'.")
+    end
+  end
+  do r over model~firm("actrule")
+    if r~action \== act~line then iterate
+    chk = .directory~new
+    chk~kind = "argfield"
+    chk~arg = r~arg
+    chk~field = r~field
+    chk~text = r~plain
+    chk~line = r~line
+    checks~append(chk)
+    c~placed~append("line" r~line "('" || r~text || "') is checked in '"act~name"' of '"cls~name"'.")
+  end
+  fields = .array~new
+  do e over act~effects
+    if e~dir == "set" then iterate
+    if e~thing \== .nil then do
+      if e~thing \== "" then iterate
+    end
+    if \fields~hasItem(e~field"."e~dir) then fields~append(e~field"."e~dir)
+  end
+  do key over fields
+    parse var key field "." dir
+    terms = .array~new
+    do e over act~effects
+    if e~dir == "set" then iterate
+      if e~thing \== .nil then do
+        if e~thing \== "" then iterate
+      end
+      if e~field == field & e~dir == dir then do
+        t = .directory~new
+        t~name = e~arg
+        t~isField = (e~isField == .true)
+        terms~append(t)
+      end
+    end
+    if ranges~hasIndex(field) then do
+      v = ranges[field]
+      chk = .directory~new
+      chk~kind = "limit"
+      chk~field = field
+      chk~dir = dir
+      chk~terms = terms
+      chk~arg = terms[1]~name
+      chk~limit = v~high
+      if dir == "down" then chk~limit = v~low
+      chk~text = v~text
+      chk~line = v~line
+      checks~append(chk)
+      c~placed~append("line" v~line "('" || v~said || "') is checked in '"act~name"' of '"cls~name"'.")
+    end
+    do k over self~chain(cls)
+      do r over model~firm("rule")
+        if r~cls \== k~name | r~field \== field then iterate
+        if (r~dir == "under" & dir == "down") | (r~dir == "over" & dir == "up") then do
+          chk = .directory~new
+          chk~field = field
+          chk~terms = terms
+          chk~arg = terms[1]~name
+          chk~text = r~plain
+          chk~line = r~line
+          if r~number \== .nil then do
+            chk~kind = "limit"
+            chk~dir = dir
+            chk~limit = r~number
+          end
+          else do
+            chk~kind = "bound"
+            chk~dir = r~dir
+            chk~bound = r~bound
+            /* "the X of the OTHER": the X of the thing that backs this one */
+            if r~bound~pos(" of the ") > 0 then do
+              parse value r~bound with far " of the " via
+              holder = .nil
+              do kk over self~chain(cls)
+                do f over kk~fields
+                  if f~name == via & f~ofCls \== .nil then holder = f
+                end
+              end
+              if holder == .nil then self~point(c, "Line" r~line": what is '"via"' in '"r~bound"'? Say 'A" cls~name "is backed by a" via".' first.")
+              else do
+                chk~via = via
+                chk~far = far
+              end
+            end
+          end
+          checks~append(chk)
+          c~placed~append("line" r~line "('" || r~text || "') is checked in '"act~name"' of '"cls~name"'.")
+        end
+      end
+    end
+  end
+
+  /* what the thing must be like before the action */
+  do r over model~firm("staterule")
+    if r~action \== act~line then iterate
+    chk = .directory~new
+    chk~kind = "state"
+    chk~field = r~field
+    chk~op = r~op
+    chk~value = r~value
+    chk~text = r~plain
+    chk~line = r~line
+    chk~terms = .array~new
+    checks~append(chk)
+    c~placed~append("line" r~line "('" || r~text || "') is checked in '"act~name"' of '"cls~name"', before anything changes.")
+  end
+
+/* dev28: "with N decimal places" is a rule too: a value with more is refused */
+::method placesCheck
+  use arg name, v
+  chk = .directory~new
+  chk~kind = "places"
+  chk~arg = name
+  chk~places = v~places
+  unit = "places"
+  if v~places == 1 then unit = "place"
+  chk~text = "the" name "must be a number with at most" v~places "decimal" unit
+  chk~line = v~line
+  return chk
+
+::method check
+  use arg kind, r, cls, act, c
+  chk = .directory~new
+  chk~kind = kind
+  chk~arg = r~arg
+  chk~least = r~least
+  chk~text = r~plain
+  chk~line = r~line
+  c~placed~append("line" r~line "('" || r~text || "') is checked in '"act~name"' of '"cls~name"'.")
+  return chk
+
+/* what the facts say one call does: .true when it is refused; else the state is changed */
+::method happens
+  use arg act, state, value, world = .nil, today = 0
+  fee = 0
+  due = 0
+  if act~cond \== .nil then do
+    if today < state[act~cond~date] then due = state[act~cond~operand]
+  end
+  if act~fee \== .nil then fee = self~feeOf(act~fee, value)
+  do chk over act~checks
+    select
+      when chk~kind == "never" then return .true
+      when chk~kind == "least" then do
+        if value <= chk~least then return .true
+      end
+      when chk~kind == "argrange" then do
+        if value < chk~low | value > chk~high then return .true
+      end
+      when chk~kind == "places" then do
+        if value~trunc(chk~places) \= value then return .true
+      end
+      when chk~kind == "argfield" then do
+        if value > state[chk~field] then return .true
+      end
+      when chk~kind == "state" then do
+        if \state~hasIndex(chk~field) then iterate
+        now = state[chk~field]
+        if chk~op == "is" & now \= chk~value then return .true
+        if chk~op == "not" & now = chk~value then return .true
+        if chk~op == "over" & now > chk~value then return .true
+        if chk~op == "under" & now < chk~value then return .true
+      end
+      otherwise do
+        total = 0
+        do t over chk~terms
+          if t~isField then total = total + state[t~name]
+          else if t~name == "fee" then total = total + fee
+          else if t~name == "due" then total = total + due
+          else total = total + value
+        end
+        most = chk~limit
+        if chk~kind == "bound" then most = state[chk~bound]
+        if chk~dir == "down" | chk~dir == "under" then do
+          if state[chk~field] - total < most then return .true
+        end
+        else if state[chk~field] + total > most then return .true
+      end
+    end
+  end
+  /* another thing first: if it refuses, nothing here has changed */
+  do e over act~effects
+    if e~thing == .nil | e~thing == "" then iterate
+    if world == .nil then iterate
+    if \world~hasIndex(e~thing) then iterate
+    operand = value
+    if e~isField == .true then operand = state[e~arg]
+    else if e~arg == "fee" then operand = fee
+    else if e~arg == "due" then operand = due
+    /* nothing due: nothing is paid */
+    if e~cond == .true & operand = 0 then iterate
+    other = world[e~thing]
+    if self~happens(other~via, other~state, operand) then return .true
+  end
+  do e over act~effects
+    if e~thing \== .nil & e~thing \== "" then iterate
+    operand = value
+    if e~isField == .true then operand = state[e~arg]
+    else if e~arg == "fee" then operand = fee
+    else if e~arg == "due" then operand = due
+    if e~dir == "set" then state[e~field] = e~value
+    else if e~dir == "down" then state[e~field] = state[e~field] - operand
+    else state[e~field] = state[e~field] + operand
+  end
+  if act~autos \== .nil then self~settle(act~autos, state)
+  return .false
+
+/* dev18: what changes by itself, in the order it was said; once more for
+   each change, so that one change can set off the next */
+::method settle
+  use arg autos, state
+  fired = .false
+  do autos~items
+    moved = .false
+    do a over autos
+      if \state~hasIndex(a~field) | \state~hasIndex(a~target) then iterate
+      now = state[a~field]
+      hit = (a~op == "is" & now = a~value) | (a~op == "over" & now > a~value) | (a~op == "under" & now < a~value)
+      if hit & state[a~target] \= a~tvalue then do
+        state[a~target] = a~tvalue
+        moved = .true
+        fired = .true
+      end
+    end
+    if \moved then leave
+  end
+  return fired
+
+/* dev20: a day (2027-01-02) and a number of days later, by the calendar */
+::method dayPlus
+  use arg day, days
+  return .DateTime~fromIsoDate(day"T00:00:00.000000")~addDays(days)~isoDate~left(10)
+
+/* .true when the value passes a rule of a new thing */
+::method accepts
+  use arg r, v
+  if r~op == "is" then return v = r~value
+  if r~op == "not" then return v \= r~value
+  if r~op == "over" then return v <= r~value
+  return v >= r~value
+
+/* the values a number or choice can take, for a test: each one when they
+   are few, else the ends and their neighbours */
+::method valuesOf
+  use arg c, ranges, name
+  out = .array~new
+  if c~choicesEarly~hasIndex(name) then do
+    do n = 1 to c~choicesEarly[name]~items
+      out~append(n)
+    end
+    return out
+  end
+  if ranges~hasIndex(name) then do
+    lim = ranges[name]
+    if lim~high - lim~low <= 50 then do v = lim~low to lim~high
+      out~append(v)
+    end
+    else do v over .array~of(lim~low, lim~low + 1, (lim~low + lim~high) % 2, lim~high - 1, lim~high)
+      out~append(v)
+    end
+    return out
+  end
+  do v = 0 to 10
+    out~append(v)
+  end
+  return out
+
+/* the starting state of a thing of a class, and the values a test gives it */
+::method startOf
+  use arg cls, ranges, givens
+  state = .directory~new
+  do f over cls~allFields
+    if f~initial \== .nil then state[f~name] = f~initial
+    else if f~type == "date" then do
+      state[f~name] = 20270701
+      givens[f~name] = 20270701
+    end
+    else if f~ofCls \== .nil then do
+      /* the thing that backs this one: its values, under "X of the NAME" */
+      inner = .directory~new
+      far = self~startOf(f~ofCls, ranges, inner)
+      /* a test value of its own (-60, where the holder's values are -100), so a
+         test shows which of the two limits refused */
+      do key over far~allIndexes
+        value = far[key]
+        if inner~hasIndex(key) & value = -100 then value = -60
+        state[key "of the" f~name] = value
+        if inner~hasIndex(key) then givens[key "of the" f~name] = value
+      end
+    end
+    else if f~type \== "text" & f~type \== "any" then do
+      value = 0
+      if ranges~hasIndex(f~name) then do
+        v = ranges[f~name]
+        if v~low <= -100 & v~high >= -100 then value = -100
+        else if v~low > 0 | v~high < 0 then value = v~low
+      end
+      state[f~name] = value
+      givens[f~name] = value
+    end
+  end
+  if cls~autos \== .nil then self~settle(cls~autos, state)
+  return state
+
+/* tests of a kind, by running the facts: every action it has, with small
+   values, a zero and a value that is too large */
+::method planRun
+  use arg cls, c, ranges
+  givens = .directory~new
+  state = self~startOf(cls, ranges, givens)
+  /* the named things an action here can change, each with the action that adds to it */
+  world = .directory~new
+  do th over c~things
+    do k over self~chain(th~cls)
+      do via over k~actions
+        if world~hasIndex(th~name) | via~composite | via~override == .true | via~fee \== .nil then iterate
+        if via~effects~items == 1 & via~args~items == 1 then do
+          if via~effects[1]~dir == "up" then do
+            other = .directory~new
+            other~via = via
+            other~state = self~startOf(th~cls, ranges, .directory~new)
+            /* a named thing is made with 0 for each number, as the emitters make it */
+            do f over th~cls~allFields
+              if f~initial == .nil & other~state~hasIndex(f~name) then other~state[f~name] = 0
+            end
+            world[th~name] = other
+          end
+        end
+      end
+    end
+  end
+  acts = .array~new
+  seen = .array~new
+  do k over self~chain(cls)
+    do act over k~actions
+      if act~composite | act~args~items > 1 | seen~hasItem(act~line) then iterate
+      seen~append(act~line)
+      plain = .true
+      do e over act~effects
+        if e~thing \== .nil then do
+          if e~thing \== "" then do
+            if \world~hasIndex(e~thing) then plain = .false
+            iterate
+          end
+        end
+        if \state~hasIndex(e~field) then plain = .false
+        if e~isField == .true then do
+          if \state~hasIndex(e~arg) then plain = .false
+        end
+      end
+      do chk over act~checks
+        if chk~kind == "argfield" | chk~kind == "bound" then do
+          look = chk~field
+          if chk~kind == "bound" then look = chk~bound
+          if \state~hasIndex(look) then plain = .false
+        end
+      end
+      if act~cond \== .nil then do
+        if \state~hasIndex(act~cond~date) | \state~hasIndex(act~cond~operand) then plain = .false
+      end
+      if plain then acts~append(act)
+    end
+  end
+  if acts~items == 0 then return
+  self~planAutos(cls, c, ranges, acts)
+  first = self~step("new", "a", cls)
+  first~givens = givens
+  c~tests~append(first)
+  turn = 0
+  do value over .array~of(40, 70, 0, 25, 150.5)
+    turn = turn + 1
+    do act over acts
+      /* the five values are far apart, and a small limit refuses them all (a
+         food from 1 to 10 refused 40, 70, 0, 25 and 150.5, so the test saw only
+         refusals).  On turns 1 and 4 a value outside the limits of what the
+         action is given is replaced by one inside them. */
+      given = value
+      if act~args~items == 1 then do
+        an = act~args[1]
+        if \an~isA(.String) then an = an~name
+        if ranges~hasIndex(an) then do
+          lim = ranges[an]
+          if (turn == 1 | turn == 4) & (given > lim~high | given < lim~low) then given = min(lim~high, lim~low + turn - 1)
+          /* dev27: a value inside the limits has the places the statements give.
+             150.5 litres of "0 decimal places" is not a value to test as done:
+             a display field of RPG III cannot even take it. */
+          if given >= lim~low & given <= lim~high then given = given~trunc(lim~places)
+        end
+      end
+      /* an action with a date: two turns the day before it, then on the day itself */
+      today = .nil
+      if act~cond \== .nil then do
+        today = state[act~cond~date]
+        if turn <= 2 then today = 20270630
+      end
+      paid = .nil
+      do e over act~effects
+        if e~thing \== .nil & e~thing \== "" then paid = e
+      end
+      thingBefore = 0
+      if paid \== .nil then do
+        thingBefore = world[paid~thing]~state[paid~field]
+        paid~amount = 0
+        c~tests~append(self~thingStep("thingBefore", cls, paid))
+      end
+      /* what the thing held before the action: a case for a rules engine */
+      before = .directory~new
+      do key over state~allIndexes
+        before[key] = state[key]
+      end
+      if today == .nil then refused = self~happens(act, state, given, world)
+      else refused = self~happens(act, state, given, world, today)
+      if refused then c~tests~append(self~step("refused", "a", cls, act, given))
+      else c~tests~append(self~step("call", "a", cls, act, given))
+      c~tests~lastItem~today = today
+      c~tests~lastItem~held = before
+      after = .directory~new
+      do key over state~allIndexes
+        after[key] = state[key]
+      end
+      c~tests~lastItem~holds = after
+      if paid \== .nil then do
+        paid~amount = world[paid~thing]~state[paid~field] - thingBefore
+        c~tests~append(self~thingStep("thingDelta", cls, paid))
+      end
+      touched = .array~new
+      do e over act~effects
+        if \touched~hasItem(e~field) then touched~append(e~field)
+      end
+      if act~effects~items == 0 then do f over cls~allFields
+        if state~hasIndex(f~name) & f~initial \== .nil & touched~items == 0 then touched~append(f~name)
+      end
+      do field over touched
+        c~tests~append(self~step("expect", "a", cls, .nil, state[field], field))
+      end
+      /* each value that is worked out is read after each action */
+      if \refused then do comp over cls~allComputed
+        value = self~evaluate(comp, state, cls)
+        if value \== .nil then c~tests~append(self~step("expect", "a", cls, .nil, value, comp~name))
+      end
+    end
+  end
+  self~planPlaces(cls, c, ranges, acts, givens)
+
+/* dev28: each limited value an action is given, with one place too many */
+::method planPlaces
+  use arg cls, c, ranges, acts, givens
+  do act over acts
+    if act~args~items \== 1 then iterate
+    an = act~args[1]
+    if \an~isA(.String) then an = an~name
+    if \ranges~hasIndex(an) then iterate
+    lim = ranges[an]
+    value = lim~low + 5 / (10 ** (lim~places + 1))
+    if value > lim~high then iterate
+    first = self~step("new", "a", cls)
+    first~givens = givens
+    c~tests~append(first)
+    c~tests~append(self~step("refused", "a", cls, act, value))
+    /* a dated action is always given a day */
+    if act~cond \== .nil then c~tests~lastItem~today = 20270630
+  end
+
+/* dev18: for each change by itself, the shortest run of actions that sets it
+   off, as a test: a new thing, the actions, then the value that changed */
+::method planAutos
+  use arg cls, c, ranges, acts
+  if cls~autos == .nil then return
+  do a over cls~autos
+    givens = .directory~new
+    start = self~startOf(cls, ranges, givens)
+    queue = .array~new
+    first = .directory~new
+    first~state = start
+    first~path = .array~new
+    queue~append(first)
+    seen = .set~new
+    found = .nil
+    at = 0
+    do while at < queue~items & at < 3000 & found == .nil
+      at = at + 1
+      node = queue[at]
+      if node~path~items >= 40 then iterate
+      do act over acts
+        values = .array~of(1)
+        if act~args~items == 1 then do
+          an = act~args[1]
+          if \an~isA(.String) then an = an~name
+          if ranges~hasIndex(an) then do
+            lim = ranges[an]
+            values = .array~of(lim~low, lim~high)
+            if lim~low == lim~high then values = .array~of(lim~low)
+          end
+        end
+        else if act~args~items > 1 then iterate
+        do value over values
+          trial = .directory~new
+          do key over node~state~allIndexes
+            trial[key] = node~state[key]
+          end
+          before = trial[a~target]
+          if self~happens(act, trial, value) then iterate
+          path = node~path~copy
+          st = .directory~new
+          st~act = act
+          st~value = value
+          path~append(st)
+          now = trial[a~field]
+          hit = (a~op == "is" & now = a~value) | (a~op == "over" & now > a~value) | (a~op == "under" & now < a~value)
+          if hit & before \= a~tvalue & trial[a~target] = a~tvalue then do
+            sets = .false
+            do e over act~effects
+              if e~field == a~target & e~dir == "set" then sets = .true
+            end
+            if \sets & found == .nil then do
+              found = .directory~new
+              found~path = path
+              found~state = trial
+            end
+          end
+          key = ""
+          do name over trial~allIndexes~sort
+            key = key name"="trial[name]
+          end
+          if seen~hasIndex(key) then iterate
+          seen~put(key)
+          next = .directory~new
+          next~state = trial
+          next~path = path
+          queue~append(next)
+        end
+      end
+    end
+    if found == .nil then do
+      c~remarks~append("line" a~line "('" || a~text || "'): no run of up to 40 actions on a new" cls~name "sets this off, so no test of it was derived.")
+      iterate
+    end
+    step = self~step("new", "a", cls)
+    step~givens = givens
+    c~tests~append(step)
+    do st over found~path
+      c~tests~append(self~step("call", "a", cls, st~act, st~value))
+    end
+    c~tests~append(self~step("expect", "a", cls, .nil, found~state[a~target], a~target))
+    c~tests~append(self~step("expect", "a", cls, .nil, found~state[a~field], a~field))
+  end
+
+/* tests of a kind: the action that does more, and the other thing it changes */
+::method planKind
+  use arg cls, c
+  tests = c~tests
+  do act over cls~actions
+    if act~override \== .true then iterate
+    if act~effects~items == 0 then iterate
+    if act~cond \== .nil then iterate
+    /* this fixed plan is for an action that also changes a named thing; the
+       other actions of a kind are tested by running the facts */
+    paid = .false
+    do e over act~effects
+      if e~thing \== .nil & e~thing \== "" then paid = .true
+    end
+    if \paid then iterate
+    first = act~effects[1]
+    if first~dir \== "down" then iterate
+    field = first~field
+    start = .nil
+    do f over cls~allFields
+      if f~name == field then start = f~initial
+    end
+    up = .nil
+    do k over self~chain(cls~parent)
+      if up == .nil then up = self~upAction(k, field)
+    end
+    if start == .nil | up == .nil then iterate
+    taken = 30
+    known = .true
+    other = .nil
+    do e over act~effects
+      if e~isField \== .true then iterate
+      amount = .nil
+      do f over cls~allFields
+        if f~name == e~arg then amount = f~initial
+      end
+      if amount == .nil then known = .false
+      else do
+        if e~thing == "" then taken = taken + amount
+        else do
+          other = e
+          other~amount = amount
+        end
+      end
+    end
+    if \known then iterate
+    tests~append(self~step("new", "a", cls))
+    tests~append(self~step("call", "a", cls, up, 100))
+    if other \== .nil then tests~append(self~thingStep("thingBefore", cls, other))
+    tests~append(self~step("call", "a", cls, act, 30))
+    tests~append(self~step("expect", "a", cls, .nil, start + 100 - taken, field))
+    if other \== .nil then tests~append(self~thingStep("thingDelta", cls, other))
+    tests~append(self~step("refused", "a", cls, act, start + 100 - taken + 1))
+    tests~append(self~step("expect", "a", cls, .nil, start + 100 - taken, field))
+  end
+
+::method thingStep
+  use arg op, cls, e
+  s = self~step(op, "a", cls, .nil, e~amount, e~field)
+  s~thing = e~thing
+  return s
+
+::method typeOf
+  use arg name, types, summed, open
+  if types~hasIndex(name) then return types[name]
+  if summed~hasIndex(name) then do
+    open~append("What kind of number is '"name"'? It is used in sums; it is taken as a whole number.")
+    return "whole"
+  end
+  open~append("What is a '"name"'? Nothing was said about it; it is kept as a plain value.")
+  return "any"
+
+/* the test plan: what the rules and effects say must be true, as steps */
+::method plan
+  use arg cls, tests
+  do act over cls~actions
+    if act~composite then iterate
+    if act~fee \== .nil then iterate
+    do e over act~effects
+      start = self~initialOf(cls, e~field)
+      if start == .nil then iterate
+      if e~dir == "up" then do
+        tests~append(self~step("new", "a", cls))
+        tests~append(self~step("call", "a", cls, act, 5))
+        tests~append(self~step("expect", "a", cls, .nil, start + 5, e~field))
+      end
+      else do
+        up = self~upAction(cls, e~field)
+        if up == .nil then iterate
+        tests~append(self~step("new", "a", cls))
+        tests~append(self~step("call", "a", cls, up, 5))
+        tests~append(self~step("call", "a", cls, act, 3))
+        tests~append(self~step("expect", "a", cls, .nil, start + 2, e~field))
+        do chk over act~checks
+          if chk~kind == "bound" then do
+            tests~append(self~step("refused", "a", cls, act, start + 5 + 10))
+            tests~append(self~step("expect", "a", cls, .nil, start + 2, e~field))
+          end
+        end
+      end
+      do chk over act~checks
+        if chk~kind == "least" then do
+          tests~append(self~step("new", "a", cls))
+          tests~append(self~step("refused", "a", cls, act, chk~least))
+          tests~append(self~step("expect", "a", cls, .nil, start, e~field))
+        end
+        if chk~kind == "argrange" then do
+          tests~append(self~step("new", "a", cls))
+          tests~append(self~step("refused", "a", cls, act, chk~high + 1))
+          tests~append(self~step("expect", "a", cls, .nil, start, e~field))
+        end
+      end
+    end
+  end
+  do act over cls~actions
+    if \act~composite then iterate
+    if act~steps~items \== 2 then iterate
+    first = self~actionNamed(cls, act~steps[1]~name)
+    second = self~actionNamed(cls, act~steps[2]~name)
+    if first == .nil | second == .nil then iterate
+    if first~effects~items == 0 | second~effects~items == 0 then iterate
+    field = first~effects[1]~field
+    start = self~initialOf(cls, field)
+    up = self~upAction(cls, field)
+    if start == .nil | up == .nil then iterate
+    tests~append(self~step("new", "a", cls))
+    tests~append(self~step("new", "b", cls))
+    tests~append(self~step("call", "a", cls, up, 5))
+    tests~append(self~step("both", "a", cls, act, 3))
+    tests~append(self~step("expect", "a", cls, .nil, start + 2, field))
+    tests~append(self~step("expect", "b", cls, .nil, start + 3, field))
+    if first~checks~items > 0 then do
+      tests~append(self~step("bothRefused", "a", cls, act, start + 5 + 10))
+      tests~append(self~step("expect", "a", cls, .nil, start + 2, field))
+      tests~append(self~step("expect", "b", cls, .nil, start + 3, field))
+    end
+  end
+
+::method valueCase
+  use arg op, given, wanted
+  k = .directory~new
+  k~op = op
+  k~given = given
+  k~wanted = wanted
+  return k
+
+::method step
+  use arg op, var, cls, act = .nil, value = 0, field = ""
+  s = .directory~new
+  s~op = op
+  s~var = var
+  s~cls = cls
+  s~act = act
+  s~value = value
+  s~field = field
+  return s
+
+::method initialOf
+  use arg cls, field
+  do f over cls~allFields
+    if f~name == field then return f~initial
+  end
+  return .nil
+
+::method upAction
+  use arg cls, field
+  do act over cls~actions
+    if act~composite then iterate
+    do e over act~effects
+      if e~field == field then do
+        if e~dir == "up" then return act
+      end
+    end
+  end
+  return .nil
+
+::method actionNamed
+  use arg cls, name
+  do act over cls~actions
+    if act~name == name then return act
+  end
+  return .nil
+
+
+/* the intermediate, written out so another tool can read it */
+::class P42Json public
+
+::method module_version class
+  return "0.1-dev33"
+
+::method module_lastChanged class
+  return "2026-12-30"
+
+::method text class
+  use arg value, indent = ""
+  if value == .nil then return "null"
+  if value~isA(.Array) then do
+    if value~items == 0 then return "[]"
+    out = "["
+    sep = ""
+    do item over value
+      out = out || sep || "0a"x || indent"  " || self~text(item, indent"  ")
+      sep = ","
+    end
+    return out || "0a"x || indent"]"
+  end
+  if value~isA(.Directory) then do
+    out = "{"
+    sep = ""
+    do key over value~allIndexes~sort
+      out = out || sep || "0a"x || indent'  "'key~lower'": ' || self~text(value[key], indent"  ")
+      sep = ","
+    end
+    return out || "0a"x || indent"}"
+  end
+  if value~datatype("N") then return value
+  return '"' || value~changestr("\", "\\")~changestr('"', '\"') || '"'
