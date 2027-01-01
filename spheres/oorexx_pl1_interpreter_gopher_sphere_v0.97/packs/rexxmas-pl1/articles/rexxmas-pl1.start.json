@@ -1,0 +1,49 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-pl1",
+ "title": "What it does and how to run it",
+ "version": "0.97",
+ "summary": "oorexx_pl1_interpreter v0.97 runs a PL/I program entirely in ooRexx. It is the sixth Rexxmas engine, beside C, C++, Fortran, Objective-C and assembly. It is there so that a person or an LLM can see what a PL/I program really does, break it on purpose, and keep old PL/I code alive without a mainframe. What the language leaves undefined is refused in words; what is legal, silent and seldom meant is noted. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "rexx bin/pl1.rex FILE.pli, with the folder src on REXX_PATH. Options: --zos, --f, --dec31, --input FILE, --dd NAME=FILE, --include NAME=FILE, --trace, --coverage, --watch NAME, --inject LINE=STMT, --vars, --lax, --steps N. Program output on standard output; notes and the verdict on standard error. Exit 0 returned, 1 refused, 3 ended by a condition, 4 internal.",
+  "e = .PlEngine~new; r = e~run(source, input). r[\"outcome\"] is RETURN, REFUSE (code, line, what), CONDITION (name, oncode, line, what) or INTERNAL. output, notes, steps, retcode, files, vars, calls, coverage, trace, watch, display and flavour come always.",
+  "input is the text of SYSIN. Every other input file is a dataset the host puts in e~datasets[NAME]: an array of records, or text. What the program writes to other files comes back in r[\"files\"].",
+  "An interpreted program can reach no file, clock or network of the host. DATE, TIME and DATETIME answer e~clock, which is the same on every run unless the host sets it. Needs ooRexx 5.3 and nothing else; no CATCH is used, so r13196 runs it.",
+  "The program is one or more external procedures. The one with OPTIONS(MAIN) is run; where none has it the first is run and NO_MAIN is noted.",
+  "bash run_tests.sh runs the pitfall lint of Boston Crab (found through ALCHEMY_REPO_ROOT), 34 PL/I programs with their expected output, the test of the doors, the test of the host hooks and the test of the stepping bench. Every test says a progress line."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.97/bin/pl1.rex",
+   "sha256": "9ffd76af36c68efb625d143fe3d34998ad518d65ae0e60521afdc39a7d555b93"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.97/src/PlEngine.cls",
+   "sha256": "10654a06872c1e0a1eefe72ab943a2b36557d6a42cab41c9ba35a95582f4c3f3"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.97/README.md",
+   "sha256": "83c5a02ee15ef8a604325b72d5b4b7f214e8317626f4ccab3dbc7a617b9003a8"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.97/run_tests.sh",
+   "sha256": "b9ac798e7dfd6feb945622ec8bfea81d42e22e6756608b0186a4e4f21cd9cb52"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.tools",
+  "rexxmas-pl1.bench",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.language",
+  "rexxmas-pl1.numbers",
+  "rexxmas-pl1.conditions",
+  "rexxmas-pl1.files",
+  "rexxmas-pl1.notes",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits",
+  "rexxmas-pl1.inside"
+ ]
+}
