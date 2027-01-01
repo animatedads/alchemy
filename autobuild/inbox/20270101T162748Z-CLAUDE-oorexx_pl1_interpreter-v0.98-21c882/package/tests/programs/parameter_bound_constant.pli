@@ -1,0 +1,6 @@
+/* named constants of the procedure and of the blocks around it in the bounds and lengths of parameters */
+ M: PROC OPTIONS(MAIN);
+ DCL M1 FIXED BIN(31) VALUE(3), A(3) CHAR(4) INIT('a','b','c'), B(2) CHAR(4) INIT('p','q'); CALL S(A); CALL S(A); CALL U(B, 'wxyz');
+ S: PROC(X); DCL L FIXED BIN(31) VALUE(4), X(M1) CHAR(L); PUT SKIP LIST(X, LENGTH(X(1))); END S;
+ U: PROC(X, C); DCL M1 FIXED BIN(31) VALUE(2), X(M1) CHAR(2 * M1), C CHAR(M1 + 1); PUT SKIP LIST(X, C || '|'); END U;
+ END M;

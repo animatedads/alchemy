@@ -1,0 +1,9 @@
+/*# flavour: zos */
+ B: PROC OPTIONS(MAIN); /* a starting place outside the string: STRINGRANGE, then 0 */
+ ON STRINGRANGE PUT SKIP LIST('STRINGRANGE', ONCODE());
+ (STRINGRANGE): BEGIN;
+ PUT SKIP LIST(INDEX('abc','c',5), INDEX('abc','c',4), INDEX('abc','c',0));
+ PUT SKIP LIST(VERIFY('abc','a',5), SEARCH('abc','a',9), SEARCHR('abc','a',4), INDEXR('abc','a',4), VERIFYR('abc','a',-1));
+ END;
+ PUT SKIP LIST('END');
+ END B;

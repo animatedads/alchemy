@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE OVERLAY */
+ /*# says: lie behind the end of BUF */
+ P: PROC OPTIONS(MAIN);
+ DCL BUF CHAR(12) INIT('0005HELLO-AB'), P PTR, 1 R BASED(P), 2 L PIC '9999', 2 T CHAR(20), 2 Z CHAR(4);
+ P = ADDR(BUF); PUT LIST(L, SUBSTR(T, 1, L));
+ PUT SKIP LIST(Z);
+ END P;
