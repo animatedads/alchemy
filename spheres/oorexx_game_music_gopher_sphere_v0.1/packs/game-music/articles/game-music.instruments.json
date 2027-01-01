@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "game-music.instruments",
+ "version": "0.1",
+ "sphere": "game-music",
+ "title": "The instruments: nine kinds of model, and how each was checked",
+ "summary": "MusicInstruments.cls has 22 instruments and 16 drums. note(name, MIDI, seconds, strength) answers samples of even loudness. Plucked: two loops of delay a hair apart, losses set from two ring times, the pluck's width and place, a resonant body. Struck (piano): stiff partials, each with a fast and a slow decay, a felt that is harder when it is faster. Bars and bells: the partials of the thing itself. Bowed: Helmholtz's motion, with a slip that is wider under a light bow. Brass: the wave grows steep in the tube (Fubini's solution), so loud is bright. Clarinet: a reed on a closed tube, measured and tuned. Flute: a jet over an edge out of its middle, breath heard through the tube. Voices: pulses through the resonances of a vowel. Drums: skins that drop in pitch, wires, plates. The estate's earlier guitar and drum renderers (oorexx_guitar_tab_audio, by ChatGPT) work at 8000 and 10000 samples a second by default: nothing above 4 or 5 kHz can be in them.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A model that is right in physics can sound the wrong note: the friction loop of a bow jumped an octave from D5 up. Measure the pitch AND the first partial.",
+  "A recurrence for a sine loses itself in nine digits below about 20 Hz at 44100: use the table (MusicDriven~sine).",
+  "format(, 0) of a very small number gives an exponent: write format(, 0, 0) before D2C.",
+  "Strength must change the partials and not only the level: there is a test for it."
+ ],
+ "procedure": [
+  "rexx tools/tour.rex tour.wav: each instrument in turn.",
+  "rexx tools/notes.rex FOLDER 22050 NAME: single notes, soft and loud.",
+  "rexx tests/instrumenttest.rex"
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev1",
+   "member": "src/MusicInstruments.cls",
+   "claim": "The models.",
+   "sha256": "ea9b57e5c8e29c06156062976b688541d2041e3d4ab5193fe959781d2661f1ae"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev1",
+   "member": "tests/instrumenttest.rex",
+   "claim": "Pitch, partials, brightness.",
+   "sha256": "e11041e6b640c3a0b821e27cac70df727e179ef82c0ee4c7eaa8b0fdddd7cc09"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev1",
+   "member": "evidence/measured.txt",
+   "claim": "What was measured.",
+   "sha256": "95c3b3d9949960c59ccef105dc64f980da28e3b1d5e2143224dae1e72393a3e3"
+  }
+ ]
+}
