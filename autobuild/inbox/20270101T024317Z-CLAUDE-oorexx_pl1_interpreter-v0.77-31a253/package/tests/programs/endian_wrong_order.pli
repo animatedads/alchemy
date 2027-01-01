@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* BIGENDIAN on a low-byte-first machine was accepted and the bytes stored the other way */
+P: PROC OPTIONS(MAIN);
+ DCL A FIXED BIN(31) BIGENDIAN INIT(1);
+ PUT SKIP LIST(A);
+END P;

@@ -1,0 +1,27 @@
+ /* a whole program: a table held as an array of structures with INITIAL lists, searched by halving */
+ TBL: PROCEDURE OPTIONS(MAIN);
+   DCL 1 RATE(8) STATIC,
+         2 CODE CHAR(3) INIT('AUD', 'CAD', 'CHF', 'EUR', 'GBP', 'JPY', 'NZD', 'USD'),
+         2 PER  FIXED DEC(9,4) INIT(1.9310, 1.7255, 1.1280, 1.1905, 1, 190.52, 2.1034, 1.2710);
+   DCL WANT(5) CHAR(3) INIT('GBP', 'USD', 'AUD', 'XXX', 'JPY');
+   DCL (I, AT, PROBES) FIXED BIN(15);
+   DCL POUNDS FIXED DEC(9,2) INIT(250);
+   DO I = 1 TO HBOUND(WANT, 1);
+     AT = LOOKUP(WANT(I));
+     IF AT = 0 THEN PUT SKIP EDIT(WANT(I), ' IS NOT IN THE TABLE', PROBES, ' PROBES')(A, A, F(3), A);
+     ELSE PUT SKIP EDIT(WANT(I), POUNDS * RATE(AT).PER, PROBES, ' PROBES')(A, P'ZZZ,ZZZ,ZZ9V.99', F(3), A);
+   END;
+ LOOKUP: PROCEDURE(KEY) RETURNS(FIXED BIN(15));
+   DCL KEY CHAR(3);
+   DCL (LO, HI, MID) FIXED BIN(15);
+   LO = 1; HI = HBOUND(RATE, 1); PROBES = 0;
+   DO WHILE(LO <= HI);
+     MID = (LO + HI) / 2;
+     PROBES = PROBES + 1;
+     IF RATE(MID).CODE = KEY THEN RETURN(MID);
+     IF RATE(MID).CODE < KEY THEN LO = MID + 1;
+     ELSE HI = MID - 1;
+   END;
+   RETURN(0);
+ END LOOKUP;
+ END TBL;

@@ -1,0 +1,12 @@
+/*# flavour: zos */
+ /* TRIM with its characters, TRANSLATE without the third argument, FIXED without a precision */
+ M: PROC OPTIONS(MAIN);
+ DCL S CHAR(41) INIT(' *** PL/I''s got the Power!          ***   '), T CHAR(256) INIT(COLLATE());
+ DCL D FIXED DEC(7,2) INIT(123.45);
+ PUT SKIP LIST('<' || TRIM(S, ' ', '* ') || '>');       /* the example of the manual */
+ PUT SKIP LIST('<' || TRIM('000120', '0') || '>', '<' || TRIM('  A  ') || '>');
+ SUBSTR(T, INDEX(T, ','), 1) = '.';
+ PUT SKIP LIST(TRANSLATE('1,234,567', T));              /* 1.234.567 */
+ PUT SKIP LIST('<' || FIXED(D) || '>', '<' || FIXED(D,7,1) || '>');   /* (5,0) 123, (7,1) 123.4 */
+ PUT SKIP LIST(REPEAT('ab', 0), REPEAT('ab', -3), REPEAT('ab', 1), '<' || COPY('ab', 0) || '>');
+ END M;
