@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* POSITION without DEFINED places nothing */
+P: PROC OPTIONS(MAIN);
+ DCL S CHAR(4) POSITION(2) INIT('abcd');
+ PUT SKIP LIST(S);
+END P;

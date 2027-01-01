@@ -1,0 +1,3 @@
+/*# expect: REFUSE ENTRY */
+/* RETURNS of the declaration and of the procedure */
+ M: PROC OPTIONS(MAIN); DCL E ENTRY RETURNS(CHAR(3)) VARIABLE; E = P; PUT LIST(E()); P: PROC RETURNS(FIXED BIN(31)); RETURN(7); END P; END M;

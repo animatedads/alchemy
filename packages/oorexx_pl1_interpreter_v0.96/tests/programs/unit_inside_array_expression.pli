@@ -1,0 +1,7 @@
+/* STRINGRANGE in the middle of an array expression: its unit uses arrays itself, and the rest of the expression goes on with the same element */
+ M: PROC OPTIONS(MAIN);
+ DCL W(3) CHAR(3) INIT('abc','def','ghi'), T(3) CHAR(6), V(2) FIXED BIN(31) INIT(8,9);
+ ON STRINGRANGE BEGIN; V = V + 1; PUT SKIP LIST('UNIT', V); END;
+ (STRINGRANGE): T = SUBSTR(W, 3, 2) || W;
+ PUT SKIP LIST(T);
+ END M;
