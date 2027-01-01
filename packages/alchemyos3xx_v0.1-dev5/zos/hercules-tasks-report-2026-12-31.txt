@@ -1,0 +1,49 @@
+SAME     T ALLOC DA(TASK.CNTL) NEW CATALOG SPACE(1,1) T | z/OS: TASK.CNTL && PO          | here: ALLOC DA(TASK.CNTL) NEW CATALOG SPACE(1,1) TRACKS DIR(5) RECFM(F,B) LR
+SAME     J TASKMEM                                      | z/OS: S1=0000                  | here: S1=0000
+SAME     T LISTDS TASK.CNTL MEMBERS                     | z/OS: BR14                     | here: HERC01.TASK.CNTL
+SAME     J TASKEXEC                                     | z/OS: S1=0000                  | here: S1=0000
+SAME     T EXEC 'HERC01.TASK.EXEC(HELLO)' 'TOM' EXEC    | z/OS: HELLO FROM REXX TOM      | here: HELLO FROM REXX TOM
+SAME     T ALLOC F(SYSEXEC) DA('HERC01.TASK.EXEC') SHR  | z/OS: HELLO FROM REXX TOM      | here: HELLO FROM REXX TOM
+SAME     T ALLOC F(SYSEXEC) DA('HERC01.TASK.EXEC') SHR  | z/OS: HELLO FROM REXX TOM      | here: HELLO FROM REXX TOM
+SAME     J REXXBAT                                      | z/OS: S1=0000                  | here: S1=0000
+SAME     J TASKCLST                                     | z/OS: S1=0000                  | here: S1=0000
+SAME     T EXEC 'HERC01.TASK.CLIST(HI)'                 | z/OS: HI FROM CLIST HERC01     | here: HI FROM CLIST HERC01
+SAME     J TASKVSAM                                     | z/OS: S1=0000                  | here: S1=0000
+MISSING  J TASKCOB                                      | z/OS: COBOL=0000 LKED=0000 GO= | here: COBOL=0012 LKED=not-run GO=not-run
+SAME     J TASKASM                                      | z/OS: C=0000 L=0000 G=0000     | here: C=0000 L=0000 G=0000
+SAME     T SUBMIT 'HERC01.TASK.CNTL(BR14)' ;; STATUS HE | z/OS: SUBMITTED && HERC01B     | here: JOB HERC01B(JOB00008) SUBMITTED
+SAME     T OUTPUT HERC01B PRINT(*)                      | z/OS: IEFBR14                  | here: J E S 2 J O B L O G
+SAME     O D T                                          | z/OS: IEE136I                  | here: 14.14.53 IEE136I LOCAL: TIME=14.14.53 DATE=2026.365 UTC: TIME=13.14.53
+SAME     O D A,L                                        | z/OS: JES2                     | here: 14.14.57 IEE102I 14.14.57 26.365 ACTIVITY 685
+SAME     O D U,DASD,ONLINE                              | z/OS: TK5RES                   | here: 14.15.01 IEE450I 14.15.01 UNIT STATUS 687
+SAME     O D J,JES2                                     | z/OS: JES2                     | here: 14.15.05 STC 10 IEE115I 14.15.05 ACTIVITY
+SAME     O D R,L                                        | z/OS: IEE112I || NO OUTSTANDIN | here: 14.15.09 IEE111I NO OUTSTANDING REQUESTS
+SAME     J TASKJOBS                                     | z/OS: S1=0000                  | here: S1=0000
+SAME     O D A,L                                        | z/OS: ASKJOB                   | here: 14.15.14 IEE102I 14.15.14 26.365 ACTIVITY 717
+SAME     O D R,L                                        | z/OS: ASKJOB WAITS             | here: 14.15.18 IEE110I 14.15.18 PENDING REQUEST 719
+SAME     O $DJ'HELDJOB'                                 | z/OS: $HASP890 && HELDJOB      | here: 14.15.24 STC 10 JOB00011 $HASP890 JOB(HELDJOB) STATUS=(AWAITING EXECUT
+SAME     O $AJ'HELDJOB'                                 | z/OS: HELDJOB                  | here: 14.15.26 JOB 11 $HASP000 HELDJOB RELEASED
+SAME     O C ASKJOB                                     | z/OS: IEE301I                  | here: 14.15.30 IEE301I ASKJOB CANCEL COMMAND ACCEPTED
+SAME     O $DJ'ASKJOB'                                  | z/OS: $HASP890 && ASKJOB       | here: 14.15.37 STC 10 JOB00010 $HASP890 JOB(ASKJOB) STATUS=(AWAITING OUTPUT)
+SAME     O $PJ'ASKJOB'                                  | z/OS: $HASP250                 | here: 14.15.39 JOB 10 $HASP000 ASKJOB PRT LOCAL PUN LOCAL PRIO 1 PURGE ANY
+SAME     O $D JOBQ                                      | z/OS: $HASP003 || $HASP890     | here: 14.15.45 STC 10 $HASP003 RC=(52),D - NO SELECTABLE ENTRIES FOUND MATCH
+SAME     O S DEALLOC                                    | z/OS: DEALLOC                  | here: 14.15.47 STC 29 $HASP100 DEALLOC ON STCINRDR
+DIFFERS  O V 00D,OFFLINE                                | z/OS: IEE303I                  | here: 
+SAME     O V 00D,ONLINE                                 | z/OS: IEE302I                  | here: 14.15.55 IEE302I 00D ONLINE
+SAME     O D TS,L                                       | z/OS: HERC01                   | here: 14.15.59 IEE102I 14.15.59 26.365 ACTIVITY 769
+SAME     O SE 'HELLO FROM THE OPERATOR',USER=(HERC01)   | z/OS: -                        | here: 
+SAME     T LISTCAT LEVEL(HERC01)                        | z/OS: HERC01.TASK.CNTL         | here: HELLO FROM THE OPERATOR CN(03) LISTCAT LEVEL(HERC01)
+SAME     T SEND 'HELLO THERE' USER(HERC01)              | z/OS: HELLO THERE              | here: HELLO THERE HERC01
+SAME     T LISTALC STATUS                               | z/OS: SYSPROC                  | here: --DDNAME---DISP--
+SAME     T RENAME TASK.CLIST TASK.OLDCLIST ;; LISTCAT E | z/OS: TASK.OLDCLIST            | here: NONVSAM ------- HERC01.TASK.OLDCLIST
+SAME     T DELETE TASK.CNTL ;; DELETE TASK.EXEC ;; DELE | z/OS: DELETED                  | here: ENTRY (A) HERC01.TASK.CNTL DELETED
+
+JCL                  same   7   differs   0   missing   1
+clist                same   1   differs   0   missing   0
+console              same   5   differs   0   missing   0
+jobs                 same   2   differs   0   missing   0
+library              same   3   differs   0   missing   0
+operator             same  12   differs   1   missing   0
+rexx                 same   3   differs   0   missing   0
+tso                  same   4   differs   0   missing   0
+z/OS at a 3270: 37 of 39 the same, 1 work with another answer, 1 missing
