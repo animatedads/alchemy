@@ -1,0 +1,72 @@
+ok    gate: quotes in a paragraph for people are let through
+ok    gate: two languages
+ok    gate: no language
+ok    gate: a language that is not offered
+ok    gate: an empty essay
+ok    gate: too many bytes
+ok    gate: too many lines
+ok    gate: too many statement lines
+ok    gate: a statement line that is too long
+ok    gate: a control character
+ok    gate: a lone carriage return
+ok    gate: line ends of Windows
+ok    gate: <"> in a statement line is refused and the line named
+ok    gate: <"> is refused in an essay without list marks too
+ok    gate: <"> is refused after a round list mark
+ok    gate: <'> in a statement line is refused and the line named
+ok    gate: <'> is refused in an essay without list marks too
+ok    gate: <'> is refused after a round list mark
+ok    gate: <\> in a statement line is refused and the line named
+ok    gate: <\> is refused in an essay without list marks too
+ok    gate: <\> is refused after a round list mark
+ok    gate: </> in a statement line is refused and the line named
+ok    gate: </> is refused in an essay without list marks too
+ok    gate: </> is refused after a round list mark
+ok    gate: <..> in a statement line is refused and the line named
+ok    gate: <..> is refused in an essay without list marks too
+ok    gate: <..> is refused after a round list mark
+ok    gate: at most 25 points and one line that says so
+ok    engine: dev100 beats dev99; dev101 without starter.rex is passed over
+ok    engine: dev45, which has the injection fault, is not used
+ok    engine: none found gives the empty string
+note containment here: rc 0 network=closed files=readonly memory=limited time=limited
+ok    take: a refused essay starts nothing
+ok    take: a refused essay makes no job folder
+ok    contained: no file beside the job folder
+ok    contained: no file in the caller's home
+ok    contained: the network is not reachable
+ok    contained: the caller's environment is not handed on
+ok    contained: the answer says what was checked
+ok    contained: the probe sees a missing memory limit
+ok    contained: a program that asks for 6 GiB does not get it
+ok    contained: a file of 60 MB is not written
+ok    result: a starter that is failing gives FAIL (got FAIL)
+ok    result: failing: a package is given only when delivered
+ok    result: a starter that is link gives FAIL (got FAIL)
+ok    result: link: a package is given only when delivered
+ok    result: a starter that is nothing gives REQUIRES CLARIFICATION (got REQUIRES CLARIFICATION)
+ok    result: nothing: a package is given only when delivered
+ok    result: a starter that is odd gives FAIL (got FAIL)
+ok    result: odd: a package is given only when delivered
+ok    result: a starter that is silent gives NOT RUN (got NOT RUN)
+ok    result: silent: a package is given only when delivered
+ok    result: a starter that is slow gives INCOMPLETE (got INCOMPLETE)
+ok    result: slow: a package is given only when delivered
+ok    result: a starter that is stray gives FAIL (got FAIL)
+ok    result: stray: a package is given only when delivered
+ok    result: a starter that is well gives DELIVERED (got DELIVERED)
+ok    result: well: a package is given only when delivered
+ok    result: the sha256 is that of the package
+ok    result: the number of checks is read
+FAIL  engine: the village hall is delivered by plan42_statements_v0.1-dev51 (got REQUIRES CLARIFICATION)
+ok    engine: an algorithm in words is a question and no package (got REQUIRES CLARIFICATION)
+ok    command: a refused essay gives return code 2 (got 2)
+ok    command: the progress log goes to the error stream only
+ok    command: no such file gives return code 1
+ok    command: an unknown option gives return code 1
+ok    answer: writing it out does not change it
+FAIL  command: a delivered essay gives return code 0 (got 2 RESULT: REQUIRES CLARIFICATION)
+ok    FCDOORGATE module_version/module_lastChanged
+ok    FCDOORANSWER module_version/module_lastChanged
+ok    FCDOOR module_version/module_lastChanged
+FAIL fc_door: 2 of 70 checks failed
