@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "px.mi",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev2",
+ "title": "The proxy as a service MI, and the way between nodes",
+ "section": "architecture",
+ "summary": "Package oorexx_cornerman_proxy_mi_v0.1-dev1: services/proxy.service for the deployer's service_layer.sh, and bin/web-hook.rex, which xtpd runs on a management unit to join a session from another node to one on the MI's own wire (XTP level 2), and the other way round. In the MI the rule xtp-wire makes the peer mu; the owner's users, tokens and keys come from the secrets share by include and xtp-keys.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31 and 2027-01-01)",
+ "invariants": [
+  "It deploys nothing and approves nothing: a node release is the grid chat's, and each needs Tom's yes",
+  "No TCP or UDP port is opened; the way out to the web, 80 and 443, is the forward step",
+  "No agent makes or reads xtp.keys or owner.rules"
+ ],
+ "procedure": [
+  "Read README.md of oorexx_cornerman_proxy_mi: node file lines, xtpd lines, the owner's files",
+  "bash tests/two_nodes.sh (root): two nodes in network namespaces",
+  "bash tests/boot.sh (root, QEMU, the grid workbench): the real MI, booted twice"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev2/README.md",
+   "sha256": "0114bd9066f48e9c90e530110c8b79e760514a500e61dc593b0a9b5ca1d33a7b",
+   "claim": "The proxy as a service MI, and the way between nodes"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20270101T124511Z-926f1c68f6f2-b192de02: 191 checks in four programs; the Chromium test ran in Claude's workspace only, PASS",
+  "field": "One machine: ooRexx 5.4.0 trunk and 5.3.0 beta 17d0d8c in Claude's workspace, Chromium 159, a booted RexxOS MI under QEMU. No estate node and no public web site yet"
+ }
+}

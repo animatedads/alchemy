@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "px.keys",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev2",
+ "title": "HTTPS keys passed back",
+ "section": "architecture",
+ "summary": "The browser says before the tunnel that its keys will follow; only then, and only over a protected channel, is the tunnel recorded. After the page it posts the secrets of that one connection. The proxy opens the recording, puts the pages into the session's library and on its shelf, and drops key and recording. Without a key a recording goes after key-wait seconds, unread.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31 and 2027-01-01)",
+ "invariants": [
+  "What is stored is what the key opened, not the key",
+  "TLS 1.3 and TLS 1.2 with AES-GCM or ChaCha20-Poly1305; HTTP/1.1 inside",
+  "Every record is authenticated: a changed byte or a wrong key gives no text"
+ ],
+ "procedure": [
+  "Another client may do the same: CONNECT with X-Cornerman-Keys: will-follow, then POST http://proxy.cornerman/keys with X-Cornerman-Control: 1 and lines of the NSS key log form"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev2/docs/KEYS.md",
+   "sha256": "d6dc8316a77c43cdb4ce045f1cea6026e5419e2d1e538c722f02a54220433ff6",
+   "claim": "HTTPS keys passed back"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20270101T124511Z-926f1c68f6f2-b192de02: 191 checks in four programs; the Chromium test ran in Claude's workspace only, PASS",
+  "field": "One machine: ooRexx 5.4.0 trunk and 5.3.0 beta 17d0d8c in Claude's workspace, Chromium 159, a booted RexxOS MI under QEMU. No estate node and no public web site yet"
+ }
+}

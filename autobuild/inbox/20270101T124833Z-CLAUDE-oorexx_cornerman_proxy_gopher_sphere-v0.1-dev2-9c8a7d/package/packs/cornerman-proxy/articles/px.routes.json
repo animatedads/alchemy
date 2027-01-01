@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "px.routes",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev2",
+ "title": "Another place's view of a page",
+ "section": "architecture",
+ "summary": "A route names another proxy of ours. The user name picks it for a session (tom@frankfurt1), X-Cornerman-Route for one request, route-for for a host. Each route has its own kept copies. Tunnels go through routes too.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31 and 2027-01-01)",
+ "invariants": [
+  "A proxy never takes a request that has its own name in Via"
+ ],
+ "procedure": [
+  "At the other proxy: a user for this one, from bin/newuser.rex",
+  "Here: route NAME xtp PEER SERVICE USER TOKEN"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev2/docs/RULES.md",
+   "sha256": "37ab5bbc19efacffeb7b7d5b38c0c8e9cf996875042de7550705e47d9baa039d",
+   "claim": "Another place's view of a page"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20270101T124511Z-926f1c68f6f2-b192de02: 191 checks in four programs; the Chromium test ran in Claude's workspace only, PASS",
+  "field": "One machine: ooRexx 5.4.0 trunk and 5.3.0 beta 17d0d8c in Claude's workspace, Chromium 159, a booted RexxOS MI under QEMU. No estate node and no public web site yet"
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "px.browser",
+ "sphere": "cornerman-proxy",
+ "version": "0.1-dev2",
+ "title": "The Cornerman browser through the proxy",
+ "section": "architecture",
+ "summary": "ProxyTransport is another transport for the browser, with the contract at the top of WebTransport.cls. BrowserSession takes it as its third argument, RexxmasBrowser as its second. The browser's policy, cookies and TLS checks stay with the browser.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-31 and 2027-01-01)",
+ "invariants": [
+  "The browser's own policy examines every request first",
+  "src/ of this package must be on REXX_PATH, and native/libtls_keytap.so present for passing keys back"
+ ],
+ "procedure": [
+  "place = .ProxyPlace~xtp(PEER, SERVICE, USER, TOKEN, LABEL, ROUTE), or .ProxyPlace~tcp(IP, PORT, USER, TOKEN, LABEL, ROUTE); label and route may be left out",
+  "for xtp: .XtpAccess~keys(KEYFILE) answers an empty string when it went well",
+  "comms = .ProxyTransport~new(place, rules~policy); session = .BrowserSession~new(rules, .nil, comms)",
+  "comms~passKeys = .true only when HTTPS pages are to be searchable: it is off unless set, since dev2",
+  "transport~search(QUESTION) gives what this session has read",
+  "transport~hangUp when the browser is finished"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_proxy_v0.1-dev2/src/ProxyTransport.cls",
+   "sha256": "bc117f7eff1065e5e337464d4c8ef4a4b15868a7d34be62bd63f4fc5144052e6",
+   "claim": "The Cornerman browser through the proxy"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20270101T124511Z-926f1c68f6f2-b192de02: 191 checks in four programs; the Chromium test ran in Claude's workspace only, PASS",
+  "field": "One machine: ooRexx 5.4.0 trunk and 5.3.0 beta 17d0d8c in Claude's workspace, Chromium 159, a booted RexxOS MI under QEMU. No estate node and no public web site yet"
+ }
+}
