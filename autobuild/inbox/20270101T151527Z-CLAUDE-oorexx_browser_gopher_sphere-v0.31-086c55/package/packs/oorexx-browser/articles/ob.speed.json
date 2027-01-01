@@ -1,0 +1,61 @@
+{
+ "id": "ob.speed",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.31",
+ "title": "Where the time of a page with scripts goes",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); from dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Measured 25 Dec 2026 by sampling the interpreter: on GOV.UK and react.dev more than half of the time went into making ooRexx objects and clearing them away, and that work grows with all that is alive. So what counts is how few objects are made and how few stay. dev16: a finished page is let go (before, the engine's fetcher held every page with scripts, about 120 MB for each load of GOV.UK); objects share empty tables and plain descriptors, as a table takes about 1 KB even when empty; a program has one node for each name and constant; tokens are arrays; scopes are made only where a name or a function needs one; two ordinary numbers are added and compared directly. Seconds, dev15 and dev16, all scripts on: GOV.UK 8.7 and 6.5, a long Wikipedia article 16.6 and 11.0, python.org 4.4 and 3.7. dev17: with scripts on a page is styled only with what a screen of text depends on, and a script that asks for one element's style gets all properties for it and those above it; the Wikipedia article went from 9.2 to 8.3 seconds, GOV.UK gained nothing. The sixth load of GOV.UK in one process: 12.1 at 1015 MB, now 6.5 at 404 MB.",
+ "invariants": [
+  "react.dev has more to do than its 10 seconds allow: ob.waiting.",
+  "On the Wikipedia article one styling of the whole page takes about 4 seconds when a script asks for a size or a style. That is the next thing to look at.",
+  "Free room in the heap helps any ooRexx program that keeps much and makes many small objects: small loops ran three times as fast with 200 MB made and given back first. The browser does this once (Rexxmas~heapRoom).",
+  "Whoever disposes of an engine must drop its own references as well."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev36/oorexx_js_engine_v0.9-dev19/src/JSInterpreter.cls",
+   "sha256": "99b53800a044cf4a3e0970adc7403533be26044d9856af3d65f6901d2d1f8a40"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev36/oorexx_js_engine_v0.9-dev19/src/JSObject.cls",
+   "sha256": "eabe50ceb473707f51ac76af9b29125c068096e120360c29420d0f9102a1070b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev36/oorexx_js_engine_v0.9-dev19/src/JSLexer.cls",
+   "sha256": "1049a24bd3e067cb2fca5ba31dbcd98aea2f6009318db590812d750e5e3ad542"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev36/oorexx_js_engine_v0.9-dev19/tests/test_scopes.rex",
+   "sha256": "c7fd79e86883681ed74e1a728e025832b45024578a154fbec7d4c0cc5bd54531"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev36/CHANGES.md",
+   "sha256": "5802a0e8c6e0e9176743fd14f280e5f20fbea5561682d2126468476808458d9f"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
