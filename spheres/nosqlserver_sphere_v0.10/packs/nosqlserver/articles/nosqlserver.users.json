@@ -1,0 +1,27 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.users",
+ "sphere": "nosqlserver",
+ "version": "0.10",
+ "title": "Who uses NoSQLServer",
+ "section": "v094",
+ "summary": "The packages that stand on NoSQLServer on 31 December 2026. A change in behaviour can touch each of them; tell their lanes.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "oorexx_as400_platform (lane as400-platform, Claude): every library is a database of the file engine through the Db2 personality. From v0.1-dev60 an A field is CHAR(n) and a VARLEN field is VARCHAR(n).",
+  "The MVS Db2 gateway (Db2NoSqlGateway, package mvs_db2_nosql, Muse): the Db2 personality over SQLiteWritableDatabaseEngine.",
+  "oorexx_text_extender (lane text-extender, Claude): registers CONTAINS and its index path; uses the change journal.",
+  "Ringer / msqlshim (lane mysql-front, Claude): a MySQL front on the file engine. It works around faults that dev18 repaired for new tables.",
+  "mssqlshim (lane mssql-front, Claude): a SQL Server front (T-SQL and TDS) on the file engine through the Db2 personality, with caselessTexts set.",
+  "The Intention Service database search (ChatGPT): see nosqlserver.intention-search-integration, not revised since sphere 0.5."
+ ],
+ "procedure": [
+  "Find a lane: project.lanes.search in the Rasen Falcon mailbox."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  }
+ ]
+}
