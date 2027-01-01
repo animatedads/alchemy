@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "game-mobile.designer",
+ "version": "0.8",
+ "sphere": "game-mobile",
+ "title": "The designer component \"Game stage\", and how the whole is tested without a phone",
+ "summary": "plugins/gamestage is a component plugin for the ooDialog Designer: a button as the stage and an object, with the game's class and file as settings (a file beside the program only). On the form: self~gamestage1~begin, pause, resume, finish, game; its event ANNOUNCED gives what the game announces (word, value), for example OVER and the points. The loop ends itself when the form closes. To install: merge plugins/index.txt into the designer's index and copy the folder beside its other plugins; the API's src files go with the program. Tests: apitest 47, gamestest 25, soundtest 20 (the four games played headless), designertest 8 (the real designer makes a form and reads it back), marble3d 3 and its commands drawn by ood3d's real core on Mesa. On the stand-in of lane oorexx-android, compiled for plain Linux from its own hosttest.cpp: the four games and the designer-made form in Android's native renderer, by both surfaces. On a phone: 0.1-dev2 was run by Tom Dyer (a deadlock, some flicker, a bit slow); 0.1-dev3 to 0.1-dev6 not yet. In Google's emulator, with the unmodified app 0.1-dev60: all four games ran in native views; Marble also passed leaving, turning and HALT. tools/emulator/play.py and moments.py do that by the recipe of lane oorexx-android (its tools/emulator.md). The emulator has no hardware help here: it shows that a thing works, not how fast. In the browser (ooDialog/WASM 0.44.0, headless Chromium) all four games run unchanged, with sound, Marble in 3D: tests/browsertest.py. In the WASM display of the Android app Marble was seen in 3D in the emulator, with the js.cls of the proposed patch. Not tested: Qt6, Windows.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The stand-in builds for plain Linux: g++ orxhost.cpp hosttest.cpp against an ooRexx build, with rexx.img beside the class files. No Android toolchain is needed to test a dialog in the native renderer.",
+  "The member is a push button: a static gets no mouse events on Windows."
+ ],
+ "procedure": [
+  "rexx tests/designertest.rex plugins OUT.rex writes the form as a program."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev6",
+   "member": "plugins/gamestage/OodGameStageComponent.cls",
+   "claim": "The component.",
+   "sha256": "eb170180c163034f8f81937db106fa91c68d6ad97a6a5acc950837a5ab97dba7"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev6",
+   "member": "plugins/gamestage/gamestage-component.txt",
+   "claim": "Its description.",
+   "sha256": "1cb99b05abe3aca463255738ba5a1470018ff51e7c53c1b4738a90d616e202e7"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev6",
+   "member": "tests/designertest.rex",
+   "claim": "The designer test.",
+   "sha256": "452bbe771600af8e43d8e4c74e4adfc0c921f094c6a5208d20f22c14c8e0e762"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev6",
+   "member": "tests/phonetest.rex",
+   "claim": "The games on the stand-in.",
+   "sha256": "762a65216283acb68c4da28ece1ef4742d7e01880c3e734710f53cddfbb19647"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev6",
+   "member": "run-tests.sh",
+   "claim": "The Autobuild tests.",
+   "sha256": "0235b7b21809588a9e510a6ae7c4d543dd772e36f8afdd026c9ad7a31df5c799"
+  }
+ ]
+}
