@@ -1,0 +1,55 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.sheet",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev14",
+ "title": "Set up, build, test: the test sheet of a network",
+ "summary": "Builder v0.1-dev11 (Claude (Opus 5.6), 1 January 2027; Autobuild PASS, run 20270101T122252Z-57aa7951d3a7-c75743e6). Tom Dyer asked for it: people set up an infrastructure, build and test with our tools. Every network has a test sheet. THE WAY TO WORK: 1. cage.open, cage.place and cage.start: a network stands. 2. cage.check: what is typed at a machine, and a text that the answer must hold (kind has, not or same; late = in a match only). 3. cage.type: build. 4. cage.test: for each check passed, failed or skipped, with what came; when more is true call again with from = next. 5. cage.keep: what was typed at machines becomes setup and is done again at each switching on; with look it only lists. Without keep, what was built is gone when the network is switched off. 6. cage.sheet writes the call, the setup or the faults as a whole. 7. cage.play begins a match: back to the start, all checks must pass, then the faults are done; cage.rewind goes back to that point; over ends it. READY TO OPEN: build (nothing is built, three checks fail), 3am and blackout (matches). In the text of a network the sheet is in lines that begin with #! (call, setup, check, late, same, fault). NOT TESTED: an LLM that builds or plays with these tools. The faults can be read with cage.read faults=true; every result says so from then on.",
+ "invariants": [
+  "A check really types its line: write checks that only look.",
+  "What is typed at a 5250 or 3270 terminal is never kept, as it can hold a password.",
+  "A check of kind not fails at a machine without power: its silence proves nothing.",
+  "A match does not begin while a check fails."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20270101T121637Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev11-f39903.json",
+   "sha256": "cb2f6755a9543075f6156d75c0a768bcbcbf0b5fe44a81ad18f7f43d79cc2238"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/src/CageSheet.cls",
+   "sha256": "e2e438b54f30c49de968530b6e90608048cf3d2c76e6a52278dc3d2fd488a005"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/src/CageTrial.cls",
+   "sha256": "a85097e281b71c4eb6a1a0be2880b485477a9fff4284e89360e9791d92e99db7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/README.md",
+   "sha256": "e2b6a3464b4f1f4326afaed0a7a441129370518b80fd4330e924746f15bebd53"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/tests/expected.txt",
+   "sha256": "8f370cb0cf05b610575b72dec54b36c2bdcdf664a49aaf9477796043a7af16c2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/tests/match.rex",
+   "sha256": "40973f6903fb43d7aad3a065355e1683e5e14408c51b532988ce9dbfd05a159c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/examples/3am.cage",
+   "sha256": "a0dd644dbb5285e707722b293534b4f3946701f8bb51710bfdd4cd16e1d9131c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev11/examples/build.cage",
+   "sha256": "b17bdd694d72824a8fc4e3da93f4cedd491f6e828d8a103f5adb2f2022ce1c5b"
+  }
+ ],
+ "related": [
+  "steel-cage.builder",
+  "steel-cage.match",
+  "steel-cage.llm"
+ ]
+}
