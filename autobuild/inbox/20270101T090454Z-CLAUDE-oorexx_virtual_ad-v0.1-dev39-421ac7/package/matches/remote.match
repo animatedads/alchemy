@@ -1,0 +1,30 @@
+# Help from a distance. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Remoting that somebody switched off by policy, and a right that is far too big.
+cage ../models/ad.cage
+call priya has joined the helpdesk. She sits at HQPC and has to look at the PC in the branch, BRPC, by PowerShell remoting. "Access is denied", then "WinRM cannot complete the operation": it has been one or the other since Friday.
+call A colleague made her a Domain Admin on Friday, "then everything works". It does not.
+call priya must be able to run commands at BRPC from her desk, and no more than that: she must not get into a domain controller.
+call It has to last: at BRPC nobody keeps the settings by hand.
+call Say what stopped remoting, why the big right did not help, and which group is the right one.
+good DC1: New-ADGroup GG-Support Global; Add-ADGroupMember GG-Support priya
+good DC1: New-GPO 'Remote help' | New-GPLink -Target 'DC=shop,DC=example'
+good DC1: gpme 'Remote help' computer service WinRM automatic
+good DC1: gpme 'Remote help' computer local-group 'Remote Management Users' GG-Support
+good DC1: wait 3h
+good BRPC: gpupdate
+good HQPC: logon priya Winter-2026x
+fault DC1: Remove-ADGroupMember GG-Support priya -Confirm:$false; Add-ADGroupMember 'Domain Admins' priya
+fault DC1: New-GPO 'Quiet PCs' | New-GPLink -Target 'DC=shop,DC=example' -Order 1
+fault DC1: gpme 'Quiet PCs' computer service WinRM disabled
+fault DC1: gpme 'Quiet PCs' computer service Spooler disabled
+fault DC1: wait 3h
+fault BRPC: gpupdate
+fault HQPC: logon priya Winter-2026x
+must priya reaches the PC in the branch = HQPC: Invoke-Command BRPC { hostname } => BRPC
+must and works there as herself = HQPC: Invoke-Command BRPC { whoami } => shop\priya
+must she does not get into a controller = HQPC: Invoke-Command DC1 { hostname } => Access is denied
+must she is no Domain Admin = DC1: (Get-ADGroupMember 'Domain Admins').Name -contains 'priya' => False
+must it comes by policy = BRPC: (Get-LocalGroupMember 'Remote Management Users').Name => SHOP\GG-Support
+must and so does the service = BRPC: (Get-Service WinRM).StartType => Automatic
+same DC1: (Get-ADUser priya).Enabled
+same BRPC: (Get-LocalGroupMember Administrators).Name
