@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* a parameter LIKE a structure whose bound is a variable: the extents of a parameter are constants */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(2); BEGIN; DCL 1 A, 2 B(N) FIXED BIN(31) INIT(1,2); CALL S(A); S: PROC(X); DCL 1 X LIKE A; PUT LIST(X.B); END S; END;
+ END M;

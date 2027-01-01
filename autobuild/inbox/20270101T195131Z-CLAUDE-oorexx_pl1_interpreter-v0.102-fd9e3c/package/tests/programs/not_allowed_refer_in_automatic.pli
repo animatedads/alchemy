@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* REFER in AUTOMATIC: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(2), 1 S, 2 L FIXED BIN(31), 2 C CHAR(N REFER(L)); PUT LIST(1);
+ END M;

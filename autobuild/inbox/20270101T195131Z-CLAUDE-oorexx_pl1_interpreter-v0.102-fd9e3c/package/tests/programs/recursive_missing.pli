@@ -1,0 +1,3 @@
+/*# note: RECURSIVE_MISSING */
+/* recursion without RECURSIVE runs, and a note says what the manual asks for */
+ M: PROC OPTIONS(MAIN); CALL R(2); R: PROC(N); DCL N FIXED BIN(31); IF N > 0 THEN CALL R(N - 1); PUT LIST(N); END R; END M;
