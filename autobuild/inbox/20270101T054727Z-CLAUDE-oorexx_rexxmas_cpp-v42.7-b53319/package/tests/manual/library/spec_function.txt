@@ -1,0 +1,9 @@
+std::cout<<v<long>()<<v<int>(); ||| template<class T> int v(){return 1;} template<> int v<long>(){return 2;}
+std::cout<<g<long>(3)<<g<int>(3); ||| template<class T> int g(int){return 1;} template<> int g<long>(int){return 2;}
+std::cout<<g(1)<<g(2L)<<g<long>(3); ||| template<class T> int g(T){return 1;} template<> int g<long>(long){return 2;}
+std::cout<<f<3>()<<f<0>(); ||| template<int N> int f(){return N*f<N-1>();} template<> int f<0>(){return 1;}
+std::cout<<g(1.5)<<g("a"); ||| template<class T> int g(T){return 1;} template<> int g<double>(double){return 2;}
+std::cout<<n<int>()<<n<char>()<<n<double>(); ||| template<class T> const char* n(){return "?";} template<> const char* n<int>(){return "i";} template<> const char* n<double>(){return "d";}
+std::cout<<p<S>()<<p<int>(); ||| struct S{}; template<class T> int p(){return 1;} template<> int p<S>(){return 2;}
+std::cout<<q<int,char>()<<q<char,int>(); ||| template<class A,class B> int q(){return 1;} template<> int q<int,char>(){return 2;}
+std::cout<<w<true>()<<w<false>(); ||| template<bool B> int w(){return 1;} template<> int w<false>(){return 0;}

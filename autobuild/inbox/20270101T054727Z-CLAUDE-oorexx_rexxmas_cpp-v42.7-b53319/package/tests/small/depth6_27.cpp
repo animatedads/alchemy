@@ -1,0 +1,2 @@
+ struct T { static int live; int id; T(int i = 0) : id(i) { ++live; std::cout << 'c' << id; } ~T() { --live; std::cout << 'd' << id; } }; int T::live = 0;
+int main(){ { std::unique_ptr<T[]> u(new T[2]); u[1].id = 5; std::cout << u[1].id; } std::cout << T::live << '\n'; { auto m = std::make_unique<T[]>(3); std::unique_ptr<T[]> n = std::move(m); n.reset(); std::cout << '|'; } std::cout << T::live << '\n'; return 0; }

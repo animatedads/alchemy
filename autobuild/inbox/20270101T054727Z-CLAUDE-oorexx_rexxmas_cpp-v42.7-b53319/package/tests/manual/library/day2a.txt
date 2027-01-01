@@ -1,0 +1,14 @@
+std::multiset<int> a{1,3,3}, b{2,3}; a.merge(b); for (int x : a) std::cout << x; std::cout << ':' << b.size();
+std::multimap<int,char> a{{1,'a'}}, b{{1,'b'},{0,'c'}}; a.merge(b); for (auto& [k,v] : a) std::cout << k << v; std::cout << ':' << b.size();
+std::set<int> a{1,3}, b{2,3}; a.merge(b); for (int x : a) std::cout << x; std::cout << ':'; for (int x : b) std::cout << x;
+std::multiset<int> a, b{5,5,1}; a.merge(b); for (int x : a) std::cout << x; std::cout << a.count(5) << b.empty(); b.insert(9); std::cout << b.size();
+std::thread a([]{}); std::thread b; a.swap(b); std::cout << a.joinable() << b.joinable(); b.join();
+int n = 0; std::thread a([&]{ n += 1; }); std::thread b([&]{ n += 2; }); a.swap(b); a.join(); b.join(); std::cout << n;
+std::mutex m; std::unique_lock<std::mutex> l(m); std::cout << (l.mutex() == &m); auto p = l.release(); std::cout << l.owns_lock() << (l.mutex() == nullptr); p->unlock(); std::cout << m.try_lock(); m.unlock();
+std::mutex m; std::unique_lock<std::mutex> l(m, std::defer_lock); std::cout << (l.mutex() == &m) << l.owns_lock(); l.lock(); std::cout << l.owns_lock(); l.unlock(); std::cout << (l.mutex() == &m);
+std::unique_lock<std::mutex> l; std::cout << (l.mutex() == nullptr) << l.owns_lock();
+std::mutex m; { std::unique_lock<std::mutex> l(m); l.release(); } std::cout << m.try_lock();
+std::cout << std::fma(2.0, 3.0, 1.0) << ' ' << (std::fma(0.1, 10.0, -1.0) == 0.0) << ' ' << std::fma(0.1, 10.0, -1.0);
+std::cout << std::fma(1.5f, 2.5f, 0.25f) << ' ' << std::fma(3, 4, 5) << ' ' << std::fma(-1.0, 1e16, 1.0);
+double a = 0.1, b = 0.1, c = -0.01; std::cout << std::setprecision(17) << std::fma(a, b, c) << ' ' << a * b + c;
+std::cout << std::fma(1e300, 1e10, 0.0);

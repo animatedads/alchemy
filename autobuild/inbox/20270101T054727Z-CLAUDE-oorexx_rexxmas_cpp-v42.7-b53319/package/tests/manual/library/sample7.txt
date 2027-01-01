@@ -1,0 +1,74 @@
+std::cout << std::format("[{:>8}][{:<6}][{:^7}][{:*^9}]", 42, "ab", 'x', true);
+int w = 10, p = 3; std::cout << std::format("[{:{}.{}f}]", 3.14159265, w, p) << std::format("[{1:>{0}}]", 6, "hi");
+std::cout << std::format("{:#x} {:#010b} {:+d} {: d} {:05} {:c} {:d}", 255, 5, 7, 7, -42, 65, 'A');
+std::string a = "n"; bool b = false; std::cout << std::format("{{{}}}={:d} {:s} {:.2}", a, b, b, std::string("hello"));
+{ std::ofstream o("t1.txt"); o << "alpha " << 12 << "\nbeta " << 34 << "\n"; } std::ifstream in("t1.txt"); std::string s; int n; int sum = 0; while (in >> s >> n) sum += n; std::cout << sum << in.eof() << in.fail();
+std::ifstream in("no_such_file_here"); std::cout << !in << in.is_open() << in.good(); std::string s = "keep"; in >> s; std::cout << s;
+{ std::ofstream o("t2.txt"); o << "abc"; } { std::ofstream o("t2.txt", std::ios::app); o << "def\n"; } std::ifstream in("t2.txt"); std::stringstream ss; ss << in.rdbuf(); std::cout << ss.str().size() << ss.str();
+{ std::ofstream o("t3.txt"); o << "0123456789"; } std::fstream f("t3.txt", std::ios::in | std::ios::out); f.seekp(3); f << "XY"; f.seekg(0); std::string s; f >> s; std::cout << s; f.clear(); f.seekg(-2, std::ios::end); char c; f.get(c); std::cout << c << f.tellg();
+{ std::ofstream o("t4.txt"); o << "one\n\nthree\n"; } std::ifstream in("t4.txt"); std::string line; int k = 0; while (std::getline(in, line)) std::cout << ++k << "[" << line << "]"; in.clear(); in.seekg(0); std::getline(in, line); std::cout << line;
+std::mutex m; std::unique_lock<std::mutex> l(m, std::defer_lock); std::cout << l.owns_lock(); l.lock(); std::cout << l.owns_lock() << bool(l); l.unlock(); std::unique_lock<std::mutex> t(m, std::try_to_lock); std::cout << t.owns_lock();
+std::mutex a, b; { std::lock(a, b); std::lock_guard<std::mutex> x(a, std::adopt_lock), y(b, std::adopt_lock); } { std::scoped_lock s(a, b); std::cout << 1; } std::cout << a.try_lock(); a.unlock();
+std::once_flag f; int n = 0; auto g = [&]{ std::call_once(f, [&]{ n += 5; }); }; std::thread t1(g), t2(g); t1.join(); t2.join(); g(); std::cout << n;
+std::atomic<int> c{0}; std::vector<std::thread> v; for (int i = 0; i < 4; ++i) v.emplace_back([&c]{ for (int k = 0; k < 100; ++k) c.fetch_add(1); }); for (auto& t : v) t.join(); std::cout << c.load(); int e = 400; std::cout << c.compare_exchange_strong(e, 7) << c;
+std::thread::id a = std::this_thread::get_id(), b; std::thread t([&]{ b = std::this_thread::get_id(); }); auto ti = t.get_id(); t.join(); std::cout << (a == b) << (b == ti) << (t.get_id() == std::thread::id()); std::cout << count() << count(); std::thread u([]{ std::cout << count(); }); u.join(); ||| int count() { thread_local int n = 0; return ++n; }
+std::vector<V> v; v.push_back({0, {.i = 5}}); v.push_back({1, {.d = 2.5}}); for (auto& x : v) if (x.tag == 0) std::cout << x.u.i; else std::cout << x.u.d; ||| struct V { int tag; union U { int i; double d; } u; };
+S a{}; a.u.p = {3, 4}; S b = a; a.u.p.x = 9; std::cout << b.u.p.x << b.u.p.y << a.u.p.x; ||| struct P { int x, y; }; struct S { union { P p; int n; } u; };
+std::cout << offsetof(R, a) << offsetof(R, b) << offsetof(R, c) << offsetof(R, d) << sizeof(R); ||| struct R { char a; int b; char c; double d; };
+Shape s; s.kind = 1; s.circ = {2}; std::cout << area(s); s.kind = 2; s.rect = {3, 4}; std::cout << ' ' << area(s); ||| struct C { int r; }; struct Rc { int w, h; }; struct Shape { int kind; union { C circ; Rc rect; }; }; int area(const Shape& s) { return s.kind == 1 ? 3 * s.circ.r * s.circ.r : s.rect.w * s.rect.h; }
+U u{}; u.s = {1, 2}; U w = u; w.s.b = 7; std::swap(u, w); std::cout << u.s.b << w.s.b; u.i = 11; std::cout << u.i; ||| struct Q { short a, b; }; union U { Q s; int i; };
+std::istringstream in("ff 17 true 0 42"); int a, b; bool c, d; int e; in >> std::hex >> a >> std::oct >> b >> std::boolalpha >> c >> std::noboolalpha >> d >> std::dec >> e; std::cout << a << b << c << d << e << in.eof();
+std::istringstream in("12 abc 34"); int a = -1, b = -1; in >> a >> b; std::cout << a << b << in.fail() << in.bad(); in.clear(); std::string s; in >> s; in >> b; std::cout << s << b << in.eof();
+std::istringstream in("a,b,,c"); std::string s; int n = 0; while (std::getline(in, s, ',')) std::cout << ++n << s << ';'; std::cout << in.eof() << in.fail();
+std::istringstream in("hello world"); std::string s; in >> s; auto p = in.tellg(); std::cout << p; in >> s; std::cout << in.tellg(); in.clear(); in.seekg(p); in >> s; std::cout << s;
+std::istringstream in("  x 3.5e2 -7z"); char c; double d; int i; char z; in >> c >> d >> i >> z; std::cout << c << d << i << z; std::cout << in.peek() << in.eof(); in.unget(); std::cout << bool(in);
+std::thread::id a, b; std::cout << (a == b);
+std::thread::id a = std::this_thread::get_id(); std::cout << (a == a);
+std::thread::id a = std::this_thread::get_id(), b; std::cout << (a == b);
+auto a = std::this_thread::get_id(), b = a; std::cout << (a == b);
+std::string::size_type a = 1, b = 2; std::cout << a << b;
+std::vector<int>::iterator a, b; std::cout << 1;
+std::cout << count() << count(); std::thread u([]{ std::cout << count(); }); u.join(); ||| int count() { thread_local int n = 0; return ++n; }
+std::vector<int> v; v.reserve(4); v.push_back(1); int& r = v[0]; v.push_back(2); r = 9; std::cout << v[0] << r;
+std::vector<int> v{1,2,3}; for (int& x : v) x *= 2; int* p = &v[1]; *p = 7; std::cout << v[0] << v[1] << v[2];
+std::vector<int> v{1}; v.push_back(2); int& r = v[0]; r = 5; v = {8, 9}; std::cout << v[0];
+auto u = std::make_shared<int>(7); auto w = u; int* p = u.get(); u.reset(); *p = 8; std::cout << *w << *p;
+auto u = std::make_unique<int>(7); auto w = std::move(u); int* p = w.get(); *p = 3; std::cout << *w << (u == nullptr);
+auto u = std::make_unique<int>(1); u = std::make_unique<int>(2); *u = 5; std::cout << *u;
+auto u = std::make_unique<int[]>(3); u[1] = 4; int* p = u.get(); p[2] = 6; std::cout << u[1] << u[2];
+int x = 3; { std::shared_ptr<int> s(&x, [](int*){}); *s = 4; } std::cout << x; x = 6; std::cout << x;
+std::string s = "ab"; const char* c = s.c_str(); std::cout << c << s; c = s.c_str(); std::cout << c;
+std::string s = "ab"; std::cout << std::strlen(s.c_str()); s += "cd"; std::cout << s.c_str(); s = "x"; std::printf("%s", s.c_str());
+std::string s = "abc"; const char* c = s.c_str(); s[0] = 'z'; std::cout << c;
+std::string s; for (int i = 0; i < 3; ++i) { s += 'a'; std::printf("%s;", s.data()); } s.clear(); std::cout << s.c_str() << s.size();
+std::string s = "hi"; int n = 0; for (size_t i = 0; s[i]; ++i) ++n; std::cout << n << (s[2] == '\0');
+R r{5}; void* a = &r; R* b = static_cast<R*>(a); b->q = 6; std::cout << r.q; ||| struct R { int q; };
+R r[2] = {{1},{2}}; const void* a = r; const R* b = (const R*)a; std::cout << b[0].q << b[1].q; ||| struct R { int q; };
+int n = 5; const void* a = &n; std::cout << *static_cast<const int*>(a);
+R* r = new R{4}; void* a = r; R* b = (R*)a; std::cout << b->q; delete b; ||| struct R { int q; };
+S s; std::cout << f(&s); ||| struct B { int q = 2; }; struct S : B { int z = 3; }; int f(void* a) { return static_cast<S*>(a)->q + static_cast<S*>(a)->z; }
+std::thread::id a = std::this_thread::get_id(); std::thread::id b; std::cout << (a != b);
+auto u = std::make_shared<int>(7); int* p = u.get(); *p = 8; std::cout << *u;
+auto u = std::make_shared<int>(7); auto w = u; int* p = u.get(); u.reset(); std::cout << *w << *p;
+auto u = std::make_shared<int>(7); auto w = u; u.reset(); std::cout << *w;
+auto u = std::make_unique<int>(7); auto w = std::move(u); std::cout << *w << (u == nullptr);
+R r = {40}; std::cout << f(&r); ||| struct R { int q; }; int f(const void* a) { const R* x = (const R*)a; return x->q; }
+R r = {40}; std::cout << f(&r); ||| struct R { int q; }; int f(const void* a) { const R* x = static_cast<const R*>(a); return x->q; }
+std::string s = "ab"; size_t i = 2; std::cout << (s[i] == ',');
+std::string s = "ab"; std::cout << int(s[2]) << int(s[s.size()]);
+const std::string s = "ab"; std::cout << int(s[2]);
+const char* c = "(gone)"; std::cout << c;
+char* a = nullptr; const char* c = a ? a : "(gone)"; std::cout << c;
+char* a = nullptr; const char* c; c = a ? a : "(gone)"; std::cout << c;
+char* a=new char[3]; a[0]='x';a[1]=0; const char* c=a?a:"(gone)"; std::cout<<c; delete[] a; a=nullptr; c=a?a:"(gone)"; std::cout<<c;
+char* a=new char[3]; a[0]='x';a[1]=0; const char* c=a; delete[] a; c="(gone)"; std::cout<<c;
+char* a=new char[3]; a[0]='x';a[1]=0; const char* c=a; std::cout<<c; delete[] a; a=nullptr; c="(gone)"; std::cout<<c;
+char* a=new char[3]; a[0]='x';a[1]=0; const char* c; c=a?a:"(gone)"; delete[] a; a=nullptr; std::cout<<(a == nullptr);
+char* a = nullptr; const char* c; c=a?a:"(gone)"; std::cout<<c; 
+char* a=new char[3]; a[0]='x';a[1]=0; const char* c=a; std::cout<<c; delete[] a; a=nullptr; c=a?a:"(gone)"; std::cout<<c;
+std::string s = "ab"; const char* c = s.c_str(); c = "q"; s += s; std::cout << c << s;
+std::cout << hm(65) << ' '; std::cout << hm(600); ||| std::string hm(int m) { char b[8]; std::snprintf(b, sizeof b, "%02d:%02d", m / 60, m % 60); return b; }
+std::cout << hm(65) << ' ' << hm(600); ||| std::string hm(int m) { char b[8]; std::snprintf(b, sizeof b, "%02d:%02d", m / 60, m % 60); return b; }
+std::cout << hm(65) << std::setw(8) << std::left << 3 << '|' << hm(600); ||| std::string hm(int m) { char b[8]; std::snprintf(b, sizeof b, "%02d:%02d", m / 60, m % 60); return b; }
+std::cout << 1 << ' ' << std::setw(6) << std::left << 2 << "|\n" << std::string("ab").c_str();
+std::set<std::string> d{"a","b"}; auto it = d.lower_bound("b"); std::cout << it->c_str() << ' ' << *it;

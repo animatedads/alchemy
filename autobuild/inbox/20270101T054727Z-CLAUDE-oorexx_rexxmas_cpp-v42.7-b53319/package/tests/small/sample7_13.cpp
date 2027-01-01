@@ -1,0 +1,1 @@
+int main(){ std::atomic<int> c{0}; std::vector<std::thread> v; for (int i = 0; i < 4; ++i) v.emplace_back([&c]{ for (int k = 0; k < 100; ++k) c.fetch_add(1); }); for (auto& t : v) t.join(); std::cout << c.load(); int e = 400; std::cout << c.compare_exchange_strong(e, 7) << c; return 0; }

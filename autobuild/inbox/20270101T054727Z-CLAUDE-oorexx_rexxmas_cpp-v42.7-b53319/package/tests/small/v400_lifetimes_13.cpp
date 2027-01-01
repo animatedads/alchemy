@@ -1,0 +1,2 @@
+ struct R { int n; R(int x) : n(x) { std::cout << "+" << n << " "; } ~R() { std::cout << "-" << n << " "; } };
+int main(){ { std::tuple<std::unique_ptr<R>, std::shared_ptr<R>> t{std::make_unique<R>(1), std::make_shared<R>(2)}; std::pair<std::unique_ptr<R>, int> p{std::make_unique<R>(3), 0}; std::array<std::unique_ptr<R>, 2> a{std::make_unique<R>(4), std::make_unique<R>(5)}; std::optional<std::unique_ptr<R>> o = std::make_unique<R>(6); std::cout << "| "; } std::cout << '\n'; return 0; }

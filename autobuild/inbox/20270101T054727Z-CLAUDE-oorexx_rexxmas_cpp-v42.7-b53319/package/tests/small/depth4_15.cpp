@@ -1,0 +1,2 @@
+ #include <cmath>
+int main(){ double a = 0.1 * 3, b = 0.3; std::cout << (a == b) << (std::abs(a - b) < 1e-9) << std::setprecision(17) << a << ' ' << 1.0 / 3 << ' ' << 1e16 + 1 << ' ' << 100.0 * 1.1 << ' ' << std::sqrt(2.0) * std::sqrt(2.0) << ' ' << std::floor(-0.5) << std::ceil(-0.5) << std::round(-0.5) << std::trunc(2.9) << ' ' << 5 % 3 + 5.0 / 2 << ' ' << (int)(0.1 + 0.7) * 10 << (int)((0.1 + 0.7) * 10) << '\n'; return 0; }

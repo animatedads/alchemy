@@ -1,0 +1,2 @@
+ struct P { int n; int val() const { return n; } bool operator<(const P& o) const { return n < o.n; } };
+int main(){ std::map<int, P> m{{1,{4}}}; auto it = m.find(1); std::cout << it->second.val() << m.begin()->second.n << '\n'; std::vector<std::unique_ptr<P>> u; u.push_back(std::make_unique<P>(P{6})); std::cout << (*u.begin())->val() << u.front()->val() << '\n'; std::set<P> s{{3},{1}}; std::cout << s.begin()->val() << s.rbegin()->val() << '\n'; return 0; }

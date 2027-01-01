@@ -1,0 +1,2 @@
+ struct Emp { std::string name; int age; std::string label() const { return name + ":" + std::to_string(age); } bool older(int a) const { return age > a; } };
+int main(){ std::vector<Emp> v{{"ann", 30}, {"bob", 25}}; std::stable_sort(v.begin(), v.end(), [](const Emp& a, const Emp& b){ return a.age < b.age; }); for (std::vector<Emp>::const_iterator it = v.cbegin(); it != v.cend(); ++it) std::cout << it->label() << ' '; std::cout << std::count_if(v.begin(), v.end(), [](const Emp& e){ return e.older(26); }) << '\n'; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::sin(0)<<' '<<std::cos(0)<<' '<<std::tan(0)<<' '<<std::atan2(1, 1) * 4<<' '<<std::asin(1) * 2<<' '<<std::acos(-1)<<' '<<std::sinh(0)<<' '<<std::cosh(0)<<' '<<std::tanh(0)<<' '<<std::atan(1) * 4<<' '<<std::fmax(1.5, 2)<<' '<<std::fmin(1.5, 2)<<' '<<std::fdim(5, 3)<<' '<<std::copysign(3, -1)<<' '<<std::remainder(7, 4); return 0; }
