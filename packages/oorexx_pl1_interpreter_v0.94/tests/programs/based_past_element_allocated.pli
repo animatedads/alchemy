@@ -1,0 +1,9 @@
+P: PROC OPTIONS(MAIN);
+ DCL A(3) CHAR(2) CONTROLLED;
+ DCL 1 B(2) BASED(Q), 2 K CHAR(2), Q PTR;
+ DCL W CHAR(4) BASED(Z), Z PTR;
+ ALLOCATE A; A(1) = 'aa'; A(2) = 'bb'; A(3) = 'cc';
+ Z = ADDR(A(2)); PUT SKIP LIST(W);
+ ALLOCATE B; B(1).K = 'pp'; B(2).K = 'qq';
+ Z = ADDR(B(1).K); PUT SKIP LIST(W);
+END P;

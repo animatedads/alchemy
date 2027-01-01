@@ -1,0 +1,5 @@
+/*# expect: REFUSE ARGUMENTS */
+/* CHAR(*) in an array parameter takes no converted copy (LR, Simple parameter bounds) */
+ M: PROC OPTIONS(MAIN);
+ DCL A(2) FIXED DEC(3) INIT(1,2); CALL S(A); S: PROC(X); DCL X(*) CHAR(*); PUT LIST(X); END S;
+ END M;

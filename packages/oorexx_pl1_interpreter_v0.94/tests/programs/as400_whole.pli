@@ -1,0 +1,21 @@
+ /*# flavour: as400 */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* what AS/400 PL/I does allow with whole arrays and structures (manual p. 13-2): */
+   /* a single value to an array, array to array, structure to structure, BY NAME   */
+   DECLARE (A(3), B(3)) FIXED BINARY(15);
+   DECLARE 1 S, 2 X FIXED BINARY(15), 2 Y CHARACTER(2);
+   DECLARE 1 T, 2 X FIXED BINARY(15), 2 Y CHARACTER(2);
+   DECLARE N FIXED BINARY(15);
+   DECLARE 1 W(2), 2 TEMP, 3 HIGH FIXED BINARY(15), 3 LOW FIXED BINARY(15);
+   DECLARE SYSPRINT FILE STREAM OUTPUT;
+   N = 4;
+   B = N + 1;
+   A = B;
+   S.X = 7;
+   S.Y = 'OK';
+   T = S;
+   W.TEMP.HIGH(2) = 30;
+   LOW(2) = 11;
+   PUT FILE(SYSPRINT) EDIT(A(1), A(3), T.X, T.Y) (F(4), F(4), F(4), X(1), A(2));
+   PUT FILE(SYSPRINT) EDIT(TEMP.HIGH(2), W.LOW(2)) (F(4), F(4));
+ END P;
