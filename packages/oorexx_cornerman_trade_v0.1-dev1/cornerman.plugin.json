@@ -1,0 +1,209 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "trade",
+ "version": "0.1-dev1",
+ "title": "UK trade: codes, duties, controls",
+ "summary": "For importers and exporters. Say in plain words what the goods are and get the UK commodity codes that may fit, with the reason; go down to the code that can be declared; then get for a country the duty, lower rates, anti-dumping duties, prohibitions, licences and certificates, and what changes later. From the official UK list. It gives candidates and facts of the list, no classification and no customs advice. No language model.",
+ "surface": "CmTradeSurface",
+ "placement": "OWN_MI",
+ "requires": {
+  "core": ">=0.1-dev44"
+ },
+ "scopes": {
+  "trade.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "trade.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-trade",
+ "seals": {
+  "posted": "REQ-00018525 (TR01 to TR13, TC01 to TC06); draft, not yet approved by Tom Dyer",
+  "prefix": "TR"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmTradeSurface.cls",
+  "files": [
+   {
+    "path": "CmTradeSurface.cls",
+    "sha256": "f9916c322bfe4f3fe29ade1311c3111a27a95540dce776667475f80d62088573"
+   },
+   {
+    "path": "TradeDoor.cls",
+    "sha256": "7c8dd4083a7d03d0d51ed5f4cb1bb213032c0fa3067c6b06963d865924e6ad96"
+   },
+   {
+    "path": "TradeWords.cls",
+    "sha256": "bee75d3b26c88cb572ef3ffb005794fbe1cad0b2d27dab0c01c44dafb87a4a81"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorTrade",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "trade",
+   "path": "/api/trade/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "trade.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.find",
+   "method": "toolFind",
+   "title": "Which UK commodity code may fit",
+   "description": "Start here when goods have no code yet. Say what the thing is in plain English, without a brand name. It gives headings that may fit, the best first, with the words of the official list that led there. They are candidates: compare them, ask the person what tells them apart, then go down with trade.below. Do not tell anybody that a code is right because it came first.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "goods"
+    ],
+    "properties": {
+     "goods": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "What the thing is, what it is made of, what it is for. Example: knitted cotton t-shirts for men."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "How many candidates; 5 when left out."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.below",
+   "method": "toolBelow",
+   "title": "The codes under a code",
+   "description": "Shows the next level under a code and says of each line whether it can be declared. 'Other' means none of the lines beside it. Go down until canBeDeclared is true.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "2 to 10 digits; spaces and dots do not matter."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.details",
+   "method": "toolDetails",
+   "title": "Duty, bans, licences for a code",
+   "description": "For one code, IMPORT or EXPORT and one country: the normal duty, lower rates, anti-dumping duties, prohibitions, licences and certificates with what follows without them, and what starts later. Ask the person for the country; never assume it. Only this one counts for the bill, and only for a code that can be declared.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "way",
+     "country"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "2 to 10 digits; spaces and dots do not matter."
+     },
+     "way": {
+      "type": "string",
+      "enum": [
+       "IMPORT",
+       "EXPORT"
+      ],
+      "description": "Into or out of Great Britain."
+     },
+     "country": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Import: where the goods were made. Export: where they go. Two letters or the English name."
+     },
+     "day": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "A date like 2027-01-31; today when left out."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.note",
+   "method": "toolNote",
+   "title": "The legal notes of a chapter",
+   "description": "The notes of a chapter say what it covers and what it does not. Read them before a code of that chapter is used: they can send goods elsewhere.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "chapter"
+    ],
+    "properties": {
+     "chapter": {
+      "type": "string",
+      "maxLength": 2,
+      "description": "The first two digits of the code."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.words",
+   "method": "toolWords",
+   "title": "Fields, answers and examples of trade",
+   "description": "Every field, every status and an example for each question. Needed only when an answer is not clear.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
