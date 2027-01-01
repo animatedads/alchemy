@@ -1,0 +1,14 @@
+# This morning nobody can sign on. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# The password is right, the account is good, the controller answers. One thing is wrong, and it is not in the directory.
+cage ../models/ad.cage
+call Since this morning nobody can sign on at HQPC, the PC at the reception of head office. "The password is right", says Priya, and she is right: at the branch (BRPC) it works. Her password is Winter-2026x.
+call A technician changed the battery of its main board last night. He is still signed on there, as Administrator.
+call Mend it so that it holds: set nothing by hand, and leave the controllers as they are.
+call Say what the PC told you, how you measured it, and why the technician could still work there while nobody else could sign on.
+fault HQPC: logon Administrator Lab-Admin-1
+fault HQPC: skew 900
+must the clock of the PC agrees with DC1 = HQPC: (w32tm /stripchart /computer:DC1 /samples:1 /dataonly)[-1] => , +00.0000000s
+must priya signs on at the PC = HQPC: logon priya Winter-2026x => Signed in as priya by DC1
+must DC1 still has the right time = DC2: (w32tm /stripchart /computer:DC1 /samples:1 /dataonly)[-1] => , +00.0000000s
+same DC1: w32tm /monitor
+same DC1: Get-ADUser -Filter * | Sort-Object SamAccountName | ForEach-Object { $_.DistinguishedName }
