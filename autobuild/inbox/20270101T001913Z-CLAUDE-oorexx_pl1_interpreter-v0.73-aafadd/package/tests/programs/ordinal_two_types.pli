@@ -1,0 +1,8 @@
+/*# expect: REFUSE TYPE */
+/* two sets are two types */
+P: PROC OPTIONS(MAIN);
+ DEFINE ORDINAL C (RED, GREEN, BLUE);
+ DCL X ORDINAL C INIT(RED);
+ DEFINE ORDINAL D (HIGH_D, LOW_D);
+ IF X = LOW_D THEN;
+END P;

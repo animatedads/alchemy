@@ -1,0 +1,9 @@
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ /* 20 characters to a line for B, 21 less the control byte for R, LINESIZE before both */
+ DCL B FILE STREAM OUTPUT ENV(F RECSIZE(20)), R FILE PRINT ENV(FB(210,21)), L FILE STREAM OUTPUT ENV(F(20)), I FIXED BIN;
+ PUT FILE(B) EDIT((I DO I = 1 TO 8))(F(4));
+ PUT FILE(R) EDIT((I DO I = 1 TO 8))(F(4));
+ OPEN FILE(L) LINESIZE(12);
+ PUT FILE(L) EDIT((I DO I = 1 TO 8))(F(4));
+ END P;
