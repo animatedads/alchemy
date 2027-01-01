@@ -1,0 +1,3998 @@
+/* PlEngine.cls - the Rexxmas PL/I interpreter: blocks, statements,          */
+/* references, conditions and ON-units, and the doors for looking inside.     */
+/* Architecture: Tom Dyer. Code: Claude (Fable 5.2).                          */
+/*                                                                            */
+/*   e = .PlEngine~new                                                        */
+/*   r = e~run(source, input)                                                 */
+/*   r["outcome"] is RETURN, REFUSE (code, line, what), CONDITION (name,      */
+/*   oncode, line, what) or INTERNAL. output, notes, steps come always.       */
+::options digits 80 novalue error
+::requires "PlRuntime.cls"
+::requires "PlParser.cls"
+::requires "PlArith.cls"
+::requires "PlStreamIO.cls"
+::requires "PlBuiltins.cls"
+::requires "PlDialect.cls"
+
+::class PlEngine public inherit PlArith PlStreamIO PlBuiltins
+::method module_version
+  return "0.73"
+::method module_lastChanged
+  return "2026-12-31"
+
+::attribute dialect unguarded
+::attribute maxSteps unguarded
+::attribute initHold unguarded
+::attribute endSeen unguarded
+::attribute lrecl unguarded          -- the length every line of stream input is filled up to with blanks; .nil: what the flavour says (80 for zos and f, 0 for none)
+::attribute yyStart unguarded        -- dates: the first year of the window for years of two digits, while a date is read
+::attribute addressTaken unguarded   -- ADDR has been used: storage can be reached from outside its block
+::attribute endedStorage unguarded   -- the storage that ended with its block, not by FREE
+::attribute secsOfDay unguarded      -- dates: the seconds since midnight of the date read last, with its milliseconds
+::attribute defaultRules unguarded   -- the DEFAULT statements of the program
+::attribute referVals unguarded      -- REFER, while a view is made: the values of the members that hold bounds and lengths; .nil at other times
+::attribute referSeen unguarded      -- REFER: (member, value) of each bound and length worked out since it was last emptied
+::attribute externals unguarded      -- the EXTERNAL variables of the program, by name
+::attribute failAllocate unguarded   -- a door for whoever breaks programs on purpose: n says that n more ALLOCATEs go right and the one after them finds no storage; -1 (as it starts) is off
+::attribute maxDepth unguarded
+::attribute strictInit unguarded
+::attribute clock unguarded
+::attribute listener unguarded
+::attribute traceOn unguarded
+::attribute members unguarded
+::attribute datasets unguarded
+::attribute cur unguarded
+::attribute condStack unguarded
+::attribute files unguarded
+::attribute sysprint unguarded
+::attribute sysin unguarded
+::attribute retcode unguarded
+::attribute steps unguarded
+::attribute displayed unguarded
+::attribute mainFrame unguarded
+::attribute commander unguarded      -- host object for CALL of a program that is not in the source
+::attribute fileHost unguarded       -- host object that is asked for datasets at OPEN and told at CLOSE
+::attribute written unguarded        -- what the program wrote to files that are closed again
+::attribute keySpecs unguarded       -- where the key lies in the records of a keyed file
+::attribute pauseAtStep unguarded    -- stop before this statement (1 is the first); 0 is never
+::attribute armAfter unguarded       -- breakpoints and stops count only after this many statements
+::attribute waitForInput unguarded   -- an empty SYSIN or a missing reply pauses the program
+::attribute replies unguarded        -- the answers of the operator to DISPLAY ... REPLY, in order
+::attribute pauseAfter unguarded
+::attribute formats unguarded        -- label to format list, of the FORMAT statements
+::attribute elemAt unguarded         -- in an array assignment: the number of the element being worked out, else 0
+::attribute elemCount unguarded
+::attribute allocs unguarded         -- based storage that was allocated, for the check at the end
+::attribute poisonAt unguarded       -- the step number of the assignment being worked out
+::attribute poison unguarded         -- what went wrong in it, when an ON-unit came back to an arithmetic fault
+::attribute addrOf unguarded         -- the made-up address of each piece of storage a pointer was stored to as bytes
+::attribute addrBack unguarded       -- the storage at each such address
+::attribute addrNext unguarded
+::attribute storageView unguarded    -- .true while bytes of storage, not of a record, are wanted
+::attribute margins unguarded        -- (left, right) columns of the source, as MARGINS(2,72); .nil is all
+
+::attribute library unguarded     -- the programs that FETCH may load: name (upper case) to source
+::attribute libraryDir unguarded  -- and a folder of NAME.pli files; '' is none
+::attribute modules unguarded     -- the load modules now in storage
+::attribute moduleLines unguarded
+::attribute unitSpan unguarded
+::attribute areaTarget unguarded  -- the name of the area that is assigned to, for ONAREA
+::method init
+  expose dialect maxSteps maxDepth strictInit clock listener traceOn members datasets watchNames injections commander fileHost written keySpecs margins,
+         pauseAtStep armAfter waitForInput replies pauseAfter breaks stopChanges stopConds
+  commander = .nil
+  fileHost = .nil
+  keySpecs = .directory~new
+  margins = .nil
+  self~storageView = .false
+  self~addrOf = .IdentityTable~new
+  self~addrBack = .directory~new
+  self~addrNext = 1048576
+  self~elemAt = 0
+  self~poisonAt = -1
+  self~poison = .nil
+  self~elemAt = 0
+  self~elemCount = 0
+  self~formats = .directory~new
+  self~areaTarget = ""
+  self~library = .directory~new
+  self~libraryDir = ""
+  pauseAtStep = 0
+  armAfter = -1
+  waitForInput = .false
+  replies = .array~new
+  pauseAfter = ""
+  breaks = .directory~new
+  stopChanges = .directory~new
+  stopConds = .directory~new
+  written = .directory~new
+  dialect = .PlDialect~new
+  maxSteps = 5000000
+  self~addressTaken = .false
+  self~endedStorage = .IdentityTable~new
+  self~initHold = 0
+  self~endSeen = .directory~new
+  self~lrecl = .nil
+  self~defaultRules = .array~new
+  self~referVals = .nil
+  self~referSeen = .array~new
+  self~externals = .directory~new
+  self~failAllocate = -1
+  maxDepth = 400
+  strictInit = .true
+  clock = "20000101000000000"
+  listener = .nil
+  traceOn = .false
+  members = .directory~new
+  datasets = .directory~new
+  watchNames = .directory~new
+  injections = .directory~new
+
+/* ------------------------------------------------- doors for the bench */
+::method watch
+  expose watchNames
+  use arg name
+  watchNames[name~upper] = 1
+
+/* old source is card images: text in some columns, sequence numbers after. */
+/* Lines are kept, so line numbers stay those of the file.                    */
+::method cardImage
+  expose margins
+  use arg source
+  if source~isA(.Array) then source = source~makeString("L", "0A"x)
+  m = margins
+  /* the program can say its own margins: *PROCESS MARGINS(2,72); */
+  if m == .nil then do line over source~makeArray("0A"x)
+    if line~strip == "" then iterate
+    u = line~upper
+    if u~left(8) == "*PROCESS" | u~left(8) == "%PROCESS" then do
+      parse var u "MARGINS(" l "," r ")" rest
+      l = l~strip
+      r = r~strip~word(1)
+      if l~datatype("W") & r~datatype("W") then m = .array~of(l, r)
+    end
+    leave
+  end
+  if m == .nil then do
+    if source~upper~pos("PROCESS") = 0 then return source
+    out = .mutableBuffer~new
+    do line over source~makeArray("0A"x)
+      u = line~left(8)~upper
+      if u == "*PROCESS" | u == "%PROCESS" then line = ""
+      out~append(line, "0A"x)
+    end
+    return out~string
+  end
+  l = m[1]
+  w = m[2] - l + 1
+  out = .mutableBuffer~new
+  do line over source~makeArray("0A"x)
+    u = line~left(8)~upper
+    if u == "*PROCESS" | u == "%PROCESS" then line = ""
+    else line = line~substr(l, w)
+    out~append(line, "0A"x)
+  end
+  return out~string
+
+/* does the source look like card images with sequence numbers in 73 to 80 */
+::method looksLikeCards
+  use arg source
+  n = 0
+  seq = 0
+  do line over source~makeArray("0A"x)
+    if line~strip == "" then iterate
+    n = n + 1
+    t = line~substr(73, 8)
+    if t~strip \== "" & t~verify("0123456789 ") = 0 then seq = seq + 1
+  end
+  if n = 0 then return .false
+  return seq * 2 > n
+
+/* pause before the statement on a line; occurrence 0 = every time it is reached */
+::method breakAt
+  expose breaks
+  use arg line, occurrence = 0
+  breaks[line] = occurrence
+
+::method clearBreaks
+  expose breaks stopChanges stopConds
+  breaks = .directory~new
+  stopChanges = .directory~new
+  stopConds = .directory~new
+
+/* pause after the statement that changes a variable */
+::method stopOnChange
+  expose stopChanges
+  use arg name
+  stopChanges[name~upper] = 1
+
+/* pause where a condition is raised, before any ON-unit runs; * is every condition */
+::method stopOnCondition
+  expose stopConds
+  use arg name
+  stopConds[name~upper] = 1
+
+/* stop the run here: outcome PAUSED. notRun says the statement in hand was not carried out */
+::method pause
+  expose ending steps cur
+  use arg why, line, notRun = .true
+  if notRun then steps = steps - 1
+  ending = .directory~new
+  ending~outcome = "PAUSED"
+  ending~why = why
+  ending~line = line
+  raise syntax 98.900 array("PLEND")
+
+/* say where the key lies in the records of a keyed file: first byte, length */
+::method keyed
+  expose keySpecs
+  use arg name, start, length
+  keySpecs[name~upper] = .array~of(start, length)
+
+/* run PL/I statements just before the statement on a line; occurrence 0 = every time */
+::method injectAt
+  expose injections
+  use arg line, text, occurrence = 0
+  it = .directory~new
+  it~text = text
+  it~occurrence = occurrence
+  it~hits = 0
+  it~stmts = .nil
+  if injections[line] == .nil then injections[line] = .array~new
+  injections[line]~append(it)
+
+/* the value of a variable as text, seen from a frame (default: where the program is) */
+::method inspect
+  expose cur
+  use arg name, f = .nil
+  if f == .nil then f = cur
+  if f == .nil then return "?"
+  thing = self~lookup(f, name~upper)
+  if thing == .nil then thing = self~findMember(f, name~upper, .nil)
+  if thing == .nil then return "?"
+  return self~describe(thing)
+
+::method varsOf
+  use arg f
+  d = .directory~new
+  do name over f~vars~allIndexes
+    thing = f~vars[name]
+    if thing~isA(.PlVar) | thing~isA(.PlArray) | thing~isA(.PlStruct) then d[name] = self~describe(thing)
+  end
+  return d
+
+::method describe
+  use arg st
+  select
+    when st~isA(.PlVar) then do
+      if st~freed = 1 then return "(freed)"
+      if st~bad \== .nil then return "(bad bytes X'"st~bad"')"
+      v = st~v
+      if v == .nil then return "?"
+      k = st~t~kind
+      select
+        when k == "CHAR" then return "'"v"'"
+        when k == "BIT" then return "'"v"'B"
+        when k == "PIC" then do
+          if st~t~pic~numeric then return self~plain(v) "('"st~t~pic~edit(v)"')"
+          return "'"v"'"
+        end
+        when k == "FIXED" | k == "FLOAT" then return self~plain(v)
+        when k == "ORD" then return st~t~ordSet~names[st~t~ordSet~place(v)]
+        when k == "CPLX" then return self~plain(v~word(1)) || (v~word(2) < 0)~?("", "+") || self~plain(v~word(2))"I"
+        when k == "PTR" then do
+          if v~isA(.String) then return "NULL"
+          return "->" || v~name
+        end
+        when k == "LABEL" | k == "ENTRY" | k == "FILE" then return v~name
+        otherwise return "?"
+      end
+    end
+    when st~isA(.PlArray) then do
+      s = ""
+      n = 0
+      do c over st~cells
+        n = n + 1
+        if n > 24 then do
+          s = s", ..."
+          leave
+        end
+        if n > 1 then s = s", "
+        s = s || self~describe(c)
+      end
+      return "("s")"
+    end
+    when st~isA(.PlStruct) then do
+      s = ""
+      do n over st~names
+        if s \== "" then s = s"; "
+        s = s || n"="self~describe(st~kids[n])
+      end
+      return "{"s"}"
+    end
+    when st~isA(.PlBased) then return "(BASED)"
+    when st~isA(.PlCtl) then do
+      if st~stack~items = 0 then return "(CONTROLLED, not allocated)"
+      return self~describe(st~stack[st~stack~items])
+    end
+    otherwise return "?"
+  end
+
+/* ---------------------------------------------------------------- run */
+::method run
+  expose dialect members datasets cur condStack files sysprint sysin retcode steps displayed mainFrame,
+         notes noteIndex pending ending statics ctls coverage traceLines watchLog allocs finishing injecting input written mainArgs,
+         pauseAfter breakHits replyAt anyBreaks breaks margins rawSource
+  use arg source, input = "", args = .nil
+  rawSource = ""
+  anyBreaks = (breaks~items > 0)
+  pauseAfter = ""
+  breakHits = .directory~new
+  replyAt = 0
+  if source~isA(.Array) then source = source~makeString("L", "0A"x)
+  rawSource = source
+  self~storageView = .false
+  self~poisonAt = -1
+  self~poison = .nil
+  source = self~cardImage(source)
+  written = .directory~new
+  mainArgs = .nil
+  steps = 0
+  notes = .array~new
+  noteIndex = .directory~new
+  cur = .nil
+  pending = .nil
+  ending = .nil
+  condStack = .array~new
+  statics = .IdentityTable~new
+  ctls = .IdentityTable~new
+  files = .directory~new
+  coverage = .directory~new
+  traceLines = .array~new
+  watchLog = .array~new
+  allocs = .array~new
+  displayed = .array~new
+  retcode = 0
+  finishing = .false
+  injecting = .false
+  mainFrame = .nil
+  sysprint = .PlOutStream~new("SYSPRINT", 1)
+  sysin = .PlInStream~new(self~inputImage(input))
+  signal on syntax name topTrap
+  parser = .PlParser~new(source, members, dialect)
+  prog = parser~program
+  self~formats = prog~formats
+  self~defaultRules = prog~defaultRules
+  g = .PlFrame~new(prog, .nil, .nil)
+  g~enabled = .directory~new
+  do c over "CONVERSION FIXEDOVERFLOW OVERFLOW UNDERFLOW ZERODIVIDE INVALIDOP"~makeArray(" ")
+    g~enabled[c] = 1
+  end
+  mainProc = .nil
+  do pr over prog~procs
+    do pn over pr~names
+      if prog~pkg == .nil then g~vars[pn] = .PlEntry~new(pr, g, pn)
+    end
+    if pr~main = 1 & mainProc == .nil then mainProc = pr
+  end
+  self~modules = .directory~new
+  self~moduleLines = 0
+  self~unitSpan = max(10000, source~countStr("0A"x) % 10000 * 10000 + 10000)
+  self~nameFetchables(prog, g)
+  if mainProc == .nil then do
+    mainProc = prog~procs[1]
+    self~noteAt(mainProc~line, "NO_MAIN", "no procedure has OPTIONS(MAIN); the first one," mainProc~names[1]", is run")
+  end
+  top = g
+  if prog~pkg \== .nil then top = self~openPackage(prog~pkg, g, mainProc)
+  cur = g
+  r = self~invoke(top~vars[mainProc~names[1]], .array~new, g, args)
+  if r \== .nil then if r~kind \== "RETURN" then self~refuse("GOTO", "a" r~kind r~name "left the main procedure with nowhere to go")
+  if r \== .nil then if r~val \== .nil then self~note("VALUE_DROPPED", "the main procedure returns a value, which a main procedure cannot: the value is dropped (CALL PLIRETC sets the return code)")
+  self~raiseFinish
+  return self~outcome("RETURN", .nil)
+topTrap:
+  co = condition("O")
+  a = condition("A")
+  tag = ""
+  if a \== .nil then if a~items > 0 then tag = a[1]
+  select
+    when co~code == 98.900 & tag == "PLREFUSE" then do
+      d = .directory~new
+      d~code = a[2]
+      d~line = a[3]
+      d~what = a[4]
+      if d~code == "SYNTAX" & margins == .nil then if self~looksLikeCards(rawSource) then,
+        d~what = d~what". The source looks like card images with sequence numbers in columns 73 to 80: set e~margins = .array~of(2, 72), or --margins 2,72"
+      return self~outcome("REFUSE", d)
+    end
+    when co~code == 98.900 & tag == "PLEND" then return self~outcome(ending~outcome, ending)
+    when co~code == 98.900 & tag == "PLJUMP" then do
+      d = .directory~new
+      d~code = "GOTO"
+      d~line = 0
+      d~what = "GO TO reached a label whose block is no longer active"
+      return self~outcome("REFUSE", d)
+    end
+    otherwise
+      say "PlEngine: internal error rc="co~rc "sigl="sigl "condition("condition("C")")" condition("D")
+      d = .directory~new
+      d~code = "INTERNAL"
+      d~line = 0
+      if cur \== .nil then d~line = cur~line
+      d~what = "the interpreter itself failed: Rexx error" co~code co~message "at line" co~position "of" co~program~substr(co~program~lastPos("/") + 1)
+      d~traceback = co~traceback
+      return self~outcome("INTERNAL", d)
+  end
+
+::method outcome
+  expose dialect cur files sysprint retcode steps displayed mainFrame notes coverage traceLines watchLog allocs written mainArgs
+  use arg what, d
+  do fn over files~allIndexes
+    fl = files[fn]
+    if fl~isOpen = 1 & fn \== "SYSPRINT" & fn \== "SYSIN" then self~closeFile(fl, what)
+  end
+  r = .directory~new
+  r["outcome"] = what
+  if d \== .nil then do key over d~allIndexes
+    if key \== "OUTCOME" then r[key~lower] = d[key]
+  end
+  r["output"] = sysprint~text
+  r["steps"] = steps
+  r["retcode"] = retcode
+  r["flavour"] = dialect~name
+  r["display"] = displayed
+  r["coverage"] = coverage
+  r["trace"] = traceLines
+  r["watch"] = watchLog
+  if what == "RETURN" then do st over allocs
+    if st~freed \= 1 then self~noteAt(0, "NOT_FREED", "storage allocated for" st~name "was never freed")
+  end
+  ns = .array~new
+  do n over notes
+    t = n~code "line" n~line":" n~what
+    if n~line = 0 then t = n~code":" n~what
+    if n~count > 1 then t = t "("n~count "times)"
+    ns~append(t)
+  end
+  r["notes"] = ns
+  fs = .directory~new
+  do fn over written~allIndexes
+    fs[fn] = written[fn]
+  end
+  av = .array~new
+  if mainArgs \== .nil then do st over mainArgs
+    if st~v == .nil | st~bad \== .nil then av~append("")
+    else av~append(self~hostText(.PlVal~new(st~v, st~t)))
+  end
+  r["args"] = av
+  r["files"] = fs
+  calls = .array~new
+  g = cur
+  do while g \== .nil
+    if g~parent \== .nil then calls~append(g~procName "line" g~line || (g~isOnUnit = 1)~?(" (ON-unit)", ""))
+    g = g~caller
+  end
+  r["calls"] = calls
+  r["vars"] = .directory~new
+  if mainFrame \== .nil then r["vars"] = self~varsOf(mainFrame)
+  frames = .array~new
+  g = cur
+  do while g \== .nil
+    if g~parent \== .nil then do
+      fr = .directory~new
+      fr["procedure"] = g~procName
+      fr["line"] = g~line
+      fr["block"] = (g~isOnUnit = 1)~?("ON-unit", g~block~kind)
+      fr["vars"] = self~varsOf(g)
+      frames~append(fr)
+    end
+    g = g~caller
+  end
+  r["frames"] = frames
+  return r
+
+::method refuse
+  expose cur
+  use arg code, what
+  line = 0
+  if cur \== .nil then line = cur~line
+  raise syntax 98.900 array("PLREFUSE", code, line, what)
+
+::method refuseAt
+  use arg line, code, what
+  raise syntax 98.900 array("PLREFUSE", code, line, what)
+
+::method note
+  expose cur
+  use arg code, what
+  line = 0
+  if cur \== .nil then line = cur~line
+  self~noteAt(line, code, what)
+
+::method noteAt
+  expose notes noteIndex
+  use arg line, code, what
+  key = code line
+  n = noteIndex[key]
+  if n == .nil then do
+    n = .directory~new
+    n~code = code
+    n~line = line
+    n~what = what
+    n~count = 0
+    noteIndex[key] = n
+    notes~append(n)
+  end
+  n~count = n~count + 1
+
+::method isEnabled
+  expose cur
+  use arg name
+  if cur == .nil then return .false
+  return cur~enabled[name] == 1
+
+/* ------------------------------------------------------------- blocks */
+::method prepareBlock
+  use arg block
+  if block~prepared == 1 then return
+  block~decls = .array~new
+  block~labelNames = .array~new
+  block~procs = .array~new
+  block~ordSets = .array~new
+  block~freezes = .array~new
+  block~declMap = .directory~new
+  block~memberIndex = .directory~new
+  if block~kind \== "ON" then self~walk(block~body, block)
+  do d over block~decls
+    block~declMap[d~name] = d
+    if d~kids \== .nil & d~structType == .nil then self~indexMembers(block, d, .array~of(d~name))
+  end
+  if self~dialect~constantMustFit then self~checkConstants(block~body, block)
+  block~prepared = 1
+
+/* PL/I (F) does not compile X = 12345 when X is FIXED DECIMAL(3): message   */
+/* IEM1804I, witnessed (REQ-00016563). Looked for where the variable is      */
+/* declared in the block of the statement, and the statement is the plain    */
+/* assignment of a decimal constant.                                         */
+::method checkConstants
+  use arg list, block
+  do s over list
+    k = s~kind
+    select
+      when k == "ASSIGN" then do
+        if s~byName == 1 | s~targets~items \= 1 then iterate
+        tg = s~targets[1]
+        r = s~rhs
+        if tg~kind \== "REF" | r~kind \== "NUM" then iterate
+        if tg~ptr \== .nil | tg~parts~items \= 1 then iterate
+        if r~scale \== "FIXED" | r~base \== "DEC" then iterate
+        d = block~declMap[tg~parts[1]~name]
+        if d == .nil then iterate
+        if d~pic \== .nil | d~str \== .nil | d~kids \== .nil then iterate
+        t = self~typeOf(d, .nil)
+        if t~kind \== "FIXED" then iterate
+        if t~base \== "DEC" then iterate
+        whole = r~val~abs~trunc
+        digits = whole~length
+        if whole = 0 then digits = 0
+        if digits > t~p - t~q then self~refuseAt(s~line, "FLAVOUR", "the constant" r~val "has" digits "digits before the point and" d~name "is" t~text", which holds" (t~p - t~q)": PL/I (F) does not compile this (IEM1804I). The compilers after it compile it and lose the high digits when it runs")
+      end
+      when k == "GROUP" | k == "LOOP" then self~checkConstants(s~body, block)
+      when k == "IF" then do
+        self~checkConstants(.array~of(s~thenS), block)
+        if s~elseS \== .nil then self~checkConstants(.array~of(s~elseS), block)
+      end
+      when k == "SELECT" then do
+        do w over s~whens
+          self~checkConstants(.array~of(w~body), block)
+        end
+        if s~other \== .nil then self~checkConstants(.array~of(s~other), block)
+      end
+      otherwise nop
+    end
+  end
+
+::method indexMembers
+  use arg block, d, path
+  do k over d~kids
+    kp = path~copy
+    kp~append(k~name)
+    if block~memberIndex[k~name] == .nil then block~memberIndex[k~name] = .array~new
+    block~memberIndex[k~name]~append(kp)
+    if k~kids \== .nil & k~structType == .nil then self~indexMembers(block, k, kp)
+  end
+
+::method walk
+  expose dialect
+  use arg list, block
+  do s over list
+    why = dialect~checkStatement(s)
+    if why \== "" then self~refuseAt(s~line, "FLAVOUR", why)
+    k = s~kind
+    if k \== "PROC" & k \== "ENTRYPT" then do l over s~labels
+      block~labelNames~append(l)
+    end
+    select
+      when k == "DCL" then do d over s~decls
+        block~decls~append(d)
+      end
+      when k == "PROC" then block~procs~append(s)
+      when k == "DEFINE" then do
+        if s~ordSet \== .nil then block~ordSets~append(s~ordSet)
+        if s~freeze \== .nil then block~freezes~append(s~freeze)
+      end
+      when k == "GROUP" | k == "LOOP" then self~walk(s~body, block)
+      when k == "IF" then do
+        self~walk(.array~of(s~thenS), block)
+        if s~elseS \== .nil then self~walk(.array~of(s~elseS), block)
+      end
+      when k == "SELECT" then do
+        do w over s~whens
+          self~walk(.array~of(w~body), block)
+        end
+        if s~other \== .nil then self~walk(.array~of(s~other), block)
+      end
+      otherwise nop
+    end
+  end
+
+::method runBlock
+  expose statics ctls
+  use arg nf
+  block = nf~block
+  self~prepareBlock(block)
+  if block~prefix \== .nil then nf~enabled = self~mergePrefix(nf~enabled, block~prefix)
+  do l over block~labelNames
+    nf~vars[l] = .PlLabel~new(l, nf)
+  end
+  do pr over block~procs
+    do pn over pr~names
+      nf~vars[pn] = .PlEntry~new(pr, nf, pn)
+    end
+    /* its ENTRY statements are names of this block too */
+    do en over pr~body
+      if en~kind == "ENTRYPT" then do pn over en~names
+        nf~vars[pn] = .PlEntry~new(pr, nf, pn, en)
+      end
+    end
+  end
+  self~cur = nf
+  nf~line = block~line
+  own = .array~new                    -- the AUTOMATIC storage that ends with this block
+  /* BUILTIN first: an INITIAL written before it may use the function */
+  do d over block~decls
+    if d~builtin == 1 then if \nf~vars~hasIndex(d~name) then nf~vars[d~name] = "BUILTIN"
+  end
+  /* the members of the ORDINAL types are constants of this block */
+  do set over block~ordSets
+    i = 0
+    do m over set~names
+      i = i + 1
+      if nf~vars~hasIndex(m) | block~declMap~hasIndex(m) then self~refuseAt(set~line, "DECLARE", m", a member of the ORDINAL" set~name", is declared twice in the same block")
+      st = .PlVar~new(set~type, m)
+      st~v = set~values[i]
+      st~constant = 1
+      nf~vars[m] = st
+    end
+  end
+  /* the named constants come first: bounds, lengths and INITIAL use them */
+  do d over block~decls
+    if d~valueE \== .nil then self~nameConstant(d, nf)
+    else if d~kids \== .nil then if self~constantLeaves(d) = 1 then do
+      if nf~vars~hasIndex(d~name) then self~refuseAt(d~line, "DECLARE", d~name "is declared twice in the same block")
+      nf~vars[d~name] = self~constantStruct(d, nf)
+    end
+  end
+  /* lengths, bounds and INITIAL in a DEFINE are worked out once, here */
+  do list over block~freezes
+    self~freeze(list, nf)
+  end
+  do d over block~decls
+    if d~valueE \== .nil then iterate
+    if d~kids \== .nil then if self~constantLeaves(d) = 1 then iterate
+    name = d~name
+    if d~builtin == 1 then if nf~vars[name] == "BUILTIN" then iterate
+    if nf~vars~hasIndex(name) then do
+      if block~kind == "PROC" then if block~params~hasItem(name) then iterate
+      if nf~altParams \== .nil then if nf~altParams~hasItem(name) then iterate
+      if nf~vars[name]~isA(.PlLabel) | nf~vars[name]~isA(.PlEntry) then do
+        if d~isEntry \== 1 & d~returns == .nil & d~lbl \== 1 then if d~scale \== .nil | d~base \== .nil | d~str \== .nil | d~pic \== .nil | d~ptr == 1 then,
+          self~refuseAt(d~line, "DECLARE", name "is the name of a" (nf~vars[name]~isA(.PlLabel))~?("label", "procedure") "of this block and is declared as data too")
+        iterate
+      end
+      self~refuseAt(d~line, "DECLARE", name "is declared twice in the same block")
+    end
+    nf~line = d~line
+    if d~parm == 1 then self~refuseAt(d~line, "DECLARE", name "has the attribute PARAMETER and is not a parameter of this procedure")
+    if d~nonassign == 1 then self~noteAt(d~line, "NOT_ENFORCED", name "is NONASSIGNABLE, which is not enforced here: the real compiler refuses an assignment to it")
+    select
+      when d~builtin == 1 then nf~vars[name] = "BUILTIN"
+      when d~generic \== .nil then nf~vars[name] = .PlGeneric~new(d)
+      when d~cond == 1 then nop
+      when d~file == 1 & d~variable \== 1 & d~stg == .nil & d~dims == .nil then nf~vars[name] = self~fileFor(name, d)
+      when d~isEntry == 1 & d~variable \== 1 & d~stg == .nil then nop
+      when d~ext == 1 & (d~stg == "STATIC" | d~stg == .nil) & d~isEntry \== 1 then do
+        /* EXTERNAL: one variable of that name for the whole program. It is made */
+        /* by the declaration that is reached first.                             */
+        if self~externals[name] == .nil then self~externals[name] = self~alloc(d, nf)
+        else if d~initList \== .nil then if self~externals[name]~isA(.PlVar) then if self~externals[name]~v == .nil then,
+          self~noteAt(d~line, "EXTERNAL_INITIAL", name "is EXTERNAL and was made by a declaration without INITIAL that was reached first; the INITIAL here is not used. Give every declaration of" name "the same INITIAL")
+        nf~vars[name] = self~externalAs(d, nf, self~externals[name])
+      end
+      when d~stg == "STATIC" then do
+        if statics[d] == .nil then statics[d] = self~alloc(d, nf)
+        nf~vars[name] = statics[d]
+      end
+      when d~defRef \== .nil then nf~vars[name] = .PlDefined~new(d, nf)
+      when d~stg == "BASED" then nf~vars[name] = .PlBased~new(d, nf)
+      when d~stg == "CTL" then do
+        if d~ext == 1 then do
+          /* CONTROLLED EXTERNAL: one stack of generations for all the declarations */
+          key = "CONTROLLED" name
+          if self~externals[name] \== .nil then self~refuseAt(d~line, "DECLARE", name "is EXTERNAL and CONTROLLED here, and another declaration of it is not CONTROLLED")
+          if self~externals[key] == .nil then self~externals[key] = .PlCtl~new(d)
+          nf~vars[name] = self~externals[key]
+        end
+        else do
+          if ctls[d] == .nil then ctls[d] = .PlCtl~new(d)
+          nf~vars[name] = ctls[d]
+        end
+      end
+      otherwise do
+        nf~vars[name] = self~alloc(d, nf)
+        own~append(nf~vars[name])
+      end
+    end
+  end
+  if nf~startLabel == .nil then r = self~runList(block~body, nf)
+  else do
+    /* entered by an ENTRY statement: begin after it */
+    from = 1
+    j = 0
+    do st over block~body
+      j = j + 1
+      if st~kind == "ENTRYPT" then if st~names~hasItem(nf~startLabel) then from = j + 1
+    end
+    r = self~runList(block~body, nf, from)
+  end
+  if r \== .nil then if r~kind == "GOTO" & r~frame == nf then,
+    self~refuse("GOTO", "GO TO" r~name": the label is inside a group or loop that the GO TO is outside of; jumping into a group is not supported")
+  /* a pointer to AUTOMATIC storage is worth nothing once its block has ended. */
+  /* The main procedure is left alone: its FINISH ON-unit still runs.          */
+  if self~addressTaken then if nf~caller \== .nil then do st over own
+    if st~isA(.PlVar) | st~isA(.PlArray) | st~isA(.PlStruct) then do
+      self~markFreed(st)
+      self~endedStorage[st] = 1
+    end
+  end
+  return r
+
+::method mergePrefix
+  use arg enabled, prefix
+  e = enabled~copy
+  do c over prefix~allIndexes
+    e[c] = prefix[c]
+  end
+  return e
+
+::method runList
+  use arg list, f, i = 1
+  n = list~items
+  do while i <= n
+    k = list[i]~kind
+    if k == "DCL" | k == "PROC" | k == "DEFINE" then do
+      /* declarations are not carried out: they are no step */
+      i = i + 1
+      iterate
+    end
+    r = self~step(list[i], f)
+    if r == .nil then do
+      i = i + 1
+      iterate
+    end
+    if r~kind == "GOTO" then if r~frame == f then do
+      idx = 0
+      j = 0
+      do s over list
+        j = j + 1
+        if s~labels~hasItem(r~name) then do
+          idx = j
+          leave
+        end
+      end
+      if idx > 0 then do
+        i = idx
+        iterate
+      end
+    end
+    return r
+  end
+  return .nil
+
+/* one statement, with the guard that turns a jump out of an ON-unit or a   */
+/* function back into an ordinary transfer of control                        */
+::method step
+  expose cur steps maxSteps pending coverage traceOn traceLines listener injections injecting condStack,
+         pauseAtStep armAfter pauseAfter breaks breakHits anyBreaks
+  use arg s, f
+  saved = .nil
+  depth = condStack~items
+  signal on syntax name stepTrap
+  cur = f
+  f~line = s~line
+  steps = steps + 1
+  if steps > maxSteps then self~refuse("STEP_LIMIT", "the program has run" maxSteps "statements without ending; that is the limit (maxSteps)")
+  ln = s~line
+  if \injecting then do
+    if pauseAfter \== "" then self~pause(pauseAfter, ln)
+    if steps = pauseAtStep then self~pause("STEP", ln)
+    if anyBreaks then if s~inner \== 1 then do
+      occ = breaks[ln]
+      if occ \== .nil then do
+        h = breakHits[ln]
+        if h == .nil then h = 0
+        h = h + 1
+        breakHits[ln] = h
+        if steps > armAfter + 1 then if occ = 0 | occ = h then self~pause("LINE", ln)
+      end
+    end
+  end
+  c = coverage[ln]
+  if c == .nil then coverage[ln] = 1
+  else coverage[ln] = c + 1
+  if traceOn then if traceLines~items < 20000 then traceLines~append(ln s~kind f~procName)
+  if \injecting then do
+    inj = .nil
+    if s~inner \== 1 then inj = injections[ln]
+    if inj \== .nil then do
+      r = self~runInjections(inj, f)
+      if r \== .nil then return r
+      f~line = ln
+    end
+    if listener \== .nil then listener~statement(self, ln, s~kind, f)
+  end
+  /* A prefix belongs to its own statement. On DO, IF or SELECT it covers the */
+  /* expressions of that statement and not the statements inside it, which run */
+  /* under what holds for the block (f~blockEnabled, set while such a          */
+  /* statement is under way).                                                  */
+  outer = f~blockEnabled
+  if outer \== .nil then do
+    saved = f~enabled
+    f~enabled = outer
+  end
+  if s~prefix \== .nil then if s~kind \== "PROC" & s~kind \== "BEGIN" then do
+    if saved == .nil then saved = f~enabled
+    f~blockEnabled = f~enabled
+    f~enabled = self~mergePrefix(f~enabled, s~prefix)
+  end
+  r = self~send("X" || s~kind, s, f)
+  if saved \== .nil then do
+    f~enabled = saved
+    f~blockEnabled = outer
+  end
+  return r
+stepTrap:
+  if saved \== .nil then do
+    f~enabled = saved
+    f~blockEnabled = outer
+  end
+  if pending \== .nil then do
+    t = pending
+    pending = .nil
+    cur = f
+    do while condStack~items > depth
+      condStack~delete(condStack~items)
+    end
+    return t
+  end
+  raise propagate
+
+::method runInjections
+  expose injecting members dialect
+  use arg inj, f
+  do it over inj
+    it~hits = it~hits + 1
+    if it~occurrence \= 0 & it~hits \= it~occurrence then iterate
+    if it~stmts == .nil then do
+      it~stmts = .PlParser~new(it~text, members, dialect)~injected
+      do st over it~stmts
+        st~line = f~line
+      end
+    end
+    self~note("INJECTED", "injected before this line:" it~text)
+    injecting = .true
+    r = self~runList(it~stmts, f)
+    injecting = .false
+    if r \== .nil then return r
+  end
+  return .nil
+
+/* invoke a procedure; the result is .nil or a jump (RETURN carries the value) */
+/* A PACKAGE is a block that is never activated: its declarations, all of */
+/* them STATIC, BASED or CONTROLLED, are there before the main procedure  */
+/* begins, and its procedures are written inside it (LR, Packages).       */
+::method openPackage
+  use arg pkg, g, mainProc
+  self~prepareBlock(pkg)
+  do d over pkg~decls
+    if d~stg == "AUTO" then self~refuseAt(d~line, "DECLARE", d~name "is AUTOMATIC and is declared in a PACKAGE outside its procedures: the manual allows STATIC, BASED and CONTROLLED there")
+    if d~reserved == 1 then self~refuseAt(d~line, "DECLARE", d~name": RESERVED is not supported")
+    constant = (d~builtin == 1 | d~valueE \== .nil | self~constantLeaves(d) = 1 | d~generic \== .nil | d~cond == 1 | d~defRef \== .nil)
+    if d~variable \== 1 & d~dims == .nil then if d~file == 1 | d~isEntry == 1 then constant = .true
+    if d~stg == .nil & \constant then d~stg = "STATIC"
+  end
+  pf = .PlFrame~new(pkg, g, .nil)
+  pf~procName = pkg~names[1]
+  pf~enabled = g~enabled
+  self~runBlock(pf)
+  if pkg~exports \== .nil then do
+    known = .false
+    do pn over mainProc~names
+      if pkg~exports~hasItem(pn) then known = .true
+    end
+    if \known then self~noteAt(mainProc~line, "NOT_EXPORTED", mainProc~names[1] "is run as the main procedure and the EXPORTS of the PACKAGE does not name it: outside the package it is not known")
+  end
+  return pf
+
+/* DCL name attributes VALUE(expression): a constant with the attributes given */
+/* the restricted expressions of a DEFINE become constants where it stands */
+::method freeze
+  use arg list, f
+  do d over list
+    if d~structType == .nil & d~kids \== .nil then self~freeze(d~kids, f)
+    if d~lenE \== .nil then self~freezeOne(d~lenE, f, d~name)
+    if d~dims \== .nil then do b over d~dims
+      if b~star == 1 | b~refer \== .nil then self~refuseAt(d~line, "DECLARE", d~name": the bounds in a DEFINE are constants")
+      if b~lo \== .nil then self~freezeOne(b~lo, f, d~name)
+      self~freezeOne(b~hi, f, d~name)
+    end
+    if d~initList \== .nil then self~freezeInit(d~initList, f, d~name)
+  end
+
+::method freezeInit
+  use arg list, f, name
+  do it over list
+    if it~factor \== .nil then self~freezeOne(it~factor, f, name)
+    if it~expr \== .nil then self~freezeOne(it~expr, f, name)
+    if it~sub \== .nil then self~freezeInit(it~sub, f, name)
+  end
+
+::method freezeOne
+  use arg n, f, name
+  if "REF BIN UN PAREN"~wordPos(n~kind) = 0 then return
+  self~onlyConstants(n, f, name)
+  v = self~scalar(self~ev(n, f))
+  n~kind = "NUM"
+  n~val = v~v
+  n~pv = v
+
+/* VALUE(:t:): a new structure of the type with its INITIAL values */
+::method typedValue
+  use arg set, f
+  d = .directory~new
+  d~name = set~name
+  d~line = set~line
+  d~kids = set~kids
+  d~structType = set
+  st = self~alloc(d, f)
+  self~spreadMembers(d, .array~of(st), f)
+  leaves = .array~new
+  self~leaves(st, leaves)
+  have = 0
+  do v over leaves
+    if v~v \== .nil | v~bad \== .nil then have = have + 1
+  end
+  if have = 0 then self~refuse("ARGUMENTS", "VALUE(:"set~name":): no member of the type has INITIAL")
+  if have < leaves~items then self~refuse("UNSUPPORTED", "VALUE(:"set~name":): some members have no INITIAL. The manual sets their bytes to zero, which is not modelled")
+  return st
+
+::method nameConstant
+  use arg d, nf
+  if nf~vars~hasIndex(d~name) then self~refuseAt(d~line, "DECLARE", d~name "is declared twice in the same block")
+  nf~vars[d~name] = self~constantVar(d, nf)
+
+/* 1: every single member has VALUE; 0: none has; 2: some have */
+::method constantLeaves
+  use arg d
+  if d~kids == .nil then return (d~valueE \== .nil)~?(1, 0)
+  r = -1
+  do k over d~kids
+    x = self~constantLeaves(k)
+    if r = -1 then r = x
+    else if r \= x then r = 2
+  end
+  return r
+
+/* a structure whose members are named constants: a space of names */
+::method constantStruct
+  use arg d, nf
+  if d~stg \== .nil | d~dims \== .nil | d~ext == 1 | d~defRef \== .nil then,
+    self~refuseAt(d~line, "DECLARE", d~name": a structure of named constants has no storage attributes and no arrays")
+  st = .PlStruct~new(d~name)
+  do k over d~kids
+    if st~names~hasItem(k~name) then self~refuseAt(k~line, "DECLARE", k~name "is twice a member of" d~name)
+    if k~name == "*" then self~refuseAt(k~line, "DECLARE", "a named constant needs a name")
+    if k~kids \== .nil then st~add(k~name, self~constantStruct(k, nf))
+    else st~add(k~name, self~constantVar(k, nf))
+  end
+  return st
+
+::method constantVar
+  use arg d, nf
+  name = d~name
+  if d~stg \== .nil | d~dims \== .nil | d~initList \== .nil | d~ext == 1 | d~defRef \== .nil | d~kids \== .nil | d~varying == 1 then,
+    self~refuseAt(d~line, "DECLARE", name": a named constant (VALUE) is one value without storage attributes, bounds, INITIAL or VARYING")
+  nf~line = d~line
+  self~onlyConstants(d~valueE, nf, name)
+  v = self~scalar(self~ev(d~valueE, nf))
+  /* a string without a length, or with *, is as long as the value */
+  if d~str \== .nil & d~lenE == .nil then d~lenStar = 1
+  if d~str == "BIT" then hint = self~toBit(v)~length
+  else if d~str \== .nil then hint = self~toChar(v)~length
+  else hint = .nil
+  t = self~typeOf(d, nf, hint)
+  st = .PlVar~new(t, name)
+  st~v = self~convert(v, t)
+  st~constant = 1
+  return st
+
+/* a restricted expression: constants, named constants and built-in functions of them */
+::method onlyConstants
+  use arg n, f, name
+  k = n~kind
+  if k == "BIN" then do
+    self~onlyConstants(n~lhs, f, name)
+    self~onlyConstants(n~rhs, f, name)
+  end
+  if k == "UN" | k == "PAREN" then self~onlyConstants(n~rhs, f, name)
+  if k \== "REF" then return
+  ok = (n~parts~items = 1 & n~ptr == .nil)
+  /* a member of a structure of named constants, by its full name */
+  if n~parts~items > 1 & n~ptr == .nil then if self~lookup(f, n~parts[1]~name)~isA(.PlStruct) then do
+    m = self~resolveRef(n, f)
+    if m~isA(.PlVar) then if m~constant = 1 then return
+  end
+  if ok then do
+    thing = self~lookup(f, n~parts[1]~name)
+    if thing == .nil | thing == "BUILTIN" then ok = self~isBuiltinName(n~parts[1]~name)
+    else if thing~isA(.PlVar) then ok = (thing~constant = 1)
+    else ok = .false
+  end
+  if \ok then self~refuse("DECLARE", name": the expression of its VALUE, or in a DEFINE of its length, bounds or INITIAL, may hold constants, named constants declared before it and built-in functions of these;" n~parts[1]~name "is not one")
+  if n~parts[1]~args \== .nil then do a over n~parts[1]~args
+    self~onlyConstants(a, f, name)
+  end
+
+/* a named constant has no storage that a program could change */
+::method notConstant
+  use arg st, what
+  if st~isA(.PlStruct) then if st~names~items > 0 then self~notConstant(st~kids[st~names[1]], what)
+  if st~isA(.PlVar) then if st~constant = 1 then self~refuse("CONSTANT", st~name "is a named constant (VALUE):" what)
+
+::method invoke
+  expose maxDepth mainFrame mainArgs
+  use arg entry, argNodes, f, hostArgs = .nil
+  proc = entry~proc
+  if argNodes == .nil then argNodes = .array~new
+  if hostArgs \== .nil then do
+    /* the main procedure, with values given by the host as text */
+    if hostArgs~items \= proc~params~items then,
+      self~refuse("ARGUMENTS", entry~name "has" proc~params~items "parameter(s) and the host gave" hostArgs~items "argument(s)")
+    nf = .PlFrame~new(proc, entry~frame, f)
+    nf~procName = entry~name
+    nf~enabled = entry~frame~enabled
+    if mainFrame == .nil then mainFrame = nf
+    self~prepareBlock(proc)
+    self~cur = nf
+    nf~line = proc~line
+    mainArgs = .array~new
+    i = 0
+    do pn over proc~params
+      i = i + 1
+      txt = hostArgs[i]~string
+      d = proc~declMap[pn]
+      if d == .nil then do
+        d = self~impliedDecl(pn, proc)
+      end
+      t = self~typeOf(d, nf, txt~length)
+      st = .PlVar~new(t, pn)
+      st~v = self~convert(.PlVal~new(txt, .PlType~char(txt~length)), t)
+      nf~vars[pn] = st
+      mainArgs~append(st)
+    end
+    r = self~runBlock(nf)
+    self~finishMain(nf, r)
+    self~cur = f
+    return r
+  end
+  params = proc~params
+  if entry~alt \== .nil then params = entry~alt~params
+  /* arguments may be left off at the end where the parameters are OPTIONAL */
+  short = (argNodes~items < params~items)
+  if short then do
+    self~prepareBlock(proc)
+    do i = argNodes~items + 1 to params~items
+      d = proc~declMap[params[i]]
+      if d == .nil then short = .false
+      else if d~optional \== 1 then short = .false
+    end
+  end
+  if argNodes~items \= params~items & \short then,
+    self~refuse("ARGUMENTS", entry~name "has" params~items "parameter(s) and is called with" argNodes~items "argument(s)")
+  nf = .PlFrame~new(proc, entry~frame, f)
+  if entry~alt \== .nil then do
+    nf~startLabel = entry~name
+    nf~altParams = params
+  end
+  nf~procName = entry~name
+  nf~enabled = entry~frame~enabled
+  if nf~depth > maxDepth then self~refuse("DEPTH", "procedures are nested" maxDepth "calls deep; that is the limit (maxDepth)")
+  if mainFrame == .nil then mainFrame = nf
+  self~prepareBlock(proc)
+  i = 0
+  do pn over params
+    i = i + 1
+    self~bindParam(nf, pn, proc~declMap[pn], argNodes[i], f, entry~name)
+  end
+  /* an OFFSET parameter is used with the area that its own declaration names */
+  do pn over params
+    d = proc~declMap[pn]
+    if d \== .nil then if d~offsetAttr == 1 & d~areaRef \== .nil then do
+      st = nf~vars[pn]
+      if st~isA(.PlVar) then if st~t~kind == "OFFSET" then if self~areaOfType(st~t) \== self~areaNamed(d~areaRef, nf) then,
+        self~refuse("ARGUMENTS", "parameter" pn "of" entry~name "is an OFFSET of another area than the one the argument belongs to")
+    end
+  end
+  r = self~runBlock(nf)
+  self~finishMain(nf, r)
+  self~cur = f
+  return r
+
+/* The main procedure comes to its end: FINISH is raised while its ON-units   */
+/* still stand (witness W3.10).                                               */
+::method mainName
+  expose mainFrame
+  if mainFrame == .nil then return ""
+  return mainFrame~block~names[1]
+
+::method finishMain
+  expose mainFrame
+  use arg nf, r
+  if nf \== mainFrame then return
+  if r \== .nil then if r~kind \== "RETURN" then return
+  self~cur = nf
+  self~raiseFinish
+
+::method bindParam
+  use arg nf, pn, d, an, f, procName
+  if d == .nil then do
+    d = self~impliedDecl(pn, nf~block)
+  end
+  gone = (an == .nil)
+  if \gone then gone = (an~kind == "STAR")
+  if gone then do
+    if d~optional \== 1 then self~refuse("ARGUMENTS", "no argument is given for the parameter" pn "of" procName", which is not OPTIONAL")
+    nf~vars[pn] = .PlOmitted~new(pn)
+    return
+  end
+  got = self~evArg(an, f)
+  if got~isA(.PlVal) then do
+    t = self~typeOf(d, nf, self~lengthHint(got))
+    st = .PlVar~new(t, pn)
+    st~v = self~convert(got, t)
+    nf~vars[pn] = st
+    return
+  end
+  if got~isA(.PlVar) then if got~t~kind == "AREA" then do
+    /* an area is handed over as it is, and only to a parameter of its size */
+    t = self~typeOf(d, nf, .nil)
+    if t~sig \== got~t~sig then self~refuse("ARGUMENTS", "parameter" pn "of" procName "is" t~text "of size" t~len "and is passed" got~t~text "of size" got~t~len": an AREA is passed only to an AREA of the same size")
+    nf~vars[pn] = got
+    return
+  end
+  if got~isA(.PlVar) then do
+    if d~byValue == 1 then do
+      /* BYVALUE: the procedure has its own value, the caller's is not touched */
+      t = self~typeOf(d, nf, self~lengthHint(self~load(got)))
+      st = .PlVar~new(t, pn)
+      st~v = self~convert(self~load(got), t)
+      nf~vars[pn] = st
+      return
+    end
+    if got~v == .nil & got~t~isString then hint = got~t~len
+    else hint = self~lengthHint(.PlVal~new(got~v, got~t))
+    if d~lenStar == 1 & got~t~isString then hint = got~t~len
+    t = self~typeOf(d, nf, hint)
+    if t~sig == got~t~sig then do
+      nf~vars[pn] = got
+      return
+    end
+    self~note("DUMMY_ARGUMENT", an~parts[1]~name "is" got~t~text "and parameter" pn "of" procName "is" t~text": a copy is passed, and what" procName "stores in" pn "is lost")
+    st = .PlVar~new(t, pn)
+    st~v = self~convert(self~load(got), t)
+    nf~vars[pn] = st
+    return
+  end
+  if an~kind == "REF" then if got~isA(.PlArray) | got~isA(.PlStruct) then do
+    why = self~misfit(d, got, nf, .false)
+    if why \== "" then self~refuse("ARGUMENTS", "parameter" pn "of" procName "is not declared as what is passed to it:" why". The real program would read the storage by the parameter's declaration, or be passed a converted copy; neither is done here")
+  end
+  nf~vars[pn] = got
+
+/* what of an aggregate argument does not fit the parameter's declaration; "" when it fits */
+::method typeWords
+  use arg set
+  if set == .nil then return "no structure TYPE"
+  return "TYPE" set~name
+
+::method misfit
+  use arg d, obj, f, element
+  if d~like \== .nil then self~applyLike(d, f)
+  if obj~isA(.PlArray) & \element then do
+    if d~dims == .nil then return "an array is passed and" d~name "is not declared as one"
+    if d~dims~items \= obj~dims~items then return "the number of dimensions differs"
+    i = 0
+    do b over d~dims
+      i = i + 1
+      if b~star == 1 then iterate
+      if b~hi~kind \== "NUM" then iterate
+      lo = 1
+      if b~lo \== .nil then do
+        if b~lo~kind \== "NUM" then iterate
+        lo = self~intOf(self~ev(b~lo, f))
+      end
+      hi = self~intOf(self~ev(b~hi, f))
+      have = obj~dims[i]
+      if lo \= have[1] | hi \= have[2] then return "the bounds are declared" lo":"hi "and are" have[1]":"have[2]
+    end
+    if obj~cells~items = 0 then return ""
+    return self~misfit(d, obj~cells[1], f, .true)
+  end
+  if obj~isA(.PlStruct) then do
+    if d~kids == .nil then return "a structure is passed and" d~name "is not declared as one"
+    if d~structType \== obj~structType then return d~name "is of" self~typeWords(d~structType) "and what is passed is of" self~typeWords(obj~structType)
+    if d~structType \== .nil then return ""
+    if d~kids~items \= obj~names~items then return "the structure has" obj~names~items "members and" d~name "is declared with" d~kids~items
+    i = 0
+    do k over d~kids
+      i = i + 1
+      why = self~misfit(k, obj~kids[obj~names[i]], f, .false)
+      if why \== "" then return why
+    end
+    return ""
+  end
+  if obj~isA(.PlArray) then return "an array within the structure differs"
+  if d~kids \== .nil then return d~name "is declared as a structure and one value is there"
+  if d~dims \== .nil & \element then return d~name "is declared as an array and one value is there"
+  if d~lenStar == 1 then return ""
+  if d~str \== .nil then if d~lenE \== .nil then if d~lenE~kind \== "NUM" then return ""
+  t = self~typeOf(d, f, self~lengthHint(.PlVal~new(obj~v, obj~t)))
+  if t~sig \== obj~t~sig then return d~name "is" t~text "and what is passed is" obj~t~text
+  return ""
+
+::method lengthHint
+  use arg val
+  if val~v == .nil then return .nil
+  if val~t~isString then return val~v~length
+  if val~t~kind == "PIC" then return val~t~len
+  /* a pointer, label, entry or file has no length to pass on */
+  if "PTR LABEL ENTRY FILE ORD"~wordPos(val~t~kind) > 0 then return .nil
+  return self~toChar(val)~length
+
+/* an argument: storage when it names a variable, else a value */
+::method evArg
+  use arg an, f
+  /* a call of an element of an array of entry variables is a value, not storage */
+  if an~kind == "REF" then if an~callArgs \== .nil then return self~scalar(self~ev(an, f))
+  if an~kind \== "REF" then do
+    /* an expression with an array in it is a new array: the procedure gets */
+    /* that, and what it stores there is lost. (A) is such an expression.   */
+    got = self~ev(an, f)
+    if got~isA(.PlArray) then do
+      if an~kind == "PAREN" then got = self~arrayExpr(an, f, got)
+      self~note("DUMMY_ARGUMENT", "an array expression is an argument: the procedure gets a new array, and what it stores there is lost")
+      return got
+    end
+    return self~scalar(got)
+  end
+  first = an~parts[1]
+  if an~ptr == .nil then do
+    thing = self~lookup(f, first~name)
+    if thing == .nil then do
+      if self~findMember(f, first~name, .nil) == .nil then if self~isBuiltinName(first~name) then return self~evRef(an, f)
+    end
+    else do
+      if thing~isA(.PlEntry) then do
+        if first~args \== .nil then return self~evRef(an, f)
+        return thing
+      end
+      if thing~isA(.PlLabel) | thing~isA(.PlFile) then return thing
+      if thing == "BUILTIN" then return self~evRef(an, f)
+    end
+  end
+  st = self~resolveRef(an, f)
+  /* a named constant is passed as a constant is: the procedure gets a copy */
+  if st~isA(.PlVar) then if st~constant = 1 then return self~load(st)
+  return st
+
+/* -------------------------------------------------------- allocation */
+::method alloc
+  use arg d, f
+  if d~like \== .nil then self~applyLike(d, f)
+  if d~dims \== .nil then do
+    dims = .array~new
+    total = 1
+    do b over d~dims
+      if b~star == 1 then self~refuseAt(d~line, "DECLARE", "the bound * of" d~name "can only be used for a parameter that is passed an array")
+      lo = 1
+      if b~lo \== .nil then lo = self~intOf(self~ev(b~lo, f))
+      hi = self~intOf(self~ev(b~hi, f))
+      if b~refer \== .nil then hi = self~referExtent(b~refer, hi, lo - 1)
+      if hi < lo then if \(b~refer \== .nil & hi = lo - 1) then self~refuseAt(d~line, "DECLARE", "the bounds" lo":"hi "of" d~name "hold no element")
+      dims~append(.array~of(lo, hi))
+      total = total * (hi - lo + 1)
+    end
+    if total > 2000000 then self~refuseAt(d~line, "DECLARE", d~name "has" total "elements; the limit is 2000000")
+    /* the members of an array of structures take their INITIAL lists across */
+    /* all the elements, so the lists wait until every element is there      */
+    held = (d~kids \== .nil)
+    if held then self~initHold = self~initHold + 1
+    cells = .array~new(total)
+    do i = 1 to total
+      cells[i] = self~allocOne(d, f)
+    end
+    if held then self~initHold = self~initHold - 1
+    arr = .PlArray~new(d~name, dims, cells)
+    if d~initList \== .nil then if self~initHold = 0 then self~initArray(arr, d~initList, f)
+    self~mapStorage(arr, d)
+    if held then if self~initHold = 0 then self~spreadInit(d, cells, f)
+    self~setHome(arr)
+    return arr
+  end
+  st = self~allocOne(d, f)
+  self~mapStorage(st, d)
+  if d~initList \== .nil & (d~kids == .nil | d~structType \== .nil) then if self~initHold = 0 then self~initScalar(st, d~initList, f)
+  if d~kids \== .nil then self~setHome(st)
+  return st
+
+/* every value of an aggregate remembers it; the outermost one is the last to say so */
+::method setHome
+  use arg top
+  vars = .array~new
+  self~leaves(top, vars)
+  do v over vars
+    v~home = top
+  end
+
+/* A pointer to one element or member, and a BASED variable longer than it:  */
+/* the machine reads on into what follows, inside the same level-1 variable. */
+/* Gives (the whole, where base starts in it), or .nil where that cannot be  */
+/* known.                                                                    */
+/* padding has no storage here: a store that would be lost in it is refused */
+/* (zero bytes read back as they were stored, so they pass)                 */
+::method padStore
+  use arg who, pads, data
+  q = pads~pos("P")
+  do while q > 0 & q <= data~length
+    if data~substr(q, 1) \== "00"x then self~refuse("PADDING_WRITTEN", "a store into" who "puts data in its padding, where this interpreter keeps nothing; on the real machine it would stay there and could be read back")
+    q = pads~pos("P", q + 1)
+  end
+
+::method notePadding
+  use arg who
+  self~note("PADDING_SEEN", who": it takes in padding, which shows here as zero bytes; on the real machine its content is not promised")
+
+::method within
+  use arg base
+  mine = .array~new
+  self~leaves(base, mine)
+  if mine~items = 0 then return .nil
+  first = mine[1]
+  top = first~home
+  if top == .nil then return .nil
+  if first~t~kind == "BIT" then return .nil
+  if \self~layoutable(top) then return .nil
+  vars = .array~new
+  self~leaves(top, vars)
+  pos = 0
+  k = 0
+  do v over vars
+    /* storage that is itself a view of other storage is not followed */
+    if v~overlay \== .nil then return .nil
+    k = k + 1
+    if k > 1 then pos = pos + v~pad
+    if v == first then return .array~of(top, pos)
+    pos = pos + self~recordSize(v)
+  end
+  return .nil
+
+/* Give each member of an array of structures its INITIAL list: the list */
+/* runs over the elements in order, as for an array of its own.          */
+::method spreadInit
+  use arg d, objs, f
+  /* the INITIAL values of a type reach a variable through VALUE(:t:) only */
+  if d~structType \== .nil then return
+  self~spreadMembers(d, objs, f)
+
+::method spreadMembers
+  use arg d, objs, f
+  n = 0
+  do k over d~kids
+    kn = k~name
+    if kn == "*" then do
+      n = n + 1
+      kn = "*"n
+    end
+    subs = .array~new
+    do o over objs
+      c = o~kids[kn]
+      if c~isA(.PlArray) then do x over c~cells
+        subs~append(x)
+      end
+      else subs~append(c)
+    end
+    if k~kids \== .nil & k~structType == .nil then self~spreadMembers(k, subs, f)
+    else if k~initList \== .nil then do
+      vals = .array~new
+      self~flattenInit(k~initList, f, vals, subs~items)
+      i = 0
+      do v over vals
+        i = i + 1
+        if i > subs~items then leave
+        if v \== "SKIP" then self~store(subs[i], v)
+      end
+    end
+  end
+
+/* Work out where the single values of new storage lie: wanted where the  */
+/* flavour aligns the members of a structure, and wherever there are bit  */
+/* strings, which share bytes.                                            */
+::method mapStorage
+  use arg st, d
+  probe = st
+  if st~isA(.PlArray) then do
+    if st~cells~items = 0 then return
+    probe = st~cells[1]
+  end
+  lv = .array~new
+  self~leaves(probe, lv)
+  hasBit = .false
+  do v over lv
+    if v~t~kind == "BIT" then hasBit = .true
+  end
+  if \hasBit then if d~kids == .nil | \self~dialect~aligns then return
+  unit = self~mapUnit(st, d, \self~dialect~aligns)
+  if unit == .nil then return
+  self~settleBits(st, unit[3])
+
+::method allocOne
+  use arg d, f
+  if d~kids \== .nil then do
+    st = .PlStruct~new(d~name)
+    if d~structType \== .nil then st~structType = d~structType
+    typed = (d~structType \== .nil)
+    if typed then self~initHold = self~initHold + 1
+    n = 0
+    do k over d~kids
+      kn = k~name
+      if kn == "*" then do
+        n = n + 1
+        kn = "*"n
+      end
+      if k~valueE \== .nil then self~refuseAt(k~line, "DECLARE", k~name": a structure of named constants (VALUE) has VALUE on every member at the end of a branch, and is not taken by LIKE here")
+      if k~areaAttr == 1 then self~refuseAt(k~line, "DECLARE", "an AREA that is a member of a structure is not supported:" d~name)
+      st~add(kn, self~alloc(k, f))
+    end
+    if typed then self~initHold = self~initHold - 1
+    return st
+  end
+  st = .PlVar~new(self~typeOf(d, f, .nil), d~name)
+  if st~t~kind == "AREA" then st~v = .PlAreaData~new(st~t~len)
+  return st
+
+::method applyLike
+  use arg d, f
+  name = d~like~parts[1]~name
+  g = f
+  src = .nil
+  do while g \== .nil & src == .nil
+    if g~block~declMap \== .nil then src = g~block~declMap[name]
+    g = g~parent
+  end
+  if src == .nil then self~refuseAt(d~line, "DECLARE", d~name "LIKE" name": no structure of that name is declared")
+  if src~kids == .nil then self~refuseAt(d~line, "DECLARE", d~name "LIKE" name":" name "is not a structure")
+  if src~structType \== .nil then self~refuseAt(d~line, "DECLARE", d~name "LIKE" name":" name "has a structure TYPE; declare" d~name "with that TYPE")
+  d~kids = src~kids
+  d~like = .nil
+
+::method initScalar
+  use arg st, list, f
+  it = list[1]
+  if it~star == 1 then return
+  if it~toTheEnd == 1 then do
+    self~initScalar(st, it~sub, f)
+    return
+  end
+  if it~factor \== .nil then do
+    one = it~sub[1]
+    if it~sub~items = 1 & one~expr \== .nil then do
+      v = self~scalar(self~ev(one~expr, f))
+      if v~t~isString then do
+        s = v~v~copies(self~intOf(self~ev(it~factor, f)))
+        self~store(st, .PlVal~new(s, (v~t~kind == "BIT")~?(.PlType~bit(s~length), .PlType~char(s~length))))
+        return
+      end
+      self~store(st, v)
+    end
+    return
+  end
+  self~store(st, self~ev(it~expr, f))
+
+::method initArray
+  use arg arr, list, f
+  vals = .array~new
+  self~flattenInit(list, f, vals, arr~cells~items)
+  i = 0
+  do v over vals
+    i = i + 1
+    if i > arr~cells~items then leave
+    if v \== "SKIP" then self~store(arr~cells[i], v)
+  end
+
+::method flattenInit
+  use arg list, f, vals, limit
+  do it over list
+    if vals~items >= limit then return
+    select
+      when it~star == 1 then vals~append("SKIP")
+      when it~factor \== .nil | it~toTheEnd == 1 then do
+        if it~toTheEnd == 1 then n = limit
+        else n = max(0, self~intOf(self~ev(it~factor, f)))
+        do n
+          if vals~items >= limit then leave
+          self~flattenInit(it~sub, f, vals, limit)
+        end
+      end
+      otherwise vals~append(self~ev(it~expr, f))
+    end
+  end
+
+/* DEFAULT ... VALUE: the length or precision of a name that is given none */
+::method defaultValue
+  expose dialect
+  use arg d, name
+  if d~valued == 1 then return d
+  str = d~str
+  if str == .nil then do
+    if d~pic \== .nil | d~ptr == 1 | d~lbl == 1 | d~isEntry == 1 | d~file == 1 | d~prec \== .nil then return d
+    base = d~base
+    scale = d~scale
+    if base == .nil & scale == .nil & d~arith \== 1 then do
+      if "IJKLMN"~pos(name~left(1)) > 0 then do; base = "BIN"; scale = "FIXED"; end
+      else do; base = "DEC"; scale = "FLOAT"; end
+    end
+    if base == .nil then base = "DEC"
+    if scale == .nil then scale = (d~scaleQ == .nil)~?("FLOAT", "FIXED")
+  end
+  else if d~lenE \== .nil | d~lenStar == 1 then return d
+  got = .nil
+  do r over d~valueRules
+    do one over r
+      if str == .nil then do
+        if one~str \== .nil then iterate
+        if one~base \== base | one~scale \== scale then iterate
+        this = one~prec one~scaleQ
+      end
+      else do
+        if one~str \== str then iterate
+        this = self~intOf(self~ev(one~lenE, .nil))
+      end
+      if got \== .nil then if this \== seen then self~refuseAt(d~line, "DECLARE", "two DEFAULT statements give" name "different values; which of them holds is not worked out here")
+      got = one
+      seen = this
+    end
+  end
+  if got == .nil then return d
+  if dialect~name == "f" | dialect~subsetG then self~refuseAt(d~line, "FLAVOUR", "the VALUE option of DEFAULT is not modelled in this flavour")
+  d2 = d~copy
+  d2~valued = 1
+  if str == .nil then do
+    /* a name with no attribute at all has both from its first letter */
+    if d~base == .nil & d~scale == .nil & d~arith \== 1 then do
+      d2~base = base
+      d2~scale = scale
+    end
+    d2~prec = got~prec
+    if got~scaleQ \== .nil & d2~scaleQ == .nil then d2~scaleQ = got~scaleQ
+  end
+  else d2~lenE = got~lenE
+  return d2
+
+/* the declaration of a name that has none, completed by the DEFAULT statements of a block */
+::method impliedDecl
+  use arg name, block
+  d = .directory~new
+  d~name = name
+  if self~defaultRules~items > 0 then if block~defaultScope \== .nil then call plApplyDefaults d, block~defaultScope
+  return d
+
+::method typeOf
+  expose dialect
+  use arg d, f, hint
+  if d~tcache \== .nil then return d~tcache
+  if d~ordSet \== .nil then return d~ordSet~type
+  name = d~name
+  if d~valueRules \== .nil then d = self~defaultValue(d, name)
+  if d~pic \== .nil then do
+    pic = .PlPic~new(d~pic)
+    if pic~problem \== "" then self~refuseAt(d~line, "PICTURE", pic~problem)
+    if pic~pointNoV then self~noteAt(d~line, "PICTURE_POINT", "picture '"d~pic"' of" name "has a point and no V: the point is only printed, the number has no fraction")
+    t = .PlType~picture(pic)
+    d~tcache = t
+    return t
+  end
+  if d~str \== .nil then do
+    const = .false
+    if d~lenStar == 1 then do
+      if hint == .nil then self~refuse("DECLARE", "the length * of" name "can only be used for a parameter")
+      len = hint
+    end
+    else if d~lenE == .nil then do
+      len = 1
+      const = .true
+    end
+    else do
+      len = self~intOf(self~ev(d~lenE, f))
+      const = (d~lenE~kind == "NUM")
+      if d~lenRefer \== .nil then do
+        len = self~referExtent(d~lenRefer, len, 0)
+        const = .false
+      end
+    end
+    if len < 0 then self~refuse("DECLARE", "the length" len "of" name "is negative")
+    vary = (d~varying == 1)
+    if d~str == "CHAR" then t = .PlType~char(len, vary)
+    else t = .PlType~bit(len, vary)
+    if const then d~tcache = t
+    return t
+  end
+  if d~areaAttr == 1 then do
+    if d~stg == "BASED" | d~stg == "CTL" then self~refuseAt(d~line, "DECLARE", name": a BASED or CONTROLLED AREA is not supported")
+    if d~dims \== .nil then self~refuseAt(d~line, "DECLARE", name": an array of areas is not supported")
+    size = 1000
+    if d~areaSize \== .nil then size = self~intOf(self~ev(d~areaSize, f))
+    if size < 0 then self~refuseAt(d~line, "DECLARE", name": the size of an AREA cannot be below 0")
+    return .PlType~area(size)
+  end
+  if d~offsetAttr == 1 then return .PlType~offsetOf(d~areaRef, f)
+  if d~cplx == 1 then do
+    if d~unsigned == 1 then self~refuseAt(d~line, "DECLARE", name": COMPLEX and UNSIGNED together are not supported")
+    if d~pic \== .nil then self~refuseAt(d~line, "DECLARE", name": COMPLEX with a PICTURE is not supported")
+    if d~str \== .nil | d~ptr == 1 then self~refuseAt(d~line, "DECLARE", name": COMPLEX is an attribute of arithmetic data")
+    d2 = d~copy
+    d2~remove("CPLX")
+    t = .PlType~complexOf(self~typeOf(d2, f, hint))
+    d~tcache = t
+    return t
+  end
+  if d~unsigned == 1 then do
+    if d~scale \== "FIXED" | d~base \== "BIN" | d~pic \== .nil | d~str \== .nil then,
+      self~refuseAt(d~line, "DECLARE", name": UNSIGNED is taken with FIXED BINARY only; write both")
+    p = d~prec
+    if p == .nil then self~refuseAt(d~line, "DECLARE", name": give the precision of UNSIGNED FIXED BINARY")
+    if d~scaleQ \== .nil then if d~scaleQ \= 0 then self~refuseAt(d~line, "DECLARE", name": a scale factor on UNSIGNED FIXED BINARY is not modelled")
+    mp = self~maxP("BIN") + 1
+    if p < 1 | p > mp then self~refuseAt(d~line, "DECLARE", name": UNSIGNED FIXED BINARY precision" p "is outside 1 to" mp)
+    t = .PlType~ufixed(p)
+    d~tcache = t
+    return t
+  end
+  select
+    when d~ptr == 1 then t = .PlType~other("PTR")
+    when d~lbl == 1 then t = .PlType~other("LABEL")
+    when d~isEntry == 1 then t = .PlType~other("ENTRY")
+    when d~file == 1 then t = .PlType~other("FILE")
+    when dialect~subsetG then do
+      /* SC09-1156 p. 12-10, 12-11 and figure 12-1: a base or a scale must be given; BINARY and FIXED are the defaults */
+      base = d~base
+      scale = d~scale
+      if base == .nil & scale == .nil then self~refuseAt(d~line, "DECLARE", name "has no data attribute. In this flavour ("dialect~name") there is no default by the first letter: give a base or a scale")
+      if base == .nil then base = "BIN"
+      if scale == .nil then scale = "FIXED"
+      p = d~prec
+      q = d~scaleQ
+      if q == .nil then q = 0
+      if scale == "FIXED" then do
+        if p == .nil then p = (base == "BIN")~?(15, 5)
+        if base == "BIN" & q \= 0 then self~refuseAt(d~line, "DECLARE", name": the scale factor of FIXED BINARY must be 0 in this flavour")
+        if q < 0 | q > p then self~refuseAt(d~line, "DECLARE", name": the scale factor" q "must lie between 0 and the number of digits" p)
+        if p < 1 | p > self~maxP(base) then self~refuseAt(d~line, "DECLARE", name": FIXED" base "precision" p "is outside 1 to" self~maxP(base))
+        t = .PlType~fixed(base, p, q)
+      end
+      else do
+        if p == .nil then p = (base == "BIN")~?(24, 7)
+        if p > (base == "BIN")~?(53, 16) then self~refuseAt(d~line, "DECLARE", name": FLOAT" base "precision" p "is more than" (base == "BIN")~?(53, 16))
+        t = .PlType~float(base, p)
+      end
+    end
+    when d~scale == .nil & d~base == .nil & d~prec == .nil & d~arith \== 1 then do
+      if "IJKLMN"~pos(name~left(1)) > 0 then t = .PlType~fixed("BIN", 15, 0)
+      else t = .PlType~float("DEC", 6)
+    end
+    otherwise
+      base = d~base
+      if base == .nil then base = "DEC"
+      scale = d~scale
+      if scale == .nil then do
+        if d~scaleQ \== .nil then scale = "FIXED"
+        else do
+          scale = "FLOAT"
+          self~noteAt(d~line, "SCALE_DEFAULTED", name "is declared" (base == "BIN")~?("BINARY", "DECIMAL") "without FIXED or FLOAT: by the defaults of IBM it is FLOAT (other compilers make it FIXED). Say which is meant")
+        end
+      end
+      if scale == "FIXED" then do
+        p = d~prec
+        if p == .nil then p = (base == "BIN")~?(15, 5)
+        q = d~scaleQ
+        if q == .nil then q = 0
+        mp = self~maxP(base)
+        if p > mp | p < 1 then self~refuseAt(d~line, "DECLARE", name": FIXED" base "precision" p "is outside 1 to" mp", the most this flavour ("dialect~name") allows")
+        t = .PlType~fixed(base, p, q)
+      end
+      else do
+        p = d~prec
+        if p == .nil then p = (base == "BIN")~?(21, 6)
+        t = .PlType~float(base, p)
+      end
+  end
+  d~tcache = t
+  return t
+
+::method intOf
+  use arg val
+  return self~arithOf(self~scalar(val))~v~trunc
+
+::method scalar
+  use arg x
+  if x~isA(.PlVal) then return x
+  if x~isA(.PlVar) then return self~load(x)
+  self~refuse("AGGREGATE", "an array or structure is used where one value is needed; array and structure expressions are not supported")
+
+/* ------------------------------------------------------- name lookup */
+::method lookup
+  use arg f, name
+  g = f
+  do while g \== .nil
+    t = g~vars[name]
+    if t \== .nil then return t
+    g = g~parent
+  end
+  return .nil
+
+/* a structure member by its unqualified name: (root thing, path of names) */
+::method findMemberPath
+  use arg f, name
+  g = f
+  do while g \== .nil
+    mi = g~block~memberIndex
+    if mi \== .nil then do
+      paths = mi[name]
+      if paths \== .nil then do
+        if paths~items > 1 then self~refuse("AMBIGUOUS", name "is a member of more than one structure here; qualify it, as in" paths[1][1]"."name)
+        root = g~vars[paths[1][1]]
+        if root \== .nil then return .array~of(root, paths[1])
+      end
+    end
+    g = g~parent
+  end
+  return .nil
+
+::method findMember
+  use arg f, name, ptrNode
+  mp = self~findMemberPath(f, name)
+  if mp == .nil then return .nil
+  st = self~rootStorage(mp[1], ptrNode, f)
+  path = mp[2]
+  do i = 2 to path~items
+    if st~isA(.PlArray) then return st
+    st = st~kids[path[i]]
+  end
+  return st
+
+/* the storage behind a declared thing; BASED goes through its pointer */
+::method rootStorage
+  use arg thing, ptrNode, f
+  if thing~isA(.PlBased) then do
+    d = thing~decl
+    pn = ptrNode
+    pf = f
+    if pn == .nil then do
+      pn = d~basedRef
+      pf = thing~frame
+      if pn == .nil then self~refuse("BASED", d~name "is BASED with no pointer named, and is used without one (P->"d~name")")
+    end
+    pv = self~scalar(self~ev(pn, pf))
+    if pv~t~kind == "OFFSET" then tgt = self~offsetTarget(pv, d~name)
+    else do
+      if pv~t~kind \== "PTR" then self~refuse("TYPE", "what stands before -> is" pv~t~text", not a POINTER")
+      tgt = pv~v
+    end
+    if tgt~isA(.String) then self~refuse("NULL_POINTER", d~name "is reached through a pointer that is NULL")
+    if tgt~freed = 1 then do
+      why = "that has been freed"
+      if self~endedStorage[tgt] \== .nil then why = "of a block that has ended: AUTOMATIC storage goes when its block does"
+      self~refuse("USE_AFTER_FREE", d~name "is reached through a pointer to storage" why)
+    end
+    if tgt~origin == d then return tgt
+    if tgt~sig \== self~declSig(d, thing~frame) then return self~overlayView(tgt, d, thing~frame, 0, .true)
+    return tgt
+  end
+  if thing~isA(.PlDefined) then do
+    d = thing~decl
+    off = 0
+    if d~posE \== .nil then off = self~intOf(self~ev(d~posE, thing~frame)) - 1
+    if off < 0 then self~refuse("OVERLAY", d~name": POSITION must be 1 or more")
+    return self~overlayView(self~resolveRef(d~defRef, thing~frame), d, thing~frame, off)
+  end
+  if ptrNode \== .nil then self~refuse("BASED", "-> is used with a name that is not declared BASED")
+  if thing~isA(.PlCtl) then do
+    if thing~stack~items = 0 then self~refuse("CONTROLLED", thing~decl~name "is CONTROLLED and has not been allocated")
+    return thing~stack[thing~stack~items]
+  end
+  return thing
+
+/* ------------------------------------------------- one layout over another */
+/* The bytes of storage are those of a record: characters, pictures, packed   */
+/* decimal, binary in the byte order of the flavour. A view is fresh storage  */
+/* of the other declaration, filled from those bytes; a store into the view   */
+/* writes the bytes back.                                                     */
+::method layoutable
+  use arg st
+  leaves = .array~new
+  self~leaves(st, leaves)
+  do v over leaves
+    k = v~t~kind
+    if k == "BIT" then do
+      if v~bitRun == .nil then return .false
+      iterate
+    end
+    if k \== "CHAR" & k \== "PIC" & k \== "FIXED" & k \== "FLOAT" & k \== "PTR" & k \== "OFFSET" then return .false
+    if k == "FLOAT" then if self~dialect~floatBytes(v~t) = 0 then return .false
+  end
+  return .true
+
+/* (bytes, mask): mask has 1 for a byte that holds a value and 0 for one never set */
+::method rawBytes
+  use arg st, asRecord = .false
+  leaves = .array~new
+  self~leaves(st, leaves)
+  bytes = .mutableBuffer~new
+  mask = .mutableBuffer~new
+  pads = .mutableBuffer~new
+  self~storageView = \asRecord
+  /* padding in front of a member belongs to the structure, not to the member */
+  at = 0
+  do v over leaves
+    n = self~recordSize(v)
+    at = at + 1
+    if at > 1 then if v~pad > 0 then do
+      pads~append("."~copies(bytes~length - pads~length))
+      bytes~append("00"x~copies(v~pad))
+      mask~append("1"~copies(v~pad))
+      pads~append("P"~copies(v~pad))
+    end
+    if v~t~kind == "BIT" then do
+      if n > 0 then do
+        ri = self~runImage(v)
+        bytes~append(ri[1])
+        mask~append(ri[2])
+      end
+      iterate
+    end
+    if v~freed = 1 then self~refuse("USE_AFTER_FREE", v~name "lies in storage that has been freed")
+    if v~bad \== .nil then do
+      bytes~append(self~badBytes(v))
+      mask~append("1"~copies(n))
+    end
+    else if v~v == .nil & v~part \== .nil then do
+      bytes~append(v~part[1])
+      mask~append(v~part[2])
+    end
+    else if v~v == .nil then do
+      bytes~append("00"x~copies(n))
+      mask~append("0"~copies(n))
+    end
+    else do
+      bytes~append(self~serialize(v))
+      mask~append("1"~copies(n))
+    end
+  end
+  self~storageView = .false
+  pads~append("."~copies(bytes~length - pads~length))
+  /* the third item marks the padding with P; it is as long as the others */
+  return .array~of(bytes~string, mask~string, pads~string)
+
+/* fill the leaves of st that touch the bytes from..to; pos is where st begins */
+::method fillFrom
+  use arg st, bytes, mask, pos, from, to, asRecord = .false
+  leaves = .array~new
+  self~leaves(st, leaves)
+  self~storageView = \asRecord
+  at = 0
+  do v over leaves
+    n = self~recordSize(v)
+    at = at + 1
+    if at > 1 then pos = pos + v~pad
+    if v~t~kind == "BIT" then do
+      if n > 0 then if pos + n - 1 >= from & pos <= to then self~runFill(v, bytes~substr(pos, n), mask~substr(pos, n))
+      pos = pos + n
+      iterate
+    end
+    if pos + n - 1 >= from & pos <= to then do
+      /* a value with even one byte never set is a value never set */
+      if mask~substr(pos, n)~pos("0") = 0 then do
+        self~deserialize(v, bytes, pos)
+        v~part = .nil
+      end
+      else do
+        v~v = .nil
+        v~bad = .nil
+        v~part = .nil
+        if mask~substr(pos, n)~pos("1") > 0 then v~part = .array~of(bytes~substr(pos, n), mask~substr(pos, n))
+      end
+    end
+    pos = pos + n
+  end
+  self~storageView = .false
+
+::method overlayView
+  use arg base, d, f, off, pointed = .false
+  self~notConstant(base, "nothing can be DEFINED on it")
+  if base~isA(.PlEntry) | base~isA(.PlLabel) | base~isA(.PlFile) then self~refuse("OVERLAY", d~name "cannot be laid over a constant")
+  isRec = .false
+  if base~isA(.PlVar) then if base~recBytes \== .nil then isRec = .true
+  if isRec then view = self~allocView(d, f, base~recBytes, "1"~copies(base~recBytes~length), off, .true)
+  else do
+    bm = .nil
+    if self~layoutable(base) then bm = self~rawBytes(base)
+    if bm == .nil then bm = .array~of("", "")
+    view = self~allocView(d, f, bm[1], bm[2], off, .false)
+  end
+  if base~isA(.PlVar) then if base~recBytes \== .nil then do
+    /* the buffer of READ ... SET: the bytes are those of the record */
+    if \self~layoutable(view) then,
+      self~refuse("OVERLAY", d~name "is laid over a record: only CHARACTER, PICTURE, FIXED, FLOAT, POINTER and BIT of fixed length have their bytes modelled")
+    need = self~recordSize(view)
+    if off + need > base~recBytes~length then,
+      self~refuse("OVERLAY", d~name "needs" need "bytes and the record that was read has" base~recBytes~length": the real program would read beyond the record")
+    self~fillFrom(view, base~recBytes, "1"~copies(base~recBytes~length), off + 1, off + 1, off + need, .true)
+    leaves = .array~new
+    self~leaves(view, leaves)
+    link = .array~of(base, off, view)
+    do v over leaves
+      v~overlay = link
+    end
+    return view
+  end
+  if \self~layoutable(base) | \self~layoutable(view) then,
+    self~refuse("OVERLAY", d~name "is laid over" base~name": only CHARACTER, PICTURE, FIXED, FLOAT, POINTER and BIT of fixed length have their bytes modelled")
+  bm = self~rawBytes(base)
+  need = self~recordSize(view)
+  if off + need > bm[1]~length & pointed then do
+    w = self~within(base)
+    if w \== .nil then do
+      top = w[1]
+      tb = self~rawBytes(top)
+      if w[2] + off + need <= tb[1]~length then do
+        self~note("BEYOND_ELEMENT", d~name "runs on past" base~name "into what follows it in" top~name)
+        base = top
+        off = off + w[2]
+        bm = tb
+      end
+    end
+  end
+  if off + need > bm[1]~length then,
+    self~refuse("OVERLAY", d~name "needs" need "bytes from position" (off + 1) "and" base~name "has" bm[1]~length": storage beyond the variable, or the element, that the pointer was made from is not modelled")
+  self~fillFrom(view, bm[1], bm[2], off + 1, off + 1, off + need)
+  if bm~hasIndex(3) then do
+    /* padding of what lies under, seen by the view through something that is not its own padding */
+    mine = self~rawBytes(view)[3]
+    under = bm[3]~substr(off + 1, need)
+    q = under~pos("P")
+    do while q > 0
+      if mine~substr(q, 1) \== "P" then do
+        self~notePadding(d~name "laid over" base~name)
+        leave
+      end
+      q = under~pos("P", q + 1)
+    end
+  end
+  leaves = .array~new
+  self~leaves(view, leaves)
+  link = .array~of(base, off, view)
+  do v over leaves
+    v~overlay = link
+  end
+  return view
+
+/* a store went into a view: write its bytes back to what lies under it */
+/* Only the bytes of the variable stored into are written; with no variable  */
+/* named, all the bytes of the view are.                                     */
+::method flushOverlay
+  use arg link, stored = .nil
+  base = link[1]
+  off = link[2]
+  view = link[3]
+  if base~isA(.PlVar) then if base~recBytes \== .nil then do
+    /* a store into the buffer of READ ... SET changes the copy of the record in hand */
+    vb = self~rawBytes(view, .true)
+    /* bytes the view does not know (padding, a field never set) stay as the record has them */
+    a = 1
+    do while a <= vb[1]~length
+      a = vb[2]~pos("1", a)
+      if a = 0 then leave
+      z = vb[2]~pos("0", a)
+      if z = 0 then z = vb[1]~length + 1
+      base~recBytes = base~recBytes~overlay(vb[1]~substr(a, z - a), off + a)
+      a = z
+    end
+    return
+  end
+  vb = self~rawBytes(view)
+  bb = self~rawBytes(base)
+  at = 1
+  n = vb[1]~length
+  /* a bit string shares its bytes: they are those of the first of its run */
+  if stored \== .nil then if stored~bitRun \== .nil then stored = stored~bitRun[1]
+  if stored \== .nil then do
+    leaves = .array~new
+    self~leaves(view, leaves)
+    do v over leaves
+      if v == stored then leave
+      at = at + v~pad + self~recordSize(v)
+    end
+    at = at + stored~pad
+    n = self~recordSize(stored)
+  end
+  if bb~hasIndex(3) then self~padStore(base~name, bb[3]~substr(off + at, n), vb[1]~substr(at, n))
+  bytes = bb[1]~overlay(vb[1]~substr(at, n), off + at)
+  mask = bb[2]~overlay(vb[2]~substr(at, n), off + at)
+  self~fillFrom(base, bytes, mask, 1, off + at, off + at + n - 1)
+  self~flushStorage(base)
+
+/* if this storage is itself a view, write it through */
+::method flushStorage
+  use arg st
+  leaves = .array~new
+  self~leaves(st, leaves)
+  do v over leaves
+    if v~overlay \== .nil then do
+      self~flushOverlay(v~overlay)
+      return
+    end
+  end
+
+/* an EXTERNAL variable as one declaration of it sees it. The attributes must be   */
+/* the same in every declaration; the names of the members of a structure need not */
+::method externalAs
+  use arg d, f, st
+  if d~extOf == st then return d~extView
+  model = self~alloc(d, f)
+  if self~externalShape(model) \== self~externalShape(st) then,
+    self~refuseAt(d~line, "DECLARE", d~name "is EXTERNAL and is declared elsewhere with other attributes: all its declarations mean one piece of storage and must agree")
+  view = st
+  if model~sig \== st~sig then view = self~externalNames(model, st)
+  d~extOf = st
+  d~extView = view
+  return view
+
+::method externalShape
+  use arg st
+  if st~isA(.PlArray) then do
+    s = "ARRAY"
+    do bd over st~dims
+      s = s bd[1]":"bd[2]
+    end
+    if st~cells~items > 0 then s = s "OF" self~externalShape(st~cells[1])
+    return s
+  end
+  if st~isA(.PlStruct) then do
+    s = "STRUCT("
+    do n over st~names
+      s = s || self~externalShape(st~kids[n])";"
+    end
+    return s")"
+  end
+  return st~sig
+
+/* the storage st under the member names of model */
+::method externalNames
+  use arg model, st
+  if st~isA(.PlStruct) then do
+    v = .PlStruct~new(st~name)
+    i = 0
+    do n over st~names
+      i = i + 1
+      mine = model~names[i]
+      v~add(mine, self~externalNames(model~kids[mine], st~kids[n]))
+    end
+    return v
+  end
+  if st~isA(.PlArray) then if st~cells~items > 0 then if st~cells[1]~isA(.PlStruct) then do
+    cells = .array~new
+    do i = 1 to st~cells~items
+      cells~append(self~externalNames(model~cells[i], st~cells[i]))
+    end
+    return .PlArray~new(st~name, st~dims, cells)
+  end
+  return st
+
+::method declSig
+  use arg d, f
+  if d~sigCache \== .nil then return d~sigCache
+  keep = d~initList
+  d~initList = .nil
+  st = self~alloc(d, f)
+  d~initList = keep
+  d~sigCache = st~sig
+  return d~sigCache
+
+/* the storage a reference names */
+::method resolveRef
+  use arg n, f
+  parts = n~parts
+  first = parts[1]
+  name = first~name
+  thing = self~lookup(f, name)
+  path = .nil
+  if thing == .nil then do
+    mp = self~findMemberPath(f, name)
+    if mp \== .nil then do
+      thing = mp[1]
+      path = mp[2]
+    end
+    else do
+      if first~args \== .nil then self~refuse("UNKNOWN", name "is used with a list in parentheses and is not an array, a procedure or a built-in function that this interpreter knows")
+      thing = self~implicit(f, name)
+    end
+  end
+  if thing~isA(.PlEntry) | thing~isA(.PlLabel) | thing~isA(.PlFile) then return thing
+  if thing~isA(.PlOmitted) then self~refuse("ARGUMENTS", "the parameter" thing~name "is used and the call gave no argument for it: ask OMITTED("thing~name") first")
+  if thing == "BUILTIN" then self~refuse("TYPE", name "is a built-in function and cannot be used as a variable here")
+  st = self~rootStorage(thing, n~ptr, f)
+  subs = .array~new
+  names = .array~new
+  if path \== .nil then do i = 2 to path~items
+    names~append(path[i])
+  end
+  i = 0
+  given = .array~of(0)      -- the subscripts written up to and with each name
+  right = self~dialect~subscriptsAtRight
+  do part over parts
+    i = i + 1
+    if i > 1 then names~append(part~name)
+    if part~args \== .nil then do
+      if right then if i < parts~items then,
+        self~refuse("FLAVOUR", "in AS/400 PL/I the subscripts stand to the right of the whole qualified name (manual p. 5-6): write" name".member(i, j), not" name"(i).member(j)")
+      do a over part~args
+        if a~kind == "STAR" then do
+          if right then self~refuse("FLAVOUR", "AS/400 PL/I has no cross-sections: the manual (chapter 5) describes no * as a subscript")
+          subs~append("*")
+        end
+        else subs~append(self~intOf(self~ev(a, f)))
+      end
+    end
+    given[names~items + 1] = subs~items
+  end
+  used = 0
+  strict = .false
+  level = 0
+  do nm over names
+    level = level + 1
+    /* in a structure of a TYPE each name has its own subscripts: x(1).b(2) */
+    if st~isA(.PlArray) then if st~cells~items > 0 then if st~cells[1]~isA(.PlStruct) then if st~cells[1]~structType \== .nil then strict = .true
+    if strict & st~isA(.PlArray) then do
+      here = given[level]
+      if here == .nil then here = used
+      if here - used \= st~dims~items then self~refuse("SUBSCRIPT", st~name "lies in a structure of a TYPE: its subscripts are written beside its own name, as in X(1).B(2)")
+    end
+    do while st~isA(.PlArray)
+      if subs~items = used then do
+        if right then self~refuse("FLAVOUR", "in AS/400 PL/I a member of an array of structures must have its subscripts (manual p. 5-6):" name)
+        /* A.X where A is an array of structures: the X of every element, as an array */
+        rest = .array~new
+        seen = .false
+        do r over names
+          if r == nm then seen = .true
+          if seen then rest~append(r)
+        end
+        cells = .array~new
+        do c over st~cells
+          m = c
+          do r over rest
+            nx = .nil
+            if m~isA(.PlStruct) then do
+              nx = m~kids[r]
+              if nx == .nil then nx = self~descend(m, r)
+            end
+            if nx == .nil then self~refuse("UNKNOWN", r "is not a member of" st~name)
+            m = nx
+          end
+          cells~append(m)
+        end
+        return .PlArray~new(name, st~dims, cells)
+      end
+      if subs~items - used < st~dims~items then self~refuse("AGGREGATE", name "is an array of structures and is used without its subscript(s)")
+      nd = st~dims~items
+      do k = 1 to nd
+        if subs[used + k] == "*" then self~refuse("AGGREGATE", "a cross-section (*) of" name", an array of structures, is not supported")
+      end
+      st = self~element(st, subs, used)
+      used = used + nd
+    end
+    nxt = .nil
+    if st~isA(.PlStruct) then do
+      if st~structType \== .nil then strict = .true
+      nxt = st~kids[nm]
+      if nxt == .nil & \strict then nxt = self~descend(st, nm)
+    end
+    if nxt == .nil then self~refuse("UNKNOWN", nm "is not a member of" st~name || (strict)~?(" (in a structure of a TYPE the whole path is written)", ""))
+    st = nxt
+    if strict then do
+      here = given[level]
+      if here == .nil then here = used
+      if here \= used then self~refuse("SUBSCRIPT", "a name before" nm "in a structure of a TYPE has subscripts that are not its own")
+    end
+  end
+  do while st~isA(.PlArray) & used < subs~items
+    if subs~items - used < st~dims~items then self~refuse("SUBSCRIPT", st~name "has" st~dims~items "dimension(s) and" (subs~items - used) "subscript(s) are given")
+    nd = st~dims~items
+    star = .false
+    do k = 1 to nd
+      if subs[used + k] == "*" then star = .true
+    end
+    if star then st = self~crossSection(st, subs, used)
+    else st = self~element(st, subs, used)
+    used = used + nd
+  end
+  if used < subs~items then self~refuse("SUBSCRIPT", name "is given" subs~items "subscript(s) and has room for" used)
+  return st
+
+/* A(2,*): the elements of the array that the fixed subscripts choose, as an  */
+/* array of the starred dimensions. The elements are those of A, not copies. */
+::method crossSection
+  use arg arr, subs, used
+  nd = arr~dims~items
+  dims = .array~new
+  do k = 1 to nd
+    if subs[used + k] == "*" then dims~append(arr~dims[k])
+  end
+  cells = .array~new
+  mine = .array~new
+  do k = 1 to nd
+    if subs[used + k] == "*" then mine[k] = arr~dims[k][1]
+    else mine[k] = subs[used + k]
+  end
+  do forever
+    off = arr~offset(mine)
+    if off = 0 then do
+      b = arr~dims[arr~badDim]
+      what = "subscript" mine[arr~badDim] "of" arr~name "is outside its bounds" b[1] || ":" || b[2]
+      if self~isEnabled("SUBSCRIPTRANGE") then self~raiseCond("SUBSCRIPTRANGE", 520, what)
+      self~refuse("SUBSCRIPT", what"; SUBSCRIPTRANGE is not enabled, so the real program would read or write storage outside the array")
+    end
+    cells~append(arr~cells[off])
+    /* the next element: the last starred subscript moves first */
+    k = nd
+    do while k >= 1
+      if subs[used + k] == "*" then do
+        if mine[k] < arr~dims[k][2] then do
+          mine[k] = mine[k] + 1
+          leave
+        end
+        mine[k] = arr~dims[k][1]
+      end
+      k = k - 1
+    end
+    if k < 1 then leave
+  end
+  return .PlArray~new(arr~name, dims, cells)
+
+::method element
+  use arg arr, subs, used
+  mine = .array~new
+  nd = arr~dims~items
+  do i = 1 to nd
+    mine~append(subs[used + i])
+  end
+  off = arr~offset(mine)
+  if off = 0 then do
+    b = arr~dims[arr~badDim]
+    what = "subscript" mine[arr~badDim] "of" arr~name "is outside its bounds" b[1] || ":" || b[2]
+    if self~isEnabled("SUBSCRIPTRANGE") then self~raiseCond("SUBSCRIPTRANGE", 520, what)
+    self~refuse("SUBSCRIPT", what"; SUBSCRIPTRANGE is not enabled, so the real program would read or write storage outside the array")
+  end
+  return arr~cells[off]
+
+/* a member some levels down, named without its parents */
+::method descend
+  use arg st, nm
+  found = .nil
+  if st~structType \== .nil then return .nil
+  do k over st~names
+    kid = st~kids[k]
+    if kid~isA(.PlArray) then if kid~cells~items > 0 then kid = kid~cells[1]
+    if kid~isA(.PlStruct) then if kid~structType == .nil then do
+      c = kid~kids[nm]
+      if c == .nil then c = self~descend(kid, nm)
+      if c \== .nil then do
+        if found \== .nil then self~refuse("AMBIGUOUS", nm "is found more than once under" st~name"; qualify it")
+        if st~kids[k]~isA(.PlArray) then self~refuse("AGGREGATE", nm "lies under the array" k"; write" k"(i)."nm)
+        found = c
+      end
+    end
+  end
+  return found
+
+/* an undeclared name becomes a variable of the outermost procedure */
+::method implicit
+  use arg f, name
+  if \self~dialect~implicitDeclare then,
+    self~refuse("UNDECLARED", name "is not declared. In this flavour ("self~dialect~name") every name is declared; only built-in functions are known without it")
+  g = f
+  do while g~parent \== .nil
+    if g~parent~parent == .nil then leave
+    if g~parent~block~kind == "PACKAGE" then leave
+    g = g~parent
+  end
+  /* the two files every program has are files without a declaration */
+  if name == "SYSPRINT" | name == "SYSIN" then do
+    g~vars[name] = self~fileFor(name)
+    return g~vars[name]
+  end
+  d = self~impliedDecl(name, g~block)
+  d~line = f~line
+  st = self~alloc(d, g)
+  g~vars[name] = st
+  how = "by the rule of the first letter"
+  if self~defaultRules~items > 0 then how = "by a DEFAULT statement of the program, or by the rule of the first letter where none names it"
+  self~note("IMPLICIT_DECLARATION", name "is not declared: it becomes" st~t~text "in" g~procName how". A misspelt name does this too")
+  return st
+
+/* -------------------------------------------------- loading, storing */
+::method load
+  expose strictInit
+  use arg st
+  if st~freed = 1 then self~refuse("USE_AFTER_FREE", st~name "lies in storage that has been freed")
+  if st~bad \== .nil then do
+    hx = st~bad
+    if st~t~kind == "PIC" then hx = self~dialect~toStorage(st~bad~x2c)~c2x
+    what = st~name "holds the bytes X'" || hx || "', which are not a" st~t~text "value"
+    if st~t~kind == "PTR" then self~refuse("BAD_POINTER", st~name "holds the bytes X'" || st~bad || "', which are not the address of any storage of this run: bytes that were never a pointer, or an address that another run wrote")
+    if st~t~kind == "PIC" then do
+      extra = .directory~new
+      extra~onsource = st~bad~x2c
+      extra~onchar = ""
+      self~raiseCond("CONVERSION", 8097, what, extra)
+    end
+    self~raiseError(8097, "data exception:" what)
+  end
+  v = st~v
+  if v == .nil then do
+    if st~part \== .nil then,
+      self~refuse("UNINITIALIZED", st~name "is used when only" st~part[2]~countStr("1") "of its" st~part[2]~length "bytes have been given a value; the rest would be whatever lay in storage")
+    if strictInit then self~refuse("UNINITIALIZED", st~name "is used before it is given a value")
+    self~note("UNINITIALIZED", st~name "is used before it is given a value; zero or blanks are taken (strictInit is off)")
+    t = st~t
+    select
+      when t~kind == "CHAR" then v = (t~varying = 1)~?("", " "~copies(t~len))
+      when t~kind == "BIT" then v = (t~varying = 1)~?("", "0"~copies(t~len))
+      when t~kind == "PIC" then v = (t~pic~numeric)~?(0, " "~copies(t~len))
+      when t~kind == "PTR" then v = "NULL"
+      when t~isArith then v = 0
+      when t~kind == "CPLX" then v = "0 0"
+      otherwise self~refuse("UNINITIALIZED", st~name "is used before it is given a value")
+    end
+  end
+  return .PlVal~new(v, st~t)
+
+::method store
+  expose watchNames watchLog cur stopChanges steps armAfter pauseAfter
+  use arg st, val
+  self~notConstant(st, "it cannot be given another value")
+  if st~isA(.PlVar) then if st~t~kind == "AREA" then do
+    self~assignArea(st, val)
+    return
+  end
+  if st~isA(.PlVar) then if stopChanges~hasIndex(st~name) then if steps > armAfter then do
+    was = self~describe(st)
+    st~v = self~convert(self~scalar(val), st~t)
+    st~bad = .nil
+    if self~describe(st) \== was then pauseAfter = "CHANGE:"st~name was "->" self~describe(st)
+    if st~overlay \== .nil then self~flushOverlay(st~overlay, st)
+    return
+  end
+  if st~isA(.PlVar) then do
+    if st~freed = 1 then self~refuse("USE_AFTER_FREE", st~name "lies in storage that has been freed")
+    if \val~isA(.PlVal) then do
+      if val~isA(.PlVar) then val = self~load(val)
+      else self~refuse("AGGREGATE", "an array or structure cannot be assigned to the single variable" st~name)
+    end
+    new = self~convert(val, st~t)
+    if watchNames~hasIndex(st~name) then do
+      old = self~describe(st)
+      st~v = new
+      st~bad = .nil
+      watchLog~append("line" cur~line":" st~name old "->" self~describe(st))
+      if st~overlay \== .nil then self~flushOverlay(st~overlay, st)
+      return
+    end
+    st~v = new
+    st~bad = .nil
+    if st~overlay \== .nil then self~flushOverlay(st~overlay, st)
+    return
+  end
+  if st~isA(.PlArray) then do
+    if val~isA(.PlArray) then do
+      if val~cells~items \= st~cells~items then self~refuse("AGGREGATE", "arrays" val~name "and" st~name "have different numbers of elements")
+      i = 0
+      do c over st~cells
+        i = i + 1
+        self~store(c, self~whole(val~cells[i]))
+      end
+      return
+    end
+    if \val~isA(.PlVal) then self~refuse("AGGREGATE", "a structure cannot be assigned to the array" st~name)
+    do c over st~cells
+      self~store(c, val)
+    end
+    return
+  end
+  if st~isA(.PlStruct) then do
+    if st~structType \== .nil then do
+      if \val~isA(.PlStruct) then self~refuse("TYPE", st~name "is of" self~typeWords(st~structType)": only a structure of that type can be assigned to it")
+    end
+    if val~isA(.PlStruct) then do
+      if st~structType \== val~structType then self~refuse("TYPE", "an assignment of" val~name", of" self~typeWords(val~structType)", to" st~name", of" self~typeWords(st~structType)": a structure TYPE goes only to its own type")
+      if val~names~items \= st~names~items then self~refuse("AGGREGATE", "structures" val~name "and" st~name "have different numbers of members")
+      i = 0
+      do n over st~names
+        i = i + 1
+        self~store(st~kids[n], self~whole(val~kids[val~names[i]]))
+      end
+      return
+    end
+    if \val~isA(.PlVal) then self~refuse("AGGREGATE", "an array cannot be assigned to the structure" st~name)
+    do n over st~names
+      self~store(st~kids[n], val)
+    end
+    return
+  end
+  self~refuse("TYPE", "this name cannot be assigned to")
+
+::method whole
+  use arg st
+  if st~isA(.PlVar) then return self~load(st)
+  return st
+
+/* -------------------------------------------------------- expressions */
+::method ev
+  use arg n, f
+  k = n~kind
+  select
+    when k == "REF" then return self~evRef(n, f)
+    when k == "NUM" then do
+      if n~pv == .nil then do
+        if n~scale == "FLOAT" then n~pv = .PlVal~new(n~val, .PlType~float(n~base, n~p))
+        else n~pv = .PlVal~new(n~val, .PlType~fixed(n~base, n~p, n~q))
+      end
+      return n~pv
+    end
+    when k == "TVAL" then return self~typedValue(n~structType, f)
+    when k == "ORDC" then return .PlVal~new(n~val, n~ordSet~type)
+    when k == "IMAG" then do
+      if n~pv == .nil then do
+        if n~scale == "FLOAT" then pt = .PlType~float(n~base, n~p)
+        else pt = .PlType~fixed(n~base, n~p, n~q)
+        n~pv = self~cplxOf(0, n~val, pt)
+      end
+      return n~pv
+    end
+    when k == "STR" then do
+      if n~pv == .nil then n~pv = .PlVal~new(n~val, .PlType~char(n~val~length))
+      return n~pv
+    end
+    when k == "BITC" then do
+      if n~pv == .nil then n~pv = .PlVal~new(n~val, .PlType~bit(n~val~length))
+      return n~pv
+    end
+    when k == "PAREN" then return self~ev(n~rhs, f)
+    when k == "BIN" then do
+      a = self~ev(n~lhs, f)
+      if a~isA(.PlArray) then return self~arrayExpr(n, f, a)
+      b = self~ev(n~rhs, f)
+      if b~isA(.PlArray) then return self~arrayExpr(n, f, b)
+      a = self~scalar(a)
+      b = self~scalar(b)
+      self~cur~line = n~line
+      return self~binop(n~op, a, b, n~rhs~kind == "NUM")
+    end
+    when k == "UN" then do
+      a = self~ev(n~rhs, f)
+      if a~isA(.PlArray) then return self~arrayExpr(n, f, a)
+      return self~unop(n~op, self~scalar(a))
+    end
+    otherwise self~refuse("SYNTAX", "a * stands where a value is needed")
+  end
+
+/* An expression with an array in it, where no array is assigned to:        */
+/* PUT LIST(A + 1), SUM(A * B). The result is a new array of the same       */
+/* bounds, worked out element by element.                                    */
+::method arrayExpr
+  use arg n, f, like
+  if self~dialect~scalarOperands then,
+    self~refuse("FLAVOUR", "the operands of an operation must be single values in AS/400 PL/I (manual p. 9-4):" like~name "is an array")
+  count = like~cells~items
+  cells = .array~new
+  self~elemCount = count
+  do i = 1 to count
+    if \like~cells[i]~isA(.PlVar) then do
+      self~elemAt = 0
+      self~refuse("AGGREGATE", like~name "is an array of structures and cannot stand in an expression")
+    end
+    self~elemAt = i
+    v = self~scalar(self~ev(n, f))
+    c = .PlVar~new(v~t, "the expression")
+    c~v = v~v
+    cells~append(c)
+  end
+  self~elemAt = 0
+  return .PlArray~new("the expression", like~dims, cells)
+
+::method evRef
+  use arg n, f
+  if n~callArgs \== .nil then return self~callFunction(self~entryElement(n, f), n~callArgs, f)
+  first = n~parts[1]
+  name = first~name
+  if n~ptr == .nil then do
+    thing = self~lookup(f, name)
+    if thing == .nil then do
+      if self~isBuiltinName(name) then if n~parts~items = 1 then if first~args \== .nil | self~isArgless(name) then if self~findMemberPath(f, name) == .nil then do
+        if first~args == .nil then self~note("BUILTIN_NOT_DECLARED", name "is taken as the built-in function; it is not declared BUILTIN and has no ()")
+        return self~builtin(name, first~args, f, n)
+      end
+    end
+    else do
+      if thing~isA(.PlFetchEntry) then self~refuse("UNSUPPORTED", name "is a fetchable procedure: it can be called by CALL; a function reference to it, or its use as an entry value, is not supported")
+      if thing~isA(.PlGeneric) then thing = self~pickGeneric(thing, first~args, f)
+      if thing~isA(.PlEntry) then do
+        /* without a list of arguments: a procedure that has parameters, or that */
+        /* returns nothing, cannot be meant as a function; it is the entry value */
+        if first~args == .nil then if thing~proc~params~items > 0 | thing~proc~returns == .nil then return .PlVal~new(thing, .PlType~other("ENTRY"))
+        return self~callFunction(thing, first~args, f)
+      end
+      if thing == "BUILTIN" then return self~builtin(name, first~args, f, n)
+      if thing~isA(.PlLabel) then return .PlVal~new(thing, .PlType~other("LABEL"))
+      if thing~isA(.PlFile) then return .PlVal~new(thing, .PlType~other("FILE"))
+      if thing~isA(.PlVar) then if thing~t~kind == "ENTRY" & first~args \== .nil then,
+        return self~callFunction(self~load(thing)~v, first~args, f)
+    end
+  end
+  st = self~resolveRef(n, f)
+  /* SYSPRINT or SYSIN named without a declaration: the file as a value */
+  if st~isA(.PlFile) then return .PlVal~new(st, .PlType~other("FILE"))
+  if st~isA(.PlVar) then return self~load(st)
+  /* an array of structures in an expression: its single values, matched one for one */
+  if st~isA(.PlArray) then if self~elemAt > 0 then if st~cells~items > 0 then if \st~cells[1]~isA(.PlVar) then do
+    sl = .array~new
+    self~leaves(st, sl)
+    if sl~items \= self~elemCount then,
+      self~refuse("AGGREGATE", "the array of structures" st~name "has" sl~items "single value(s) and the aggregate assigned to has" self~elemCount": aggregates in one expression need the same shape")
+    return self~load(sl[self~elemAt])
+  end
+  if st~isA(.PlArray) then if self~elemAt > 0 then do
+    if st~cells~items \= self~elemCount then,
+      self~refuse("AGGREGATE", "the array" st~name "has" st~cells~items "elements and the array assigned to has" self~elemCount": arrays in one expression need the same bounds")
+    c = st~cells[self~elemAt]
+    if \c~isA(.PlVar) then self~refuse("AGGREGATE", st~name "is an array of structures and cannot stand in an expression")
+    return self~load(c)
+  end
+  if st~isA(.PlStruct) then if self~elemAt > 0 then do
+    sl = .array~new
+    self~leaves(st, sl)
+    if sl~items \= self~elemCount then,
+      self~refuse("AGGREGATE", "the structure" st~name "has" sl~items "single member(s) and the structure assigned to has" self~elemCount": structures in one expression need the same shape")
+    return self~load(sl[self~elemAt])
+  end
+  return st
+
+::method callFunction
+  expose pending
+  use arg entry, argNodes, f
+  line = f~line
+  at = self~elemAt
+  self~elemAt = 0
+  r = self~invoke(entry, argNodes, f)
+  self~elemAt = at
+  f~line = line
+  if r == .nil then self~refuse("RETURN", entry~name "is used as a function and ended without RETURN(value)")
+  if r~kind \== "RETURN" then do
+    pending = r
+    raise syntax 98.900 array("PLJUMP")
+  end
+  if r~val == .nil then self~refuse("RETURN", entry~name "is used as a function and its RETURN gives no value")
+  proc = entry~proc
+  if entry~alt \== .nil then proc = entry~alt
+  if proc~rtype == .nil then do
+    d = proc~returns
+    if d == .nil then do
+      d = .directory~new
+      self~noteAt(proc~line, "RETURNS_MISSING", entry~name "returns a value and has no RETURNS(...): the type comes from the first letter of its name")
+    end
+    d~name = entry~name
+    if self~defaultRules~items > 0 then if proc~defaultScope \== .nil then call plApplyDefaults d, proc~defaultScope
+    /* RETURNS(CHARACTER(*)): the value comes back with the length it has */
+    if d~lenStar == 1 then do
+      got = self~scalar(r~val)
+      if d~str == "BIT" then return .PlVal~new(self~toBit(got), .PlType~bit(self~toBit(got)~length))
+      return .PlVal~new(self~toChar(got), .PlType~char(self~toChar(got)~length))
+    end
+    proc~rtype = self~typeOf(d, f, .nil)
+  end
+  t = proc~rtype
+  return .PlVal~new(self~convert(self~scalar(r~val), t), t)
+
+::method truth
+  use arg val
+  return self~toBit(self~scalar(val))~pos("1") > 0
+
+/* ---------------------------------------------------------- statements */
+::method xNULL
+  return .nil
+::method xDCL
+  return .nil
+::method xPROC
+  return .nil
+
+::method xASSIGN
+  expose steps
+  use arg s, f
+  self~poisonAt = steps
+  self~poison = .nil
+  self~elemAt = 0
+  signal on syntax name poisoned
+  /* A = B + 1 with arrays: element by element, in order. An element of A   */
+  /* that the expression names (A = A * A(1)) has its new value once it is  */
+  /* stored, as on the machine.                                             */
+  rk = s~rhs~kind
+  if s~byName \== 1 & s~targets~items = 1 & (rk == "BIN" | rk == "UN" | rk == "PAREN") then do
+    t = s~targets[1]
+    name = t~parts[1]~name
+    thing = .nil
+    if t~ptr == .nil then thing = self~lookup(f, name)
+    if thing \== .nil then if thing~isA(.PlArray) | thing~isA(.PlStruct) | thing~isA(.PlBased) | thing~isA(.PlDefined) then do
+      st = self~resolveRef(t, f)
+      typed = st
+      if typed~isA(.PlArray) then if typed~cells~items > 0 then typed = typed~cells[1]
+      if typed~isA(.PlStruct) then if typed~structType \== .nil then self~refuse("TYPE", st~name "is of" self~typeWords(typed~structType)": there are no operations on whole structures of a TYPE")
+      if st~isA(.PlArray) | st~isA(.PlStruct) then do
+        if self~dialect~scalarOperands then self~scalarOnly(st~name, s~rhs, f)
+        /* a structure is taken member by member, an array element by element */
+        if st~isA(.PlStruct) then do
+          tc = .array~new
+          self~leaves(st, tc)
+        end
+        else tc = st~cells
+        /* an array of structures: every single value of it, in the order of storage */
+        if tc~items > 0 then if \tc[1]~isA(.PlVar) then do
+          tc = .array~new
+          self~leaves(st, tc)
+        end
+        n = tc~items
+        self~elemCount = n
+        do i = 1 to n
+          if \tc[i]~isA(.PlVar) then self~refuse("AGGREGATE", "an expression cannot be assigned to" st~name", an array of structures")
+          self~elemAt = i
+          v = self~ev(s~rhs, f)
+          self~store(tc[i], self~scalar(v))
+        end
+        self~elemAt = 0
+        signal off syntax
+        self~poisonAt = -1
+        return .nil
+      end
+    end
+  end
+  v = self~ev(s~rhs, f)
+  /* the guard stays up while the value is stored: SIZE and CONVERSION are */
+  /* raised there, and an ON-unit that comes back is treated the same way   */
+  if s~byName == 1 then do
+    do t over s~targets
+      st = self~resolveRef(t, f)
+      if \st~isA(.PlStruct) | \v~isA(.PlStruct) then self~refuse("AGGREGATE", "BY NAME needs a structure on both sides")
+      self~byName(st, v)
+    end
+    signal off syntax
+    self~poisonAt = -1
+    return .nil
+  end
+  do t over s~targets
+    self~assignTo(t, v, f)
+  end
+  signal off syntax
+  self~poisonAt = -1
+  return .nil
+poisoned:
+  self~elemAt = 0
+  self~poisonAt = -1
+  p = self~poison
+  if p == .nil then raise propagate
+  /* An ON-unit came back to the point of an arithmetic fault in this          */
+  /* assignment. The compilers of IBM go on, and the target holds what the     */
+  /* machine left (witness: PL/I (F), REQ-00016489). The engine goes on too    */
+  /* and lets nobody use that value.                                           */
+  self~poison = .nil
+  self~cur = f
+  f~line = s~line
+  names = ""
+  do t over s~targets
+    st = .nil
+    if t~ptr == .nil & t~parts~items = 1 then if \self~isPseudo(t~parts[1]~name) | t~parts[1]~args == .nil then st = self~resolveRef(t, f)
+    if st == .nil then self~refuse("UNDEFINED", p)
+    if \st~isA(.PlVar) then self~refuse("UNDEFINED", p)
+    st~v = .nil
+    st~bad = .nil
+    st~part = .nil
+    if st~overlay \== .nil then self~flushOverlay(st~overlay, st)
+    names = names st~name
+  end
+  self~note("UNDEFINED_VALUE", p". The program goes on, as the compilers of IBM do;" names~strip "has no defined value now and its use before a new assignment is refused")
+  return .nil
+
+/* members of the same name are assigned; the others stay as they are */
+::method byName
+  use arg to, from
+  if to~structType \== .nil | from~structType \== .nil then self~refuse("TYPE", "BY NAME with a structure TYPE is not supported")
+  do n over to~names
+    if \from~kids~hasIndex(n) then iterate
+    a = to~kids[n]
+    b = from~kids[n]
+    if a~isA(.PlStruct) & b~isA(.PlStruct) then self~byName(a, b)
+    else if a~isA(.PlStruct) | b~isA(.PlStruct) then iterate
+    else self~store(a, self~whole(b))
+  end
+
+::method xFORMAT
+  return .nil
+
+/* a flavour without aggregate expressions: an operator in an assignment to  */
+/* an array or structure is refused if an operand is an array or structure;  */
+/* single values spread over the target are allowed                          */
+::method scalarOnly
+  use arg target, n, f
+  k = n~kind
+  if k == "PAREN" | k == "UN" then do
+    self~scalarOnly(target, n~rhs, f)
+    return
+  end
+  if k == "BIN" then do
+    self~scalarOnly(target, n~lhs, f)
+    self~scalarOnly(target, n~rhs, f)
+    return
+  end
+  if k \== "REF" then return
+  if n~ptr \== .nil then return
+  thing = self~lookup(f, n~parts[1]~name)
+  if thing == .nil then return
+  if \(thing~isA(.PlArray) | thing~isA(.PlStruct)) then return
+  st = self~resolveRef(n, f)
+  if st~isA(.PlArray) | st~isA(.PlStruct) then,
+    self~refuse("FLAVOUR", "the operands of an operation must be single values in AS/400 PL/I (manual p. 9-4):" st~name "is an array or a structure")
+
+/* control that comes to an ENTRY statement passes it */
+::method xENTRYPT
+  return .nil
+
+/* PL/I statements given as text, for the parts of the engine that have no parser of their own */
+::method parseStatements
+  use arg text
+  return .PlParser~new(text, self~members, self~dialect)~injected
+
+::method assignTo
+  use arg t, v, f
+  first = t~parts[1]
+  name = first~name
+  if t~ptr == .nil & first~args \== .nil & t~parts~items = 1 then if self~isPseudo(name) then do
+    thing = self~lookup(f, name)
+    if thing == .nil | thing == "BUILTIN" then do
+      self~pseudo(name, first~args, self~scalar(v), f)
+      return
+    end
+  end
+  if t~ptr == .nil & first~args == .nil & t~parts~items = 1 then if name == "ONSOURCE" | name == "ONCHAR" then do
+    thing = self~lookup(f, name)
+    if thing == .nil | thing == "BUILTIN" then do
+      self~pseudo(name, .array~new, self~scalar(v), f)
+      return
+    end
+  end
+  st = self~resolveRef(t, f)
+  if st~isA(.PlEntry) | st~isA(.PlLabel) | st~isA(.PlFile) then self~refuse("TYPE", name "is a constant and cannot be assigned to")
+  if st~isA(.PlVar) then if st~t~kind == "AREA" then self~areaTarget = self~areaText(t)
+  self~store(st, v)
+
+::method xIF
+  use arg s, f
+  if self~truth(self~ev(s~cond, f)) then return self~step(s~thenS, f)
+  if s~elseS \== .nil then return self~step(s~elseS, f)
+  return .nil
+
+::method xGROUP
+  use arg s, f
+  r = self~runList(s~body, f)
+  if r \== .nil then if r~kind == "LEAVE" then if r~name == "" | s~labels~hasItem(r~name) then do
+    if r~name == "" then self~note("LEAVE_PLAIN_GROUP", "LEAVE without a label leaves the nearest DO group, and that is this plain DO; ... END; not a loop around it")
+    return .nil
+  end
+  return r
+
+/* what a jump out of a loop body means for the loop: LEAVE, ITERATE or OUT */
+::method loopJump
+  use arg r, s
+  if r~kind == "LEAVE" | r~kind == "ITERATE" then if r~name == "" | s~labels~hasItem(r~name) then return r~kind
+  return "OUT"
+
+::method xLOOP
+  use arg s, f
+  if s~var == .nil then do
+    do forever
+      if s~whileE \== .nil then if \self~truth(self~ev(s~whileE, f)) then leave
+      r = self~runList(s~body, f)
+      if r \== .nil then do
+        act = self~loopJump(r, s)
+        if act == "LEAVE" then leave
+        if act == "OUT" then return r
+      end
+      if s~untilE \== .nil then if self~truth(self~ev(s~untilE, f)) then leave
+    end
+    return .nil
+  end
+  done = .false
+  do sp over s~specs
+    st = self~resolveRef(s~var, f)
+    if \st~isA(.PlVar) then self~refuse("TYPE", "the control variable of a DO loop must be a single variable")
+    if st~t~kind == "CPLX" then self~refuse("TYPE", st~name "is COMPLEX and controls a DO loop: not supported")
+    self~store(st, self~ev(sp~fromE, f))
+    toV = .nil
+    byV = .nil
+    if sp~toE \== .nil then toV = self~arithOf(self~scalar(self~ev(sp~toE, f)))
+    if sp~byE \== .nil then byV = self~arithOf(self~scalar(self~ev(sp~byE, f)))
+    else if toV \== .nil then byV = .PlVal~new(1, .PlType~fixed("DEC", 1, 0))
+    do forever
+      f~line = s~line
+      if toV \== .nil then do
+        if byV~v >= 0 then do
+          if self~compare(">", self~load(st), toV) then leave
+        end
+        else if self~compare("<", self~load(st), toV) then leave
+      end
+      if sp~whileE \== .nil then if \self~truth(self~ev(sp~whileE, f)) then leave
+      r = self~runList(s~body, f)
+      if r \== .nil then do
+        act = self~loopJump(r, s)
+        if act == "LEAVE" then do
+          done = .true
+          leave
+        end
+        if act == "OUT" then return r
+      end
+      f~line = s~line
+      if sp~untilE \== .nil then if self~truth(self~ev(sp~untilE, f)) then leave
+      if sp~repeatE \== .nil then self~store(st, self~ev(sp~repeatE, f))
+      else if byV \== .nil then self~store(st, self~binop("+", self~load(st), byV))
+      else leave
+    end
+    if done then leave
+  end
+  return .nil
+
+::method xSELECT
+  use arg s, f
+  if s~expr \== .nil then do
+    v = self~scalar(self~ev(s~expr, f))
+    do w over s~whens
+      do e over w~exprs
+        if self~compare("=", v, self~scalar(self~ev(e, f))) then return self~step(w~body, f)
+      end
+    end
+  end
+  else do w over s~whens
+    do e over w~exprs
+      if self~truth(self~ev(e, f)) then return self~step(w~body, f)
+    end
+  end
+  if s~other \== .nil then return self~step(s~other, f)
+  self~raiseError(3, "no WHEN of the SELECT group is true and there is no OTHERWISE")
+  return .nil
+
+/* the procedure that an element of an array of entry variables holds */
+::method entryElement
+  use arg n, f
+  args = n~callArgs
+  n~callArgs = .nil
+  st = self~resolveRef(n, f)
+  n~callArgs = args
+  if \st~isA(.PlVar) then self~refuse("TYPE", n~parts[1]~name "with two lists in parentheses: the first must pick one entry variable")
+  if st~t~kind \== "ENTRY" then self~refuse("TYPE", st~name "is" st~t~text "and is called like a procedure")
+  return self~load(st)~v
+
+::method xCALL
+  use arg s, f
+  if s~ref~callArgs \== .nil then do
+    r = self~invoke(self~entryElement(s~ref, f), s~ref~callArgs, f)
+    f~line = s~line
+    if r \== .nil then if r~kind \== "RETURN" then return r
+    return .nil
+  end
+  first = s~ref~parts[1]
+  name = first~name
+  thing = self~lookup(f, name)
+  if thing \== .nil then if thing~isA(.PlVar) then if thing~t~kind == "ENTRY" then thing = self~load(thing)~v
+  if thing \== .nil then if thing~isA(.PlGeneric) then thing = self~pickGeneric(thing, first~args, f)
+  if thing \== .nil then if thing~isA(.PlFetchEntry) then do
+    r = self~callFetched(thing, first~args, f)
+    f~line = s~line
+    return r
+  end
+  if thing == .nil | thing == "BUILTIN" then do
+    if self~builtinCall(name, first~args, f) then return .nil
+    if self~commander \== .nil then if self~hostCall(name, first~args, f) then do
+      f~line = s~line
+      return .nil
+    end
+    self~refuse("UNKNOWN", "CALL" name": there is no procedure of that name in the source" || (self~commander == .nil)~?("", ", and the host has no program of that name"))
+  end
+  if \thing~isA(.PlEntry) then self~refuse("TYPE", "CALL" name":" name "is not a procedure")
+  r = self~invoke(thing, first~args, f)
+  f~line = s~line
+  if r == .nil then return .nil
+  if r~kind == "RETURN" then do
+    if r~val \== .nil then self~note("VALUE_DROPPED", name "returns a value and is called by CALL: the value is dropped")
+    return .nil
+  end
+  return r
+
+/* ----------------------------------------------- FETCH and RELEASE */
+/* A procedure of another compilation unit is looked for only among what the */
+/* caller gave: the table library (name to source) and the folder libraryDir. */
+/* Nothing else is searched.                                                  */
+::method nameFetchables
+  use arg prog, g
+  do n over prog~fetchNames
+    t = g~vars[n]
+    if t \== .nil then do
+      if \t~isA(.PlFetchEntry) then self~refuse("UNSUPPORTED", "FETCH or RELEASE of" n", a procedure of this source: it is part of the same load module")
+      iterate
+    end
+    g~vars[n] = .PlFetchEntry~new(n, g)
+  end
+
+/* the name that the system knows the entry constant by */
+::method systemName
+  use arg entry, f
+  g = f
+  do while g \== .nil
+    d = .nil
+    if g~block~declMap \== .nil then d = g~block~declMap[entry~name]
+    if d \== .nil then do
+      if d~variable == 1 | d~stg \== .nil then self~refuse("UNSUPPORTED", entry~name "is an entry variable: FETCH and RELEASE take entry constants")
+      if d~extName \== .nil then return d~extName~upper
+      leave
+    end
+    g = g~parent
+  end
+  return entry~name
+
+::method xFETCH
+  use arg s, f
+  do it over s~fetches
+    thing = self~lookup(f, it~name)
+    if thing == .nil then self~refuse("UNSUPPORTED", "FETCH" it~name": the name is not an entry constant here")
+    if \thing~isA(.PlFetchEntry) then self~refuse("UNSUPPORTED", "FETCH" it~name": the name is not that of a separately compiled procedure")
+    if it~title \== .nil then name = self~toChar(self~scalar(self~ev(it~title, f)))~strip~upper
+    else name = self~systemName(thing, f)
+    self~loadModule(name)
+    thing~loaded = name
+  end
+  return .nil
+
+::method xRELEASE
+  use arg s, f
+  g = f
+  do while g~parent \== .nil
+    g = g~parent
+  end
+  do m over self~modules~allItems
+    if m~frame == g then self~refuse("UNSUPPORTED", "RELEASE in a fetched procedure: the manual does not allow it")
+  end
+  if s~all == 1 then do
+    do name over self~modules~allIndexes
+      self~unload(name)
+    end
+    do t over g~vars~allItems
+      if t~isA(.PlFetchEntry) then t~loaded = ""
+    end
+    return .nil
+  end
+  do it over s~fetches
+    thing = self~lookup(f, it~name)
+    if thing == .nil then iterate
+    if \thing~isA(.PlFetchEntry) then self~refuse("UNSUPPORTED", "RELEASE" it~name": the name is not that of a separately compiled procedure")
+    /* never fetched or already released: nothing is done and nothing is said */
+    if thing~loaded == "" then iterate
+    self~unload(thing~loaded)
+    thing~loaded = ""
+  end
+  return .nil
+
+::method unload
+  expose statics
+  use arg name
+  m = self~modules[name]
+  if m == .nil then return
+  /* the STATIC storage of the module goes with it */
+  do d over statics~allIndexes
+    if d~line > m~first & d~line <= m~first + self~unitSpan then do
+      st = statics[d]
+      if st~isA(.PlVar) | st~isA(.PlArray) | st~isA(.PlStruct) then do
+        self~markFreed(st)
+        self~endedStorage[st] = 1
+      end
+      statics~remove(d)
+    end
+  end
+  self~modules~remove(name)
+
+/* the source of a load module, from what the caller gave and from nowhere else */
+::method moduleSource
+  use arg name
+  if name == "" | name~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@$") > 0 then return .nil
+  if self~library~hasIndex(name) then return self~library[name]
+  if self~libraryDir == "" then return .nil
+  do file over .File~new(self~libraryDir)~listFiles
+    if file~name~upper == name".PLI" then if file~isFile then do
+      st = .Stream~new(file~absolutePath)
+      text = st~charIn(1, st~chars)
+      st~close
+      return text
+    end
+  end
+  return .nil
+
+/* bring a load module into storage, if it is not there */
+::method loadModule
+  expose members dialect
+  use arg name
+  if self~modules~hasIndex(name) then return self~modules[name]
+  source = self~moduleSource(name)
+  if source == .nil then do
+    self~raiseError(9250, "procedure to be fetched cannot be found:" name "is not among the programs that the caller gave (--fetch NAME=FILE, --fetchlib FOLDER)")
+    self~refuse("UNSUPPORTED", "FETCH of" name", which cannot be found: going on after the ON-unit returns is not modelled")
+  end
+  if source~isA(.Array) then source = source~makeString("L", "0A"x)
+  /* the lines of the module are counted from its own base, so that no line */
+  /* of it can be taken for a line of the program                           */
+  self~moduleLines = self~moduleLines + 1
+  first = self~moduleLines * self~unitSpan
+  source = self~cardImage(source)
+  parser = .PlParser~new("0A"x~copies(first) || source, members, dialect)
+  prog = parser~program
+  if prog~pkg \== .nil then self~refuse("UNSUPPORTED", "module" name "is a PACKAGE: not supported in a fetched module")
+  if prog~formats~items > 0 then self~refuse("UNSUPPORTED", "module" name "has FORMAT statements: not supported in a fetched procedure")
+  if prog~defaultRules~items > 0 | self~defaultRules~items > 0 then self~refuse("UNSUPPORTED", "DEFAULT statements together with FETCH are not supported")
+  g = .PlFrame~new(prog, .nil, .nil)
+  g~enabled = .directory~new
+  do c over "CONVERSION FIXEDOVERFLOW OVERFLOW UNDERFLOW ZERODIVIDE INVALIDOP"~makeArray(" ")
+    g~enabled[c] = 1
+  end
+  wanted = .nil
+  do pr over prog~procs
+    if pr~main = 1 then self~refuse("UNSUPPORTED", "module" name "has OPTIONS(MAIN): a fetchable procedure is not a main procedure")
+    do pn over pr~names
+      g~vars[pn] = .PlEntry~new(pr, g, pn)
+      if pn == name then wanted = g~vars[pn]
+    end
+  end
+  if wanted == .nil then do
+    if prog~procs~items \= 1 then self~refuse("UNSUPPORTED", "module" name "holds several procedures and none of that name: which is its entry point is not known")
+    wanted = g~vars[prog~procs[1]~names[1]]
+  end
+  self~checkModule(name, wanted~proc)
+  self~nameFetchables(prog, g)
+  m = .directory~new
+  m~callee = wanted
+  m~frame = g
+  m~first = first
+  self~modules[name] = m
+  self~note("FETCHED", "module" name "is loaded; its lines are counted from" first + 1)
+  return m
+
+/* what a fetched module may not hold here */
+::method checkModule
+  use arg name, proc
+  self~prepareBlock(proc)
+  do d over proc~decls
+    if d~ext == 1 & d~isEntry \== 1 & d~file \== 1 & d~cond \== 1 then self~refuse("UNSUPPORTED", "module" name "declares" d~name "EXTERNAL: data shared inside one load module only is not modelled")
+  end
+  do inner over proc~procs
+    self~checkModule(name, inner)
+  end
+
+::method callFetched
+  use arg thing, argNodes, f
+  if thing~loaded == "" then do
+    name = self~systemName(thing, f)
+    self~loadModule(name)
+    thing~loaded = name
+  end
+  m = self~loadModule(thing~loaded)
+  entry = m~callee
+  /* separately compiled procedures convert nothing: what is passed has to be */
+  /* what the parameter says it is                                            */
+  proc = entry~proc
+  if argNodes == .nil then argNodes = .array~new
+  if argNodes~items \= proc~params~items then,
+    self~refuse("ARGUMENTS", thing~loaded "has" proc~params~items "parameter(s) and is called with" argNodes~items "argument(s)")
+  i = 0
+  do pn over proc~params
+    i = i + 1
+    d = proc~declMap[pn]
+    if d == .nil then self~refuse("ARGUMENTS", "parameter" pn "of" thing~loaded "has no DECLARE: what is passed cannot be checked against it")
+    if d~lenStar == 1 then self~refuse("ARGUMENTS", "parameter" pn "of" thing~loaded "takes its length from the argument, which needs a descriptor: not supported for a fetched procedure")
+    an = argNodes[i]
+    if \self~isVarRef(an, f) then self~refuse("ARGUMENTS", "argument" i "of" thing~loaded "is not a variable: how a constant or an expression is passed to a fetched procedure is not modelled")
+    st = self~resolveRef(an, f)
+    if \st~isA(.PlVar) | d~dims \== .nil | d~kids \== .nil then self~refuse("ARGUMENTS", "argument" i "of" thing~loaded": only single values are passed to a fetched procedure here")
+    want = self~typeOf(d, f, .nil)
+    if want~sig \== st~t~sig then self~refuse("ARGUMENTS", st~name "is" st~t~text "and parameter" pn "of" thing~loaded "is" want~text": a fetched procedure converts nothing, so the real program would read the wrong value")
+  end
+  r = self~invoke(entry, argNodes, f)
+  if r == .nil then return .nil
+  if r~kind == "RETURN" then do
+    if r~val \== .nil then self~note("VALUE_DROPPED", thing~loaded "returns a value and is called by CALL: the value is dropped")
+    return .nil
+  end
+  return r
+
+/* a value as the host sees it: text */
+::method hostText
+  use arg val
+  t = val~t
+  if t~kind == "FIXED" | t~kind == "FLOAT" then return self~plain(val~v)
+  return self~toChar(val)
+
+/* CALL of a program outside the source, through the host. The arguments go  */
+/* as an array of text; what the host changes in it is stored back.           */
+::method hostCall
+  use arg name, argNodes, f
+  if argNodes == .nil then argNodes = .array~new
+  got = .array~new
+  vals = .array~new
+  do an over argNodes
+    g = self~evArg(an, f)
+    if g~isA(.PlVar) then vals~append(self~hostText(self~load(g)))
+    else if g~isA(.PlVal) then vals~append(self~hostText(g))
+    else self~refuse("AGGREGATE", "CALL" name": only single values can be passed to a program outside the source")
+    got~append(g)
+  end
+  before = vals~copy
+  ok = self~commander~callProgram(name, vals)
+  self~cur = f
+  /* the program of the host ended with an escape message that nobody       */
+  /* monitored: a function check, ERROR with ONCODE 9000 (AS/400 manual     */
+  /* p. D-10). The host answers the text ESCAPE and the message.            */
+  if ok~isA(.String) then if ok~word(1) == "ESCAPE" then do
+    self~raiseError(9000, "the program" name "ended with an escape message:" ok~subword(2))
+    return .true
+  end
+  if ok \== .true then return .false
+  i = 0
+  do g over got
+    i = i + 1
+    if g~isA(.PlVar) then if vals[i] \== before[i] then do
+      txt = vals[i]~string
+      self~store(g, .PlVal~new(txt, .PlType~char(txt~length)))
+    end
+  end
+  return .true
+
+/* parse only: run nothing. outcome CHECKED, or REFUSE as run would give it  */
+::method check
+  expose dialect members
+  use arg source
+  source = self~cardImage(source)
+  signal on syntax name checkTrap
+  prog = .PlParser~new(source, members, dialect)~program
+  r = .directory~new
+  r["outcome"] = "CHECKED"
+  r["flavour"] = dialect~name
+  r["files"] = .array~new
+  r["externals"] = .array~new
+  r["procedures"] = .array~new
+  mainProc = .nil
+  do pr over prog~procs
+    r["procedures"]~append(pr~names[1])
+    if pr~main = 1 & mainProc == .nil then mainProc = pr
+  end
+  if mainProc == .nil then mainProc = prog~procs[1]
+  r["main"] = mainProc~names[1]
+  r["parameters"] = mainProc~params
+  if prog~pkg \== .nil then self~checkList(prog~pkg~body, r)
+  else self~checkList(prog~procs, r)
+  return r
+checkTrap:
+  co = condition("O")
+  a = condition("A")
+  r = .directory~new
+  r["flavour"] = dialect~name
+  if co~code == 98.900 then if a[1] == "PLREFUSE" then do
+    r["outcome"] = "REFUSE"
+    r["code"] = a[2]
+    r["line"] = a[3]
+    r["what"] = a[4]
+    return r
+  end
+  say "PlEngine: internal error rc="co~rc "sigl="sigl "condition("condition("C")")" condition("D")
+  r["outcome"] = "INTERNAL"
+  r["code"] = "INTERNAL"
+  r["line"] = 0
+  r["what"] = "the interpreter itself failed: Rexx error" co~code co~message "at line" co~position
+  return r
+
+::method checkList
+  expose dialect
+  use arg list, r
+  do s over list
+    why = dialect~checkStatement(s)
+    if why \== "" then self~refuseAt(s~line, "FLAVOUR", why)
+    k = s~kind
+    select
+      when k == "DCL" then self~checkDecls(s~decls, r)
+      when k == "PROC" | k == "BEGIN" | k == "GROUP" | k == "LOOP" then self~checkList(s~body, r)
+      when k == "IF" then do
+        self~checkList(.array~of(s~thenS), r)
+        if s~elseS \== .nil then self~checkList(.array~of(s~elseS), r)
+      end
+      when k == "SELECT" then do
+        do w over s~whens
+          self~checkList(.array~of(w~body), r)
+        end
+        if s~other \== .nil then self~checkList(.array~of(s~other), r)
+      end
+      when k == "ON" then if s~body \== .nil then self~checkList(.array~of(s~body), r)
+      otherwise nop
+    end
+  end
+
+::method checkDecls
+  use arg decls, r
+  do d over decls
+    if d~pic \== .nil then do
+      pic = .PlPic~new(d~pic)
+      if pic~problem \== "" then self~refuseAt(d~line, "PICTURE", pic~problem)
+    end
+    if d~file == 1 & d~variable \== 1 then if \r["files"]~hasItem(d~name) then r["files"]~append(d~name)
+    if d~isEntry == 1 & d~variable \== 1 then if \r["externals"]~hasItem(d~name) then r["externals"]~append(d~name)
+    if d~kids \== .nil then self~checkDecls(d~kids, r)
+  end
+
+::method xRETURN
+  use arg s, f
+  val = .nil
+  if s~rhs \== .nil then val = self~ev(s~rhs, f)
+  return .PlJump~new("RETURN", , , val)
+
+::method xGOTO
+  use arg s, f
+  name = s~target~parts[1]~name
+  thing = self~lookup(f, name)
+  args = s~target~parts[1]~args
+  if args \== .nil then do
+    if thing == .nil then do
+      /* GO TO CASE(I): one of the labels CASE(1), CASE(2), ... */
+      if args~items \= 1 then self~refuse("GOTO", "GO TO" name": a label with a subscript has one subscript")
+      i = self~intOf(self~ev(args[1], f))
+      thing = self~lookup(f, name"("i")")
+      if thing == .nil then self~refuse("GOTO", "GO TO" name"("i"): there is no label" name"("i") here; the real program would jump to wherever the table pointed")
+      name = name"("i")"
+    end
+    else do
+      thing = self~resolveRef(s~target, f)
+      if thing~isA(.PlVar) then if thing~t~kind == "LABEL" then thing = self~load(thing)~v
+    end
+  end
+  if thing \== .nil then if thing~isA(.PlVar) then if thing~t~kind == "LABEL" then thing = self~load(thing)~v
+  if thing == .nil then self~refuse("GOTO", "GO TO" name": there is no label of that name here")
+  if \thing~isA(.PlLabel) then self~refuse("GOTO", "GO TO" name":" name "is not a label")
+  return .PlJump~new("GOTO", thing~name, thing~frame)
+
+::method xLEAVE
+  use arg s, f
+  return .PlJump~new("LEAVE", s~name)
+
+::method xITERATE
+  use arg s, f
+  return .PlJump~new("ITERATE", s~name)
+
+::method xSTOP
+  expose ending
+  use arg s, f
+  self~raiseFinish
+  ending = .directory~new
+  ending~outcome = "RETURN"
+  ending~ended = "STOP"
+  raise syntax 98.900 array("PLEND")
+
+::method xBEGIN
+  use arg s, f
+  nf = .PlFrame~new(s, f, f)
+  r = self~runBlock(nf)
+  self~cur = f
+  return r
+
+::method xDISPLAY
+  expose displayed replies replyAt waitForInput
+  use arg s, f
+  text = self~toChar(self~scalar(self~ev(s~rhs, f)))
+  if s~reply \== .nil then do
+    if replyAt >= replies~items then do
+      if waitForInput then do
+        displayed~append(text)
+        self~pause("WAIT:REPLY", s~line)
+      end
+      self~refuse("REPLY", "DISPLAY with REPLY asks the operator, and the host gave no answer for it (e~replies)")
+    end
+    replyAt = replyAt + 1
+    ans = replies[replyAt]~string
+    displayed~append(text)
+    self~store(self~resolveRef(s~reply, f), .PlVal~new(ans, .PlType~char(ans~length)))
+    return .nil
+  end
+  displayed~append(text)
+  return .nil
+
+/* ------------------------------------------------------------- REFER */
+/* DCL 1 R BASED(P), 2 N FIXED BIN(15), 2 T(M REFER(N)) CHAR(2);          */
+/* At ALLOCATE the bound is M, and N is given that value. Wherever the     */
+/* storage is seen through bytes (a record that was read, a view), the     */
+/* bound is what N holds there.                                            */
+::method referExtent
+  use arg member, fromExpr, none
+  self~referSeen~append(.array~of(member, fromExpr))
+  if self~referVals == .nil then return fromExpr
+  v = self~referVals[member]
+  if v == .nil then return none
+  return v
+
+/* the member of that name in a structure, .nil when there is none */
+::method memberNamed
+  use arg st, name
+  if st~isA(.PlStruct) then do nm over st~names
+    kid = st~kids[nm]
+    if nm == name then return kid
+    got = self~memberNamed(kid, name)
+    if got \== .nil then return got
+  end
+  return .nil
+
+/* storage for a view of d: where d has REFER, first the part before the   */
+/* members of unknown size is made and filled from the bytes, the members  */
+/* that hold the sizes are read, and then the whole is made                */
+::method allocView
+  use arg d, f, bytes, mask, off, asRecord
+  keep = d~initList
+  d~initList = .nil
+  self~referSeen = .array~new
+  self~referVals = .directory~new
+  view = self~alloc(d, f)
+  if self~referSeen~items > 0 then do
+    seen = self~referSeen
+    if \self~layoutable(view) then self~refuse("OVERLAY", d~name "has REFER and a member whose bytes are not modelled")
+    need = self~recordSize(view)
+    if off + need > bytes~length then self~refuse("OVERLAY", d~name "needs at least" need "bytes and there are" bytes~length - off)
+    self~fillFrom(view, bytes, mask, off + 1, off + 1, off + need, asRecord)
+    vals = .directory~new
+    do pair over seen
+      m = self~memberNamed(view, pair[1])
+      if m == .nil then self~refuse("DECLARE", "REFER("pair[1]"):" d~name "has no member of that name")
+      if \m~isA(.PlVar) then self~refuse("DECLARE", "REFER("pair[1]"): the member is not a single value")
+      if m~v == .nil then self~refuse("UNINITIALIZED", pair[1] "holds a bound or a length of" d~name "(REFER) and has no value in this storage")
+      vals[pair[1]] = self~intOf(self~load(m))
+    end
+    self~referVals = vals
+    view = self~alloc(d, f)
+  end
+  self~referVals = .nil
+  d~initList = keep
+  return view
+
+/* GENERIC: the first choice whose descriptors fit the arguments, in number and in kind. */
+/* An argument that is a variable is looked at without being worked out; another is      */
+/* worked out once here to see its type, and once more when the procedure is called.     */
+::method pickGeneric
+  use arg g, argNodes, f
+  d = g~decl
+  if argNodes == .nil then argNodes = .array~new
+  types = .array~new
+  do an over argNodes
+    t = .nil
+    if an~kind == "REF" then if an~parts~items = 1 & an~parts[1]~args == .nil & an~ptr == .nil then do
+      thing = self~lookup(f, an~parts[1]~name)
+      if thing \== .nil then if thing~isA(.PlVar) then t = thing~t
+    end
+    if t == .nil then do
+      v = self~ev(an, f)
+      if v~isA(.PlVal) then t = v~t
+    end
+    types~append(t)
+  end
+  chosen = .nil
+  do ch over d~generic
+    if chosen \== .nil then leave
+    if ch~other == 1 then chosen = ch
+    else if ch~descs~items = types~items then do
+      fits = .true
+      i = 0
+      do ds over ch~descs
+        i = i + 1
+        t = types[i]
+        do w over ds~makeArray(" ")
+          select
+            when w == "*" then nop
+            when t == .nil then fits = .false
+            when w == "FIXED" | w == "FLOAT" then if t~kind \== w then fits = .false
+            when w == "BINARY" | w == "BIN" then if \((t~kind == "FIXED" | t~kind == "FLOAT") & t~base == "BIN") then fits = .false
+            when w == "DECIMAL" | w == "DEC" then if \((t~kind == "FIXED" | t~kind == "FLOAT") & t~base == "DEC") then fits = .false
+            when w == "CHARACTER" | w == "CHAR" then if t~kind \== "CHAR" then fits = .false
+            when w == "BIT" then if t~kind \== "BIT" then fits = .false
+            when w == "POINTER" | w == "PTR" then if t~kind \== "PTR" then fits = .false
+            when w == "PICTURE" | w == "PIC" then if t~kind \== "PIC" then fits = .false
+            when w == "VARYING" | w == "VAR" then if t~varying \= 1 then fits = .false
+            when w == "LABEL" | w == "ENTRY" | w == "FILE" then if t~kind \== w then fits = .false
+            otherwise self~refuseAt(d~line, "DECLARE", "GENERIC" d~name": the descriptor word" w "is not one this interpreter weighs (FIXED, FLOAT, BINARY, DECIMAL, CHARACTER, BIT, VARYING, POINTER, PICTURE, LABEL, ENTRY, FILE and * are)")
+          end
+        end
+      end
+      if fits then chosen = ch
+    end
+  end
+  if chosen == .nil then self~refuse("GENERIC", d~name": none of its" d~generic~items "choices fits these" types~items "arguments")
+  thing = self~lookup(f, chosen~procName)
+  if thing == .nil then self~refuse("UNKNOWN", "GENERIC" d~name "names" chosen~procName", and there is no procedure of that name")
+  if \thing~isA(.PlEntry) then self~refuse("TYPE", "GENERIC" d~name "names" chosen~procName", which is not a procedure")
+  return thing
+
+/* Stream input as the program meets it. On the mainframe a line of SYSIN is  */
+/* a record of fixed length, a card of 80 columns, and GET EDIT with A(80)    */
+/* reads one line. In a text file the lines end where they end, and the same  */
+/* statement would run on into the next line. So each line is filled up with  */
+/* blanks to the record length, where there is one.                           */
+::method inputImage
+  use arg text
+  n = self~lrecl
+  if n == .nil then n = self~dialect~inputRecordLength
+  if n = 0 | text == .nil then return text
+  if \text~isA(.String) then return text
+  if text == "" then return text
+  out = .mutableBuffer~new
+  first = .true
+  do line over text~makeArray("0A"x)
+    if \first then out~append("0A"x)
+    first = .false
+    line = line~strip("T", "0D"x)
+    if line~length < n then line = line~left(n)
+    out~append(line)
+  end
+  return out~string
+
+::method xDELAY
+  use arg s, f
+  ms = self~intOf(self~ev(s~expr, f))
+  self~note("DELAY", "DELAY("ms") is passed over: the interpreter does not wait")
+  return .nil
+
+::method xALLOCATE
+  expose allocs
+  use arg s, f
+  do it over s~refs
+    name = it~ref~parts[1]~name
+    thing = self~lookup(f, name)
+    if thing == .nil then self~refuse("ALLOCATE", name "is not declared")
+    /* no storage, when the caller has asked for that: the STORAGE condition. */
+    /* When its ON-unit comes back the ALLOCATE is tried again, as the        */
+    /* compilers after PL/I (F) do; with no ON-unit ERROR is raised.          */
+    do while self~failAllocate = 0
+      self~failAllocate = -1
+      self~raiseCond("STORAGE", 450, "ALLOCATE" name "found no storage (the caller of the interpreter made it fail)")
+      self~note("ALLOCATE_AGAIN", "the ON STORAGE unit came back: ALLOCATE" name "is tried again")
+    end
+    if self~failAllocate > 0 then self~failAllocate = self~failAllocate - 1
+    if thing~isA(.PlCtl) then do
+      thing~stack~append(self~alloc(thing~decl, f))
+      iterate
+    end
+    if \thing~isA(.PlBased) then self~refuse("ALLOCATE", name "is neither BASED nor CONTROLLED")
+    d = thing~decl
+    self~referSeen = .array~new
+    st = self~alloc(d, thing~frame)
+    /* REFER: the members that hold the bounds and lengths get them now */
+    do pair over self~referSeen
+      m = self~memberNamed(st, pair[1])
+      if m == .nil then self~refuse("DECLARE", "REFER("pair[1]"):" name "has no member of that name")
+      self~store(m, .PlVal~new(pair[2], .PlType~fixed("BIN", 31, 0)))
+    end
+    st~origin = d
+    pn = it~setRef
+    pf = f
+    if pn == .nil then do
+      pn = d~basedRef
+      pf = thing~frame
+    end
+    if pn == .nil then self~refuse("ALLOCATE", name "is BASED with no pointer named; write ALLOCATE" name "SET(pointer)")
+    if \self~placeInArea(st, name, it~inRef, f, pn, pf) then iterate
+    allocs~append(st)
+    self~store(self~resolveRef(pn, pf), .PlVal~new(st, .PlType~other("PTR")))
+  end
+  return .nil
+
+::method xFREE
+  use arg s, f
+  i = 0
+  do ref over s~refs
+    i = i + 1
+    name = ref~parts[1]~name
+    thing = self~lookup(f, name)
+    if thing == .nil then self~refuse("FREE", name "is not declared")
+    if thing~isA(.PlCtl) then do
+      if thing~stack~items = 0 then self~refuse("FREE", name "is CONTROLLED and has no allocation to free")
+      thing~stack~delete(thing~stack~items)
+      iterate
+    end
+    if \thing~isA(.PlBased) then self~refuse("FREE", name "is neither BASED nor CONTROLLED")
+    st = self~rootStorage(thing, ref~ptr, f)
+    if st~origin == .nil then self~refuse("FREE", name "lies in storage that was not made by ALLOCATE")
+    if s~inRefs[i] \== .nil then do
+      if st~areaData \== self~areaNamed(s~inRefs[i], f) then self~refuse("FREE", name "does not lie in the area that IN names")
+    end
+    if st~areaData \== .nil then st~areaData~give(st~areaOff)
+    self~markFreed(st)
+  end
+  return .nil
+
+/* ------------------------------------------------------------- areas */
+::method offsetTarget
+  use arg pv, what
+  if pv~v == "NULL" then return "NULL"
+  area = self~areaOfType(pv~t)
+  if area == .nil then self~refuse("TYPE", what "is reached through an OFFSET with no area: use POINTER(offset, area)")
+  if \area~blocks~hasIndex(pv~v) then self~refuse("USE_AFTER_FREE", what "is reached through an offset at which the area holds nothing: it was freed, or the area emptied")
+  return area~blocks[pv~v]
+
+::method areaNamed
+  use arg ref, f
+  if ref~kind \== "REF" then self~refuse("ARGUMENTS", "an AREA variable is needed here, not an expression")
+  st = self~resolveRef(ref, f)
+  if \st~isA(.PlVar) then self~refuse("TYPE", "what stands in IN or OFFSET is not an AREA")
+  if st~t~kind \== "AREA" then self~refuse("TYPE", st~name "is not an AREA")
+  return self~load(st)~v
+
+/* the area that an offset of this type refers to, or .nil */
+::method areaOfType
+  use arg t
+  if t~areaData \== .nil then return t~areaData
+  if t~areaRef == .nil then return .nil
+  return self~areaNamed(t~areaRef, t~areaFrame)
+
+/* ALLOCATE ... IN(area), or through an offset that has its area. .false: the */
+/* AREA condition was raised and nothing is allocated.                       */
+::method placeInArea
+  expose addressTaken
+  use arg st, name, inRef, f, pn, pf
+  tries = 0
+  do forever
+    area = .nil
+    if inRef \== .nil then area = self~areaNamed(inRef, f)
+    else do
+      target = self~resolveRef(pn, pf)
+      if target~isA(.PlVar) then if target~t~kind == "OFFSET" then do
+        area = self~areaOfType(target~t)
+        if area == .nil then self~refuse("ALLOCATE", target~name "is an OFFSET with no area: write ALLOCATE" name "IN(area)")
+      end
+    end
+    if area == .nil then return .true
+    if \self~layoutable(st) then self~refuse("ALLOCATE", name "in an AREA: only CHARACTER, PICTURE, FIXED, FLOAT, POINTER, OFFSET and BIT of fixed length have their size modelled")
+    if self~referSeen~items > 0 then self~refuse("ALLOCATE", name "has REFER: not supported in an AREA")
+    n = (self~sizeOf(st) + 7) % 8 * 8
+    before = area~top area~blocks~items
+    off = area~take(n, st)
+    if off = -1 then self~refuse("UNSUPPORTED", "ALLOCATE" name": it does not fit at the end of the area and the freed places are of other sizes. Whether it fits then depends on the chain of free storage, which is not modelled")
+    if off > 0 then do
+      st~areaData = area
+      st~areaOff = off
+      addressTaken = .true
+      return .true
+    end
+    unit = self~findUnit(f, "AREA")
+    nullUnit = .false
+    if unit \== .nil then if \unit~isA(.String) then nullUnit = (unit~body~kind == "NULL")
+    extra = .directory~new
+    if inRef \== .nil then extra~onarea = self~areaText(inRef)
+    else extra~onarea = self~areaText(target~t~areaRef)
+    self~raiseCond("AREA", 360, "ALLOCATE" name "needs" n "bytes and the area has" (area~size - area~top) "left", extra)
+    if nullUnit then return .false
+    tries = tries + 1
+    if tries >= 20 then self~refuse("LOOP", "ALLOCATE" name": the ON AREA unit came back" tries "times and there is still no room; the real program would go on for ever")
+  end
+
+/* the name for ONAREA; a reference of several parts gives the null string */
+::method areaText
+  use arg ref
+  if ref == .nil then return ""
+  if ref~parts~items \= 1 | ref~ptr \== .nil then return ""
+  return ref~parts[1]~name
+
+::method emptyArea
+  use arg area
+  old = area~blocks~allItems
+  area~reset
+  do st over old
+    self~markFreed(st)
+  end
+
+::method cloneStorage
+  use arg st
+  if st~isA(.PlArray) then do
+    cells = .array~new(st~cells~items)
+    i = 0
+    do c over st~cells
+      i = i + 1
+      cells[i] = self~cloneStorage(c)
+    end
+    c = .PlArray~new(st~name, st~dims, cells)
+  end
+  else if st~isA(.PlStruct) then do
+    c = .PlStruct~new(st~name)
+    if st~structType \== .nil then c~structType = st~structType
+    do k over st~names
+      c~add(k, self~cloneStorage(st~kids[k]))
+    end
+  end
+  else do
+    if st~bitRun \== .nil | st~overlay \== .nil then self~refuse("UNSUPPORTED", "assignment of an AREA that holds BIT members or overlaid storage is not modelled")
+    c = .PlVar~new(st~t, st~name)
+    c~v = st~v
+    c~bad = st~bad
+    c~pad = st~pad
+    c~padBits = st~padBits
+  end
+  c~origin = st~origin
+  return c
+
+/* area = area, and area = EMPTY() (LR, Area assignment) */
+::method assignArea
+  use arg st, val
+  if val~isA(.PlVar) then val = self~load(val)
+  if \val~isA(.PlVal) then self~refuse("TYPE", "only an AREA or EMPTY() can be assigned to the AREA" st~name)
+  if st~freed = 1 then self~refuse("USE_AFTER_FREE", st~name "lies in storage that has been freed")
+  to = st~v
+  if val~v == "EMPTY" then do
+    self~emptyArea(to)
+    return
+  end
+  if \val~v~isA(.PlAreaData) then self~refuse("TYPE", "only an AREA or EMPTY() can be assigned to the AREA" st~name)
+  from = val~v
+  if from == to then return
+  if from~top > to~size then do
+    extra = .directory~new
+    extra~onarea = self~areaTarget
+    self~raiseCond("AREA", 361, "assignment to" st~name": the source holds" from~top "bytes and the area takes" to~size, extra)
+    return
+  end
+  self~emptyArea(to)
+  do off over from~blocks~allIndexes
+    c = self~cloneStorage(from~blocks[off])
+    self~setHome(c)
+    c~areaData = to
+    c~areaOff = off
+    to~blocks[off] = c
+    to~lengths[off] = from~lengths[off]
+  end
+  do g over from~gaps~allIndexes
+    to~gaps[g] = from~gaps[g]
+  end
+  to~top = from~top
+
+::method markFreed
+  use arg st
+  st~freed = 1
+  if st~isA(.PlVar) then if st~v~isA(.PlAreaData) then self~emptyArea(st~v)
+  if st~isA(.PlArray) then do c over st~cells
+    self~markFreed(c)
+  end
+  else if st~isA(.PlStruct) then do n over st~names
+    self~markFreed(st~kids[n])
+  end
+
+/* --------------------------------------------------------- conditions */
+::method condKey
+  use arg c, f
+  if c~arg == "" then return c~name
+  if c~name == "CONDITION" then return c~key
+  thing = self~lookup(f, c~arg)
+  if thing \== .nil then do
+    if thing~isA(.PlVar) then thing = self~load(thing)~v
+    if thing~isA(.PlFile) then return c~name":"thing~name
+  end
+  return c~key
+
+::method xON
+  use arg s, f
+  /* ON-units belong to the block activation: f is that frame */
+  do c over s~conds
+    key = self~condKey(c, f)
+    if s~system = 1 then f~onUnits[key] = "SYSTEM"
+    else do
+      u = .directory~new
+      u~node = s
+      u~frame = f
+      u~body = s~body
+      u~snap = s~snap
+      u~active = 0
+      f~onUnits[key] = u
+    end
+  end
+  return .nil
+
+::method xREVERT
+  use arg s, f
+  do c over s~conds
+    f~onUnits~remove(self~condKey(c, f))
+  end
+  return .nil
+
+::method condCode
+  use arg name
+  codes = "ZERODIVIDE 320 FIXEDOVERFLOW 310 OVERFLOW 300 UNDERFLOW 330 SIZE 340 STRINGRANGE 350 STRINGSIZE 150",
+          "SUBSCRIPTRANGE 520 CONVERSION 600 ENDFILE 70 ENDPAGE 90 ERROR 9 FINISH 4 CONDITION 500 UNDEFINEDFILE 80",
+          "KEY 50 RECORD 20 TRANSMIT 40 NAME 10 ATTENTION 400 AREA 360 STORAGE 450 INVALIDOP 290"
+  w = codes~wordPos(name)
+  if w = 0 then return 0
+  return codes~word(w + 1)
+
+::method xRESIGNAL
+  if self~condInfo == .nil then self~refuse("ON_UNIT", "RESIGNAL is valid only in an ON-unit or in what it calls")
+  return .PlJump~new("RESIGNAL", "", .nil, .nil)
+
+::method xFLUSH
+  use arg s, f
+  /* output is held as it is written, so there is nothing to force out; only */
+  /* the file is looked at                                                  */
+  if s~ref == .nil then return .nil
+  fl = self~getFile(s~ref, f)
+  if fl~name == "SYSPRINT" then return .nil
+  if fl~isOpen \= 1 then self~refuse("FILE", "FLUSH of file" fl~name", which is not open: the manual gives FLUSH an open output file only")
+  if fl~mode == "INPUT" then self~refuse("FILE", "FLUSH of file" fl~name", which is open for INPUT")
+  return .nil
+
+::method xREINIT
+  use arg s, f
+  if s~ref~parts~items \= 1 | s~ref~ptr \== .nil then self~refuse("UNSUPPORTED", "REINIT is modelled for a whole variable named at level 1 only")
+  if s~ref~parts[1]~args \== .nil then self~refuse("REINIT", "the reference of REINIT has no subscripts")
+  name = s~ref~parts[1]~name
+  g = f
+  d = .nil
+  do while g \== .nil
+    if g~block~declMap \== .nil then d = g~block~declMap[name]
+    if d \== .nil then do
+      if g~block~kind == "PROC" then if g~block~params~hasItem(name) then self~refuse("REINIT", name "is a parameter; REINIT takes AUTOMATIC, STATIC, CONTROLLED or BASED")
+      leave
+    end
+    g = g~parent
+  end
+  if d == .nil then self~refuse("UNSUPPORTED", "REINIT" name": no declaration of a level-1 variable of that name is found")
+  thing = self~lookup(f, name)
+  if thing~isA(.PlCtl) then do
+    if thing~stack~items = 0 then self~refuse("CONTROLLED", name "is CONTROLLED and has not been allocated")
+    thing = thing~stack[thing~stack~items]
+  end
+  if \(thing~isA(.PlVar) | thing~isA(.PlArray) | thing~isA(.PlStruct)) then,
+    self~refuse("UNSUPPORTED", "REINIT of" name": BASED and DEFINED variables are not modelled here")
+  if self~reinit(d, thing, f) = 0 then self~note("REINIT_NOTHING", "REINIT" name": nothing in it has an INITIAL attribute, so nothing changes")
+  return .nil
+
+/* give again the INITIAL values of d to thing; the number of lists applied */
+::method reinit
+  use arg d, thing, f
+  if d~kids == .nil then do
+    if d~initList == .nil then return 0
+    if thing~isA(.PlArray) then self~initArray(thing, d~initList, f)
+    else self~initScalar(thing, d~initList, f)
+    return 1
+  end
+  if thing~isA(.PlArray) then do
+    n = self~initCount(d)
+    if n > 0 then self~spreadInit(d, thing~cells, f)
+    return n
+  end
+  n = 0
+  i = 0
+  do k over d~kids
+    kn = k~name
+    if kn == "*" then do
+      i = i + 1
+      kn = "*"i
+    end
+    n = n + self~reinit(k, thing~kids[kn], f)
+  end
+  return n
+
+::method initCount
+  use arg d
+  if d~kids == .nil then return (d~initList \== .nil)
+  n = 0
+  do k over d~kids
+    n = n + self~initCount(k)
+  end
+  return n
+
+::method xSIGNAL
+  use arg s, f
+  key = self~condKey(s~cond, f)
+  name = s~cond~name
+  if self~condCode(name) = 0 then self~refuse("CONDITION", "SIGNAL" name":" name "is not a condition that this interpreter knows")
+  extra = .directory~new
+  extra~signalled = 1
+  code = self~condCode(name)
+  if name == "AREA" then code = 362
+  if s~cond~arg \== "" then extra~onfile = s~cond~arg
+  self~raiseCond(key, code, "SIGNAL" key, extra)
+  return .nil
+
+/* raise a condition. It comes back only when the program is to go on at    */
+/* the point of the raise; then the result is the information of the        */
+/* condition (ONSOURCE may have been given a new value).                     */
+::method raiseCond
+  expose cur condStack pending stopConds steps armAfter
+  use arg key, oncode, what, extra = .nil
+  f = cur
+  inAssign = (self~poisonAt == steps)
+  parse var key base ":" .
+  if base \== "FINISH" & steps > armAfter then if stopConds~hasIndex(key) | stopConds~hasIndex(base) | stopConds~hasIndex("*") then,
+    self~pause("CONDITION:"key "("what")", f~line, .false)
+  info = .directory~new
+  if extra \== .nil then do k over extra~allIndexes
+    info[k] = extra[k]
+  end
+  if info~signalled \== 1 & info~cause == .nil then oncode = self~dialect~detectedCode(base, oncode)
+  info~name = key
+  info~oncode = oncode
+  info~what = what
+  if info~line == .nil then info~line = f~line
+  if info~onloc == .nil then info~onloc = f~procName
+  if info~cause == .nil then info~cause = key
+  unit = self~findUnit(f, key)
+  /* a unit that ends with RESIGNAL stays active, so that the search passes it by */
+  passed = .array~new
+  do while unit \== .nil
+    if unit~isA(.String) then leave
+    if unit~snap = 1 then self~note("SNAP", key "raised in" f~procName "("what")")
+    of = .PlFrame~new(unit~node, unit~frame, f)
+    of~isOnUnit = 1
+    of~enabled = unit~frame~enabled
+    of~line = unit~node~line
+    /* The unit stays established while it runs: the same condition raised in  */
+    /* it enters it again (LR, ERROR condition: "to prevent a loop ...").      */
+    if condStack~items >= 60 then,
+      self~refuse("ON_UNIT_LOOP", key "is raised again and again inside the ON-units that handle it, 60 deep: the real program loops until its storage is used up. Begin the ON-unit with ON" base "SYSTEM")
+    condStack~append(info)
+    r = self~step(unit~body, of)
+    condStack~delete(condStack~items)
+    cur = f
+    if r \== .nil then if r~kind == "RESIGNAL" then do
+      unit~active = 1
+      passed~append(unit)
+      unit = self~findUnit(f, key)
+      iterate
+    end
+    do u over passed
+      u~active = 0
+    end
+    if r \== .nil then do
+      if r~kind \== "GOTO" then self~refuse("ON_UNIT", "a" r~kind "statement tries to leave an ON-unit; only GO TO can")
+      pending = r
+      raise syntax 98.900 array("PLJUMP")
+    end
+    select
+      when "ENDFILE ENDPAGE STRINGSIZE STRINGRANGE UNDERFLOW CONDITION FINISH NAME ATTENTION KEY RECORD STORAGE AREA UNDEFINEDFILE"~wordPos(base) > 0 then return info
+      when base == "CONVERSION" then do
+        if info~fixed == 1 then return info
+        if info~signalled == 1 then return info
+        info~what = what"; the ON-unit came back without giving ONSOURCE or ONCHAR a new value"
+        self~raiseErrorFrom(info)
+      end
+      when base == "ERROR" then self~terminate(info)
+      otherwise
+        if info~signalled == 1 then return info
+        cur~line = info~line
+        /* Enterprise PL/I: the normal return raises ERROR; the older compilers went on with an undefined value */
+        if self~dialect~faultReturnRaises & "ZERODIVIDE OVERFLOW INVALIDOP SUBSCRIPTRANGE"~wordPos(base) > 0 then do
+          info~what = what"; the ON" base "unit came back, which raises ERROR"
+          self~raiseErrorFrom(info)
+        end
+        if inAssign then do
+          self~poison = what"; the ON" base "unit then came back to the point of the fault"
+          raise syntax 98.900 array("PLPOISON")
+        end
+        self~refuse("UNDEFINED", what"; the ON" base "unit then came back to the point of the fault. There is no result there to go on with: the compilers of IBM go on with an undefined value, others raise ERROR. End the ON-unit with GO TO")
+    end
+  end
+  do u over passed
+    u~active = 0
+  end
+  select
+    when base == "ENDPAGE" | base == "FINISH" then return info
+    when "STRINGSIZE STRINGRANGE UNDERFLOW NAME ATTENTION CONDITION"~wordPos(base) > 0 then do
+      self~note("CONDITION_NO_UNIT", key "is raised and no ON-unit is there for it: a message is printed and the program goes on")
+      return info
+    end
+    when base == "ERROR" then self~terminate(info)
+    otherwise self~raiseErrorFrom(info)
+  end
+
+/* block by block outwards: in each one the unit for the condition, and after */
+/* it the unit for ANYCONDITION (LR, ANYCONDITION condition)                    */
+::method findUnit
+  use arg f, key
+  g = f
+  do while g \== .nil
+    do k over .array~of(key, "ANYCONDITION")
+      u = g~onUnits[k]
+      if u == .nil then iterate
+      if u~isA(.String) then return u
+      if u~active \= 1 then return u
+    end
+    g = g~caller
+  end
+  return .nil
+
+::method raiseErrorFrom
+  use arg info
+  self~raiseCond("ERROR", info~oncode, info~what, info)
+
+::method raiseError
+  use arg oncode, what
+  self~raiseCond("ERROR", oncode, what)
+
+::method raiseFinish
+  expose finishing
+  if finishing then return
+  finishing = .true
+  self~raiseCond("FINISH", 4, "the program ends")
+
+::method terminate
+  expose ending
+  use arg info
+  self~raiseFinish
+  ending = .directory~new
+  ending~outcome = "CONDITION"
+  ending~name = info~cause
+  ending~oncode = info~oncode
+  ending~line = info~line
+  ending~what = info~what
+  raise syntax 98.900 array("PLEND")
+
+::method condInfo
+  expose condStack
+  if condStack~items = 0 then return .nil
+  return condStack[condStack~items]
