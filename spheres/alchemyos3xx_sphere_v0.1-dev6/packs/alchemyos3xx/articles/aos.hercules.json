@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "aos.hercules",
+ "sphere": "alchemyos3xx",
+ "version": "0.1-dev6",
+ "title": "Taking the result to Hercules",
+ "section": "use",
+ "summary": "aos.sh hercules writes volumes and a configuration; aos.sh witness types a table of commands at that Hercules and compares. On Hercules 3.13 the displays answered as on the 4361.",
+ "authority": "architecture Tom Dyer; code Claude (Opus 5.6, Fable 5.2, Sonnet 5.6); this text Claude (Sonnet 5.6, Opus 5.6), 31 December 2026",
+ "invariants": [
+  "Never publish OUT: it is TK5 with the overlays in it",
+  "The TCP services of 20-services are not there under Hercules 3.13 (HTTPD ends S0C1)",
+  "A Hercules still running holds ports 3275, 3276, 3505; a new one then has no card reader"
+ ],
+ "procedure": [
+  "sh aos.sh hercules VOLUMES WORK OUT",
+  "sh aos.sh witness VOLUMES WORK OUT",
+  "sh aos.sh witness VOLUMES WORK OUT @zos/tasks.txt"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev6/README.md",
+   "sha256": "baae641bb9464aabdbc296cb8409d387d8406730a8d9a336e455ba5838174415",
+   "claim": "On Hercules"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev6/zos/hercules-report-2026-12-31.txt",
+   "sha256": "33399146d79a069c372f1fd5894071c7bd6a18d98b0bf3622cbd46719b9e8e58",
+   "claim": "probe table"
+  },
+  {
+   "artifact": "packages/alchemyos3xx_v0.1-dev6/zos/hercules-tasks-report-2026-12-31.txt",
+   "sha256": "fa9b12dcaeb3fc872fdf95f981b624dc87a6e2a17f6f2fed6b7961c194eb2125",
+   "claim": "tasks table"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild runs run_tests.sh only (no MVS) and passed it on 31 December 2026; every run on MVS was made by hand",
+  "field": "TK5 Update 6 of 30 November 2026 only"
+ }
+}
