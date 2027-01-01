@@ -1,0 +1,10 @@
+# A compiled .NET program on a PC, its SQL Server on another machine behind the router
+switch   CORE
+vlan     10  SHOP
+vlan     20  DATA
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     CageMachines.cls
+uses     CageMsSqlServer.cls
+uses     CageDotNetSql.cls
+mssql    SQL1    10.0.20.30 vlan 20 port 5
+windows  OFFICE  10.0.10.50 vlan 10 port 8   Windows 11 with PowerShell 7.4. Folder C:\apps from $CAGE_FILES/dotnetsql.
