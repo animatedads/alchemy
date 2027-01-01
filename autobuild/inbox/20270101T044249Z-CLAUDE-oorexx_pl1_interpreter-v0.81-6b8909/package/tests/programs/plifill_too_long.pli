@@ -1,0 +1,6 @@
+/*# expect: REFUSE OVERLAY */
+/* five bytes into four */
+P: PROC OPTIONS(MAIN);
+ DCL C CHAR(4);
+ CALL PLIFILL(ADDR(C), 'x', 5);
+END P;
