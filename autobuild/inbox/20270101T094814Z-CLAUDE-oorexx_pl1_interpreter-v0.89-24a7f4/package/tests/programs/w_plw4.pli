@@ -1,0 +1,31 @@
+ /*# flavour: f */
+ /* witness: PL/I (F) on AlchemyOS3xx and on Hercules printed these lines (REQ-00016563, REQ-00016583) */
+ PLW4: PROCEDURE OPTIONS(MAIN);
+   /* PICTURES */
+   DCL P1 PICTURE '999';
+   DCL P2 PICTURE 'ZZZ9';
+   DCL P3 PICTURE 'ZZ,ZZ9V.99';
+   DCL P4 PICTURE '$$$,$$9V.99';
+   DCL P5 PICTURE 'S999';
+   DCL P6 PICTURE '---9';
+   DCL P7 PICTURE '99/99/99';
+   DCL P8 PICTURE '***9V.99CR';
+   DCL P9 PICTURE '(5)9V99';
+   DCL PA PICTURE 'ZZ9.99';
+   P1 = 7;       PUT SKIP LIST('W4.01', '<' || P1 || '>');
+   P2 = 42;      PUT SKIP LIST('W4.02', '<' || P2 || '>');
+   P2 = 0;       PUT SKIP LIST('W4.03', '<' || P2 || '>');
+   P3 = 1234.5;  PUT SKIP LIST('W4.04', '<' || P3 || '>');
+   P3 = 0.07;    PUT SKIP LIST('W4.05', '<' || P3 || '>');
+   P4 = 1234.5;  PUT SKIP LIST('W4.06', '<' || P4 || '>');
+   P4 = 5;       PUT SKIP LIST('W4.07', '<' || P4 || '>');
+   P5 = -12;     PUT SKIP LIST('W4.08', '<' || P5 || '>');
+   P6 = -12;     PUT SKIP LIST('W4.09', '<' || P6 || '>');
+   P6 = 12;      PUT SKIP LIST('W4.10', '<' || P6 || '>');
+   P7 = 311226;  PUT SKIP LIST('W4.11', '<' || P7 || '>');
+   P8 = -12.5;   PUT SKIP LIST('W4.12', '<' || P8 || '>');
+   P9 = 123.456; PUT SKIP LIST('W4.13', '<' || P9 || '>', P9 + 1);
+   P1 = -5;      PUT SKIP LIST('W4.14', '<' || P1 || '>');
+   PA = 123.45;  PUT SKIP LIST('W4.15', '<' || PA || '>');
+   PUT SKIP LIST('W4.16 END');
+ END PLW4;
