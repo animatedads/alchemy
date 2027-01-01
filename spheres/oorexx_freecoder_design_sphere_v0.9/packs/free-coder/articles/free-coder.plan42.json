@@ -1,0 +1,67 @@
+{
+ "id": "free-coder.plan42",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "design",
+ "version": "0.9",
+ "title": "Which Plan42: statements are what the LLM writes; JSON nodes are the older layer underneath",
+ "authority": "architecture and every decision Tom Dyer; written by Claude (Opus 5.5), moved to Plan42 statements by Claude (Opus 5.6) on 1 Jan 2027, free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "Checked against the repository on 1 Jan 2027. Plan42 now has two layers, and free-coder uses the first. (1) STATEMENTS (package plan42_statements, 0.1-dev51; the shapes for a model are in its docs/THE_LANGUAGE.md): the LLM writes English sentences in fixed shapes, such as 'In a lend the state must be on the shelf.' An ooRexx engine reads them into facts and derives code and tests. No LLM is in that step. A sentence with no known shape is a question, and nothing is derived. 'I cannot say: RULE' is the LLM's way out, and the report carries it. Derived today: python3 (classes, SQL list, web page), ooRexx (classes, list in a file), RPG III (screens and records), and, for simpler classes only, Java, C, Objective-C and decision rules. What cannot be derived for a language is said in the report and not written. (2) JSON NODES (package plan42_alchemy_bridge, 0.1-dev39, node specification 1.15): one node per programming step. It is the earlier work; Tom has said that the statements are the direction. It still carries what statements cannot say: loops, steps in order, files and the console. The Rosetta corpus is written in it. WHAT WAS TRIED (on dev41): Claude (Opus 5.6) wrote a village hall application (rooms and bookings) as 39 lines of statements, as a user's LLM would. All were read. The engine asked 3 points, refused to execute before the reply, and then derived Python and ooRexx; all 10 derived test files passed. Java and C were asked for and were not written, and the report said why. An algorithm put in words ('Go through the doors one hundred times and toggle each one.') got a question and no code. The files are in examples/hall.",
+ "decided": [
+  "Plan42 is a conversational language an LLM derives easily and cannot hallucinate; statements give code through an intermediate (Tom, 29 Dec 2026)",
+  "plan, clarify, execute (Tom, 29 Dec 2026)",
+  "one API or MCP call, with an explanation the LLM writes, gives the customer's idea back as a package it can amend, with an MD file that says what to do next; the LLM's job moves from coding to writing the idea as a logical program structure, an essay (Tom, 1 Jan 2027)",
+  "free-coder works against the current Plan42, not the old definitions (Tom, 1 Jan 2027)"
+ ],
+ "proposed": [
+  "free-coder is the door to that one call (built locally: free-coder.door); the MCP will call the door",
+  "no more paid Rosetta runs that ask models for JSON; a new corpus is application briefs answered in statements"
+ ],
+ "limits_for_free_coder": [
+  "loops, steps in order, reading and writing files named by the user, and the console have no shape",
+  "kinds, 'becomes' and state rules are not derived in Java or C"
+ ],
+ "invariants": [
+  "The LLM writes statements. It is not asked to write Plan42 JSON for a free-coder project.",
+  "Nothing is derived by execute until the plan is READY: every point answered and Yes said.",
+  "The engine and its shapes belong to the plan42-harvest chat; free-coder asks for changes and does not make them.",
+  "Read the newest plan42_statements and plan42 sphere on main before building: both move several times a day."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/61-article-plan42.statements-dev1.json",
+   "sha256": "ca33b51b09e479f5bc653a7ce9e0c89c015752053551e40bcefc4db673afc036"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/62-article-plan42.statements-shapes.json",
+   "sha256": "eeab3bb17620baf8c0d68679d7029fe7e4a60e4462b668823cf1b64f87f61c18"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/63-article-plan42.statements-clarify.json",
+   "sha256": "d9020549ffab8683883e408c978198b149002dcea22b4541e608eb910655cc57"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/67-article-plan42.statements-lists-storage.json",
+   "sha256": "4f3118f564020d70f23ae409c6a9d970107c4a1ce7319a9310db6ff5e84f82b6"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev51/docs/STATEMENTS.md",
+   "sha256": "422b3d16259bd73a7bce2de7af7bdcce5934fc50c5355cf07021a0c9a8c23eec"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev51/docs/PROMPT_TOOL_LIBRARY_7.md",
+   "sha256": "5830dbf0e126e7cdeab53abc865670b75e3031f330b37070b783f7fec075d2c7"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev39/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "545b07232af83ed80f3e5e5e732576047a04a79ee9635232ec3d564f64ca50ed"
+  }
+ ],
+ "related": [
+  "free-coder.shape",
+  "free-coder.mcp",
+  "free-coder.qualification",
+  "free-coder.rosetta",
+  "free-coder.open"
+ ]
+}
