@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.start",
+ "version": "0.14",
+ "sphere": "notnotes-oodialog",
+ "title": "Start here: notNotes, a notes application on the estate's parts, for a phone and a desktop",
+ "summary": "0.1-dev17 (1 Jan 2027). People make forms, views and rules, fill in documents, approve them and replicate them between two nodes and between devices. One ooRexx program with ooDialog screens, packed as notNotes.rxa. Tom Dyer asked for a test application for ooRexx on Android, then for a competent application that allows document definitions and rules and shows the estate's features. Layers, each knowing only those before it: NotNotesRules (joins documents to oorexx_business_rules), NotNotesDesign (an application as data: forms, views, rules; its text is JSON), NotNotesJournal, NotNotesFrontEnd (NotNotesWorkspace: nodes, files, edits, approvals, export; no screen in it), NotNotesTemplates (three applications and the shelf; Site Testing has its own file), NotNotesKeys (hashing, by ooRexx or by the device), NotNotesCopy (copies for other devices), NotNotesSignIn (people, passwords, the protected methods, NotNotesDesk), NotNotesAsk (the Intention Service), then the screens: NotNotesScreen, NotNotesStudio, NotNotesDialogs. dev7 added the desktop folder (Java/Swing renderer), dev8 the keeping of passwords, dev9 the copies between devices, dev10 the flow chart of a rule, dev11 the exchange over a network, dev12 a desktop window that can be made larger, a view that adds up a column, and numbers as numbers in spreadsheets. dev13 files in documents. dev14 what Tom Dyer ran into when he used dev13 on his phone. dev1 to dev13 have Autobuild PASS; for dev14 see its receipt. Tom ran dev13 on his phone, native views, on 1 Jan 2027: set-up, sign-in, documents, refusals, Replicate and People worked.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The estate's packages are used unchanged; a need is a request to their lane, or a subclass here (NotNotesWorkbook).",
+  "ooRexx refuses circular ::requires: keep the order of the layers.",
+  "A screen talks to NotNotesDesk and holds no workspace, document, role or token.",
+  "An edit is looked at whole (NotNotesWorkspace~prepare) before a document is touched: node~document answers the stored object itself.",
+  "The program is plain ooDialog: nothing of Android, the page or Qt in it."
+ ],
+ "procedure": [
+  "Build: rexx tools/build_rxa.rex NOTNOTES_SRC RXA_TOOL notNotes.rxa.",
+  "What comes next: PLAN.md in this sphere's folder."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "c156e8c42e844aafab9ad112eda8ce9867e2c1037f0b3126f3c7c163c8ecd91b",
+   "member": "README.md",
+   "claim": "What it does, what it stands on, limits."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "e3beff0028d2532a9e60cb638556242767839753bd8c8d2f237b4602312f7574",
+   "member": "src/NotNotesFrontEnd.cls",
+   "claim": "The workspace."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "546aa6f555c6c17c3698c1ae4a15d71292861c6e7846bc9617493be3e296a195",
+   "member": "src/NotNotesDesign.cls",
+   "claim": "The design."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "3d674e01cad220fad78837fe8d682d3ecf6469b9e3539a8c0dd47ba4d68cfd61",
+   "member": "src/notNotes.rex",
+   "claim": "The program."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "0eb0c1da8aeed74c4c1bb6a0319121413e7b439385b85415eac793cbf39b7189",
+   "member": "notNotes.rxa",
+   "claim": "The archive."
+  }
+ ]
+}

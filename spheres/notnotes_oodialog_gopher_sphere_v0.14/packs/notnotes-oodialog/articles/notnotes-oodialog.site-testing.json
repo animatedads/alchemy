@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.site-testing",
+ "version": "0.14",
+ "sphere": "notnotes-oodialog",
+ "title": "Site Testing: an electrician's job from the office to the report",
+ "summary": "Tom Dyer's process of 1 Jan 2027: the office makes a job and signs it off, an engineer clocks in, writes down the board, tests circuits, outlets and appliances, photographs what can be proved, and the report goes to the office, where an authorised signatory signs as well as the engineer. Ten forms, made with the same design classes anybody uses. Limits are COMPUTE rules: most Zs = 0.95 x 230 / (5, 10 or 20 x rating) for B, C, D, and 80 % of it; Ze + (R1+R2); an appliance's earth 0.1 ohm and its cable; least insulation by class. NotNotesSiteReport makes the PDF in a layout of its own.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Every report is marked DEMONSTRATION: no scheme's name, mark or number. The limits have not been checked by a competent person.",
+  "SATISFACTORY is never said when nothing was tested, or when a reading is out of limits without an observation.",
+  "No real address, person or certificate in the demo data. The breakers are those of a real board."
+ ],
+ "procedure": [
+  "A new kind of report: assessment and a section in NotNotesSiteReport.cls, and a case in t24_site.",
+  "Field kinds made for it: TIME (Now), CODE (Scan), PERSON (who is signed in).",
+  "Scanning: NotNotesScreen~askForCode (the Android app's scan.cls, else an older app's intent, else typed); More, Scan a barcode is NotNotesMainDialog~onScan with desk~findCoded."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "f4fa765b249bfb96b4d2740b8d013498ae52e4fc9b40def17f80c59228e934e9",
+   "member": "src/NotNotesSiteTesting.cls",
+   "claim": "Forms, views, rules, demo data."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "b451854918daa263d6c5205cb632319dde12257957d353be7c19bb883cae5b16",
+   "member": "src/NotNotesSiteReport.cls",
+   "claim": "The report."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "5c04873f17f2849eb04c29e6c4d834eb3f1d2ed5f10c4b5b7ea05b607d413947",
+   "member": "tests/t24_site.rex",
+   "claim": "27 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "0427360391d6f7770952b28a17c0fab14a6fc566642f97547d096ec4c02bf36c",
+   "member": "tests/t25_site.steps",
+   "claim": "On the screen."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev17",
+   "sha256": "d3a23756cf2c7badc19535824d88a384ddc956d7ec1f09d81457bff3264062d0",
+   "member": "evidence/26-site-report.png",
+   "claim": "The report."
+  }
+ ]
+}
