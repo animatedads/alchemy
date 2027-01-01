@@ -1,0 +1,73 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_android",
+    "version": "0.1-dev60",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "apk-audit",
+      "argv": [
+        "rexx",
+        "tools/audit_apk.rex",
+        "oorexx-android-0.1-dev60.apk"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "selftest",
+      "argv": [
+        "rexx",
+        "assets/rexx/selftest.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "rxa-check",
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/ooPaint.rxa"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "rxa-check-studio",
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/OodStudio.rxa"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "rxa-check-notnotes",
+      "argv": [
+        "rexx",
+        "tools/rxa.rex",
+        "check",
+        "samples/notNotes.rxa"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_android_v0.1-dev60"
+    }
+  }
+}
