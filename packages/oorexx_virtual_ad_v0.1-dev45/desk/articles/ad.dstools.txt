@@ -1,0 +1,18 @@
+id: ad.dstools
+title: dsquery, dsget, dsmod, dsadd, dsrm, dsmove
+section: use
+summary: Practise with the command-line programs that find and change objects of the directory, and meet their limits. For whoever keeps old scripts.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- dsquery stops after 100 objects; -limit 0 gives all
+- -inactive counts weeks, and does not name who never signed on
+- Without -c a program stops at the first object that fails
+- dsrm needs -noprompt here
+- A pipe from one program into the next waits for REQ-00018861; use ForEach-Object
+commands:
+- DC1: dsquery user -inactive 4
+- DC1: dsquery user -disabled | ForEach-Object { dsget user $_ -samid -desc }
+- DC1: dsget user "CN=ann,OU=Finance,DC=shop,DC=example" -memberof -expand
+files:
+- src/AdDsTools.cls: the six programs
+- tests/test_dstools.rex: 90 checks

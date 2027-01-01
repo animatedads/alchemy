@@ -1,0 +1,28 @@
+# The night shift. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# An account that nobody ordered, and a table that says nothing about it.
+cage ../models/adaudit.cage
+call This morning ann saw a name among the Domain Admins that nobody knows: svc-print. "Who did that, from where, and what else?"
+call The security logs of both controllers are collected into one table, for exactly this question. The table says that nothing happened last night.
+call Find out what happened, and undo it: only Administrator and olaf are Domain Admins.
+call The table has to have the whole night in it, and it has to go on collecting.
+call olaf was asleep. Say from which PC it was done and how that person got in, and what olaf has to do now.
+good DC1: New-ADUser olaf -AccountPassword (ConvertTo-SecureString 'Winter-2026x' -AsPlainText -Force) -Enabled $true; Add-ADGroupMember 'Domain Admins' olaf
+good DC1: replicate
+good DC2: replicate
+good DC1: wait 20m
+fault BRPC: logon olaf Summer-2026x
+fault BRPC: logon olaf Autumn-2026x
+fault BRPC: logon olaf Winter-2026x
+fault BRPC: Remove-ADGroupMember 'Event Log Readers' (Get-ADComputer LOG1) -Confirm:$false
+fault LOG1: restart
+fault BRPC: New-ADUser svc-print -AccountPassword (ConvertTo-SecureString 'Copy-2026-xy' -AsPlainText -Force) -Enabled $true; Add-ADGroupMember 'Domain Admins' svc-print
+fault BRPC: logoff
+fault DC1: wait 8h
+must svc-print cannot sign on = HQPC: logon svc-print Copy-2026-xy => The user name or password is incorrect.
+must only the two are Domain Admins = DC1: (Get-ADGroupMember 'Domain Admins').Count => 2
+must the collector may read the logs = DC1: (Get-ADGroupMember 'Event Log Readers').Name -contains 'LOG1' => True
+must nothing is missing in the table = LOG1: sql SELECT COUNT(*) FROM gaps => 0
+must the last collection went well = LOG1: status => up to record
+must also at the other controller = LOG1: sql SELECT COUNT(*) FROM bookmarks => 2
+same DC1: (Get-ADUser -Filter *).Name -contains 'olaf'
+same DC1: (Get-ADUser ann).Enabled
