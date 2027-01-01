@@ -1,0 +1,25 @@
+# browser.scn - the browser on the grid: its network in an MI, its page and JavaScript in that MI's µMI
+# (rexxos_grid_emulator, unchanged). Architecture: Tom Dyer (24 Dec 2026). Written by Claude (Opus 5.6), lane
+# cornerman-browser. Each MI is a process of its own. The live MI is killed when it has received request 8: the
+# backup opens the page of the state again in its own µMI and answers. Replies and state must equal those of a
+# browser outside the grid.
+MODE processes memory 1024
+MU MU-A uk-london
+MU MU-B uk-manchester
+MU MU-C uk-edinburgh
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-C
+LINK MU-A MU-B
+LINK MU-A MU-C
+LINK MU-B MU-C
+SERVICE BROWSER uk-london BrowserService.cls BrowserService browser_requests.txt UK-RESIDENT client=MU-A grant=BrowserServiceHost.cls replies
+AT BROWSER.P1 r8:received KILL @live
+TIMEOUT 200
+EXPECT OK|Home|
+EXPECT OK|Two|
+EXPECT NEEDS_APPROVAL|Form|
+EXPECT 01234567
+EXPECT PROMOTED: now RUNNING BROWSER.P1
+EXPECT PASS BROWSER UK-RESIDENT service: 12 requests answered in order
+EXPECT-NOT FAIL
