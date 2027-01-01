@@ -1,0 +1,5 @@
+std::array<int,5> a{5,3,1,4,2}; std::ranges::nth_element(a, a.begin()+2); std::cout<<a[2];
+std::vector<int> v{5,3,1,4,2}; std::ranges::nth_element(v, v.begin()+1, std::greater<>{}); std::cout<<v[1];
+std::vector<int> v{5,3,1,4,2}; std::ranges::partial_sort(v, v.begin()+3); std::cout<<v[0]<<v[1]<<v[2];
+std::vector<int> v{5,3,1,4,2}; std::ranges::partial_sort(v, v.begin()+2, [](int a,int b){return a>b;}); std::cout<<v[0]<<v[1];
+std::vector<int> v{5,3,1,4,2}; std::ranges::nth_element(v.begin(), v.begin()+2, v.end()); std::cout<<v[2];

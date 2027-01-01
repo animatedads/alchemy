@@ -1,0 +1,2 @@
+ #include <sstream>
+int main(){ std::istringstream in("abc 3.5e2 -7 true false maybe"); std::string w; double d; int e; bool t, u, v = true; in >> w >> d >> e >> std::boolalpha >> t >> u; std::cout << w << ' ' << d << ' ' << e << ' ' << t << u << in.eof() << in.fail(); in >> v; std::cout << v << in.fail() << '\n'; std::istringstream n("1 0 2"); bool x, y, z; n >> x >> y >> z; std::cout << x << y << z << n.fail() << '\n'; return 0; }

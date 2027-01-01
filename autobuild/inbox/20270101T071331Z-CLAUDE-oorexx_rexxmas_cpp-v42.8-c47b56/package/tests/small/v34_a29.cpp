@@ -1,0 +1,1 @@
+union U{ int i; float f; }; int main(){ U u; u.i=5; std::cout<<u.i; int x=0x1F, y=0b101, z=017; std::cout<<x<<y<<z<<1e3<<5e-1<<0xFFu<<10ULL; std::cout<<(true?"t":"f")<<(1,2)<<!5<<!!5<<-(-3)<<+4; return 0; }

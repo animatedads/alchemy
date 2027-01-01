@@ -1,0 +1,2 @@
+ struct T { int n; T(int x) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { std::cout << "M" << n << " "; } T& operator=(const T&) = default; ~T() { std::cout << "d" << n << " "; } bool operator<(const T& o) const { return n < o.n; } };
+int main(){ { std::map<int, T> m; m.insert({1, T{1}}); m.insert(std::make_pair(2, T{2})); m.insert_or_assign(3, T{3}); std::cout << "| "; } std::cout << '\n'; return 0; }

@@ -1,0 +1,2 @@
+ using V=std::variant<bool,long,double,std::string>; struct C{ std::map<std::string,V,std::less<>> v{{"a",2.5},{"b",2L}}; const C* up=nullptr; template<class T> T get(std::string_view k,T f) const { for(const C* c=this;c;c=c->up) if(auto it=c->v.find(k);it!=c->v.end()){ if(auto* p=std::get_if<T>(&it->second)) return *p; if constexpr(std::is_same_v<T,double>) if(auto* l=std::get_if<long>(&it->second)) return static_cast<double>(*l); throw std::invalid_argument("type"); } return f; } };
+int main(){ C c; std::cout<<c.get("b",0.0)<<c.get("a",0.0); return 0; }
