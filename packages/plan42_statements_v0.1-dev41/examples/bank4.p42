@@ -1,0 +1,25 @@
+-- A kind of bank account, in Tom Dyer's statements of 29 Dec 2026 13:00.
+-- In ooRexx and Python the kind is a subclass. In RPG III it is a field
+-- for the kind of account. Written out by Claude (Fable 5.2).
+
+Make me a class bank account in the package bank.
+A bank account balance is a number from -1000000 to 1000000 with 2 decimal places.
+The amount is a number from 0 to 50000 with 2 decimal places.
+A bank account has a limit.
+The limit is a number from -1000000 to 0 with 2 decimal places.
+A new bank account starts with a balance of zero.
+
+I can put money into a bank account. The balance goes up by the amount. Call it deposit.
+I can take money out of a bank account. The balance goes down by the amount. Call it withdrawal.
+I must remember: the balance must not go under the limit.
+An amount must be more than zero.
+
+Bankprofits is a bank account.
+
+Use bank account to create a fixedtermdeposit account.
+Variable nowithdrawalsdate will be added.
+Variable earlydepositfee will be added.
+The earlydepositfee is a number from 0 to 1000 with 2 decimal places.
+A new fixedtermdeposit account starts with a earlydepositfee of 25.
+Withdrawals have the balance deducted the value of earlydepositfee.
+Earlydepositfee will be added to the balance of bankprofits.
