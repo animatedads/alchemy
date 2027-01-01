@@ -1,0 +1,1 @@
+int main(){ auto g = std::bind(std::minus<int>(), std::placeholders::_2, std::placeholders::_1); std::cout << g(1, 10) << std::invoke([](int x){ return x + 1; }, 4) << std::negate<int>()(3) << std::multiplies<>()(3, 4) << std::logical_not<>()(0) << std::not_fn([](int x){ return x > 2; })(1); return 0; }

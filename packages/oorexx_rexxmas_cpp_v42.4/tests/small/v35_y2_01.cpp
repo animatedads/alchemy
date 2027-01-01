@@ -1,0 +1,2 @@
+ struct Value; using Array=std::vector<Value>; using Object=std::map<std::string,Value>; struct Value{ std::variant<std::nullptr_t,bool,double,std::string,Array,Object> v; }; Value mk(int k){ if(k==1){ Object o; o.emplace("a",Value{true}); return {o}; } if(k==2){ Array a; a.push_back(Value{2.5}); return {a}; } if(k==3) return {std::string("x")}; return {nullptr}; }
+int main(){ Value v=mk(1); std::cout<<v.v.index(); v=mk(2); std::cout<<v.v.index(); v=mk(3); std::cout<<v.v.index(); v=mk(0); std::cout<<v.v.index(); Value w{mk(2)}; std::cout<<w.v.index(); return 0; }

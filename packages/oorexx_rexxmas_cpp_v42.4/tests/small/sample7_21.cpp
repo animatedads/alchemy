@@ -1,0 +1,1 @@
+int main(){ std::istringstream in("12 abc 34"); int a = -1, b = -1; in >> a >> b; std::cout << a << b << in.fail() << in.bad(); in.clear(); std::string s; in >> s; in >> b; std::cout << s << b << in.eof(); return 0; }

@@ -1,0 +1,2 @@
+ #include <climits>
+int main(){ int a = 7, b = -3; unsigned u = 7; std::cout << a / b << a % b << -a / 2 << (a >> 1) << (b >> 1) << (a << 3) << (u - 8 > 0) << (a & b) << (a | b) << (a ^ b) << ~a << !a << (a && b) << (5 / 2.0) << (5 / 2) << static_cast<int>(-2.7) << static_cast<unsigned char>(300) << '\n'; std::cout << INT_MAX + 0LL + 1 << ' ' << (char)('a' + 1) << ('a' + 1) << (short)70000 << (long long)1e18 << 07 + 0x10 + 0b11 << 1'000'000 << '\n'; return 0; }

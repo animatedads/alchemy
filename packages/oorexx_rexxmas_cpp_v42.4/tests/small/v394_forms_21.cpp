@@ -1,0 +1,1 @@
+int main(){ int i = 0; std::vector<int> v; std::array<int,2> a; std::deque<int> d; std::unordered_map<int,int> um; std::cout << noexcept(v[i]) << noexcept(a[i + 1]) << noexcept(d[0]) << noexcept(um[1]) << noexcept(v[v.at(0)]) << noexcept(v[v.size()]) << noexcept(v.size() + v.front()) << noexcept(i = v.back()); return 0; }

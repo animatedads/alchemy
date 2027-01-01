@@ -1,0 +1,2 @@
+ #include <vector>
+int main(){ std::vector<int> v; std::cout << v.capacity(); for (int i = 0; i < 9; ++i) { v.push_back(i); std::cout << v.capacity() << ' '; } v.shrink_to_fit(); std::cout << v.capacity(); v.reserve(20); v.clear(); std::cout << v.capacity() << v.size() << v.empty(); std::vector<int> w(5, 1); w.assign(3, 2); w.insert(w.end(), {7, 8}); w.emplace(w.begin(), 0); std::cout << w.size() << w.front() << w.back() << w.capacity() << '\n'; return 0; }

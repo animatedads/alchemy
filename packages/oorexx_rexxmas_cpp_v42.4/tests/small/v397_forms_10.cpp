@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{1,2,3,4,5}; std::ranges::subrange sr(v.begin()+1, v.end()-1); auto t = sr.next(); std::cout << *t.begin() << t.size(); auto p = sr.prev(); std::cout << *p.begin(); sr.advance(2); std::cout << sr.size(); return 0; }

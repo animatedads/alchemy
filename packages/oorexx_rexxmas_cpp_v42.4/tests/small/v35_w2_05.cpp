@@ -1,0 +1,2 @@
+ bool g(int a,int b){ return a>b; }
+int main(){ std::priority_queue<int,std::vector<int>,std::function<bool(int,int)>> q([](int a,int b){ return a>b; }); q.push(4); q.push(2); std::cout<<q.top(); std::set<int,bool(*)(int,int)> s(g); s.insert(1); s.insert(9); std::cout<<*s.begin(); std::set<int,decltype(&g)> t(&g); t.insert(1); t.insert(9); std::cout<<*t.begin(); std::multiset<int,decltype(&g)> w(&g); w.insert(1); w.insert(9); std::cout<<*w.begin(); return 0; }
