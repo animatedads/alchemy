@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-decisions.which",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-decisions",
+ "version": "0.1-dev2",
+ "title": "Which plugin for which need",
+ "summary": "rules decides by the business rules of a company. vat works out tax on a sale to the UK, a digital product, or the rounding of an invoice. effects judges what a conversation or an action does. cases moves a complaint or referral through a company way of working. grounds weighs claims with classes of evidence. sheet keeps facts that hold or not and what each decision needs. trade gives commodity codes, duties, controls and rules of origin for the UK, the EU and the US. Architecture: Tom Dyer. Article: Claude (Sonnet 5.6), 31 December 2026; brought up to date by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "A person against a rules decision: rules.review_open. A complaint: cases.open.",
+  "Facts that hold or not: sheet. Disputed facts with evidence: grounds.",
+  "vat.rules is for looking up a source; do not work out VAT from it.",
+  "Goods over a border: trade for the code, the duty and the controls. trade gives no import VAT; vat does sales, not imports.",
+  "Each words tool, where there is one, gives the fields and examples."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_trade_v0.1-dev3.zip",
+   "sha256": "0afe37798b0142e002f62a97db6c8b1424d61cd0e86b3bff75e8ca104e76ceb0"
+  }
+ ],
+ "related": [
+  "cornerman-decisions.start",
+  "cornerman-decisions.pairs",
+  "cornerman-decisions.walk"
+ ]
+}
