@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.rules",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev87",
+ "title": "ILE RPG as IBM's compiler takes it: one statement on a line, free form in its columns; and what the Flylo programs needed",
+ "section": "start",
+ "summary": "Since 0.1-dev45. On 28 December 2026 two Muses wrote the Flylo programs: one on AlchemyOS4 with the machine to try them on, the other from a specification alone. The AS/400 platform compiled both (REQ-00016329, REQ-00016333). The first set had lines that IBM refuses and 0.1-dev44 took; the second could not be judged, because it used parts of the language that were not modelled.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "One statement on a line: behind the semicolon a line of free form is blank or has a comment that begins with //. A second statement there is refused",
+  "Without **FREE in line 1 the source is column-limited: free form in columns 8 to 80, columns 6 and 7 blank, a sequence number in 1 to 5, a comment behind column 80. Between /FREE and /END-FREE too. IBM: ILE RPG Reference, Free-Form Statements",
+  "Hexadecimal literals: X'C2' in an expression, INZ(X'00') as a first value",
+  "PREFIX(AB) and PREFIX(AB : 2) of a described disk file, on the file specification and on DCL-F",
+  "DCL-PR NAME EXTPGM('PROGRAM') with parameters; NAME(A : B) and CALLP NAME(A : B) are CALL with one PARM for each. CONST takes any expression; without CONST a field stands there",
+  "DCL-PROC NAME EXPORT and its prototype with EXTPROC('NAME') in the same source: a host can lay the procedures of another module into the source it hands over",
+  "CL: X'00080F' as VALUE of DCL and as a parameter of CALL is the bytes. CHGJOB with a parameter other than DATE goes to the commander, when the source hands commands on",
+  "A source for ILE RPG that 0.1-dev44 took with two statements on a line, or with free form outside its columns, is refused now: that is meant",
+  "Not checked against IBM's compiler. The rule of one statement on a line rests on IBM's reference as the AS/400 platform read it and on an entry in IBM's Ideas that asks for more than one statement on a line",
+  "Not modelled: a prototype under another name than its procedure; VALUE and OPTIONS on a parameter of a program; RENAME; CCSID"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_rules.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev87/src/IbmRpgFree.cls",
+   "sha256": "e791a7980de7e5075c4b68ffc748e118f78612b507fd62d8cae7d7aaaca38ff2",
+   "claim": "RpgFreeForm: convert, text, callProgram, file"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev87/src/IbmRpg.cls",
+   "sha256": "a3b6574fb658a12439040a015257f31492116b079ea3a9b96b8af08b3d8cf8cc",
+   "claim": "RpgTranslator: xPrimary (X'..'), hexOf, file3 (PREFIX)"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev87/src/IbmCl.cls",
+   "sha256": "8908194842ad586d965e723620535e01ad6048b9c0c0e94acc9ed7190b9bd952",
+   "claim": "ClTranslator: DCL VALUE, doCall, CHGJOB"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev87/tests/test_rpg4_rules.rex",
+   "sha256": "53db7ace1016c490a1fc1494ea10381f14374f4340f209d7125abc3e362f7767",
+   "claim": "30 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
