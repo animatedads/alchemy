@@ -1,0 +1,2 @@
+#include <array>
+struct V{ int x; V(int a):x(a){} }; int main(){ std::vector<std::vector<double>> m{{1,2},{3}}; std::cout<<m[0][0]/2<<m[1].size(); std::vector<std::pair<std::string,double>> p{{"a",1},{"b",2}}; std::cout<<p[0].second/2<<p[1].first.size(); std::vector<V> v{1,2}; std::cout<<v[1].x; std::array<double,3> a{1}; std::cout<<a[0]/2<<a[2]; p.emplace_back("c",3); std::cout<<p.back().second/2; std::map<std::string,std::vector<int>> q{{"k",{1,2,3}}}; std::cout<<q["k"].size(); std::map<int,double> r{{1,2}}; std::cout<<r[1]/4; return 0; }

@@ -1,0 +1,2 @@
+ #include <new>
+int main(){ int* p = new int(5); int* q = new int[4]{1, 2, 3}; int** grid = new int*[2]; for (int i = 0; i < 2; ++i) grid[i] = new int[3](); grid[1][2] = 9; std::cout << *p << q[2] << q[3] << grid[0][0] << grid[1][2]; for (int i = 0; i < 2; ++i) delete[] grid[i]; delete[] grid; delete p; delete[] q; int* n = new (std::nothrow) int(3); std::cout << (n != nullptr) << *n << '\n'; delete n; p = nullptr; delete p; return 0; }

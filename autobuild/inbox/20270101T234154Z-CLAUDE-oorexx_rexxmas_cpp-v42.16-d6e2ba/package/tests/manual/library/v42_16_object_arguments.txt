@@ -1,0 +1,22 @@
+std::cout<<F<"id">::n.s<<F<"id">::n.size(); ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy_n(t,N,s);} constexpr std::size_t size() const {return N-1;} }; template<X Nm> struct F{ static constexpr auto n=Nm; };
+std::cout<<g<"ab">()<<g<"xyz">(); ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ for(std::size_t i=0;i<N;++i) s[i]=t[i];} }; template<X Nm> std::string g(){ return Nm.s; }
+std::cout<<h<P{1,2}>()<<h<P{3,4}>(); ||| struct P{int x,y;}; template<P p> int h(){ return p.x*10+p.y; }
+std::cout<<std::is_same_v<F<"a",int>,F<"a",int>><<std::is_same_v<F<"a",int>,F<"b",int>>; ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy_n(t,N,s);} }; template<X Nm,class T> struct F{ T v; };
+for(int x:sorted<5,3,9,1>) std::cout<<x; ||| template<int... Ns> constexpr auto sorted=[]{ std::array a{Ns...}; std::sort(a.begin(),a.end()); return a; }();
+std::cout<<sum<1,2,3><<sum<>; ||| template<int... Ns> constexpr int sum=(0+...+Ns);
+std::cout<<cnt<int,char,double>; ||| template<class... Ts> constexpr std::size_t cnt=sizeof...(Ts);
+std::cout<<k<2.5>()<<k<7>(); ||| template<auto V> auto k(){ return V*2; }
+std::atomic<std::shared_ptr<int>> p{std::make_shared<int>(4)}; std::cout<<*p.load(); p.store(std::make_shared<int>(6)); std::cout<<*p.load()<<p.load().use_count();
+std::atomic<std::shared_ptr<const S>> h; auto push=[&](int v){ auto n=std::make_shared<S>(S{v,h.load()}); while(!h.compare_exchange_weak(n->n,n)); }; std::thread a([&]{push(1);}),b([&]{push(2);}); a.join(); b.join(); int s=0; for(auto p=h.load();p;p=p->n) s+=p->v; std::cout<<s; ||| struct S{ int v; std::shared_ptr<const S> n; };
+R<int,double> r; std::get<0>(r.f)=7; std::cout<<std::get<0>(r.f); ||| template<class... Fs> struct R{ std::tuple<Fs...> f; };
+R<V<int>,V<std::string>> r; std::get<0>(r.f).v=7; std::cout<<std::get<0>(r.f).v; ||| template<class T> struct V{ T v{}; }; template<class... Fs> struct R{ std::tuple<Fs...> f; };
+R<V<int>,V<std::string>> r; std::get<0>(r.f).v=7; r.show(); ||| template<class T> struct V{ T v{}; }; template<class... Fs> struct R{ std::tuple<Fs...> f; template<std::size_t I=0> void show() const { if constexpr(I<sizeof...(Fs)){ const auto& x=std::get<I>(f); std::cout<<x.v<<','; show<I+1>(); } } };
+R<V<int>,V<std::string>> r; r.each([](auto& x){ std::cout<<x.size()<<';'; }); ||| template<class T> struct V{ T v{}; int size() const {return sizeof(T);} }; template<class... Fs> struct R{ std::tuple<Fs...> f; template<class G> void each(G g){ std::apply([&](auto&... x){ (g(x),...); },f); } };
+R<V<1,int>,V<2,std::string>> r; std::get<1>(r.f).v="q"; std::cout<<std::get<1>(r.f).v<<std::get<0>(r.f).n; ||| template<int N,class T> struct V{ static constexpr int n=N; T v{}; }; template<class... Fs> struct R{ std::tuple<Fs...> f; };
+R<V<"a",int>> r; std::cout<<std::get<0>(r.f).n.s; ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy_n(t,N,s);} }; template<X Q,class T> struct V{ static constexpr auto n=Q; T v{}; }; template<class... Fs> struct R{ std::tuple<Fs...> f; };
+V<"a",int> r; std::cout<<r.n.s<<r.v; ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy_n(t,N,s);} }; template<X Q,class T> struct V{ static constexpr auto n=Q; T v{}; };
+const char* p="abc"; char s[4]; std::copy(p,p+4,s); std::cout<<s; std::copy_n(p+1,3,s); std::cout<<s;
+int a[3]={1,2,3},b[3]; std::copy_n(a,3,b); std::cout<<b[2]; std::copy(a,a+2,b+1); std::cout<<b[2];
+X x("hey"); std::cout<<x.s; ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy_n(t,N,s);} };
+X x("hey"); std::cout<<x.s; ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::copy(t,t+N,s);} };
+X x("hey"); std::cout<<x.s<<x.v(); ||| template<std::size_t N> struct X{ char s[N]{}; constexpr X(const char(&t)[N]){ std::ranges::copy(t,s);} constexpr std::string_view v() const {return {s,N-1};} };

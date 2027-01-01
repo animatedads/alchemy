@@ -1,0 +1,2 @@
+ namespace app { int limits_numeric_limits_size() { return 11; } int my_holds_alternative(int a) { return a + 21; } int setw_user(int a) { return a; } int make_pair_sum(int a, int b) { return a + b; } int get_if_ready(int a) { return a + 8; } }
+int main(){ using namespace app; std::cout << limits_numeric_limits_size() << my_holds_alternative(1) << setw_user(3) << make_pair_sum(1, 2) << get_if_ready(0) << '\n'; return 0; }
