@@ -1,0 +1,301 @@
+/*# flavour: f */
+ M: PROC OPTIONS(MAIN);
+ DCL (I, J) FIXED BIN(15) INIT(1), K FIXED DEC(7,2) INIT(1), L FIXED DEC(5) INIT(1);
+ T: PROC(N); DCL N FIXED BIN(15); PUT SKIP EDIT(N, I, J, K, L)(F(4), 4 F(8,2)); END T;
+ BEGIN;
+  L10: DO;
+   CALL T(19);
+   CALL T(34);
+   CALL T(79);
+  END;
+  K = (-2);
+  CALL T(75);
+ END;
+ CALL T(1);
+ BEGIN;
+  DO; BEGIN;
+   L27: DO J = 5 TO L BY 1;
+    L28: DO;
+     L29: DO WHILE (5 >= 7);
+      CALL T(19);
+      CALL T(68);
+      CALL T(64);
+     END;
+    END;
+    CALL T(69);
+   END;
+   CALL T(1);
+  END; XL26: ; END;
+  L30: DO;
+   CALL T(52);
+  END;
+  L31: DO I = 5,
+     J TO (L + 2) BY -1;
+   CALL T(54);
+   L32: DO;
+    CALL T(3);
+    CALL T(20);
+   END;
+  END;
+ END;
+ CALL T(2);
+ BEGIN;
+  CALL T(88);
+  K = 4;
+  CALL T(94);
+ END;
+ CALL T(3);
+ BEGIN;
+  L43: DO K = (J + 1) TO (-1) BY 0.5 WHILE (5 ^= 3);
+   L44: DO WHILE (2 ^= (I + (-1)));
+    J = J;
+    IF (J + 3) < (I + (-2)) THEN
+     L45: DO;
+      CALL T(57);
+      CALL T(7);
+      CALL T(83);
+     END;
+    ELSE
+     CALL T(33);
+    K = L;
+   END;
+  END;
+  L46: DO I = 6 TO (J + 1) BY -1,
+     4 TO (L + 0) BY -1;
+   IF 5 = K THEN
+    K = 9;
+   ELSE
+    CALL T(21);
+   IF I = (I + 2) THEN
+    L47: DO K = 8 TO (-2) BY -1;
+     L48: DO J = 6 TO (-1);
+      CALL T(18);
+     END;
+     L49: DO;
+      CALL T(82);
+      CALL T(96);
+     END;
+     L50: DO K = 1;
+      CALL T(79);
+      CALL T(73);
+     END;
+    END;
+   CALL T(36);
+  END;
+  DO; BEGIN;
+   L52: DO J = 1 TO 1;
+    DO; BEGIN;
+     CALL T(31);
+     GO TO XL53;
+     IF 4 ^= (-2) THEN
+      CALL T(58);
+    END; XL53: ; END;
+   END;
+  END; XL51: ; END;
+ END;
+ CALL T(4);
+ BEGIN;
+  L83: DO K = (J + 3) TO 9 BY 1,
+     (L + (-2)),
+     4;
+   CALL T(89);
+   CALL T(4);
+  END;
+  K = L;
+  L84: DO J = I TO J BY 1 WHILE ((K + 1) < 8);
+   L85: DO I = (K + 1) TO (L + 1) BY 3;
+    CALL T(40);
+   END;
+  END;
+ END;
+ CALL T(5);
+ BEGIN;
+  CALL T(89);
+  CALL T(24);
+  DO; BEGIN;
+   L87: DO;
+    IF I >= K THEN
+     L88: DO J = I TO (-3) BY -2;
+      CALL T(33);
+     END;
+    ELSE
+     CALL T(97);
+    CALL T(23);
+   END;
+   I = (-1);
+   L89: DO I = (L + (-2)) TO 9 BY 1,
+      7 TO J BY 2,
+      (I + 2) TO (J + 0) BY -2;
+    L90: DO L = I;
+     I = L;
+    END;
+    DO; BEGIN;
+     CALL T(23);
+    END; XL91: ; END;
+   END;
+  END; XL86: ; END;
+ END;
+ CALL T(6);
+ BEGIN;
+  CALL T(40);
+  IF J >= (K + 0) THEN
+   DO; BEGIN;
+    IF (K + 2) ^= J THEN
+     IF (J + (-2)) = 6 THEN
+      CALL T(6);
+    CALL T(98);
+    L102: DO K = 8 TO 7 BY 3;
+     CALL T(55);
+     CALL T(64);
+    END;
+   END; XL101: ; END;
+  ELSE
+   IF 4 ^= (-1) THEN
+    L103: DO J = 8 TO (J + 1) BY 2,
+       (K + 3) TO (-2);
+     L = K;
+     K = (-3);
+    END;
+   ELSE
+    L104: DO K = (L + 1) TO 8 BY 3;
+     L105: DO WHILE (L >= K);
+      CALL T(49);
+      CALL T(50);
+     END;
+    END;
+  CALL T(18);
+ END;
+ CALL T(7);
+ BEGIN;
+  L106: DO;
+   K = I;
+   CALL T(25);
+  END;
+  K = J;
+  L107: DO L = I;
+   L108: DO K = (K + 3) TO (J + (-1)) BY 2;
+    L109: DO;
+     L110: DO WHILE (K ^= L);
+      CALL T(91);
+     END;
+     CALL T(66);
+    END;
+    DO; BEGIN;
+     L112: DO I = L WHILE (L <= 1);
+      CALL T(51);
+      CALL T(82);
+      CALL T(92);
+     END;
+    END; XL111: ; END;
+   END;
+   L113: DO;
+    IF (J + 2) <= J THEN
+     L114: DO;
+      CALL T(17);
+      CALL T(80);
+     END;
+   END;
+   CALL T(24);
+  END;
+ END;
+ CALL T(8);
+ BEGIN;
+  IF (-3) > 9 THEN
+   I = 2;
+  ELSE
+   L118: DO J = L TO K BY -2,
+      (J + 1) TO (-3);
+    L119: DO;
+     IF (K + (-2)) >= J THEN
+      CALL T(47);
+     ELSE
+      CALL T(95);
+     I = (L + 1);
+    END;
+   END;
+  L120: DO WHILE ((I + (-2)) >= 2);
+   K = L;
+   IF 7 = K THEN
+    IF (J + (-2)) ^= 1 THEN
+     L121: DO;
+      CALL T(20);
+     END;
+    ELSE
+     IF I <= L THEN
+      CALL T(69);
+  END;
+  CALL T(23);
+ END;
+ CALL T(9);
+ BEGIN;
+  CALL T(47);
+  CALL T(4);
+  DO; BEGIN;
+   L131: DO;
+    L132: DO;
+     IF K <= I THEN
+      CALL T(3);
+    END;
+   END;
+   IF (I + (-2)) < (L + 3) THEN
+    L133: DO J = 3 TO I BY 3 WHILE ((I + (-1)) ^= K),
+       2 TO 3;
+     L134: DO I = I TO K;
+      CALL T(32);
+      CALL T(53);
+     END;
+     L135: DO L = I TO (J + 1) BY 1;
+      CALL T(92);
+      CALL T(53);
+      CALL T(30);
+     END;
+     CALL T(15);
+    END;
+   DO; BEGIN;
+    I = L;
+   END; XL136: ; END;
+  END; XL130: ; END;
+ END;
+ CALL T(10);
+ BEGIN;
+  L148: DO K = (-1);
+   I = (K + 2);
+   L149: DO K = 5;
+    J = (-2);
+    K = (J + 1);
+   END;
+   CALL T(70);
+  END;
+  L150: DO I = 9 TO (-3) BY 3,
+     (J + 1) TO 7 BY 3,
+     K TO 7 BY -2;
+   CALL T(1);
+   CALL T(73);
+   L151: DO J = (I + 3) TO I BY -1;
+    CALL T(68);
+    L152: DO;
+     CALL T(91);
+     CALL T(18);
+     CALL T(63);
+    END;
+   END;
+  END;
+  CALL T(72);
+ END;
+ CALL T(11);
+ BEGIN;
+  CALL T(39);
+  J = (J + 2);
+  L153: DO J = 4 TO K BY -2,
+     5 TO I BY 1 WHILE ((I + (-2)) = (I + 1));
+   IF (J + 1) > K THEN
+    CALL T(51);
+   ELSE
+    L154: DO WHILE (K >= L);
+     CALL T(20);
+     CALL T(58);
+    END;
+  END;
+ END;
+ CALL T(12);
+ END M;

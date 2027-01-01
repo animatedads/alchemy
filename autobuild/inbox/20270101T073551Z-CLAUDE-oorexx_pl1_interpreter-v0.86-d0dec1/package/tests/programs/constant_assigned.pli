@@ -1,0 +1,6 @@
+/*# expect: REFUSE CONSTANT */
+/* a named constant is not a variable */
+M: PROC OPTIONS(MAIN);
+ DCL N FIXED VALUE(1);
+ N = 2;
+END M;

@@ -1,0 +1,6 @@
+/*# expect: REFUSE DECLARE */
+/* one name, a procedure and a number: up to v0.63 the declaration was passed over */
+M: PROC OPTIONS(MAIN);
+ DCL Q FIXED;
+ Q: PROC; END Q;
+END M;
