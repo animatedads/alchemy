@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "as4.powerha",
+ "sphere": "as400-platform",
+ "version": "0.1-dev74",
+ "title": "PowerHA: two systems at one switch as a cluster",
+ "section": "architecture",
+ "summary": "CRTCLU, a cluster resource group *DEV, an independent ASP that is mirrored to another node, switchover, failover, partition and the administrative domain. A node is reached only when a PING over the emulated lines gets an answer.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "A system never looks into the memory of another one past the wire: As400Interconnect~reach asks PING first",
+  "A node that says that it goes causes a failover; a node that is silent is PARTITION, and nothing happens until a person says CHGCLUNODE OPTION(*CHGSTS)",
+  "The mirror copy is the folder NAME.ASP of the other node, written file by file; what is varied on there is what arrived there",
+  "No switchover to a copy that is not in sync (ALC0378)",
+  "A primary node that was declared failed and still works gives way when it hears of the others, and says that its last changes are only there",
+  "A copy is right at the end of a command, not at each disk write",
+  "Before each copy As400Cluster~stillSource asks the target whether it, too, takes this node for the source: an old primary that comes back unaware must not write over the new one",
+  "Each twin has its own Telnet, FTP, mail, SNMP and host servers since v0.1-dev46: on NODEB STRHOSTSVR *ALL. They answer at the takeover address while the twin has it; a connection does not survive the change, a new one reads the same rows",
+  "After twin NODEB on the servers wait to be started. After a crash the operator says CHGCLUNODE and starts the takeover address with STRTCPIFC"
+ ],
+ "procedure": [
+  "as400.rex FOLDER lab, then plug, twin NODEB 10.0.10.20 2, on NODEB COMMAND, twin NODEB off | on | crash",
+  "The whole sequence is in tests/test_powerha.rex",
+  "Another resource of the administrative domain: valueOf and giveValue in As400Cluster, the type in do_addcadmre",
+  "Servers of the second node: rexx tests/test_twinservers.rex, 52 checks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev74/src/As400PowerHa.cls",
+   "sha256": "b862cd0c4d8175462e511a1352a81e55a47dc1d5fcc6f4c2715ddd8fab1e4c07",
+   "claim": "cluster, ASP, mirroring, domain, commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev74/src/As400Wire.cls",
+   "sha256": "66d08e832c4c94549dc5498960f31c6c1a35a50114c99855e0f4baa14a67e09e",
+   "claim": "As400Twin: the second system of a laboratory"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev74/tests/test_powerha.rex",
+   "sha256": "ec71ddbb2c7a879521031fb2804ef0f480fb953c94619354deffafe5c64a7683",
+   "claim": "270 checks; the page of Redbook SG24-8401 stands where the result is the book's"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev74/tests/test_splitbrain.rex",
+   "sha256": "ee88dbc48343a46822fb38cb68b6e3d9fb57bba65f36fc922e2a5720f8d5549a",
+   "claim": "60 checks: cut, takeover, mended, and the old primary writes first"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev74/tests/test_twinservers.rex",
+   "sha256": "11a84488fead9d99b69dca10d85df3f6639c52e48c0077532624b19ef5bfcc4a",
+   "claim": "52 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
