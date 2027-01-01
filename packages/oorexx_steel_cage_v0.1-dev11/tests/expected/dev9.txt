@@ -1,0 +1,11 @@
+oorexx_steel_cage v0.1-dev9 - what must be so. Written 01 January 2027, 13:26 UTC, after one request by hand over the wire and before the test; Claude (Opus 5.6). Architecture: Tom Dyer, who asked on 1 January 2027 that the AS/400's administration web server can be reached.
+AS/400 platform v0.1-dev76 (its HTTP server came with dev72), PL/I v0.61, NoSQLServer v0.94-dev19. tests/web.rex, models/terminals.cage.
+WE1  An AS/400 of a cage starts its administration server by itself, as it does its Telnet server. It listens at the system's own address, port 2001.
+WE2  GET / from another machine of the same VLAN comes through the switch and is answered 303 to /login; GET /login is 200 and has a field for the password.
+WE3  Nothing of it is at an address of the host.
+WE4  A wrong password gives no session. SESAME gives one, and /Navigator then names the system.
+WE5  ENDTCPSVR SERVER(*HTTP) HTTPSVR(*ADMIN): the connection is refused. STRTCPSVR: it answers again.
+WE6  A cut cable: no answer. Mended: an answer.
+WE7  Power off and on: it answers again without a word from anybody, and the old session is no longer good.
+WE8  An instance of one's own (made in /HTTPAdmin, port 8080) is reached at the same address; rematch takes it away again.
+Everything of dev8 stays as it was: the other ten tests, unchanged.
