@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/*# expect: REFUSE FORMAT */
+ M: PROC OPTIONS(MAIN); DCL S CHAR(20), N FIXED BIN(15) INIT(-1);
+ BEGIN; PUT EDIT(1)(R(F1)); END; F1: FORMAT(F(2));
+ END M;
