@@ -1,0 +1,30 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.cage",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "A server on the virtual switch and in a Steel Cage",
+ "summary": "ServerMachine is a CageMachine whose world is a LinuxServer. room~server(card, words) makes one; in a drawing the line is: server NAME ip vlan n port n WORDS, after 'uses CageMachines.cls' and 'uses CageServers.cls'. The ports of the card follow the services, so the other machines see what a script did. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "Words: 'openSUSE Leap 15.6. Nice pam ssh apache. Naughty docker comma.' Without Nice: pam ssh sudo cron.",
+  "Apache's ports come from its Listen lines; MySQL's port is open only when bind-address is not the machine itself; Docker's when it listens on tcp without TLS.",
+  "ssh from another machine is let in only if sshd_config and the PAM stack let the account in. Passwords are not asked: the account is taken to know its own.",
+  "At the cage's prompt: NAME: !report and NAME: !history PATH are for the bench and do not reach the shell.",
+  "Tested with oorexx_steel_cage v0.1-dev10: tests/cage/servers.*. One of the three servers is a Rocky Linux whose Apache is kept from starting by the SELinux label of one file; restorecon brings it back and the desk sees port 80 open."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev2.zip",
+   "sha256": "c8087f33d6d9ef1e561f5f2d197ae3f605867d61c7579614a0bbcb24a9fc8dc5"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev2.zip",
+   "sha256": "1f2b169644dc9a8f97323b3c4c952a2cc382ceb3085851d1afabfdae0696a783"
+  }
+ ],
+ "related": [
+  "linux-services.start"
+ ],
+ "version": "0.2"
+}

@@ -1,0 +1,32 @@
+{
+ "authority": "implementation",
+ "id": "linux-services.faults",
+ "kind": "article",
+ "sphere": "linux-services",
+ "section": "design",
+ "title": "Naughty and nice: lab files and the faults",
+ "summary": "A lab file is plain text: system, nice, stopped, naughty, dice, file, etc, ldap, run. A fault is a shell script in the folder faults with a header; it runs on the machine like any other script, so it can be found. 'file' and 'etc' put your own configuration on the machine before it is ready, so a script can be tried on a copy of a real server. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "The header of a fault: # about, # systems, # expect (the id of the finding), # also (other ids that may come with it).",
+  "tests/test_faults.rex runs every fault on every system it is for: found as expected, nothing else reported, and the route names a line of the script. A new fault is tested by being there.",
+  "naughty SUBSYSTEM without a name takes one by the dice; the same number in 'dice' gives the same choice.",
+  "rexx tools/linuxbox.rex list shows all subsystems and faults.",
+  "Families: LinuxServer~family gives debian, suse or redhat. Ask for the family, not for the distribution.",
+  "A new subsystem: subclass Subsystem (packages, units, reads, commands, setUp, ready, check, start), and .Subsystem~store(.ItsClass) before the first ::requires of its file."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_linux_services_v0.1-dev2.zip",
+   "sha256": "c8087f33d6d9ef1e561f5f2d197ae3f605867d61c7579614a0bbcb24a9fc8dc5"
+  },
+  {
+   "artifact": "packages/oorexx_linux_genuine_configs_v0.1-dev2.zip",
+   "sha256": "1f2b169644dc9a8f97323b3c4c952a2cc382ceb3085851d1afabfdae0696a783"
+  }
+ ],
+ "related": [
+  "linux-services.route",
+  "linux-services.start"
+ ],
+ "version": "0.2"
+}
