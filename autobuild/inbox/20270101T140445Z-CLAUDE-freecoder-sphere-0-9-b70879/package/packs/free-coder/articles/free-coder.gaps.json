@@ -1,0 +1,212 @@
+{
+ "id": "free-coder.gaps",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "use",
+ "version": "0.9",
+ "title": "The 50 Rosetta tasks with no valid Plan42 spec, sorted (JSON node layer, Plan42 dev39, 1 Jan 2027)",
+ "authority": "architecture and every decision Tom Dyer; written by Claude (Opus 5.5), moved to Plan42 statements by Claude (Opus 5.6) on 1 Jan 2027, free-coder chat (Rasen Falcon lane free-coder); the platform is design only, no code; the Rosetta corpus pipeline (free-coder.rosetta) is coded by Claude (Opus 5.5)",
+ "summary": "These specs are in the JSON node layer, which is not what free-coder asks an LLM to write now (free-coder.plan42). The plan42-harvest chat added file capabilities in plan42_alchemy_bridge dev33 to dev37. Claude (Opus 5.6) re-checked all 3,756 stored specs on dev39: 1,708 of 1,758 tasks have a valid spec (1,647 on dev32) and 50 have none (111 on dev32). 127 specs became valid since dev32, none became invalid. Of the 50: 11 need a network or sound by the task's own nature (outside the basement rule), 29 name at least one op or capability Plan42 does not have, 10 show only the model's own faults. Valid means that plan42c validate accepts the spec; no stored program has been run.",
+ "outside_basement": {
+  "Active-Directory-Search-for-a-user": "network",
+  "Audio-alarm": "sound",
+  "DNS-query": "network",
+  "Echo-server": "network",
+  "FTP": "network",
+  "HTTPS": "network",
+  "HTTPS-Client-authenticated": "network",
+  "MAC-vendor-lookup": "network",
+  "Rosetta-Code-Find-unimplemented-tasks": "network",
+  "Rosetta-Code-Tasks-without-examples": "network",
+  "Sockets": "network"
+ },
+ "missing_from_plan42": {
+  "24-game": [
+   "expr.evaluate_infix",
+   "expr.uses_exactly_digits",
+   "input.read_line",
+   "preferred.math.eval_arith",
+   "preferred.math.random_int",
+   "preferred.ui.prompt",
+   "random.digit_1_to_9"
+  ],
+  "Active-object": [
+   "preferred.clock.now",
+   "preferred.clock.sleep",
+   "preferred.math.sin"
+  ],
+  "Animate-a-pendulum": [
+   "preferred.math.sin"
+  ],
+  "Bitcoin-public-point-to-address": [
+   "preferred.data.bytes_to_int",
+   "preferred.data.hex_to_int",
+   "preferred.data.int_to_bytes"
+  ],
+  "Bitmap-Bresenhams-line-algorithm": [
+   "preferred.list.join"
+  ],
+  "Guess-the-number": [
+   "input.read_line",
+   "preferred.ui.read_int",
+   "random.int_between"
+  ],
+  "JSON": [
+   "json.dumps",
+   "preferred.data.json_dump",
+   "preferred.data.jsonl_parse"
+  ],
+  "Keyboard-input-Obtain-a-Y-or-N-response": [
+   "keyboard.flush",
+   "keyboard.read_key",
+   "preferred.keyboard.read_key"
+  ],
+  "Loops-Break": [
+   "preferred.math.random_int",
+   "random.randint_0_19"
+  ],
+  "Make-directory-path": [
+   "preferred.file.make_directory_path",
+   "preferred.fs.mkdir_if_missing"
+  ],
+  "Menu": [
+   "p42.stdin.read_line",
+   "preferred.file.read_line"
+  ],
+  "Minkowski-question-mark-function": [
+   "preferred.math.floor"
+  ],
+  "Numerical-integration-Adaptive-Simpsons-method": [
+   "preferred.math.sin"
+  ],
+  "Numerical-integration-Tanh-Sinh-Quadrature": [
+   "math.cosh",
+   "math.exp",
+   "math.sinh",
+   "math.tanh",
+   "preferred.math.cosh",
+   "preferred.math.sinh",
+   "preferred.math.tanh"
+  ],
+  "One-of-n-lines-in-a-file": [
+   "preferred.math.random_uniform",
+   "preferred.random.uniform",
+   "random_uniform"
+  ],
+  "Percolation-Mean-run-density": [
+   "preferred.math.random"
+  ],
+  "Pseudo-random-numbers-PCG32": [
+   "floor"
+  ],
+  "Remote-agent-Agent-logic": [
+   "preferred.data.jsonl_parse",
+   "preferred.ui.progress"
+  ],
+  "Rename-a-file": [
+   "fs.rename",
+   "os.rename",
+   "preferred.file.rename"
+  ],
+  "SHA-256-Merkle-tree": [
+   "preferred.data.sha256_raw",
+   "preferred.data.to_hex",
+   "preferred.file.read_bytes",
+   "preferred.string.hex",
+   "preferred.string.sha256"
+  ],
+  "Steffensens-method": [
+   "abs"
+  ],
+  "String-length": [
+   "preferred.string.utf16_byte_length",
+   "preferred.string.utf8_byte_length",
+   "text.utf8_byte_length"
+  ],
+  "Take-notes-on-the-command-line": [
+   "cli.get_arguments",
+   "file.append_text",
+   "preferred.file.append_text",
+   "preferred.sys.argv",
+   "time.current_datetime_text"
+  ],
+  "Terminal-control-Restricted-width-positional-input-No-wrapping": [
+   "preferred.ui.clear_screen",
+   "preferred.ui.erase_char",
+   "preferred.ui.move_cursor",
+   "preferred.ui.read_key",
+   "terminal.read_line"
+  ],
+  "Terminal-control-Restricted-width-positional-input-With-wrapping": [
+   "preferred.ui.cursor_move",
+   "preferred.ui.read_key",
+   "terminal.read_key",
+   "terminal.read_line_at"
+  ],
+  "Truncate-a-file": [
+   "file.size",
+   "file.truncate",
+   "preferred.file.size"
+  ],
+  "Vidir": [
+   "preferred.file.rename",
+   "preferred.list.keys",
+   "preferred.ui.wait_enter"
+  ],
+  "Walk-a-directory-Non-recursively": [
+   "os.list_directory",
+   "preferred.file.is_regular_file",
+   "preferred.file.list_directory",
+   "preferred.string.glob_match"
+  ],
+  "Words-containing-the-substring": [
+   "preferred.file.read_url",
+   "preferred.string.strip"
+  ]
+ },
+ "other": [
+  "Calmo-numbers",
+  "Chaocipher",
+  "Color-Difference-CIE-E2000",
+  "Golden-ratio-Convergence",
+  "Largest-int-from-concatenated-ints",
+  "Modified-random-distribution",
+  "Numerical-integration",
+  "Process-SMIL-directives-in-XML-data",
+  "Unescape-a-string",
+  "Zebra-puzzle"
+ ],
+ "held_up_by_one_name": {
+  "read a line, key or position from the console": 5,
+  "random number": 3,
+  "sine": 2,
+  "rename a file": 1,
+  "make a folder path": 1,
+  "list a folder": 1,
+  "absolute value": 1,
+  "UTF-8 byte length": 1,
+  "keys of a dict": 1,
+  "join a list": 1
+ },
+ "method": "tools/gapclass.py, run in the folder that holds the four run folders, after revalidate on dev39",
+ "invariants": [
+  "A missing name is taken from the plan42c validate output, not guessed.",
+  "Registering a capability does not prove a stored spec becomes valid: revalidate to find out.",
+  "Valid is not correct: a call with its arguments in the wrong order can pass validate."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_freecoder_rosetta_v0.1-dev7/README.md",
+   "sha256": "fdddfe3e2bac33dbc6a089b88a79e4fe002d709359b77369285beb1880573f99"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.68/packs/plan42/22-article-plan42.preferred-registry.json",
+   "sha256": "b4c5e01e688139f1ad76491aca9b46d4eb0513c6a37440456afd018cc10593ad"
+  }
+ ],
+ "related": [
+  "free-coder.rosetta",
+  "free-coder.basement",
+  "free-coder.handover"
+ ]
+}

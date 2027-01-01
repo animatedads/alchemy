@@ -1,0 +1,48 @@
+Plan42 statements 0.1-dev41, from hall_reply.p42
+READ: 46 facts
+RULE PLACED: line 3 ('The name is text from 1 to 40 letters') gives: the width of the stored text, the width of the field on a screen, and the check when it is given.
+RULE PLACED: line 15 ('The hirer is text from 1 to 60 letters') gives: the width of the stored text, the width of the field on a screen, and the check when it is given.
+RULE PLACED: line 4 ('The seats is a number from 1 to 400 with 0 decimal places') gives: the stored kind, a read routine for typed text, a show routine 3 wide, and the checks listed below.
+RULE PLACED: line 5 ('The price is a number from 0 to 500 with 2 decimal places') gives: the stored kind, a read routine for typed text, a show routine 6 wide, and the checks listed below.
+RULE PLACED: line 16 ('The hours is a number from 1 to 12 with 0 decimal places') gives: the stored kind, a read routine for typed text, a show routine 2 wide, and the checks listed below.
+RULE PLACED: line 17 ('The paid is a number from 0 to 6000 with 2 decimal places') gives: the stored kind, a read routine for typed text, a show routine 7 wide, and the checks listed below.
+RULE PLACED: line 18 ('The state is one of asked, agreed and refused') gives: the stored kind, a read routine for typed text, a show routine 1 wide, and the checks listed below.
+RULE PLACED: line 21 ('The payment is a number from 0 to 6000 with 2 decimal places') gives: the stored kind, a read routine for typed text, a show routine 7 wide, and the checks listed below.
+RULE PLACED: line 3 ('The name is text from 1 to 40 letters') is checked when a 'room' is made.
+RULE PLACED: line 4 ('The seats is a number from 1 to 400 with 0 decimal places') is checked when a 'room' is made.
+RULE PLACED: line 5 ('The price is a number from 0 to 500 with 2 decimal places') is checked when a 'room' is made.
+RULE PLACED: line 15 ('The hirer is text from 1 to 60 letters') is checked when a 'booking' is made.
+RULE PLACED: line 16 ('The hours is a number from 1 to 12 with 0 decimal places') is checked when a 'booking' is made.
+RULE PLACED: line 24 ('In an agree the state must be asked') is checked in 'agree' of 'booking', before anything changes.
+RULE PLACED: line 26 ('In a refuse the state must be asked') is checked in 'refuse' of 'booking', before anything changes.
+RULE PLACED: line 22 ('A payment must be more than zero') is checked in 'pay' of 'booking'.
+RULE PLACED: line 21 ('The payment is a number from 0 to 6000 with 2 decimal places') is checked in 'pay' of 'booking'.
+RULE PLACED: line 17 ('The paid is a number from 0 to 6000 with 2 decimal places') is checked in 'pay' of 'booking'.
+RULE PLACED: line 29 ('The paid must not go over 6000') is checked in 'pay' of 'booking'.
+RULE PLACED: line 28 ('In a pay the state must be agreed') is checked in 'pay' of 'booking', before anything changes.
+RULE PLACED: line 6 ('I keep a list of rooms') gives: a list of rooms (add change), in the order of the name; it is kept: a database table, a file or records, by the language.
+RULE PLACED: line 30 ('I keep a list of bookings') gives: a list of bookings (add close), the oldest first; it is kept: a database table, a file or records, by the language.
+RULE PLACED: line 31 ('A booking belongs to a room') gives: a booking is added with the number of its room, which must be in its list; a room that still has bookings cannot be removed.
+RULE PLACED: line 38 ('I can show the bookings where the state is agreed') gives: the list can be asked for the bookings where the state is agreed.
+RULE PLACED: line 18 ('The state is one of asked, agreed and refused') gives: a whole number,  1 = asked, 2 = agreed, 3 = refused; the limit, the check and the field on a screen come from it.
+SETTLED 1: In what order is the list of bookings shown? Nobody said. -> the oldest booking first
+SETTLED 2: Is the list of bookings kept when the program stops? Nobody said. -> yes: it is kept
+SETTLED 3: Line 39 could not be said, and it is not in the code: 'two bookings of one room must not be at the same time'. -> leave it out of the code
+FOLLOWS: when the state of a booking is asked, I can: agree, turn down. I cannot: take money for.
+FOLLOWS: when the state of a booking is agreed, I can: take money for. I cannot: agree, turn down.
+FOLLOWS: when the state of a booking is refused, I can: nothing. I cannot: agree, turn down, take money for.
+STATUS: READY
+DERIVE: python3: 16 files in out_x/python3
+TEST: python3: PASS python3: 26 checks
+TEST: python3: PASS python3 values: 36 checks
+TEST: python3: PASS python3 web page: 8 checks
+TEST: python3: PASS python3 list on sqlite3: 20 checks
+TEST: python3: PASS python3 web page: 11 checks
+TEST: python3: PASS python3 list on sqlite3: 28 checks
+DERIVE: oorexx: 9 files in out_x/oorexx
+TEST: oorexx: PASS oorexx: 26 checks
+TEST: oorexx: PASS oorexx values: 36 checks
+TEST: oorexx: PASS oorexx list: 20 checks
+TEST: oorexx: PASS oorexx list: 27 checks
+DERIVE: java: 'becomes', a change by itself and rules on what a thing is before an action are not derived in this language yet (they are in python3, oorexx and rpg3); nothing is written.
+DERIVE: c: 'becomes', a change by itself and rules on what a thing is before an action are not derived in this language yet (they are in python3, oorexx and rpg3); nothing is written.
