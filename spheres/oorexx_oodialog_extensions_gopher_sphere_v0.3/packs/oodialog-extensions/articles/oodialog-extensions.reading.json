@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.reading",
+ "version": "0.3",
+ "sphere": "oodialog-extensions",
+ "title": "Readings of an instrument: >200, <0.01, N/A",
+ "summary": ".OodReadingBox~new(title, places, min, max), attached with attachNumber as a number box is. value is the number, or \">200\", or \"<0.01\", or a word of words (.array~of(\"N/A\") unless the program sets others; typed as n/a, NA or N.A.), or .nil for an empty field. number is the number in it, .nil for a word; mark is \">\", \"<\" or \"\". beyond says which marks are allowed. meets(low, high) judges it. OodReading in OodEntryModel.cls does the same without a dialog.",
+ "authority": "project-artifact",
+ "invariants": [
+  "meets answers .true, .false, or .nil when the reading does not tell: >200 is at least 1, not at most 100, and whether it is at least 300 nobody knows. Treat .nil as its own case, never as a pass.",
+  ">200 is written back as >200, without zeros that would claim more was measured.",
+  "Limits of a program (min, max) refuse a reading; limits of a test belong in meets, which lets a bad reading be recorded."
+ ],
+ "procedure": [
+  "1. r = self~attachNumber(101, .OodReadingBox~new(\"Insulation\", 2, 0), 111); r~unit = \"MOhm\".",
+  "2. In entryChanged(field): ok = field~meets(1); show pass, fail or not decided.",
+  "3. Keep value as it is, with its mark or as its word; number alone loses that it was more than 200."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "37851538ed682d4c0b7a8b1c626fb8c43c8c2ec5f8aa3c935dfcd51c828a391d",
+   "member": "src/OodEntryModel.cls",
+   "claim": "OodReading."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "550630278bff9f79783c84d0d52b1ec6f1c0d7209e0b828cadb377d4a7376e69",
+   "member": "tests/t04_reading.rex",
+   "claim": "56 checks."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "18ffea66f32193c00b2d074bc597e68e3950def5a6f097328a0e503f07616f02",
+   "member": "examples/testsheet.rex",
+   "claim": "A test sheet with a signature."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "2f5e59b4e2607e48023756bb0caad7977b44aa280a33cc87c28639e38e1f2556",
+   "member": "tests/ood/ts01_sheet.steps",
+   "claim": "The same, typed in."
+  }
+ ]
+}
