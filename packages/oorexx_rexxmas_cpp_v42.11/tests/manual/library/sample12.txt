@@ -1,0 +1,19 @@
+short s=32767; s++; std::cout<<s<<' '; unsigned char c=250; c+=10; std::cout<<int(c)<<' '; signed char d=127; ++d; std::cout<<int(d);
+int a=7; double b=a/2; float f=7.0f/2; std::cout<<b<<' '<<f<<' '<<a/2.0<<' '<<(char)('a'+a)<<' '<<'a'+1;
+std::uint8_t x=200,y=100; std::cout<<x+y<<' '<<static_cast<std::uint8_t>(x+y)+0<<' '<<sizeof(x+y);
+std::int64_t big=1LL<<40; int t=static_cast<int>(big+5); std::cout<<t<<' '<<static_cast<unsigned>(-1.0+2.0)<<' '<<static_cast<short>(70000);
+std::cout<<-1/2<<' '<<-1%2<<' '<<1%-2<<' '<<(-8>>1)<<' '<<(~0u>>28)<<' '<<(0x80000000u>>31);
+std::cout<<(sizeof(int)>-1)<<' '<<(-1<0u)<<' '<<(char(-1)<1u)<<' '<<(short(-1)<1u);
+double z=0.1+0.2; std::cout<<z<<' '<<(z==0.3)<<' '<<1e21<<' '<<100.0<<' '<<1e-7<<' '<<123456789.0;
+std::cout<<1.0/0.0<<' '<<-1.0/0.0<<' '<<std::isnan(0.0/0.0)<<' '<<std::sqrt(16)<<' '<<std::pow(2,10)<<' '<<std::abs(-3.5);
+std::cout<<static_cast<int>(std::round(-2.5))<<std::floor(-2.5)<<std::ceil(-2.5)<<std::trunc(-2.5)<<' '<<std::lround(2.5)<<' '<<std::fmod(7.5,2);
+std::cout<<std::numeric_limits<int>::min()<<' '<<std::numeric_limits<unsigned>::max()<<' '<<std::numeric_limits<char>::is_signed<<' '<<INT_MAX+0u+1;
+float f=16777216.0f; f+=1; std::cout<<std::setprecision(10)<<f<<' '<<(float)0.1<<' '<<0.1f*3;
+std::string s="abc"; s+="def"; s.insert(1,"ZZ"); s.erase(0,1); s.replace(0,2,"Q"); std::cout<<s<<' '<<s.size()<<s.at(1)<<s.front()<<s.back();
+std::string a="apple",b="banana"; std::cout<<(a<b)<<(a+b).substr(3,4)<<a.starts_with("ap")<<b.ends_with("na")<<(b.find("nan")!=std::string::npos);
+std::stringstream ss; ss<<12<<' '<<3.5<<" word"; int i; double d; std::string w; ss>>i>>d>>w; std::cout<<i*2<<d*2<<w;
+int n=0; for(int i=0;i<10;++i){ if(i==3) continue; if(i==8) break; n+=i; } std::cout<<n; int k=0; do ++k; while(k<5); std::cout<<k;
+int a[]={3,1,2}; std::sort(std::begin(a),std::end(a)); for(int v:a) std::cout<<v; std::cout<<sizeof(a)/sizeof(a[0]); int* p=a; std::cout<<*(p+2)<<p[1]<<(a+3-p);
+const char* s="hi"; char buf[10]; std::strcpy(buf,s); std::strcat(buf,"!"); std::cout<<buf<<std::strlen(buf)<<std::strcmp(buf,"hi")<<(std::string(buf)=="hi!");
+auto p=std::make_pair(1,std::string("x")); auto q=p; q.first=2; std::cout<<(p<q)<<p.first<<q.second; std::tuple<int,int> t{1,2}; auto [m,n]=t; std::cout<<std::get<0>(t)+n;
+int i=5; int j=i++ + 10; int k=++i * 2; std::cout<<i<<j<<k<<(i>5?"y":"n")<<(i,j); switch(i){case 7: {int z=1; std::cout<<z;} break; default: std::cout<<0;}

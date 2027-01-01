@@ -1,0 +1,2 @@
+ struct N{ double v; }; struct V{ std::string n; }; struct B; using E=std::variant<N,V,std::shared_ptr<B>>; struct B{ char op; E l,r; }; template<class... T> struct O:T...{ using T::operator()...; }; template<class... T> O(T...)->O<T...>; std::ostream& operator<<(std::ostream& os,const E& e){ std::visit(O{[&](const N& n){ os<<n.v; },[&](const V& v){ os<<v.n; },[&](const std::shared_ptr<B>& b){ os<<'('<<b->l<<b->op<<b->r<<')'; }},e); return os; }
+int main(){ E e=std::make_shared<B>(B{'+',N{1},V{"x"}}); std::cout<<e; return 0; }

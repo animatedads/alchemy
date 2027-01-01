@@ -1,0 +1,2 @@
+ namespace app { int limits_numeric_limits_size() { return 11; } int my_holds_alternative(int a) { return a + 21; } }
+int main(){ std::cout << std::numeric_limits<int>::max() << std::numeric_limits<unsigned>::min() << std::numeric_limits<char>::is_signed << std::numeric_limits<double>::digits << std::numeric_limits<long>::digits10 << std::numeric_limits<float>::max_exponent << std::numeric_limits<bool>::max() << '\n'; using namespace app; std::cout << limits_numeric_limits_size() << my_holds_alternative(1) << '\n'; return 0; }

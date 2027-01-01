@@ -1,0 +1,1 @@
+int main(){ unsigned char c=255; c++; std::cout<<(int)c; short s=32767; s++; std::cout<<s; int i=-1; unsigned u=i; std::cout<<u<<(i<1u)<<(-1<1); long long b=1LL<<40; std::cout<<b<<(b>>38)<<(int)(b>>8); std::cout<<(5&3)<<(5|3)<<(5^3)<<(~5)<<(1<<4)<<(-8>>1)<<(7%-3)<<(-7%3); return 0; }

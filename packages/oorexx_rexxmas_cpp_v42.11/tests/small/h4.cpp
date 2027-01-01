@@ -1,0 +1,1 @@
+int main(){ std::map<std::pair<int,char>,int> t; t[{1,(char)103}]=5; auto it=t.find({1,(char)103}); if(it!=t.end()) std::cout<<it->second; t.insert({{10,(char)97},1}); t[{9,(char)98}]=2; std::cout<<t.count({9,(char)98})<<(t.find({3,(char)98})==t.end()); for(auto& [k,v]:t) std::cout<<k.first<<k.second<<v<<" "; auto u=t; for(auto& p:u) std::cout<<p.first.first; return 0; }

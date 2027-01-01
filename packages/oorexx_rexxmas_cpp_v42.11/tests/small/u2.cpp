@@ -1,0 +1,2 @@
+#include <numeric>
+int main(){ std::vector<int> v{3,1,2}; for(auto it=v.rbegin();it!=v.rend();++it){ std::cout<<*it; *it+=1; } std::sort(v.rbegin(),v.rend()); for(int x:v) std::cout<<x; std::string s="abc"; std::string r(s.rbegin(),s.rend()); std::cout<<r<<std::accumulate(v.rbegin(),v.rend(),0)<<(v.rend()-v.rbegin()); auto f=std::find(v.rbegin(),v.rend(),3); std::cout<<(f==v.rend())<<*f; std::set<int> q{1,2,3}; for(auto it=q.rbegin();it!=q.rend();++it) std::cout<<*it; std::cout<<*v.rbegin(); std::vector<int> w(v.rbegin(),v.rend()); std::cout<<w[0]; return 0; }

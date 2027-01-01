@@ -1,0 +1,14 @@
+std::string s="a,b,c"; std::istringstream in(s); std::string p; while(std::getline(in,p,',')) std::cout<<'['<<p<<']';
+std::map<std::string,int> m{{"a",1},{"b",2}}; for(const auto&[k,v]:m|std::views::filter([](auto&kv){return kv.second>1;})) std::cout<<k<<v;
+std::variant<int,std::string> v="hi"; std::visit([](auto&&x){ using T=std::decay_t<decltype(x)>; if constexpr(std::is_same_v<T,int>) std::cout<<"i"; else std::cout<<"s"<<x; }, v);
+auto p=std::make_shared<int>(3); std::weak_ptr<int> w=p; std::cout<<w.use_count(); p.reset(); std::cout<<w.expired();
+std::cout<<std::format("{:>5}|{:<5}|{:^5}|{:05.1f}", 42, "ab", 'c', 3.14159);
+std::priority_queue<int,std::vector<int>,std::greater<>> q; for(int x:{5,1,4}) q.push(x); while(!q.empty()){std::cout<<q.top(); q.pop();}
+std::bitset<8> b("1011"); b.flip(0); std::cout<<b.to_string()<<' '<<b.count()<<' '<<b.to_ulong();
+std::cout<<std::gcd(48,18)<<' '<<std::lcm(4,6)<<' '<<std::midpoint(3,9)<<' '<<std::clamp(12,0,10);
+long long x=1; for(int i=0;i<62;++i) x*=2; std::cout<<x<<' '<<std::popcount(255u)<<' '<<std::bit_width(8u);
+std::vector<int> v(10); std::iota(v.begin(),v.end(),1); std::cout<<std::reduce(v.begin(),v.end())<<std::transform_reduce(v.begin(),v.end(),0,std::plus<>{},[](int a){return a*a;});
+std::unordered_map<int,int> m; m[1]++; m[1]++; auto [it,ok]=m.try_emplace(1,9); std::cout<<it->second<<ok<<m.contains(2);
+auto t=std::make_tuple(1,'a',2.5); std::apply([](auto&&... a){ ((std::cout<<a<<';'),...); }, t);
+std::span<int> s; std::cout<<s.size()<<s.empty(); int a[4]{1,2,3,4}; s=a; std::cout<<s.subspan(1,2)[1]<<s.last(1)[0];
+std::cout<<std::to_string(3.5)<<' '<<std::stoi("  42abc")<<' '<<std::stod("2.5e2");

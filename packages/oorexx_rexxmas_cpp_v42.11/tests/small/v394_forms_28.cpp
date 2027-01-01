@@ -1,0 +1,2 @@
+ void f(std::span<const char> x) { std::cout << x.size(); }
+int main(){ std::string s = "hello"; std::span sp(s); std::cout << sp.size() << sp.front() << sp.subspan(1, 3).size() << sp.first(2)[1] << sp.last(2)[0]; std::sort(sp.begin(), sp.end()); std::cout << s; for (char& ch : sp) ch = std::toupper(ch); std::cout << s << sp.empty() << sp.size_bytes(); std::fill(sp.begin(), sp.end(), 'z'); std::cout << s; return 0; }

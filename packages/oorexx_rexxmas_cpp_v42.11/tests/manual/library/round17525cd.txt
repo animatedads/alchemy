@@ -1,0 +1,24 @@
+std::cout << std::is_same_v<decltype(nullptr), std::nullptr_t>;
+auto n = nullptr; std::cout << std::is_same_v<decltype(n), std::nullptr_t>;
+auto f = [](auto x){ std::cout << std::is_same_v<decltype(x), std::nullptr_t>; }; f(nullptr);
+std::variant<std::nullptr_t, int> v; std::visit([](auto x){ std::cout << std::is_same_v<decltype(x), std::nullptr_t>; }, v);
+std::variant<std::nullptr_t, int> v = nullptr; std::visit([](auto x){ std::cout << std::is_same_v<decltype(x), std::nullptr_t>; }, v);
+std::nullptr_t n{}; std::cout << std::is_same_v<decltype(n), std::nullptr_t> << (n == nullptr);
+std::cout << f(nullptr); ||| int f(std::nullptr_t) { return 1; } int f(int*) { return 2; }
+using V = std::variant<std::nullptr_t, bool, double, std::string>; V v = nullptr; std::cout << v.index();
+using V = std::variant<std::nullptr_t, bool, double, std::string>; V v{nullptr}; std::cout << v.index();
+using V = std::variant<std::nullptr_t, bool, double, std::string>; V v = {nullptr}; std::cout << v.index();
+std::cout << make().index(); ||| std::variant<std::nullptr_t, bool, double, std::string> make() { return {nullptr}; }
+std::cout << make().index(); ||| std::variant<std::nullptr_t, bool, double, std::string> make() { return nullptr; }
+std::variant<std::nullptr_t, int> v{nullptr}; std::cout << v.index();
+std::variant<std::nullptr_t, std::shared_ptr<int>> v{nullptr}; std::cout << v.index();
+std::nullptr_t n = nullptr; std::variant<std::nullptr_t, bool> v = n; std::cout << v.index();
+std::vector<I> v{{1},{3},{5}}; auto it = std::upper_bound(v.begin(), v.end(), 2, [](int k, const I& i){ return k < i.v; }); std::cout << it->v; ||| struct I { int v; };
+std::vector<I> v{{1},{3},{5}}; auto it = std::lower_bound(v.begin(), v.end(), 4, [](const I& i, int k){ return i.v < k; }); std::cout << it->v; ||| struct I { int v; };
+std::vector<int> v{1,3,3,5}; std::cout << (std::upper_bound(v.begin(), v.end(), 3) - v.begin()) << (std::upper_bound(v.begin(), v.end(), 9) - v.begin()) << (std::upper_bound(v.begin(), v.end(), 0) - v.begin());
+std::vector<int> v{5,3,1}; std::cout << (std::upper_bound(v.begin(), v.end(), 3, std::greater<int>()) - v.begin());
+int a[4] = {1,2,4,8}; std::cout << *std::upper_bound(a, a + 4, 2);
+X x; std::cout << x.operator double(); ||| struct X { operator double() const { return 2.5; } };
+X x; X* p = &x; std::cout << p->operator int() << x.operator bool(); ||| struct X { int n = 7; operator int() const { return n; } operator bool() const { return n > 0; } };
+X x; std::cout << x.operator int(); ||| struct X { explicit operator int() const { return 4; } };
+D d; std::cout << d.operator int() << d.B::operator int(); ||| struct B { operator int() const { return 1; } }; struct D : B { operator int() const { return 2; } };

@@ -1,0 +1,2 @@
+ struct T { static int live; int id; T(int i = 0) : id(i) { ++live; std::cout << 'c' << id; } ~T() { --live; std::cout << 'd' << id; } }; int T::live = 0;
+int main(){ { T a; T* b = new T(2); T* arr = new T[2]; delete[] arr; delete b; std::unique_ptr<T[]> u(new T[2]); auto s = std::make_shared<T>(7); std::shared_ptr<T> s2 = s; s.reset(); std::cout << s2.use_count() << '|'; } std::cout << '\n' << T::live << '\n'; return 0; }
