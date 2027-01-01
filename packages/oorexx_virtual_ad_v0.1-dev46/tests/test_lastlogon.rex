@@ -1,0 +1,37 @@
+/* test_lastlogon.rex MODEL FOLDER - who was here last? Each controller keeps
+   its own book (lastLogon, logonCount), and the domain says how often the
+   common one (lastLogonTimestamp) is written.
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 1 Jan 2027. */
+parse arg model root .
+t = .AdTest~new("lastlogon"); call SysMkDir root; call SysMkDir root"/b"; c = .SteelCage~fromFile(model, root); .local~cageOf = c; ask = "(Get-ADDomain).LastLogonReplicationInterval"; attr = "msDS-LogonTimeSyncInterval"
+/* ann works at the head office, priya in the branch: each asks another controller */
+t~is(book("DC1", "ann") "/" book("DC2", "ann"), "0 0 / 0 0", "never here"); c~do("HQPC: logon ann Wrong-1x"); t~is(book("DC1", "ann"), "0 0", "a wrong password is no logon")
+c~do("HQPC: logon ann Winter-2026x"); first = book("DC1", "ann"); t~is(ad("w32tm /ntte" first~word(1)), "155589 09:00:00.0000000 - 12/28/2026 9:00:00 AM", "the first time, in words"); t~is(first~word(2), 1, "counted"); t~is(book("DC2", "ann"), "0 0", "DC2 has not seen her")
+c~do("DC1: replicate"); c~do("DC2: replicate"); t~is(book("DC2", "ann"), "0 0", "and is never told"); t~has(c~do("DC2: ""$((Get-ADUser ann -Properties LastLogonDate).LastLogonDate)"""), "12/28/2026", "of the common one it is")
+c~do("DC1: wait 3d"); usn = c~thing("DC1")~nic~domain~usn; c~do("HQPC: logon ann Winter-2026x"); now = book("DC1", "ann"); t~is(ad("w32tm /ntte" now~word(1))~word(4), "12/31/2026", "three days later: to the day"); t~is(now~word(2), 2, "twice"); t~is(ad("""$((Get-ADUser ann -Properties LastLogonDate).LastLogonDate)"""), "12/28/2026 09:00:00", "where the common one stays behind"); t~is(c~thing("DC1")~nic~domain~usn, usn, "and nothing in the directory changed")
+c~do("DC1: wait 1d"); c~do("BRPC: logon ann Winter-2026x"); t~is(book("DC1", "ann"), now, "in the branch: DC1 knows nothing"); t~is(ad("w32tm /ntte" book("DC2", "ann")~word(1))~word(4), "1/1/2027", "DC2 does")
+t~is(ad("$last = 0; foreach ($d in (Get-ADDomainController -Filter *)) { $n = (Get-ADUser ann -Server $d.HostName -Properties lastLogon).lastLogon; if ($n -gt $last) { $last = $n } }; w32tm /ntte $last")~word(4), "1/1/2027", "the script that asks all of them")
+t~has(ad("$w = 1; (Get-ADComputer HQPC -Properties logonCount).logonCount -gt 0"), "True", "a machine has a book too"); t~is(find("lastLogon -ge '12/31/2026'"), "Administrator ann", "a filter by a date; he sits at DC1"); t~is(find("lastLogon -gt" now~word(1)), "Administrator", "later than that: he works at DC1, with a new ticket each day"); t~is(find("lastLogon -eq" now~word(1)), "ann", "exactly that"); t~is(find("lastLogon -ge" now~word(1)~left(17)"1"), "Administrator", "a moment later"); t~is(find("lastLogon -eq 0"), "priya tom", "never here")
+/* a rehearsal and a restored controller */
+c~do("DC1: whatif Disable-ADAccount priya"); t~is(book("DC1", "ann"), now, "a rehearsal keeps the book"); at = c~steps~items; c~do("HQPC: logon ann Winter-2026x"); t~is(book("DC1", "ann")~word(2), 3, "three times"); c~rematch(c~steps~items - at); t~is(book("DC1", "ann"), now, "a rematch puts the book back too")
+/* w32tm /ntte */
+t~is(ad("w32tm /ntte 0"), "0 00:00:00.0000000 - 1/1/1601 12:00:00 AM", "the first day"); t~is(ad("w32tm /ntte '134431812001234567'"), "155592 09:00:00.1234567 - 12/31/2026 9:00:00 AM", "parts of a second"); t~has(ad("w32tm /ntte 134431938000000000"), "12:30:00 PM", "past noon"); t~has(ad("w32tm /ntte ann"), "not modelled", "a name"); t~has(ad("w32tm /ntte"), "not modelled", "nothing")
+/* the days of the domain */
+t~is(ad("$null -eq" ask), "True", "not set: 14 days"); call ad "Get-ADDomain | Set-ADDomain -LastLogonReplicationInterval ""2"""; t~is(ad(ask), "2.00:00:00", "two days"); c~do("HQPC: logon ann Winter-2026x"); t~is(seen("ann"), "01/01/2027 09:00:00", "now four days are old enough"); c~do("DC1: wait 1d"); c~do("HQPC: logon ann Winter-2026x"); t~is(seen("ann"), "01/01/2027 09:00:00", "one day is not")
+c~do("DC1: replicate"); c~do("DC2: replicate"); t~is(c~do("DC2:" ask), "2.00:00:00", "the other controller has it"); c~do("DC1: wait 1d"); c~do("BRPC: logon ann Winter-2026x"); t~is(c~do("DC2: ""$((Get-ADUser ann -Properties LastLogonDate).LastLogonDate)"""), "01/03/2027 09:00:00", "and obeys it")
+call ad "Set-ADDomain shop.example -Replace @{'"attr"'=0}"; c~do("DC1: wait 30d"); was = seen("ann"); c~do("HQPC: logon ann Winter-2026x"); t~is(seen("ann"), was, "0: it is not written any more"); t~is(ad("w32tm /ntte" book("DC1", "ann")~word(1))~word(4), "2/2/2027", "the own book goes on"); call ad "Set-ADDomain shop -LastLogonReplicationInterval $null"; t~is(ad("$null -eq" ask), "True", "taken away"); c~do("HQPC: logon ann Winter-2026x"); t~is(seen("ann"), "02/02/2027 09:00:00", "14 days again")
+call ad "Set-ADDomain shop -LastLogonReplicationInterval 5"; call ad "Set-ADDomain shop -Clear" attr; t~is(ad("$null -eq" ask), "True", "cleared")
+t~has(ad("Set-ADDomain shop -LastLogonReplicationInterval 0"), "one day or more", "a day at least"); t~has(ad("Set-ADDomain shop -LastLogonReplicationInterval 1.12:00:00"), "not modelled", "half days"); t~has(ad("Set-ADDomain shop -Replace @{'"attr"'=100001}"), "acceptable range", "too many days"); t~has(ad("Set-ADDomain shop -Replace @{'"attr"'='x'}"), "SYNTAX", "no number"); t~has(ad("Set-ADDomain other.example -LastLogonReplicationInterval 5"), "Cannot find an object", "another domain"); t~has(ad("Set-ADUser ann -Replace @{'"attr"'=5}"), "OBJECT_CLASS", "only the domain has it"); t~has(ad("Set-ADDomain -LastLogonReplicationInterval 5"), "mandatory parameters: Identity", "which one?"); t~is(ad("$null -eq" ask), "True", "all refused, nothing changed")
+c~do("DC2: logon ann Winter-2026x"); t~has(c~do("DC2: Set-ADDomain shop -LastLogonReplicationInterval 1"), "ccess", "not for ann"); t~is(ad("$null -eq" ask), "True", "and nothing was done")
+t~has(ad("Set-ADUser ann -Replace @{lastLogon=1}"), "does not exist", "nobody writes the book by hand")
+/* a read-only controller keeps one as well, also when the line is cut */
+c = .SteelCage~fromFile(model~changeStr("ad.cage", "adbranch.cage"), root"/b"); .local~cageOf = c; c~do("DC1: Add-ADGroupMember 'Allowed RODC Password Replication Group' ann,(Get-ADComputer BRPC)"); c~do("BRDC: replicate"); c~do("BRPC: logon ann Winter-2026x"); hub = book("DC1", "ann"); t~is(hub~word(2), 1, "the first time head office lets her in"); c~do("DC1: wait 1d"); c~do("BRPC: logon ann Winter-2026x"); b = c~thing("BRDC")~nic~domain; id = b~idBySam("ann"); t~is(b~logonCount(id), 1, "then the branch itself"); t~is(book("DC1", "ann"), hub, "head office has nothing in its book")
+c~do("cut DC1"); c~do("BRDC: wait 1d"); c~do("BRPC: logon ann Winter-2026x"); c~do("BRPC: logon ann Wrong-1x"); t~is(b~logonCount(id), 2, "without the line too, and only when it opened"); t~is(.AdClock~iso(.AdClock~fromFileTime(b~lastLogon(id))), "2026-12-30 09:00:00", "to the day")
+exit t~finish
+::routine ad; use strict arg x; return .cageOf~do("DC1:" x)
+::routine book; use strict arg dc, n; return .cageOf~do("DC1: $u = Get-ADUser" n "-Server" dc "-Properties lastLogon, logonCount; ""$($u.lastLogon) $($u.logonCount)""")~strip
+::routine seen; use strict arg n; return ad("""$((Get-ADUser" n "-Properties LastLogonDate).LastLogonDate)""")
+::routine find; use strict arg f; return ad("Get-ADUser -Filter """f""" | Sort-Object Name | ForEach-Object Name")~translate(" ", "0a"x)~strip
+::requires "Match.cls"
+::requires "AdTest.cls"
+::requires "AdSchema.cls"
