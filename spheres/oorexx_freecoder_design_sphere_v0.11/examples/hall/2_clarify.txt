@@ -1,0 +1,48 @@
+Your statements were read. Before any code is made, check that the picture is right.
+
+POINTS TO CLARIFY
+
+1. In what order is the list of bookings shown? Nobody said.
+    [1] the oldest booking first
+    [2] the newest booking first
+
+2. Is the list of bookings kept when the program stops? Nobody said.
+    [1] no: it lasts while the program runs
+    [2] yes: it is kept
+
+3. Line 39 could not be said, and it is not in the code: 'two bookings of one room must not be at the same time'.
+    [1] leave it out of the code
+    or a statement in one of the shapes you were given
+
+THE PICTURE: what will be built from your statements
+
+- A room holds: name (text, given when it is made), seats (double, given when it is made), price (double, given when it is made).
+- A booking holds: hirer (text, given when it is made), hours (double, given when it is made), paid (double, starts at 0), state (double, starts at 1).
+- In a booking, 'agree': the state becomes agreed. It is refused when a rule would be broken: in an agree the state must be asked.
+- In a booking, 'refuse': the state becomes refused. It is refused when a rule would be broken: in a refuse the state must be asked.
+- In a booking, 'pay': the paid goes up by the payment. It is refused when a rule would be broken: a payment must be more than zero; the payment must be from 0 to 6000; the payment must be a number with at most 2 decimal places; the paid must be from 0 to 6000; the paid must not go over 6000; in a pay the state must be agreed.
+- There is a list of rooms. I can: add, change. It is in the order of the name. It is kept when the program stops.
+- There is a list of bookings. I can: add, close. The oldest booking comes first. It lasts while the program runs.
+- Each booking belongs to one room of the list of rooms. A room that still has bookings cannot be removed.
+- A closed booking stays in the list, with the day and the time it was closed. It cannot be changed, closed again or acted on.
+- A room can be closed only when all its bookings are closed, where a room can be closed.
+- The screen does not show a closed booking.
+- I can show the bookings where the state is agreed.
+- I can 'agree' a booking that is in the list; the list keeps what it changed.
+- I can 'refuse' a booking that is in the list; the list keeps what it changed.
+- I can 'pay' a booking that is in the list; the list keeps what it changed.
+- It follows: when the state of a booking is asked, I can: agree, turn down. I cannot: take money for.
+- It follows: when the state of a booking is agreed, I can: take money for. I cannot: agree, turn down.
+- It follows: when the state of a booking is refused, I can: nothing. I cannot: agree, turn down, take money for.
+
+HOW TO REPLY
+
+Write one line for each point above. Use the number of the point and the number of the choice:
+    Clarify 2: 1.
+If a point lets you, you may give a statement in place of a choice:
+    Clarify 3: The level must not go over 9000.
+If the picture is wrong, write the statements that put it right, in the shapes you were given.
+Then write one last line:
+    Yes.      the picture is right, with your replies
+    No.       the picture is still not right
+Write nothing else.
