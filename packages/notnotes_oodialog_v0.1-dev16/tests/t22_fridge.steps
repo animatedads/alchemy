@@ -1,0 +1,48 @@
+# t22_fridge: what Tom Dyer did with dev13 on his phone, 1 Jan 2027, and what he ran into.  Coding: Claude (Opus 5.6).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+select .ood-dlg select => Purchase Requests
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => FIELD - Field engineer
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-title >> text=notNotes: Purchase Requests
+wait .ood-static >> text=2 documents
+shot nn_80_main
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Request
+sleep 400
+fill .ood-dlg:has(.ood-title:has-text("New Request")) input >> nth=0 => fridge
+select .ood-dlg:has(.ood-title:has-text("New Request")) select >> nth=0 => Lost Shipments Ltd
+fill .ood-dlg:has(.ood-title:has-text("New Request")) input >> nth=1 => 2
+fill .ood-dlg:has(.ood-title:has-text("New Request")) input >> nth=2 => 160
+click .ood-dlg:has(.ood-title:has-text("New Request")) input >> nth=0
+sleep 3000
+expect document.querySelectorAll('.ood-dlg')[1].querySelectorAll('input')[3].value ==> 320
+shot nn_81_amount
+click .ood-dlg:has(.ood-title:has-text("New Request")) button >> text=Save
+wait .ood-msgbox >> text=Reason must be filled in.
+click .ood-msgbox button >> text=OK
+sleep 400
+fill .ood-dlg:has(.ood-title:has-text("New Request")) textarea => I like being cool
+click .ood-dlg:has(.ood-title:has-text("New Request")) button >> text=Save
+wait .ood-msgbox >> text=Nothing may be bought from this supplier.
+shot nn_82_refused
+click .ood-msgbox button >> text=OK
+sleep 300
+select .ood-dlg:has(.ood-title:has-text("New Request")) select >> nth=0 => Bargain Parts Direct
+click .ood-dlg:has(.ood-title:has-text("New Request")) button >> text=Save
+wait .ood-lv >> text=fridge
+shot nn_83_saved
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg:has(.ood-title:has-text("More")) select => Close notNotes
+click .ood-dlg:has(.ood-title:has-text("More")) button >> text=OK
