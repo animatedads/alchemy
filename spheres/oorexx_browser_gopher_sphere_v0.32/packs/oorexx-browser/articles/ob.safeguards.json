@@ -1,0 +1,69 @@
+{
+ "id": "ob.safeguards",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.32",
+ "title": "What a page and a model cannot do",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); from dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Sites: only those in the rules file; none without one. Network: nothing off the public internet, whatever a name resolves to, redirects included; the address that was examined is the one connected to. Sending: a form or script that sends data is held; the model gets NEEDS_APPROVAL and an id, a person decides on Cornerman's approvals page (ob.ownmi) or with bin/approve.rex, no tool can approve, and a yes is for that page and exactly that data, once, for ten minutes. Password, card and code fields: nothing typed, nothing shown. Refs: STALE when the page or the element's words changed since they were read. Page scripts call only what a host class names in jsHostMethods, inside a time budget that a script cannot catch and a depth limit. Same-origin rules for scripts' requests. Invisible characters are taken out of page text. The log has verbs, hosts and outcomes, never page text or typed text.",
+ "invariants": [
+  "SAFETY, mended in dev26; do not use dev25 or older with effects ALLOW. A form guarded by onsubmit=\"return confirm(...)\", onsubmit=\"return false\", a button's onclick=\"return confirm(...)\" or form.onsubmit = function was SENT without the question: a handler's false did not cancel the event. With effects HOLD a person still saw the approval; with ALLOW the data went (found by the Ringside chat, REQ-00016965). From dev26 the five guards answer as Chrome does.",
+  "A page's question box (confirm, prompt) is answered no, because nobody is at the screen. The answer shows it under questions (kind, text, answer) with a notice that what it guards was not done. click and submit take yes_to: the question's exact text, for one question of that one action; other words get no. What the page then sends meets the same rules: NEEDS_APPROVAL, or REFUSED.",
+  "A form with no named field (Delete, Lend, Log out) is sent with nothing in it, under the same rules; to dev25 it was dropped without a word.",
+  "Forms from dev27 (coded by Claude, Sonnet 5.6) behave as the HTML standard says. submit presses the button pointed at, else the form's first button, so the button's click and its guard run; to dev26 the submit tool skipped them. Disabled controls and fieldsets refuse and are left out. A canceled click leaves a checkbox or radio as it was. A required field left empty stops the sending (novalidate and formnovalidate send). form= outside controls, formaction, formmethod, image and reset buttons, and a script's submit(), requestSubmit() and reset() work; what a script sends meets the same rules as any sending.",
+  "A PAGE'S GUARD, mended in dev36 (coded by Claude, Opus 5.6). To dev35 a form was sent although the page's own guard said no, when the guard was a listener on window or window.onsubmit, event.returnValue = false, or an onsubmit or onclick attribute written by a script after the page had loaded. BS130 looks at what the server got for thirteen guards.",
+  "WRONG DATA SENT, mended in dev35 (coded by Claude, Opus 5.6). To dev34: a radio button ticked by a script left the other ticked and both were sent; new FormData(form) was empty, so a page that sends its form with fetch sent nothing of it; a select with several choices sent one. What a field holds now is kept apart from its attributes, so reset, defaultValue and a number's step are right too (test_controls.rex, BS125 to BS129).",
+  "THE PROXY, from dev34 (Tom Dyer's design and yes; coded by Claude, Opus 5.6): the rules line proxy FILE sends all traffic by oorexx_cornerman_proxy, over XTP or TCP. FILE stands beside the rules, is open to its owner only, and has the address, user, token, route and keys on or off. HTTPS keys are passed back to the proxy, so that what was read can be searched there, only when it says keys on (Tom Dyer, 1 January; dev34 and dev35 pass them unless it says keys off). Nothing goes direct when a proxy is named: wrong settings or a proxy that does not answer mean no page. Each account has a session of its own at the proxy; the host's log names it. In a uMI the page's side never has the token. Programs: TransportChoice~make(rules, ProxySettings~forRules(rules), userAgent, account); BrowserSession refuses rules with a proxy when no transport is given. README of the plugin, \"By the estate's proxy\".",
+  "LOST ORDER, mended in dev33: a worker that took an order just as the host ended it lost the order, and whoever asked waited in vain. The host now looks again once the worker has ended and answers INTERRUPTED (test_lost.rex). In all versions to dev32.",
+  "SAFETY, mended in dev32 (coded by Claude, Opus 5.6): to dev31 a page's own check of a form was overruled. setCustomValidity(reason) was thrown away and checkValidity() always answered true, so a form that the page had marked as wrong was sent. Both are obeyed now, and so are type email, url and number, pattern, min, max, step, minlength and maxlength; the notice names the field and the reason (tests BS115 to BS124).",
+  "Kept different from a browser on purpose: a page does not send or empty a form while it loads, and a javascript: link is not run; a notice says so. From dev32 the other checks of the standard are made too, see the line above. The table of cases is in CHANGES.md under dev27.",
+  "An approval that was asked for and then left (session closed, another page read, a newer approval, back) refuses its old number and sends nothing (tests BS103).",
+  "From dev30 a meta refresh of 5 seconds or less is followed once, under the same rules as any page, with a notice; a longer one, a second step or a refused address is said and not followed. window.open answers null with a notice. A script that sets location is told to the user and not obeyed. A file field is drawn as one that can send nothing, and no file is read.",
+  "A GET is taken as harmless. A site that changes something on a GET is not caught.",
+  "A worker has a memory limit, a time limit and an environment without the host's keys. On a server give the host users=N: without it the workers can read what the host can read.",
+  "Nobody can sign in with a password through it.",
+  "The browser does not try to pass a site's check for automated clients; it shows the site's message. Google's search results are such a case."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev37/oorexx_cornerman_browser_v0.1-dev34/src/SessionRules.cls",
+   "sha256": "5a9d380b9e9ce66215d9b9a4456e00f66b672631053efc9cc8934db6a6a3aa75"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev37/oorexx_web_transport_v0.1-dev15/src/WebPolicy.cls",
+   "sha256": "df89876c9237c12601d3ed7e5736e181920e90c7997aac33db12977a03e286da"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev37/oorexx_cornerman_browser_v0.1-dev34/rules/example.rules",
+   "sha256": "616607ccfd24c29508c88ebaed7c24af78fc799f4020c2d6d1924c71025f68ef"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev37/oorexx_cornerman_browser_v0.1-dev34/bin/approve.rex",
+   "sha256": "3c5624122142e965d73651c1fa96f6b0e0e3ef2e8761143421c73dde0beac9b9"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
