@@ -1,0 +1,86 @@
+SCRIPT case abc in a*) echo one;; *) echo two;; esac; case x in y|x) echo yx;; esac; case "$HOME/q" in */q) echo q;; esac; case z in a) echo no;; esac; echo $?
+OUT 6f6e650a79780a710a300a
+SCRIPT f() { case $1 in -h|--help) echo help; return 2;; [0-9]*) echo num;; "") echo empty;; *) echo "other $1";; esac; }; f -h; echo $?; f 12; f ""; f 'a b'
+OUT 68656c700a320a6e756d0a656d7074790a6f74686572206120620a
+SCRIPT case "a*b" in "a*"*) echo quoted;; esac; p='b*'; case bcd in $p) echo var;; esac; case bcd in "$p") echo no;; *) echo lit;; esac
+OUT 71756f7465640a7661720a6c69740a
+SCRIPT for ((i=0;i<4;i++)); do echo -n "$i "; done; echo; for ((i=10;i>0;i-=3)) do echo $i; done; echo end $i
+OUT 30203120322033200a31300a370a340a310a656e64202d320a
+SCRIPT for i in 1 2 3 4 5; do [ $i = 2 ] && continue; [ $i = 4 ] && break; echo $i; done; echo st $?
+OUT 310a330a737420300a
+SCRIPT for a in 1 2; do for b in x y z; do [ $b = y ] && continue 2; echo $a$b; done; done; while true; do while true; do break 2; done; echo never; done; echo out
+OUT 31780a32780a6f75740a
+SCRIPT i=0; while ((i<3)); do ((i++)); echo $i; done; until [[ $i -eq 0 ]]; do i=$((i-1)); done; echo $i
+OUT 310a320a330a300a
+SCRIPT x=5; ((x+=3)); echo $x $?; ((x==9)); echo $?; ((x>1 && x<9)) && echo in; let "y=x*2" z=y+1; echo $y $z; let 0; echo $?
+OUT 3820300a310a696e0a31362031370a310a
+SCRIPT echo $((1+2*3)) $(((1+2)*3)) $((2**10)) $((7/2)) $((-7/2)) $((-7%3)) $((1<<4)) $((255>>2)) $((6&3)) $((6|3)) $((6^3)) $((~5)) $((!0)) $((5>3?10:20))
+OUT 37203920313032342033202d33202d31203136203633203220372035202d3620312031300a
+SCRIPT a=3; echo $((a++)) $a $((++a)) $a $((a--)) $((--a)); b=a+1; echo $((b*2)) $((010)) $((0x1f)) $((2#1011)) $((36#z)) $((a=7,a*2)) $a
+OUT 33203420352035203520330a38203820333120313120333520313420370a
+SCRIPT arr=(5 6 7); echo $((arr[1]+arr[2])); ((arr[0]=9)); echo ${arr[0]} ${#arr[@]}; i=2; echo ${arr[i]} ${arr[i-1]} $((arr[i]*2))
+OUT 31330a3920330a3720362031340a
+SCRIPT [[ abc == a* ]] && echo 1; [[ abc == "a*" ]] || echo 2; [[ -z "" && -n x ]] && echo 3; [[ a < b ]] && echo 4; [[ ! -e /nope ]] && echo 5; [[ 10 -gt 9 ]] && echo 6; [[ x ]] && echo 7; [[ "" ]] || echo 8
+OUT 310a320a330a340a350a360a370a380a
+SCRIPT [[ "foo123bar" =~ ([a-z]+)([0-9]+) ]] && echo "${BASH_REMATCH[0]} ${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${#BASH_REMATCH[@]}"; [[ abc =~ ^b ]]; echo $?; re='^[a-c]+$'; [[ abc =~ $re ]] && echo re
+OUT 666f6f31323320666f6f2031323320330a310a72650a
+SCRIPT v="a b"; [[ $v == "a b" ]] && echo nosplit; [[ ( a == b || c == c ) && ! d == e ]] && echo paren; [[ $v = a* ]] && echo pat; [[ 1+1 -eq 2 ]] && echo arith; [[ $unset == "" ]] && echo unset
+OUT 6e6f73706c69740a706172656e0a7061740a61726974680a756e7365740a
+SCRIPT set -- a b c d; shift; echo $1 $#; shift 2; echo $1 $#; shift 5; echo $? $#
+OUT 6220330a6420310a3120310a
+SCRIPT eval 'x=3; echo "x is $x"'; y='echo hi'; eval "$y there"; eval; echo $?
+OUT 7820697320330a68692074686572650a300a
+SCRIPT echo 'A=1; g() { echo from g $1; }; echo args $#; return 4; echo never' > /tmp/inc.sh; . /tmp/inc.sh; echo $? $A; g 5; source /tmp/inc.sh p q; echo $#
+OUT 6172677320300a3420310a66726f6d206720350a6172677320320a300a
+SCRIPT while read -r k v; do case $k in '#'*) continue;; end) break;; esac; echo "$k=$v"; done <<< $'# c\na 1\nb 2 3\nend\nz 9'
+OUT 613d310a623d3220330a
+SCRIPT printf '%s\n' abc abd xbc | grep -E '^a(b|x)[cd]$'; echo aXbXXc | sed 's/X*/-/g'; echo hello | sed 's/l\(.\)/[\1]/'; echo "k=v w" | sed 's/\([a-z]*\)=\([a-z]*\)/\2=\1/'; echo aaa | sed 's/a/b/2'
+OUT 6162630a6162640a2d612d622d632d0a68655b6c5d6f0a763d6b20770a6162610a
+SCRIPT printf 'foo\nbar\nfoobar\n' | grep -x foo; printf 'a.b\naxb\n' | grep 'a\.b'; printf 'ab\nabab\nababab\n' | grep -E '^(ab){2}$'; printf 'aa\nab\n' | grep '\(.\)\1'; echo "the cat" | grep -c '\bcat\b'
+OUT 666f6f0a612e620a616261620a61610a310a
+SCRIPT if ((1)); then echo t; fi; if ! ((0)); then echo f; fi; ((3)) | cat; (echo sub; exit 3); echo $?; ( (echo nested) )
+OUT 740a660a7375620a330a6e65737465640a
+SCRIPT echo $((1 + (2 * (3 + 4)))) $(( $(echo 5) + 1 )) $((${#HOME} > 0)) $(( 5 > 3 ))
+OUT 31352036203120310a
+SCRIPT n=3; while ((n--)); do echo -n $n; done; echo; for ((;;)); do echo once; break; done
+OUT 3231300a6f6e63650a
+SCRIPT x=abc; if [[ $x == *b* ]]; then echo has b; elif [[ $x ]]; then echo no; fi; [[ -d /tmp && -w /tmp ]] && echo dir
+OUT 68617320620a6469720a
+SCRIPT for f in a.txt b.sh c.txt; do case $f in *.txt) echo "${f%.txt}";; *.sh) echo "sh $f";; esac; done; case "$((1+1))" in 2) echo two;; esac
+OUT 610a736820622e73680a630a74776f0a
+SCRIPT printf '%s' $'x\ty\x41\101\'q' ; echo; printf '%s' $'x\ty' | wc -c | tr -d ' '
+OUT 780979414127710a330a
+SCRIPT printf 'one two\nthree\n' | sed -E 's/([a-z]+) ([a-z]+)/\2 \1/'; echo abcabc | sed -n 's/b/X/gp'; echo ABC | sed 's/b/x/I'; echo aaaa | sed 's/a/b/3g'
+OUT 74776f206f6e650a74687265650a6158636158630a4178430a616162620a
+SCRIPT f() { for i in 1 2; do return 7; done; }; f; echo $?; for i in 1 2; do (break; echo no); echo in $i; done; for i in 1 2 3; do { [ $i = 2 ] && break; }; echo $i; done
+OUT 370a6e6f0a696e20310a6e6f0a696e20320a310a
+SCRIPT case $# in 0) echo none;; esac; case ab in [[:alpha:]]*) echo alpha;; esac; case - in -) echo dash;; esac; case "a b" in a\ b) echo sp;; esac; case a in (a) echo paren;; esac
+OUT 6e6f6e650a616c7068610a646173680a73700a706172656e0a
+SCRIPT x=10; [[ $x -ge 10 && ( $x -lt 20 || $x == 5 ) ]] && echo ok; [[ -n $x && $x != 1? ]] || echo nomatch; [[ "a" > "B" ]]; echo $?
+OUT 6f6b0a6e6f6d617463680a300a
+SCRIPT echo "$(case a in a) echo in-sub;; esac)" $(for i in 1 2; do echo $i; done); echo $(( (1) + (2) ))
+OUT 696e2d737562203120320a330a
+SCRIPT echo $((1/0)); echo after; echo $((08)); let 1/0; echo $?; ((1/0)); echo $?; [[ 08 -eq 8 ]]; echo $?
+OUT 
+SCRIPT i=5; echo $((i+=2, i*3)) $((i<<=1)) $((i&=12)) $((-i)) $((+i)) $((- -3)) $((i>5&&i<20)) $((i==12||0)) $((9223372036854775807+1)) $((-9223372036854775808/-1))
+OUT 3231203134203132202d3132203132203320312031202d39323233333732303336383534373735383038202d393232333337323033363835343737353830380a
+SCRIPT printf 'x=1\ny=2\n' > /tmp/e; . /tmp/e; echo $x$y; while IFS== read k v; do echo "$k is $v"; done < /tmp/e; n=0; while read l; do let n++; done < /tmp/e; echo $n
+OUT 31320a7820697320310a7920697320320a320a
+SCRIPT echo "  a  b c  " | { read x; echo "[$x]"; }; echo "  a  b c  " | { read x y; echo "[$x][$y]"; }; echo " a b " | { IFS= read -r x; echo "[$x]"; }; echo 'a\tb\\c' | { read x; echo "[$x]"; }; echo 'a\tb' | { read -r x; echo "[$x]"; }
+OUT 5b6120206220635d0a5b615d5b6220635d0a5b20612062205d0a5b6174625c635d0a5b615c74625d0a
+SCRIPT echo "a:b::c:" | { IFS=: read p q r s; echo "[$p][$q][$r][$s]"; }; echo "a:b" | { IFS=: read p q r; echo "[$p][$q][$r]"; }; echo "a:b:" | { IFS=: read p q; echo "[$p][$q]"; }; echo "a : b" | { IFS=": " read p q; echo "[$p][$q]"; }
+OUT 5b615d5b625d5b5d5b635d0a5b615d5b625d5b5d0a5b615d5b625d0a5b615d5b625d0a
+SCRIPT echo "1 2 3" | { read -a v; echo ${#v[@]} ${v[2]}; }; printf 'no newline' | { read x; echo $? "$x"; }; printf 'x;y' | { read -d ';' x; echo $? $x; }; echo abcdef | { read -n 3 x; echo $x; }; echo hi | { read; echo "$REPLY"; }; read z < /dev/null; echo $?
+OUT 3320330a31206e6f206e65776c696e650a3020780a6162630a68690a310a
+SCRIPT X=1; X=2 true; echo $X; X=3 eval 'echo $X'; echo $X; f() { echo in $X; }; X=4 f; echo $X; IFS=, ; v="a,b c"; set -- $v; echo $# "$2"
+OUT 310a330a310a696e20340a310a32206220630a
+SCRIPT printf 'a b\\\nc d\n' | { read x y z; echo "$x|$y|$z"; }; printf 'k1=v1\nk2=v=2\n' | while IFS='=' read -r k v; do echo "$k -> $v"; done
+OUT 617c62637c640a6b31202d3e2076310a6b32202d3e20763d320a
+SCRIPT expr 1 + 2 \* 3; expr \( 1 + 2 \) \* 3; expr 7 / 2; expr 7 % 0; echo $?; expr 3 \> 2; expr a \< b; expr 0; echo $?; expr abc : 'a\(.\)c'; expr abcdef : 'abc'; expr x : y; echo $?; expr length hello; expr substr hello 2 3; expr index hello lo; expr 5 - 7
+OUT 370a390a330a320a310a310a300a310a620a330a300a310a350a656c6c0a330a2d320a
+SCRIPT expr a + 1; echo $?; expr "" \| b; expr 0 \& 5; expr 12345678901 + 1; expr 10 = 10.0; expr 2 = 02; i=1; i=`expr $i + 1`; echo $i; expr; echo $?; expr 1 +; echo $?
+OUT 320a620a300a31323334353637383930320a300a310a320a320a320a
+SCRIPT echo old > /tmp/t2; echo x | tee /tmp/t1 | cat - /tmp/t1; echo y | tee -a /tmp/t1 /tmp/t2 > /dev/null; cat /tmp/t1 /tmp/t2; printf 'a\nb\n' | tee /tmp/t3 | wc -l | tr -d ' '
+OUT 780a780a780a790a6f6c640a790a320a
+SCRIPT [ 1.0 -eq 1 ]; echo $?; [ " 5 " -eq 5 ]; echo $?; [ 1e1 -eq 10 ]; echo $?; [ -5 -lt +3 ]; echo $?; [ "" -eq 0 ]; echo $?
+OUT 320a300a320a300a320a
