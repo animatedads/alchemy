@@ -1,0 +1,64 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.match",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev16",
+ "title": "Matches: a fault, a call at 3am, and a judge",
+ "summary": "A match file has cage FILE, call TEXT, good STEP (before the fault), fault STEP, must NAME = STEP => TEXT, and same STEP (what may not have changed). The judge answers n of m. In matches/3am.match PROD is in the wrong VLAN, and behind that an access list stops the 5250. Doing nothing scores 6 of 10, the first repair alone 7, throwing out the access list 8, a tidied log 9, the right repair 10. So only the full score is a win. In a match the switch's own explanations are hidden from the solver; a cage at the console shows them. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026. The second match (dev8, Claude (Sonnet 5.6)), matches/blackout.match: CORE1, where NODEA hangs, is dead and NODEB lost its power. Repair: power on NODEB, STRCLUNOD, CHGCLUNODE NODEA *CHGSTS, VRYCFG IASP1, STRTCPIFC of the shared address. Starting only the address gives a sign-on with no stock behind it, and powering the dead core on again breaks the call; the judge fails both. A match may now say then NAME = STEP => TEXT: it must hold at the end only. No LLM has been tried on this match.",
+ "invariants": [
+  "A match checks that the network is well before its fault, and does not start otherwise.",
+  "A good repair that is done in another order must score the same: judge by what people need and not by a digest."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/matches/3am.match",
+   "sha256": "c1a4386e9eb482456fdfaf16be9bb2baeadd4de5608d738722c9a9544d0c7b85"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/Match.cls",
+   "sha256": "66f6ad896f358272b939f5ecd1d32cc0303f7cd7a244d0afecab7ecfd2336f5a"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/solvers.rex",
+   "sha256": "31cf3af5f102b1198dd51703792e001506f4ed699c3bc098cb52385521a95f4c"
+  },
+  {
+   "artifact": "autobuild/receipts/20261231T191339Z-CLAUDE-oorexx_steel_cage-v0.1-dev8-eced12.json",
+   "sha256": "3045e653eae597e07bf58e26802c3168fce3b61bfe4ced3ea7d399b74be56504"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/matches/blackout.match",
+   "sha256": "34a4faa38c8ba21fe09b5b729f47ac8a561aafce3955707bf8d57bc9351d353e"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/models/blackout.cage",
+   "sha256": "f07937b3d96bbc8ec4e6d9b4d9285c2d0a8521b4fa2248c29ffdfb3707d53b67"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/blackout.rex",
+   "sha256": "5fe4ca83eda0b4e9cb15223d3c56c2cfb295d85c603dc6fa34c23fe00e9e7911"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/expected/dev8.txt",
+   "sha256": "ab644b91827a66498dc9f3beefd8c98ad12e81cf308a35f4dc27a2fd44dc22ce"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/Match.cls",
+   "sha256": "66f6ad896f358272b939f5ecd1d32cc0303f7cd7a244d0afecab7ecfd2336f5a"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.terminals",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
