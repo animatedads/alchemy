@@ -1,0 +1,128 @@
+# t02_ui: notNotes.rex on ooDialog/WASM in a page as wide as a phone.  Coding: Claude (Fable 5.2).
+viewport 412 800
+wait .ood-title >> text=notNotes: set up
+fill .ood-dlg input >> nth=0 => tom
+fill .ood-dlg input >> nth=1 => Tom
+fill .ood-dlg input >> nth=2 => demo-pass-1
+fill .ood-dlg input >> nth=3 => demo-pass-1
+click .ood-dlg >> text=Also add people
+shot nn_0_setup
+click .ood-dlg button >> text=Set up
+wait .ood-title >> text=notNotes: choose
+shot nn_0_choose
+click .ood-dlg button >> text=OK
+wait .ood-title >> text=notNotes: sign in
+select .ood-dlg:has(.ood-title:has-text("sign in")) select => MANAGER - Manager
+fill .ood-dlg:has(.ood-title:has-text("sign in")) input >> nth=0 => demo-pass-1
+click .ood-dlg:has(.ood-title:has-text("sign in")) button >> text=Sign in
+wait .ood-lv >> text=Acme Engineering
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 2
+shot nn_1_main
+# replicate: OFFICE's customer arrives
+click .ood-dlg >> text=Replicate
+wait .ood-lv >> text=Northern Pumps
+expect document.body.innerText.includes('PHONE <-> OFFICE: 3 created, 2 unchanged') ==> True
+# find: only the rows that hold the text; emptied, all again
+fill .ood-dlg input >> nth=0 => pumps
+wait .ood-static >> text=1 document on PHONE with pumps
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 1
+shot nn_1b_find
+click .ood-dlg input >> nth=0
+press Control+A
+press Backspace
+wait .ood-static >> text=3 documents on PHONE
+# a new customer through the form
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Customer
+fill .ood-dlg:has(.ood-title:has-text("New Customer")) input >> nth=0 => Delta Valves
+fill .ood-dlg:has(.ood-title:has-text("New Customer")) input >> nth=1 => Dee Patel
+fill .ood-dlg:has(.ood-title:has-text("New Customer")) input >> nth=2 => 0131 555 0400
+select .ood-dlg:has(.ood-title:has-text("New Customer")) select => Active
+shot nn_2_new_customer
+click .ood-dlg:has(.ood-title:has-text("New Customer")) button >> text=Save
+wait .ood-lv >> text=Delta Valves
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 4
+expect document.querySelectorAll('.ood-lv tbody tr')[2].textContent ==> Delta ValvesDee PatelActive0131 555 0400
+# the orders view: a new order that points at a customer
+select .ood-dlg select >> nth=1 => Sales Orders by Customer
+wait .ood-lv th >> text=Order
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 0
+click .ood-dlg button >> text=New
+wait .ood-title >> text=New Sales Order
+fill .ood-dlg:has(.ood-title:has-text("New Sales Order")) input >> nth=0 => SO-3001
+select .ood-dlg:has(.ood-title:has-text("New Sales Order")) select => Acme Engineering
+fill .ood-dlg:has(.ood-title:has-text("New Sales Order")) input >> nth=2 => 12500
+shot nn_3_new_order
+click .ood-dlg:has(.ood-title:has-text("New Sales Order")) button >> text=Save
+wait .ood-lv >> text=SO-3001
+expect document.querySelector('.ood-lv tbody tr').textContent ==> Acme EngineeringSO-300112500
+# open it: the reference is shown and cannot be changed; Save with nothing changed makes no revision
+click .ood-lv >> text=SO-3001
+click .ood-dlg button >> text=Open
+wait .ood-dlg >> nth=1 >> text=revision 1 by PHONE
+sleep 300
+shot nn_3b_open_order
+expect document.querySelectorAll('.ood-dlg')[1].querySelectorAll('input')[1].value ==> Acme Engineering
+expect document.querySelectorAll('.ood-dlg')[1].querySelectorAll('input')[1].readOnly ==> True
+click .ood-dlg >> nth=1 >> text=Save
+wait .ood-static >> text=Nothing was changed.
+# approve it
+click .ood-lv >> text=SO-3001
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=Manager approval: not yet given
+click .ood-dlg >> nth=1 >> text=Approve
+wait .ood-static >> text=revision 2
+click .ood-lv >> text=SO-3001
+click .ood-dlg button >> text=Open
+wait .ood-static >> text=Manager approval: approved by MANAGER at revision 2
+shot nn_3c_approved
+click .ood-dlg >> nth=1 >> text=Cancel
+# OFFICE has no order until it is replicated
+select .ood-dlg select >> nth=0 => OFFICE
+wait .ood-static >> text=0 documents on OFFICE
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 0
+click .ood-dlg >> text=Replicate
+wait .ood-lv >> text=SO-3001
+# the same customer changed on both nodes: a conflict is shown
+select .ood-dlg select >> nth=1 => All Customers
+wait .ood-lv th >> text=Contact
+click .ood-lv >> text=Acme Engineering
+click .ood-dlg button >> text=Open
+wait .ood-title >> text=Customer
+select .ood-dlg >> nth=1 >> select => On hold
+click .ood-dlg >> nth=1 >> text=Save
+wait .ood-lv >> text=On hold
+select .ood-dlg select >> nth=0 => PHONE
+wait .ood-static >> text=documents on PHONE
+click .ood-lv >> text=Acme Engineering
+click .ood-dlg button >> text=Open
+wait .ood-title >> text=Customer
+fill .ood-dlg >> nth=1 >> input >> nth=2 => 0161 555 0111
+click .ood-dlg >> nth=1 >> text=Save
+wait .ood-lv >> text=0161 555 0111
+click .ood-dlg >> text=Replicate
+wait .ood-msgbox >> text=Neither copy was overwritten
+shot nn_4_conflict
+expect document.querySelector('.ood-msgtext').textContent.includes('PHONE/DOC/1') ==> True
+click .ood-msgbox button >> text=Yes
+wait .ood-title >> text=Compare PHONE/DOC/1
+wait .ood-lv >> text=On hold
+shot nn_5_compare
+expect document.querySelectorAll('.ood-dlg')[1].querySelectorAll('tbody tr').length ==> 5
+click .ood-dlg >> nth=1 >> text=Close
+expect document.querySelector('.ood-lv tbody tr').textContent ==> Acme EngineeringAlice SmithActive0161 555 0111
+# and now one is kept
+click .ood-dlg button >> text=Replicate
+wait .ood-msgbox >> text=Neither copy was overwritten
+click .ood-msgbox button >> text=Yes
+wait .ood-title >> text=Compare PHONE/DOC/1
+shot nn_6_keep
+click .ood-dlg >> nth=1 >> button >> text=Keep OFFICE
+wait .ood-static >> text=the one of OFFICE was kept, as revision 3
+wait .ood-lv >> text=On hold
+click .ood-dlg button >> text=Replicate
+wait .ood-static >> text=PHONE <-> OFFICE: 10 unchanged
+click .ood-dlg button >> text=More...
+wait .ood-title >> text=More
+select .ood-dlg >> nth=1 >> select => Close notNotes
+click .ood-dlg >> nth=1 >> button >> text=OK
