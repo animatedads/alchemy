@@ -1,0 +1,684 @@
+[
+ {
+  "tool": "sheet.policy",
+  "arguments": {},
+  "answer": {
+   "inWords": "No policy is set. Until one is, no sheet is kept. Set it with sheet.policy_put: keepDays (1 to 3650) and countFrom (FIRST_KEPT or LAST_CHANGE).",
+   "question": "policy",
+   "set": false,
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "sheet.sheets",
+  "arguments": {},
+  "answer": {
+   "limit": 200,
+   "question": "sheets",
+   "sheets": [],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "sheet.keep",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\", \"facts\": [{\"id\": \"PAID\", \"says\": \"the order is paid\", \"have\": \"bank statement of 2 May\", \"holds\": true}, {\"id\": \"STOCK\", \"says\": \"the goods are in stock\", \"have\": \"the warehouse says so\", \"holds\": true}, {\"id\": \"ADDRESS\", \"says\": \"the address is confirmed\", \"have\": \"mail of the customer\", \"holds\": true}], \"decisions\": [{\"id\": \"PACK\", \"says\": \"pack the order\", \"needs\": [\"PAID\", \"STOCK\"]}, {\"id\": \"SHIP\", \"says\": \"send the parcel\", \"needs\": [\"PACK\", \"ADDRESS\"]}, {\"id\": \"INVOICE\", \"says\": \"send the invoice\", \"needs\": [\"SHIP\"]}]}"
+  },
+  "answer": {
+   "status": "POLICY_NEEDED",
+   "why": "No sheet is kept before the company has said how long: set the policy with sheet.policy_put, keepDays and countFrom"
+  }
+ },
+ {
+  "tool": "sheet.policy_put",
+  "arguments": {
+   "request": "{\"keepDays\": 90, \"countFrom\": \"LAST_CHANGE\"}"
+  },
+  "answer": {
+   "at": "2027-01-01T13:15:16Z",
+   "countFrom": "LAST_CHANGE",
+   "history": [
+    {
+     "at": "2027-01-01T13:15:16Z",
+     "countFrom": "LAST_CHANGE",
+     "keepDays": 90,
+     "version": 1
+    }
+   ],
+   "inWords": "A sheet is kept for 90 days from the day of its last change. After that it is not given, and it is taken away at the next use of the plugin.",
+   "keepDays": 90,
+   "question": "policy_put",
+   "set": true,
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "sheet.policy",
+  "arguments": {},
+  "answer": {
+   "at": "2027-01-01T13:15:16Z",
+   "countFrom": "LAST_CHANGE",
+   "history": [
+    {
+     "at": "2027-01-01T13:15:16Z",
+     "countFrom": "LAST_CHANGE",
+     "keepDays": 90,
+     "version": 1
+    }
+   ],
+   "inWords": "A sheet is kept for 90 days from the day of its last change. After that it is not given, and it is taken away at the next use of the plugin.",
+   "keepDays": 90,
+   "question": "policy",
+   "set": true,
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "sheet.keep",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\", \"facts\": [{\"id\": \"PAID\", \"says\": \"the order is paid\", \"have\": \"bank statement of 2 May\", \"holds\": true}, {\"id\": \"STOCK\", \"says\": \"the goods are in stock\", \"have\": \"the warehouse says so\", \"holds\": true}, {\"id\": \"ADDRESS\", \"says\": \"the address is confirmed\", \"have\": \"mail of the customer\", \"holds\": true}], \"decisions\": [{\"id\": \"PACK\", \"says\": \"pack the order\", \"needs\": [\"PAID\", \"STOCK\"]}, {\"id\": \"SHIP\", \"says\": \"send the parcel\", \"needs\": [\"PACK\", \"ADDRESS\"]}, {\"id\": \"INVOICE\", \"says\": \"send the invoice\", \"needs\": [\"SHIP\"]}]}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:19Z",
+   "decisions": [
+    {
+     "id": "PACK",
+     "needs": [
+      "PAID",
+      "STOCK"
+     ],
+     "says": "pack the order",
+     "state": "STANDS"
+    },
+    {
+     "id": "SHIP",
+     "needs": [
+      "PACK",
+      "ADDRESS"
+     ],
+     "says": "send the parcel",
+     "state": "STANDS"
+    },
+    {
+     "id": "INVOICE",
+     "needs": [
+      "SHIP"
+     ],
+     "says": "send the invoice",
+     "state": "STANDS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "bank statement of 2 May",
+     "id": "PAID",
+     "needsRecord": false,
+     "says": "the order is paid",
+     "state": "HOLDS"
+    },
+    {
+     "have": "the warehouse says so",
+     "id": "STOCK",
+     "needsRecord": false,
+     "says": "the goods are in stock",
+     "state": "HOLDS"
+    },
+    {
+     "have": "mail of the customer",
+     "id": "ADDRESS",
+     "needsRecord": false,
+     "says": "the address is confirmed",
+     "state": "HOLDS"
+    }
+   ],
+   "kept": "Kept: the facts and decisions with their words, and what each decision needs. The needs cannot be changed afterwards. sheet.forget takes all of it away.",
+   "keptUntil": "2027-04-01T13:15:19Z",
+   "matter": "order-812",
+   "question": "keep",
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "sheet.keep",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\", \"facts\": [{\"id\": \"PAID\", \"says\": \"the order is paid\", \"have\": \"bank statement of 2 May\", \"holds\": true}, {\"id\": \"STOCK\", \"says\": \"the goods are in stock\", \"have\": \"the warehouse says so\", \"holds\": true}, {\"id\": \"ADDRESS\", \"says\": \"the address is confirmed\", \"have\": \"mail of the customer\", \"holds\": true}], \"decisions\": [{\"id\": \"PACK\", \"says\": \"pack the order\", \"needs\": [\"PAID\", \"STOCK\"]}, {\"id\": \"SHIP\", \"says\": \"send the parcel\", \"needs\": [\"PACK\", \"ADDRESS\"]}, {\"id\": \"INVOICE\", \"says\": \"send the invoice\", \"needs\": [\"SHIP\"]}]}"
+  },
+  "answer": {
+   "status": "CONFLICT",
+   "version": 1,
+   "why": "the sheet order-812 is kept already. Change its facts with sheet.set. To start again: sheet.forget, then sheet.keep"
+  }
+ },
+ {
+  "tool": "sheet.sheets",
+  "arguments": {},
+  "answer": {
+   "limit": 200,
+   "question": "sheets",
+   "sheets": [
+    {
+     "changed": "2027-01-01T13:15:19Z",
+     "fall": 0,
+     "keptUntil": "2027-04-01T13:15:19Z",
+     "matter": "order-812",
+     "stand": 3,
+     "version": 1
+    }
+   ],
+   "status": "DONE"
+  }
+ },
+ {
+  "tool": "sheet.read",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\"}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:19Z",
+   "decisions": [
+    {
+     "id": "PACK",
+     "needs": [
+      "PAID",
+      "STOCK"
+     ],
+     "says": "pack the order",
+     "state": "STANDS"
+    },
+    {
+     "id": "SHIP",
+     "needs": [
+      "PACK",
+      "ADDRESS"
+     ],
+     "says": "send the parcel",
+     "state": "STANDS"
+    },
+    {
+     "id": "INVOICE",
+     "needs": [
+      "SHIP"
+     ],
+     "says": "send the invoice",
+     "state": "STANDS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "bank statement of 2 May",
+     "id": "PAID",
+     "needsRecord": false,
+     "says": "the order is paid",
+     "state": "HOLDS"
+    },
+    {
+     "have": "the warehouse says so",
+     "id": "STOCK",
+     "needsRecord": false,
+     "says": "the goods are in stock",
+     "state": "HOLDS"
+    },
+    {
+     "have": "mail of the customer",
+     "id": "ADDRESS",
+     "needsRecord": false,
+     "says": "the address is confirmed",
+     "state": "HOLDS"
+    }
+   ],
+   "history": [
+    {
+     "at": "2027-01-01T13:15:19Z",
+     "did": "KEPT",
+     "facts": []
+    }
+   ],
+   "keptUntil": "2027-04-01T13:15:19Z",
+   "matter": "order-812",
+   "question": "read",
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "sheet.set",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\", \"facts\": [{\"id\": \"STOCK\", \"holds\": false, \"by\": \"count sheet of the warehouse of 4 May\", \"have\": \"count sheet: none left\"}]}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:26Z",
+   "decisions": [
+    {
+     "because": [
+      "STOCK"
+     ],
+     "id": "PACK",
+     "needs": [
+      "PAID",
+      "STOCK"
+     ],
+     "says": "pack the order",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "PACK"
+     ],
+     "id": "SHIP",
+     "needs": [
+      "PACK",
+      "ADDRESS"
+     ],
+     "says": "send the parcel",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "SHIP"
+     ],
+     "id": "INVOICE",
+     "needs": [
+      "SHIP"
+     ],
+     "says": "send the invoice",
+     "state": "FALLS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "bank statement of 2 May",
+     "id": "PAID",
+     "needsRecord": false,
+     "says": "the order is paid",
+     "state": "HOLDS"
+    },
+    {
+     "have": "count sheet: none left",
+     "id": "STOCK",
+     "needsRecord": false,
+     "says": "the goods are in stock",
+     "state": "OUT"
+    },
+    {
+     "have": "mail of the customer",
+     "id": "ADDRESS",
+     "needsRecord": false,
+     "says": "the address is confirmed",
+     "state": "HOLDS"
+    }
+   ],
+   "fell": [
+    "PACK",
+    "SHIP",
+    "INVOICE"
+   ],
+   "keptUntil": "2027-04-01T13:15:26Z",
+   "matter": "order-812",
+   "question": "set",
+   "standAgain": [],
+   "status": "DONE",
+   "version": 2
+  }
+ },
+ {
+  "tool": "sheet.set",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\", \"facts\": [{\"id\": \"STOCK\", \"holds\": false, \"by\": \"count sheet of the warehouse of 4 May\", \"have\": \"count sheet: none left\"}]}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:27Z",
+   "decisions": [
+    {
+     "because": [
+      "STOCK"
+     ],
+     "id": "PACK",
+     "needs": [
+      "PAID",
+      "STOCK"
+     ],
+     "says": "pack the order",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "PACK"
+     ],
+     "id": "SHIP",
+     "needs": [
+      "PACK",
+      "ADDRESS"
+     ],
+     "says": "send the parcel",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "SHIP"
+     ],
+     "id": "INVOICE",
+     "needs": [
+      "SHIP"
+     ],
+     "says": "send the invoice",
+     "state": "FALLS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "bank statement of 2 May",
+     "id": "PAID",
+     "needsRecord": false,
+     "says": "the order is paid",
+     "state": "HOLDS"
+    },
+    {
+     "have": "count sheet: none left",
+     "id": "STOCK",
+     "needsRecord": false,
+     "says": "the goods are in stock",
+     "state": "OUT"
+    },
+    {
+     "have": "mail of the customer",
+     "id": "ADDRESS",
+     "needsRecord": false,
+     "says": "the address is confirmed",
+     "state": "HOLDS"
+    }
+   ],
+   "fell": [],
+   "keptUntil": "2027-04-01T13:15:27Z",
+   "matter": "order-812",
+   "question": "set",
+   "standAgain": [],
+   "status": "DONE",
+   "version": 3
+  }
+ },
+ {
+  "tool": "sheet.read",
+  "arguments": {
+   "request": "{\"matter\": \"order-812\"}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:27Z",
+   "decisions": [
+    {
+     "because": [
+      "STOCK"
+     ],
+     "id": "PACK",
+     "needs": [
+      "PAID",
+      "STOCK"
+     ],
+     "says": "pack the order",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "PACK"
+     ],
+     "id": "SHIP",
+     "needs": [
+      "PACK",
+      "ADDRESS"
+     ],
+     "says": "send the parcel",
+     "state": "FALLS"
+    },
+    {
+     "because": [
+      "SHIP"
+     ],
+     "id": "INVOICE",
+     "needs": [
+      "SHIP"
+     ],
+     "says": "send the invoice",
+     "state": "FALLS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "bank statement of 2 May",
+     "id": "PAID",
+     "needsRecord": false,
+     "says": "the order is paid",
+     "state": "HOLDS"
+    },
+    {
+     "have": "count sheet: none left",
+     "id": "STOCK",
+     "needsRecord": false,
+     "says": "the goods are in stock",
+     "state": "OUT"
+    },
+    {
+     "have": "mail of the customer",
+     "id": "ADDRESS",
+     "needsRecord": false,
+     "says": "the address is confirmed",
+     "state": "HOLDS"
+    }
+   ],
+   "history": [
+    {
+     "at": "2027-01-01T13:15:19Z",
+     "did": "KEPT",
+     "facts": []
+    },
+    {
+     "at": "2027-01-01T13:15:26Z",
+     "did": "SET",
+     "facts": [
+      {
+       "by": "count sheet of the warehouse of 4 May",
+       "id": "STOCK",
+       "record": false,
+       "to": "OUT"
+      }
+     ]
+    },
+    {
+     "at": "2027-01-01T13:15:27Z",
+     "did": "SET",
+     "facts": [
+      {
+       "by": "count sheet of the warehouse of 4 May",
+       "id": "STOCK",
+       "record": false,
+       "to": "OUT"
+      }
+     ]
+    }
+   ],
+   "keptUntil": "2027-04-01T13:15:27Z",
+   "matter": "order-812",
+   "question": "read",
+   "status": "DONE",
+   "version": 3
+  }
+ },
+ {
+  "tool": "sheet.read",
+  "arguments": {
+   "request": "{\"matter\": \"NOPE\"}"
+  },
+  "answer": {
+   "status": "NOT_FOUND",
+   "why": "there is no sheet NOPE"
+  }
+ },
+ {
+  "tool": "sheet.keep",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\", \"facts\": [{\"id\": \"LAB\", \"says\": \"The lab has passed it\", \"have\": \"nothing yet\", \"holds\": false, \"needsRecord\": true}], \"decisions\": [{\"id\": \"SELL\", \"says\": \"We sell it\", \"needs\": [\"LAB\"]}]}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:32Z",
+   "decisions": [
+    {
+     "because": [
+      "LAB"
+     ],
+     "id": "SELL",
+     "needs": [
+      "LAB"
+     ],
+     "says": "We sell it",
+     "state": "FALLS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "nothing yet",
+     "id": "LAB",
+     "needsRecord": true,
+     "says": "The lab has passed it",
+     "state": "OUT"
+    }
+   ],
+   "kept": "Kept: the facts and decisions with their words, and what each decision needs. The needs cannot be changed afterwards. sheet.forget takes all of it away.",
+   "keptUntil": "2027-04-01T13:15:32Z",
+   "matter": "rec-1",
+   "question": "keep",
+   "status": "DONE",
+   "version": 1
+  }
+ },
+ {
+  "tool": "sheet.set",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\", \"facts\": [{\"id\": \"LAB\", \"holds\": true, \"by\": \"Ann said so\"}]}"
+  },
+  "answer": {
+   "status": "INVALID",
+   "why": "the fact LAB has needsRecord: it holds only on a record, and a word alone is not taken. Nothing was changed. Send record true, with by naming the record, or send holds false"
+  }
+ },
+ {
+  "tool": "sheet.set",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\", \"facts\": [{\"id\": \"LAB\", \"holds\": true, \"by\": \"report 12\", \"record\": true}], \"expectedVersion\": 1}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:35Z",
+   "decisions": [
+    {
+     "id": "SELL",
+     "needs": [
+      "LAB"
+     ],
+     "says": "We sell it",
+     "state": "STANDS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "nothing yet",
+     "id": "LAB",
+     "needsRecord": true,
+     "says": "The lab has passed it",
+     "state": "HOLDS"
+    }
+   ],
+   "fell": [],
+   "keptUntil": "2027-04-01T13:15:35Z",
+   "matter": "rec-1",
+   "question": "set",
+   "standAgain": [
+    "SELL"
+   ],
+   "status": "DONE",
+   "version": 2
+  }
+ },
+ {
+  "tool": "sheet.set",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\", \"facts\": [{\"id\": \"LAB\", \"holds\": false, \"by\": \"x\"}], \"expectedVersion\": 1}"
+  },
+  "answer": {
+   "status": "CONFLICT",
+   "version": 2,
+   "why": "the sheet rec-1 is at version 2, and not at 1. Read it again with sheet.read"
+  }
+ },
+ {
+  "tool": "sheet.read",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\"}"
+  },
+  "answer": {
+   "asGiven": "A fact HOLDS or is OUT because the caller said so. Nothing here checks it; the history says who or what said so.",
+   "changed": "2027-01-01T13:15:35Z",
+   "decisions": [
+    {
+     "id": "SELL",
+     "needs": [
+      "LAB"
+     ],
+     "says": "We sell it",
+     "state": "STANDS"
+    }
+   ],
+   "facts": [
+    {
+     "have": "nothing yet",
+     "id": "LAB",
+     "needsRecord": true,
+     "says": "The lab has passed it",
+     "state": "HOLDS"
+    }
+   ],
+   "history": [
+    {
+     "at": "2027-01-01T13:15:32Z",
+     "did": "KEPT",
+     "facts": []
+    },
+    {
+     "at": "2027-01-01T13:15:35Z",
+     "did": "SET",
+     "facts": [
+      {
+       "by": "report 12",
+       "id": "LAB",
+       "record": true,
+       "to": "HOLDS"
+      }
+     ]
+    }
+   ],
+   "keptUntil": "2027-04-01T13:15:35Z",
+   "matter": "rec-1",
+   "question": "read",
+   "status": "DONE",
+   "version": 2
+  }
+ },
+ {
+  "tool": "sheet.forget",
+  "arguments": {
+   "request": "{\"matter\": \"rec-1\"}"
+  },
+  "answer": {
+   "forgotten": true,
+   "matter": "rec-1",
+   "question": "forget",
+   "status": "DONE"
+  }
+ }
+]
