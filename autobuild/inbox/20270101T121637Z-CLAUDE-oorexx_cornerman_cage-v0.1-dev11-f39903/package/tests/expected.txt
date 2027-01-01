@@ -1,0 +1,41 @@
+v0.1-dev6, 30 December 2026, 22:50 UTC. Claude (Fable 5.2). Written before the code of dev6 and put into the package only after it, because of a mistake in my command: the package had no file of expectations before. Steel Cage core v0.1-dev7 has the model line "user NAME MACHINE..." (found by the screen designer chat, REQ-00017055).
+B20 The tool user makes a user for people on machines of a kind that has users (its card says so with the word users): today the AS/400. Left out, "on" means every machine that can have one. The design's text has the line user NAME MACHINE..., after the pairs, and the text read again is the same design.
+B21 Refused: a name that is not 1 to 10 letters and digits beginning with a letter, a name that begins with Q (those are the system's), a machine of a kind without users, a machine that is not there.
+B22 When a machine gets another name the user follows it; when it is removed the user loses it, and a user on no machine is gone. remove takes a user away.
+B23 In a network that runs, a person signs on at a terminal as that user (the cage's password), and not with a name that is no user.
+
+v0.1-dev7, 31 December 2026, 12:55 UTC. Claude (Sonnet 5.6), after the handover of Claude (Fable 5.2). Written before the code.
+B24 Inside Cornerman, a call of cage.user over MCP makes the user, and cage.read gives a design text that holds the line "user CLERK9". cage.user with a name that begins with Q is refused with INVALID_ARGUMENT or REFUSED.
+B25 The builder runs on core v0.1-dev45. A newer pin of the machines or of Virtual AD is taken only if every suite passes with it.
+
+v0.1-dev8, 31 December 2026, 13:40 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer. A fault of dev7: machines v0.1-dev37 reads "Folder PATH from $NAME" and "Databases in $NAME" from the host's environment, and the builder let these words through, because they need no slash.
+B26 The words of a machine that a user gives (a model as text, place, change) are refused with INVALID_ARGUMENT when they hold "$", "Folder " or "Databases in", in any case of letters. Nothing of a host's folder or environment can be named in a design.
+
+v0.1-dev9, 31 December 2026, 14:35 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+B27 A card "mssql" places a Windows Server with Ganger (mssqlshim v0.1-dev8, machines v0.1-dev37, nosqlserver v0.94-dev19). The example "sqlshop" opens ready, starts, and sqlcmd on its Windows machine makes a database and a table, inserts a row and reads it back; sqlcmd on its Linux machine reads the same row. The Ringer example "till" still works on nosqlserver dev19.
+B28 The words a user gives are also refused when they hold "Library ": machines from v0.1-dev39 read "Library NAME from FOLDER." from the host.
+
+v0.1-dev10, 1 January 2027, 08:28 UTC, before the code. Claude (Opus 5.6). Architecture: Tom Dyer.
+B29 The builder runs on Steel Cage v0.1-dev8, machines v0.1-dev54, Virtual AD v0.1-dev38, Ringer v0.22-dev5 and Ganger v0.1-dev16: the set that Virtual AD dev38 was tested with. Every example still starts and every suite passes.
+B30 With an AS/400 switched off, a person goes on working in the network, and rewind brings it back to its first state (core dev7 stopped with an error when it wrote down the state of a system that was off).
+B31 What the newer machines can do works in a network drawn here: on Linux tar and a new user, on Windows netstat that lists a port and sc query.
+B32 The words that machines dev54 read as a folder of the host are still refused, each of them: Folder, Databases in, Library, and a name with $. Read in the sources of dev54 before the pin was moved: there is no other.
+Correction, 08:33 UTC, Claude (Opus 5.6): B30 passes with core dev7 too. The error of dev7 is in the state that a match compares, and the builder does not play matches. B30 stays as a check; it was no fault of the builder.
+
+v0.1-dev11, 1 January 2027, 11:50 UTC, before the code. Claude (Opus 5.6). Architecture: Tom Dyer, who asked on 1 January 2027: "build the matches. We need people to be able to set up an infrastructure, build and test using our tools."
+A design has a test sheet: a call (what it is about), setup (steps done at every switching on), checks, and the faults of a match. It is kept in the design's text in lines that begin with "#!", which the core of Steel Cage reads as comments.
+B33 The sheet read again from the text is the same sheet. A design without one has the same text as in dev10. A line "#!" that is no sheet is refused with its number.
+B34 A step is what is typed at a machine (NAME: line), cut, mend or spoil with a cable, or power on or off with a machine. Nothing else is a step. A step or a check for a thing that is not there is said as a hint and stops nothing.
+B35 check adds, changes (same name) and removes a check. Kinds: has (the answer holds the text), not (it does not), same (it is as it was before the faults; in a match only). late: counts in a match only. At most 50 checks, 200 steps of setup, 20 faults.
+B36 A machine that gets another name keeps its checks and steps.
+B37 Setup is done when the network is switched on, before it says UP. A line of it that the machine refuses is named in state; the network stands all the same. Rewind goes back to the state after the setup.
+B38 keep makes setup of what was typed at machines since the network was switched on, all of it or the numbers given; look only lists it. Never kept: what was typed at a terminal (it can hold a password), breaks, and what a test typed. Kept twice, nothing is there twice. Switched off and on again, what was kept is there.
+B39 test gives for each check passed, failed or skipped, what was typed, what was expected and what came. A check "not" on a machine without power fails: silence proves nothing. A test that takes longer than about 20 seconds answers with more and next.
+B40 play: the network goes back to its start, every check that is not late must pass, or the match is refused with the names of those that failed. Then the faults are done. Rewind goes back to this point, with the faults in. over ends the match, and the faults are gone.
+B41 The faults of a match are hidden: read gives their number, and lines "#! fault (hidden) 1" in the text. write with such lines keeps them. Only read with faults shows them; from then on every result says that they were looked at.
+B42 While a match runs, the network tells only what a person there would see, not why a frame was lost (as the core's Match.cls does). keep is refused.
+B43 Example "3am": refused to nobody; played, 2 or more checks fail; mended in the wrong place only (the VLAN alone) it still fails; mended in both places all pass; mended by removing the whole access list, a check fails.
+B44 Example "blackout": only starting the address again fails; the full repair passes; the dead switch switched on again fails.
+B45 Example "build": nothing is built, so its checks fail; built by typing, they pass; kept and switched on again, they pass without typing.
+B46 On the page, by mouse and keyboard: a command that was typed becomes a check, the tests run and show what came, a match begins and ends.
+B47 All of it over MCP inside Cornerman: check, test, keep, play.
