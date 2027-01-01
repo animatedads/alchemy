@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.cics",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "EXEC CICS: a region in memory, and a dialogue that runs from key to key",
+ "version": "0.103",
+ "summary": "Since v0.98 a PL/I program with EXEC CICS runs without CICS. A region made from a text holds what the user types, files, queues and other programs. Each RETURN TRANSID ends a task and the next key begins the next, so a whole dialogue can be seen. Code of this part and article: Claude (Opus 5.6), 1 January 2027. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "pl1.rex --cics FILE [--program NAME=FILE]. In FILE: TRANSID, FILE name start,len,reclen with REC lines, QUEUE with ITEM lines, INPUT key with FIELD name 'text' or TEXT 'text'. --cics-log shows every command.",
+  "region = .PlCicsRegion~new(text); region~problem is blank when the text is good; region~programs[NAME] = source; e~cicsHost = region; r = region~converse(e, source). r[\"cics\"] is what the terminal showed and got, also at the end of r[\"output\"].",
+  "A condition that nothing handles ends the run: outcome CONDITION, name ABEND and the code. Files and queues go back to the last syncpoint.",
+  "The program must have the structures of its maps (CUSTI and CUSTO for the map CUST). DFHAID and DFHBMSCA are there. DFHRESP(name) is a number. The EIB is declared by the interpreter.",
+  "Refused by name: commands and options that are not in the README's list; all EXEC CICS in the f and as400 flavours.",
+  "The EIB fields, EIBFN, EIBRCODE, the HANDLE rules, RESP2 of the file commands and how a browse follows RIDFLD are from IBM's documentation (the last three since v0.100); RESP2 of other commands, the order of the EIB and the map members are from my own knowledge. No CICS judged it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlCics.cls",
+   "sha256": "289b37bd9888674ee4adc15815ef2debb3c13523934412ff180a899751bd3220"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlParser.cls",
+   "sha256": "c9e9c60bbbe9c20e7ffd82bbd9b4ffe4f895df06527fcec03cf5ed5141c31f89"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/src/PlEngine.cls",
+   "sha256": "246e9921c3649d12200d6dc42265669b3ef2728ca0f5394009307d0d18ba981e"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.103/bin/pl1.rex",
+   "sha256": "da1e0d264a4a2e94be853f873302192a4af578769b114a5256deb77441d68b96"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.sql",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits"
+ ]
+}
