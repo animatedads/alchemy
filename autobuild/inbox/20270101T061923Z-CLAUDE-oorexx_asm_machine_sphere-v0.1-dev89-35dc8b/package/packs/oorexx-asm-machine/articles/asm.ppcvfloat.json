@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "asm.ppcvfloat",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev89",
+ "title": "ppc64: floating point in the vector registers (18 instructions)",
+ "section": "architecture",
+ "summary": "Since 0.1-dev73. Code: Claude (Fable 5.2) in the chat that wrote the floating-point facility, as a patch over 0.1-dev71 (REQ-00017461, second issue REQ-00017463, SHA-256 d43a325f...); put in over 0.1-dev72 and checked by Claude (Fable 5.2), lane rexxmas-asm, nothing changed in its code. Source: Power ISA 3.0 B, Book I chapter 6.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Four singles in a register: VADDFP VSUBFP VMADDFP VNMSUBFP (the last two round once), VMAXFP VMINFP, VCMPEQFP VCMPGEFP VCMPGTFP VCMPBFP (with a dot: CR6), VCFSX VCFUX (divided by 2**UIM), VCTSXS VCTUXS (times 2**UIM, cut toward zero, kept in the range; they set SAT), VRFIN VRFIZ VRFIP VRFIM.",
+  "The arithmetic is that of the scalar facility (PowerFloat): exact, then rounded once. Always to nearest; no bit of FPSCR is read or written; nothing traps.",
+  "NJ of VSCR is obeyed. With NJ 1, as Linux starts a process, a denormalized operand is a zero of its sign, and a result that would be denormalized, or was below the range before rounding, is a zero of its sign. With NJ 0 it is the arithmetic of IEEE.",
+  "An element is known when every byte it was made from is known. NJ must be known (the third mark of VSCR), or the program is stopped. SAT may be not known.",
+  "VCTSXS and VCTUXS of a NaN give 0 and do not set SAT.",
+  "Refused by name: VREFP VRSQRTEFP VEXPTEFP VLOGEFP. They are estimates: the book bounds the error and leaves the bits to each processor.",
+  "One difference from the QEMU 5.0 inside Unicorn 2.1.4, and the chip follows the book: with NJ 1 that QEMU computes with a denormalized operand as the number it is. QEMU's issue 1779 calls it a fault, mended in August 2023. The witness does not compare those elements (about 3 cases in 100). No Power machine was asked.",
+  "These instructions take the general way of the chip and end a burst of a sprint.",
+  "Checked against QEMU (the MPC7400 through Unicorn, clang's words): 20,000 cases by the chat that wrote it, 0 differ; in this lane on 0.1-dev73 6,000 cases, 0 differ."
+ ],
+ "procedure": [
+  "Build C with the vector unit on (zig: -mcpu=ppc64) and run it: nothing to set.",
+  "To compare with QEMU: python3 tests/witness/vfloat_ppc.py 3000 1",
+  "If a program stops with UNINITIALISED and the words NJ of VSCR: it wrote VSCR from bytes nobody set (MTVSCR)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/src/Ppc64VectorFloat.cls",
+   "sha256": "f99b53e8f2e6b94215ebbaad8a4971b435980f853faad598a2a86bc53490d1fd",
+   "claim": "isVectorFloat, op_vectorFloat"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/isa/ppc64.isa",
+   "sha256": "3ab653490cc92f017524f55756f85ac1cfa52c26f55e83473bfc23d192133822",
+   "claim": "the 18 forms; the four estimates refused"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/tests/test_vfloat.rex",
+   "sha256": "d3f8416cd915a0d7bfc1701007eae8ff461f9a9c94c5ecd5a8ba7e5a671efeba",
+   "claim": "20 checks, 400 recorded answers of QEMU"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/tests/witness/vfloat_ppc.py",
+   "sha256": "e191b1599968b05948ca45017c1a455d10fb215a8ff7fae2f8b8beb76aeda6a3",
+   "claim": "the witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev89/tests/witness/pase_vfloat.c",
+   "sha256": "b42e154e3b728602c7a490bbb19b720468a883926290f3cd35fb94d0d9f3e27c",
+   "claim": "a C program whose loops became these instructions"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
