@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/* SAMEKEY of a STREAM file: accepted without a word up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE STREAM OUTPUT; OPEN FILE(F); PUT LIST(SAMEKEY(F));
+ END M;

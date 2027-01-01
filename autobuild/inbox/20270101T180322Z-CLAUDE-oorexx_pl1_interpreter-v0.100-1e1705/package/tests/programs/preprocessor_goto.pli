@@ -1,0 +1,8 @@
+ /*# expect: REFUSE SYNTAX */
+ PG: PROCEDURE OPTIONS(MAIN);
+   /* what the preprocessor does not do is refused by name before the run */
+   %DECLARE N FIXED;
+   %N = 1;
+   %GOTO OUT;
+   PUT LIST(N);
+ END PG;

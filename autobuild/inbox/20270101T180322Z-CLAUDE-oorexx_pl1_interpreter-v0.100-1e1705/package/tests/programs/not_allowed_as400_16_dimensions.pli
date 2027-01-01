@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/* 16 dimensions: accepted without a word up to v0.94 */
+ M: PROCEDURE OPTIONS(MAIN);
+ DECLARE X(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1) FIXED BINARY(15); PUT SKIP EDIT('x')(A);
+ END M;

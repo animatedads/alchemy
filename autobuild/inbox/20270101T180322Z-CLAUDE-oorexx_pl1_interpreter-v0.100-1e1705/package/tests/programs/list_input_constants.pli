@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# input: list_input_constants.sysin */
+ G: PROC OPTIONS(MAIN);
+ DCL (A, B, C) CHAR(7), D BIT(8), E FIXED DEC(5,2), F FLOAT DEC(6), (ONSOURCE, ONCHAR, ONCODE) BUILTIN;
+ ON CONVERSION BEGIN; PUT SKIP LIST(ONCODE, ONSOURCE, ONCHAR); ONSOURCE = 'fixed'; END;
+ GET LIST(A, B, C, D, E, F); PUT SKIP EDIT('<', A, '>', '<', B, '>', '<', C, '>')(6 A); PUT SKIP LIST(D, E, F);
+ GET LIST(A, B, C, D, E); PUT SKIP EDIT('<', A, '>', '<', B, '>', '<', C, '>')(9 A); PUT SKIP LIST(D, E);
+ END G;

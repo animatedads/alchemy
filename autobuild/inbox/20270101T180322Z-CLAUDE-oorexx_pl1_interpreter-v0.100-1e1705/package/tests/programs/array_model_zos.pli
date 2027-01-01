@@ -1,0 +1,27 @@
+/*# flavour: zos */
+/* written by scratch/arrmodel.py, seed 21; the answers agree with a model in Python */
+ M: PROC OPTIONS(MAIN);
+ DCL A(1:3) FIXED BIN(31) INIT(-4, 4, 4);
+ DCL B(1:3) FIXED BIN(31) INIT(0, 6, -3);
+ DCL C(1:3) FIXED BIN(31) INIT(6, 7, -4);
+ DCL P(0:1) FIXED BIN(31) INIT(7, 7);
+ DCL Q(0:1) FIXED BIN(31) INIT(-2, -9);
+ DCL U(-1:3) FIXED BIN(31) INIT(-9, 2, 9, 4, -7);
+ DCL W(-1:3) FIXED BIN(31) INIT(-5, -2, -2, -8, 4);
+ DCL (I INIT(3), J INIT(1)) FIXED BIN(31);
+ DBL: PROC(X) RETURNS(FIXED BIN(31)); DCL (X, Y(4)) FIXED BIN(31), K FIXED BIN(31); DO K = 1 TO 4; Y(K) = K; END; Y = Y * Y; RETURN(2 * X + SUM(Y)); END DBL;
+ PUT SKIP LIST(0, (W - SUM(ABS(P))));
+ PUT SKIP LIST(1, (-(DBL(J) - (MAX(A, J) + ABS(C)))));
+ PUT SKIP LIST(2, (MOD((-(U - W)), 7) - U));
+ W = U; PUT SKIP LIST(3, W);
+ PUT SKIP LIST(4, (-MOD(MIN(P, 2), 4)));
+ PUT SKIP LIST(5, MIN((ABS(B) - SUM(ABS(B))), SUM(MOD(Q, 7))));
+ C = ABS((B + (ANY(W > (-3)) + 0))); PUT SKIP LIST(6, C);
+ Q = P; PUT SKIP LIST(7, Q);
+ PUT SKIP LIST(8, (-(HBOUND(P) + ((A * J) + ABS(B)))));
+ PUT SKIP LIST(9, MOD(ABS(MOD((-B), 3)), 6));
+ B = (ABS(MIN(MOD(C, 2), J)) + MIN(C, SUM(W))); PUT SKIP LIST(10, B);
+ U = (U - B(I)); PUT SKIP LIST(11, U);
+ A = (-MIN((-B), SUM(P))); PUT SKIP LIST(12, A);
+ W = ((DBL(I) - ((U + U) * I)) + SUM((ABS(B) * J))); PUT SKIP LIST(13, W);
+ END M;
