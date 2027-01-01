@@ -1,0 +1,21 @@
+# Tom Dyer's three steps in one room: a server from the virtual cloud, a PC behind the virtual router, and databases.
+switch     CORE
+vlan       10  SHOP
+vlan       20  DATA
+vlan       30  CLOUDLINE
+router     EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22   10.0.30.1 vlan 30 port 21
+uses       CageMachines.cls
+uses       CageMsSqlServer.cls
+uses       CageDotNetSql.cls
+uses       CageMySqlServer.cls
+uses       CageOs4Server.cls
+cloud      IBMC    ibm 10.0.30.2 vlan 30 port 6  10.3.0.0/16  10.0.10.0/24
+in         IBMC    create-vpc shop 10.3.0.0/16
+in         IBMC    create-subnet back shop 10.3.1.0/24 az-a private
+in         IBMC    create-sg plant shop
+in         IBMC    sg-rule plant in allow tcp 10.0.10.0/24 22
+mysql      RINGER  10.0.20.20 vlan 20 port 4
+mssql      GANGER  10.0.20.30 vlan 20 port 5
+alchemyos4 OS4     10.0.20.40 vlan 20 port 7 Library SHOP from $CAGE_SHOP. Call STOCKRUN.
+linux      WEB     10.0.10.40 vlan 10 port 3
+windows    OFFICE  10.0.10.50 vlan 10 port 8   Windows 11 with PowerShell 7.4. Folder C:\apps from $CAGE_FILES/dotnetsql.
