@@ -1,0 +1,21 @@
+/*# flavour: zos */
+/*# note: COMPARE_CHAIN */
+/*# note: BITS_OF_NUMBER */
+/*# note: COMPARISON_STORED */
+/*# note: WHOLE_QUOTIENT */
+/*# note: LOOP_STANDS */
+/*# note: LOOP_FLOAT */
+/*# note: STRING_CUT */
+/*# note: DEFAULT_PRECISION */
+ T: PROC OPTIONS(MAIN);
+ /* LEGAL, SILENT AND SELDOM MEANT: EACH OF THESE IS NOTED */
+ DEFAULT RANGE(Z) FIXED DEC(7,2);
+ DCL (I, J, K) FIXED BIN(31) INIT(7), D FIXED DEC(7,2), C CHAR(5) INIT('ABCDE'), F FLOAT DEC(6), Z1;
+ IF 1 < I < 3 THEN PUT LIST('1 < 7 < 3');
+ IF I = 1 | 2 THEN PUT LIST('7 = 1 | 2'); IF ^I = 7 THEN PUT LIST('NEVER'); ELSE PUT LIST('^7 = 7 IS NOT');
+ I = J = K; PUT SKIP LIST(I);
+ D = J / 2; PUT LIST(D); D = J / 2 * 100; PUT LIST(D); K = J / 2; PUT LIST(K);
+ K = 0; DO I = 1 TO 2 BY .5; K = K + 1; IF K = 4 THEN LEAVE; END; PUT SKIP LIST(K);
+ DO F = 0 TO 1 BY .1; END; PUT LIST(F);
+ SUBSTR(C, 2, 1) = 'XYZ'; PUT LIST(C); Z1 = 1.25; PUT LIST(Z1);
+ END T;

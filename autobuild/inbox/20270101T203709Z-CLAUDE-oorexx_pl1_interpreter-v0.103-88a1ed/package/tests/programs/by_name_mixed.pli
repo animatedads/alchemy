@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE AGGREGATE */
+ /*# says: BY NAME: Y is a structure on one side */
+ N: PROC OPTIONS(MAIN);
+ DCL 1 B, 2 X FIXED BIN(31) INIT(9), 2 Y, 3 Z CHAR(2) INIT('q'), 1 C, 2 Y CHAR(2) INIT('c'), 2 X FIXED BIN(31) INIT(0);
+ C = B, BY NAME; PUT LIST(C);
+ END N;

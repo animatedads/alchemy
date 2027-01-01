@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* CONTROLLED on a member: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 X FIXED BIN(31) CTL; PUT LIST(1);
+ END M;
