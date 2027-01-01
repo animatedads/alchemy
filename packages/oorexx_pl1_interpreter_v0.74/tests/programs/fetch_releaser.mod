@@ -1,0 +1,3 @@
+Y: PROC;
+ RELEASE *;
+END Y;
