@@ -1,0 +1,14 @@
+ /*# expect: REFUSE UNINITIALIZED */
+ SZ: PROCEDURE OPTIONS(MAIN);
+   /* an ON SIZE unit that comes back: the program goes on, and the      */
+   /* variable that could not take the value has none                    */
+   DCL N FIXED BINARY(15) INITIAL(1);
+   DCL M FIXED BINARY(15) INITIAL(2);
+   ON SIZE PUT SKIP LIST('SIZE WAS RAISED');
+   (SIZE): N = 99999;
+   PUT SKIP LIST('THE PROGRAM WENT ON, M IS', M);
+   N = 5;
+   PUT SKIP LIST('N HAS A VALUE AGAIN', N);
+   (SIZE): M = 70000;
+   PUT SKIP LIST('M IS', M);
+ END SZ;
