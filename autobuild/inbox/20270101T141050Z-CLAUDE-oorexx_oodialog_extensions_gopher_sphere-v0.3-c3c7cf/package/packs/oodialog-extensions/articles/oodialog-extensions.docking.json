@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.docking",
+ "version": "0.3",
+ "sphere": "oodialog-extensions",
+ "title": "Panels a user can dock",
+ "summary": "An OodDockSite has a centre and four sides. Panels at one side are stacked behind tabs. The user drags a tab to another side, drags the bar, folds a side, closes a panel; by keys: Left and Right, Control and an arrow, Space, Delete. While a tab is dragged, each empty side shows a strip to drop on. Nothing is drawn over other controls, because systems stack them differently. The dialog inherits OodSurfaceHost, OodSplitterHost and OodDockHost, calls defineDock(baseId) in defineDialog (12 ids) and attachDock(site) in initDialog. site~layoutText gives one line to keep; useLayout(line) takes it back.",
+ "authority": "project-artifact",
+ "invariants": [
+  "useLayout answers .false and changes nothing when the line is wrong. Panels the program no longer has are passed over; new ones keep their place.",
+  "After every change the sides and the centre fill the area exactly: tests/t01_dock.rex checks it after 400 random changes.",
+  "The bar measures from the screen, not from itself: on the page a bar has moved on by the time a move is told."
+ ],
+ "procedure": [
+  "1. Make the controls as always, then self~defineDock(900).",
+  "2. site = .OodDockSite~new; site~centre~fill(control).",
+  "3. site~addPanel(name, title, side, size)~pane~fill(control), for each panel.",
+  "4. self~attachDock(site). Set site~listener to be told dockChanged(site).",
+  "5. In the dialog's cancel: if self~surfaceTookEscape then return 0."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "07df7e116033c4c71b8bef7584a5f1c454c3990468062676195175d1ca39b843",
+   "member": "src/OodDock.cls",
+   "claim": "The model, the headers, the bars, the host."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "4886977088df5d0928c3ab5c219913a3ac0a5dfd00e169267a992e08333b975f",
+   "member": "tests/t01_dock.rex",
+   "claim": "29 checks without a screen."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "232186f65034e64104d45230b6d03e11fd1a5324976130721c52bbb5ef617f5e",
+   "member": "tests/ood/dk01_dock.steps",
+   "claim": "The mouse."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev4",
+   "sha256": "0f9c8314fe7e49b407ed2bb0224aa2a6ab8bfa064dd0fa8eaf546389924ba46c",
+   "member": "tests/ood/dk02_keys.steps",
+   "claim": "The keys."
+  }
+ ]
+}
