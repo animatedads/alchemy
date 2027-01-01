@@ -1,0 +1,69 @@
+{
+ "kind": "article",
+ "id": "game-mobile.surface",
+ "version": "0.7",
+ "sphere": "game-mobile",
+ "title": "The fast display: the surface contract, its reference for Android, and what it saves",
+ "summary": "Three surfaces show a stage. GameDialogSurface paints the whole stage at each frame with ooDialog's documented drawing: it is for desktops. GameCanvasSurface is for the phone app of today: a canvas of its own through .Android, one operation a frame, one finger. GameAndroidSurface sends only what changed, in one crossing, to a view of the kind surface, which keeps the sprites and draws them on its own thread once a screen refresh, moving each from its last place to its new one over the tick. Measured with tests/costtest.rex on a PC (not a phone), 100 sprites, 30 moving: 18.55 ms of Rexx time a frame by ooDialog drawing, about 4 ms on the canvas, 0.55 ms on the surface. The contract is REQ-00018477 to lane oorexx-android, which owns the app. Operation surface.frame ID MS COMMANDS: Z width height #colour; S id z kind look (R #c, E #c, I name sx sy sw sh, T size align #c text); P id x y w h angle (moving there); J the same (at once); V id 0|1; D id; C x y zoom. Operation surface.stats: pictures, mean and worst microseconds. Events: touch \"down|move|up|cancel finger x y\", several apart by |, in stage units; pause; resume. The API looks for the renderer's method surfaceOver and takes the fast way by itself when it is there. 3D on a phone waits for an ood3d host for Android: proposed to lane oodialog-3d as REQ-00018479, with a reference that compiles with ood3d.c unchanged.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The Java surface keeps and interpolates; it has no rule of any game.",
+  "Ask .js~page for the renderer on the window thread and only there: .JS is guarded and its nextEvent holds it while the window waits, so another thread that asks can deadlock with it (98.905).",
+  "A surface of a game of its own (3D) only shows: GamePlayer connects the mouse and the finger for it (GameFingers), not on a phone in native views.",
+  "The reference in android/ ran in the Android emulator (Android 11, x86_64) with Marble and Starfall: shown, touched, left and returned to, turned, halted. It was never run on a real phone when this was written, and no sound was heard.",
+  "Android can have no canvas for a moment, as when the phone is turned: lockHardwareCanvas gives null. A painter thread must wait and try again, not end; GameAndroidSurface re-places the view when its control has moved.",
+  "A program thread that draws by ooDialog in the native renderer of oorexx_android (seen on 0.1-dev30, reproduced on 0.1-dev59) can deadlock with a touch: error 98.905. Either side may be the one ended; if it is the touch, the window is over. Making gdiShow and gdiBatch unguarded is NOT enough (sphere 0.3 said it was): 5 of 20 slowed runs still died. Draw on a canvas of your own through .Android, as GameCanvasSurface does, or only from the window thread.",
+  "A frame sent in parts can be seen half made: one frame, one drawing operation.",
+  "Test against the version on the phone, and as slow as the phone: two added milliseconds in the touch handler turned 0 of 16 failures into 12 of 12.",
+  "The app and its classes belong to lane oorexx-android, ood3d to lane oodialog-3d: this lane proposes and tests against them.",
+  "After the app comes back the stage is sent whole again (GameStage~forgetSent). OodScene3D has no such call yet."
+ ],
+ "procedure": [
+  "Apply android/hooks-for-0.1-dev60.patch to a copy of oorexx_android 0.1-dev60; the Java files are in it.",
+  "Run tests/costtest.rex on the stand-in with and without it."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "src/GameSurface.cls",
+   "claim": "The surfaces.",
+   "sha256": "d178147d9d8785fce32443f927c531be7c202cc2afa3672a60f03b9dbf6ddc6d"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/java/GameScene.java",
+   "claim": "The sprites between two ticks.",
+   "sha256": "402d9ea0263ea4756cd92df4d99039faf1dd9f47b769a9f0b703a1c63da054bc"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/java/GameSurfaceView.java",
+   "claim": "The view.",
+   "sha256": "0013f469a17a654c7a5e77de92f9a04b710ee0c733d53b0f067f4cba024ef2f9"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/hooks-for-0.1-dev60.patch",
+   "claim": "The hooks.",
+   "sha256": "0cbd3b56bf264231741d73f518b80536a93db2be13ecc5f79a9ecd370c0d4464"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/java/Ood3dSurfaceView.java",
+   "claim": "The 3D host proposed.",
+   "sha256": "1ca111b798d9dca51332bb2b5841bf3cc51b0c3eb7fe39e85a7dbcdcbf929af6"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/native/ood3d_android.c",
+   "claim": "Its native side.",
+   "sha256": "9bb144d7c5111c7cdc4899e0a56ca515c2b55266684f6ba2de033ffcec816fe5"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "tests/costtest.rex",
+   "claim": "The measurement.",
+   "sha256": "f157ff09af7ac781be2fa598f5256a8ffd40d46c01fff60261cb150f65da8fe3"
+  }
+ ]
+}

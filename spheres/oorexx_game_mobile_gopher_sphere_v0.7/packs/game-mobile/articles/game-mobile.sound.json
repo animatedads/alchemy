@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "game-mobile.sound",
+ "version": "0.7",
+ "sphere": "game-mobile",
+ "title": "Sound and buzz: a provider for each platform, and what was found on the way",
+ "summary": "Tom Dyer's design (1 January 2027): on a desktop the ooRexx Java or Python bridge is the way to a proper audio control; on Android it is control work in the app's renderer with the platform's own API. GameSound is what a game sees: add (a GameTone made in ooRexx, or a WAV file), play name volume side, loop, stop, buzz, mute. openBest takes the first provider that works: GameAndroidSound (operations sound.start, load, play, loop, stop, end and device.vibrate, proposed to lane oorexx-android with GameSounds.java on SoundPool), GameRendererSound (ooDialog's own renderer where typeof(\"soundLoad\") is function: the browser from layer 0.44.0, tried; Linux from Qt6 renderer 0.46.0, not tried yet), GameJavaSound (BSF4ooRexx and GameMixer.java: one open line, sixteen voices), GamePythonSound (the ooRexx/Python bridge and pygame), else GameSilentSound. tried says why each other one was not taken. Nothing in it stops a game. Both desktop ways were recorded from a virtual sound card and measured (tests/hear.sh): pitch, level, side, two at once and a stopped loop right.",
+ "authority": "project-artifact",
+ "invariants": [
+  "ooDialog's PLAY answered 0 and played nothing on every renderer but Windows' before layer 0.44.0: a return code is no proof of sound. Record the output.",
+  "A browser plays nothing before the first touch or key and soundPlay then answers 0: that is no fault. A loop has to be asked for again until it plays (wake).",
+  "The Java renderer 0.1-dev32 lost sounds and the side in a recording: on Java the mixer is taken before it.",
+  "A javax.sound Clip played again soon after its end may not be heard, without an error: use one open SourceDataLine and add the sounds up.",
+  "INIT and START are methods of every ooRexx object: reach Java's by bsf.invoke and Python's by invoke. An object that has a method START of its own calls that by self~start(\"X\"), not Object's: use REPLY.",
+  "A Rexx \"1\" goes to Python as a number: python~str(1) where a string is needed.",
+  "A tone costs about a sixth of its playing time to make on a PC: it is made when a provider first needs it, off the game's thread."
+ ],
+ "procedure": [
+  "bash tests/hear.sh PATH_OF_THE_BRIDGE, with a PulseAudio null sink called test."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "src/GameSound.cls",
+   "claim": "The API and the providers.",
+   "sha256": "bca16521721663635c567819debbd68dd53c18ffbeb85665173b90d2ee8587f2"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "java/GameMixer.java",
+   "claim": "The mixer.",
+   "sha256": "8309e3847ddcb1db47d29c6a38cfc6b72c44461a67e47681ee042d8001fc2c9c"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "android/java/GameSounds.java",
+   "claim": "The Android reference.",
+   "sha256": "a5f5b13da6bcf426df2432ffd8507f6cf6a2451a05eebf5e432ce8b63521144a"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "tests/hear.sh",
+   "claim": "The recording.",
+   "sha256": "0e712601eee788835cdbdea041bca33e0f363ca52183070aa076ddc3f8784d70"
+  },
+  {
+   "artifact": "oorexx_game_mobile_v0.1-dev5",
+   "member": "evidence/heard.txt",
+   "claim": "What was heard.",
+   "sha256": "734a9e17e48251278fd29fb9a39fe26440a8328d0ad628e524f549183edce752"
+  }
+ ]
+}
