@@ -1,0 +1,63 @@
+     A* The parameters of any command, to type in (F4).
+     A* Layout from Tom Dyer, drawn by Gemini.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R PROMPT
+     A                                      CA03(03 'Exit')
+     A                                      CF07(07 'Backward')
+     A                                      CF08(08 'Forward')
+     A                                      CA12(12 'Cancel')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A                                  3  2'Type choices, press Enter.'
+     A            P01           34A  O  5  2
+     A            V01           42A  B  5 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P02           34A  O  6  2
+     A            V02           42A  B  6 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P03           34A  O  7  2
+     A            V03           42A  B  7 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P04           34A  O  8  2
+     A            V04           42A  B  8 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P05           34A  O  9  2
+     A            V05           42A  B  9 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P06           34A  O 10  2
+     A            V06           42A  B 10 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P07           34A  O 11  2
+     A            V07           42A  B 11 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P08           34A  O 12  2
+     A            V08           42A  B 12 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P09           34A  O 13  2
+     A            V09           42A  B 13 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P10           34A  O 14  2
+     A            V10           42A  B 14 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P11           34A  O 15  2
+     A            V11           42A  B 15 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P12           34A  O 16  2
+     A            V12           42A  B 16 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P13           34A  O 17  2
+     A            V13           42A  B 17 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P14           34A  O 18  2
+     A            V14           42A  B 18 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P15           34A  O 19  2
+     A            V15           42A  B 19 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            P16           34A  O 20  2
+     A            V16           42A  B 20 38DSPATR(UL)
+     A                                      CHECK(LC)
+     A            PLACE         78A  O 22  2
+     A                                 23  2'F3=Exit   F7=Backward   F8=Forward-
+     A                                         F12=Cancel'
+     A            MSG           78A  O 24  2DSPATR(HI)
