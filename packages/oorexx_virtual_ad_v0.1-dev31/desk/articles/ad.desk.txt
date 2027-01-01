@@ -1,0 +1,21 @@
+id: ad.desk
+title: How this package is worked on: the desk, and the orders for three days
+section: start
+summary: One tool with one command for each step from the first try to the release, and eight orders for the model that takes over. Begin with desk/START.md.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); used for the release of v0.1-dev31, 2026-12-31
+rules:
+- desk/START.md holds the rhythm of one order, the rules, the traps, and the way back from main when the container is gone
+- One order is one version. Orders are done in the order of their numbers
+- faults FILE plants faults in a copy; each must be caught by a test
+- release runs the tests as Autobuild does; submit refuses a version whose release did not pass
+- Each step is logged through oorexx_logging
+commands:
+- sh desk/desk.sh help
+- sh desk/desk.sh check
+- sh desk/desk.sh try adsql FILE
+- sh desk/desk.sh test deleg
+files:
+- desk/START.md: begin here
+- desk/desk.rex: the tool
+- desk/orders/01-readme-played.md: the first order
+- desk/orders/FAULTS.txt: the form of a file of faults

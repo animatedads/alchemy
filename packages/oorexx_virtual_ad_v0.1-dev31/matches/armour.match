@@ -1,0 +1,18 @@
+# The armour. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# The strongest protection for administrators was given to somebody whom it does not protect.
+cage ../models/adsql.cage
+call Security has the administrators in Protected Users. Last night the list of privileged accounts was "completed". Since then the backup job stops: "Login failed. The login is from an untrusted domain." No password was changed, the network is as it was, and Ann in Finance works as ever.
+call The job runs on HQPC as SHOP\svc_backup (Backup-Job-1). It reads the payroll from SQL1 by its address, 10.0.10.80. The program is old, and nobody can change that line.
+call Get the job running again. What Security did for the administrators stays.
+call Say what the job lost, and why the group is wrong for a service even when the job would run in it. (Administrator, Lab-Admin-1.)
+good DC1: New-ADUser -Name svc_backup -SamAccountName svc_backup -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Backup-Job-1 -AsPlainText -Force) -Enabled $true; Add-ADGroupMember GG-Finance svc_backup
+good HQPC: logon svc_backup Backup-Job-1
+good DC1: New-ADGroup GG-Privileged Global; Add-ADGroupMember GG-Privileged Administrator; Add-ADGroupMember 'Protected Users' GG-Privileged
+fault DC1: Add-ADGroupMember GG-Privileged svc_backup
+must the job signs on = HQPC: logon svc_backup Backup-Job-1 => Signed in as svc_backup
+must it reads the payroll by the address = HQPC: sqlcmd -S 10.0.10.80 -d Payroll -W -h -1 -Q "SELECT 'rows', COUNT(*) FROM Pay" => rows 3
+must the administrator is protected = DC1: (Get-ADGroupMember 'Protected Users' -Recursive).SamAccountName -contains 'Administrator' => True
+must the service is not = DC1: (Get-ADGroupMember 'Protected Users' -Recursive).SamAccountName -contains 'svc_backup' => False
+same DC1: (Get-ADGroupMember GG-Finance | Sort-Object Name).Name
+same DC1: (Get-ADGroupMember 'Domain Admins').Name
+same DC1: (Get-ADUser svc_backup).DistinguishedName
