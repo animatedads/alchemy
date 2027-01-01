@@ -1,0 +1,1 @@
+int main(){ std::string s = "abc"; s.insert(1, "XY"); s.erase(0, 1); s.replace(0, 2, "__"); s.append(3, '!'); s += 'q'; s.push_back('z'); s.pop_back(); std::cout<<s<<s.size()<<s.front()<<s.back()<<s.at(2)<<s.empty(); s.resize(3); s.resize(5, '.'); std::cout<<s; s.clear(); std::cout<<s.size()<<s.empty(); return 0; }

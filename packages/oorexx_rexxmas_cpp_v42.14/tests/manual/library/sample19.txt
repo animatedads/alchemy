@@ -1,0 +1,15 @@
+try{ T a("a"); T b("b"); throw 1; }catch(int){ std::cout<<"c"; } ||| struct T{ std::string n; T(std::string n):n(n){std::cout<<"+"<<n;} ~T(){std::cout<<"-"<<n;} };
+try{ B b; }catch(...){ std::cout<<"c"; } ||| struct A{ A(){std::cout<<"A";} ~A(){std::cout<<"~A";} }; struct B{ A a; B(){ throw 1; } ~B(){std::cout<<"~B";} };
+try{ f(); }catch(const std::exception& e){ std::cout<<e.what(); } ||| struct My:std::exception{ const char* what() const noexcept override{return "my";} }; void f(){ try{ throw My(); } catch(const std::exception&){ std::cout<<"re:"; throw; } }
+try{ std::vector<int>(3).at(5); }catch(const std::out_of_range&){ std::cout<<"oor"; } try{ std::stoi("x"); }catch(const std::invalid_argument&){ std::cout<<"inv"; } try{ std::string("ab").substr(5); }catch(const std::exception&){ std::cout<<"sub"; }
+std::exception_ptr p; try{ throw std::logic_error("L"); }catch(...){ p=std::current_exception(); } try{ std::rethrow_exception(p); }catch(const std::logic_error& e){ std::cout<<e.what(); }
+try{ try{ throw std::runtime_error("in"); }catch(...){ std::throw_with_nested(std::runtime_error("out")); } }catch(const std::exception& e){ std::cout<<e.what(); try{ std::rethrow_if_nested(e); }catch(const std::exception& f){ std::cout<<f.what(); } }
+struct G{ ~G(){std::cout<<"g";} }; { G g; std::cout<<"1"; } std::cout<<"2"; for(int i=0;i<2;++i){ G h; if(i) break; }
+std::cout<<f(); ||| struct G{ ~G(){std::cout<<"~";} }; int f(){ G g; return (std::cout<<"r",5); }
+S s=make(); std::cout<<s.v; ||| struct S{ int v=1; S(){std::cout<<"d";} S(const S&){std::cout<<"c";} ~S(){std::cout<<"x";} }; S make(){ return S(); }
+g(S(1)); std::cout<<";"; const S& r=S(2); std::cout<<";"; S(3); std::cout<<";"; ||| struct S{ int n; S(int n):n(n){std::cout<<n;} ~S(){std::cout<<"~"<<n;} }; void g(S s){ std::cout<<"g"; }
+static_assert(std::is_nothrow_move_constructible_v<int>); std::cout<<noexcept(1+1)<<noexcept(f())<<noexcept(g()); ||| int f(){return 1;} int g() noexcept {return 2;}
+auto r=std::stoll("-9000000000"); std::cout<<r<<std::stoul("4000000000")<<std::stof("1.5")<<std::stoi("ff",nullptr,16)<<std::stoi("101",nullptr,2);
+std::cout<<std::to_string(-7LL)<<std::to_string(1.0f/3)<<std::to_string('a')<<std::to_string(true);
+std::variant<int,std::string> v; std::cout<<v.index()<<std::holds_alternative<int>(v); v="x"; std::cout<<v.index()<<(std::get_if<int>(&v)==nullptr); try{ std::get<int>(v); }catch(const std::bad_variant_access&){ std::cout<<"bv"; }
+std::function<void()> f; try{ f(); }catch(const std::bad_function_call&){ std::cout<<"bf"; } std::cout<<(bool)f;

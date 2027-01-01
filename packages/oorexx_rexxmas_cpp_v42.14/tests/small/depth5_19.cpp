@@ -1,0 +1,2 @@
+ struct Ver { int major, minor, patch; auto operator<=>(const Ver&) const = default; }; struct Pt { int x, y; bool operator==(const Pt&) const = default; };
+int main(){ Ver a{1, 2, 3}, b{1, 3, 0}; std::cout << (a < b) << (a == b) << (a != b) << (a >= a) << ((a <=> b) < 0) << (std::string("a") <=> std::string("b") == std::strong_ordering::less) << ((1.0 <=> 2.0) == std::partial_ordering::less) << (Pt{1, 2} == Pt{1, 2}) << std::is_lt(a <=> b) << (std::max(a, b).minor) << '\n'; return 0; }

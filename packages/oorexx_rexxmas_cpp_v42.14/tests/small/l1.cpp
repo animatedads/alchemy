@@ -1,0 +1,1 @@
+struct W{ int n; }; struct U{ W* p; W* operator->() const { return p; } W& operator*() const { return *p; } }; int main(){ W w{5}; U u{&w}; std::cout<<u->n; std::cout<<(*u).n; u->n=7; (*u).n++; std::cout<<w.n; return 0; }

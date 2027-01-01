@@ -1,0 +1,1 @@
+int main(){ std::string_view v = "hello world"; std::cout<<v.substr(6)<<v.size()<<v.find("wor")<<v.front()<<v.back()<<v.starts_with("hell")<<v.ends_with("x"); v.remove_prefix(6); std::cout<<v; v.remove_suffix(2); std::cout<<v<<v.length()<<(v == "wor")<<std::string(v).size()<<v.compare("wor")<<v.empty()<<v[1]<<(v < std::string_view("wos")); return 0; }

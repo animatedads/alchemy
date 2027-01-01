@@ -1,0 +1,2 @@
+ enum X { big = 3000000000 }; enum D : unsigned { d1 = 1 }; enum L { l0 = 5000000000 }; enum class S : unsigned { s0, s1 }; enum Sm : unsigned char { sm = 255 };
+int main(){ X x = big; D d = d1; L l = l0; std::cout << (x - 3000000001u) << ' ' << (x / 2) << ' ' << (d - 2 < 0) << (d - 2) << ' ' << (l + 1) << ' ' << sizeof(x + 0) << sizeof(l + 0) << sizeof(d + 0) << (x == big) << (x < big) << (d == d1) << (x > 0) << (-x) << ' ' << (S::s1 == S::s1) << (S::s0 < S::s1) << (sm + 1) << sizeof(sm + 1); return 0; }

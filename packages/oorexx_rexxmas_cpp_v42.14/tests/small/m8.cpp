@@ -1,0 +1,1 @@
+struct B{ int v=1; }; struct D:B{ int w=2; int s(){ return v+w; } }; int v=100,w=200; int main(){ D d; std::cout<<d.s(); auto f=[&]{ return v+w; }; std::cout<<f(); int v=5; std::cout<<v<<::v; { int v=6; std::cout<<v; } return 0; }
