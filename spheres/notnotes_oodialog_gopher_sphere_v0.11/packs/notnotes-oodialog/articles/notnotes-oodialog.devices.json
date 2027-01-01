@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.devices",
+ "version": "0.11",
+ "sphere": "notnotes-oodialog",
+ "title": "Two devices: the origin, the sharing code, the copy, the wire, and how a conflict is settled",
+ "summary": "APPLICATION.device holds an origin (random, made once), a sharing code (100 random bits) and the names of the nodes here. A copy (NotNotesCopy, format 2) is text: a first line, the origin, a nonce, a seal, and a Base64 body: JSON with the design and the state of AlchemyNotNotesNode, encrypted with ChaCha20 (RFC 8439) and sealed with HMAC-SHA256 over the encrypted body; both keys are HMACs of the code. FILES: a field of the type FILE has the core's external document link; the bytes are kept in APPLICATION.files, one file for each id, out of the node's JSON (NotNotesWorkspace~putFilesApart), and are deleted when no document of any node here points at them. A copy with files is format 3: the files follow the body, packed, encrypted with HMAC-SHA256 in counter mode (ooRexx's own ChaCha20 takes 8 seconds for 1 MB, this 1 with native SHA-256), under a seal with its own key over both parts. settle carries the files of the copy kept to the other node. A device JOINS with a copy and the code and gets a node name of its own with a random end. takeCopy refuses another origin, its own copies, a wrong seal and any script handler; takes the newer design; puts the other node here as a guest; and replicates with the core's own replicator. settle makes a revision of the copy kept whose lineage has both sides, by the core's codec. Over a network (NotNotesWire, rxsock): one waits, the other calls; each proves by HMAC over both challenges that it has the code; then the copies go each way. NotNotesKeys picks the hashing: Java's on the desktop (by NotNotesJavaKeys), ooRexx 5.4's native SHA-256 (checksum.cls) in the Android app, pure ooRexx in a page.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The code lets its holder read everything and say anything.",
+  "The protocol is notNotes' own and nobody else has reviewed it. TLS was looked at: oosockets needs OpenSSL 3, which a phone has not, and has no shared-key mode.",
+  "People and passwords do not go along.",
+  "Two designs of one revision that differ are refused: change one once more.",
+  "The port (47114, NOTNOTES_PORT) is open only while the window waits.",
+  "Tried between two programs on one machine, not between two machines nor on a phone."
+ ],
+ "procedure": [
+  "A TLS or PSK wire: another class with the messages call, exchange, fetch and serve."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "33ff00bdedba14517925a2d5ef38af8966a35a22b6e650aba80eb85bf18b4a1d",
+   "member": "src/NotNotesCopy.cls",
+   "claim": "NotNotesDevice, NotNotesCopy, NotNotesWires, NotNotesJoin."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "19559dd9fd3c0c5b6570ba35b18a15f05c1672c0f6ae1718e83620ffd599d7e7",
+   "member": "src/NotNotesWire.cls",
+   "claim": "The exchange, with its messages described."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "b00857494e2fac1063e2029aa9ad5df7a28581181bda44643a7f29c1e251b2f7",
+   "member": "src/NotNotesKeys.cls",
+   "claim": "Hashing, PBKDF2, ChaCha20."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "998aeb757e2bc62eee71571d6872342d4f06ed90875a18c66a542a7c13c32d28",
+   "member": "tests/t16_wire.rex",
+   "claim": "19 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "32ce693e39d6140176a383fee3b2f8143489a947b9e91463a05eae51900a8f76",
+   "member": "tests/t17_exchange.steps",
+   "claim": "On the screen, with a second program."
+  }
+ ]
+}

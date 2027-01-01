@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.sign-in",
+ "version": "0.11",
+ "sphere": "notnotes-oodialog",
+ "title": "Sign-in and roles since 0.1-dev5: which estate classes, and what they do not protect",
+ "summary": "0.1-dev1 to dev4 had no authentication; Tom Dyer pointed it out on 31 Dec 2026. The deciding is done by the estate's classes, unchanged: IdentityDirectory (people, groups), RFAuthentication (sessions), RFDirectoryRoles (roles from groups), RFMethodRegistry and RFApplication (each call judged by the interpreter's Security Manager). NotNotesSignIn.cls adds the password check (NotNotesPasswordBook), the protected methods (NotNotesService: viewRows, openDocument, compareDocument for READER; saveDocument, replicateNode and more for EDITOR; decide for APPROVER; the design for DESIGNER; people for ADMIN) and what a screen talks to (NotNotesDesk). RFApplication passes texts only, so NotNotesPack carries several texts as one, exactly. An approval is notNotes' own referral decision (refer, setCurrentUser, decideReferral), so the name replicates with the document. In pure ooRexx a guarded call takes about 30 ms on native Linux and one SHA-256 about 25 ms.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A screen holds a NotNotesDesk and nothing behind it: no workspace, document, role or token.",
+  "Leaving a button out is a courtesy; the guard refuses.",
+  "A caller cannot say who it is: saveDocument, decide and replicateNode ask RFAuthentication whose session it is.",
+  "It keeps honest people in their roles on one device. Who can read the app's files can read the documents and replace the passwords file.",
+  "An approval is a name, not a signature.",
+  "Passwords: PBKDF2-HMAC-SHA256, 600000 rounds, by Java on the desktop (over the Base64 of the password); 20000 rounds by ooRexx 5.4 checksum.cls in the Android app; ten rounds of salted SHA-256 in a web page. Each entry names its method; a weaker one is made again at the next right password.",
+  "After five wrong passwords a wait of 30 seconds that doubles, to an hour, kept over a restart."
+ ],
+ "procedure": [
+  "Another password check (LDAP bind, Secret Broker): give NotNotesDesk an object with bind(name, password) that answers ok and principalId (ruling REQ-00018247: the local book, no server until Tom Dyer names one).",
+  "People are in notNotes.people (NotNotesPeople); every desk follows its changes at the next call.",
+  "A new thing a screen may do: a protected method on NotNotesService, a route with its roles in NotNotesDesk, and checks in t04_signin."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "f4874dca64ca93f0581e9f56809b35bf40fadc99d8df377c774015a8f65723db",
+   "member": "src/NotNotesSignIn.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "7e6c3f1c9a53af528c127a37543a2785a378ffe38a44bb1b36829734c13fd4f5",
+   "member": "tests/t04_signin.rex",
+   "claim": "57 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "7405f06a7bcff1a135050cc374c9980188051408b141ccf19c425445f1522508",
+   "member": "tests/t05_signin.steps",
+   "claim": "On the screen."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev14",
+   "sha256": "de2bbaf0b69ea8a82105c2ee5612d56bc0646c28eca2be1c8bfb78e080297235",
+   "member": "evidence/11-journal.png",
+   "claim": "The journal of an approval."
+  }
+ ]
+}
