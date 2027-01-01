@@ -1,0 +1,7 @@
+/*# flavour: f */
+/*# expect: REFUSE SYNTAX */
+/* compound assignment came after PL/I (F) */
+P: PROC OPTIONS(MAIN);
+ DCL X FIXED BIN INIT(1);
+ X += 1;
+END P;
