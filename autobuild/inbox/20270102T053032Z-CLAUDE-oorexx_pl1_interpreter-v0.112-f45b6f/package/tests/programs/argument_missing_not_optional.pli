@@ -1,0 +1,6 @@
+/*# expect: REFUSE ARGUMENTS */
+/* * for a parameter that is not OPTIONAL */
+P: PROC OPTIONS(MAIN);
+ CALL V(*);
+ V: PROC(X); DCL X CHAR(1); END V;
+END P;

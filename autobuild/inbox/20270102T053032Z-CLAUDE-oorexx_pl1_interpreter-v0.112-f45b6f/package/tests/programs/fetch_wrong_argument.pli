@@ -1,0 +1,9 @@
+/*# fetch: COUNTER=fetch_counter.mod */
+/*# fetch: OTHER=fetch_other.mod */
+/*# expect: REFUSE ARGUMENTS */
+/* a fetched procedure converts nothing */
+P: PROC OPTIONS(MAIN);
+ DCL COUNTER ENTRY, N FIXED BIN(15);
+ FETCH COUNTER;
+ CALL COUNTER(N);
+END P;

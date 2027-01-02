@@ -1,0 +1,5 @@
+/*# expect: REFUSE AGGREGATE */
+/* four elements each, and two dimensions against one */
+ M: PROC OPTIONS(MAIN);
+ DCL A(2,2) FIXED BIN(31) INIT(1,2,3,4), B(4) FIXED BIN(31) INIT(1,2,3,4), C(4) FIXED BIN(31); C = B + A; PUT LIST(C);
+ END M;

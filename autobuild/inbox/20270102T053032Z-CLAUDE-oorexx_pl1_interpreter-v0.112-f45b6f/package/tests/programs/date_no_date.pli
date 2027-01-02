@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# respectdate: 1 */
+/*# expect: REFUSE DATE */
+ M: PROC OPTIONS(MAIN); DCL (A, C) CHAR(6) DATE; A = '999999'; C = '010101'; PUT LIST(A = C); PUT LIST(A < C); END M;
