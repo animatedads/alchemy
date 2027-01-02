@@ -1,0 +1,18 @@
+#@ title Make it a service
+#@ CORE 330 50
+#@ PCW 200 250
+#@ WEB 460 250
+switch CORE
+vlan 10 OFFICE
+uses CageMachines.cls
+uses CageWeb.cls
+browser PCW 10.0.10.50 vlan 10 port CORE:1
+linux WEB 10.0.10.40 vlan 10 port CORE:2 Debian 12 with bash.
+#! call The stock page at port 8080 of WEB was started by hand. Last night the power failed, and in the morning it was gone. Somebody has started it by hand again.
+#! call Make it a service named stock: a unit file /etc/systemd/system/stock.service that runs /usr/bin/python3 -m http.server 8080 in the folder /srv/stock, with Restart=on-failure. End the program that was started by hand first, as it holds the port.
+#! call When the tests pass, take the power from WEB and give it back. The page must come back by itself. Then keep what you built.
+#! setup WEB: sudo mkdir -p /srv/stock; echo "<title>Stock</title><h1>Stock</h1><p>BOLT 500</p>" | sudo tee /srv/stock/index.html
+#! setup WEB: python3 -m http.server 8080 --directory /srv/stock > /tmp/stock.log 2>&1 &
+#! check the page opens in the office = PCW: open WEB:8080 => BOLT 500
+#! check it starts by itself = WEB: systemctl is-enabled stock => enabled
+#! check it comes back when it fails = WEB: systemctl cat stock => Restart=on-failure
