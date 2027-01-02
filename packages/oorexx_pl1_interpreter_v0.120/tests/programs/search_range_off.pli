@@ -1,0 +1,3 @@
+/*# flavour: zos */
+/*# expect: REFUSE STRING_RANGE */
+ M: PROC OPTIONS(MAIN); DCL N FIXED BIN(31) INIT(9); PUT SKIP LIST(SEARCH('abc', 'a', N)); END M;

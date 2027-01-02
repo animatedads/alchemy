@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE GOTO */
+ M: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31);
+ GO TO L;
+ DO I = 1 TO 2; L: ; END;
+ END M;

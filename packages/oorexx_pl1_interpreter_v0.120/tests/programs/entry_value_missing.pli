@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNKNOWN */
+/*# says: no procedure of that name is in the source */
+ t: proc options(main); dcl g entry external, v entry variable init(g); call v; end;

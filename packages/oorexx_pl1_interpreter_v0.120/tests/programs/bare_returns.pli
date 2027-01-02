@@ -1,0 +1,5 @@
+/*# expect: REFUSE SYNTAX */
+/*# flavour: zos */
+/*# says: RETURNS(FIXED */
+ M: PROC OPTIONS(MAIN); PUT LIST(G(1));
+ G: PROC(Q) FIXED BIN(31); DCL Q FIXED BIN(31); RETURN(Q); END; END M;

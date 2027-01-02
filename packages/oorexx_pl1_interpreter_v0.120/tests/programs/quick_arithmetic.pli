@@ -1,0 +1,18 @@
+/*# flavour: zos */
+/*# note: BINARY_OVERFLOW */
+/*# note: WHOLE_QUOTIENT */
+/* the short way of + - * keeps the precisions, the limits and the padding zeros of the long one */
+ T: PROC OPTIONS(MAIN);
+  DCL (B, C) FIXED BIN(31), S FIXED BIN(15), (D, E) FIXED DEC(5,2), F FIXED DEC(3), G FIXED DEC(15,10), X FLOAT BIN(53), U UNSIGNED FIXED BIN(8);
+  ON FIXEDOVERFLOW BEGIN; PUT SKIP LIST('FIXEDOVERFLOW', ONCODE()); GO TO NEXT; END;
+  B = 2147483647; C = 1; S = 7; D = 1.50; E = -2.25; F = 3; U = 200; G = 12345.6789012345;
+  PUT SKIP LIST(D + E, D - E, D * E, F * F, F + D);
+  PUT SKIP LIST(S + S, S * B / B, B - C, S * F, U + U);
+  PUT SKIP LIST(D + 1, D + C, D * C, 0 * D, D - D, E * E);
+  PUT SKIP LIST(B + C);
+  X = S / F; X = C / S;
+  PUT SKIP LIST(X);
+  PUT SKIP LIST(G * G);
+NEXT:
+  PUT SKIP LIST('THEN');
+ END;

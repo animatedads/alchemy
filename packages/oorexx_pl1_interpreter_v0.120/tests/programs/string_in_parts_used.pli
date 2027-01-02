@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNINITIALIZED */
+/*# says: only 2 of its 6 characters */
+ M: PROC OPTIONS(MAIN);
+  DCL W CHAR(6); SUBSTR(W, 3, 2) = 'AB'; PUT LIST(W);
+ END M;

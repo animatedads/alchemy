@@ -1,0 +1,8 @@
+/*# flavour: f */
+/*# note: NOT_IN_F */
+/* IF as an ON-unit: PL/I (F) does not take it (C28-8201-1 p. 148) */
+P: PROC OPTIONS(MAIN);
+ DCL S FIXED BIN INIT(0);
+ ON CONDITION(A) IF S = 0 THEN PUT SKIP LIST('IF');
+ SIGNAL CONDITION(A);
+END P;

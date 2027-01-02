@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE OVERLAY */
+ T: PROC OPTIONS(MAIN);
+  DCL A CHAR(4) DEFINED C, B CHAR(4) DEFINED A, C CHAR(4) DEFINED B;
+  PUT SKIP LIST('BEFORE');
+  C = 'X';
+ END;

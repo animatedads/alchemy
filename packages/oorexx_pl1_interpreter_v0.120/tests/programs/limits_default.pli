@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/* LIMITS(FIXEDDEC(15,31) FIXEDBIN(31,63)), the defaults: more digits can be declared; arithmetic has 15 and 31 */
+/* as long as no operand has more; what conversions give has the greater number (LR, M2 and N2)                 */
+ M: PROC OPTIONS(MAIN);
+ DCL A FIXED DEC(15) INIT(999999999999999), B FIXED DEC(20,2) INIT(123456789012345678.25), I FIXED BIN(31) INIT(2147483647), L FIXED BIN(63) INIT(4294967296),
+     C CHAR(20) INIT('12345678901234567'), H CHAR(3) INIT('12'), D FIXED DEC(10,2) INIT(1.5);
+ PUT LIST(B + 1, L * 2, L + I); PUT SKIP LIST(C + 1, H + 1); PUT SKIP LIST(I + D, A / 7);
+ ON FIXEDOVERFLOW BEGIN; PUT SKIP LIST('15 DIGITS'); GO TO E; END; B = A + A; PUT LIST('NO'); E: B = A + B; PUT SKIP LIST(B); END M;

@@ -1,0 +1,10 @@
+/*# flavour: zos */
+/* 800 calls deep: the limit was 400 calls up to v0.116 */
+ T: PROC OPTIONS(MAIN);
+  PUT SKIP LIST(F(800));
+  F: PROC(N) RECURSIVE RETURNS(FIXED BIN(31));
+    DCL N FIXED BIN(31);
+    IF N = 0 THEN RETURN(0);
+    RETURN(F(N - 1) + N);
+  END;
+ END;

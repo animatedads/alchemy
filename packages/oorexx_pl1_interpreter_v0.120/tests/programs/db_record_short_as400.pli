@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: CONDITION RECORD:F */
+ /*# says: too short to hold the key */
+ /* RECORD, ONCODE 23 (p. D-13) */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD KEYED ENV(INDEXED KEYDISP(4) KEYLENGTH(3));
+   DECLARE R CHARACTER(6);
+   R = 'ABCDEF';
+   OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(R); CLOSE FILE(F);
+ END M;

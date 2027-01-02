@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/*# says: has to give -1, 0 or 1 */
+ t: proc options(main); dcl x(2) fixed bin(31) init(7,3); call quicksortx(x, f);
+ f: proc(a,b) returns(fixed bin(31) byvalue) options(byvalue); dcl (a,b) ptr, v fixed bin(31) based; return(a->v - b->v); end; end;

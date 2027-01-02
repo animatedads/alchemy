@@ -1,0 +1,6 @@
+ /*# expect: REFUSE DECLARE */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ DCL X CHAR(3) EXT; X = 'a'; CALL Q;
+ Q: PROC; DCL X FIXED BIN EXT; X = 1; END Q;
+ END P;

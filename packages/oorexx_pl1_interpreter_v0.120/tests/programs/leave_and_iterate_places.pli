@@ -1,0 +1,6 @@
+/*# note: LEAVES_BLOCK */
+/* ITERATE in a plain group goes to the loop around it, LEAVE leaves the plain group; out of a BEGIN block with a note */
+ M: PROC OPTIONS(MAIN); DCL I FIXED BIN(31);
+ A: DO I = 1 TO 4; DO; IF I = 2 THEN ITERATE; IF I = 3 THEN LEAVE; PUT LIST(I); END; BEGIN; IF I = 4 THEN LEAVE A; END; PUT LIST(-I); END;
+ SELECT(1); WHEN(1) DO I = 1 TO 2; IF I = 1 THEN ITERATE; PUT LIST('s', I); END; END;
+ END M;

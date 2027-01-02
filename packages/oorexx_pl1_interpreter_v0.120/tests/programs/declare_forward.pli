@@ -1,0 +1,11 @@
+/*# flavour: zos */
+/* INITIAL that names a variable declared further down */
+ t: proc options(main);
+ dcl p ptr init(addr(x)), v file variable init(g), q2 ptr init(addr(c)), q ptr init(addr(s.b)), n fixed init(hbound(tab));
+ dcl x char(4) init('abcd'), g file print, y char(4) based(p), tab(7) fixed init((7)0);
+ dcl 1 s, 2 a char(3) init('one'), 2 b char(3) init('two'), 2 c char(3) init('tre'), z char(3) based;
+ dcl a1 fixed init(b1+1), b1 fixed init(5);
+ dcl st ptr static init(addr(sv)), sv char(2) static init('sv'), zz char(2) based(st);
+ put file(v) list('in g'); put skip list(y, q->z, q2->z, n, a1, zz);
+ begin; dcl w(k) fixed, k fixed init(3); put skip list(hbound(w)); end;
+ end;
