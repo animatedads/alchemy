@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.site-testing",
+ "version": "0.16",
+ "sphere": "notnotes-oodialog",
+ "title": "Site Testing: an electrician's job from the office to the report",
+ "summary": "Tom Dyer's process of 1 Jan 2027: the office makes a job and signs it off, an engineer clocks in, writes down the board, tests circuits, outlets and appliances, photographs what can be proved, and the report goes to the office, where an authorised signatory signs as well as the engineer. Ten forms, made with the same design classes anybody uses. Limits are COMPUTE rules: most Zs = 0.95 x 230 / (5, 10 or 20 x rating) for B, C, D, and 80 % of it; Ze + (R1+R2); an appliance's earth 0.1 ohm and its cable; least insulation by class. NotNotesSiteReport makes the PDF in a layout of its own.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Every report is marked DEMONSTRATION: no scheme's name, mark or number. The limits have not been checked by a competent person.",
+  "SATISFACTORY is never said when nothing was tested, or when a reading is out of limits without an observation.",
+  "No real address, person or certificate in the demo data. The breakers are those of a real board."
+ ],
+ "procedure": [
+  "A new kind of report: assessment and a section in NotNotesSiteReport.cls, and a case in t24_site.",
+  "Field kinds made for it: TIME (Now), CODE (Scan), PERSON (who is signed in).",
+  "Readings: kept as written; the limit rules use .least and .most; N/A and LIM count as not tested. A company made before 0.1-dev19 keeps its NUMBER fields until its design is changed, and dev18 refuses a design with a READING whole.",
+  "Save, next: NotNotesSeries in NotNotesFrontEnd.cls says what the next document begins with. Never let it carry a rating or a reading.",
+  "Scanning: NotNotesScreen~askForCode (the Android app's scan.cls, else an older app's intent, else typed); More, Scan a barcode is NotNotesMainDialog~onScan with desk~findCoded."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "a453432778e2aefc76355cd8667177469075143d6a0bb4a0b570ab5a3258cfd1",
+   "member": "src/NotNotesSiteTesting.cls",
+   "claim": "Forms, views, rules, demo data."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "9f4df4bf30728e3724686db5f39300e277064b24d6bbe2a495634f87acad1f8e",
+   "member": "src/NotNotesSiteReport.cls",
+   "claim": "The report."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "b242d13e27267acaf8a7132dbcc3756d746437f957075b8d27cbe24dbc8d1ad3",
+   "member": "tests/t24_site.rex",
+   "claim": "51 checks."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "e44b496a0d2dbc7489244a878c1160cfe1e247badae84924ed5c106a9b95591b",
+   "member": "tests/t25_site.steps",
+   "claim": "On the screen."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "d3a23756cf2c7badc19535824d88a384ddc956d7ec1f09d81457bff3264062d0",
+   "member": "evidence/26-site-report.png",
+   "claim": "The report."
+  }
+ ]
+}
