@@ -1,0 +1,15 @@
+/*# flavour: f */
+/*# expect: CONDITION ERROR */
+/*# note: NOT_IN_F */
+ /* three rules of C28-8201-1: X(w) below zero is X(0), a bit string assigned */
+ /* to a number is an integer of 56 bits, a message of DISPLAY has 126         */
+ M: PROC OPTIONS(MAIN);
+ DCL (D, E) FLOAT DEC(16), F FIXED DEC(15), X CHAR(5);
+ PUT EDIT('A', 'B')(A, X(-3), A);
+ PUT SKIP EDIT('A', 'B')(A, COLUMN(-4), A);
+ D = (40)'1'B; F = (40)'1'B; E = '1'B || (56)'0'B;
+ PUT SKIP LIST(D, F, E);
+ DISPLAY((130)'X');
+ ON ERROR PUT SKIP LIST(ONCODE);
+ GET STRING('B=1;') DATA(X);
+ END M;

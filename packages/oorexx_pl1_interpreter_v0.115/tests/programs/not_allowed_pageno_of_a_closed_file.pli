@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/* PAGENO of a closed file: accepted without a word up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE PRINT; PUT LIST(PAGENO(F));
+ END M;

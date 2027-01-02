@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/* a UNION is assigned as its bytes (LR, Assignments to UNIONs) */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 X, 2 N FIXED, 2 Q UNION, 3 A CHAR(2), 3 B BIT(16), 3 C(2) CHAR(1), 1 Y LIKE X;
+ X.N = 3; X.Q.A = 'PQ'; Y = X; PUT LIST(Y.Q.C(2), Y.Q.B, Y.N); END M;

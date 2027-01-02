@@ -1,0 +1,26 @@
+ SD: PROCEDURE OPTIONS(MAIN);
+   /* PLISRTD: the records come from a procedure of the program (E15)  */
+   /* and the sorted ones go to another (E35). No file is used.         */
+   DCL T(5) CHAR(8) INIT('DELTA 04', 'ALPHA 01', 'ECHO  05', 'BRAVO 02', 'CHARLY03');
+   DCL NEXT FIXED BINARY(15) INIT(0);
+   DCL SEEN FIXED BINARY(15) INIT(0);
+   DCL RC FIXED BINARY(31);
+   CALL PLISRTD(' SORT FIELDS=(1,6,CH,A) ', ' RECORD TYPE=F,LENGTH=(8) ', 50000, RC,
+                GIVE, TAKE);
+   PUT SKIP LIST('RETURN CODE', RC, 'RECORDS OUT', SEEN);
+ GIVE: PROCEDURE RETURNS(CHAR(8));
+   NEXT = NEXT + 1;
+   IF NEXT > 5 THEN DO;
+     CALL PLIRETC(8);
+     RETURN('');
+   END;
+   CALL PLIRETC(12);
+   RETURN(T(NEXT));
+ END GIVE;
+ TAKE: PROCEDURE(REC);
+   DCL REC CHAR(8);
+   SEEN = SEEN + 1;
+   PUT SKIP LIST(REC);
+   CALL PLIRETC(4);
+ END TAKE;
+ END SD;

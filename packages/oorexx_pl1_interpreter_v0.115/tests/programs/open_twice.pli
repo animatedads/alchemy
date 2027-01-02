@@ -1,0 +1,5 @@
+/*# expect: REFUSE FILE */
+/*# flavour: zos */
+/* two files on one data set, one of them writing: what each would see is not laid down */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD OUTPUT, G FILE RECORD INPUT, C CHAR(3) INIT('ABC');
+ OPEN FILE(F) TITLE('ONE'); WRITE FILE(F) FROM(C); OPEN FILE(G) TITLE('ONE'); READ FILE(G) INTO(C); PUT LIST(C); END M;
