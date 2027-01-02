@@ -1,0 +1,33 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.domain",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "A Windows machine in the virtual Active Directory",
+ "summary": "From v0.1-dev3 a Windows machine of this package can join the domain of oorexx_virtual_ad (code: Claude (Opus 5.6)) and run its AD cmdlets, with neither package changed for the other. Three things meet. The card: with oorexx_cisco_switch v3.5 (code: Muse, REQ-00016425) a VirtualWindowsServer answers connect, sendFrame, received, queueDepth, pump and advanceTick on its one card, which is all that virtual AD's client asks of an endpoint. The client: lab~member(machine~host, dnsServers, gateway, mask, site) gives an AdClient; member~join(domain, user, password) and member~logon(user, password) speak to a controller through the switch and the router. The door: machine~powershell~addModule(.AdCmdlets~new(member)) puts the ActiveDirectory module on the machine's PowerShell. tests/test_domain_join.rex shows it all in 23 checks. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "The order: make the machine (room~windows(card, words)), then lab~member(machine~host, ...), then join, then addModule. Call lab~close at the end, or the LDAP threads keep the process alive.",
+  "Get-ADUser -Filter ... | Sort-Object Name | Format-Table Name, SamAccountName, Enabled prints a table with the booleans at the right; Get-ADUser tom | Select-Object Name, SamAccountName | Format-List prints a list. The formatters are this package's, the objects virtual AD's.",
+  "Test-NetConnection to a controller's ports 389 and 9389 is true, to a closed port false: the machine tests ports with a real handshake (machine~tcpProbe).",
+  "With the controller's cable cut, Get-ADUser says 'Unable to contact the server ...' and the script goes on; mended, it works again.",
+  "A real AD cmdlet that virtual AD does not model (Get-ADForest) says 'is not modelled' through module~refuses.",
+  "Limits, as virtual AD states them: only port 389 speaks the real protocol; logon, replication and 9389 use simple forms of its own, unencrypted, so invented passwords only. Nothing was compared with a Windows server.",
+  "Not done: the logon screen of the machine itself, a domain user at the machine's prompt, a wrong clock (member~skew exists in virtual AD), and controller and member as lines of a cage model.",
+  "From v0.1-dev20 tests/test_domain_join.rex runs against oorexx_virtual_ad v0.1-dev14 and Muse's switch v3.6.2 (before: v0.1-dev4 and v3.5); its 23 checks did not change.",
+  "From v0.1-dev24 tests/test_domain_join.rex runs against oorexx_virtual_ad v0.1-dev17 (which itself pins this package's v0.1-dev21 and sets machine~resolver); its 23 checks did not change."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev75.zip",
+   "sha256": "56151d8158fac339c5be7bf87929a0693844dccb8153f2a10f112717781cfaff"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.format",
+  "steel-cage-machines.ssh",
+  "steel-cage-machines.plan"
+ ],
+ "version": "0.56"
+}
