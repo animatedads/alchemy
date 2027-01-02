@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "as4.dds",
+ "sphere": "as400-platform",
+ "version": "0.1-dev91",
+ "title": "DDS: the referee, references, logical files, level check",
+ "section": "architecture",
+ "summary": "As400DdsReferee reads a DDS source of a physical, logical or display file and says every fault with line and position, before anything is made. Files know their format level identifiers; a program compiled for another one gets CPF4131.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The referee repairs nothing",
+  "A line that cannot be read stops the judgement of keys and missing fields, so no fault is invented",
+  "A blank form type in position 6 is right",
+  "The identifier: format name, length, and the fields; not keys, select and omit, texts, edit codes. The digits are our own",
+  "A logical file has no records; writes go to the physical file, field by field",
+  "A record that another job changed while the program ran is not overwritten: ALC0011",
+  "Two ways to one table with writing: ALC0012"
+ ],
+ "procedure": [
+  "rexx as400.rex check FILE.pf FILE.lf FILE.dspf",
+  "DSPFD FILE(X)",
+  "DSPPGMREF PGM(X)",
+  "After a new field: DLTF, CRTPF, and compile the programs again"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/src/As400Dds.cls",
+   "sha256": "f434d0208bebfb4ff1bcaa51adda8f7b11c934fda9264c43f4ea5866d8c94c66",
+   "claim": "the referee and the identifier"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/src/dds-keywords.txt",
+   "sha256": "fb1ed1851a60111e272d5f3857adffeb1b38ce407c4f7cee8d6600b3d74842f6",
+   "claim": "the keywords"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/src/As400Database.cls",
+   "sha256": "d445eb178bcea11422bf5e48704eb214d1a40548f992cd0286306efb3290b20b",
+   "claim": "references and logical files"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/tests/test_dds.rex",
+   "sha256": "6f6da70e941ce1f724773a3178581b61f5332129c056086703cb9dd115e2f2fc",
+   "claim": "67 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
