@@ -1,0 +1,1 @@
+int main(){ std::string s = "abc"; char b[8] = "zzzzzzz"; std::cout << s.copy(b, 10) << b << s.copy(b, 2, 3) << s.copy(b + 4, 2, 1) << b; try { s.copy(b, 1, 4); } catch (const std::out_of_range&) { std::cout << "oor"; } std::string e; std::cout << e.copy(b, 3); return 0; }

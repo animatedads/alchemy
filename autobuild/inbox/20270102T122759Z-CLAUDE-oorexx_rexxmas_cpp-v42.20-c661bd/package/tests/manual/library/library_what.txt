@@ -1,0 +1,69 @@
+std::string s="abc"; try{ s.at(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; std::string_view v=s; try{ v.at(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.substr(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; std::string_view v=s; try{ v.substr(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.erase(5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.erase(5,1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.insert(5,"x"); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.insert(5,2,'x'); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.insert(5,std::string("x")); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.insert(5,"xy",1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.replace(5,1,"x"); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.replace(5,1,std::string("x")); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; char q[9]; try{ s.copy(q,1,5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; std::string_view v=s; char q[9]; try{ v.copy(q,1,5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.assign(std::string("x"),5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ std::string(s,5); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ std::string(s,5,1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.insert(0,s,7,1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.resize(-1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.reserve(-1); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::string(-1,'x'); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::string s="abc"; try{ s.replace(0,1,s,9,1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<int> ve(2); try{ ve.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<bool> vb(2); try{ vb.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::deque<int> d(2); try{ d.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::array<int,2> a{}; try{ a.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::map<int,int> m; try{ m.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::unordered_map<int,int> u; try{ u.at(3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::bitset<4> b; try{ b.test(9); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::bitset<4> b; try{ b.set(9); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::bitset<4> b; try{ b.reset(9); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::bitset<4> b; try{ b.flip(9); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::bitset<4>("12"); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::bitset<4>(std::string("12")); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::bitset<99>(std::string(99,'1')).to_ulong(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::bitset<99>(std::string(99,'1')).to_ullong(); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::variant<int,char> va; try{ std::get<1>(va); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::variant<int,char> va; try{ std::get<char>(va); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::any an=1; try{ std::any_cast<char>(an); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::optional<int> o; try{ o.value(); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::function<void()> fn; try{ fn(); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<int> ve(2); try{ ve.reserve(-1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<int> ve(2); try{ ve.resize(-1); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::vector<int>(-1); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<int> ve(2); try{ ve.insert(ve.begin(),-1,3); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::vector<int> ve(2); try{ ve.assign(-1,3); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_alloc(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_cast(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_exception(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_optional_access(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_variant_access(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_any_cast(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_weak_ptr(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_function_call(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::bad_array_new_length(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ throw std::exception(); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::stoi("x"); }catch(const std::exception& e){ std::cout<<e.what(); }
+std::promise<int> p; auto f=p.get_future(); p.set_value(1); try{ p.set_value(2); }catch(const std::logic_error& e){ std::cout<<e.what(); } try{ p.get_future(); }catch(const std::future_error& e){ std::cout<<e.what(); }
+std::shared_ptr<int> s; { auto t=std::make_shared<int>(3); std::weak_ptr<int> w=t; std::shared_ptr<int> k(w); std::cout<<*k<<k.use_count(); }
+std::weak_ptr<int> w; { auto t=std::make_shared<int>(3); w=t; } try{ std::shared_ptr<int> k(w); std::cout<<"no"; }catch(const std::bad_weak_ptr& e){ std::cout<<e.what(); }
+try{ try{ std::vector<int>{1}.at(4); }catch(...){ throw; } }catch(const std::out_of_range& e){ std::string m=e.what(); std::cout<<m.size()<<m; }
+std::string s="hello"; s.replace(1,2,"XYZ",2); std::cout<<s; s.replace(0,1,std::string("abcd"),1,2); std::cout<<s; s.replace(0,2,3,'z'); std::cout<<s; s.replace(s.begin(),s.begin()+2,"Q"); std::cout<<s; s.replace(3,std::string::npos,""); std::cout<<s;
+std::string s="hello",t="world"; s.insert(1,t,2); std::cout<<s; s.insert(0,t,1,2); std::cout<<s; s.insert(2,"abc",2); std::cout<<s; s.insert(s.end(),t.begin(),t.begin()+2); std::cout<<s; s.insert(0,2,'-'); std::cout<<s;
+std::string s="ab",t="world"; s.append(t,3); s.append(t,1,2); s.append("xyz",2); s.append(2,'!'); s.append(t.begin(),t.end()-3); s.append({'p','q'}); std::cout<<s; s.assign(t,1,3); std::cout<<s; s.assign("abc",2); std::cout<<s; s.assign(3,'k'); std::cout<<s;
+std::string t="abc"; std::string a(t,1),b(t,1,1),c("abc",2),d(t.begin()+1,t.end()),e{'x','y'}; std::cout<<a<<b<<c<<d<<e; char z[]="hey"; std::string f(z,2); std::cout<<f;
+try{ std::string t="abc"; std::string u(t,4); }catch(const std::out_of_range& e){ std::cout<<e.what(); } std::vector<int> v; try{ v.at(0)=1; }catch(const std::logic_error& e){ std::cout<<e.what(); }
+try{ throw E(); }catch(const B& b){ std::cout<<"B"<<b.y; } ||| struct A{int x=1;}; struct B{int y=2;}; struct E:A,B{};
+try{ throw E("m"); }catch(const std::logic_error& b){ std::cout<<b.what(); } ||| struct T{}; struct E:T,std::logic_error{ using std::logic_error::logic_error; };
+try{ throw std::bad_array_new_length(); }catch(const std::bad_alloc& b){ std::cout<<b.what(); } try{ throw std::bad_any_cast(); }catch(const std::bad_cast& e){ std::cout<<e.what(); }

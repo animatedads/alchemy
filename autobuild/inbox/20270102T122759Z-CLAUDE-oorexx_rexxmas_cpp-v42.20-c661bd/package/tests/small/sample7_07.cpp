@@ -1,0 +1,1 @@
+int main(){ { std::ofstream o("t2.txt"); o << "abc"; } { std::ofstream o("t2.txt", std::ios::app); o << "def\n"; } std::ifstream in("t2.txt"); std::stringstream ss; ss << in.rdbuf(); std::cout << ss.str().size() << ss.str(); return 0; }

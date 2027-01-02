@@ -1,0 +1,1 @@
+int main(){ { std::ofstream o("t4.txt"); o << "one\n\nthree\n"; } std::ifstream in("t4.txt"); std::string line; int k = 0; while (std::getline(in, line)) std::cout << ++k << "[" << line << "]"; in.clear(); in.seekg(0); std::getline(in, line); std::cout << line; return 0; }

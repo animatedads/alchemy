@@ -1,0 +1,2 @@
+#include <list>
+int main(){ std::list<int> l{1,2,3}; auto it=l.begin(); ++it; l.insert(it,9); l.push_front(0); l.push_back(4); std::cout<<*it; it=l.erase(it); std::cout<<*it<<" "; for(int x:l) std::cout<<x; std::cout<<l.size()<<l.front()<<l.back(); l.remove(9); l.reverse(); for(int x:l) std::cout<<x; std::list<int> m{7,8}; l.splice(l.begin(),m); std::cout<<l.front()<<m.size(); l.sort(); for(int x:l) std::cout<<x; std::list<int>::iterator j=l.end(); --j; std::cout<<*j; return 0; }

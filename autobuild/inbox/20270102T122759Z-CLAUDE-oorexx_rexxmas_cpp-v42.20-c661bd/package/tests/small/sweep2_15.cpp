@@ -1,0 +1,2 @@
+ int move(int a) { return a + 100; } int forward(int a) { return a + 200; } int apply(int a) { return a * a; } int exchange(int a, int b) { return a * 10 + b; } int bind(int a) { return a - 1; } int invoke(int a) { return a + 1; } int visit(int a) { return a % 4; } int transform(int a) { return a << 3; }
+int main(){ std::cout << move(3) << forward(4) << apply(5) << exchange(1, 2) << bind(3) << invoke(4) << visit(9) << transform(2) << '\n'; return 0; }

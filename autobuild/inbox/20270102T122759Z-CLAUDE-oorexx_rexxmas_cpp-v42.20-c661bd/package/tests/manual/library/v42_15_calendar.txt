@@ -1,0 +1,18 @@
+using namespace std::chrono; year_month_day d{2027y,January,1d}; std::cout<<int(d.year())<<unsigned(d.month())<<unsigned(d.day())<<d.ok(); sys_days s=d; std::cout<<s.time_since_epoch().count();
+using namespace std::chrono; auto d=2024y/February/29; std::cout<<d<<(d+years(1)).ok()<<(d+months(1)); std::cout<<year{2024}.is_leap();
+using namespace std::chrono; sys_days a=2027y/1/1,b=2026y/12/25; std::cout<<(a-b).count(); year_month_day e{a+days(40)}; std::cout<<e; std::cout<<weekday{a}<<weekday{a}.c_encoding()<<weekday{a}.iso_encoding();
+using namespace std::chrono; auto l=2024y/2/last; std::cout<<unsigned(l.day())<<year_month_day{l}<<(2024y/3/1<2024y/3/2)<<month{5}<<(month{11}+months{3});
+using namespace std::chrono; auto t=sys_days{2027y/1/4}; auto w=year_month_weekday{t}; std::cout<<w.index()<<(Monday[1]==w.weekday_indexed()); std::cout<<year_month_day{2027y/January/Monday[1]};
+std::cout<<std::format("{:%Y-%m-%d}|{:%d/%m/%y}|{:%A %B}|{:%a %b %e}",std::chrono::year_month_day{std::chrono::year{2027},std::chrono::month{1},std::chrono::day{4}},std::chrono::sys_days{std::chrono::days{0}},std::chrono::sys_days{std::chrono::days{3}},std::chrono::sys_days{std::chrono::days{3}});
+using namespace std::chrono; hh_mm_ss h{3725s}; std::cout<<h.hours().count()<<':'<<h.minutes().count()<<':'<<h.seconds().count()<<h; 
+using namespace std::chrono; for(int m=1;m<=12;++m) std::cout<<unsigned((2023y/m/last).day())<<' ';
+using namespace std::chrono; year_month_day d=2027y/January/31; for(int i=0;i<3;++i){ auto n=d+months{i}; if(!n.ok()) n=n.year()/n.month()/last; std::cout<<n<<' '; }
+using namespace std::chrono; sys_days s{2026y/December/28}; while(year_month_day{s}<2027y/January/3){ std::cout<<std::format("{:%a %d} ",s); s+=days{1}; }
+namespace ch=std::chrono; ch::year_month_day b{ch::year{1970},ch::month{1},ch::day{1}}; std::cout<<ch::sys_days{b}.time_since_epoch().count()<<ch::weekday{b}; std::cout<<(ch::sys_days{ch::year{2000}/3/1}-ch::sys_days{b}).count();
+using namespace std::chrono; std::cout<<2023y/2/29<<' '<<month{13}<<' '<<day{40}<<' '<<weekday{9}<<' '<<year{-5};
+using namespace std::chrono; year_month ym=2026y/11; ym+=months{3}; std::cout<<ym<<' '<<(ym-2026y/1).count()<<' '<<(December+months{2})<<' '<<(Sunday-Monday).count();
+using namespace std::chrono; std::cout<<year_month_day{2027y/May/Monday[last]}<<' '<<year_month_day{2027y/November/Thursday[4]}<<' '<<(2027y/May/Monday[last]);
+using namespace std::chrono; auto f=[](year_month_day a,year_month_day b){ return (sys_days{b}-sys_days{a}).count(); }; std::cout<<f(2024y/1/1,2025y/1/1)<<f(1900y/1/1,2000y/1/1)<<f(2000y/1/1,1600y/2/29);
+int year=5,day=3; std::cout<<year*day<<std::chrono::year{2027}; struct T{int month;}; T t{4}; std::cout<<t.month;
+constexpr std::chrono::year_month_day d{std::chrono::year{2024}/2/29}; static_assert(d.ok()); std::cout<<std::format("[{:>12}] [{:*<14%F}] {:%j %y %u}",d,d,d);
+using namespace std::chrono; std::map<year_month_day,int> m{{2027y/1/2,1},{2026y/12/31,2}}; for(auto& [k,v]:m) std::cout<<k<<'='<<v<<' '; auto md=January/4; std::cout<<md<<(md/2027)<<(4d/January/2027y);
