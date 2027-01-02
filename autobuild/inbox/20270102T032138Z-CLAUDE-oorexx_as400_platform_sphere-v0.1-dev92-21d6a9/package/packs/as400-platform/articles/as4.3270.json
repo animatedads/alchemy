@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "as4.3270",
+ "sphere": "as400-platform",
+ "version": "0.1-dev92",
+ "title": "A 3270 at the platform",
+ "section": "architecture",
+ "summary": "The Telnet server takes 3277, 3278 and 3279. The 5250 stream is translated cell by cell; programs know nothing of it. Attributes after IBM, keys after IBM's default table.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "PF3 is Clear, not F3; F3 is PA1 then PF3",
+  "CS is underscored, BL is red on a 3279 and blinks on a 3278",
+  "A message locks everything but Enter and PF10; what was typed stays",
+  "Model 4: messages in row 43",
+  "No TN3270E, no pictures"
+ ],
+ "procedure": [
+  "rexx as400.rex FOLDER serve 2323",
+  "x3270 -model 3279-2-E 127.0.0.1:2323",
+  "PF2 shows the keys; CHGKBDMAP PF3(*F3) changes them"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev92/src/As400Display3270.cls",
+   "sha256": "b073f4d1d838907852124467c18b65fd715cec69ff9a528c0626964fcd3e592d",
+   "claim": "the translation, the keys"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev92/src/As400Telnet.cls",
+   "sha256": "02407a9905c7eb295329f280d9ccaa52bca0f93eb993b68cae1adbdd691fd646",
+   "claim": "the server"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev92/tests/test_3270.rex",
+   "sha256": "e57bc9eccc5162524c4db43a1e3bcdab00efa8f372f34137b2ee69186104bc6c",
+   "claim": "53 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev92/examples/DISPLAY/ATTD.dspf",
+   "sha256": "2d07c82dafb2dead0e27cf56451c01d7e75d344d120015ed4cafeaf17782a621",
+   "claim": "a screen with every attribute"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
