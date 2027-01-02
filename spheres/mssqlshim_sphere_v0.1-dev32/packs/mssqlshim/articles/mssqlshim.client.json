@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.client",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev32",
+ "title": "TdsClient: a TDS client in ooRexx",
+ "section": "use",
+ "summary": "src/TdsClient.cls logs in to this server, or to a real SQL Server that allows a line without encryption, sends SQL, calls sp_executesql with parameters, and runs a transaction. It is what the sqlcmd of an emulated machine, or a SqlConnection of the .NET chip, can stand on when the database is on another machine of the network.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "c = .TdsClient~new(host, port); r = c~login(user, password, database). r~ok is .false after a refused login; r~errors has why.",
+  "r = c~query(text). r is a TdsReply: results (an array; each a Directory with 'columns' and 'rows'), errors and infos (each: number, severity, state, message), counts, database, returnStatus.",
+  "A column has name, type (a T-SQL name: INT, NVARCHAR, DECIMAL, DATETIME2 ...), nullable, identity, and precision, scale, length where the type has them.",
+  "A value is a text as T-SQL writes it (2026-12-31 04:05:06.1234567, A0EEBC99-..., -12.50), or .nil for NULL.",
+  "r = c~execute(text, .array~of(.array~of('@id', 'INT', 2), ...)) calls sp_executesql. Parameter types: INT, BIGINT, BIT, DECIMAL, NVARCHAR. A parameter is a value, whatever is in it: no quote can leave it.",
+  "From v0.1-dev4: r = c~prepare(text, parameters) sends sp_prepexec; the handle is r~returnValues[1]. c~run(handle, parameters) sends sp_execute, c~forget(handle) sp_unprepare. c~prepare(text, parameters, .false) sends sp_prepare and runs nothing. r~collation is what the login answer gave.",
+  "c~begin, c~commit, c~rollback send the transaction requests. c~close ends the line.",
+  "From v0.1-dev6: r~events is all of an answer in the order of the wire, each a Directory with kind (TABLE, COUNT, ERROR, INFO) and item. A fault has line, server and procedure too. .TdsClient~new(line) takes a line that is open already (an object with send, recv, close). No method is private: a subclass can replace send, exact and message.",
+  "It has no TLS and reads the tokens that this server sends. Against a real SQL Server it was not run."
+ ],
+ "procedure": [
+  "::requires 'TdsClient.cls'",
+  "rexx tests/test_wire.rex    (105 checks, all through this client; from v0.1-dev10 call(name, parameters) calls a procedure by name)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev32/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
