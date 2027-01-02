@@ -1,0 +1,165 @@
+1 50
+2 [10,20]
+3 Int32 6 6
+4 Int32[] System.Int32[] [6,7]
+5 {"A":10,"B":20,"C":null}
+6 Int32 6 6
+7 null
+8 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+9 JsonException|The JSON value could not be converted to System.Int32. Path: $[1] | LineNumber: 0 | BytePositionInLine: 6.|$[1]|0|6|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+10 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Int32 type.
+11 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 4.|$|0|4|InvalidOperationException|Cannot get the value of a token type 'Null' as a number.
+12 {"a":1.50,"u":"\u00A3","z":[true,null]}
+13 {"Day":"02.01.2027","N":1,"M":{"a":0,"u":"x","z":[true,null]},"P":20,"Maybe":null}
+14 Money 2.5EUR 
+15 Money 3y 
+16 JsonException|The JSON value could not be converted to Money. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1||
+17 null
+18 JsonException|The JSON value could not be converted to Money. Path: $[1] | LineNumber: 0 | BytePositionInLine: 10.|$[1]|0|10||
+19 JsonException|The JSON value could not be converted to Money. Path: $ | LineNumber: 0 | BytePositionInLine: 8.|$|0|8|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+20 Host Host {"Day":"02.01.2027","N":4,"M":{},"P":50,"Maybe":"03.01.2027"}
+21 FormatException|String '2027' was not recognized as a valid DateTime.||
+22 Host Host {"Day":"01.01.0001","N":0,"M":null,"P":0,"Maybe":null}
+23 [
+  null,
+  {
+    "a": 0,
+    "u": null,
+    "z": [
+      true,
+      null
+    ]
+  }
+]
+24 {"R":1,"Kind":"c"}
+25 [{"Side":2,"Kind":"s"}]
+26 Circle Circle {"R":2,"Kind":"c"}
+27 List`1 System.Collections.Generic.List`1[Shape] [{"Kind":"s"},{"Kind":"c"}]
+28 KeyNotFoundException|The given key 'Kind' was not present in the dictionary.||
+29 {
+  "R": 3,
+  "Kind": null
+}
+30 ["a",1]
+31 KeyValuePair`2 [q, 3] {"Key":"q","Value":3}
+32 {"K":["a",1],"M":{"a":0,"u":null,"z":[true,null]}}
+33 Int32 1 1
+34 JsonException|The converter 'Bad' read too much or not enough. Path: $[0] | LineNumber: 0 | BytePositionInLine: 4.|$[0]|0|4||
+35 JsonException|The converter 'Bad' wrote too much or not enough. Path: $.|$||||
+36 ["a","(null)"]
+37 String[] System.String[] ["a","(none)"]
+38 String (none) "(none)"
+39 Int32[] System.Int32[] [0,0]
+40 {"A":[[0]]}
+41 JsonException|my text|$[1]|0|5||
+42 JsonException|w text|$.A||||
+43 JsonException|The JSON value could not be converted to System.Int32. Path: $[1] | LineNumber: 0 | BytePositionInLine: 5.|$[1]|0|5||
+44 JsonException|The object or value could not be serialized. Path: $.A.|$.A||||
+45 FormatException|mine||
+46 NotSupportedException|wno The unsupported member type is located on type 'System.Int32'. Path: $.A.|NotSupportedException|wno
+47 NotSupportedException|no The unsupported member type is located on type 'System.Int32'. Path: $[1] | LineNumber: 0 | BytePositionInLine: 5.|NotSupportedException|no
+48 {"A":[[4]]}
+49 InvalidOperationException|op||
+50 {"A":[[5]]}
+51 3
+52 Coin[] Coin[] [4]
+53 [null,0]
+54 JsonException|The JSON value could not be converted to Coin. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+55 {"k_a":"B"}
+56 Dictionary`2 System.Collections.Generic.Dictionary`2[System.String,System.String] {"q":"Z"}
+57 {"1":20}
+58 Dictionary`2 System.Collections.Generic.Dictionary`2[System.Int32,System.Int32] {"1":3}
+PlusOne True False System.Int32 FalseTrue
+59 None 0;StartObject 0 0-1 {;PropertyName 1 1-5 a;StartArray 1 5-6 [;Number 2 6-7 1;Number 2 8-12 -2.5;String 2 13-19 x\ny!;True 2 20-24 true;False 2 25-30 false;Null 2 31-35 null;StartObject 2 36-37 {;EndObject 2 37-38 };EndArray 1 38-39 ];PropertyName 1 40-44 b;StartObject 1 44-45 {;PropertyName 2 45-49 c;String 2 49-51 ;EndObject 1 51-52 };EndObject 0 52-53 };EndObject
+60 None 0;StartArray 0 1-2 [;Number 1 3-4 1;Number 1 7-8 2;EndArray 0 9-10 ];EndArray
+61 None 0;Number 0 0-1 5;Number
+62 None 0;String 0 0-10 é\u00e9!;String
+63 None 0;StartArray 0 0-1 [;Number 1 1-2 1;JsonReaderException|The JSON array contains a trailing comma at the end which is not supported in this mode. Change the reader options. LineNumber: 0 | BytePositionInLine: 3.||0|3||
+64 None 0;StartArray 0 0-1 [;Number 1 1-2 1;EndArray 0 3-4 ];EndArray
+65 None 0;StartArray 0 0-1 [;Number 1 1-2 1;JsonReaderException|'2' is invalid after a value. Expected either ',', '}', or ']'. LineNumber: 0 | BytePositionInLine: 3.||0|3||
+66 None 0;JsonReaderException|The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine: 0.||0|0||
+67 None 0;StartObject 0 0-1 {;JsonReaderException|'1' is invalid after a property name. Expected a ':'. LineNumber: 0 | BytePositionInLine: 5.||0|5||
+68 None 0;StartArray 0 0-1 [;Number 1 6-7 1;EndArray 0 7-8 ];EndArray
+69 None 0;StartArray 0 0-1 [;StartArray 1 1-2 [;JsonReaderException|The maximum configured depth of 2 has been exceeded. Cannot read next JSON array. LineNumber: 0 | BytePositionInLine: 2.||0|2||
+70 None 0;JsonReaderException|'tru' is an invalid JSON literal. Expected the literal 'true'. LineNumber: 0 | BytePositionInLine: 3.||0|3||
+71 None 0;StartArray 0 0-1 [;Number 1 1-2 1;JsonReaderException|'tru]' is an invalid JSON literal. Expected the literal 'true'. LineNumber: 2 | BytePositionInLine: 4.||2|4||
+72 None 0;Number 0 0-1 1;JsonReaderException|'2' is invalid after a single JSON value. Expected end of data. LineNumber: 0 | BytePositionInLine: 2.||0|2||
+73 None 0;StartObject 0 0-1 {;PropertyName 1 1-5 a;Number 1 5-6 1;EndObject 0 6-7 };JsonReaderException|'x' is invalid after a single JSON value. Expected end of data. LineNumber: 0 | BytePositionInLine: 7.||0|7||
+74 12
+75 InvalidOperationException|Cannot get the value of a token type 'Number' as a string.||
+76 InvalidOperationException|Cannot get the value of a token type 'String' as a number.||
+77 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Int32 type.||
+78 False0
+79 1.5
+80 1.5
+81 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Byte type.||
+82 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the UInt32 type.||
+83 -1
+84 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Int16 type.||
+85 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the UInt16 type.||
+86 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Int64 type.||
+87 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the UInt64 type.||
+88 FormatException|Either the JSON value is not in a supported format, or is out of bounds for the Decimal type.||
+89 True
+90 InvalidOperationException|Cannot get the value of a token type 'Number' as a boolean.||
+91 null
+92 2027
+93 FormatException|The JSON value is not in a supported DateTime format.||
+94 FormatException|The JSON value is not in a supported DateTimeOffset format.||
+95 FormatException|The JSON value is not in a supported Guid format.||
+96 2
+97 FormatException|Cannot decode JSON text that is not encoded as valid Base64 to bytes.||
+98 True
+99 InvalidOperationException|Cannot compare the value of a token type 'Number' to text.||
+100 EndArray 9
+101 b
+102 5 EndObject TrueEndArrayFalse
+103 [1,{"X":5}] EndArray
+104 7 NumberTrueEndObject
+105 {"a":"b\u003C\u00E9","n":1,"d":1.5,"f":0.1,"m":2.50,"l":9223372036854775807,"u":18446744073709551615,"t":true,"z":null,"s":null,"dt":"2027-01-02T03:04:05","g":"00000000-0000-0000-0000-000000000000","b":"AQI=","o":{},"p":["x",2]}|228|0|0|0
+106 {
+  "a": [
+    1,
+    {},
+    []
+  ],
+  "b": "c"
+}|50|0|0|0
+107 "\u00E9\u003C"|14|0|0|0
+108 "é<\""|7|0|0|0
+109 { "a" : 1 }|11|0|0|0
+110 |0|0|0|0 JsonReaderException|'a' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.||0|1||
+111 [1,xx]|6|0|0|0
+112 null|4|0|0|0
+113 |0|0|0|0
+114 {|1|0|1|0 InvalidOperationException|Cannot write a JSON value within an object without a property name. Current token type is 'StartObject'.||
+115 [|1|0|1|0 InvalidOperationException|Cannot write a JSON property within an array or as the first JSON token. Current token type is 'StartArray'.||
+116 1|1|0|0|0 InvalidOperationException|Cannot write a JSON value after a single JSON value or outside of an existing closed object/array. Current token type is 'Number'.||
+117 |0|0|0|0 InvalidOperationException|'}' is invalid without a matching open.||
+118 [|1|0|1|0 InvalidOperationException|'}' is invalid without a matching open.||
+119 {"a":|5|0|1|0 InvalidOperationException|'}' is invalid following a property name.||
+120 {"a":|5|0|1|0 InvalidOperationException|Cannot write a JSON property name following another property name. A JSON value is missing.||
+121 |0|0|0|0 InvalidOperationException|Cannot write a JSON property within an array or as the first JSON token. Current token type is 'None'.||
+122 {|1|0|1|0 InvalidOperationException|Cannot write the start of an object or array without a property name. Current token type is 'StartObject'.||
+123 |0|0|0|0 ArgumentException|.NET number values such as positive and negative infinity cannot be written as valid JSON. To make it work when using 'JsonSerializer', consider specifying 'JsonNumberHandling.AllowNamedFloatingPointLiterals' (see https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling).||
+124 {"x",1|6|0|1|0
+125 [1,2|2|2|1|0
+126 |0|0|0|0 ArgumentNullException|Value cannot be null. (Parameter 'propertyName')||
+127 /*hi*/|6|0|0|0
+128 [[|2|0|2|0 InvalidOperationException|CurrentDepth (2) is equal to or larger than the maximum allowed depth of 2. Cannot write the next JSON object or array.||
+129 [
+  {
+    "A": [
+      1
+    ]
+  },
+  {
+    "q": [
+      1,
+      2
+    ]
+  }
+]|45|34|0|0
+2
+NullReferenceException|Object reference not set to an instance of an object.||
+ArgumentNullException|Value cannot be null. (Parameter 'utf8Json')||

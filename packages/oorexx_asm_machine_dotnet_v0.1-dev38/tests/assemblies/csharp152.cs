@@ -1,0 +1,15 @@
+using System; using System.Collections.Generic; using System.IO; using System.Text; using System.Text.Json; using System.Text.Json.Serialization;
+[JsonPolymorphic(IgnoreUnrecognizedTypeDiscriminators = true)] [JsonDerivedType(typeof(Lb), "b")] class La { public int A { get; set; } } class Lb : La { public int B { get; set; } }
+[JsonPolymorphic] [JsonDerivedType(typeof(Sb), "b")] class Sa { public int A { get; set; } } class Sb : Sa { }
+[JsonConverter(typeof(MoneyConverter))] struct Money { public int Cents; } class MoneyConverter : JsonConverter<Money> { public override Money Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) { return new Money { Cents = r.GetInt32() }; } public override void Write(Utf8JsonWriter w, Money v, JsonSerializerOptions o) { w.WriteNumberValue(v.Cents); } }
+struct Odd<T> { public T V; } class Bill { public Money M { get; set; } public Money? N { get; set; } public List<Money> L { get; set; } [JsonConverter(typeof(OneConverter))] public Money O { get; set; } }
+struct Tag { public int I; } [JsonConverter(typeof(StructConverter))] struct Held { public int I; } class StructConverter : JsonConverter<Held> { public override Held Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) { r.Skip(); return new Held { I = 9 }; } public override void Write(Utf8JsonWriter w, Held v, JsonSerializerOptions o) { w.WriteStringValue("held" + v.I); } }
+class OneConverter : JsonConverter<Money> { public override Money Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) { r.GetString(); return new Money { Cents = 1 }; } public override void Write(Utf8JsonWriter w, Money v, JsonSerializerOptions o) { w.WriteStringValue("one"); } }
+class P {
+ static void T(Func<object> f) { try { Console.WriteLine(f()); } catch (Exception e) { Console.WriteLine(e.GetType().Name + "|" + e.Message); } }
+ static void Main() {
+  T(() => JsonSerializer.Deserialize<La>("{\"$type\":\"zz\",\"A\":3}").GetType().Name); T(() => JsonSerializer.Deserialize<La>("{\"$type\":\"b\",\"A\":3}").GetType().Name); T(() => JsonSerializer.Deserialize<Sa>("{\"$type\":\"zz\",\"A\":3}").GetType().Name);
+  T(() => JsonSerializer.Serialize(new Bill { M = new Money { Cents = 5 }, N = new Money { Cents = 6 }, L = new List<Money> { new Money { Cents = 7 } } })); T(() => JsonSerializer.Deserialize<Bill>("{\"M\":4,\"N\":null,\"L\":[1,2],\"O\":\"q\"}").L[1].Cents); T(() => JsonSerializer.Serialize(new Held { I = 2 })); T(() => JsonSerializer.Deserialize<Held>("[1,[2]]").I);
+  foreach (var t in new[] { typeof(Odd<>), typeof(List<>), typeof(KeyValuePair<,>), typeof(Nullable<>), typeof(ValueTuple<,>) }) Console.Write(t.IsValueType + " "); Console.WriteLine(typeof(Odd<int>).GetGenericTypeDefinition().IsValueType + " " + (typeof(Odd<int>).GetGenericTypeDefinition() == typeof(Odd<>)));
+  foreach (var s in new[] { "-1", "256", "255", "-0" }) { T(() => { var r = new Utf8JsonReader(Encoding.UTF8.GetBytes(s)); r.Read(); byte b; return r.TryGetByte(out b) + " " + b; }); T(() => { var r = new Utf8JsonReader(Encoding.UTF8.GetBytes(s)); r.Read(); uint b; return r.TryGetUInt32(out b) + " " + b; }); }
+ } }
