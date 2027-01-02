@@ -1,0 +1,15 @@
+#@ title The web pages of an AS/400
+#@ CORE 330 50
+#@ PROD 420 250
+#@ PCW 200 250
+#@ PC1 640 250
+switch CORE
+vlan 10 OFFICE
+uses CageWeb.cls
+as400 PROD 10.0.10.10 vlan 10 port CORE:1 {shop}
+browser PCW 10.0.10.50 vlan 10 port CORE:2
+terminal PC1 10.0.10.30 vlan 10 port CORE:3
+#! call The AS/400 PROD has its administration pages at port 2001. Open PROD:2001 in the browser of PCW and sign on as QSECOFR, password SESAME.
+#! call Jobs, messages, files and SQL are there, and a command line. At HTTP servers you can make a web server of your own.
+#! check the pages can be reached = PCW: open PROD:2001 => - PROD
+#! check somebody has signed on = PCW: open PROD:2001 => Sign off

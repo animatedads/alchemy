@@ -1,0 +1,21 @@
+#@ title Two switches in HA
+#@ CORE1 160 60
+#@ CORE2 540 60
+#@ ACCESS 350 200
+#@ PC 200 350
+#@ SRV 500 350
+switch  CORE1
+switch  CORE2
+switch  ACCESS
+vlan    10 OFFICE
+vlan    20 SERVERS
+cable   CORE1:24 CORE2:24
+cable   ACCESS:23 CORE1:23
+cable   ACCESS:24 CORE2:23
+gateway 10.0.10.254
+gateway 10.0.20.254
+uses CageMachines.cls
+linux   PC  10.0.10.40 vlan 10 port ACCESS:1
+linux   SRV 10.0.20.10 vlan 20 port ACCESS:2
+at CORE1: configure terminal; ip routing; interface vlan 10; ip address 10.0.10.1 255.255.255.0; no shutdown; standby 10 ip 10.0.10.254; standby 10 priority 110; standby 10 preempt; interface vlan 20; ip address 10.0.20.1 255.255.255.0; no shutdown; standby 20 ip 10.0.20.254; standby 20 priority 110; standby 20 preempt; end
+at CORE2: configure terminal; ip routing; interface vlan 10; ip address 10.0.10.2 255.255.255.0; no shutdown; standby 10 ip 10.0.10.254; standby 10 priority 100; standby 10 preempt; interface vlan 20; ip address 10.0.20.2 255.255.255.0; no shutdown; standby 20 ip 10.0.20.254; standby 20 priority 100; standby 20 preempt; end

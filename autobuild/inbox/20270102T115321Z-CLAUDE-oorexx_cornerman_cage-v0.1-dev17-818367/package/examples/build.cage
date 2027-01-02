@@ -1,0 +1,18 @@
+#@ title Build it to the test sheet
+#@ CORE 330 50
+#@ SQL1 560 240
+#@ OFFICE 120 240
+#@ WEB 340 260
+switch CORE
+vlan 10 OFFICE
+uses CageMachines.cls
+uses CageMsSqlServer.cls
+mssql SQL1 10.0.10.30 vlan 10 port CORE:1 Windows Server 2022 with PowerShell 7.4.
+windows OFFICE 10.0.10.50 vlan 10 port CORE:2 Windows 11 with PowerShell 7.4.
+linux WEB 10.0.10.40 vlan 10 port CORE:3 Debian 12 with bash.
+#! call The stock room moves from a spreadsheet to a database. Nothing is built yet, so every check fails. That is right.
+#! call On SQL1 make a database stock with a table item (code, n), and put 500 of BOLT in it. On WEB write a script count.sh that prints how many there are.
+#! call Work from OFFICE or from WEB with sqlcmd -S 10.0.10.30 -U sa. Run the tests as often as you like. When they pass, keep what you built.
+#! check the database answers = OFFICE: sqlcmd -S 10.0.10.30 -U sa -h -1 -W -Q "select name from sys.databases" => stock
+#! check there are 500 bolts = OFFICE: sqlcmd -S 10.0.10.30 -U sa -d stock -h -1 -W -Q "select n from item where code = 'BOLT'" => 500
+#! check the script on WEB counts them = WEB: sh count.sh => 500

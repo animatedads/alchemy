@@ -1,0 +1,16 @@
+#@ title Two domain controllers
+#@ CORE 350 60
+#@ EDGE 560 150
+#@ DC1 100 260
+#@ HQPC 280 260
+#@ DC2 460 300
+#@ BRPC 660 300
+switch CORE
+vlan 10 HQ
+vlan 20 BRANCH
+router EDGE 10.0.10.1 vlan 10 port 24 10.0.20.1 vlan 20 port 23
+uses VirtualAd.cls
+dc DC1 10.0.10.5 vlan 10 port 1 shop.example admin Lab-Admin-1 site HQ
+adpc HQPC 10.0.10.50 vlan 10 port 3 shop.example site HQ dns {dc}
+dc DC2 10.0.20.5 vlan 20 port 2 shop.example site BRANCH
+adpc BRPC 10.0.20.50 vlan 20 port 4 shop.example site BRANCH dns {dc}
