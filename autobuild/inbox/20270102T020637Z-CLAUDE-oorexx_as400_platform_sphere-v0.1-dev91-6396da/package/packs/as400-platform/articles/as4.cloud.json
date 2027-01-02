@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "as4.cloud",
+ "sphere": "as400-platform",
+ "version": "0.1-dev91",
+ "title": "An IBM i ordered in the emulated IBM Cloud",
+ "section": "architecture",
+ "summary": "ibmcloud pi instance create in the lab brings up a system of this platform behind the security groups of the cloud emulator of Muse. A 5250 session reaches it through the switch.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Nothing goes to IBM; the only image is AlchemyOS4",
+  "No server is started in a new instance: on INSTANCE STRTCPSVR *TELNET",
+  "A security group knows its connections, a network ACL does not",
+  "What is refused gets no answer; seen tells the verdict",
+  "FTP needs a rule for 61001-65000 as well as for 21",
+  "The cloud emulator has to be in REXX_PATH; without it the lab says so"
+ ],
+ "procedure": [
+  "edge 192.168.10.1 1",
+  "ibmcloud pi workspace create ws1 --datacenter lon06 --group g1 --plan public",
+  "ibmcloud pi subnet create net1 --cidr-block 10.3.1.0/24 --net-type private",
+  "ibmcloud is security-group-create sg1 --vpc ws1",
+  "ibmcloud is security-group-rule-add sg1 --protocol tcp --port 23 --remote 192.168.10.0/24",
+  "ibmcloud pi instance create PROD-I --image AlchemyOS4 --subnets \"net1 10.3.1.10 sg1\"",
+  "on PROD-I STRTCPSVR *TELNET",
+  "desk PC1 192.168.10.5 2 2323 10.3.1.10 23; run"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/src/As400Cloud.cls",
+   "sha256": "bf232a8575444394fd538b520845be592b7c523dfba553d2a70fcca0106e1a12",
+   "claim": "the account, the guest and the edge"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev91/tests/test_cloud.rex",
+   "sha256": "e958708be2a69232a96dbecd7d21642993034f73ff7d0ef4476482a2d3768b58",
+   "claim": "77 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
