@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "asm.rpg107",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev109",
+ "title": "RPG: look-ahead, and columns of arrays of structures",
+ "section": "architecture",
+ "summary": "Since 0.1-dev108. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A program with look-ahead fields uses the cycle for more than one file, also when it has one: readWaiting reads the next record before the calculations, and aheadFields gives the fields.",
+  "While a record is read before its time, identify keeps its number and sets no indicator.",
+  "column puts a column with a second index into an array of the translator's own in front of the statement.",
+  "An element as the data structure of a file operation goes through a structure like it."
+ ],
+ "procedure": [
+  "marks holds the indicators of OR lines; .TG.file says which alternative fitted."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "readWaiting"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "aheadFields"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpgFree.cls",
+   "sha256": "02a50e79aff35c3fc70dc10310880315c4a5a3e23af731018cda9b59818507de",
+   "claim": "column"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/tests/test_rpg_dev107.rex",
+   "sha256": "c18872b9e7b0806b0543555fe1c465e1d1a7f9e14105a0da9fb4675f92767a54",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
