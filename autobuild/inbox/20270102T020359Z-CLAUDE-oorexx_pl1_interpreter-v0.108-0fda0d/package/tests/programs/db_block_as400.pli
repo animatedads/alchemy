@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ /*# says: does not allow both */
+ /* BLOCK and OPTIONS (p. 7-7) */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD ENV(BLOCK);
+   DECLARE R CHARACTER(6);
+   R = 'ABCDEF';
+   OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(R); CLOSE FILE(F); READ FILE(F) INTO(R) OPTIONS(POSITION(LAST));
+ END M;

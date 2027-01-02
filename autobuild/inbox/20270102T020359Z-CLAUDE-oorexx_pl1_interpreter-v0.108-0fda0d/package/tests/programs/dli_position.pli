@@ -1,0 +1,22 @@
+/*# flavour: zos */
+/*# dli: dli_position.dli */
+/* The examples of IBM's chapter on current position after calls that fail; the answers were taken from there.
+   Unique keys: behind C112. A and B twice: behind A1. B alone twice: behind B11 with all below it. >=: behind B13.
+   BDATA = 14: the keys say B11 and the position is behind B13; *U goes back to B11. */
+ POS: PROC(UP, TP, BP) OPTIONS(MAIN);
+ DCL (UP, TP, BP) POINTER, 1 PCB BASED(P), 2 DBN CHAR(8), 2 LEVEL CHAR(2), 2 STAT CHAR(2), 2 OPT CHAR(4), 2 RES FIXED BIN(31), 2 SEG CHAR(8), 2 KL FIXED BIN(31), 2 NS FIXED BIN(31), 2 KF CHAR(12), P POINTER;
+ DCL PLITDLI ENTRY EXTERNAL, (THREE INIT(3), FIVE INIT(5), SIX INIT(6)) FIXED BIN(31), IO CHAR(12) INIT('');
+ P = UP; CALL START; CALL ASK('GN', 'A       (AKEY    = A1  )', 'B       (BKEY    = B11 )'); CALL NEXT;
+ P = TP; CALL START; CALL ASK('GN', 'A       (AKEY    = A1  )', 'B       (BKEY    = B11 )'); CALL NEXT;
+ P = BP; CALL START; CALL ASK('GN', 'A       (AKEY    = A1  )', 'B       (BKEY    = B11 )'); CALL NEXT;
+ P = UP; CALL ASK('GU', 'A       (AKEY    = A1  )', 'B       (BKEY    =>B11 )'); CALL NEXT;
+ CALL ASK('GU', 'A       (AKEY    = A1  )', 'B       (BKEY    =>B11 *BDATA   = 14)'); CALL PLITDLI(SIX, 'GN  ', PCB, IO, 'A       *U ', 'B       *U ', 'C        '); CALL TELL('GN U');
+ CALL ASK('GU', 'A       (AKEY    = A1  )', 'B       (BKEY    =>B11 *BDATA   = 14)'); CALL NEXT;
+ CALL ASK('GU', 'A       *D(AKEY    = A1  )', 'B       *D(BKEY    = B12 )'); CALL NEXT;
+ CALL PLITDLI(SIX, 'ISRT', PCB, IO, 'A       (AKEY    = A1  )', 'B       (BKEY    = B12A)', 'C        '); CALL TELL('ISRT'); CALL NEXT;
+ CALL PLITDLI(THREE, 'GHN ', PCB, IO); CALL TELL('GHN'); CALL PLITDLI(THREE, 'REPL', PCB, IO); CALL TELL('REPL'); CALL PLITDLI(THREE, 'REPL', PCB, IO); CALL TELL('REPL'); CALL PLITDLI(THREE, 'DLET', PCB, IO); CALL TELL('DLET'); CALL PLITDLI(THREE, 'DLET', PCB, IO); CALL TELL('DLET');
+ START: PROC; CALL PLITDLI(SIX, 'GU  ', PCB, IO, 'A       (AKEY    = A1  )', 'B       (BKEY    = B11 )', 'C       (CKEY    = C111)'); CALL TELL('GU'); END START;
+ ASK: PROC(F, A, B); DCL (F, A, B) CHAR(*); IO = ''; CALL PLITDLI(SIX, F, PCB, IO, A, B, 'C       (CKEY    = C113)'); CALL TELL(F); END ASK;
+ NEXT: PROC; CALL PLITDLI(THREE, 'GN  ', PCB, IO); CALL TELL('GN'); END NEXT;
+ TELL: PROC(W); DCL W CHAR(*); PUT SKIP EDIT(W, '<', STAT, '>', LEVEL, ' ', SEG, '[', SUBSTR(KF, 1, KL), '] ', IO)(A(5), 9 A); END TELL;
+ END POS;

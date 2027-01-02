@@ -1,0 +1,9 @@
+/*# flavour: zos */
+ /* The same program elsewhere: TO and BY are worked out with the old value.   */
+ M: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(15);
+ I = 3;
+ DO I = 1 TO I; PUT EDIT(I)(F(3)); END;
+ PUT EDIT('|')(A);
+ DO I = 2 TO I * 3 BY I; PUT EDIT(I)(F(3)); END;
+ END M;

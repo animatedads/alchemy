@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/*# cics: cics_empty.cics */
+/*# says: the option RBA */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS READ FILE('A') INTO(X) RIDFLD(X) RBA;
+ END M;

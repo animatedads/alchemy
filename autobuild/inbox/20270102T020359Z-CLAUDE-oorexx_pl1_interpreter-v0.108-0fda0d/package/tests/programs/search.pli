@@ -1,0 +1,11 @@
+ /*# expect: REFUSE STRING_RANGE */
+ SR: PROCEDURE OPTIONS(MAIN);
+   /* SEARCH, SEARCHR and VERIFYR, built-in functions of the compilers */
+   /* after PL/I (F)                                                   */
+   DCL S CHAR(11) INIT('  AB,CD;EF ');
+   PUT SKIP LIST(SEARCH(S, ',;'), SEARCH(S, ',;', 6), SEARCH(S, 'XYZ'));
+   PUT SKIP LIST(SEARCHR(S, ',;'), SEARCHR(S, ',;', 7), SEARCHR(S, 'XYZ'));
+   PUT SKIP LIST(VERIFY(S, ' '), VERIFYR(S, ' '), VERIFYR(S, ' ', 2));
+   PUT SKIP LIST(SUBSTR(S, VERIFY(S, ' '), VERIFYR(S, ' ') - VERIFY(S, ' ') + 1));
+   PUT SKIP LIST(SEARCH(S, ',', 20));
+ END SR;

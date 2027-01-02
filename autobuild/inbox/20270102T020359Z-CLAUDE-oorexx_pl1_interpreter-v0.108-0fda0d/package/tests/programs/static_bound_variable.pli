@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* the bounds of STATIC are constants */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(2), A(N) FIXED BIN(31) STATIC; PUT LIST(DIM(A));
+ END M;

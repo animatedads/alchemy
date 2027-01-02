@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE NULL_POINTER */
+ M: PROC OPTIONS(MAIN);
+ DCL E(2) ENTRY VARIABLE INIT(S, NULLENTRY());
+ CALL E(1); CALL E(2);
+ S: PROC; PUT LIST('S'); END S;
+ END M;

@@ -1,0 +1,7 @@
+ /*# input: get_list_unclosed.sysin */
+ /* the last constant of the input is not closed: what is there is its value, and nothing stands behind it */
+ T: PROC OPTIONS(MAIN);
+ DCL A CHAR(9) VARYING, EOF BIT(1) INIT('0'B);
+ ON ENDFILE(SYSIN) EOF = '1'B;
+ DO WHILE(^EOF); GET LIST(A); IF ^EOF THEN PUT SKIP LIST(A, LENGTH(A)); ELSE PUT SKIP LIST('END'); END;
+ END T;
