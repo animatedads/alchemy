@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "asm.rpg105",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev106",
+ "title": "RPG: message queues, message subfiles, SORTA",
+ "section": "architecture",
+ "summary": "Since 0.1-dev105. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The state PMQ of the processor has a word for each message: level of the invocation, key, type, identifier, sender, old or new, data. pop takes away what belongs to an invocation that ends.",
+  "messagesFor gives the messages of a queue to screenIo, which makes the records of a message subfile of them.",
+  "movedWith says what changes places in SORTA: whole elements of the structure, or of the array that the key lies over.",
+  "innerSort writes the sort of an array inside of an element as statements."
+ ],
+ "procedure": [
+  "A procedure of an RPG program has no message queue of its own here."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev106/src/IbmMi.cls",
+   "sha256": "9d7ea24bfa7d080f27e0f28f4f70795efa1621ad15dc6726c28d7662c51ecc6f",
+   "claim": "receiveMessage"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev106/src/IbmMi.cls",
+   "sha256": "9d7ea24bfa7d080f27e0f28f4f70795efa1621ad15dc6726c28d7662c51ecc6f",
+   "claim": "messagesFor"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev106/src/IbmRpg.cls",
+   "sha256": "33d91aa9f43a857bc584c4c8874da81e751f96926b37e6d4f437e76c0fe1bac4",
+   "claim": "movedWith"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev106/src/IbmRpgFree.cls",
+   "sha256": "2b51ef6afe2e049d6c7e46c140f88f3ee980509661d7b57ff9ce6c553efb55b4",
+   "claim": "innerSort"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev106/tests/test_rpg_dev105.rex",
+   "sha256": "44b0e5c5affdcde217e9a9d6c0318db6d6087a56a27420dd049b0990ccacf059",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
