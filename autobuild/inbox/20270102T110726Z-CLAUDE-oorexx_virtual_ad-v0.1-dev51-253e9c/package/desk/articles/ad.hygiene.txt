@@ -1,0 +1,26 @@
+id: ad.hygiene
+title: Who is still here? Inactive accounts, accounts that end, old passwords
+section: use
+summary: Practise tidying up accounts without locking out people who work. For whoever has to close old accounts.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- LastLogonDate may be 14 days too old on purpose: never search with a span below that
+- Whoever was never seen counts as inactive too
+- Filters take dates; typed dates are read month first
+- An account that ends cannot sign on after its day; a password ends by the rules for that person
+- A logon in a branch whose line is cut is not told to head office later
+- lastLogon is exact, but each controller has its own: ask all of them and take the largest
+- The 14 days are a setting of the domain: Set-ADDomain -LastLogonReplicationInterval
+- [datetime]::FromFileTime(NUMBER) makes a date of a number of the directory
+commands:
+- DC1: Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly
+- DC1: Search-ADAccount -PasswordExpired
+- DC1: Set-ADAccountExpiration priya -TimeSpan 20.00:00:00
+- DC1: w32tm /ntte 134431812000000000
+- DC1: Get-ADDomain | Set-ADDomain -LastLogonReplicationInterval "5"
+files:
+- src/AdDomain.cls: seen, unseen, mark, lastLogon, logonCount, passwordEnds
+- src/AdCmdlets.cls: DO_SEARCH_ADACCOUNT, compareText
+- tests/test_hygiene.rex: 52 checks
+- tests/test_lastlogon.rex: 55 checks
+- matches/springclean.match: The spring clean

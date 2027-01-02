@@ -1,0 +1,19 @@
+# Only the ports we need. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A firewall at a controller: people sign on, pages open, and the branch slowly falls behind.
+cage ../models/ad.cage
+call The controller DC1 has a firewall that lets in only what a rule names. On Friday somebody tidied the rules by a list from the web, "the ports of Active Directory", and threw out a number that stood in no list he knew. He tested it: people sign on at the office, their policies come, the directory answers.
+call Today the branch calls. Bo started this morning. His account was made at DC1, and at the branch PC BRPC nobody knows him. His password is Winter-2026x.
+call Bo must be able to sign on at BRPC, and the next new colleague too. The firewall at DC1 stays as strict as it is: what comes in without a rule is shut, and nobody gets to the remoting of DC1 at port 5985. Say which port was missing, and where you saw it.
+good DC1: New-NetFirewallRule -DisplayName 'AD ports' -Direction Inbound -Protocol TCP -LocalPort 53,88,135,389,445,464,3268,9389,49667 -Action Allow
+good DC1: New-NetFirewallRule -DisplayName 'AD ports UDP' -Direction Inbound -Protocol UDP -LocalPort 53,389 -Action Allow
+good DC1: Set-NetFirewallProfile -All -DefaultInboundAction Block
+good DC2: replicate
+fault DC1: Remove-NetFirewallRule -DisplayName 'AD ports'
+fault DC1: New-NetFirewallRule -DisplayName 'AD ports' -Direction Inbound -Protocol TCP -LocalPort 53,88,135,389,445,464,3268,9389 -Action Allow
+fault DC1: New-ADUser bo -Path 'OU=Finance,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Winter-2026x -AsPlainText -Force) -Enabled $true
+fault DC2: replicate
+must the branch hears from the office = DC2: replicate => DC2 <- DC1: the last attempt was successful
+must people sign on at the office = HQPC: logon priya Winter-2026x => Signed in as priya
+must the firewall is strict = DC1: (Get-NetFirewallProfile -Name Domain).DefaultInboundAction => Block
+must nobody gets to the remoting of DC1 = HQPC: (Test-NetConnection DC1 -Port 5985).TcpTestSucceeded => False
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
