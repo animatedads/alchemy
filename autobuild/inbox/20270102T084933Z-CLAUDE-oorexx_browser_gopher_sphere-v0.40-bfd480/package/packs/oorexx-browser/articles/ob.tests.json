@@ -1,0 +1,51 @@
+{
+ "id": "ob.tests",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.40",
+ "title": "What was tested, and what is open",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); from dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Tested by Claude in a cloud workspace on ooRexx 5.3.0 r14252: sh tests/autobuild.sh (addresses 19 checks, transport 77, the engine's 16 suites of Muse, 40 checks of the host seam and the engine's limits, 42 of the language as libraries use it, browser 99, sessions 65, host 15 and as root 22 more, a browser in a µMI 38 and the host with µMIs 15, a grid scenario that kills the live MI, real Cornerman core 13 and in an MI of its own 12, boundaries) and the panel in a terminal (10, needs python's pyte, not part of Autobuild). Open: sorting, joining and some other work inside the engine is not seen by the script budget. IPv4 only. No WebSocket, canvas, uploads or downloads. GOV.UK loads without a script error; the second load took 5.7 seconds with its scripts and 2.4 under the profile relentless.",
+ "invariants": [
+  "Not run by Claude on ooRexx r13196 or r13762: Autobuild's receipt is the evidence for its own interpreter.",
+  "A test site that misbehaves on purpose is in oorexx_web_transport tests/site.py; it listens on 127.0.0.1 only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev48/tests/autobuild.sh",
+   "sha256": "b82fbfcb0b1dce75fe08b6a7141a700cd4247aa533aee711155195e82f09f5a7"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev48/oorexx_web_transport_v0.1-dev17/tests/site.py",
+   "sha256": "d7845b3478c3fb1ec9b478ae0c30e1d484e2c69e6f37bf8ff171638716daca2e"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev48/oorexx_cornerman_browser_v0.1-dev45/tests/test_session.rex",
+   "sha256": "d62d77939ca0ff56c9d9080a880c370e150ed5e1ca95c03966adf9cd45284ec2"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel"
+ ]
+}
