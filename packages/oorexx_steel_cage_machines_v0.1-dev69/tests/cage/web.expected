@@ -1,0 +1,226 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> 
+cage> python3 -m http.server goes on until it is stopped, and a server that holds the keyboard is not modelled; nothing was done. Start it with & at the end
+cage> [1] 4243
+cage> [1]+  Running                python3 -m http.server 8080 --directory /srv/shop > web.log 2>&1 &
+pid 4243
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+tcp   LISTEN 0      128          0.0.0.0:22       0.0.0.0:*     users:(("ssh"))
+tcp   LISTEN 0      128          0.0.0.0:53       0.0.0.0:*     users:(("systemd-resolved"))
+tcp   LISTEN 0      128          0.0.0.0:8080       0.0.0.0:*     users:(("python3"))
+{"ok":1}
+cage> <h1>Our shop</h1>
+cage> HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.11.2
+Content-type: text/html; charset=utf-8
+Content-Length: 256
+
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Directory listing for /sub/</title>
+</head>
+<body>
+<h1>Directory listing for /sub/</h1>
+<hr>
+<ul>
+<li><a href="note%20%3C1%3E.txt">note &lt;1&gt;.txt</a></li>
+</ul>
+<hr>
+</body>
+</html>
+200 application/json
+cage> HTTP/1.0 404 File not found
+Server: SimpleHTTP/0.6 Python/3.11.2
+Connection: close
+Content-Type: text/html;charset=utf-8
+Content-Length: 335
+
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+        <p>Error code: 404</p>
+        <p>Message: File not found.</p>
+        <p>Error code explanation: 404 - Nothing matches the given URI.</p>
+    </body>
+</html>
+22
+7
+curl: (22) The requested URL returned error: 404
+curl: (7) Failed to connect to WEB port 9999: Could not connect to server
+cage> 
+1
+a & b
+501
+cage> {"ok":1}
+8
+wget: its messages without -q are not modelled; nothing was done. Use wget -q
+cage> HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.11.2
+Content-type: application/json
+Content-Length: 9
+
+cage> 
+RemotePort TcpTestSucceeded
+---------- ----------------
+      8080             True
+
+cage> 200 OK {"ok":1}
+
+application/json
+cage> Response status code does not indicate success: 404 (File not found).
+No connection could be made because the target machine actively refused it. (WEB:81)
+a & b
+
+cage> <h1>Our shop</h1>
+<h1>Our shop</h1>
+7
+curl: (7) Failed to connect to WEB port 81: Could not connect to server
+cage> [2] 4244
+OSError: [Errno 98] Address already in use
+cage> 127.0.0.1 - - [no clock] "GET /api.json HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] "GET / HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] "GET /sub/ HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] "GET /api.json HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] code 404, message File not found
+10.0.10.41 - - [no clock] "GET /nope HTTP/1.1" 404 -
+10.0.10.41 - - [no clock] code 404, message File not found
+10.0.10.41 - - [no clock] "GET /nope HTTP/1.1" 404 -
+10.0.10.41 - - [no clock] "GET /sub HTTP/1.1" 301 -
+10.0.10.41 - - [no clock] "GET /sub HTTP/1.1" 301 -
+10.0.10.41 - - [no clock] "GET /sub/ HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] "GET /sub/note%20%3C1%3E.txt HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] code 501, message Unsupported method ('POST')
+10.0.10.41 - - [no clock] "POST / HTTP/1.1" 501 -
+10.0.10.41 - - [no clock] "GET /api.json HTTP/1.1" 200 -
+10.0.10.41 - - [no clock] code 404, message File not found
+10.0.10.41 - - [no clock] "GET /none HTTP/1.1" 404 -
+10.0.10.42 - - [no clock] "HEAD /api.json HTTP/1.1" 200 -
+10.0.10.50 - - [no clock] "GET /api.json HTTP/1.1" 200 -
+10.0.10.50 - - [no clock] code 404, message File not found
+10.0.10.50 - - [no clock] "GET /nope HTTP/1.1" 404 -
+10.0.10.50 - - [no clock] "GET /sub/note%20%3C1%3E.txt HTTP/1.1" 200 -
+10.0.10.50 - - [no clock] "GET / HTTP/1.1" 200 -
+10.0.10.50 - - [no clock] "GET / HTTP/1.1" 200 -
+[2]+  Exit 1                 python3 -m http.server 8080
+cage> CORE# enable
+CORE# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE(config)# ip access-list extended NOWEB
+CORE(config-std-nacl)# deny tcp any any eq 8080
+CORE(config-std-nacl)# permit ip any any
+CORE(config-std-nacl)# exit
+CORE(config)# interface GigabitEthernet0/22
+CORE(config-if)# ip access-group NOWEB in
+CORE(config-if)# end
+cage> 7
+the machine answers
+curl: (7) Failed to connect to WEB port 8080: Could not connect to server
+cage> CORE# enable
+CORE# configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+CORE(config)# interface GigabitEthernet0/22
+CORE(config-if)# no ip access-group NOWEB in
+CORE(config-if)# end
+cage> <h1>Our shop</h1>
+cage> Fault link-down injected on WEB-cable 
+cage> 7
+curl: (7) Failed to connect to WEB port 8080: Could not connect to server
+cage> All faults cleared on WEB-cable
+cage> <h1>Our shop</h1>
+cage> bash: kill: (4244) - No such process
+cage> [1]+  Running                python3 -m http.server 8080 --directory /srv/shop > web.log 2>&1 &
+cage> 
+cage> 7
+curl: (7) Failed to connect to WEB port 8080: Could not connect to server
+cage> The following NEW packages will be installed:
+  nginx iproute2 nginx-common libbpf1 libbsd0 libelf1 libmnl0 libxtables12 libcap2-bin
+0 upgraded, 9 newly installed, 0 to remove and 0 not upgraded.
+[1]+  Terminated             python3 -m http.server 8080 --directory /srv/shop > web.log 2>&1
+cage> active
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Content-Type: text/html
+Content-Length: 119
+Accept-Ranges: bytes
+Connection: keep-alive
+
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+cage> HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Content-Type: text/html
+Content-Length: 119
+Accept-Ranges: bytes
+Connection: keep-alive
+
+<!DOCTYPE html>
+<html>
+<head><title>Welcome to nginx!</title></head>
+<body>
+<h1>Welcome to nginx!</h1>
+</body>
+</html>
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx/1.22.1</center>
+</body>
+</html>
+cage> server {
+        listen 8081 default_server;
+        listen [::]:80 default_server;
+        root /srv/shop;
+        index index.html index.htm index.nginx-debian.html;
+        server_name _;
+        location / {
+                try_files $uri $uri/ =404;
+        }
+}
+cage> <h1>Shop on nginx</h1>
+cage> Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+tcp   LISTEN 0      128          0.0.0.0:22       0.0.0.0:*     users:(("ssh"))
+tcp   LISTEN 0      128          0.0.0.0:53       0.0.0.0:*     users:(("systemd-resolved"))
+tcp   LISTEN 0      128          0.0.0.0:8081       0.0.0.0:*     users:(("nginx"))
+cage> <h1>Our shop</h1>
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx/1.22.1</center>
+</body>
+</html>
+7
+curl: (7) Failed to connect to WEB port 80: Could not connect to server
+cage> WEB is off.
+cage> 7
+curl: (7) Failed to connect to WEB port 8081: Could not connect to server
+cage> WEB is on.
+cage> <h1>Our shop</h1>
+cage> 1
+failed
+bash: /etc/nginx/sites-available/default: Permission denied
+nginx: [emerg] the directive proxy_pass x is not known to this model, or wrong, in /etc/nginx/sites-enabled/default
+nginx: configuration file /etc/nginx/nginx.conf test failed
+Job for nginx.service failed because the control process exited with error code.
+See "systemctl status nginx.service" and "journalctl -xeu nginx.service" for details.
+cage> 127.0.0.1 - - [no clock] "HEAD / HTTP/1.1" 200 0 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET / HTTP/1.1" 200 119 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET /none HTTP/1.1" 404 153 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET / HTTP/1.1" 200 23 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET / HTTP/1.1" 200 18 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET /sub/ HTTP/1.1" 403 153 "-" "curl/7.88.1"
+10.0.10.41 - - [no clock] "GET / HTTP/1.1" 200 18 "-" "curl/7.88.1"
+[no clock] [emerg] the directive proxy_pass x
+cat: /var/log/nginx/access.log: Permission denied
+cage> The following packages will be REMOVED:
+  nginx
+bash: nginx: command not found
+cage> 

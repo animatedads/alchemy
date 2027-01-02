@@ -1,0 +1,43 @@
+WEB: sudo mkdir -p /srv/shop/sub; sudo chown -R admin:admin /srv/shop; cd /srv/shop; echo '<h1>Our shop</h1>' > index.html; echo 'a & b' > 'sub/note <1>.txt'; echo '{"ok":1}' > api.json; cd
+WEB: python3 -m http.server 8080 --directory /srv/shop
+WEB: python3 -m http.server 8080 --directory /srv/shop > web.log 2>&1 &
+WEB: jobs; echo "pid $!"; ss -ltn; curl -s localhost:8080/api.json
+DEV: curl http://WEB:8080/
+DEV: curl -s -i WEB:8080/sub/; curl -s -o /dev/null -w '%{http_code} %{content_type}\n' WEB:8080/api.json
+DEV: curl -i WEB:8080/nope; curl -f WEB:8080/nope; echo $?; curl WEB:9999/; echo $?
+DEV: curl -s WEB:8080/sub; echo; curl -s -L WEB:8080/sub | grep -c note; curl -s 'WEB:8080/sub/note%20%3C1%3E.txt'; curl -s -d a=b WEB:8080/ -o /dev/null -w '%{http_code}\n'
+DEV: wget -q WEB:8080/api.json; cat api.json; wget -q WEB:8080/none; echo $?; wget WEB:8080/
+MAC: curl -I http://WEB:8080/api.json
+OFFICE: Test-NetConnection WEB -Port 8080 | Select-Object RemotePort,TcpTestSucceeded
+OFFICE: $r = Invoke-WebRequest http://WEB:8080/api.json; "$($r.StatusCode) $($r.StatusDescription) $($r.Content)"; $r.Headers['Content-Type']
+OFFICE: try { iwr http://WEB:8080/nope } catch { $_.Exception.Message }; try { iwr http://WEB:81/ } catch { $_.Exception.Message }; Invoke-RestMethod 'http://WEB:8080/sub/note%20%3C1%3E.txt'
+OFFICE: curl.exe -s http://WEB:8080/; curl.exe -s -o C:\page.html http://WEB:8080/; Get-Content C:\page.html; curl.exe http://WEB:81/; $LASTEXITCODE
+WEB: python3 -m http.server 8080 &
+WEB: cat web.log
+CORE: configure terminal; ip access-list extended NOWEB; deny tcp any any eq 8080; permit ip any any; exit; interface GigabitEthernet0/22; ip access-group NOWEB in; end
+DEV: curl WEB:8080/; echo $?; ping -c 1 WEB > /dev/null && echo the machine answers
+CORE: configure terminal; interface GigabitEthernet0/22; no ip access-group NOWEB in; end
+DEV: curl WEB:8080/
+cut WEB
+DEV: curl WEB:8080/; echo $?
+mend WEB
+DEV: curl WEB:8080/
+WEB: kill $!
+WEB: jobs
+WEB: kill %1
+DEV: curl WEB:8080/; echo $?
+WEB: sudo apt-get install nginx
+WEB: systemctl is-active nginx; sudo nginx -t; curl -s -I localhost
+DEV: curl -i WEB; curl -s WEB/none
+WEB: echo '<h1>Shop on nginx</h1>' | sudo tee /var/www/html/index.html > /dev/null; sed 's/listen 80 /listen 8081 /; s#/var/www/html#/srv/shop#' /etc/nginx/sites-available/default > new.conf; sudo cp new.conf /etc/nginx/sites-available/default; grep -v '^$' new.conf
+DEV: curl WEB
+WEB: sudo systemctl reload nginx; ss -ltn
+DEV: curl WEB:8081; curl WEB:8081/sub/; curl WEB; echo $?
+power off WEB
+DEV: curl WEB:8081; echo $?
+power on WEB
+DEV: curl WEB:8081
+WEB: echo 'server { proxy_pass x; }' > /etc/nginx/sites-available/default; echo 'server { proxy_pass x; }' | sudo tee /etc/nginx/sites-available/default > /dev/null; sudo nginx -t; sudo systemctl restart nginx; echo $?; systemctl is-active nginx
+WEB: cat /var/log/nginx/access.log; sudo cat /var/log/nginx/access.log /var/log/nginx/error.log
+WEB: sudo systemctl stop nginx; sudo apt-get remove nginx; nginx -v
+quit
