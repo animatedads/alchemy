@@ -1,0 +1,39 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.trycatch",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "try, catch and finally in the virtual PowerShell: what is caught, what is not, and how it was checked",
+ "summary": "Lane virtual-ad asked in REQ-00016935 for try, catch and finally with -ErrorAction Stop, because most administration scripts for Active Directory use them. v0.1-dev16 has them. An error that ends a statement inside try goes to the first catch; $_ there is the error and $_.Exception.Message its text; finally always runs. An error that a cmdlet only reports is not caught, as in PowerShell. What is not modelled is never caught, so a script cannot hide a refusal. 12 scripts agree with what real PowerShell 7.4.6 printed. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "Parse (src/PsParse.cls, tryStmt): try { } then any number of catch [Type], [Type] { } then at most one finally { }; the statement is the Array ('try', body, catches, finally or .nil). try with neither catch nor finally is PowerShell's parse error: 'The Try statement is missing its Catch or Finally block.'",
+  "Caught: what ends a statement. A cmdlet error with -ErrorAction Stop, a failed method, cast or division by zero (PsShell~perr, condition text 'PSERR:'), and throw (condition text 'PSTHROW:'), also from a function or a loop that the try block calls. While a try block runs, PsShell~trying is above 0 and routine psStmt lets a PSERR pass upwards and does not print it.",
+  "Not caught: an error that a cmdlet only reports (PsShell~fail, no -ErrorAction Stop). try { Get-Service Nope; 'done' } catch { 'refused' } prints 'done' and the error. This is PowerShell's behaviour; a script that wants the catch must say -ErrorAction Stop.",
+  "Never caught: 'virtual PowerShell: ... is not modelled'. The refusal goes through every try block, and finally blocks on its way do not run, because nothing at all was done.",
+  "In catch, $_ is an object of type errorrecord with Message and Exception; $_.Exception.Message is the text, and \"$_\" in a string is the text. The value $_ had before comes back after the catch.",
+  "The first catch takes the error. Its types may be none, [Exception], [System.Exception] or [System.Management.Automation.RuntimeException]. Another type means a catch for one kind of error, which is not modelled and says so when an error arrives there (a try block that meets no error runs whatever its catch names).",
+  "finally runs after the block or after the catch, also when no catch is there; then the error goes on outwards, to an outer catch or to the end of the script. break, continue and return inside try or catch go out through finally.",
+  "Scopes and output collectors that the failed block opened are closed before the catch runs, so a throw from inside a function or a pipeline leaves the shell in order.",
+  "Not modelled, and said: try as a value ($r = try { ... }), trap, $Error, -ErrorVariable, $ErrorActionPreference = 'Stop'.",
+  "Check: tests/test_ps_try.rex, 22 checks. tests/fixtures/ps_try.txt has 12 scripts, each with what PowerShell 7.4.6 (pwsh -NoProfile -NonInteractive -File, on Linux) wrote to standard output, in hex; the test compares byte for byte. The other 10 use cmdlets of Windows (Get-Service, Set-Service, Get-Item on C:, the registry), which PowerShell on Linux has not: their expectations are from general knowledge, not from a run.",
+  "Decision engine unchanged by this: with the v0.1-dev16 shell files, oorexx_slam_decision v0.24 test_powershell 47 cases and test_honest 332 checks pass, and its ps_oracle agrees with real PowerShell on every case of ps_semantics.jsonl."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev71.zip",
+   "sha256": "6dba102c0880c6b4a5bde1846ffcb0388c75e8fee3f6de9ec22a0a4df96f4611"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev71/tests/fixtures/ps_try.txt",
+   "sha256": "99930322f7932a89b7771db1a4b05cfc1d1de20bb3e0ab977ea98c1ce67ffe3c"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.winpolicy",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.winmodule",
+  "steel-cage-machines.format"
+ ],
+ "version": "0.52"
+}
