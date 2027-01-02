@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "as4.limits",
+ "sphere": "as400-platform",
+ "version": "0.1-dev95",
+ "title": "A machine that somebody may break: limits of a call",
+ "section": "architecture",
+ "summary": "AS400_SECONDS and AS400_STEPS, or system~callSeconds and system~callSteps: a loop that never ends is ended with ALC0003 and the machine goes on.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Only the host sets the limits; no command does",
+  "The default is 5,000,000 instructions, which can take minutes",
+  "One SQL statement is not interrupted"
+ ],
+ "procedure": [
+  "AS400_SECONDS=5 rexx as400.rex FOLDER run \"CALL X\"",
+  "One process and one folder for each system; to throw it away, end the process and remove the folder"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev95/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "As400Run~go"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev95/tests/test_limits.rex",
+   "sha256": "367e2df30d5b6cb3735a15341842f2181a14e56ccb561c847c4d69fbdc816868",
+   "claim": "5 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
