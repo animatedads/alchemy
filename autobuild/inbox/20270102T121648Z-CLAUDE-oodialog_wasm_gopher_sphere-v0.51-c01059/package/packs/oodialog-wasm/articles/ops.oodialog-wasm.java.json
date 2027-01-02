@@ -1,0 +1,73 @@
+{
+  "kind": "article",
+  "id": "ops.oodialog-wasm.java",
+  "version": "0.51",
+  "sphere": "oodialog-wasm",
+  "title": "The Java/Swing renderer: state, tests, and how to run them",
+  "summary": "The Java/Swing renderer (oodialog-java/) draws the shared native layer oodWeb.cls with Swing, under real ooRexx with BSF4ooRexx or under ooRexxjava (rexxj). It is on main at dev34 from 2 Jan 2027; dev35 is pull request #82. Of the port's 65 own tests, 35 play to the end with the expected output on native ooRexx at dev35; 26 are only probed.",
+  "authority": "implementation-record",
+  "section": "operations",
+  "topics": [
+    "java",
+    "swing",
+    "renderer",
+    "bsf4oorexx",
+    "rexxj",
+    "tests"
+  ],
+  "facts": [
+    "Architecture: Tom Dyer. Renderer coded by ChatGPT to dev21; dev22, dev23 and the test tools by Claude (Fable 5.2), to dev25; dev26 to dev28 by Claude (Sonnet 5.6); from dev29 by Claude (Opus 5.6). Tom gave the lane to the ooDialog/WASM chat (Rasen Falcon lane oodialog_wasm) on 30 Dec 2026.",
+    "Source: oodialog-java/src/org/alchemy/oodialog/. js.cls (oodialog-java/rexx/) is the bridge the layer calls; SwingRenderer.renderCall is its entry. build.sh compiles and runs the Java gate headless; stage.sh puts the layer's dist files, js.cls and winsystm.cls into build/kit.",
+    "Java gate at dev35: 29 programs pass (25 at dev25).",
+    "dev22: a date-time picker's range may be given as dates without times; a tool bar, status bar or rebar may be created with its style where the rectangle would be.",
+    "dev23: clipboard(op, text) for winsystm.cls's WindowsClipboard (get, set, empty, has); an edit control's WM_COPY, WM_CUT and WM_PASTE use that one clipboard; a scroll bar control's keys send their code and then SB_ENDSCROLL also at the range's ends.",
+    "dev24: a child dialog's root is named ood-child, for tests.",
+    "dev25: connectNotifyEvent's notifications are produced (NM_CLICK, NM_DBLCLK, NM_RCLICK, NM_SETFOCUS, NM_KILLFOCUS, NM_RETURN); a static text with NOTIFY sends its click; childWindowFromPoint outside the dialog answers 0; a message box closed by the disposal of its owner is shown again without an owner (before: answered as chosen, about 1 run in 10 of t02_timed; 30 of 30 after).",
+    "dev26 to dev34 in short: static texts wrap; the tests run as en_US whatever the machine's country; the background picture; a deadlock of the AWT's start mended; sound (faulty in dev32, one mixer on one line from dev33); MULTI and EXTSEL lists; a vertical track bar the right way up; FOCUSNEVER.",
+    "dev35: a track bar's tick marks are counted as Microsoft documents them: 0 with NOTICKS, a frequency only with AUTOTICKS, and TBM_CLEARTICS leaves the first and last mark. Ruled by lane clarify, REQ-00019193. From Microsoft's documentation and Wine, not measured on Windows.",
+    "The port's 65 tests on Java at dev35, native ooRexx 5.3 with BSF4ooRexx, 2 Jan 2027: 35 play to the end with the expected output; 26 of 26 probed tests show a window and end when it is closed; 2 stop at a step the player does not know (t31_kdeimages, t35_imagelists); 2 have no expected output (t02_timed, t44_gdibatch). t61_sound passes only where there is a sound device or a null sink.",
+    "On rexxj the last full run was at dev25 (21 passes, the same as native then). dev29 and later have not been run on rexxj.",
+    "A probe is not a pass. A test that stops at an unknown step is counted as nothing.",
+    "Not tested: Windows, macOS, a physical display, a real mouse, a real sound card.",
+    "ooRexxjava (JosepMariaBlasco/ooRexxjava 4486d8d) builds with its own build.sh; on 30 Dec 2026 that script read patches/SHA256SUMS, which was not in the repository; an empty file let it build."
+  ],
+  "procedure": [
+    "Build and gate: sh oodialog-java/build.sh, then sh oodialog-java/stage.sh.",
+    "Run the port's tests: read oodialog-wasm/tools/oodjava/README.md; set the paths with bsfenv.sh; then sh oodjsuite.sh OUT.tsv [tests]. OODJ_REXX names the interpreter (rexx or rexxj).",
+    "Never call a method named start on a BSF proxy with the twiddle: Object's own START runs (error 88.901). Use proxy~bsf.invoke('start')."
+  ],
+  "invariants": [
+    "The renderer holds no ooDialog rule the layer could hold: a fault of upstream's classes is patched in the layer, for every renderer.",
+    "The player (OodJavaPlayer) uses Swing's component tree only, and no class of the renderer.",
+    "Step dialects are the Qt6 runner's (oodialog-qt6/tests/steps/NAME.qt.steps) and Windows file names are its WindowsNames.cls: called, not copied."
+  ],
+  "provenance": [
+    {
+      "artifact": "oodialog-wasm-a31cb47.zip",
+      "sha256": "1acf002a99068226cb5d6c0d84cbe83ed05856475ddafe60ebc7a07e2599ba86",
+      "member": "oodialog-wasm/tools/oodjava/README.md",
+      "line_start": 24,
+      "line_end": 45,
+      "claim": "The dev23 counts on native ooRexx and on rexxj, and what the runner does.",
+      "note": "git archive of animatedads/oorexx commit a31cb47 (branch oodialog-wasm)"
+    },
+    {
+      "artifact": "oodialog-wasm-a31cb47.zip",
+      "sha256": "1acf002a99068226cb5d6c0d84cbe83ed05856475ddafe60ebc7a07e2599ba86",
+      "member": "oodialog-java/README.md",
+      "line_start": 8,
+      "line_end": 43,
+      "claim": "The tick marks: old and new numbers and their source; the counts of the port's tests.",
+      "note": "git archive of animatedads/oorexx commit a31cb47 (branch oodialog-wasm)"
+    },
+    {
+      "artifact": "oodialog-wasm-a31cb47.zip",
+      "sha256": "1acf002a99068226cb5d6c0d84cbe83ed05856475ddafe60ebc7a07e2599ba86",
+      "member": "oodialog-java/README.md",
+      "line_start": 146,
+      "line_end": 161,
+      "claim": "The four dev25 faults and their fixes.",
+      "note": "git archive of animatedads/oorexx commit a31cb47 (branch oodialog-wasm)"
+    }
+  ]
+}
