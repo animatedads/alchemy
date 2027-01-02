@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.verdicts",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "orphan-finder",
+ "title": "What the findings mean",
+ "version": "0.1",
+ "summary": "A finding is a whole routine that never ran, or the outermost part of a running routine that never did. Each has one word, the lines, a reason, and the text of the condition with the values that its variables held. The words separate what no input can reach from what these inputs did not reach. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "ORPHAN: nothing refers to it. ISLAND: only code that nothing comes to refers to it.",
+  "HELD: only its address is taken. NOT_CALLED: a live call that no run came to. ENTRY_UNUSED: an entry for others.",
+  "GUARD_SHUT: the condition was asked and always answered the same. SHUT: it has no variable. NOT_ASKED: never asked.",
+  "BEHIND_JUMP: behind a statement that always leaves, with no label. STOPPED_BEFORE: every run ended or left before it.",
+  "Only ORPHAN, ISLAND, SHUT and BEHIND_JUMP speak of all inputs; the others speak of the runs that were given."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanCore.cls",
+   "sha256": "e3cf8c8d9a73da201da7f7e5646c240183ebbac95576d489763d8abc3b3c07e4"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/README.md",
+   "sha256": "20600a6a0549b19827557d63cdb785937c444123bfabb76ca966ebe3dcc1d96c"
+  }
+ ],
+ "related": [
+  "orphan-finder.start",
+  "orphan-finder.bench"
+ ]
+}

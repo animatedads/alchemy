@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "orphan-finder",
+ "title": "Limits",
+ "version": "0.1",
+ "summary": "Version 0.1-dev1 reads C and PL/I, one source at a time, and its unit is the statement. Where it cannot know, it leans towards not calling something an orphan. This article says what it leaves out, so that a clean report is not taken for more than it is. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "The second half of a && b and the sides of ?: are not reported.",
+  "C: statements inside ({ .. }) are not counted.",
+  "PL/I: ENTRY statements, %INCLUDE members and the flavours MVS, AS/400 and z/OS cannot be given yet.",
+  "An entry that only another source uses looks unused; name it with --entry.",
+  "The bench cannot open a WHEN of SELECT(expression) or a DO loop without WHILE."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/README.md",
+   "sha256": "20600a6a0549b19827557d63cdb785937c444123bfabb76ca966ebe3dcc1d96c"
+  }
+ ],
+ "related": [
+  "orphan-finder.adapter",
+  "orphan-finder.bench"
+ ]
+}

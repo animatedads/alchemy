@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "orphan-finder",
+ "title": "How to run it",
+ "version": "0.1",
+ "summary": "oorexx_orphan_finder finds the code of a C or PL/I module that never runs, says why, and can make it run to see what it does. It watches the Rexxmas interpreters through subclasses and does not change them. Several runs are added together, so code is reported only when no run came to it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "Put src and the src folders of the C and PL/I interpreters on REXX_PATH.",
+  "rexx bin/orphan.rex FILE --input A --input B --bench",
+  "--driver FILE puts a test driver behind a module without a main program; the driver is not reported.",
+  "--entry \"NAME NAME\" names the routines that others call from outside.",
+  "Exit 0: everything ran. 1: something did not. 2: a wrong call or a source that is not taken."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/bin/orphan.rex",
+   "sha256": "c97fb54a1b3f25e61e7e4dda0ad1810bef988c516062fd0d4f2b8a8359a25381"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/README.md",
+   "sha256": "20600a6a0549b19827557d63cdb785937c444123bfabb76ca966ebe3dcc1d96c"
+  }
+ ],
+ "related": [
+  "orphan-finder.verdicts",
+  "orphan-finder.bench"
+ ]
+}
