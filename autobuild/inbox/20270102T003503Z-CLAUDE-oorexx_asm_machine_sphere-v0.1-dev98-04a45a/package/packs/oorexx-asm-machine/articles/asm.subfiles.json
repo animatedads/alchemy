@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "asm.subfiles",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev98",
+ "title": "Subfiles of a display file",
+ "section": "start",
+ "summary": "Since 0.1-dev35, for RPG III and RPG IV, by the contract with the screen designer (REQ-00015875 on Rasen Falcon). The records of a subfile are kept by the job, so the tape takes them back and a frozen machine holds them. The pages that are shown are the workstation's.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "DDS: SFL on the subfile record; SFLCTL(record), SFLSIZ(n), SFLPAG(n) on the control format; SFLCLR SFLINZ SFLDSP SFLDSPCTL SFLEND SFLNXTCHG with conditions in columns 8 to 16; keys PAGEUP(ii) PAGEDOWN(ii) ROLLUP(ii) ROLLDOWN(ii)",
+  "The file: SFILE(record:field) in RPG IV; in RPG III a continuation line, K in column 53, SFILE in 54 to 59, the record in 60 to 67, the field in 47 to 52",
+  "Operations on the subfile record: WRITE, CHAIN with the number in factor 1, UPDATE of the record read last, READC for the next changed record, lowest number first; %EOF and %FOUND in RPG IV, for subfile records only",
+  "Status, from IBM's ILE RPG Reference: a number that is there already is 01021, an error; a full subfile is 00013 and no error: the indicator in 75 and 76 and %EOF say it",
+  "A subfile whose SFLSIZ is its SFLPAG is full behind its size; another one grows, up to 9999",
+  "SFLCLR and SFLINZ are done when the control format is written and their condition holds, before the workstation is asked; SFLNXTCHG makes a written or updated record a changed one",
+  "exchange for a control format gets out[SUBFILE]: number -> directory of the record: field name -> text, IN01 to IN99 -> 1 for the indicators on when it was written",
+  "The answer can hold CHANGED: number -> directory of the typed input fields; AID can be PAGEUP or PAGEDOWN; a CA key brings no data and no changed records",
+  "Machine Interface: MIFILEIO with SFLWRITE SFLCHAIN SFLUPDATE SFLREADC; the number stands behind the name of the format in 4 bytes binary; state keys SFL file/record and SFL file/record n",
+  "Without a workstation: a line for each record behind the line of the control format; an answer names a typed field with its record: ENTER; 2:QTY=5",
+  "Refused by name: SFLDROP SFLFOLD SFLLIN SFLMSG SFLMSGRCD SFLROLVAL SFLSCROLL, a size that is a field, a number below 1 or above 9999",
+  "No line of a real IBM i tests this"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/picks.rpgle --stdin < examples/picks.in",
+  "machine~environment~workstation = object with exchange(file, format, operation, out)",
+  "rexx tests/test_subfile.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/src/IbmDds.cls",
+   "sha256": "7ebaa919cc98b2fcc7d43236b0e8f6017fcd2bcca2f3d7eebcbd29bae10712a1",
+   "claim": "DdsDisplay and DdsFormat: kind, subfile, size, page, options"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/src/IbmMi.cls",
+   "sha256": "b8379ce6cca0ea50b1838afd66adb40cee94f24c1aba65da74cbe3b97e3dd7e6",
+   "claim": "MiCpu: screenIo, subfileIo, holds; MiJob: scripted"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/src/IbmRpg.cls",
+   "sha256": "e4a2e23eb9efa2a6d85a900984c55739eed65a836278c74f20026c4513616745",
+   "claim": "RpgTranslator: subfile, subfileOf3, screenAreas"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/tests/test_subfile.rex",
+   "sha256": "78478feae0ed29448dc48d75b8459f2948fcdf472552e930df646cee8fbb54e2",
+   "claim": "38 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/examples/picks.rpgle",
+   "sha256": "d1c14a22085afc33b76bf37b22fae169d5c9da091748cea7ab75e55436fb9f0f",
+   "claim": "a list that is typed into"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "asm.ppcvectorquick",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev98",
+ "title": "ppc64: the vector instructions on the short way of the chip",
+ "section": "architecture",
+ "summary": "Since 0.1-dev72. Code: Claude (Fable 5.2), lane rexxmas-asm.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "LVX, STVX (LVXL, STVXL) on a page of plain memory, LVSL, LVSR, and every vector instruction on registers alone go the short way of the chip, inside a burst of a sprint too.",
+  "A register instruction is taken when every byte of its registers is known. With a byte that is not known it takes the general way, which is unchanged.",
+  "Worked out on the whole register at once: logic, VSEL, splats, merges, VSLDOI, packs modulo, VPERM (one TRANSLATE), additions and subtractions modulo (one addition without the top bits, which are put back after it).",
+  "Since 0.1-dev74 also worked out there: minimum, maximum and a compare without a dot (the elements as strings of bytes), the averages (one subtraction on the whole register), and a shift or rotate of every element by the same count; with counts that differ, a loop of its own. They cost one to two logic instructions (0.1-dev73: five). Since 0.1-dev75 the additions and subtractions that saturate too (the sum modulo, then the elements that left the range set to its end; SAT is written behind the register): about 48 millionths of a second, 135 before. Since 0.1-dev77 the packs that saturate and the sums across a register too (33 to 39 millionths of a second; 87 to 207 before). The multiplies, the multiply-sums, the pixel forms and a compare with a dot call the method of the general way from inside the burst.",
+  "Not on it: VSL, VSR, MFVSCR, MTVSCR, the loads and stores of one element, a splat that names no element.",
+  "The events are those of the general way, in its order: PC, the register, its marks; for a store the 16 bytes and their marks.",
+  "Measured in lane rexxmas-asm, a program of vector loops (clang -O2, 152,121 instructions): sprint 5.3 s on 0.1-dev71, 2.6 s on 0.1-dev72, the same text. A program with few vector instructions does not change.",
+  "Checked: the 699 recorded answers of QEMU on both ways; the witness against QEMU on both ways (GENERAL=1 for the general way); the events of both ways step by step over 20,435 instructions."
+ ],
+ "procedure": [
+  "Nothing to do: machine~sprint and machine~run use it.",
+  "Set cpu~shortWay = .false to compare with the general way.",
+  "For speed keep the bytes of vector registers known: a register loaded from memory that nobody wrote takes the general way in every instruction that reads it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/src/Ppc64Vector.cls",
+   "sha256": "0b5cdbe2d43666bcd3a8b87dc5da5923d7032cf80dd4669e61a6ec33b1d22e87",
+   "claim": "vectorPlan, vectorFast"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/src/Ppc64.cls",
+   "sha256": "61f4bcf6c4a074c2c48b2099511dd8435d37cad7c911c19684841d308cfd0918",
+   "claim": "quick, kinds 31 to 34"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/tests/test_ppc_quick.rex",
+   "sha256": "600b40059aff65b9808c150ae69303520277e5bf67cc46259c4dbccf8726c595",
+   "claim": "the events of both ways"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/tests/test_vector.rex",
+   "sha256": "4b68c1be57bc5d0882306a60315b2deeb3489087efbadbf5147bc36f7a3380cf",
+   "claim": "QEMU's answers on both ways"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/tests/witness/vector_ppc.py",
+   "sha256": "62078c7042c05bd520dbde14d7b53c1ed85a4fd86f17794332c56ac0323b2f8d",
+   "claim": "the witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev98/tests/witness/pase_saturate.c",
+   "sha256": "9ffa108a454126d93cf903c138439fc958988b0a3c249bfec8bb37363650ef02",
+   "claim": "a C program with the saturating instructions"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
