@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "asm.commander",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev103",
+ "title": "Commands of the host: machine~environment~commander",
+ "section": "start",
+ "summary": "Since 0.1-dev37, asked for by the AS/400 platform (REQ-00015967 on Rasen Falcon). A command that this machine does not model can go to the host, as a screen goes to the workstation.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "machine~environment~commander = object with command(text); it answers a directory, or .nil when all went well",
+  "ID: empty, or the identifier of an escape message, with TEXT and DATA; the message is sent to the program that ran the command, so MONMSG works",
+  "VALUES: a directory, parameter -> text, for a command that gives something back",
+  "QCMDEXC gives every command but CRTPF, DLTF, CHKOBJ and CHGJOB to the commander, from any language; without a commander it is refused by name",
+  "CL: the line /* HOSTCMD */ anywhere in the source file is the switch; then a command that the translator does not know becomes a call of QCMDEXC, with the values of the variables filled in",
+  "A parameter that is one variable alone, as RTNVAR(&X), can get a value back: the program asks MICMDVAL for it and puts it into the variable as CHGVAR would",
+  "A character variable longer than 10 that is a parameter alone goes in apostrophes; this rule is the translator's own",
+  "The values of the last command are state of the job (CMDVALUES); what the host itself did is not taken back by a step back",
+  "The record state FILES, DBS, DBn and DBn.r, which the AS/400 platform uses, is unchanged"
+ ],
+ "procedure": [
+  "m~environment~commander=host",
+  "/* HOSTCMD */ in a CL source",
+  "rexx tests/test_commander.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/src/IbmMi.cls",
+   "sha256": "78a6c4de187330ff337400657e589eb10b217716151d7c432f6170b550056264",
+   "claim": "MiCpu: runCommand, hostCommand, commandValue; MiJob: the attribute commander"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/src/IbmCl.cls",
+   "sha256": "fe26474efad79a215da6e7de21ca8b9e3246b2bf2521f9634530daefb4dbae4a",
+   "claim": "ClTranslator: handedOn, handOn"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/src/IbmLanguages.cls",
+   "sha256": "31b34ed1025dfdf3042b8c3c9f288c3a2d2dd4cc7598c86d93f2432da39124f0",
+   "claim": "the line HOSTCMD"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/tests/test_commander.rex",
+   "sha256": "cefdb945336d79adca0d331bcfa30634811bef328d8d939797e6d8422e242f58",
+   "claim": "13 checks with a stand-in for the host"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

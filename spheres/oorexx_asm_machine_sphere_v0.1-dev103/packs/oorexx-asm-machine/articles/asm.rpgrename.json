@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "asm.rpgrename",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev103",
+ "title": "RPG IV: RENAME of a record format",
+ "section": "architecture",
+ "summary": "Since 0.1-dev80. Code: Claude (Sonnet 5.6). Source: IBM i ILE RPG Reference, RENAME(Ext_format:Int_format).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "RENAME(format:name) on an externally described disk file, in DCL-F and in fixed form: the record format has the new name in the program and the old one is not known.",
+  "Refused by name: a name that is not the format of the file, a new name that the program has already or that is the file's name, RENAME for a display file or a program-described file, a second RENAME of one file."
+ ],
+ "procedure": [
+  "Use it when the format name equals a file name, or two files share a format name."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/src/IbmRpg.cls",
+   "sha256": "420d1290149264a3b83456c47f9b7ae9cdc07f9dc52aa0a75504f23f885347a3",
+   "claim": "file3, fileSpec"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/src/IbmRpgFree.cls",
+   "sha256": "73b7edb1ddaf25de9fba8bd5d3ee72230ba37d4d29d9e99f98c71612205d85b7",
+   "claim": "DCL-F"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev103/tests/test_rpg_rename.rex",
+   "sha256": "631e9b408ac2f33309b064b2a979da6e32b03b89fd55cd8b1de154ae48f89c27",
+   "claim": "6 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
