@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "as4.text",
+ "sphere": "as400-platform",
+ "version": "0.1-dev89",
+ "title": "DB2 Text Extender",
+ "section": "architecture",
+ "summary": "The library QDB2TX and CONTAINS, RANK, NO_OF_MATCHES in RUNSQL: a search for mouse finds the text that says mice.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The search is oorexx_text_extender, used as it is; it is loaded when it is first needed",
+  "The order is IBM's: TXICRT, TXSTART, ENABLE SERVER FOR DB2TEXT, ENABLE TEXT COLUMN",
+  "A handle is a name and no column; in a text function it stands for its text column",
+  "Each table has an index of its own, also when two libraries have the same names",
+  "Indexes are in memory and made again at the first search after a start",
+  "UPDATEFREQ is kept and nothing runs by it: a changed row is answered from what it says now"
+ ],
+ "procedure": [
+  "CALL QDB2TX/TXICRT",
+  "CALL QDB2TX/TXSTART",
+  "CALL PGM(QDB2TX/DB2TX) PARM('ENABLE SERVER FOR DB2TEXT')",
+  "CALL QDB2TX/TXSAMPLE",
+  "RUNSQL SQL('SELECT SUBJECT FROM DB2TX.SAMPLE WHERE CONTAINS(COMMENTHANDLE, ''\"mouse\"'') = 1')"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/src/As400Text.cls",
+   "sha256": "2d8cf4b5e547db3c6e1c516c5d3fa759233e1a308e72a4b53c41044f394cb0da",
+   "claim": "programs, state, functions"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/src/As400Database.cls",
+   "sha256": "9f00ed3e26e6001d46e57999d8366ecefca0ecc6c2d972449c06fb93837028d1",
+   "claim": "As400SqlStatement~withHandles"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/tests/test_text.rex",
+   "sha256": "9254518751afbe7ec572a000ced23d63d57965445f6f638a5dc74f162ae92d92",
+   "claim": "92 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

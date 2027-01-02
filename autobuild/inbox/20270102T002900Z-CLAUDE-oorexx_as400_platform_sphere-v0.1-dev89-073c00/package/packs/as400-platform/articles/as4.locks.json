@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "as4.locks",
+ "sphere": "as400-platform",
+ "version": "0.1-dev89",
+ "title": "Locks: objects and records",
+ "section": "architecture",
+ "summary": "As400Locks: ALCOBJ, DLCOBJ, WRKOBJLCK, DSPRCDLCK. A program holds itself and its files while it runs or waits; commands need a state for their moment. A record is locked while the program that read it for update waits at its screen. What it wrote is there for others at each screen.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Which states go together is IBM's documented table; a job is never in its own way",
+  "ALCOBJ takes all or none",
+  "Which record is locked comes from the control block of the emulator's open file (64 bytes: 26 open, 27 the record, 37 E4 for update)",
+  "SQL that would change a locked record changes nothing",
+  "Nothing waits: what is in use is refused at once, by CPF3202, CPF1002 or CPF5027, with the job that has it",
+  "A new command that changes or deletes an object asks locks~need(job, object, state) first",
+  "Records go to the database whenever a program stops at a screen or a data queue, and it reads again only the files that somebody changed (changesOf); up to dev33 they went there at the end of the program",
+  "A job is EBCDIC: CHGJOB CCSID(1208) is refused; a field may have CCSID(1208)"
+ ],
+ "procedure": [
+  "ALCOBJ OBJ((NEXT *DTAARA *EXCLRD) (STOCK *FILE *SHRNUP))",
+  "WRKOBJLCK OBJ(STOCK) OBJTYPE(*FILE)",
+  "DSPRCDLCK FILE(STOCK)",
+  "ENDJOB JOB(000004/QSECOFR/DSP01)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/src/As400Locks.cls",
+   "sha256": "550b910f30da740780b3bf58d5a00a16686de9f859bec5b545e22a2566bceff8",
+   "claim": "locks and their commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/src/As400Emulator.cls",
+   "sha256": "d03cca4e6218572e70f0f11d2f032650ac452ee7ac71d411c9eb1a46fc73ff50",
+   "claim": "open, hasRecords"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev89/tests/test_locks.rex",
+   "sha256": "d2622ac6744be4f3a1d53e6ab1870481b2f3ac2a17f28ec95f0cbdb9cd6dc766",
+   "claim": "105 checks; 9 of them fail on dev33"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
