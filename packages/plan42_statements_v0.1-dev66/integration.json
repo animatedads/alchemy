@@ -1,0 +1,32 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "plan42_statements",
+    "version": "0.1-dev66",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "PLAN42_STATEMENTS_HOME": "${PACKAGE_ROOT}",
+      "ESTATE_PACKAGES": "${REPO_ROOT}/packages"
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "plan42-statements-all",
+      "argv": [
+        "rexx",
+        "tests/test_statements.rex"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/plan42_statements_v0.1-dev66"
+    }
+  }
+}
