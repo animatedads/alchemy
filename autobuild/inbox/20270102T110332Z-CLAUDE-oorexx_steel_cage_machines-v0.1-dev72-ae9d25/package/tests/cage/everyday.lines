@@ -1,0 +1,17 @@
+WEB: sha256sum /etc/hostname; sha1sum /etc/hostname; history; history 1; clear; tty; getent hosts dev; getent hosts nosuch; echo $?; ip -br a; sudo poweroff
+WEB: tree; sudo apt-get install -y tree jq | tail -1; mkdir -p a/b a/c; echo x > a/b/f; ln -s b a/l; touch a/.h; tree; tree -a -L 1 a; tree -d a; tree /root nosuch; jq .
+WEB: python3 -m http.server 8080 > /dev/null 2>&1 &
+WEB: reboot; sudo reboot
+WEB: jobs; ps; curl -s localhost:8080; echo $?; whoami; pwd
+DEV: ssh web
+DEV: sudo -i
+DEV: reboot
+DEV: hostname; whoami; pwd
+OFFICE: Test-Connection web -Count 2; Test-Connection web -Quiet; Test-Connection web -TcpPort 22; Test-Connection web -TcpPort 99; Test-Connection nosuch -Count 1; Test-Connection nosuch -Quiet
+OFFICE: $r = Test-Connection web -Count 1; $r.Status; "$($r.Address) $($r.Latency)"; Test-Connection web, dev -Count 1; Test-Connection localhost -Count 1 | Select-Object Ping, Status; Test-Connection -ComputerName web -Count 1 -Quiet
+cut WEB
+OFFICE: Test-Connection web -Count 1; Test-Connection web -Count 1 -Quiet; if (Test-Connection web -Quiet -Count 1) { 'up' } else { 'down' }
+mend WEB
+WEB: cd /tmp; echo x > y; sudo reboot
+WEB: pwd; whoami; ls /tmp
+quit

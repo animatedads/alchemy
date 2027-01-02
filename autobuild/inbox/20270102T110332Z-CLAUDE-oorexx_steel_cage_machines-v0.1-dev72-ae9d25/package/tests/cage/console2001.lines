@@ -1,0 +1,8 @@
+DEV: curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://PROD:2001/login; curl -s http://PROD:2001/login | grep -c 'type="password"'
+DEV: curl -s -i http://PROD:2001/ | grep '^HTTP\|^Loc'
+PROD: ENDTCPSVR SERVER(*HTTP) HTTPSVR(*ADMIN)
+DEV: curl http://PROD:2001/login; echo $?
+power off PROD
+power on PROD
+DEV: curl -s -o /dev/null -w '%{http_code}\n' http://PROD:2001/login
+quit
