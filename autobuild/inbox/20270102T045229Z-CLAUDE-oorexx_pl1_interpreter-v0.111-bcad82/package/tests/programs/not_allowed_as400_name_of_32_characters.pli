@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/* name of 32 characters: accepted without a word up to v0.94 */
+ M: PROCEDURE OPTIONS(MAIN);
+ DECLARE A2345678901234567890123456789012 FIXED BINARY(15); PUT SKIP EDIT('x')(A);
+ END M;

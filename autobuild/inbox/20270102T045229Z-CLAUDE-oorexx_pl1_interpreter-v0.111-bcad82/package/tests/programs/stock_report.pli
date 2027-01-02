@@ -1,0 +1,49 @@
+ /*# input: stock_report.txt */
+ INV: PROCEDURE OPTIONS(MAIN);
+   /* a whole small program of the old kind: records read with GET EDIT   */
+   /* into a table of structures, sorted, printed with pictures under a   */
+   /* page heading from ON ENDPAGE, and totalled                          */
+   DCL 1 ITEM(20),
+         2 CODE   CHAR(5),
+         2 DESC   CHAR(12),
+         2 QTY    FIXED DEC(5),
+         2 PRICE  FIXED DEC(7,2);
+   DCL 1 TOTALS, 2 LINES FIXED BIN(15) INIT(0), 2 VALUE FIXED DEC(11,2) INIT(0);
+   DCL (N, I, J) FIXED BIN(15) INIT(0);
+   DCL EOF BIT(1) INIT('0'B);
+   DCL LINEVAL FIXED DEC(11,2);
+   DCL HEAD CHAR(40) VAR INIT('STOCK REPORT');
+   DCL PAGENUM FIXED BIN(15) INIT(0);
+   DCL 1 TEMP LIKE ITEM;
+   ON ENDFILE(SYSIN) EOF = '1'B;
+   ON ENDPAGE(SYSPRINT) BEGIN;
+     PAGENUM = PAGENUM + 1;
+     PUT PAGE EDIT(HEAD, 'PAGE', PAGENUM)(A, COL(30), A, F(3));
+     PUT SKIP(2);
+   END;
+   SIGNAL ENDPAGE(SYSPRINT);
+   GET EDIT(ITEM.CODE(1), ITEM.DESC(1), ITEM.QTY(1), ITEM.PRICE(1))(A(5), X(1), A(12), F(5), F(8,2));
+   DO WHILE(^EOF);
+     N = N + 1;
+     IF N < 20 THEN
+       GET SKIP EDIT(ITEM.CODE(N+1), ITEM.DESC(N+1), ITEM.QTY(N+1), ITEM.PRICE(N+1))(A(5), X(1), A(12), F(5), F(8,2));
+   END;
+   /* bubble sort by code */
+   DO I = 1 TO N - 1;
+     DO J = 1 TO N - I;
+       IF ITEM.CODE(J) > ITEM.CODE(J+1) THEN DO;
+         TEMP = ITEM(J); ITEM(J) = ITEM(J+1); ITEM(J+1) = TEMP;
+       END;
+     END;
+   END;
+   DO I = 1 TO N;
+     LINEVAL = ITEM.QTY(I) * ITEM.PRICE(I);
+     VALUE = VALUE + LINEVAL;
+     LINES = LINES + 1;
+     PUT SKIP EDIT(ITEM.CODE(I), ITEM.DESC(I), ITEM.QTY(I), ITEM.PRICE(I), LINEVAL)
+                  (A(6), A(13), F(6), P'ZZ,ZZ9V.99', X(2), P'Z,ZZZ,ZZ9V.99');
+     IF ITEM.QTY(I) = 0 THEN PUT EDIT(' ** OUT OF STOCK')(A);
+   END;
+   PUT SKIP(2) EDIT('ITEMS', LINES, 'TOTAL VALUE', VALUE)(A, F(4), X(3), A, P'$$$,$$$,$$9V.99');
+   PUT SKIP LIST('AVERAGE', ROUND(VALUE / LINES, 2), 'LARGEST QTY', MAX(ITEM.QTY(1), ITEM.QTY(2), ITEM.QTY(3)));
+ END INV;

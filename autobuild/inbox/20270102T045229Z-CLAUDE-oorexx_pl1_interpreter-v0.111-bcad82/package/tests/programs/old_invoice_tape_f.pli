@@ -1,0 +1,38 @@
+ /*# flavour: f */
+ /*# dd: TAPE=old_invoice_tape.txt */
+ INVOICE: PROC OPTIONS (MAIN);
+ DCL TAPE FILE RECORD INPUT ENV (V (84)), P POINTER, EOF BIT (1) INIT ('0'B),
+     TYPE CHAR (1) BASED (P),
+     1 H BASED (P), 2 T CHAR (1), 2 INVNO PIC '(5)9', 2 CUST CHAR (10), 2 DATE, 3 (YY, MM, DD) PIC '99',
+     1 L BASED (P), 2 T CHAR (1), 2 QTY PIC '999', 2 ITEM CHAR (12), 2 PRICE PIC '(4)9V9T',
+     1 T BASED (P), 2 T CHAR (1), 2 CNT PIC '99', 2 AMT PIC '(6)9V9T',
+     MONTHS (12) CHAR (3) INIT ('JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'),
+     (LINE_AMT, SUB, VAT) FIXED DEC (9,2), N FIXED BIN,
+     1 OLD, 2 OI PIC '9I', 2 OR PIC '9R', 2 OT PIC 'S99', OLDC CHAR (7) DEFINED OLD;
+ ON ENDFILE (TAPE) EOF = '1'B;
+ READ FILE (TAPE) SET (P);
+ DO WHILE (¬EOF);
+    IF TYPE = 'H' THEN DO;
+       PUT SKIP (2) EDIT ('INVOICE', INVNO, CUST, DD, MONTHS (MM), 1900 + YY)
+          (A, X (1), P'ZZZZ9', X (3), A (10), X (2), P'Z9', X (1), A, F (5));
+       SUB = 0;  N = 0;
+       END;
+    ELSE IF TYPE = 'L' THEN DO;
+       LINE_AMT = QTY * PRICE;  SUB = SUB + LINE_AMT;  N = N + 1;
+       PUT SKIP EDIT (N, QTY, ITEM, PRICE, LINE_AMT)
+          (F (3), P'BZZ9', X (1), A, P'---9V.99', X (1), P'$$,$$9V.99CR');
+       END;
+    ELSE DO;
+       VAT = SUB * 0.08 + 0.005;
+       PUT SKIP EDIT ('SUBTOTAL', SUB, 'VAT 8%', VAT, 'DUE', SUB + VAT)
+          (3 (COLUMN (13), A (9), COLUMN (29), P'$$,$$9V.99CR', SKIP));
+       IF CNT ¬= N | AMT ¬= SUB THEN
+          PUT EDIT ('*** TAPE SAYS', CNT, AMT, 'DIFFERENCE', AMT - SUB) (A, F (3), F (9,2), X (1), A, F (6,2));
+       END;
+    READ FILE (TAPE) SET (P);
+    END;
+ OI = 25;  OR = -31;  OT = -7;
+ PUT SKIP (2) LIST (OLDC, OI, OR + 1, OT);
+ OLDC = '4{5N+09';
+ PUT SKIP EDIT (OI, OR, OT, OI + OR + OT) (4 F (5));
+ END INVOICE;

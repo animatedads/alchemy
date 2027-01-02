@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE PADDING_WRITTEN */
+ /* a store whose last byte alone falls into padding */
+ P: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 N FIXED BIN(31) INIT(0), 2 C CHAR(1) INIT('c'), 2 M FIXED BIN(31) INIT(0), V CHAR(6) BASED(ADDR(S));
+ V = 'NNNN' || 'x' || '00'X; PUT LIST(C); V = 'NNNNy!'; PUT LIST(C);
+ END P;

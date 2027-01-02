@@ -1,0 +1,12 @@
+/*# flavour: as400 */
+/*# note: F_FIELD_CUTS */
+/*# note: E_FIELD_DIGITS */
+ /* F cuts and E rounds (SC09-1156 p. 11-36 to 11-38). Elsewhere both round.   */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, D FIXED DEC(5,3), F FLOAT DEC(7);
+ D = 2.789; F = 2.789;
+ PUT EDIT(D, D, F, F, -D)(F(4), F(6,2), F(4), F(6,2), F(5));
+ PUT SKIP EDIT(D, F, D)(E(12,1), E(12,1), E(15));
+ D = -.999;
+ PUT SKIP EDIT(D, D)(F(4), F(6,2));
+ END M;

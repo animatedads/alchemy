@@ -1,0 +1,1 @@
+ DCL B CHAR(3) INIT('TWO');

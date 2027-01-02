@@ -1,0 +1,14 @@
+/*# flavour: f */
+ /* HIGH, LOW and constants in hexadecimal are bytes of the machine: EBCDIC. HIGH is above the digits. */
+ M: PROC OPTIONS(MAIN);
+ DCL (A(4), B(3)) CHAR(4), (I, J) FIXED BIN(15) INIT(1), (KA, KB) CHAR(4), S CHAR(4) VAR;
+ A(1) = '0010'; A(2) = '0030'; A(3) = '9990'; A(4) = HIGH(4);
+ B(1) = '0020'; B(2) = '0030'; B(3) = HIGH(4);
+ DO WHILE (A(I) ^= HIGH(4) | B(J) ^= HIGH(4));          /* the merge that ends on a high key */
+   IF A(I) < B(J) THEN DO; PUT SKIP LIST('A', A(I)); I = I + 1; END;
+   ELSE IF A(I) > B(J) THEN DO; PUT SKIP LIST('B', B(J)); J = J + 1; END;
+   ELSE DO; PUT SKIP LIST('BOTH', A(I)); I = I + 1; J = J + 1; END;
+ END;                                                   /* 0010 A, 0020 B, 0030 BOTH, 9990 A */
+ PUT SKIP LIST('F1C1'X, 'F1'X = '1', '40'X = ' ', HIGH(1) = 'FF'X, LOW(1) = '00'X, UNSPEC(HIGH(1)));
+ PUT SKIP LIST(HIGH(1) > '9', LOW(1) < ' ');
+ END M;

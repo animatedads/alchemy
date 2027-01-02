@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# dd: D=not_allowed.dat */
+/*# expect: REFUSE FILE */
+/* WRITE in UPDATE SEQUENTIAL: accepted without a word up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ DCL D FILE RECORD UPDATE, C CHAR(3) INIT('x'); WRITE FILE(D) FROM(C); PUT LIST(1);
+ END M;

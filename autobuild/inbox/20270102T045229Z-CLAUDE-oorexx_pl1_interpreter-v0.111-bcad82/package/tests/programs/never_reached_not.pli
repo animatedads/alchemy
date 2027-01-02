@@ -1,0 +1,17 @@
+/*# flavour: zos */
+/*# nonote: NEVER_REACHED */
+/*# nonote: LOOP_VARIABLE_CHANGED */
+/*# nonote: DECLARED_BARE */
+/*# nonote: DIGITS_AS_TEXT */
+ /* What looks like it and is not: an ENTRY behind RETURN, a label in a group  */
+ /* behind GO TO, a loop with REPEAT, DEFAULT, bits beside characters.         */
+ M: PROC OPTIONS(MAIN);
+ DEFAULT RANGE(Z) FIXED BINARY(31);
+ DCL ZA, B FIXED BIN(31) INIT(0), I FIXED BIN(31);
+ ZA = 2; CALL E2;
+ GO TO L;
+ DO; B = 99; L: B = B + 1; END;
+ DO I = 1 REPEAT(I + 1) UNTIL(I >= 5); I = I + 1; END;
+ IF '101'B < '11' THEN PUT LIST(ZA, B, I);
+ P: PROC; B = 7; RETURN; E2: ENTRY; B = B + 10; END P;
+ END M;

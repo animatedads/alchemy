@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE SYNTAX */
+ /*# says: no record format OTHER */
+ /*# include: ORDFILE=dds_ordfile.dds */
+ /*# include: FIELDS=dds_fields.dds */
+ /* %INCLUDE of a format that the DDS has not */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE SYSPRINT FILE STREAM OUTPUT PRINT;
+   DECLARE 1 A, %INCLUDE ORDFILE(OTHER, RECORD);
+ END M;

@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* PUT STRING and FILE: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL C CHAR(9), F FILE; PUT STRING(C) FILE(F) LIST(1); PUT LIST(C);
+ END M;

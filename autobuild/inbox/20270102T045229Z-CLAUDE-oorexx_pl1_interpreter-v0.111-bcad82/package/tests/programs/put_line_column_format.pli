@@ -1,0 +1,11 @@
+ D: PROCEDURE OPTIONS(MAIN);
+   DCL I FIXED BIN(15);
+   PUT PAGE EDIT('TOP') (A);
+   PUT LINE(5) EDIT('FIVE') (A);
+   PUT LINE(2) EDIT('TWO') (A);
+   PUT SKIP(3) EDIT('X') (A);
+   PUT EDIT('A','B') (COL(10), A, COL(5), A);
+   PUT SKIP EDIT((I DO I = 1 TO 3)) (R(FMT));
+   PUT SKIP EDIT(12.345, -0.5, 0, 'ZZ') (F(6,2), E(10,2), B(4), A(4));
+   FMT: FORMAT(F(2), X(2));
+ END D;

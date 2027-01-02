@@ -1,0 +1,49 @@
+/*# flavour: f */
+/*# ebcdic: 1 */
+/*# dd: STARS=whole_stars_f.hex */
+/* A whole program for PL/I (F), its answers worked out first: records read   */
+/* with SET and changed where they lie (REWRITE without FROM), a floating     */
+/* picture with a point, and a LABEL variable with its list                   */
+SKY: PROC OPTIONS(MAIN);
+ DCL STARS FILE RECORD SEQUENTIAL ENV(F(15)), P POINTER;
+ DCL 1 STAR BASED(P),
+       2 NAME CHAR(8),
+       2 MAGNITUDE FIXED DEC(5,2),
+       2 PARALLAX FIXED DEC(5,3),
+       2 MARK CHAR(1);
+ DCL METRES PIC 'S9V.99ES99', DIST FLOAT DEC(16);
+ DCL CLASS LABEL(BRIGHT, MIDDLE, FAINT), (A, B, C) FIXED BIN INIT(0);
+ DCL MARKS CHAR(20) VARYING INIT(''), DONE BIT(1) INIT('0'B);
+ ON ENDFILE(STARS) DONE = '1'B;
+ OPEN FILE(STARS) UPDATE;
+ READ FILE(STARS) SET(P);
+ DO WHILE(^DONE);
+   ON ZERODIVIDE BEGIN;
+     PUT SKIP EDIT(NAME, ' NO PARALLAX')(A, A);
+     GO TO NEXT;
+   END;
+   DIST = 1 / PARALLAX;
+   METRES = DIST * 3.0857E16;
+   IF MAGNITUDE < 1 THEN CLASS = BRIGHT;
+   ELSE IF MAGNITUDE < 6 THEN CLASS = MIDDLE;
+   ELSE CLASS = FAINT;
+   PUT SKIP EDIT(NAME, MAGNITUDE, METRES)(A, F(7,2), X(1), A);
+   GO TO CLASS;
+BRIGHT: A = A + 1; MARK = 'A'; GO TO SHOW;
+MIDDLE: B = B + 1; MARK = 'B'; GO TO SHOW;
+FAINT:  C = C + 1; MARK = 'C';
+SHOW: PUT EDIT(MARK)(X(1), A);
+   REWRITE FILE(STARS);
+NEXT: READ FILE(STARS) SET(P);
+ END;
+ CLOSE FILE(STARS);
+ PUT SKIP EDIT('COUNT', A, B, C)(A, 3 F(3));
+ DONE = '0'B;
+ OPEN FILE(STARS) INPUT;
+ READ FILE(STARS) SET(P);
+ DO WHILE(^DONE);
+   MARKS = MARKS || MARK;
+   READ FILE(STARS) SET(P);
+ END;
+ PUT SKIP EDIT('MARKS ', MARKS)(A, A);
+END SKY;

@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: CONDITION ERROR */
+ /*# says: takes WRITE when it is OUTPUT or DIRECT UPDATE */
+ /* WRITE on a SEQUENTIAL UPDATE file (p. 11-10, appendix C) */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD ;
+   DECLARE R CHARACTER(6);
+   R = 'ABCDEF';
+   OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(R); CLOSE FILE(F); OPEN FILE(F) UPDATE; WRITE FILE(F) FROM(R);
+ END M;
