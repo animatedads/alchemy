@@ -1,0 +1,19 @@
+/*# flavour: zos */
+/*# note: AUTO_DEPENDS */
+/*# note: RETURN_IN_BEGIN */
+/*# note: LABEL_ON_DECLARE */
+/*# note: PREFIX_ON_DO */
+/*# note: CLOSE_IN_ENDFILE */
+/*# note: EXTENT_WITHOUT_REFER */
+/* what the Language Reference calls invalid and a compiler may let pass: each one is said */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(4), C CHAR(N) INIT('ABCDEF'), P PTR, T CHAR(20) INIT('ABCDEFGH'), I FIXED BIN(31),
+     1 S BASED(P), 2 A CHAR(N), 2 B CHAR(1), F FILE RECORD;
+ P = ADDR(T); PUT LIST(C, S.B); N = 5; PUT LIST(S.B, Q());
+ L: DCL X CHAR(1) INIT('X');
+ (SIZE): DO I = 1 TO 2; END;
+ WRITE FILE(F) FROM(C); CLOSE FILE(F);
+ ON ENDFILE(F) CLOSE FILE(F);
+ READ FILE(F) INTO(C); READ FILE(F) INTO(C); PUT LIST(X);
+ Q: PROC RETURNS(FIXED BIN(31)); BEGIN; RETURN(3); END; END;
+ END M;

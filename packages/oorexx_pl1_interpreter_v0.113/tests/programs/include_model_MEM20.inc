@@ -1,0 +1,4 @@
+ %INCLUDE MEM11, MEM11;
+ %GOTO ZZ;
+ PUT SKIP LIST('7 ' || I2);
+ %ZZ: ;

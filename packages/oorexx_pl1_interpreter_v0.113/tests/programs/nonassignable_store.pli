@@ -1,0 +1,6 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE CONSTANT */
+ /* a NONASSIGNABLE variable keeps its INITIAL value; its address may be taken */
+ N: PROC OPTIONS(MAIN);
+ DCL T(3) FIXED BIN(31) STATIC NONASGN INIT(1,2,3), X FIXED BIN(31) BASED(P), P PTR; P = ADDR(T); PUT LIST(X, T); T(2) = 5; PUT LIST(T);
+ END N;

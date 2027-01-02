@@ -1,0 +1,14 @@
+ /*# flavour: zos */
+ /*# input: get_edit_items.sysin */
+ /* THE SAME OUT OF THE WAY: GET EDIT WITH EVERY ITEM, FORMAT LISTS */
+ P: PROC OPTIONS(MAIN);
+ DCL (A, B) CHAR(5), N FIXED DEC(7,2), E FLOAT DEC(6), P PIC'ZZ9V.99', Q PIC'S9V.9ES99', T PIC'99T', I FIXED BIN, V(3) FIXED BIN, BS BIT(6), W PIC'AA99';
+ GET EDIT(A, N, E)(A(3), F(6,2), X(1), E(8,2)); PUT SKIP LIST(A, N, E);
+ GET SKIP EDIT(P, Q, T)(P'ZZ9V.99', P'S9V.9ES99', P'99T'); PUT SKIP LIST(P, Q, T);
+ GET SKIP EDIT((V(I) DO I = 1 TO 3))(3 (F(2), X(1))); PUT SKIP LIST(V);
+ GET SKIP EDIT(BS, W, B)(B(6), P'AA99', COLUMN(15), A(5)); PUT SKIP LIST(BS, W, B);
+ GET SKIP EDIT(N, E)(R(FM)); PUT SKIP LIST(N, E);
+ FM: FORMAT(F(5,1), SKIP, F(4,1,2));
+ PUT SKIP EDIT(1, 2, 3, 4, 5)((2)(F(2), X(1)), SKIP, F(3)); PUT SKIP EDIT('x', 12.5, 'yz')(A(3), F(6,1), COLUMN(20), A);
+ PUT SKIP EDIT(Q, Q * 2, P + 1)(A, X(2), E(12,3), F(8,2)); PUT SKIP EDIT('1011'B, 5, '10'B)(B, X(1), B(6), X(1), B(4));
+ END P;

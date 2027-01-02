@@ -1,0 +1,4 @@
+/* the options of each file in OPEN stand in any order, before FILE too; a comma ends them */
+ M: PROC OPTIONS(MAIN); DCL (F, G) FILE, C CHAR(3) INIT('ABC');
+ OPEN TITLE('ONE') RECORD OUTPUT FILE(F), TITLE('TWO') OUTPUT FILE(G) STREAM;
+ WRITE FILE(F) FROM(C); PUT FILE(G) LIST('X'); CLOSE FILE(F), FILE(G); END M;

@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# options: DECIMAL(FOFLONMULT) */
+/*# expect: CONDITION FIXEDOVERFLOW */
+ M: PROC OPTIONS(MAIN);
+  DCL L FIXED DEC(7) INIT(1234567);
+  PUT SKIP LIST(MULTIPLY(L, 10, 7));
+ END M;
