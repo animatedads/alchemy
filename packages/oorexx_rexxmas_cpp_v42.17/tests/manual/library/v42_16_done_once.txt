@@ -1,0 +1,38 @@
+int n=0; P p{1}; auto g=[&]()->P&{ ++n; return p; }; g().x+=4; std::cout<<n<<p.x; g().x=2; std::cout<<n<<p.x; g().x++; std::cout<<n<<p.x; ++g().x; std::cout<<n; g().a[1]=3; std::cout<<n; g().a[1]+=3; std::cout<<n<<p.a[1]; ||| struct P{int x; int a[2]{};};
+int n=0; int p=1; auto g=[&]()->int&{ ++n; return p; }; g()+=4; std::cout<<n<<p; g()=2; std::cout<<n<<p; g()++; std::cout<<n<<p; ++g(); std::cout<<n; g()<<=1; std::cout<<n<<p;
+int n=0; std::vector<int> v{1,2,3}; auto i=[&]{ return n++; }; v[i()]+=10; std::cout<<n<<v[0]; v[i()]=20; std::cout<<n<<v[1]; v[i()]++; std::cout<<n<<v[2];
+int n=0; std::map<int,P> m; auto i=[&]{ return n++; }; m[i()].x+=10; std::cout<<n<<m.size(); m[i()].s+="ab"; std::cout<<n<<m[1].s; m[i()].x=3; std::cout<<n<<m.size(); ||| struct P{int x=0; std::string s;};
+std::vector<P> v; v.emplace_back().x+=4; std::cout<<v.size()<<v[0].x; v.emplace_back().x=4; std::cout<<v.size()<<v[1].x; v.emplace_back().s+="q"; std::cout<<v.size()<<v[2].s; ||| struct P{int x=0; std::string s;};
+int n=0; P a[3]; P* p=a; (p++)->x+=5; std::cout<<(p-a)<<a[0].x; (*p++).x+=6; std::cout<<(p-a)<<a[1].x; *(&a[0].x)+=1; std::cout<<a[0].x; ||| struct P{int x=0;};
+int a[4]={}; int i=0; a[i++]=i; a[++i]=i; std::cout<<a[0]<<a[1]<<a[2]<<i; int* p=a; a[i++]+=*p; std::string s="ab"; std::vector<std::string> v(3); int k=0; v[k++]=s; v[k++]+=s+"c"; v[k++]=std::move(s); std::cout<<v[0]<<v[1]<<v[2]<<s.size()<<k;
+int n=0; V v; auto g=[&]()->V&{++n; return v;}; g().v.push_back(1); std::cout<<n; g().v[0]; std::cout<<n; for(int x:g().v) std::cout<<x; std::cout<<n; g().v.at(0)+=2; std::cout<<n<<g().v.back()<<g().v.size()<<n; ||| struct V{ std::vector<int> v; };
+int n=0; auto g=[&]{++n; return n;}; int a=g()?g():g(); switch(g()){case 3: std::cout<<"t";} std::cout<<a<<n; if(int k=g();k>2) std::cout<<k; while(g()<7); std::cout<<n; bool b=g()>0&&g()>0||g(); std::cout<<n<<b;
+int n=0; std::string s="abc"; auto g=[&]()->std::string&{++n; return s;}; g()+="d"; g()[0]='x'; g()[1]+=1; g().append("e").push_back('f'); std::cout<<n<<s<<g().substr(1,2)<<n; std::swap(g()[0],g()[1]); std::cout<<n<<s;
+int n=0; std::map<std::string,std::vector<int>> m; auto k=[&]{++n; return std::string("k");}; m[k()].push_back(4); m[k()][0]*=3; m[k()].at(0)--; auto& r=m[k()]; r.push_back(1); std::cout<<n<<m["k"][0]<<m["k"].size();
+int n=0; int a[3]={1,2,3}; auto p=[&]()->int*{++n; return a;}; *p()+=5; p()[1]*=2; *(p()+2)=9; ++*p(); (*p())--; std::cout<<n<<a[0]<<a[1]<<a[2];
+int n=0; auto f=[&]()->std::unique_ptr<P>&{ static auto u=std::make_unique<P>(); ++n; return u; }; f()->x+=3; f()->x++; (*f()).x-=1; f()->q.first=4; std::cout<<n<<f()->x<<f()->q.first; ||| struct P{int x=0; std::pair<int,int> q;};
+int n=0; std::array<std::array<int,2>,2> g{}; auto i=[&]{return n++%2;}; g[i()][i()]+=3; g[i()][i()]++; std::cout<<n<<g[0][1]<<g[0][0]; int x=0; (x+=2)+=3; std::cout<<x; ++(++x); std::cout<<x; (x=4)*=2; std::cout<<x;
+int n=0; O o; auto g=[&]()->O&{++n; return o;}; g()+=2; g()[1]=5; g()(3); std::cout<<n<<o.t; (g()+=1)+=1; std::cout<<n<<o.t; ||| struct O{ int t=0; int c[4]{}; O& operator+=(int k){t+=k;return *this;} int& operator[](int i){t+=10; return c[i];} void operator()(int k){t+=100*k;} };
+int n=0; double d=1; auto g=[&]()->double&{++n; return d;}; g()/=4; g()-=1; std::cout<<n<<d; unsigned char c=250; auto h=[&]()->unsigned char&{++n; return c;}; h()+=10; h()>>=1; h()^=3; std::cout<<n<<int(c); bool b=true; auto q=[&]()->bool&{++n;return b;}; q()&=false; std::cout<<n<<b;
+int n=0; auto it=[&](std::vector<int>& v){++n; return v.begin();}; std::vector<int> v{1,2,3}; *it(v)=7; *it(v)+=1; it(v)[2]-=1; std::cout<<n<<v[0]<<v[2]; auto j=v.begin(); *j++ +=1; *++j=5; std::cout<<v[0]<<v[2];
+S s; s.a().b().x+=1; s.a().b().x=s.a().b().x+1; std::cout<<s.n<<s.x; ||| struct S{ int n=0,x=0; S& a(){++n;return *this;} S& b(){n+=10;return *this;} };
+int n=0; V v; auto g=[&]()->V&{++n; return v;}; int s=g().v[0]; s+=g().v[1]; std::cout<<n<<s; s=g().a[1]; s+=g().p->a[0]; std::cout<<n<<s; std::cout<<g().s[1]; std::cout<<n; ||| struct V{ std::vector<int> v{1,2}; int a[2]={3,4}; V* p=this; std::string s="xyz"; };
+int n=0; auto g=[&]{++n; return std::vector<int>{4,5};}; std::cout<<g()[1]; std::cout<<n; auto h=[&]{++n; return std::map<int,int>{{1,2}};}; std::cout<<h()[1]; std::cout<<n; auto q=[&]{++n; return V{};}; std::cout<<q().v[1]<<q().a[0]; std::cout<<n; ||| struct V{ std::vector<int> v{1,2}; int a[2]={3,4}; };
+int n=0; V v; auto g=[&]()->V&{++n; return v;}; f(g().a[0]); r(g().a[1]); auto& x=g().v[1]; x=8; std::cout<<&g().a[0]-v.a; std::cout<<n<<v.a[1]<<v.v[1]; ||| struct V{ std::vector<int> v{1,2}; int a[2]={3,4}; }; void f(int k){std::cout<<k;} void r(int& k){k*=2;}
+int n=0; auto g=[&]{++n; return 1;}; int a[3]={1,2,3}; int b[2][2]={{1,2},{3,4}}; std::cout<<a[g()]<<b[g()][g()]<<n; std::cout<<(g()?a:b[0])[g()]<<n; std::vector<std::vector<int>> v{{1,2},{3,4}}; std::cout<<v[g()][g()]<<v.at(g())[0]<<n;
+int n=0; auto g=[&]{++n; return std::string("hey");}; char c=g()[1]; std::cout<<c<<g()[0]<<n<<g().size()<<n; auto t=[&]{++n; return std::make_tuple(1,V{});}; std::cout<<std::get<1>(t()).v[1]<<n; auto p=[&]{++n; return std::make_shared<V>();}; std::cout<<p()->v[0]<<(*p()).v[1]<<n; ||| struct V{ std::vector<int> v{1,2}; };
+std::vector<std::pair<int,char>> v; v.emplace_back(1,'a').first+=4; std::cout<<v[0].first;
+V q; q.emplace(1,'a').first+=4; std::cout<<q.v[0].first; ||| struct V{ std::vector<std::pair<int,char>> v; std::pair<int,char>& emplace(int a,char b){ return v.emplace_back(a,b); } };
+V<std::pair<int,char>> q; q.emplace(1,'a').first+=4; std::cout<<q.v[0].first; ||| template<class T> struct V{ std::vector<T> v; template<class... A> T& emplace(A&&... a){ return v.emplace_back(std::forward<A>(a)...); } };
+V<std::pair<int,char>> q; q.v.push_back({1,'a'}); q.b().first+=4; std::cout<<q.v[0].first; ||| template<class T> struct V{ std::vector<T> v; T& b(){ return v.back(); } };
+V<int> q; q.emplace(1)+=4; std::cout<<q.v[0]; ||| template<class T> struct V{ std::vector<T> v; template<class... A> T& emplace(A&&... a){ return v.emplace_back(std::forward<A>(a)...); } };
+V<P> q; q.emplace(1,2).x+=4; std::cout<<q.v[0].x; ||| struct P{int x,y;}; template<class T> struct V{ std::vector<T> v; template<class... A> T& emplace(A&&... a){ return v.emplace_back(std::forward<A>(a)...); } };
+V q; auto& r=q.g(); r.second='z'; q.g().first=3; std::cout<<q.p.first<<q.p.second; ||| struct V{ std::pair<int,char> p{1,'a'}; std::pair<int,char>& g(){ return p; } };
+P p{1,2}; g(p).x=7; std::cout<<p.x; ||| struct P{int x,y;}; P& g(P& q){return q;}
+P p{1,2}; g(p).x+=7; std::cout<<p.x; ||| struct P{int x,y;}; P& g(P& q){return q;}
+P p{1,2}; g(p).x++; std::cout<<p.x; ||| struct P{int x,y;}; P& g(P& q){return q;}
+std::pair<int,int> p{1,2}; g(p).first=7; std::cout<<p.first; ||| std::pair<int,int>& g(std::pair<int,int>& q){return q;}
+std::vector<std::pair<int,int>> v{{1,2}}; v.back().first=7; v.front().second+=3; v.at(0).second++; std::cout<<v[0].first<<v[0].second;
+std::vector<P> v{{1,2}}; v.back().x+=7; v.front().y=3; v.at(0).y++; std::cout<<v[0].x<<v[0].y; ||| struct P{int x,y;};
+W w; w.g().x+=7; w.g().y=5; std::cout<<w.p.x<<w.p.y; ||| struct P{int x,y;}; struct W{ P p{1,2}; P& g(){return p;} };
+W w; w.g().v.push_back(4); w.g().v[0]+=1; std::cout<<w.p.v[0]; ||| struct P{std::vector<int> v;}; struct W{ P p; P& g(){return p;} };

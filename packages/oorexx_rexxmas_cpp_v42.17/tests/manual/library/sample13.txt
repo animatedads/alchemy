@@ -1,0 +1,20 @@
+A* p=new B; p->f(); p->g(); p->A::f(); delete p; ||| struct A{ virtual void f(){std::cout<<"Af";} void g(){ f(); std::cout<<"Ag"; } virtual ~A(){} }; struct B:A{ void f() override {std::cout<<"Bf";} };
+B b; A a=b; a.f(); A& r=b; r.f(); ||| struct A{ virtual void f(){std::cout<<"A";} virtual ~A()=default; }; struct B:A{ void f() override {std::cout<<"B";} };
+C c; ||| struct A{A(){std::cout<<"A(";} ~A(){std::cout<<"~A";}}; struct M{M(){std::cout<<"M";} ~M(){std::cout<<"~M";}}; struct B:A{M m; B(){std::cout<<"B";} ~B(){std::cout<<"~B";}}; struct C:B{M n; C(){std::cout<<"C)";} ~C(){std::cout<<"~C";}};
+A a; std::cout<<a.x<<a.y<<a.s.size(); ||| struct A{ int x=3; int y{4}; std::string s="abc"; };
+P p{1,2}; P q=p; q.x=9; std::cout<<p.x<<q.x<<(p==q); ||| struct P{int x,y; bool operator==(const P&) const = default;};
+Acc a(100); a.dep(5).dep(5); std::cout<<a.bal()<<Acc::made(); ||| class Acc{ int b; static inline int n=0; public: explicit Acc(int s):b(s){++n;} Acc& dep(int v){b+=v;return *this;} int bal() const {return b;} static int made(){return n;} };
+try{ F f; throw std::runtime_error("boom"); } catch(const std::runtime_error& e){ std::cout<<e.what(); } ||| struct F{ F(){std::cout<<"+";} ~F(){std::cout<<"-";} };
+try{ g(); } catch(const E& e){ std::cout<<e.what()<<e.code; } catch(...){ std::cout<<"?"; } ||| struct E:std::runtime_error{ int code; E(int c):std::runtime_error("E!"),code(c){} }; void g(){ throw E(7); }
+std::cout<<h(0)<<h(1); ||| int h(int x){ try{ if(x) throw x; return 5; } catch(int v){ return v+10; } }
+Shape* s[2]={new Sq(2), new Ci(1)}; double t=0; for(auto* x:s) t+=x->area(); std::cout<<t; for(auto* x:s) delete x; ||| struct Shape{ virtual double area() const=0; virtual ~Shape()=default; }; struct Sq:Shape{double a; Sq(double a):a(a){} double area() const override{return a*a;}}; struct Ci:Shape{double r; Ci(double r):r(r){} double area() const override{return 3.5*r*r;}};
+Node* head=nullptr; for(int i=0;i<4;i++) head=new Node{i,head}; for(Node* p=head;p;p=p->next) std::cout<<p->v; while(head){ Node* n=head->next; delete head; head=n; } ||| struct Node{int v; Node* next;};
+Tree t; for(int x:{5,3,8,1,4}) t.add(x); t.walk(t.root); ||| struct N{int v; N* l=nullptr; N* r=nullptr;}; struct Tree{ N* root=nullptr; void add(int v){ N** p=&root; while(*p) p= v<(*p)->v ? &(*p)->l : &(*p)->r; *p=new N{v}; } void walk(N* n){ if(!n) return; walk(n->l); std::cout<<n->v; walk(n->r);} };
+Matrix m(2,3); m(1,2)=5; std::cout<<m(1,2)<<m(0,0); ||| struct Matrix{ std::vector<int> d; int c; Matrix(int r,int c):d(r*c),c(c){} int& operator()(int i,int j){return d[i*c+j];} };
+std::vector<std::unique_ptr<A>> v; v.push_back(std::make_unique<A>(1)); v.push_back(std::make_unique<A>(2)); v.erase(v.begin()); std::cout<<"|"; ||| struct A{int n; A(int n):n(n){} ~A(){std::cout<<"~"<<n;}};
+auto a=std::make_shared<N>("a"); { auto b=a; std::cout<<a.use_count(); } std::cout<<a.use_count(); ||| struct N{std::string s; N(std::string s):s(s){} ~N(){std::cout<<"~"<<s;}};
+S s; s.name()="x"; const S& c=s; std::cout<<c.name()<<s.get(); ||| struct S{ std::string n_; std::string& name(){return n_;} const std::string& name() const {return n_;} int get(){return 1;} int get() const {return 2;} };
+std::cout<<area(Rect{2,3})<<area(Circ{1}); ||| struct Rect{int w,h;}; struct Circ{int r;}; int area(Rect r){return r.w*r.h;} int area(Circ c){return 3*c.r*c.r;}
+using V=std::variant<int,double,std::string>; std::vector<V> v{1,2.5,"s"}; for(auto&x:v) std::visit(O{[](int){std::cout<<"i";},[](double){std::cout<<"d";},[](const std::string&){std::cout<<"s";}},x); ||| template<class... T> struct O:T...{ using T::operator()...; };
+Base* b=new Der; std::cout<<(typeid(*b)==typeid(Der)); ||| struct Base{virtual ~Base(){}}; struct Der:Base{};
+std::cout<<fib<10>::value<<fact(5); ||| template<int N> struct fib{static constexpr int value=fib<N-1>::value+fib<N-2>::value;}; template<> struct fib<1>{static constexpr int value=1;}; template<> struct fib<0>{static constexpr int value=0;}; constexpr int fact(int n){return n?n*fact(n-1):1;}

@@ -1,0 +1,2 @@
+#include <bits/stdc++.h>
+int main(){ std::cout<<std::plus<unsigned char>()(200, 100) + 0<<" "<<std::minus<unsigned>()(1, 2)<<" "<<std::divides<double>()(1, 2)<<" "<<std::multiplies<long long>()(100000, 100000)<<" "<<std::bit_not<unsigned char>()(0) + 0<<" "<<std::plus<>()(1, 2.5)<<" "<<std::less<unsigned>()(-1, 1)<<" "<<std::divides<int>()(7, 2); std::vector<double> d{1, 2}; std::cout<<" "<<std::accumulate(d.begin(), d.end(), 0.0, std::plus<double>()); }

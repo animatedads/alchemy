@@ -1,0 +1,2 @@
+ std::pair<int&,std::string&> mk(int& a,std::string& s){ return {a,s}; }
+int main(){ int a=1; std::string s="x"; auto p=mk(a,s); p.first=5; p.second+="y"; std::cout<<a<<s; auto [x,y]=mk(a,s); x*=10; y+="z"; std::cout<<a<<s; std::pair<int&,std::string&> q(a,s); q.first++; std::cout<<a; auto t=std::tie(a,s); std::get<0>(t)=9; std::cout<<a; std::tuple<int&,int> u(a,3); std::get<0>(u)=8; std::cout<<a; return 0; }

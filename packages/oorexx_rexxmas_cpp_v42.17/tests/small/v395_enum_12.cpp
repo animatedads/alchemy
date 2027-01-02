@@ -1,0 +1,2 @@
+ enum Level { Low = 10, Mid = 20, High = 21 }; const char* name(Level l) { return l == High ? "H" : "x"; }
+int main(){ std::vector<Level> v{High, Low, Mid}; std::sort(v.begin(), v.end()); for (Level l : v) std::cout << l; std::map<Level,int> m{{High,1},{Low,2}}; std::cout << m[Low] << m.begin()->first; Level l = Mid; l = Level(l + 1); std::cout << l << (l == High) << name(l) << std::to_string(l) << (Low < High); return 0; }

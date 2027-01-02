@@ -1,0 +1,2 @@
+ using namespace std;
+int main(){ istringstream in("a b"); char c; in>>noskipws; while (in>>c) cout<<'['<<c<<']'; istringstream i2(" x"); i2>>skipws>>c; cout<<c; istringstream i3("12 x"); int n; i3>>noskipws>>n>>c; cout<<n<<'['<<c<<']'; istringstream i4("  q r"); i4>>c>>noskipws>>c; cout<<(c == 32)<<(bool)i4; int cnt = 0; istringstream i5("x\ny z"); i5>>std::noskipws; while (i5>>c) if (c == 10 || c == 32) ++cnt; cout<<cnt; return 0; }

@@ -1,0 +1,16 @@
+auto l=[](auto n){ struct A{int v;}; return A{n}.v; }; std::cout<<l(3);
+{ struct A{int v=1;}; std::cout<<A{}.v; } { struct A{int v=2; A(){} ~A(){std::cout<<"~";}}; A a; std::cout<<a.v; }
+for(int i=0;i<2;++i){ struct C{ static int f(){return 5;} int k=7; }; C c; std::cout<<C::f()<<c.k; }
+std::cout<<f<int>()<<f<char>(); ||| template<class T> int f(){ struct A{T v[2];}; return sizeof(A); }
+std::cout<<f(1.5).v<<f(7).v; ||| template<class T> auto f(T t){ struct A{T v;}; return A{t}; }
+auto x=mk(3); std::cout<<x->go(); ||| struct I{ virtual int go()=0; virtual ~I()=default; }; std::unique_ptr<I> mk(int n){ struct A: I{ int n; A(int k):n(k){} int go() override {return n*2;} }; return std::make_unique<A>(n); } std::unique_ptr<I> mk2(int n){ struct A: I{ int go() override {return 1;} }; return std::make_unique<A>(); }
+std::thread t([]{ std::cout<<"d"; }); t.detach(); std::this_thread::sleep_for(std::chrono::milliseconds(20)); std::cout<<"m";
+std::mutex m; std::lock_guard a(m); std::thread t([&]{ std::cout<<m.try_lock(); }); t.join();
+std::mutex m; int n=0; auto f=[&]{ for(int i=0;i<50;++i){ m.lock(); ++n; m.unlock(); } }; std::thread a(f),b(f); a.join(); b.join(); std::cout<<n;
+thread_local int k=0; 
+std::once_flag o; auto f=[&]{ std::call_once(o,[]{std::cout<<"1";}); }; std::thread a(f),b(f); a.join(); b.join();
+std::packaged_task<int(int)> p([](int x){return x*3;}); auto f=p.get_future(); std::thread t(std::move(p),7); std::cout<<f.get(); t.join();
+std::condition_variable_any c; std::mutex m; bool r=false; std::thread t([&]{ std::unique_lock l(m); c.wait(l,[&]{return r;}); std::cout<<"go"; }); { std::lock_guard g(m); r=true; } c.notify_all(); t.join();
+std::exception_ptr e; std::thread t([&]{ try{ throw std::runtime_error("x"); }catch(...){ e=std::current_exception(); } }); t.join(); try{ std::rethrow_exception(e); }catch(std::exception& z){ std::cout<<z.what(); }
+std::vector<std::thread> v; for(int i=0;i<3;++i) v.emplace_back([i]{ }); for(auto& t:v) t.join(); std::cout<<"k";
+std::thread t([]{}); std::thread u=std::move(t); u.join(); std::cout<<t.joinable(); std::array<std::thread,2> a; for(auto& x:a) x=std::thread([]{}); for(auto& x:a) x.join();

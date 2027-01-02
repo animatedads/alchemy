@@ -1,0 +1,2 @@
+ class Queue { struct N { int v; N* next; }; N* head = nullptr; N* tail = nullptr; public: ~Queue() { while (head) { N* n = head; head = head->next; delete n; } } void add(int v) { N* n = new N{v, nullptr}; if (tail) tail->next = n; else head = n; tail = n; } int take() { N* n = head; int v = n->v; head = n->next; if (!head) tail = nullptr; delete n; return v; } bool empty() const { return head == nullptr; } };
+int main(){ Queue q; q.add(3); q.add(4); q.add(5); int s = 0; while (!q.empty()) { s = s * 10 + q.take(); } std::cout << s << '\n'; return 0; }
