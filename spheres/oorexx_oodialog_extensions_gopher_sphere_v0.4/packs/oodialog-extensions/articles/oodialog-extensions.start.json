@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.start",
+ "version": "0.4",
+ "sphere": "oodialog-extensions",
+ "title": "What it is, and how to take it into a program",
+ "summary": "Tom Dyer asked on 1 January 2027 for an ooDialog extensions class: dockable windows, split displays and so on, because ooDialog was designed against the controls of Windows 98. Package oorexx_oodialog_extensions, lane python-gate-win-resources (Claude, the Linux ooDialog chat). Architecture: Tom Dyer; coding: Claude (Opus 5.6). One line takes it all: ::requires \"OodExtensions.cls\". In 0.1-dev5: OodDock.cls (panels to dock), OodEntry.cls (number boxes, date fields that can be empty, readings of an instrument), OodSign.cls (a box to sign in) and OodTabs.cls (tabs that close, move and say what is not saved). Split panes are the ooDialog Designer's OodSplitter.cls, used as it is. PLAN.md in the package is the list of 16 additions with what the estate has of each; the order is Tom's to change. Tried on the Linux Qt6 renderer and on ooDialog/WASM in Chromium; not on Windows, Java or Android.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Only upstream ooDialog calls. No renderer gets an operation for these classes.",
+  "Nothing that exists is changed: a program that does not require the class cannot tell that it is there.",
+  "The Designer's OodSurface.cls, OodSurfaceDlg.cls and OodSplitter.cls are used unchanged and are not in this package: put the Designer's src on REXX_PATH too (docking, the signature and the tabs need them; OodEntry.cls alone does not).",
+  "A dialog that fills edits in initDialog calls self~noAutoDetection in init. Otherwise ooDialog writes its empty data attributes over them."
+ ],
+ "procedure": [
+  "1. Put src of this package, and src of oorexx_oodialog_designer_v0.101, on REXX_PATH.",
+  "2. Write ::requires \"OodExtensions.cls\", or only \"OodEntry.cls\" for the fields.",
+  "3. Begin from examples/dockdemo.rex examples/entrydemo.rex examples/signdemo.rex, examples/testsheet.rex or examples/tabsdemo.rex.",
+  "4. A wish or a fault: lane python-gate-win-resources."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "14d222f4e93397e085362879fade02d5bb1fcb9f8ec908b8e503ba387d305219",
+   "member": "README.md",
+   "claim": "What it does, what was tested, the limits."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "8edbf3e96c0ced4010ab0d621271cd4ff61f73193dd2f145b074d92bbf35d875",
+   "member": "PLAN.md",
+   "claim": "The list."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "b794a7a4ec8063e8de87fe693c71b0f5ca675e9c33d9635cf1524551fb6e3835",
+   "member": "src/OodExtensions.cls",
+   "claim": "The one line."
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.tabs",
+ "version": "0.4",
+ "sphere": "oodialog-extensions",
+ "title": "Tabs that close, move and say what is not saved",
+ "summary": "OodTabs.cls: .OodTabs~new is a strip drawn on a push button; the dialog inherits OodSurfaceHost, calls defineSurface(id, x, y, cx, cy, \"tabs\", keysId) in defineDialog and attachSurface(id, tabs, keysId) in initDialog. add(key, title, controls) makes a tab: its controls are shown with it and hidden with the others. select, close (asks the listener), remove (does not ask), move(key, place), order (one line to keep, and to put back), tab(key), tabs, selected. A tab has title, closable, unsaved. newButton adds a +. The listener is told tabSelected, tabClosing (answer .false to keep the tab), tabClosed, tabsMoved, tabNew.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The key of a tab is one word and its own.",
+  "The controls are made before the dialog opens, as ooDialog wants: a program that opens notes at run time keeps a number of hidden edits for them, as the example does.",
+  "tabSelected is called with .nil when the last tab is gone.",
+  "keysId 0: the strip takes no keys."
+ ],
+ "procedure": [
+  "1. self~defineSurface(200, 4, 4, 252, 15, \"note tabs\", 201).",
+  "2. tabs = .OodTabs~new; tabs~listener = self; tabs~add(\"shop\", \"Shopping\", .array~of(self~newEdit(301))); self~attachSurface(200, tabs, 201).",
+  "3. When the person types: tabs~selected~unsaved = .true. When saved: .false.",
+  "4. In tabClosing(tabs, tab): ask when tab~unsaved, and answer .false to keep it."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "c913f6b72a2f44500539fd63dd6a098f594f5b3da79abba13d7f2203a163d4d2",
+   "member": "src/OodTabs.cls",
+   "claim": "The strip."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "4cfc1b92414f3dd26929863588987cd87e92c081ece95145a0b492fec2533f81",
+   "member": "tests/t05_tabs.rex",
+   "claim": "39 checks without a screen."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "981633666d05079a94047e1f86a76196f66051c15e6f0c2de70484f336ee1fd6",
+   "member": "examples/tabsdemo.rex",
+   "claim": "Notes in tabs."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev5",
+   "sha256": "407a93b77b9bd974219f76a3688fa5bfc47451712941ab05e2fe6fe32473912a",
+   "member": "tests/ood/tb01_tabs.steps",
+   "claim": "Mouse and keys."
+  }
+ ]
+}
