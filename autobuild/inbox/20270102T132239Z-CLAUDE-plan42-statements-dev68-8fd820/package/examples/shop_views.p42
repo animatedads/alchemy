@@ -1,0 +1,88 @@
+-- A shop that wants answers: who owes money, what sells, who has gone quiet. Each is a view.
+-- Nobody says how the lists are joined. Claude (Opus 5.6), 2 Jan 2027
+Make me a class customer in the package corner.
+A customer has a full name, an email, a town and a standing.
+The full name is text from 1 to 60 letters.
+The email is text from 3 to 100 letters.
+The town is text from 1 to 40 letters.
+The standing is one of good and blocked.
+A new customer starts with a standing of good.
+I can block a customer. The standing becomes blocked. Call it block.
+I keep a list of customers.
+I can add a customer to the list. I can change a customer in the list.
+The list is kept.
+The list is in the order of the full name.
+The title of the screen is Customers.
+The screen shows the list of customers.
+Make me a class product in the package corner.
+A product has a title, a kind, a price and a stock.
+The title is text from 1 to 40 letters.
+The kind is one of food, drink and garden.
+The price is a number from 0.01 to 500 with 2 decimal places.
+The stock is a number from 0 to 999 with 0 decimal places.
+The amount is a number from 1 to 99 with 0 decimal places.
+I can sell a product. The stock goes down by the amount. Call it sell.
+I keep a list of products.
+I can add a product to the list. I can change a product in the list.
+The list is kept.
+The list is in the order of the title.
+The title of the screen is Products.
+The screen shows the list of products.
+Make me a class order in the package corner.
+An order has a day, a delivered and a state.
+The day is a date.
+The delivered is a date, or empty.
+The state is one of placed, paid and cancelled.
+A new order starts with a day of today.
+A new order starts with a delivered of empty.
+A new order starts with a state of placed.
+I can pay an order. The state becomes paid. Call it pay.
+I can cancel an order. The state becomes cancelled. Call it cancel.
+I can deliver an order. The delivered becomes today. Call it deliver.
+In a pay the state must be placed.
+In a deliver the delivered must be empty.
+I keep a list of orders.
+I can add an order to the list.
+I can close an order in the list.
+The list is kept.
+The newest order comes first.
+The title of the screen is Orders.
+The screen shows the list of orders.
+An order belongs to a customer.
+An order contains several products, each with a quantity and a price.
+The quantity is a number from 1 to 99 with 0 decimal places.
+The value is the quantity times the price.
+When I add an order product I sell the product with the quantity.
+The app needs a log on.
+The accounts are kept in the database.
+A customer logs on with the email.
+A customer sees only the orders of the customer.
+Only the owner can manage a product.
+Only the owner and staff can manage an order.
+Only the owner can manage a customer.
+
+A view called unpaid orders is the orders where the state is placed and the day is in the last 90 days.
+The view unpaid orders shows the full name of the customer, the town of the customer and the day.
+The view unpaid orders is in the order of the day.
+A view called late deliveries is the unpaid orders where the delivered is empty and the day is before the asked day.
+A view called quiet customers is the customers where the standing is good and it has no orders.
+A view called people who owe is the customers where it has at least 2 unpaid orders.
+A view called large lines is the order products where the value is over 100 and the state of the order is not cancelled.
+The view large lines shows the title of the product, the quantity, the value and the full name of the customer.
+The view large lines is in the order of the value, the highest first.
+The view large lines shows the first 20.
+A view called sales by month is the order products where the state of the order is paid and the kind of the product is the asked kind.
+The view sales by month has one line for each month of the day of the order.
+The view sales by month shows the month of the day of the order, how many, the total of the value and the average of the value.
+A view called best sellers is the order products where the state of the order is placed or paid.
+The view best sellers has one line for each product.
+The view best sellers shows the title of the product, the total of the quantity and the total of the value.
+The view best sellers is in the order of the total of the value, the highest first.
+The view best sellers shows the first 10.
+Only the owner can see the view sales by month.
+Only the owner can see the view best sellers.
+Only the owner and staff can see the view unpaid orders.
+Only the owner and staff can see the view late deliveries.
+Only the owner and staff can see the view quiet customers.
+Only the owner and staff can see the view people who owe.
+Only the owner and staff can see the view large lines.

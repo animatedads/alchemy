@@ -1,0 +1,55 @@
+-- Rooms of a guest house, with days: some are typed, some come from the clock of the list.
+-- Claude (Opus 5.6), 2 Jan 2027
+Make me a class guest in the package house.
+A guest has a name and a member since.
+The name is text from 1 to 20 letters.
+The member since is a date.
+A new guest starts with a member since of today.
+I keep a list of guests.
+I can add a guest to the list.
+I can change a guest in the list.
+The title of the screen is Guests.
+The screen shows the list of guests.
+Make me a class stay in the package house.
+A stay has an arrival, a departure, a booked, a came, an inspected and a state.
+The arrival is a date.
+The departure is a date.
+The booked is a date.
+The came is a date, or empty.
+The inspected is a date, or empty.
+The departure must not be before the arrival.
+The arrival must not be before the booked.
+The state is one of waiting, here and gone.
+A new stay starts with a state of waiting.
+A new stay starts with a booked of today.
+A new stay starts with a came of empty.
+I can receive a stay. The state becomes here. The came becomes today. Call it receive.
+I can send away a stay. The state becomes gone. Call it send away.
+I can forget a stay. The came becomes empty. The state becomes waiting. Call it forget.
+I can inspect a stay. The inspected becomes today. Call it inspect.
+In a receive the came must be empty.
+In a forget the came must not be empty.
+In a send away the state must be here.
+I keep a list of stays.
+I can add a stay to the list.
+I can change a stay in the list.
+I can remove a stay from the list.
+I can close a stay in the list.
+The list is kept.
+The list is in the order of the arrival.
+A stay belongs to a guest.
+A stay is due 2 days before the arrival.
+A stay is not overdue when the state is gone.
+The title of the screen is Stays.
+The screen shows the list of stays.
+Make me a class check in the package house.
+A check has a place and a last done.
+The place is text from 1 to 20 letters.
+The last done is a date, or empty.
+I can do a check. The last done becomes today. Call it perform.
+I keep a list of checks.
+I can add a check to the list.
+I can change a check in the list.
+A check is due 30 days after the last done.
+The title of the screen is Checks.
+The screen shows the list of checks.

@@ -1,0 +1,117 @@
+-- A hall that is hired out: a closed customer, a hall that is taken, a purse that is
+-- charged, and a cancelled bill that puts the goods back. Every rule here is about two
+-- things in two lists. Claude (Opus 5.6), 2 Jan 2027
+Make me a class customer in the package hall.
+A customer has a full name, a credit, a level and a standing.
+The full name is text from 1 to 40 letters.
+The credit is a number from 0 to 500 with 0 decimal places.
+The level is a number from 1 to 5 with 0 decimal places.
+The standing is one of good, barred and new.
+A new customer starts with a standing of good.
+The units is a number from 1 to 50 with 0 decimal places.
+I can charge a customer. The credit goes down by the units. Call it charge.
+I can bar a customer. The standing becomes barred. Call it bar.
+I can clear a customer. The standing becomes good. Call it clear.
+In a charge the standing must be good.
+I keep a list of customers.
+I can add a customer to the list.
+I can change a customer in the list.
+I can remove a customer from the list.
+I can close a customer in the list.
+The title of the screen is Customers.
+The screen shows the list of customers.
+Make me a class room in the package hall.
+A room has a name, a grade and a seats.
+The name is text from 1 to 20 letters.
+The grade is a number from 1 to 5 with 0 decimal places.
+The seats is a number from 1 to 300 with 0 decimal places.
+I keep a list of rooms.
+I can add a room to the list.
+I can change a room in the list.
+The title of the screen is Rooms.
+The screen shows the list of rooms.
+Make me a class evening in the package hall.
+An evening has a label.
+The label is text from 1 to 20 letters.
+I keep a list of evenings.
+I can add an evening to the list.
+The title of the screen is Evenings.
+The screen shows the list of evenings.
+Make me a class hire in the package hall.
+A hire has a note, a hours and a guests.
+The note is text from 0 to 100 letters.
+The hours is a number from 1 to 40 with 0 decimal places.
+The guests is a number from 1 to 300 with 0 decimal places.
+I keep a list of hires.
+The list is kept.
+I can add a hire to the list.
+I can change a hire in the list.
+I can remove a hire from the list.
+I can close a hire in the list.
+The title of the screen is Hires.
+The screen shows the list of hires.
+The screen shows how many hires are open.
+A hire belongs to a customer.
+A hire belongs to a room.
+A hire belongs to an evening.
+A room cannot have two hires in the same evening.
+In a new hire the standing of the customer must be good.
+In a new hire the credit of the customer must not be under 10.
+In a new hire the level of the customer must be at least the grade of the room.
+In a new hire the seats of the room must be at least the guests of the hire.
+In a new hire the level of the customer must be at least 3 when the hours of the hire is over 20.
+When I add a hire I charge the customer with the hours.
+Make me a class cleaning in the package hall.
+A cleaning has a note.
+The note is text from 1 to 40 letters.
+I keep a list of cleanings.
+I can add a cleaning to the list.
+I can remove a cleaning from the list.
+The title of the screen is Cleanings.
+The screen shows the list of cleanings.
+A cleaning belongs to a room.
+Make me a class product in the package hall.
+A product has a name, a price and a stock.
+The name is text from 1 to 40 letters.
+The price is a number from 0 to 99 with 2 decimal places.
+The stock is a number from 0 to 60 with 0 decimal places.
+The amount is a number from 1 to 20 with 0 decimal places.
+I can sell a product. The stock goes down by the amount. Call it sell.
+I can restock a product. The stock goes up by the amount. Call it restock.
+I keep a list of products.
+I can add a product to the list.
+I can change a product in the list.
+The title of the screen is Products.
+The screen shows the list of products.
+Make me a class bill in the package hall.
+A bill has a label and a state.
+The label is text from 1 to 20 letters.
+The state is one of placed, paid and cancelled.
+A new bill starts with a state of placed.
+I can pay a bill. The state becomes paid. Call it pay.
+I can cancel a bill. The state becomes cancelled. Call it cancel.
+In a pay the state must be placed.
+In a cancel the state must not be cancelled.
+I keep a list of bills.
+I can add a bill to the list.
+The title of the screen is Bills.
+The screen shows the list of bills.
+A bill belongs to a customer.
+A bill contains several products, each with a quantity and a price.
+The quantity is a number from 1 to 20 with 0 decimal places.
+When I add a bill product I sell the product with the quantity.
+In a new bill product the state of the bill must be placed.
+When I cancel a bill I restock the product of each bill product with the quantity.
+A view called unpaid bills is the bills where the state is placed and the level of the customer is at least 2.
+The view unpaid bills shows the label, the full name of the customer and the level of the customer.
+The view unpaid bills is in the order of the full name of the customer.
+A view called big lines is the bill products where the quantity is over 3 and the state of the bill is not cancelled and the standing of the customer is good.
+The view big lines shows the name of the product, the quantity, the label of the bill and the full name of the customer.
+The view big lines is in the order of the quantity, the highest first.
+The view big lines shows the first 10.
+A view called sales by customer is the bill products where the state of the bill is paid.
+The view sales by customer has one line for each customer.
+The view sales by customer shows the full name of the customer, how many, the total of the quantity, the average of the price and the highest quantity.
+The view sales by customer is in the order of the total of the quantity, the highest first.
+A view called idle customers is the customers where it has no hires and it has fewer than 2 unpaid bills.
+A view called hires by level is the hires where the level of the customer is at least the asked level and the note contains the asked words.
