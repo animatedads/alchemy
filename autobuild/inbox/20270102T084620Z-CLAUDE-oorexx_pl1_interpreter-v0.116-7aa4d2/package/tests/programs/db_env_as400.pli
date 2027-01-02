@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ /*# says: ENVIRONMENT(V) is not in AS/400 PL/I */
+ /* a V file is of another machine (p. 7-2) */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD ENV(V RECSIZE(80));
+   DECLARE R CHARACTER(6);
+   R = 'ABCDEF';
+   OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(R); CLOSE FILE(F);
+ END M;

@@ -1,0 +1,31 @@
+/*# flavour: zos */
+/*# note: JUMP_INTO_GROUP */
+ /* GO TO into a plain DO group, one in another, one of THEN, and LEAVE there */
+ M: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31) INIT(0), K FIXED BIN(31) INIT(5);
+ GO TO IN1;
+ DO;
+   PUT LIST('NOT SEEN');
+   DO;
+     PUT LIST('NOR THIS');
+     IN1: PUT LIST('IN1');
+   END;
+   PUT LIST('AFTER INNER');
+ END;
+ PUT SKIP LIST('OUT');
+ IF I = 0 THEN DO;
+   I = I + 1;
+   GO TO IN2;
+ END;
+ IF K = 99 THEN DO;
+   PUT LIST('NEVER');
+   IN2: PUT LIST('IN2');
+   K = K + 1;
+   IF K < 8 THEN GO TO IN2;
+ END;
+ ELSE PUT LIST('ELSE');
+ PUT SKIP LIST(K);
+ GO TO IN3;
+ G: DO; IN3: LEAVE G; PUT LIST('LEFT OUT'); END;
+ PUT LIST('END');
+ END M;

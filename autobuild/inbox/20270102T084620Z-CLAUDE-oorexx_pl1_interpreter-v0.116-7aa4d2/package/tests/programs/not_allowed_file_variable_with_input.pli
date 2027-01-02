@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* file variable with INPUT: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE VARIABLE INPUT; PUT LIST(1);
+ END M;

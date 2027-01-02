@@ -1,0 +1,20 @@
+/*# flavour: zos */
+/*# note: NEVER_REACHED */
+/*# note: LOOP_VARIABLE_CHANGED */
+ M: PROC OPTIONS(MAIN);
+ DCL (I, N) FIXED BIN(31) INIT(0), V FIXED DEC(5) INIT(1);
+ DO I = 1 TO 10;
+   N = N + 1;
+   IF N = 3 THEN I = I + 4;
+ END;
+ DO I = 1 TO 2; CALL P; END;
+ PUT LIST(N, I);
+ IF N > 100 THEN DO; PUT LIST('X'); GO TO L; N = 1; END;
+ GO TO L;
+ N = 7;
+ DCL Z FIXED;
+ L: PUT LIST(N);
+ STOP;
+ Q: PROC; END Q;
+ P: PROC; IF N = 0 THEN RETURN; ELSE N = N + 0; RETURN; V = 2; END P;
+ END M;

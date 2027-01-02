@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# respectdate: 1 */
+/* dates as arguments, returned values and in SELECT */
+ M: PROC OPTIONS(MAIN); DCL A CHAR(6) DATE INIT('991231'), N CHAR(8) DATE('YYYYMMDD');
+ SELECT(A); WHEN('991231') PUT LIST('W'); OTHERWISE PUT LIST('NO'); END; N = F(A); PUT LIST(N); CALL G(A);
+ F: PROC(X) RETURNS(CHAR(8) DATE('YYYYMMDD')); DCL X CHAR(6) DATE; RETURN(X); END;
+ G: PROC(X); DCL X CHAR(8) DATE('YYYYMMDD'); PUT LIST(X); END; END M;

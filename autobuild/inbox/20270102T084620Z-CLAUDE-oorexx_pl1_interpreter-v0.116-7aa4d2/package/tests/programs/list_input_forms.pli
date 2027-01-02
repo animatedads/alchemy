@@ -1,0 +1,11 @@
+ /*# flavour: zos */
+ /*# input: list_input_forms.sysin */
+ /* LIST-DIRECTED INPUT */
+ P: PROC OPTIONS(MAIN);
+ DCL (A, B, C, D) FIXED DEC(5) INIT(-1), S CHAR(8) VAR INIT('s'), T CHAR(4) INIT('t'), X BIT(4), F FLOAT DEC(6);
+ GET LIST(A, B, C, D); PUT SKIP LIST(A, B, C, D);
+ GET LIST(S, T, X, F); PUT SKIP LIST(S, T, X, F);
+ GET LIST(S, T); PUT SKIP LIST('<' || S || '>', '<' || T || '>');
+ GET LIST(A, B) SKIP; PUT SKIP LIST(A, B);
+ GET STRING('1 2,,4') LIST(A, B, C, D); PUT SKIP LIST(A, B, C, D);
+ END P;

@@ -1,0 +1,3 @@
+/*# flavour: f */
+/*# expect: REFUSE WAIT */
+ M: PROC OPTIONS(MAIN); DCL (E, F) EVENT; COMPLETION(E) = '1'B; WAIT(E); WAIT(E, F)(1); PUT LIST('FREE'); WAIT(E, F); PUT LIST('NO'); END M;

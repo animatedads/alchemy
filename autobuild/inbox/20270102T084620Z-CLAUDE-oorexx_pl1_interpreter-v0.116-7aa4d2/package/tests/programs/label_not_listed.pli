@@ -1,0 +1,13 @@
+/*# flavour: f */
+/*# note: LABEL_NOT_LISTED */
+/*# note: TITLE_CUT */
+/* LABEL(X, Y): the labels the variable can have; and in PL/I (F) the TITLE   */
+/* of a file is a DD name of eight characters (C28-8201-1 p. 289, 315)         */
+P: PROC OPTIONS(MAIN);
+ DCL L LABEL(X, Y), F FILE RECORD, C CHAR(3) INIT('ABC'), N FIXED BIN INIT(0);
+ L = Y; GO TO L;
+X: PUT SKIP LIST('X'); L = Z; GO TO L;
+Y: PUT SKIP LIST('Y'); L = X; GO TO L;
+Z: PUT SKIP LIST('Z');
+ OPEN FILE(F) OUTPUT TITLE('MASTERFILE'); WRITE FILE(F) FROM(C);
+END P;

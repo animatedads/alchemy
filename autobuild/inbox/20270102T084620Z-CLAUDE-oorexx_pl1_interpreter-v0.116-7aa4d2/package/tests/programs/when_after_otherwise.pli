@@ -1,0 +1,5 @@
+/*# expect: REFUSE SYNTAX */
+/* OTHERWISE is the last clause */
+ M: PROC OPTIONS(MAIN);
+ SELECT(1); OTHERWISE PUT LIST('o'); WHEN(1) PUT LIST('1'); END;
+ END M;

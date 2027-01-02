@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# expect: REFUSE AGGREGATE */
+/*# says: UNSPEC(ANS) */
+ M: PROC OPTIONS(MAIN);
+  DCL 1 S, 2 A CHAR(1) INIT('A'), 2 B CHAR(1) INIT('B');
+  PUT SKIP LIST(HEX(S));
+  PUT SKIP LIST(UNSPEC(S));
+ END M;

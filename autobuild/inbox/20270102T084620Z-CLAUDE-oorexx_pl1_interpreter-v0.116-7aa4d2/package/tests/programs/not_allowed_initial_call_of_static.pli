@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* INITIAL CALL of STATIC: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL A FIXED BIN(31) STATIC INIT CALL P; PUT LIST(A); P: PROC; A = 1; END P;
+ END M;

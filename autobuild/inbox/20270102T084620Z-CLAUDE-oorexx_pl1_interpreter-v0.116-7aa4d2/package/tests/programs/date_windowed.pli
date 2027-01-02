@@ -1,0 +1,15 @@
+*PROCESS RESPECT(DATE) WINDOW(1950);
+/*# flavour: zos */
+/*# note: DATE_AND_NO_DATE */
+/*# nonote: YEAR_OF_TWO_DIGITS */
+/* the attribute DATE (LR, Date attribute): comparisons with a window, assignments that change the pattern */
+ M: PROC OPTIONS(MAIN);
+ DCL A PIC'(6)9' DATE, B PIC'(6)9' DEF(A), C PIC'(6)9' DATE, D PIC'(6)9' DEF(C),
+     O CHAR(6) DATE, N CHAR(8) DATE('YYYYMMDD'), F FIXED DEC(7) DATE('YYYYDDD'), G CHAR(7) DATE('DDMmmYY'), P CHAR(6);
+ B = '670101'; D = '010101'; PUT LIST(A < C, B < D, A = C);
+ O = '991231'; N = O; F = N; G = N; PUT SKIP LIST(N, F, G);
+ N = '20000101'; PUT SKIP LIST(O < N, O < '000101', O >= '', N > G, F < N);
+ P = '000229'; PUT SKIP LIST(O < P); IF DATE() > O THEN PUT LIST('LATER');
+ ON ERROR BEGIN; PUT SKIP LIST('ERROR', ONCODE > 0); STOP; END;
+ N = '20600101'; O = N; PUT LIST('NO');
+ END M;
