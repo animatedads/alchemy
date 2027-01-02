@@ -1,0 +1,79 @@
+formdata => a=1&b=on&d=2&e=y&f=1&f=2&g=l1|l2&i=leg&o=hid&p=[]&q=dis
+formdata submitter => a=1&b=on&d=2&e=y&f=1&f=2&g=l1|l2&i=leg&l=m&o=hid&p=[]&q=dis
+formdata wrong submitter => !NotFoundError
+formdata methods => ["z",["z"],true,"null",null,["a","b"]]
+formdata event => []&q=dis
+reset => ["1",true,"2","y","l1\nl2"]
+reset event => 19
+radio group => [false,"1",2]
+radio value set => [true,false]
+dirty value => ["b","c","c"]
+clean value => c
+textarea => ["\na","\na",2,"x\ny","x\ny"]
+sanitize => |1e3|#000000|#000000||2024-02-29|100|50|a@b.c|http://x|ab|||2024-W10|2024-01-01T10:00
+valid required => [true,false,true,true]
+valid pattern => [true,true,true]
+valid type => [true,true,true]
+valid number => [true,true,true,true]
+valid length => [false,true,5,3,-1]
+custom validity => [true,"bad",false,true]
+invalid event => [false,2]
+valid radio => [false,true]
+valid select => [true,true]
+valid disabled => [false,true,false]
+form props => ["http://a.test/x?y","post","multipart/form-data","_top","nn",0,true,null]
+form default => ["http://a.test/","get","application/x-www-form-urlencoded","get"]
+button type => ["submit","button","submit","reset"]
+reset button => a
+form owner attr => [1,"out=1",true]
+elements names => !TypeError
+select => ["c",2,3,3,"select-one",-1,"","2",true,false]
+select first enabled => ["b",-1,""]
+select remove => ["a",2,1,-1,"v","t",true]
+option props => ["a b","a b","L",0,null]
+multiple => [2,"a","select-multiple",0]
+checkbox click => ["ktrue","itrue","ctrue"]
+checkbox prevented => [false,0]
+radio click => [[1],false]
+indeterminate => [true,false,true]
+pseudo form => 1,6,3,6,7,2,1,4,1,2
+stepUp => ["5","9","5"]
+stepUp text => !InvalidStateError
+valueAsDate => ["2024-02-29T00:00:00.000Z",1709164800000,"1970-01-01"]
+list => [true,1]
+labels many => [2,"lb1","lb1",null]
+input select => [0,5,1,3,"backward","hXYlo"]
+checkbox selection => null
+input number reflect => [5,"5",20]
+file input => ["",0,"InvalidStateError"]
+progress => [0.5,3,2,1]
+output => ["b","a","b","output"]
+fieldset => [2,"fieldset",false]
+urlencoded => a=1&b=on&d=2&e=y&f=1&f=2&g=l1%0Al2&i=leg&o=hid&p=%5Bobject+F
+usp => ["a=1&a=3&c+d=%C3%A9%2B%26",["1","3"],3,true]
+usp kinds => ["a=b&c=d","x=1&y=2%2C3","%25zz=A+b"]
+url set => https://h.test/%C3%A9?x%20y
+url rel => ["http://h.test/a/x","http://o.test/y","http://h.test/a/b/c?q","http://h.test/a/b/c?d#h","http://h.test/a/b/y%20z","http://h.test/a/b/","http://h.test/a/b/foo","http://h.test/a/b","http://a.test/%7Ea/b"]
+headers => ["1, 2","v",["b","x-a"],false]
+event target null => [null,null,0,false,true]
+event redispatch => InvalidStateError
+listener throws => 1
+focus order => [["focus0","focusin0","blur0","focusout0","focus1","focusin1","blur1","focusout1"],true]
+focus disabled => false
+tabIndex => [-1,0,0,0,3,-1,-1]
+hidden => [true,"<p></p>"]
+contenteditable => ["",false,true,"rtl"]
+link props => ["h.test:8","8","?q","#r","http://h.test:8",2,"x","","http://h.test:8/p?q#r"]
+link set => ["http://a.test/x?q=1#z","http://a.test/x?q=1#z"]
+img => [3,4,"http://a.test/a.png","",false,"<img width=\"3\" height=\"4\" src=\"a.png\">"]
+script props => [true,"","",false,null]
+meta => <meta name="a" content="b" http-equiv="c">
+table props => [2,2,1,0,2,"c",1,1,1]
+insertAdjacentElement => [true,"<b></b><p></p>","t<b></b><p></p>"]
+insertAdjacent bad => !SyntaxError
+append many => ["za<b></b>1null",5]
+wrap => <section><p>a<b>c</b></p></section>
+cookie => k2=v 2
+live forms => 1
+getAttributeNames => ["b","a","data-x"]
+selector more => 2,2,2,1,3,1,1,1,1,1,1,1,1,2,0,2,0,1,4
