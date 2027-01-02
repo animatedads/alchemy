@@ -1,0 +1,232 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> ● ssh.service - OpenBSD Secure Shell server
+     Loaded: loaded (/lib/systemd/system/ssh.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 600 (sshd)
+      Tasks: 1
+     CGroup: /system.slice/ssh.service
+             └─600 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+  UNIT        LOAD   ACTIVE SUB     DESCRIPTION
+  ssh.service loaded active running OpenBSD Secure Shell server
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+1 loaded units listed. Pass --all to see loaded but inactive units, too.
+To show all installed unit files use 'systemctl list-unit-files'.
+4
+inactive
+3
+
+Warning: some journal files were not opened due to insufficient permissions.
+Unit nosuch.service could not be found.
+cage> # /etc/systemd/system/shop.service
+[Unit]
+Description=The shop
+After=network.target
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/www
+ExecStart=/usr/bin/python3 -m http.server 8080
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+cage> 1
+0
+enabled
+active
+<h1>app</h1>
+Failed to start shop.service: Interactive authentication required.
+See system logs and 'systemctl status shop.service' for details.
+Created symlink /etc/systemd/system/multi-user.target.wants/shop.service → /etc/systemd/system/shop.service.
+cage> ● shop.service - The shop
+     Loaded: loaded (/etc/systemd/system/shop.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 620 (python3)
+      Tasks: 1
+     CGroup: /system.slice/shop.service
+             └─620 /usr/bin/python3 -m http.server 8080
+0
+● shop.service - The shop
+     Loaded: loaded (/etc/systemd/system/shop.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 620 (python3)
+      Tasks: 1
+     CGroup: /system.slice/shop.service
+             └─620 /usr/bin/python3 -m http.server 8080
+
+Dec 21 12:00:00 web systemd[1]: Started shop.service - The shop.
+Dec 21 12:00:00 web python3[620]: 127.0.0.1 - - [no clock] "GET / HTTP/1.1" 200 -
+Dec 21 12:00:00 web systemd[1]: Started shop.service - The shop.
+Dec 21 12:00:00 web python3[620]: 127.0.0.1 - - [no clock] "GET / HTTP/1.1" 200 -
+-- No entries --
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 12:00 ?        00:00:00 /sbin/init
+admin        620       1  0 12:00 ?        00:00:00 /usr/bin/python3 -m http.server 8080
+root         600       1  0 12:00 ?        00:00:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+admin       4242       1  0 12:00 pts/0    00:00:00 -bash
+admin       4243    4242  0 12:00 pts/0    00:00:00 ps -ef
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+tcp   LISTEN 0      128          0.0.0.0:22       0.0.0.0:*
+tcp   LISTEN 0      128          0.0.0.0:53       0.0.0.0:*
+tcp   LISTEN 0      128          0.0.0.0:8080       0.0.0.0:*     users:(("python3",pid=620,fd=3))
+
+Warning: some journal files were not opened due to insufficient permissions.
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+cage> WEB is off.
+cage> WEB is on.
+cage> <h1>app</h1>
+active
+Dec 21 12:00:00 web python3[600]: 127.0.0.1 - - [no clock] "GET / HTTP/1.1" 200 -
+Dec 21 12:00:00 web systemd[1]: shop.service: Main process exited, code=killed, status=9/KILL
+Dec 21 12:00:00 web systemd[1]: shop.service: Failed with result 'signal'.
+Dec 21 12:00:00 web systemd[1]: shop.service: Scheduled restart job, restart counter is at 1.
+Dec 21 12:00:00 web systemd[1]: Started shop.service - The shop.
+<h1>app</h1>
+cage> 7
+<h1>app</h1>
+0
+Warning: The unit file, source configuration file or drop-ins of shop.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+cage> 0
+× shop.service - The shop
+     Loaded: loaded (/etc/systemd/system/shop.service; enabled; preset: enabled)
+     Active: failed (Result: exit-code)
+    Process: 780 ExecStart=/usr/bin/python9 -m http.server 9090 (code=exited, status=203/EXEC)
+   Main PID: 780 (code=exited, status=203/EXEC)
+
+Dec 21 12:00:00 web systemd[1]: shop.service: Scheduled restart job, restart counter is at 4.
+Dec 21 12:00:00 web systemd[1]: Started shop.service - The shop.
+Dec 21 12:00:00 web systemd[780]: shop.service: Failed to locate executable /usr/bin/python9: No such file or directory
+Dec 21 12:00:00 web systemd[780]: shop.service: Failed at step EXEC spawning /usr/bin/python9: No such file or directory
+Dec 21 12:00:00 web systemd[1]: shop.service: Main process exited, code=exited, status=203/EXEC
+Dec 21 12:00:00 web systemd[1]: shop.service: Failed with result 'exit-code'.
+Dec 21 12:00:00 web systemd[1]: shop.service: Scheduled restart job, restart counter is at 5.
+Dec 21 12:00:00 web systemd[1]: shop.service: Start request repeated too quickly.
+Dec 21 12:00:00 web systemd[1]: shop.service: Failed with result 'exit-code'.
+Dec 21 12:00:00 web systemd[1]: Failed to start shop.service - The shop.
+3
+cage> 1
+Starting job.service...
+job.service: Failed to execute /usr/local/bin/job.sh: Permission denied
+job.service: Failed at step EXEC spawning /usr/local/bin/job.sh: Permission denied
+job.service: Main process exited, code=exited, status=203/EXEC
+job.service: Failed with result 'exit-code'.
+Failed to start job.service.
+1
+Starting job.service...
+hello from in /
+bad
+job.service: Main process exited, code=exited, status=3/NOTIMPLEMENTED
+job.service: Failed with result 'exit-code'.
+Failed to start job.service.
+  UNIT         LOAD   ACTIVE SUB    DESCRIPTION
+● job.service  loaded failed failed job.service
+● shop.service loaded failed failed The shop
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+2 loaded units listed.
+Job for job.service failed because the control process exited with error code.
+See "systemctl status job.service" and "journalctl -xeu job.service" for details.
+Job for job.service failed because the control process exited with error code.
+See "systemctl status job.service" and "journalctl -xeu job.service" for details.
+The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,
+Also=, or Alias= settings in the [Install] section, and DefaultInstance= for
+template units). This means they are not meant to be enabled or disabled using systemctl.
+ 
+(The list of possible reasons that the real systemctl prints here is left out.)
+cage> UNIT FILE    STATE    PRESET
+job.service  static   -
+shop.service disabled enabled
+ssh.service  enabled  enabled
+
+3 unit files listed.
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+tcp   LISTEN 0      128          0.0.0.0:53       0.0.0.0:*
+Removed "/etc/systemd/system/multi-user.target.wants/shop.service".
+Failed to mask unit: File /etc/systemd/system/job.service already exists.
+cage> nc: connect to web (10.0.20.40) port 22 (tcp) failed: Connection refused
+cage> 
+cage> Connection to web (10.0.20.40) 22 port [tcp/ssh] succeeded!
+cage> 0 upgraded, 9 newly installed, 0 to remove and 0 not upgraded.
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 840 (nginx)
+      Tasks: 2
+     CGroup: /system.slice/nginx.service
+             ├─840 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             └─841 "nginx: worker process"
+Dec 21 12:00:00 web systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.
+Dec 21 12:00:00 web systemd[1]: Stopping nginx.service - A high performance web server and a reverse proxy server...
+Dec 21 12:00:00 web systemd[1]: nginx.service: Deactivated successfully.
+Dec 21 12:00:00 web systemd[1]: Stopped nginx.service - A high performance web server and a reverse proxy server.
+
+Warning: some journal files were not opened due to insufficient permissions.
+virtual shell: systemctl edit is not modelled; nothing was done
+Failed to start nosuch.service: Unit nosuch.service not found.
+cage> tcp   LISTEN 0      128          0.0.0.0:9000       0.0.0.0:*
+● app.service - App
+     Loaded: loaded (/etc/systemd/system/app.service; static)
+     Active: active (running)
+   Main PID: 880 (python3)
+      Tasks: 1
+     CGroup: /system.slice/app.service
+             └─880 python3 -m http.server 9000
+Dec 21 12:00:00 web systemd[1]: Started app.service - App.
+
+Warning: some journal files were not opened due to insufficient permissions.
+cage> 0
+failed
+1
+Result=exit-code
+ExecMainStatus=200
+Failed to start b.service: Unit b.service has a bad unit file setting.
+See system logs and 'systemctl status b.service' for details.
+cage> www
+cage> a
+[1] 4244
+cage> [1]+  Running                bash s.sh &
+tcp   LISTEN 0      128          0.0.0.0:7000       0.0.0.0:*
+Serving HTTP on 0.0.0.0 port 7001 (http://0.0.0.0:7001/) ...
+Serving HTTP on 0.0.0.0 port 7002 (http://0.0.0.0:7002/) ...
+[1] 4245
+[2] 4246
+cage> [1]+  Terminated             bash s.sh
+[3] 4247
+cage> SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+0
+1
+SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+Invalid SSH identification string.
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.11.2
+Content-type: text/html
+Content-Length: 3
+
+hi
+web
+curl: (1) Received HTTP/0.9 when not allowed
+Connection to web (10.0.20.40) 22 port [tcp/ssh] succeeded!
+nc: not modelled here; nothing was done: nc web 22
+nc: connect to web (10.0.20.40) port 99 (tcp) failed: Connection refused
+cage> SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+1
+Restart=on-failure
+Type=simple
+User=
+cage> 1
+ssh: connect to host web port 22: Connection refused
+cage> 
+cage> WEB is off.
+cage> WEB is on.
+cage> SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10
+web
+cage> True
+The server returned an invalid or unrecognized response.
+cage> 

@@ -1,0 +1,64 @@
+SCRIPT '{"a":1,"b":"x","c":[1,2,3],"d":{"e":true,"f":null},"g":1.5}' | ConvertFrom-Json | ForEach-Object { "$($_.a) $($_.b) $($_.c.Count) $($_.c[1]) $($_.d.e) [$($_.d.f)] $($_.g)" }
+OUT 312078203320322054727565205b5d20312e350a
+SCRIPT $o = '{"a":1,"b":"x"}' | ConvertFrom-Json; $o; $o.a = 5; $o.a; $o.GetType().Name
+OUT 0a6120620a2d202d0a3120780a350a5053437573746f6d4f626a6563740a0a
+SCRIPT @{a=1} | ConvertTo-Json; @{a=1} | ConvertTo-Json -Compress; [pscustomobject]@{n='x';k=1,2;t=$true;z=$null;d=1.5} | ConvertTo-Json; [pscustomobject]@{n='x';k=1,2;s=@{q=1}} | ConvertTo-Json -Compress
+OUT 7b0a20202261223a20310a7d0a7b2261223a317d0a7b0a2020226e223a202278222c0a2020226b223a205b0a20202020312c0a20202020320a20205d2c0a20202274223a20747275652c0a2020227a223a206e756c6c2c0a20202264223a20312e350a7d0a7b226e223a2278222c226b223a5b312c325d2c2273223a7b2271223a317d7d0a
+SCRIPT 1,2,3 | ConvertTo-Json; ,1 | ConvertTo-Json; 'x' | ConvertTo-Json; 5 | ConvertTo-Json; $null | ConvertTo-Json; ConvertTo-Json @(); ConvertTo-Json @(1); ConvertTo-Json @{}; [pscustomobject]@{a=@();b=@{}} | ConvertTo-Json
+OUT 5b0a2020312c0a2020322c0a2020330a5d0a310a2278220a350a6e756c6c0a5b5d0a5b0a2020310a5d0a7b7d0a7b0a20202261223a205b5d2c0a20202262223a207b7d0a7d0a
+SCRIPT [pscustomobject]@{s="q`"b\s`tt`nn/é<>&'"} | ConvertTo-Json -Compress; "`u{1}" | ConvertTo-Json
+OUT 7b2273223a22715c22625c5c735c74745c6e6e2fc3a93c3e2627227d0a225c7530303031220a
+SCRIPT '[1,2,{"a":3}]' | ConvertFrom-Json | ForEach-Object { "<$_>" }; ('[1,2,3]' | ConvertFrom-Json).Count; '"x"' | ConvertFrom-Json; '5' | ConvertFrom-Json; 'true' | ConvertFrom-Json; '[]' | ConvertFrom-Json | Measure-Object | ForEach-Object Count
+OUT 3c313e0a3c323e0a3c407b613d337d3e0a330a780a350a547275650a300a
+SCRIPT try { '{bad' | ConvertFrom-Json } catch { 'caught' }; try { '' | ConvertFrom-Json } catch { 'empty' }; '{"a":"\u0041\n\t\"\\\/"}' | ConvertFrom-Json | ForEach-Object { $_.a }
+OUT 6361756768740a410a09225c2f0a
+SCRIPT $d = [pscustomobject]@{l1=[pscustomobject]@{l2=[pscustomobject]@{l3=[pscustomobject]@{l4=1}}}}; $d | ConvertTo-Json -Compress 3>$null; $d | ConvertTo-Json -Depth 5 -Compress; ($d | ConvertTo-Json -Depth 5 | ConvertFrom-Json).l1.l2.l3.l4
+OUT 7b226c31223a7b226c32223a7b226c33223a22407b6c343d317d227d7d7d0a7b226c31223a7b226c32223a7b226c33223a7b226c34223a317d7d7d7d0a310a
+SCRIPT $h = '{"a":1,"B":{"c":2}}' | ConvertFrom-Json -AsHashtable; $h['a']; $h.B.c; $h.GetType().Name; 12345678912345 | ConvertTo-Json; '12345678912345' | ConvertFrom-Json; 1e20 | ConvertTo-Json; 0.1 | ConvertTo-Json; 2.0 | ConvertTo-Json; 1.50d | ConvertTo-Json
+OUT 310a320a4f726465726564486173687461626c650a31323334353637383931323334350a31323334353637383931323334350a31452b32300a302e310a322e300a312e35300a
+SCRIPT [ordered]@{b=1;a=@{x='y'};c=@([pscustomobject]@{i=1},[pscustomobject]@{i=2})} | ConvertTo-Json -Depth 4; $x = '{ "list": [ {"id":1,"name":"Ann"}, {"id":2,"name":"Bob"} ] }' | ConvertFrom-Json; $x.list; $x.list | Where-Object id -eq 2 | ForEach-Object name; $x.list.name -join ','
+OUT 7b0a20202262223a20312c0a20202261223a207b0a202020202278223a202279220a20207d2c0a20202263223a205b0a202020207b0a2020202020202269223a20310a202020207d2c0a202020207b0a2020202020202269223a20320a202020207d0a20205d0a7d0a0a6964206e616d650a2d2d202d2d2d2d0a203120416e6e0a203220426f620a426f620a416e6e2c426f620a0a
+SCRIPT @{a=1} | ConvertTo-Json -AsArray -Compress; ConvertTo-Json -InputObject 1,2 -Compress; "a","b" | ConvertTo-Json -Compress; 'line1','line2' | ForEach-Object { $_ } | ConvertTo-Json; (Get-Date '2026-12-28 09:00:00') | ConvertTo-Json; [pscustomobject]@{d=(Get-Date '2026-12-28 09:00:00')} | ConvertTo-Json -Compress
+OUT 5b7b2261223a317d5d0a5b312c325d0a5b2261222c2262225d0a5b0a2020226c696e6531222c0a2020226c696e6532220a5d0a22323032362d31322d32385430393a30303a3030220a7b2264223a22323032362d31322d32385430393a30303a3030227d0a
+SCRIPT '{"a":1}','{"a":2}' | ConvertFrom-Json | ForEach-Object a; '{"a":','2}' | ConvertFrom-Json | ForEach-Object a; '{"a":1,}' | ConvertFrom-Json | ForEach-Object a; "{'a':1}" | ConvertFrom-Json | ForEach-Object a; '{a:1}' | ConvertFrom-Json | ForEach-Object a
+OUT 310a320a320a310a310a310a
+SCRIPT "// c`n{`"a`":3} /* d */" | ConvertFrom-Json | ForEach-Object a; '[1,]' | ConvertFrom-Json; '{"a":1,"a":2}' | ConvertFrom-Json | ForEach-Object a
+OUT 330a310a320a
+SCRIPT @{a=@{b=@{c=@{d=1}}}} | ConvertTo-Json -Compress 3>$null; @{a=@{b=@{c=1,2}}} | ConvertTo-Json -Compress 3>$null; @{a=@{b=@{c=$true}}} | ConvertTo-Json -Depth 1 -Compress 3>$null
+OUT 7b2261223a7b2262223a7b2263223a2253797374656d2e436f6c6c656374696f6e732e486173687461626c65227d7d7d0a7b2261223a7b2262223a7b2263223a22312032227d7d7d0a7b2261223a7b2262223a2253797374656d2e436f6c6c656374696f6e732e486173687461626c65227d7d0a
+SCRIPT '-0.5e2' | ConvertFrom-Json; '{"n":-7,"e":1e3}' | ConvertFrom-Json | ConvertTo-Json -Compress; '{"a":[]}' | ConvertFrom-Json | ConvertTo-Json -Compress; '{}' | ConvertFrom-Json | ConvertTo-Json
+OUT 2d35300a7b226e223a2d372c2265223a313030302e307d0a7b2261223a5b5d7d0a7b7d0a
+SCRIPT $r = '{"when":"2026-12-28T09:00:00","z":"2026-12-28T09:00:00Z","d":"2026-12-28"}' | ConvertFrom-Json; $r.when.GetType().Name; $r.d.GetType().Name; "$($r.when) $($r.z)"; $r | ConvertTo-Json -Compress; $r.when.AddDays(1).ToString('yyyy-MM-dd')
+OUT 4461746554696d650a537472696e670a31322f32382f323032362030393a30303a30302031322f32382f323032362030393a30303a30300a7b227768656e223a22323032362d31322d32385430393a30303a3030222c227a223a22323032362d31322d32385430393a30303a30305a222c2264223a22323032362d31322d3238227d0a323032362d31322d32390a
+SCRIPT '{"u":"\u20ac\ud83d\ude00"}' | ConvertFrom-Json | ForEach-Object u; "a`u{7f}b`u{2028}c`u{85}" | ConvertTo-Json; [ordered]@{'a b'=1;'c"d'=2} | ConvertTo-Json -Compress
+OUT e282acf09f98800a22617f625c7532303238635c7530303835220a7b22612062223a312c22635c2264223a327d0a
+SCRIPT $o = '{"a":{"b":1}}' | ConvertFrom-Json; $o.a.b = 9; $o | Add-Member -NotePropertyName c -NotePropertyValue 3; $o | ConvertTo-Json -Compress
+OUT 7b2261223a7b2262223a397d2c2263223a337d0a
+SCRIPT "x$('{bad' | ConvertFrom-Json -ErrorAction SilentlyContinue)y"; if ('{"ok":false}' | ConvertFrom-Json | ForEach-Object ok) { 'yes' } else { 'no' }; ConvertFrom-Json '{"a":1}' | ForEach-Object a; ConvertFrom-Json -InputObject '[5,6]'
+OUT 78790a6e6f0a310a350a360a
+SCRIPT Set-Content zz.json '{"name":"x","ports":[80,443]}'; $c = Get-Content zz.json -Raw | ConvertFrom-Json; $c.ports[1]; foreach ($p in $c.ports) { "p$p" }; $c.ports += 8080; $c | ConvertTo-Json | Set-Content zz.json; Get-Content zz.json; Remove-Item zz.json
+OUT 3434330a7038300a703434330a7b0a2020226e616d65223a202278222c0a202022706f727473223a205b0a2020202038302c0a202020203434332c0a20202020383038300a20205d0a7d0a
+SCRIPT 1e15;1e14;123456789012345.0;1e-4;1e-5;1.5e-7;-2.5e30;1e100;"$(1e16)";1e15*10;[double]1e300;0.00001234;[math]::Pow(10,20);1e21/1e3;(1e20).ToString();0.5;-0.00015;1e3
+OUT 31452b31350a3130303030303030303030303030300a3132333435363738393031323334350a302e303030310a31452d30350a312e35452d30370a2d322e35452b33300a31452b3130300a31452b31360a31452b31360a31452b3330300a312e323334452d30350a31452b32300a31452b31380a31452b32300a302e350a2d302e30303031350a313030300a
+SCRIPT $o = [pscustomobject]@{a=1}; $o | Add-Member b 2; $o | Add-Member -MemberType NoteProperty -Name c -Value 3; $o | Add-Member NoteProperty d 4; $o | Add-Member @{e=5}; ($o | Add-Member f 6 -PassThru).f; $o | Add-Member a 9 -Force; "$o"
+OUT 360a407b623d323b20633d333b20643d343b20653d353b20663d363b20613d397d0a
+SCRIPT "`u{41}`u{e9}`u{20ac}"; try { [pscustomobject]@{a=1} | Add-Member a 2 -ErrorAction Stop } catch { "$_" }; Write-Output 5 3>$null | ForEach-Object { $_ + 1 }; Write-Output a3 4>$null
+OUT 41c3a9e282ac0a43616e6e6f74206164642061206d656d626572207769746820746865206e616d652022612220626563617573652061206d656d62657220776974682074686174206e616d6520616c7265616479206578697374732e20546f206f766572777269746520746865206d656d62657220616e797761792c206164642074686520466f72636520706172616d6574657220746f20796f757220636f6d6d616e642e0a360a61330a
+SCRIPT [pscustomobject]@{a=1;b=2}; [pscustomobject]@{c=3}; [pscustomobject]@{b=5;a=6;z=7}
+OUT 0a6120620a2d202d0a3120320a2020200a3620350a0a
+SCRIPT [pscustomobject]@{a=1;b=2;c=3;d=4;e=5}; [pscustomobject]@{c=3}
+OUT 0a61203a20310a62203a20320a63203a20330a64203a20340a65203a20350a0a63203a20330a0a
+SCRIPT [pscustomobject]@{a=1}; "x"; [pscustomobject]@{b=3}
+OUT 0a610a2d0a310a780a200a0a
+SCRIPT [pscustomobject]@{a=1;b=1.5;c=@(1,2);d=@{x=1}}
+OUT 0a6120202020622063202020202020640a2d202020202d202d2020202020202d0a3120312e3530207b312c20327d207b5b782c20315d7d0a0a
+SCRIPT [pscustomobject]@{a=[pscustomobject]@{q=1};b=@();c=1.234567;d=$null}
+OUT 0a612020202020206220202020206320640a2d2020202020202d20202020202d202d0a407b713d317d207b7d20312e3233200a0a
+SCRIPT [pscustomobject]@{a=[pscustomobject]@{q=1};b=@("x","y");c=1.234567;d=$null;e=@{k=2};f=1e20;g=1,2,3,4,5,6}
+OUT 0a61203a20407b713d317d0a62203a207b782c20797d0a63203a20312e3233343536370a64203a200a65203a207b5b6b2c20325d7d0a66203a2031452b32300a67203a207b312c20322c20332c2034e280a67d0a0a
+SCRIPT '{"name":"Zoë","tags":["a","b","c","d","e"],"at":{"x":1.005,"y":-0.001}}' | ConvertFrom-Json
+OUT 0a6e616d6520746167732020202020202020202061740a2d2d2d2d202d2d2d2d202020202020202020202d2d0a5a6fc3ab20207b612c20622c20632c2064e280a67d20407b783d312e3030353b20793d2d302e3030317d0a0a
+SCRIPT '[{"id":1,"v":0.126},{"id":12,"v":-3.5,"w":"more"}]' | ConvertFrom-Json; '[{"id":1,"v":0.125}]' | ConvertFrom-Json | Format-List
+OUT 0a69642020202020760a2d2d20202020202d0a20312020302e31330a3132202d332e35300a0a0a6964203a20310a7620203a20302e3132350a0a
+SCRIPT [pscustomobject]@{n="é";k=1},[pscustomobject]@{n="abc";k=22}; [pscustomobject]@{a=1,2;b="x"} | Format-Table
+OUT 0a6e202020206b0a2d202020202d0ac3a920202020310a6162632032320a0a0a61202020202020620a2d2020202020202d0a7b312c20327d20780a0a

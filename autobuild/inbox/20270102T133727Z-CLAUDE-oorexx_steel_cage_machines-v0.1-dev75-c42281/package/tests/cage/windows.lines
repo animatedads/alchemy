@@ -1,0 +1,9 @@
+OFFICE: 'a'; Get-Volume; 'b'; $x = Get-Disk; "x is [$x]"; if (Get-Uptime) { 1 }; foreach ($i in 1..2) { Get-Culture; $i }; $?; Get-Foo; git status; ver
+OFFICE: Get-NetTCPConnection; Get-NetTCPConnection -State Listen -LocalPort 445 | Select-Object LocalPort, State; Get-NetTCPConnection -LocalPort 99; (Get-NetTCPConnection).Count
+OFFICE: Get-DnsClientServerAddress; Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.0.20.40; Get-DnsClientServerAddress -InterfaceAlias Ethernet | Select-Object -ExpandProperty ServerAddresses; Set-DnsClientServerAddress Ethernet -ServerAddresses 1.2.3; ipconfig /all
+OFFICE: $env:A_B = 1; Get-ChildItem Env:; dir env:A*; (Get-Item Env:A_B).Value; Test-Path Env:A_B; Remove-Item Env:A_B; Test-Path Env:A_B; Get-Item Env:NOSUCH; Get-ChildItem Env: | Where-Object Name -like 'COMP*' | Select-Object Name, Value
+OFFICE: where.exe ping powershell git; $LASTEXITCODE; where.exe git; $LASTEXITCODE; Test-NetConnection web -Port 22 -InformationLevel Quiet; Test-NetConnection web -Port 99 -InformationLevel Quiet; Test-NetConnection nosuch -InformationLevel Quiet; if (Test-NetConnection web -InformationLevel Quiet) { 'up' }
+OFFICE: $v = 5; function f { 7 }; Set-Service W32Time -StartupType Automatic; Get-Service W32Time; cd C:\; Get-History
+OFFICE: Restart-Computer
+OFFICE: "v is [$v]"; f; pwd; Get-History -Count 2; Get-Service W32Time
+quit

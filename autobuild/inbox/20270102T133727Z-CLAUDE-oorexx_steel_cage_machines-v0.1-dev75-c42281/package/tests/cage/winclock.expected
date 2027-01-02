@@ -1,0 +1,268 @@
+cage> OFFICE: 'hi' > a.txt; 'x' > z.txt; gci
+
+    Directory: C:\Users\user
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----         01/04/2027     08:00                AppData
+d----         01/04/2027     08:00                Desktop
+d----         01/04/2027     08:00                Documents
+d----         01/04/2027     08:00                Downloads
+-a---         01/04/2027     08:00              4 a.txt
+-a---         01/04/2027     08:00              3 z.txt
+
+cage> wait 90 minutes
+It is 2027-01-04 09:30:00 UTC.
+cage> OFFICE: Get-Uptime | % TotalMinutes; 'new' > b.txt; Copy-Item a.txt c.txt; Move-Item z.txt y.txt; mkdir d | Out-Null; gci | sort LastWriteTime -Descending
+90
+
+    Directory: C:\Users\user
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----         01/04/2027     09:30                d
+-a---         01/04/2027     09:30              5 b.txt
+d----         01/04/2027     08:00                AppData
+d----         01/04/2027     08:00                Desktop
+d----         01/04/2027     08:00                Documents
+d----         01/04/2027     08:00                Downloads
+-a---         01/04/2027     08:00              4 a.txt
+-a---         01/04/2027     08:00              4 c.txt
+-a---         01/04/2027     08:00              3 y.txt
+
+cage> OFFICE: gci -File | ? LastWriteTime -lt (Get-Date).AddMinutes(-30) | select Name,LastWriteTime,CreationTime
+
+Name  LastWriteTime       CreationTime
+----  -------------       ------------
+a.txt 01/04/2027 08:00:00 01/04/2027 08:00:00
+c.txt 01/04/2027 08:00:00 01/04/2027 09:30:00
+y.txt 01/04/2027 08:00:00 01/04/2027 08:00:00
+
+cage> OFFICE: (Get-Item a.txt).LastWriteTime = '2026-12-01'; "$((Get-Date) - (Get-Item a.txt).LastWriteTime)"; gci *.txt | ? { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item; gci *.txt
+34.09:30:00
+
+    Directory: C:\Users\user
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---         01/04/2027     09:30              5 b.txt
+-a---         01/04/2027     08:00              4 c.txt
+-a---         01/04/2027     08:00              3 y.txt
+
+cage> OFFICE: (Get-Item C:\Users\user).LastWriteTime; "$(Get-Uptime -Since)"
+
+Monday, 04 January 2027 09:30:00
+01/04/2027 08:00:00
+
+cage> OFFICE: Get-Uptime
+
+Days              : 0
+Hours             : 1
+Minutes           : 30
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 54000000000
+TotalDays         : 0.0625
+TotalHours        : 1.5
+TotalMinutes      : 90
+TotalSeconds      : 5400
+TotalMilliseconds : 5400000
+
+cage> OFFICE: mkdir C:\jobs | Out-Null; "'run ' + (Get-Date -Format 'HH:mm') + ' ' + `$env:USERNAME + ' ' + (Get-Location) | Add-Content C:\jobs\log.txt" | Set-Content C:\jobs\job.ps1; cat C:\jobs\job.ps1; powershell -ExecutionPolicy Bypass -File C:\jobs\job.ps1; $LASTEXITCODE; cat C:\jobs\log.txt
+'run ' + (Get-Date -Format 'HH:mm') + ' ' + $env:USERNAME + ' ' + (Get-Location) | Add-Content C:\jobs\log.txt
+0
+run 09:30 user C:\Users\user
+cage> OFFICE: powershell -File C:\jobs\job.ps1; $LASTEXITCODE; powershell -File C:\no.ps1; $LASTEXITCODE; pwsh -Command "Get-Date -Format HH:mm; exit 4"; $LASTEXITCODE
+1
+4294770688
+09:30
+4
+C:\jobs\job.ps1: File C:\jobs\job.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.
+The argument 'C:\no.ps1' to the -File parameter does not exist. Provide the path to an existing '.ps1' file as an argument to the -File parameter.
+cage> OFFICE: $a = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\jobs\job.ps1'; $t = New-ScheduledTaskTrigger -Daily -At 3am; Register-ScheduledTask -TaskName Nightly -Action $a -Trigger $t -User SYSTEM
+
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Nightly                           Ready
+
+cage> OFFICE: $b = New-ScheduledTaskAction -Execute powershell.exe -Argument '-File C:\jobs\job.ps1'; Register-ScheduledTask Blocked -Action $b -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 10)); Get-ScheduledTaskInfo Blocked
+
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Blocked                           Ready
+
+
+LastRunTime        : 11/30/1999 00:00:00
+LastTaskResult     : 267011
+NextRunTime        : 01/04/2027 09:31:00
+NumberOfMissedRuns : 0
+TaskName           : Blocked
+TaskPath           : \
+PSComputerName     : 
+
+cage> OFFICE: schtasks /create /tn Ten /tr "cmd /c echo %TIME% ten >> C:\jobs\ten.txt" /sc minute /mo 10 /st 08:05; schtasks /query; schtasks /query /tn Nightly /fo list; schtasks /run /tn Nope
+SUCCESS: The scheduled task "Ten" has successfully been created.
+
+Folder: \
+TaskName                                 Next Run Time          Status         
+======================================== ====================== ===============
+Blocked                                  01/04/2027 09:31:00    Ready          
+Nightly                                  01/05/2027 03:00:00    Ready          
+Ten                                      01/04/2027 09:35:00    Ready          
+
+Folder: \
+HostName:      OFFICE
+TaskName:      \Nightly
+Next Run Time: 01/05/2027 03:00:00
+Status:        Ready
+Logon Mode:    Interactive only
+ERROR: The system cannot find the file specified.
+cage> wait 30 minutes
+It is 2027-01-04 10:00:00 UTC.
+cage> OFFICE: cat C:\jobs\ten.txt; Get-ScheduledTask; Get-ScheduledTask Blocked | Get-ScheduledTaskInfo; Disable-ScheduledTask Blocked; Get-ScheduledTaskInfo Ten
+ 9:35:00.00 ten
+ 9:45:00.00 ten
+ 9:55:00.00 ten
+
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Blocked                           Ready
+\                                              Nightly                           Ready
+\                                              Ten                               Ready
+
+
+LastRunTime        : 01/04/2027 09:51:00
+LastTaskResult     : 1
+NextRunTime        : 01/04/2027 10:01:00
+NumberOfMissedRuns : 0
+TaskName           : Blocked
+TaskPath           : \
+PSComputerName     : 
+
+
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Blocked                           Disabled
+
+LastRunTime        : 01/04/2027 09:55:00
+LastTaskResult     : 0
+NextRunTime        : 01/04/2027 10:05:00
+NumberOfMissedRuns : 0
+TaskName           : Ten
+TaskPath           : \
+PSComputerName     : 
+
+cage> wait until 03:01
+It is 2027-01-05 03:01:00 UTC.
+cage> OFFICE: cat C:\jobs\log.txt; Get-ScheduledTaskInfo Nightly; Unregister-ScheduledTask Ten -Confirm:$false; Get-ScheduledTask | select TaskName,State; Get-ScheduledTask Nope
+run 09:30 user C:\Users\user
+run 03:00 OFFICE$ C:\Windows\System32
+
+LastRunTime        : 01/05/2027 03:00:00
+LastTaskResult     : 0
+NextRunTime        : 01/06/2027 03:00:00
+NumberOfMissedRuns : 0
+TaskName           : Nightly
+TaskPath           : \
+PSComputerName     : 
+
+TaskName : Blocked
+State    : Disabled
+
+TaskName : Nightly
+State    : Ready
+
+Get-ScheduledTask: No MSFT_ScheduledTask objects found with property 'TaskName' equal to 'Nope'.  Verify the value of the property and retry.
+cage> OFFICE: Start-ScheduledTask Nightly; (Get-ScheduledTaskInfo Nightly).LastRunTime
+
+Tuesday, 05 January 2027 03:01:00
+
+cage> power off OFFICE
+OFFICE is off.
+cage> wait 2 days
+It is 2027-01-07 03:01:00 UTC.
+cage> power on OFFICE
+OFFICE is on.
+cage> OFFICE: Get-Uptime | % TotalSeconds; cat C:\jobs\log.txt; Get-ScheduledTaskInfo Nightly
+0
+run 09:30 user C:\Users\user
+run 03:00 OFFICE$ C:\Windows\System32
+run 03:01 OFFICE$ C:\Windows\System32
+
+LastRunTime        : 01/05/2027 03:01:00
+LastTaskResult     : 0
+NextRunTime        : 01/08/2027 03:00:00
+NumberOfMissedRuns : 2
+TaskName           : Nightly
+TaskPath           : \
+PSComputerName     : 
+
+cage> OFFICE: cmd /c "echo [%DATE%] [%TIME%] %DATE:~-4%%DATE:~4,2%%DATE:~7,2% %USERNAME:us=x% %NOPE:~1%"; cmd /c "date /t"; cmd /c "time /t"
+[Thu 01/07/2027] [ 3:01:00.00] 20270107 xer %NOPE:~1%
+Thu 01/07/2027 
+03:01 AM
+cage> OFFICE: Set-Content C:\b.bat 'copy C:\Windows\x.txt C:\bak-%DATE:~-4%%DATE:~4,2%%DATE:~7,2%.txt','exit /b 5'; Set-Content C:\Windows\x.txt 'x'; schtasks /create /tn Bak /tr C:\b.bat /sc daily /st 03:10; schtasks /create /tn Ps /tr "powershell -File C:\no.ps1" /sc onstart; schtasks /create /tn Scr /tr C:\x.ps1 /sc once /st 03:11; schtasks /create /tn Gone /tr C:\gone.exe /sc weekly /d THU,SUN /st 03:12 /ru SYSTEM; Set-Content C:\x.ps1 '1'; $s = New-ScheduledTaskSettingsSet -StartWhenAvailable; $p = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -RunLevel Highest; Register-ScheduledTask Late -Action (New-ScheduledTaskAction -Execute cmd.exe -Argument '/c echo late %TIME% >> C:\late.txt') -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Friday -At 06:00) -Settings $s -Principal $p | Out-Null
+SUCCESS: The scheduled task "Bak" has successfully been created.
+SUCCESS: The scheduled task "Ps" has successfully been created.
+SUCCESS: The scheduled task "Scr" has successfully been created.
+SUCCESS: The scheduled task "Gone" has successfully been created.
+cage> wait 15 minutes
+It is 2027-01-07 03:16:00 UTC.
+cage> OFFICE: dir C:\*.txt; 'Bak','Scr','Gone','Late' | % { $i = Get-ScheduledTaskInfo $_; "$_ $($i.LastTaskResult) $($i.NextRunTime)" }; Get-ScheduledTask L* ; (Get-ScheduledTask Late).Actions; (Get-ScheduledTask Late).Triggers[0].StartBoundary
+
+    Directory: C:\
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---         01/07/2027     03:10              3 bak-20270107.txt
+Bak 5 01/08/2027 03:10:00
+Scr 2147942593 
+Gone 2147942402 01/10/2027 03:12:00
+Late 267011 01/08/2027 06:00:00
+
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Late                              Ready
+
+
+Id               : 
+Arguments        : /c echo late %TIME% >> C:\late.txt
+Execute          : cmd.exe
+WorkingDirectory : 
+PSComputerName   : 
+
+2027-01-07T06:00:00Z
+
+cage> power off OFFICE
+OFFICE is off.
+cage> wait 40 hours
+It is 2027-01-08 19:16:00 UTC.
+cage> power on OFFICE
+OFFICE is on.
+cage> OFFICE: cat C:\late.txt; $i = Get-ScheduledTaskInfo Ps; "$($i.LastTaskResult) $($i.LastRunTime)"; Unregister-ScheduledTask Late; schtasks /delete /tn Gone /f; schtasks; New-ScheduledTaskTrigger -Daily -At 3am; Register-ScheduledTask Ps -Action (New-ScheduledTaskAction -Execute x)
+late 19:16:00.00
+4294770688 01/08/2027 19:16:00
+SUCCESS: The scheduled task "Gone" was successfully deleted.
+
+Folder: \
+TaskName                                 Next Run Time          Status         
+======================================== ====================== ===============
+Bak                                      01/09/2027 03:10:00    Ready          
+Blocked                                  N/A                    Disabled       
+Late                                     01/11/2027 06:00:00    Ready          
+Nightly                                  01/09/2027 03:00:00    Ready          
+Ps                                       N/A                    Ready          
+Scr                                      N/A                    Ready          
+
+Enabled            : True
+EndBoundary        : 
+ExecutionTimeLimit : 
+Id                 : 
+Repetition         : MSFT_TaskRepetitionPattern
+StartBoundary      : 2027-01-08T03:00:00Z
+DaysInterval       : 1
+RandomDelay        : 
+PSComputerName     : 
+
+virtual PowerShell: the question of Unregister-ScheduledTask (give -Confirm:$false) is not modelled
+Register-ScheduledTask: Cannot create a file when that file already exists.

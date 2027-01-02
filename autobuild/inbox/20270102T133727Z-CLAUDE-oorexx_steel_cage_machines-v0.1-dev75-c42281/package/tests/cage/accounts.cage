@@ -1,0 +1,6 @@
+# The accounts of a Windows machine itself, and JSON that comes from a web server
+switch   CORE
+vlan     10  SHOP
+uses     CageMachines.cls
+linux    WEB     10.0.10.40 vlan 10 port 3
+windows  PC      10.0.10.50 vlan 10 port 8   Windows 11 with PowerShell 7.4.
