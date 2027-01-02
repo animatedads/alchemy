@@ -1,0 +1,77 @@
+/* names.mi - system objects: an independent index sorts names, and a list of them is written into a space, the amounts laid out by EDIT.
+   Architecture: Tom Dyer.  Code: Claude (Opus 5.6). */
+DCL DD INPUT(5) CHAR(15) INIT("TURING   001250", "HOPPER   099999", "COWLISHAW000007", "LOVELACE 123456", "KNUTH    000000");
+DCL DD ITEM CHAR(16) BDRY(16);              /* an entry: the name is the key, the amount goes with it */
+    DCL DD NAME   CHAR(9)  DEF(ITEM) POS(1);
+    DCL DD AMOUNT ZND(6,2) DEF(ITEM) POS(10);
+DCL SPCPTR .ITEM INIT(ITEM);
+DCL DD CRT CHAR(112) BDRY(16) INIT(X'00');  /* the template that CRTS and CRTINX take: name, options, size, first value */
+    DCL DD CRT-REST CHAR(111) DEF(CRT) POS(2);
+    DCL DD CRT-SUBTYPE CHAR(1) DEF(CRT) POS(10);
+    DCL DD CRT-NAME CHAR(30) DEF(CRT) POS(11);
+    DCL DD CRT-OPTIONS CHAR(4) DEF(CRT) POS(41);
+    DCL DD CRT-SIZE BIN(4) DEF(CRT) POS(49);
+    DCL DD CRT-FIRST CHAR(1) DEF(CRT) POS(53);
+    DCL DD CRT-ATTRIBUTES CHAR(1) DEF(CRT) POS(97);
+    DCL DD CRT-LENGTH BIN(2) DEF(CRT) POS(98);
+    DCL DD CRT-KEY BIN(2) DEF(CRT) POS(100);
+DCL SPCPTR .CRT INIT(CRT);
+DCL SYSPTR INDEX;  DCL SYSPTR SPACE;
+DCL DD OPT CHAR(16);                        /* the option list of INSINXEN and FNDINXEN */
+    DCL DD RULE   BIN(2) DEF(OPT) POS(1);
+    DCL DD ARGLEN BIN(2) DEF(OPT) POS(3);
+    DCL DD ARGOFF BIN(2) DEF(OPT) POS(5);
+    DCL DD COUNT  BIN(2) DEF(OPT) POS(7);
+    DCL DD FOUND  BIN(2) DEF(OPT) POS(9);
+    DCL DD ENTLEN BIN(2) DEF(OPT) POS(11);
+    DCL DD ENTOFF BIN(2) DEF(OPT) POS(13);
+DCL SPCPTR .OPT INIT(OPT);
+DCL SPCPTR .LINE;
+DCL DD LINE CHAR(20) BAS(.LINE);
+    DCL DD LINE-NAME CHAR(10) DEF(LINE) POS(1);
+    DCL DD LINE-SUM  CHAR(10) DEF(LINE) POS(11);
+DCL DD I BIN(2);  DCL DD LINES BIN(2) INIT(0);  DCL DD TOTAL PKD(7,2) INIT(P'0.00');
+DCL DD FIRST CHAR(20);  DCL DD LAST CHAR(20);
+DCL CON MONEY CHAR(20) INIT(X'B1405BAE5BAEB2B2B2B06BAEB2B2AAB34BAEAAAA');   /* $$$,$$9.99 with 7 digits */
+ENTRY * EXT;
+        CPYBREP  CRT-REST, X'00';
+        CPYBLAP  CRT-NAME, "NAMES", " ";
+        CPYBLA   CRT-ATTRIBUTES, X'20';     /* entries of one length, with a key */
+        CPYNV    CRT-LENGTH, 16;
+        CPYNV    CRT-KEY, 9;
+        CRTINX   INDEX, .CRT;
+        CPYBLAP  CRT-NAME, "REPORT", " ";
+        CPYBLA   CRT-SUBTYPE, X'EF';
+        CPYBLA   CRT-OPTIONS, X'40020000';  /* of variable length, and it extends itself */
+        CPYNV    CRT-SIZE, 20;
+        CPYBLA   CRT-FIRST, " ";
+        CRTS     SPACE, .CRT;
+        CPYNV    RULE, 2;  CPYNV COUNT, 1;  CPYNV ENTLEN, 16;  CPYNV ENTOFF, 0;
+        CPYBREP  ITEM, " ";
+        CPYNV    I, 1;
+NEXT:   CPYBLA   ITEM, INPUT(I);
+        INSINXEN INDEX, .ITEM, .OPT;
+        ADDN(S)  I, 1;
+        CMPNV(B) I, 5 / NHI(NEXT);
+        SETSPPFP .LINE, SPACE;
+        CPYNV    ARGLEN, 9;  CPYNV ARGOFF, 0;
+        CPYNV    RULE, 6;                   /* the first, and from then on the next higher one */
+FIND:   FNDINXEN .ITEM, INDEX, .OPT, .ITEM;
+        CMPNV(B) FOUND, 0 / EQ(DONE);
+        CPYNV    RULE, 2;
+        CPYBLAP  LINE-NAME, NAME, " ";
+        ADDN(S)  TOTAL, AMOUNT;
+        CPYNV    CENTS, AMOUNT;
+        EDIT     LINE-SUM, CENTS, MONEY;
+        ADDN(S)  LINES, 1;
+        ADDSPP   .LINE, .LINE, 20;
+        B        FIND;
+DONE:   CPYBLAP  LINE-NAME, "TOTAL", " ";
+        EDIT     LINE-SUM, TOTAL, MONEY;
+        CPYBLA   LAST, LINE;
+        SETSPPFP .LINE, SPACE;
+        CPYBLA   FIRST, LINE;
+        DESINX   INDEX;
+        RTX      *;
+DCL DD CENTS PKD(7,2);
+PEND;
