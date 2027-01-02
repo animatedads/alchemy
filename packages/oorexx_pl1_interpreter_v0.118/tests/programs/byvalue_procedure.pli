@@ -1,0 +1,7 @@
+/* OPTIONS(BYVALUE) of a procedure: every parameter that does not say BYADDR is a copy (LR, BYADDR or BYVALUE) */
+ P: PROC OPTIONS(MAIN);
+ DCL L FIXED BIN(31) INIT(1), N CHAR(4) INIT('name'), M FIXED BIN(31) INIT(5);
+ CALL D(L, M, N); PUT LIST(L, M, N);
+ D: PROC(I, J, C) OPTIONS(BYVALUE); DCL I FIXED BIN(31) BYADDR, J FIXED BIN(31), C CHAR(4) BYVALUE;
+  I = I + 10; J = J + 10; C = 'zz'; PUT LIST(I, J, C); END D;
+ END P;

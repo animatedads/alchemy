@@ -1,0 +1,7 @@
+/*# flavour: f */
+/*# expect: REFUSE CHECK */
+ (CHECK(A)): M: PROC OPTIONS(MAIN);
+ DCL P PTR, A FIXED BASED(P);
+ ALLOCATE A;
+ A = 1;
+ END M;

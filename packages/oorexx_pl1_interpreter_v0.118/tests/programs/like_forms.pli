@@ -1,0 +1,11 @@
+ /*# flavour: zos */
+ /* LIKE */
+ P: PROC OPTIONS(MAIN);
+ DCL 1 A(2) STATIC, 2 X FIXED DEC(3) INIT((2) 5), 2 Y, 3 Z(3) CHAR(2) INIT((6) ('ab')), 3 W FIXED BIN;
+ DCL 1 B LIKE A, 1 C(3), 2 D LIKE A.Y, 1 E, 2 F LIKE A, 2 G LIKE A.Y, 1 K BASED(Q) LIKE B, Q PTR;
+ DCL (HBOUND, STRING, STG) BUILTIN;
+ PUT SKIP LIST(B.X, B.Z(3), HBOUND(C, 1), C(2).D.Z(1));
+ B.X = 1; B.Y.W = 2; B.Z = 'zz'; E.F = B; PUT SKIP LIST(E.F.X, E.F.W, E.F.Y.Z(2), STG(B) = STG(E.F));
+ ALLOCATE K; K = B; PUT SKIP LIST(Q->K.X, K.W);
+ A(1) = B; PUT SKIP LIST(A(1).X, A(2).X, A(1).Z(1), A(2).Y.Z(3));
+ END P;

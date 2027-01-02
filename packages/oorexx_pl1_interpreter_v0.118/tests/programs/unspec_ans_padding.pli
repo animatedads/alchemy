@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# options: USAGE(UNSPEC(ANS)) */
+/*# expect: REFUSE AGGREGATE */
+/*# says: padding */
+ M: PROC OPTIONS(MAIN);
+  DCL 1 S, 2 A CHAR(1) INIT('A'), 2 N FIXED BIN(31) INIT(1), 2 B CHAR(1) INIT('B'), 2 M FIXED BIN(31) INIT(1);
+  UNSPEC(S) = ''B;
+ END M;

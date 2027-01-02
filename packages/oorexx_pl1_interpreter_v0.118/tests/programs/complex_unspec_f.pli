@@ -1,0 +1,8 @@
+/*# flavour: f */
+/* UNSPEC of a COMPLEX value in PL/I (F): twice the length of one part */
+P: PROC OPTIONS(MAIN);
+ DCL D COMPLEX FIXED DEC(3), B COMPLEX FIXED BIN(15);
+ D = 12-345I; B = 1+2I;
+ PUT SKIP LIST(UNSPEC(D));
+ PUT SKIP LIST(UNSPEC(B), LENGTH(UNSPEC(B)));
+END P;

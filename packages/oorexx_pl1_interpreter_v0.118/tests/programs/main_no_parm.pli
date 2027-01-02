@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# note: NO_PARM */
+ M: PROC(PARM) OPTIONS(MAIN);
+  DCL PARM CHAR(100) VARYING;
+  IF LENGTH(PARM) = 0 THEN PUT LIST('USUAL RUN');
+ END M;

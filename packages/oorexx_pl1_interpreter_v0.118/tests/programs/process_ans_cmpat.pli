@@ -1,0 +1,7 @@
+*PROCESS DEFAULT(ANS) CMPAT(V1);
+/*# flavour: zos */
+/*# nonote: SCALE_DEFAULTED */
+ M: PROC OPTIONS(MAIN);
+  DCL X INIT(1.7), D DECIMAL INIT(1), B BINARY INIT(2), FD FIXED DECIMAL INIT(3), T(4) CHAR(1);
+  PUT SKIP EDIT('<', X, '><', D, '><', B, '><', FD, '><', DIM(T), '>') (A);
+ END M;

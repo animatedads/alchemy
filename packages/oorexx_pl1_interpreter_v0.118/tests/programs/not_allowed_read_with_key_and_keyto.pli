@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* READ with KEY and KEYTO: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD KEYED, (C, K) CHAR(3); READ FILE(F) INTO(C) KEY('a') KEYTO(K);
+ END M;

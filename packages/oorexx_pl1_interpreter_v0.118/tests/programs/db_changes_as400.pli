@@ -1,0 +1,48 @@
+ /*# flavour: as400 */
+ /*# note: RECORD_FITTED */
+ /*# note: KEY_CHANGED */
+ /*# expect: CONDITION ERROR */
+ /* REWRITE and DELETE: the key of a statement goes into the record, a short */
+ /* record is filled, a second key is KEY 52, and each of them without KEY   */
+ /* needs a READ of its own (SC09-1156 p. 7-4, 11-15, 11-16, 11-19)          */
+ CHANGES: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD KEYED ENV(INDEXED KEYDISP(1) KEYLENGTH(2));
+   DECLARE SYSPRINT FILE STREAM OUTPUT PRINT;
+   DECLARE 1 R, 2 TAG CHARACTER(1), 2 ID CHARACTER(2), 2 TEXT CHARACTER(4);
+   DECLARE SHORT CHARACTER(5), K CHARACTER(2), V CHARACTER(20) VARYING, MORE BIT(1) ALIGNED;
+   ON KEY(F) PUT SKIP EDIT('KEY ', ONCODE(), ' ', ONKEY())(A, F(2), A, A);
+   ON ENDFILE(F) MORE = '0'B;
+   OPEN FILE(F) OUTPUT;
+   TAG = '*'; ID = '??';
+   TEXT = 'FOUR'; WRITE FILE(F) FROM(R) KEYFROM('04');
+   TEXT = 'ONE '; WRITE FILE(F) FROM(R) KEYFROM('01');
+   TEXT = 'NINE'; WRITE FILE(F) FROM(R) KEYFROM('09');
+   TEXT = 'AGAI'; WRITE FILE(F) FROM(R) KEYFROM('01');
+   CLOSE FILE(F);
+   CALL SHOW;
+   OPEN FILE(F) UPDATE;
+   SHORT = '+77XY';
+   REWRITE FILE(F) FROM(SHORT) KEY('04');      /* 77 becomes 04 */
+   READ FILE(F) INTO(R);
+   SHORT = '-09ZZ'; REWRITE FILE(F) FROM(SHORT);   /* 09 is there */
+   READ FILE(F) INTO(R) KEY('01');
+   SHORT = '-10ZZ'; REWRITE FILE(F) FROM(SHORT);   /* 01 becomes 10 */
+   READ FILE(F) INTO(R) OPTIONS(POSITION(FIRST));
+   DELETE FILE(F);
+   CLOSE FILE(F);
+   CALL SHOW;
+   OPEN FILE(F) UPDATE;
+   READ FILE(F) INTO(R);
+   DELETE FILE(F);
+   DELETE FILE(F);
+ SHOW: PROCEDURE;
+   OPEN FILE(F) INPUT;
+   MORE = '1'B;
+   READ FILE(F) INTO(V) KEYTO(K);
+   DO WHILE(MORE);
+     PUT SKIP EDIT(K, LENGTH(V), ' <', V, '>')(A, F(3), A, A, A);
+     READ FILE(F) INTO(V) KEYTO(K);
+   END;
+   CLOSE FILE(F);
+ END SHOW;
+ END CHANGES;

@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# expect: REFUSE DEPTH */
+/* a recursion without an end uses up the stack of the interpreter: said in words, and no failure of its own */
+ T: PROC OPTIONS(MAIN);
+  PUT SKIP LIST('BEFORE');
+  CALL P(1);
+  P: PROC(N) RECURSIVE;
+    DCL N FIXED BIN(31), B(10) FIXED BIN(31);
+    B = N;
+    CALL P(N + 1);
+  END;
+ END;

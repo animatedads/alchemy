@@ -1,0 +1,4 @@
+/* and with a named constant it is known */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) VALUE(2); DCL 1 A, 2 B(N) FIXED BIN(31) INIT(1,2), 2 C CHAR(N + 1) INIT('abc'); CALL S(A); S: PROC(X); DCL 1 X LIKE A; PUT LIST(X.B, X.C); END S;
+ END M;

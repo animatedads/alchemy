@@ -1,0 +1,6 @@
+/*# include: SMALL=include_by_file_name.inc */
+ T: PROC OPTIONS(MAIN);
+  %INCLUDE 'small.inc';
+  %INCLUDE 'folder\small';
+  PUT SKIP LIST('END');
+ END;

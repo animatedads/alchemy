@@ -1,0 +1,20 @@
+ /*# dd: SORTIN=sort_in.txt */
+ SA: PROCEDURE OPTIONS(MAIN);
+   /* the sort program of the system, called from PL/I: SORTIN to       */
+   /* SORTOUT. By quantity going down, then by name going up.           */
+   DCL SORTOUT FILE RECORD INPUT;
+   DCL 1 LINE, 2 NAME CHAR(6), 2 QTY PIC'9999';
+   DCL RC FIXED BINARY(31);
+   DCL MORE BIT(1) INIT('1'B);
+   CALL PLISRTA(' SORT FIELDS=(7,4,ZD,D,1,6,CH,A) ', ' RECORD TYPE=F,LENGTH=(10) ',
+                50000, RC);
+   PUT SKIP LIST('RETURN CODE', RC);
+   ON ENDFILE(SORTOUT) MORE = '0'B;
+   OPEN FILE(SORTOUT);
+   READ FILE(SORTOUT) INTO(LINE);
+   DO WHILE(MORE);
+     PUT SKIP LIST(NAME, QTY);
+     READ FILE(SORTOUT) INTO(LINE);
+   END;
+   CLOSE FILE(SORTOUT);
+ END SA;

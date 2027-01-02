@@ -1,0 +1,6 @@
+/*# expect: REFUSE ARGUMENTS */
+/* an omitted parameter has no storage */
+P: PROC OPTIONS(MAIN);
+ CALL V;
+ V: PROC(X); DCL X CHAR(1) OPTIONAL; PUT LIST(X); END V;
+END P;

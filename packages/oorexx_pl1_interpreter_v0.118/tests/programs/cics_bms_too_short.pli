@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/*# expect: REFUSE CICS */
+/*# include: M=cics_bms_too_short.bms */
+/*# cics: cics_empty.cics */
+ T: PROC OPTIONS(MAIN);
+  %INCLUDE M;
+  DCL S CHAR(10) INIT(' '); EXEC CICS SEND MAP('A') MAPSET('M') FROM(S);
+  EXEC CICS RETURN;
+ END;
