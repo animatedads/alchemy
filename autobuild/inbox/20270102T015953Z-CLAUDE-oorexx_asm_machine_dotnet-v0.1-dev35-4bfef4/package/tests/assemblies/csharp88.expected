@@ -1,0 +1,48 @@
+run 11
+runv 4
+run fail FormatException: f < 
+run null ArgumentNullException: Value cannot be null. (Parameter 'action') < 
+order s1,s2,s3,e2,e3,e1
+any True2False1
+anyn FaultedTrue
+timeout late
+wait FalseTrueTrue1
+waitall fail AggregateException: One or more errors occurred. (a) (b) < InvalidOperationException: a < 
+waitasync TimeoutException: The operation has timed out. < 
+waitasync2 7
+when fail b2One or more errors occurred. (b) (a)
+cancel OperationCanceledExceptionThe operation was canceled.CanceledTrueFalseTrueTrueTrue
+cancel delay A task was canceled.CanceledTrue
+cancel wait AggregateException: One or more errors occurred. (A task was canceled.) < TaskCanceledException: A task was canceled. < 
+cancel before TaskCanceledException: A task was canceled. < 
+register cad
+register throw AggregateException: One or more errors occurred. (2) (1) < Exception: 2 < 
+linked TrueFalse
+disposed ObjectDisposedException: The CancellationTokenSource has been disposed. < 
+disposed2 ObjectDisposedException: The CancellationTokenSource has been disposed. < 
+tcs WaitingForActivation4FalseFalseFalse
+tcs2 InvalidOperationException: An attempt was made to transition a task to a final state when it had already completed. < 
+tcs ex FormatException: z < 
+tcs ca TaskCanceledException: A task was canceled. < 
+tcs0 RanToCompletion
+cont r6
+cont fail TrueqFaulted
+cont only A task was canceled.Canceled
+cont only2 1
+unwrap 8
+factory 9
+new task Created7
+start twice InvalidOperationException: Start may not be called on a task that has completed. < 
+delay bad ArgumentOutOfRangeException: The value needs to be either -1 (signifying an infinite timeout), 0 or a positive integer. (Parameter 'millisecondsDelay') < 
+delay bad2 ArgumentOutOfRangeException: The value needs to translate in milliseconds to -1 (signifying an infinite timeout), 0, or a positive integer less than or equal to the maximum allowed timer duration. (Parameter 'delay') < 
+any none ArgumentException: The tasks argument contains no tasks. (Parameter 'tasks') < 
+all none 0
+all null ArgumentNullException: Value cannot be null. (Parameter 'tasks') < 
+all null2 ArgumentException: The tasks argument included a null value. (Parameter 'tasks') < 
+all enum 6
+value True3353
+foreach 3
+using bd
+time TrueTrue
+exnames A task was canceled.|The operation was canceled.|One or more errors occurred.|m (1) (2)|2|The operation has timed out.
+handle AggregateException: One or more errors occurred. (a) (b) (b) < Exception: b < 

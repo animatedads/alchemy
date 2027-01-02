@@ -1,0 +1,89 @@
+u0 http|x.org|80|x.org|/a|?b=1||/a?b=1|http://x.org/a?b=1|http://x.org/a?b=1|http://x.org/a?b=1|True|True|False|False|False|True|x.org|Dns|/a|/,a
+u1 https|x.org|443|x.org|/|||/|https://x.org/|https://x.org/|https://X.Org|True|True|False|False|False|True|x.org|Dns|/|/
+u2 http|x.org|80|x.org|/A/b/|||/A/b/|http://x.org/A/b/|http://x.org/A/b/|HTTP://x.org:80/A/b/|True|True|False|False|False|True|x.org|Dns|/A/b/|/,A/,b/
+u3 https|x.org|8443|x.org:8443|/a/b.html|?q=1&r=a/b?c|#top|/a/b.html?q=1&r=a/b?c|https://x.org:8443/a/b.html?q=1&r=a/b?c#top|https://x.org:8443/a/b.html?q=1&r=a/b?c#top|https://x.org:8443/a/b.html?q=1&r=a/b?c#top|True|False|False|False|False|True|x.org|Dns|/a/b.html|/,a/,b.html
+u4 http|localhost|5000|localhost:5000|/api|||/api|http://localhost:5000/api|http://localhost:5000/api|http://localhost:5000/api|True|False|True|False|False|True|localhost|Dns|/api|/,api
+u5 http|127.0.0.1|80|127.0.0.1|/|||/|http://127.0.0.1/|http://127.0.0.1/|http://127.0.0.1/|True|True|True|False|False|True|127.0.0.1|IPv4|/|/
+u6 http|x.org|80|x.org|/|?q||/?q|http://x.org/?q|http://x.org/?q|http://x.org?q|True|True|False|False|False|True|x.org|Dns|/|/
+u7 http|x.org|80|x.org|/||#f|/|http://x.org/#f|http://x.org/#f|http://x.org#f|True|True|False|False|False|True|x.org|Dns|/|/
+u8 http|x.org|80|x.org|/a||#f?g|/a|http://x.org/a#f?g|http://x.org/a#f?g|http://x.org/a#f?g|True|True|False|False|False|True|x.org|Dns|/a|/,a
+u9 https|x.org|443|x.org|/|?||/?|https://x.org/?|https://x.org/?|https://x.org:443/?|True|True|False|False|False|True|x.org|Dns|/|/
+u10 http|x.org|80|x.org|/||#|/|http://x.org/#|http://x.org/#|http://x.org/#|True|True|False|False|False|True|x.org|Dns|/|/
+u11 http|a-b.c1.example.com|80|a-b.c1.example.com|/~u/x_y-z;v=1,2/(a)*'!$&+=:@|||/~u/x_y-z;v=1,2/(a)*'!$&+=:@|http://a-b.c1.example.com/~u/x_y-z;v=1,2/(a)*'!$&+=:@|http://a-b.c1.example.com/~u/x_y-z;v=1,2/(a)*'!$&+=:@|http://a-b.c1.example.com/~u/x_y-z;v=1,2/(a)*'!$&+=:@|True|True|False|False|False|True|a-b.c1.example.com|Dns|/~u/x_y-z;v=1,2/(a)*'!$&+=:@|/,~u/,x_y-z;v=1,2/,(a)*'!$&+=:@
+u12 http|x.org|80|x.org|/a|||/a|http://x.org/a|http://x.org/a| http://x.org/a |True|True|False|False|False|True|x.org|Dns|/a|/,a
+u13 http|x.org|80|x.org|/a|||/a|http://x.org/a|http://x.org/a|http://x.org:/a|True|True|False|False|False|True|x.org|Dns|/a|/,a
+e14 UriFormatException Invalid URI: The URI is empty.F
+t15 FalseTrue
+e15 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t16 FalseTrue
+e16 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t17 FalseTrue
+e17 UriFormatException Invalid URI: The Authority/Host could not be parsed.F
+t18 FalseTrue
+e18 UriFormatException Invalid URI: The hostname could not be parsed.F
+t19 FalseTrue
+e19 UriFormatException Invalid URI: The hostname could not be parsed.F
+t20 FalseTrue
+e20 UriFormatException Invalid URI: Invalid port specified.F
+t21 FalseTrue
+e21 UriFormatException Invalid URI: Invalid port specified.F
+t22 FalseTrue
+e22 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t23 FalseTrue
+e23 UriFormatException Invalid URI: The Authority/Host could not be parsed.F
+t24 FalseTrue
+e24 UriFormatException Invalid URI: The hostname could not be parsed.F
+t25 FalseTrue
+e25 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t26 FalseTrue
+e26 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t27 FalseTrue
+e27 UriFormatException Invalid URI: The format of the URI could not be determined.F
+t28 FalseTrue
+n1 ArgumentNullException Value cannot be null. (Parameter 'uriString')
+n2 FalseTrue
+n3 ArgumentNullException Value cannot be null. (Parameter 'baseUri')
+q1 True
+q2 FalseTrue
+q8 TrueTrue
+q3 True
+q4 True
+q5 True
+q6 FalseFalseFalse
+q7 2
+b1 http://x.org/a/d
+b2 http://x.org/d/e?f#g
+b3 http://x.org/d
+b4 http://x.org:81/p/d/e
+b5 https://y.org/z
+b6 http://x.org/a/b?c
+b7 http://x.org/a/b?c
+b8 http://x.org/a/b?z=1
+b9 http://x.org/a/b?c#h
+b10 http://x.org/p/s?t
+b11 http://y.org/z
+s1 httphttps://
+s2 TrueFalseFalseFalse
+s3 http://x.org/a/b?chttp://x.org/a/b?c
+g1 http://x.org
+g2 http://x.org/a/b
+g3 http://x.org/a/b?c
+g4 http://
+k1 http://x.org/a
+k2 UriFormatException Invalid URI: The format of the URI could not be determined.F
+k4 ArgumentException The value '9' passed for the UriKind parameter is invalid.
+b12 http://x.org/ahttp://x.org/d
+f1 a%20b%26c%3Dd%2F%C3%A9~-_.%21
+f2 a b&é+
+f3 ArgumentNullException Value cannot be null. (Parameter 'stringToEscape')
+f4 ArgumentNullException Value cannot be null. (Parameter 'stringToUnescape')
+f5 
+f6 %4%zzA
+f7 %F0%9F%98%80%27%28%29%2A
+f8 %20True11
+f11 ArgumentOutOfRangeException character ('€') must be less than or equal to 'ÿ'. (Parameter 'character')/Actual value was €.
+f12 ArgumentException Value does not fall within the expected range. (Parameter 'digit')
+f13 %E9
+f14 %E0%80%80%ED%A0%80%F0%80%80%80%F4%90%80%80%C0%80
+f9 /?€
+f10 8
