@@ -1,0 +1,33 @@
+     I/COPY QRPGSRC,ACSETS
+     IREC         DS
+     I                                        1   5 RID
+     I                                        6  25 RNAME
+     C           *ENTRY    PLIST
+     C                     PARM           CA      5
+     C           EIBCAL    IFEQ 0
+     C/EXEC CICS SEND MAP('ACMAP') MAPSET('ACSET') MAPONLY ERASE
+     C/END-EXEC
+     C                     ELSE
+     C/EXEC CICS RECEIVE MAP('ACMAP') MAPSET('ACSET') INTO(ACMAPI)
+     C+ RESP(R)
+     C/END-EXEC
+     C                     Z-ADD0         R       90
+     C           EIBAID    IFEQ '3'
+     C/EXEC CICS SEND TEXT FROM('Good bye') ERASE
+     C/END-EXEC
+     C/EXEC CICS RETURN
+     C/END-EXEC
+     C                     END
+     C/EXEC CICS READ FILE('ACCT') INTO(REC) RIDFLD(IDI) RESP(R)
+     C/END-EXEC
+     C           R         IFEQ 0
+     C                     MOVELRNAME     NAMEI
+     C                     MOVEL'found'   MSGI      P
+     C                     ELSE
+     C                     MOVEL'missing' MSGI      P
+     C                     END
+     C/EXEC CICS SEND MAP('ACMAP') MAPSET('ACSET') FROM(ACMAPI) DATAONLY
+     C/END-EXEC
+     C                     END
+     C/EXEC CICS RETURN TRANSID('ACCT') COMMAREA(CA)
+     C/END-EXEC
