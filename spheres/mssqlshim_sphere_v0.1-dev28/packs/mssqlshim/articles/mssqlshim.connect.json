@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "mssqlshim.connect",
+ "sphere": "mssqlshim",
+ "version": "0.1-dev28",
+ "title": "Connecting a real program: connection strings, encryption, logins",
+ "section": "use",
+ "summary": "What a program on a real .NET runtime, or any other TDS client, needs to get a line to the server.",
+ "authority": "built and run offline; checked with python-tds 1.17.1; v0.1-dev6 was run with real .NET clients by lane rexxmas-dotnet (REQ-00017605): 38 of 39 steps, later versions not; not compared with a real SQL Server (architecture Tom Dyer; code Claude (Fable 5.2), v0.1-dev9 to dev13 Claude (Sonnet 5.6), from v0.1-dev14 Claude (Opus 5.6); 2026-12-31)",
+ "invariants": [
+  "There is no TLS. The server says 'encryption not supported' at the first step (PRELOGIN).",
+  "System.Data.SqlClient asks for no encryption by default, so it connects as it is.",
+  "Microsoft.Data.SqlClient 4.0 and later asks for encryption by default: write Encrypt=False in the connection string, or the line ends at the first step.",
+  "Every name and password is taken, unless server~logins is a Directory of name -> password; then a wrong one is error 18456 'Login failed for user'.",
+  "Initial Catalog (Database=) must be a database that is there, or the login fails with 4060 and 18456. master is always there.",
+  "The server answers SQL batches, sp_executesql (what a SqlCommand with parameters sends), the transaction requests of SqlTransaction, and attention. From v0.1-dev4 also sp_prepare, sp_prepexec, sp_execute and sp_unprepare (what SqlCommand.Prepare sends). Server cursors are error 2812.",
+  "No MARS, no bulk copy, no Windows login.",
+  "From v0.1-dev6: server~name is the name the server says in every error (MSSQLSHIM until it is set). An error says the line of the batch where its statement begins. After SET NOCOUNT ON a SELECT sends its rows and no count.",
+  "From v0.1-dev6: if a NoSQLServer older than v0.94-dev19 is found first on REXX_PATH, every statement is answered with error 50000 'Ganger needs NoSQLServer v0.94-dev19 or newer; found ...'. Put the folder of the newer one first."
+ ],
+ "procedure": [
+  "Server=127.0.0.1,1433;Database=Shop;User Id=sa;Password=x;Encrypt=False",
+  "server = .TdsServer~new(root, host, port);  server~logins = .directory~new~~put('secret', 'ann');  server~serve",
+  "server~stop ends serve from another thread."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/mssqlshim_v0.1-dev28/README.md",
+   "claim": "What works, what differs, how it was tested."
+  }
+ ]
+}
