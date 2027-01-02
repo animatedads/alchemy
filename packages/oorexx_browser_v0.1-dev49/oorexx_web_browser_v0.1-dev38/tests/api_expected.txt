@@ -1,0 +1,109 @@
+URL parts => https://u:p@ex.com:8443/a/c?x=1&y=2#z,https://ex.com:8443,ex.com:8443,8443,/a/c,?x=1&y=2,#z,u,p
+URL set => https://b.org:99/y%20z?q=%C3%A9#h
+URL relative => http://a/b/x,https://h/p,http://a/b?q,http://a/b
+URL bad => !TypeError
+URL.canParse => true,false,true
+URL encode => http://ex.com/a%20b/%7e/%22%3C%3E?q=%22a%20b%22#f%20g
+URL searchParams live => http://a/?y=2+3
+USP => a=1&a=3+4&b=9&c=+&d=%26%3D1|3 4falsenull5
+USP from => a=1&b=x+y/k=v&k=w/m,n
+USP forEach => a1,b2
+encodeURI => a%20b%26%C3%A9%2F'()*~http://x/%C3%A9?a=b#c%20d€
+Headers => 1, 2,true,,content-type,t/p|x-a,1, 2
+Headers bad => !TypeError
+Response fields => true,201,Made,b,text/plain;charset=UTF-8,false,default
+Response.error => error0
+Request GET body => !TypeError
+File => n.txt,1,a/b,5,true
+FormData => 1|2,3,false,a=1&a=2&b=3
+FormData blob => n.bin1true
+createObjectURL => true
+Abort => e,ptruewhy
+Abort reason => AbortError
+throwIfAborted => !AbortError
+AbortSignal.any => true
+storage basics => 3,2,1,,,a|b|c d,true,,1,c d,
+storage apart => null
+storage json => {"a":[1,null]}
+storage object => [object Object]true
+cookie => k2=v 2
+timer id => numbertrue
+structuredClone => true,0,1,true,3
+structuredClone fn => !DataCloneError
+TextEncoder => 195,169,226,130,172,240,159,152,128é
+atob btoa => aOl5hihi
+btoa bad => !InvalidCharacterError
+atob bad => !InvalidCharacterError
+crypto => 4true
+Intl date => 1 January 1970
+Intl number => $1,234.501,234,567.89112K
+Intl plural => onetwo
+Intl relative => yesterdayin 3 hours
+Intl list => a, b, and c
+localeCompare => a,E,é,z1
+toLocaleDateString => 05/01/20261:04:00 PM
+custom life => c,anull1,in,out,in,a1null
+custom upgrade => true,5,up,true,
+custom innerHTML => <x-up>up</x-up>
+custom bad name => !SyntaxError
+custom twice => !NotSupportedError
+shadow => true,true,true,,1,l
+shadow closed => nullclosed
+shadow event => true
+computed => rgb(255, 0, 0),flex,flex,2px,3px
+computed inherit => rgb(0, 0, 255),hidden,inline
+computed var => 5px
+matchMedia => boolean(min-width: 1px)
+XHR fields => 0,0,,4,object
+EventTarget => 1
+EventTarget subclass => 3true
+performance => !TypeError
+navigator => string,true,string,true,undefined,number,string
+console => .
+WeakRef => function
+getSelection => abc1falseB
+select all => xyzDIV
+execCommand => undefined
+elementFromPoint => undefined
+window kinds => AnimationEvent,Worker.
+event classes => true,3,1,k,1,,m,2
+legacy events => true,click,1
+Proxy Reflect => 2a
+regex => a[1]b[22]1,242true3
+array news => 3,123,3,2,2,92,01
+string news => c,a-b-,005,2,1,true
+date parse => 1767571200000,1767607200000,1767607200000,1767571200000,true
+generator => 1,8true
+class fields => 1,2,2,3,5
+tagged => a\n|b|1,2
+labels => 2
+bigint => 1180591620717411303424bigint1
+typed => 63,192,0,0,254,255,0,0255,02,4
+FileReader => !!TypeError
+FileReader dataURL => !!TypeError
+allSettled => fulfilled1,rejected2
+async await => 1,2,TypeError,f
+body reader => abc
+Blob => 4text/plainbc
+Response bad json => !!SyntaxError
+Blob stream => xy
+Response json => 1
+Response.json => {"a":1}202application/json
+Response arrayBuffer => 2195,169
+Response blob => 3text/x
+Response formData => 2
+Request => POST,http://a.test/x,b,v,text/plain;charset=UTF-8
+Response twice => !!TypeError
+Response clone => hi,hi
+timeout args => xy
+timeout string => 7
+error event => booRangeError
+AbortSignal.timeout => TimeoutError
+order => s,m,p,t0,t5
+whenDefined => function
+clearTimeout => 0
+rAF => number
+rejection event => none
+MessageChannel => hi
+postMessage => 1true
+interval => 3
