@@ -1,0 +1,21 @@
+# The island. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A controller that is healthy, passwords that are right, and nobody gets in.
+cage ../models/adforest.cage
+call The UK office cannot work. Fiona signs on at her PC (UKPC) with Autumn-2026c, as every day, and reads: "There are currently no logon servers available to service the logon request." Its controller UDC1 stands in the next room and is healthy.
+call Only UK\Administrator (Uk-Admin-1) still gets in. SHOP\Administrator has Lab-Admin-1.
+call Last month it was the same for an hour, when the line to head office was down. The managers do not want that to happen again: UK must be able to sign on without head office.
+call A colleague has "only cleaned up": the DNS server of UK, and a setting on UDC1 "that nobody uses, and that costs bandwidth".
+call Get Fiona back to work, with her rights to the files in UK, which come from a group at head office. Then make sure of the managers' wish. Say why the Administrator could still sign on.
+good DC1: New-ADGroup UG-Reports Universal; Add-ADGroupMember UG-Reports (Get-ADGroup UK-Sales -Server uk.shop.example)
+good UDC1: net localgroup UK-Files SHOP\UG-Reports /add
+good DC1: wait 3h
+fault UDC1: Remove-DnsServerZone shop.example -Force; repadmin /options UDC1 -IS_GC
+must fiona signs on in the UK = UKPC: logon fiona Autumn-2026c => Signed in as fiona by UDC1
+must with her rights to the files = UKPC: whoami /groups => UK\UK-Files
+must UK has a global catalog of its own = UDC1: nltest /dsgetdc:uk.shop.example /gc => UDC1
+must UK finds head office = UKPC: nltest /dsgetdc:shop.example => DC1.shop.example
+must head office's people sign on in the UK = UKPC: logon SHOP\priya Winter-2026x => Signed in as SHOP\priya
+must and head office works as ever = HQPC: logon priya Winter-2026x => Signed in as priya by DC1
+same DC1: Get-ADGroupMember UG-Reports | ForEach-Object { $_.DistinguishedName }
+same UDC1: net localgroup UK-Files
+same DC1: (Get-ADDomain).ChildDomains
