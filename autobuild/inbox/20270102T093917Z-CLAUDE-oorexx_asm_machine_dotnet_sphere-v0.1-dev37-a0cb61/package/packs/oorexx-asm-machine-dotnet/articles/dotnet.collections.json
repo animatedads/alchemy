@@ -1,0 +1,70 @@
+{
+ "kind": "article",
+ "id": "dotnet.collections",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev37",
+ "title": "List<T>, Dictionary<K,V> and texts with holes: kept by the surroundings, on the tape",
+ "section": "architecture",
+ "summary": "The collections are not run as CIL of the base library: CilCollections is a model of them, asked by CilConsole~serve for every method of another assembly it does not have itself. A list or a dictionary is an object of the heap. What it holds is the heap key C.n: an array that is never changed, so every Add stores a new array and the tape has the old one. CV.n counts the changes that end a running foreach; CF.n has the free slots of a dictionary. An enumerator is a struct that the surroundings fill (the collection, the index, the version, the current value), kept in the local variable the compiler made for it, so a foreach is state too. The element types come from the name of the class as the assembly writes it: System.Collections.Generic.List`1<int32>. A text with holes ($\"{n} items\" in C#) is a DefaultInterpolatedStringHandler: a struct with the text so far. What was read from the .NET runtime 8.0.34 before it was written: the text of every exception; a dictionary gives its keys in the order of its slots, and the slot freed last is used first; for a list every change ends a foreach, also list[i] = v, Sort, Reverse and Clear, but not a Remove that finds nothing; for a dictionary a new key ends it, and Remove, Clear and a new value for a key do not. From 0.1-dev7: a hole takes a width and a format ({x,8:F2}), also in String.Format; lists of floats sort as Double.CompareTo says (a NaN first); an enum of the program can be the key of a dictionary.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "What a collection holds is never changed in place: a change is a new array and a set() of the heap",
+  "A text or an order is written here only after the .NET runtime has printed it (csharp6.cs, csharp7.cs)",
+  "Sort of texts is done only where every culture agrees (a-z, 0-9); else it is refused by name",
+  "Two values are the same by number, by the characters of a string, or as one object; a class with its own Equals is refused by name",
+  "Dictionary keys: integers, char, bool, string. Other key types are refused when the dictionary is made",
+  "Where the surroundings make a text of a struct or an object of the program, its own ToString runs first, on the tape"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp6.dll",
+  "rexx cil.rex run tests/assemblies/csharp8.dll -- sortmixed",
+  "m~cpu~heap~at('C.1'); m~cpu~heap~at('CV.1'); m~cpu~heap~at('CF.1')",
+  "A new method: write the C# that uses it, also wrongly; let the runtime print; then add a line in CilCollections"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCollections.cls",
+   "sha256": "1e1072c8f6ff653a152ecf60a6b85cf8cec4ad535a49577045f9e19a419da100",
+   "claim": "the model"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilEnvironment.cls",
+   "sha256": "598cdebef4a0ca469da37cffb103e427f0fa855b84b167006b8a12528a4dc9e8",
+   "claim": "serve hands over; makes says which classes newobj may make"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp6.cs",
+   "sha256": "de7bc86b44f7ea7b4dd5a184f1cc63d45952e0277948b24c33d45516764f4221",
+   "claim": "List, Dictionary, holes, Format"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp6.expected",
+   "sha256": "a4e3c5d7db2a1693faa4744cfe670fb2c7dfeeee909ee70b517c815b1430360f",
+   "claim": "what the runtime printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp7.cs",
+   "sha256": "e395eafe031bb2ab081750458312e811e2e4d1316f6ac875e4d41399fae6b1bd",
+   "claim": "the edges: foreach and changes, slots, null keys"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp7.expected",
+   "sha256": "bfa628f2da0595e27d45b517cb006a91e8365cc2d968b6487eeb98f583d56565",
+   "claim": "what the runtime printed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp8.cs",
+   "sha256": "4c971517a94a7cfe566e9c6ff4fc7c86f097d69de6a48c46bbf3f865b5b44ff3",
+   "claim": "one case at the edge per argument"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_image.rex",
+   "sha256": "178ff7e7271a2f6ad126b899d7ec744048c01ed5053ecbfa766e7e806200e5d0",
+   "claim": "the checks, the tape through a list, the refusals"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev37: 437 suite checks, 129 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 30 on immutable collections, channels, Uri and the texts of exceptions, 16 on BigInteger, Int128 and UInt128, 13 on streams and encodings, 22 on regular expressions and letters beyond ASCII, 21 on JSON, 10 on the session for a host, 12000 random formats, 16000 random dates, 24 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev19; witness on .NET 8: 0 unexplained; 17 defects planted, all caught; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
