@@ -1,0 +1,28 @@
+root => ["rss","rss","2.0","text/xml",9]
+items => ["x <b>y</b>","Two"]
+link text => ["http://a.test/","http://a.test/1"]
+case => [1,"Mon","pubDate"]
+prefix => ["media:thumbnail","thumbnail","media","http://m.test/","u.png"]
+tagNS => [1,2]
+selector ns => u.png
+attrs case => ["1","Bc","2"]
+children => [5,2,"b","u"]
+default ns => ["http://www.w3.org/2005/Atom","1"]
+entities => AB'><"
+serialize => <a x="1&lt;"><B/><c>t&amp;</c></a>
+serialize empty => <a><link/><p/></a>
+outerHTML => <a><B c="1"/></a>
+bad => true
+bad text => true
+bad two => true
+good => 0
+svg => ["svg","0 0 1 1","g",true]
+kinds => ["text/xml","application/xml","application/xhtml+xml","image/svg+xml","text/html"]
+bad kind => !TypeError
+firstChild => 10
+body => [null,""]
+create => <root><aB xY="1"/></root>
+import => <item><b>x</b></item>
+cdata => ["<x>","<x>"]
+nested same => 3
+space => | b 
