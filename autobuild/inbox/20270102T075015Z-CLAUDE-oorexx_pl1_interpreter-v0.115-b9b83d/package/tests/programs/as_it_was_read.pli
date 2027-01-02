@@ -1,0 +1,11 @@
+/*# flavour: zos */
+/*# ebcdic: 1 */
+/* What a record holds stays as it is until something is assigned: a packed number with the sign F, zeros where the picture   */
+/* would show blanks, a floating-point number that is not normalized. Changed without a word up to v0.101.                     */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD ENV(F(13) RECSIZE(13)), G FILE RECORD ENV(F(13) RECSIZE(13)), B CHAR(13), C CHAR(13);
+ DCL 1 R UNALIGNED, 2 P FIXED DEC(5), 2 Z PIC 'ZZ9V99', 2 E FLOAT DEC(6), 2 X CHAR(1);
+ B = '12345F'X || '00512' || '42001000'X || '.';
+ OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(B); CLOSE FILE(F); OPEN FILE(F) INPUT; READ FILE(F) INTO(R); CLOSE FILE(F);
+ PUT SKIP LIST(P, Z, Z + 0, E); PUT SKIP LIST(HEX(P), HEX(Z), HEX(E));
+ OPEN FILE(G) OUTPUT; WRITE FILE(G) FROM(R); CLOSE FILE(G); OPEN FILE(G) INPUT; READ FILE(G) INTO(C); IF B = C THEN PUT SKIP LIST('THE SAME BYTES'); ELSE PUT SKIP LIST('CHANGED', HEX(C));
+ P = P + 0; Z = Z + 0; E = E + 0; PUT SKIP LIST(HEX(P), HEX(Z), HEX(E), Z); END M;

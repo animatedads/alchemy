@@ -1,0 +1,15 @@
+/*# flavour: zos */
+/*# options: RULES(LAXDCL LAXIF LAXCTL LAXBIF) */
+/*# nonote: CONDITION_NOT_BIT1 */
+/*# nonote: CONSTANT_EXTENT */
+/*# note: BUILTIN_NOT_DECLARED */
+/*# note: IMPLICIT_DECLARATION */
+ M: PROC OPTIONS(MAIN);
+  DCL N FIXED BIN(15) INIT(2), A(5) CTL FIXED DEC(3), P PTR;
+  IF N THEN PUT SKIP LIST('N HAS A 1 BIT');
+  ALLOCATE A(7); A = 1;
+  PUT SKIP LIST(SUM(A));
+  P = NULL;
+  K = 3;
+  PUT SKIP LIST(K);
+ END M;

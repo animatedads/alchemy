@@ -1,0 +1,18 @@
+/*# note: EXPONENT_SIGN */
+/*# note: SIZE_LOST */
+/* Floating-point pictures: the eight examples of LR Table 56, a mantissa of  */
+/* one digit, an exponent without a sign, and one too large for its field     */
+P: PROC OPTIONS(MAIN);
+ DCL A PIC 'V.99999E99', B PIC 'V.99999ES99', C PIC 'V.99999KS99', D PIC 'S999V.99ES99',
+     E PIC 'SSS9.V99ESS9', F PIC 'ZZZV.99KS99', G PIC 'SZ99V.99ES99', H PIC 'SSSSV.99E-99';
+ DCL I PIC '9E999', J PIC '9V99E9', K PIC '9E99', X PIC '9V9ES9';
+ A = .12345E06; B = .12345E-06; C = .12345E+06; D = -123.45E+12;
+ E = 001.23E-01; F = 001.23E+04; G = 001.23E+04; H = 001.23E+04;
+ PUT SKIP EDIT(A, B, C, D, E, F, G, H)(A, SKIP);
+ I = 1E12; PUT SKIP LIST(I, I + 0);
+ X = 1.5E9; PUT SKIP LIST(X); X = 1.5E-9; PUT SKIP LIST(X, X * 2);
+ K = 1E-3; PUT SKIP LIST(K, K + 0);
+ J = 1E20; PUT SKIP LIST(J, J + 0);
+ ON SIZE PUT SKIP LIST('SIZE');
+ (SIZE): J = 1E20;
+END P;

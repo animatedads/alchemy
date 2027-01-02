@@ -1,0 +1,9 @@
+/*# expect: REFUSE SYNTAX */
+/* OPTIONS(BYVALUE) in the DECLARE of an ENTRY would be passed over; of a PROCEDURE it is honoured since v0.92 */
+P: PROC OPTIONS(MAIN);
+ DCL F ENTRY(FIXED BIN) OPTIONS(BYVALUE);
+ CALL F(1);
+ F: PROC(N);
+ DCL N FIXED BIN;
+ END F;
+END P;

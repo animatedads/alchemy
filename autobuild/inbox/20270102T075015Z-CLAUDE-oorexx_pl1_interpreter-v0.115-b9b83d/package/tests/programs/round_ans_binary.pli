@@ -1,0 +1,5 @@
+*PROCESS USAGE(ROUND(ANS));
+ /* the seven values of the manual (LR, ROUND of IEEE binary floating point), and one below zero */
+ M: PROC OPTIONS(MAIN); DCL X FLOAT BIN(53) INIT(3.1415926), I FIXED BIN(15);
+  DO I = 1 TO 7; PUT SKIP LIST(ROUND(X,I)); END; PUT SKIP LIST(ROUND(-X, 2));
+ END M;

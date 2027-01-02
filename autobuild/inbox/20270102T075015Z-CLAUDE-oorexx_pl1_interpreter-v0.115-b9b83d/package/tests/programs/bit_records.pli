@@ -1,0 +1,14 @@
+/*# flavour: zos */
+ /* Aligned bit members are units of their own: STG gives their bytes, and      */
+ /* WRITE FROM one of them writes them. Up to v0.105 STG gave 0 or the bytes    */
+ /* of its neighbours, and the record was empty.                                */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A BIT(3) ALIGNED, 2 D BIT(9) ALIGNED, 2 E(2) BIT(1) ALIGNED,
+     1 U, 2 A BIT(3), 2 B BIT(9), 2 C BIT(2), 2 D BIT(8), 2 E(4) BIT(2), 2 F CHAR(1),
+     OUT FILE RECORD OUTPUT, IN FILE RECORD INPUT, X BIT(9) ALIGNED, W CHAR(2), N FIXED BIN(31) INIT(0);
+ PUT LIST(STG(S.A), STG(S.D), STG(S.E), STG(S.E(2)), STG(S));
+ PUT SKIP LIST(STG(U.A), STG(U.B), STG(U.C), STG(U.D), STG(U.E), STG(U));
+ S.A = '111'B; S.D = '110000011'B; S.E(1) = '1'B; S.E(2) = '0'B;
+ X = S.D;
+ PUT SKIP LIST(UNSPEC(S.D), SUBSTR(X, 1, 8) = UNSPEC('A'));
+ END M;

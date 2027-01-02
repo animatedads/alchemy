@@ -1,0 +1,4 @@
+/*# expect: REFUSE AGGREGATE */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 X, 2 N FIXED, 2 Q UNION, 3 A CHAR(2), 3 B BIT(16), (1 Y, 1 Z) LIKE X;
+ X.N = 3; X.Q.A = 'PQ'; Y, Z = X; PUT LIST('NO'); END M;

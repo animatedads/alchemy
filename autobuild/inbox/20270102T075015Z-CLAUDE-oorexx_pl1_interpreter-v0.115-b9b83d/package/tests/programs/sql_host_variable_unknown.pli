@@ -1,0 +1,4 @@
+/*# expect: REFUSE SQL */
+/*# sql: sql_edges.sql */
+/*# says: :NOPE is not declared */
+ M: PROC OPTIONS(MAIN); EXEC SQL SELECT X INTO :NOPE FROM T; END M;

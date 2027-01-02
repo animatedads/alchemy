@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/* ISLL of FLOAT: accepted without a word up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ PUT LIST(ISLL(1.5E0, 2));
+ END M;

@@ -1,0 +1,12 @@
+/*# include: TWO=include_loop_a.inc */
+/* a member of two statements behind %IF and %ELSE in a %DO that goes round: the second round must */
+/* find the statement as it was written                                                              */
+ M: PROC OPTIONS(MAIN);
+ %DCL I FIXED;
+ %DO I = 1 TO 4;
+   %IF I = 2 %THEN PUT SKIP LIST('TWO IS LEFT OUT');
+   %ELSE %INCLUDE TWO;
+   PUT LIST('END' || I);
+ %END;
+ %INCLUDE TWO;
+ END M;

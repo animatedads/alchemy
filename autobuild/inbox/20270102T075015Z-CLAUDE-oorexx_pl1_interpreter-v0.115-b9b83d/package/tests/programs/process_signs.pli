@@ -1,0 +1,7 @@
+*PROCESS NOT('%') OR('?');
+/*# flavour: zos */
+ M: PROC OPTIONS(MAIN);
+  /* the signs for NOT and OR that an installation has chosen; the usual ones go on */
+  DCL (A, B) BIT(1) INIT('0'B);
+  IF %A ? B THEN PUT SKIP LIST('X' ?? 'Y?%', 1 %= 2, 1 ^= 2, 3 %> 4);
+ END M;

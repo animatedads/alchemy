@@ -1,0 +1,7 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# says: A ; right after THEN */
+ /* a semicolon right after THEN */
+ T: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31) INIT(1);
+ IF I = 1 THEN; PUT LIST('A'); ELSE PUT LIST('B');
+ END T;

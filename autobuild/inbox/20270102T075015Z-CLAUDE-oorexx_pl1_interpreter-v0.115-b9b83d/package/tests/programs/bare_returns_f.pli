@@ -1,0 +1,18 @@
+/*# flavour: f */
+/*# note: RETURNS_MISSING */
+/* PL/I (F) writes the attributes of the value without RETURNS, in any order with the options */
+/* (C28-8201-1, PROCEDURE statement). A name without any takes them from its first letter     */
+ M: PROC OPTIONS(MAIN);
+ DCL A AREA(200), P PTR, V FIXED BASED(P), O OFFSET(A);
+ PUT LIST(G(1), H('AB'), R(2));
+ PUT SKIP LIST(I('AA'), J('AA'), X('AA'));
+ ALLOCATE V IN(A) SET(P); P->V = 5; O = W(P); PUT SKIP LIST(O->V);
+ G: PROC(Q) FIXED BIN(31) RECURSIVE; DCL Q FIXED BIN;
+    IF Q > 5 THEN RETURN(Q); RETURN(G(Q+1)); END;
+ H: PROC(C) RECURSIVE CHAR(5) VARYING; DCL C CHAR(2); RETURN(C||'X');
+ I: ENTRY(C) BINARY FIXED; RETURN(7.9);
+ J: ENTRY(C); RETURN(3.7);
+ X: ENTRY(C); RETURN(3.7); END;
+ R: PROC(Q) PIC'99V9'; DCL Q FIXED BIN; RETURN(Q); END;
+ W: PROC(Q) OFFSET(A); DCL Q PTR; RETURN(Q); END;
+ END M;

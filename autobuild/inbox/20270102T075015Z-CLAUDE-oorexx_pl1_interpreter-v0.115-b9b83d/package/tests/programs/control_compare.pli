@@ -1,0 +1,18 @@
+/*# flavour: zos */
+/* LABEL, ENTRY and FILE data compared: LR, Comparison operations */
+ M: PROC OPTIONS(MAIN);
+ DCL (L, K) LABEL, (E, G) ENTRY VARIABLE, (F, H) FILE VARIABLE, (ONE, TWO) FILE, N FIXED BIN(31) INIT(0);
+ L = A; K = B; PUT SKIP LIST('TWO LABELS OF ONE STATEMENT', L = K, L ^= K);
+ K = C; PUT SKIP LIST('TWO STATEMENTS', L = K, L = A);
+ E = S; G = T; PUT SKIP LIST('TWO NAMES OF ONE PROCEDURE', E = G, E = S, E ^= G);
+ F = ONE; H = TWO; PUT SKIP LIST('FILES', F = H, F = ONE);
+ CALL R(1);
+ IF N = 99 THEN DO; A: B: N = 1; C: N = 2; END;
+ S: T: PROC; END S;
+ /* the same name in two calls of one procedure is two entries */
+ R: PROC(I) RECURSIVE; DCL I FIXED BIN(31), (OLD, OTHER) ENTRY VARIABLE STATIC;
+  IF I = 1 THEN DO; OLD = IN; CALL R(2); END;
+  ELSE DO; OTHER = IN; PUT SKIP LIST('TWO CALLS', OLD = OTHER, OTHER = IN); END;
+  IN: PROC; END IN;
+ END R;
+ END M;
