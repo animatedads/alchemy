@@ -1,0 +1,62 @@
+{
+  "artifact_path": "autobuild/artifacts/plan42_statements/0.1-dev68/c4bcb3764bbb098f3220fc5821e2da14acb03304eba9f5736abc506198c2760e.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "plan42_statements",
+    "version": "0.1-dev68"
+  },
+  "run": {
+    "elapsed_ms": 900113.14,
+    "ended_at": "2027-01-02T14:01:33.532Z",
+    "started_at": "2027-01-02T13:46:33.419Z"
+  },
+  "run_id": "20270102T134633Z-c4bcb3764bbb-7b7ef11a",
+  "runner": {
+    "started_at": "2027-01-02T10:18:38.558Z",
+    "started_ns": 1798885118558686193
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "c4bcb3764bbb098f3220fc5821e2da14acb03304eba9f5736abc506198c2760e",
+    "size": 762487,
+    "source_branch": "autobuild-submit/20270102T132239Z-CLAUDE-plan42-statements-dev68-8fd820",
+    "source_commit": "15205053117371a06bbbb8f03ddd75083eec606b",
+    "source_path": "autobuild/inbox/20270102T132239Z-CLAUDE-plan42-statements-dev68-8fd820/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T132239Z-CLAUDE-plan42-statements-dev68-8fd820",
+    "submission_id": "20270102T132239Z-CLAUDE-plan42-statements-dev68-8fd820",
+    "tree_sha256": "c4bcb3764bbb098f3220fc5821e2da14acb03304eba9f5736abc506198c2760e"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/test_statements.rex"
+      ],
+      "elapsed_ms": 900002.328,
+      "ended_at": "2027-01-02T14:01:33.462Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-jq37ob1x",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "left_running": [
+        "python3 hostile_text.py",
+        "rexx plan42.rex"
+      ],
+      "name": "plan42-statements-all",
+      "returncode": null,
+      "started_at": "2027-01-02T13:46:33.460Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20270102T134633Z-c4bcb3764bbb-7b7ef11a/logs/01-plan42-statements-all.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T134633Z-c4bcb3764bbb-7b7ef11a/logs/01-plan42-statements-all.stdout.txt",
+      "timed_out": true
+    }
+  ]
+}
