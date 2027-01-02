@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "oorexx_oodialog_java", "version": "0.1-dev34", "kind": "oorexx" },
+  "working_directory": ".",
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [], "report": ["ALCHEMY_REPO_ROOT"] },
+  "tests": [ { "name": "java-renderer-gate-and-port-tests", "argv": ["sh", "tests/autobuild.sh"], "timeout_seconds": 1500 } ],
+  "publish": { "tree": { "source": ".", "path": "packages/oorexx_oodialog_java_v0.1-dev34" } }
+}
