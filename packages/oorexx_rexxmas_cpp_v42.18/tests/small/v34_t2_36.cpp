@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{1,3,5}; std::cout<<std::ranges::binary_search(v,3)<<(std::ranges::lower_bound(v,4)-v.begin())<<std::ranges::is_sorted(v); std::array<int,3> a{3,2,1}; std::ranges::sort(a); std::cout<<a[0]; std::string s="cab"; std::ranges::sort(s); std::cout<<s; return 0; }

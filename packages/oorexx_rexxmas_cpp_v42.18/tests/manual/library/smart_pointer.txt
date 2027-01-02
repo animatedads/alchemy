@@ -1,0 +1,8 @@
+std::vector<std::unique_ptr<int>> v; v.push_back(std::make_unique<int>(1)); auto q=v[0].release(); std::cout<<*q<<(v[0]==nullptr); delete q;
+std::vector<std::unique_ptr<int>> v; v.push_back(std::make_unique<int>(1)); std::cout<<*v.back().get()<<*v.front(); v.back().reset(); std::cout<<(v[0]==nullptr);
+auto p=std::make_unique<int>(5); auto q=p.release(); std::cout<<*q<<!p; std::unique_ptr<int> r(q); std::cout<<*r;
+auto p=std::make_unique<S>(); S* q=p.release(); q->n++; std::cout<<q->n; delete q; ||| struct S{int n=1; ~S(){std::cout<<"~";}};
+std::vector<std::unique_ptr<S>> v; v.push_back(std::make_unique<S>()); { auto q=v.back().release(); v.pop_back(); std::cout<<q->n; delete q; } ||| struct S{int n=2; ~S(){std::cout<<"~";}};
+auto p=std::make_unique<int[]>(3); int* q=p.release(); q[1]=4; std::cout<<q[1]<<q[2]; delete[] q;
+std::unique_ptr<int> p; std::cout<<p<<'|'<<p.get();
+std::unique_ptr<int> p; std::cout<<p;

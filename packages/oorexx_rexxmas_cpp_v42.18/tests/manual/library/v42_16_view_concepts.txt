@@ -1,0 +1,4 @@
+std::vector<int> v{1,2,3}; std::cout<<j(v)<<j(v|std::views::take(2))<<j(std::vector<int>{4}); ||| template<std::ranges::input_range R> int j(R&& r){ int s=0; for(auto&& x:r) s+=x; return s; }
+std::vector<int> v{1,2,3}; std::cout<<j(v|std::views::take(2)); ||| template<class R> requires std::ranges::range<R> int j(R&& r){ int s=0; for(auto&& x:r) s+=x; return s; }
+std::cout<<j(std::views::iota(1,4)); ||| int j(std::ranges::input_range auto&& r){ int s=0; for(auto&& x:r) s+=x; return s; }
+std::vector<int> v{1,2,3}; std::cout<<j(v|std::views::take(2)); ||| template<class R> int j(R&& r){ int s=0; for(auto&& x:r) s+=x; return s; }

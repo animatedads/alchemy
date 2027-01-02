@@ -1,0 +1,11 @@
+std::cout<<std::variant_size_v<V>; V v="s"; std::visit(O{[](int){std::cout<<"i";},[](const std::string&s){std::cout<<s;}},v); std::cout<<std::holds_alternative<int>(v)<<(std::get_if<int>(&v)==nullptr); ||| using V=std::variant<int,std::string>; template<class... T> struct O:T...{using T::operator()...;};
+std::any a=1; std::cout<<std::any_cast<int>(a); a=std::string("q"); try{ std::any_cast<int>(a); }catch(const std::bad_any_cast&){ std::cout<<"!"; } std::cout<<std::any_cast<std::string>(a)<<(a.type()==typeid(std::string));
+std::function<int(int)> f; std::cout<<!f; try{ f(1); }catch(const std::bad_function_call&){ std::cout<<"x"; } f=[](int x){return x+1;}; std::cout<<f(1); auto h=std::bind(f,std::placeholders::_1); std::cout<<h(2)<<std::invoke(f,3);
+std::cout<<std::popcount(7u)<<std::countl_zero(1u)<<std::has_single_bit(8u)<<std::bit_width(9u)<<std::bit_ceil(5u)<<std::rotl(1u,33)<<std::midpoint(2,7)<<std::lerp(0.0,10.0,0.25)<<std::numbers::pi;
+std::cout<<std::chrono::duration_cast<std::chrono::seconds>(std::chrono::milliseconds(3500)).count(); using namespace std::chrono_literals; auto d=1h+30min; std::cout<<' '<<std::chrono::minutes(d).count()<<(2s>1999ms);
+using namespace std::string_literals; using namespace std::string_view_literals; auto s="ab"s+"c"; std::cout<<s.size()<<"xyz"sv.substr(1)<<R"(a\n"b")"<<u8'a'-0<<1'000'000<<0b101<<017<<'\x41';
+std::cout<<std::numeric_limits<int>::max()<<' '<<std::numeric_limits<double>::epsilon()<<' '<<std::numeric_limits<char>::min()+0<<INT64_MAX<<' '<<UINT32_MAX<<SIZE_MAX;
+std::atomic<int> c=0; std::mutex m; std::vector<std::thread> t; for(int i=0;i<4;++i) t.emplace_back([&,i]{ c+=i; std::lock_guard g(m); }); for(auto&x:t) x.join(); std::cout<<c.load();
+auto f=std::async(std::launch::deferred,[]{return 5;}); std::promise<int> p; auto g=p.get_future(); p.set_value(6); std::cout<<f.get()<<g.get()<<g.valid();
+int x=3; auto& r=x; decltype(r) r2=x; decltype((x)) r3=x; decltype(x) y=x; r2++; r3++; std::cout<<x<<y<<std::is_same_v<decltype((x)),int&><<std::is_reference_v<decltype(r)>;
+std::cout<<[](auto... a){ return (0 + ... + a); }(1,2,3)<<[n=0]()mutable{return ++n;}()<<[]<class T>(std::vector<T> v){return v.size();}(std::vector<int>{1});

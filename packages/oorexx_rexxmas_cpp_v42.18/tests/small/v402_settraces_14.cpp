@@ -1,0 +1,2 @@
+ struct T { int n; T(int x) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { std::cout << "M" << n << " "; } T& operator=(const T& o) { n = o.n; std::cout << "=" << n << " "; return *this; } ~T() { std::cout << "d" << n << " "; } bool operator<(const T& o) const { return n < o.n; } };
+int main(){ { std::map<std::string, std::shared_ptr<T>> m; m["a"] = std::make_shared<T>(1); auto k = m["a"]; m.clear(); std::cout << k.use_count() << "| "; } std::cout << '\n'; return 0; }

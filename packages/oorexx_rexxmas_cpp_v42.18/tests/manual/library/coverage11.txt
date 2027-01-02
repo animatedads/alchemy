@@ -1,0 +1,56 @@
+int a[]={4,2,9,1}; qsort(a,4,sizeof(int),cmp); for(int x:a) std::cout<<x; ||| int cmp(const void* p,const void* q){ return *(const int*)p-*(const int*)q; }
+int a[]={4,2,9,1}; std::qsort(a,4,sizeof a[0],[](const void* p,const void* q){ int x=*static_cast<const int*>(p),y=*static_cast<const int*>(q); return (x>y)-(x<y); }); for(int x:a) std::cout<<x;
+int a[]={1,3,5,7}; int k=5; int* p=(int*)bsearch(&k,a,4,sizeof(int),cmp); std::cout<<(p-a); k=6; std::cout<<(bsearch(&k,a,4,sizeof(int),cmp)==nullptr); ||| int cmp(const void* p,const void* q){ return *(const int*)p-*(const int*)q; }
+std::byte b{0x0f}; b|=std::byte{0xf0}; std::cout<<std::to_integer<int>(b);
+std::byte b{6}; b<<=2; std::cout<<std::to_integer<int>(b>>1)<<std::to_integer<int>(~b&std::byte{0xff});
+int n=0; const char* s="123x"; auto r=std::from_chars(s,s+4,n); std::cout<<n<<*r.ptr<<(r.ec==std::errc());
+int n=0; std::string s="-77"; auto [p,ec]=std::from_chars(s.data(),s.data()+s.size(),n); std::cout<<n<<(ec==std::errc{});
+std::cout<<std::is_invocable_v<decltype(f),int><<std::is_invocable_v<decltype(f),std::string>; ||| int f(int x){return x;}
+auto l=[](int,int){return 1;}; std::cout<<std::is_invocable_v<decltype(l),int,int><<std::is_invocable_v<decltype(l),int>;
+T<int,char,double> t; std::cout<<t.n()<<T<>::k; ||| template<class... A> struct T{ static constexpr int k=sizeof...(A); int n(){ return sizeof...(A); } };
+Tup<int,char> t(3,'c'); std::cout<<t.h<<t.r.h; ||| template<class... A> struct Tup{}; template<class H,class... R> struct Tup<H,R...>{ H h; Tup<R...> r; Tup(H a,R... b):h(a),r(b...){} };
+Ov o{[](int){return 1;},[](double){return 2;}}; std::cout<<o(1)<<o(1.5); ||| template<class... F> struct Ov:F...{ using F::operator()...; }; template<class... F> Ov(F...)->Ov<F...>;
+std::variant<int,std::string> v="hi"; std::visit(Ov{[](int i){std::cout<<i;},[](const std::string& s){std::cout<<s;}},v); ||| template<class... F> struct Ov:F...{ using F::operator()...; };
+Sig<int,int> s; s.add([](int a,int b){std::cout<<a+b;}); s.fire(3,4); ||| template<class... A> struct Sig{ std::vector<std::function<void(A...)>> f; void add(std::function<void(A...)> g){f.push_back(g);} void fire(A... a){ for(auto& g:f) g(a...); } };
+std::cout<<std::make_error_code(std::errc::invalid_argument).message();
+std::error_code e; std::cout<<e.value()<<(bool)e<<e.message();
+std::jthread t([]{std::cout<<"j";}); t.join(); std::cout<<"."; ||| #include <thread>
+{ std::jthread t([]{std::cout<<"j";}); } std::cout<<"."; ||| #include <thread>
+char b[8]; std::strcpy(b,"abc"); std::cout<<b<<std::strlen(b);
+std::cout<<Sum<1,2,3>::v; ||| template<int... N> struct Sum{ static constexpr int v=(N+...+0); };
+std::cout<<Mx<4,9,2>::v; ||| template<int A,int... R> struct Mx{ static constexpr int v= A>Mx<R...>::v?A:Mx<R...>::v; }; template<int A> struct Mx<A>{ static constexpr int v=A; };
+Hold<int,std::string> h(1,"z"); std::cout<<std::get<0>(h.t)<<std::get<1>(h.t)<<h.size(); ||| template<class... A> struct Hold{ std::tuple<A...> t; Hold(A... a):t(a...){} std::size_t size() const {return sizeof...(A);} };
+std::mutex m; std::condition_variable c; bool ok=false; std::thread t([&]{ {std::lock_guard<std::mutex> l(m); ok=true;} c.notify_one(); }); { std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return ok;}); } t.join(); std::cout<<ok; ||| #include <thread>
+const int c=3; auto x=c; std::cout<<std::is_same_v<decltype(x),int><<std::is_same_v<decltype(c),const int>; 
+t([](int){return 1;}); t([](std::string){return 1;}); t([]{return 1;}); ||| template<class F> void t(F f){ if constexpr(std::is_invocable_v<F,int>) std::cout<<"i"; else if constexpr(std::is_invocable_v<F>) std::cout<<"0"; else std::cout<<"n"; }
+t([](auto x){return x;}); t([](auto& x){return x;}); t([](const auto& x){return x;}); ||| template<class F> void t(F f){ std::cout<<std::is_invocable_v<F,int><<std::is_invocable_v<F,int&>; }
+std::cout<<ap([](int x){return x+1;},4); ||| template<class F,class T> requires std::invocable<F,T> auto ap(F f,T t){ return f(t); }
+std::cout<<w([](int x){return x+1;})<<w(7); ||| template<class F> int w(F f){ if constexpr(std::invocable<F,int>) return f(1); else return f; }
+t(G{}); std::cout<<std::is_invocable_v<int,int>; ||| struct G{ int operator()(int,int=2) const {return 0;} void operator()(std::string) const {} }; template<class F> void t(F f){ std::cout<<std::is_invocable_v<F,int><<std::is_invocable_v<F,int,int><<std::is_invocable_v<F,int,int,int><<std::is_invocable_v<F><<std::is_invocable_v<F,std::string>; }
+std::cout<<g([](int){return 1;})<<g(3); ||| template<class F> concept C=std::invocable<F,int>; template<C F> int g(F){return 1;} template<class F> int g(F){return 2;}
+std::cout<<std::is_invocable_v<decltype(f),int&><<std::is_invocable_v<decltype(f),int><<std::is_invocable_v<decltype(f),double&>; ||| void f(int& x){}
+t(h); ||| int h(double){return 0;} template<class F> void t(F f){ std::cout<<std::is_invocable_v<F,int><<std::is_invocable_v<F,char*>; }
+W w; std::cout<<"m"; ||| struct W{ std::thread t; W():t([]{std::cout<<"t";}){ t.join(); } };
+t([](B&){return 1;}); ||| struct B{}; struct D:B{}; struct E{}; template<class F> void t(F f){ std::cout<<std::is_invocable_v<F,D&><<std::is_invocable_v<F,E&><<std::is_invocable_v<F,D>; }
+Ev e; e.on([](int x){std::cout<<x;}); e.on([]{std::cout<<"z";}); e.go(); ||| struct Ev{ std::vector<std::function<void(int)>> v; template<class F> void on(F f){ if constexpr(std::is_invocable_v<F&,int>) v.push_back(f); else v.push_back([f](int){f();}); } void go(){ for(auto& f:v) f(5);} };
+std::cout<<t([](int x){return x*1.5;}); ||| template<class F> std::invoke_result_t<F,int> t(F f){ return f(3); }
+std::cout<<t([](int x){return x*1.5;}); ||| template<class F> decltype(std::declval<F>()(std::declval<int>())) t(F f){ return f(3); }
+std::cout<<t([](int x){return x*1.5;},3); ||| template<class F,class A> auto t(F f,A a){ decltype(std::declval<F>()(std::declval<A>())) r=f(a); return r; }
+std::cout<<t([](int x){return x*1.5;},3); ||| template<class F,class A> auto t(F f,A a) -> decltype(f(a)) { return f(a); }
+std::cout<<t([](int x){return x*1.5;}); ||| template<class F> auto t(F f){ std::vector<std::invoke_result_t<F,int>> v; for(int i=0;i<3;++i) v.push_back(f(i)); return v[1]; }
+std::cout<<t([](int x){return x*1.5;}); ||| template<class F,class R=std::invoke_result_t<F,int>> R t(F f){ return f(3); }
+std::cout<<t([](int x){return x*1.5;},3)<<t([](const std::string& s){return s.size();},std::string("abc")); ||| template<class F,class A> auto t(F f,A a){ std::invoke_result_t<F,A> r=f(a); return r+1; }
+std::cout<<t(G{}); ||| struct G{ double operator()(int x) const {return x/2.0;} }; template<class F> std::invoke_result_t<F,int> t(F f){ return f(3); }
+t([](int x){std::cout<<x;}); t([](int x){return x;}); ||| template<class F> void t(F f){ if constexpr(std::is_void_v<std::invoke_result_t<F,int>>) { f(1); std::cout<<"v"; } else std::cout<<f(2)<<"r"; }
+std::cout<<g([](int){return 1;}); ||| template<class F> concept C=std::invocable<F,int>; template<C F> int g(F){return 1;} 
+std::cout<<g([](int){return 1;}); ||| template<class F> concept C=std::invocable<F,int>; template<C F> int g(F f){return 1;} 
+std::cout<<g([](int){return 1;}); ||| template<class F> concept C=std::invocable<F,int>; template<class F> requires C<F> int g(F f){return 1;} 
+std::cout<<g(3); ||| template<class F> concept C=std::invocable<F,int>; template<C F> int g(F){return 1;} template<class F> int g(F){return 2;}
+byte a{3}, b=byte{5}; std::cout<<(int)(a|b); ||| enum class byte : unsigned char {}; constexpr byte operator|(byte a, byte b){ return byte((unsigned char)((unsigned)a|(unsigned)b)); }
+byte a{3}; a<<=2; std::cout<<(int)a; ||| enum class byte : unsigned char {}; template<class I> constexpr byte operator<<(byte a, I s){ return byte((unsigned char)((unsigned)a<<s)); } template<class I> constexpr byte& operator<<=(byte& a, I s){ return a=a<<s; }
+byte a{3}; std::cout<<(int)(a<<2); ||| enum class byte : unsigned char {}; template<class I> constexpr byte operator<<(byte a, I s){ return byte((unsigned char)((unsigned)a<<s)); }
+byte a{3}; a<<=2; std::cout<<(int)a; ||| enum class byte : unsigned char {}; constexpr byte& operator<<=(byte& a, int s){ return a=byte((unsigned char)((unsigned)a<<s)); }
+byte a{3}; std::cout<<to_integer<int>(~a)<<to_integer<int>(a); ||| enum class byte : unsigned char {}; constexpr byte operator~(byte a){ return byte((unsigned char)~(unsigned)a);} template<class I> constexpr I to_integer(byte b){ return I(b); }
+jt t([](int a){std::cout<<a;},4); t.join(); { jt u([]{std::cout<<"u";}); } jt w; w=jt([]{std::cout<<"w";}); std::cout<<w.joinable(); ||| class jt { std::thread t_; public: jt() noexcept {} template<class F,class... A> explicit jt(F f,A... a):t_(f,a...){} jt(jt&& o) noexcept :t_(std::move(o.t_)){} jt& operator=(jt&& o) noexcept { if(t_.joinable()) t_.join(); t_=std::move(o.t_); return *this; } ~jt(){ if(t_.joinable()) t_.join(); } bool joinable() const noexcept { return t_.joinable(); } void join(){ t_.join(); } };
+Ov o{[](int){return 1;},[](double){return 2;}}; std::cout<<o(1)<<o(1.5); ||| template<class... F> struct Ov:F...{ using F::operator()...; };
+Ov o{[](int){return 1;},[](double){return 2;}}; std::cout<<o(1)<<o(1.5); ||| template<class... F> struct Ov:F...{ using F::operator()...; }; template<class... F> Ov(F...) -> Ov<F...>;

@@ -1,0 +1,2 @@
+ template <class T> struct Box { T v; Box(T x) : v(x) {} T get() const { return v; } }; template <class T> struct Box<T*> { Box(T*) {} const char* get() const { return "ptr"; } }; template <> struct Box<bool> { bool v; Box(bool x) : v(x) {} const char* get() const { return v ? "yes" : "no"; } };
+int main(){ std::cout << Box<int>(5).get() << Box<std::string>("ab").get() << Box<int*>(nullptr).get() << Box<bool>(true).get() << '\n'; return 0; }

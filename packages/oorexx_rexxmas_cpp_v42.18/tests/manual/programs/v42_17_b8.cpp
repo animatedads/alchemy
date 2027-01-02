@@ -1,0 +1,26 @@
+// numbers: fraction, big integer, matrix power, polynomial, fixed point, rounding, integer limits
+#include <algorithm>
+#include <cassert>
+#include <climits>
+#include <cmath>
+#include <compare>
+#include <complex>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <numeric>
+#include <ostream>
+#include <stdexcept>
+#include <string>
+#include <valarray>
+#include <vector>
+class Frac { long long n_, d_; public: constexpr Frac(long long n = 0, long long d = 1) : n_(n), d_(d) { if (!d) throw std::domain_error("zero denominator"); auto g = std::gcd(n, d); if (d < 0) g = -g; n_ /= g; d_ /= g; } constexpr Frac& operator+=(const Frac& o) { return *this = Frac(n_ * o.d_ + o.n_ * d_, d_ * o.d_); } constexpr Frac operator-() const { return {-n_, d_}; } friend constexpr Frac operator+(Frac a, const Frac& b) { return a += b; } friend constexpr Frac operator-(const Frac& a, const Frac& b) { return a + -b; } friend constexpr Frac operator*(const Frac& a, const Frac& b) { return {a.n_ * b.n_, a.d_ * b.d_}; } friend constexpr Frac operator/(const Frac& a, const Frac& b) { return a * Frac(b.d_, b.n_); } friend constexpr bool operator==(const Frac&, const Frac&) = default; friend constexpr std::strong_ordering operator<=>(const Frac& a, const Frac& b) { return a.n_ * b.d_ <=> b.n_ * a.d_; } explicit operator double() const { return double(n_) / d_; } friend std::ostream& operator<<(std::ostream& o, const Frac& f) { o << f.n_; if (f.d_ != 1) o << '/' << f.d_; return o; } };
+class Big { std::vector<std::uint32_t> d_; static constexpr std::uint32_t B = 1'000'000'000; public: Big(std::uint64_t n = 0) { for (; n; n /= B) d_.push_back(std::uint32_t(n % B)); } Big& operator*=(const Big& o) { std::vector<std::uint32_t> r(d_.size() + o.d_.size()); for (std::size_t i = 0; i < d_.size(); ++i) { std::uint64_t c = 0; for (std::size_t j = 0; j < o.d_.size() || c; ++j) { std::uint64_t t = r[i + j] + c + (j < o.d_.size() ? std::uint64_t{d_[i]} * o.d_[j] : 0); r[i + j] = t % B; c = t / B; } } while (!r.empty() && !r.back()) r.pop_back(); d_.swap(r); return *this; } Big& operator+=(const Big& o) { if (d_.size() < o.d_.size()) d_.resize(o.d_.size()); std::uint32_t c = 0; for (std::size_t i = 0; i < d_.size() && (i < o.d_.size() || c); ++i) { d_[i] += c + (i < o.d_.size() ? o.d_[i] : 0); c = d_[i] >= B; if (c) d_[i] -= B; } if (c) d_.push_back(1); return *this; } std::string str() const { if (d_.empty()) return "0"; std::string s = std::to_string(d_.back()); for (auto it = d_.rbegin() + 1; it != d_.rend(); ++it) { auto p = std::to_string(*it); s += std::string(9 - p.size(), '0') + p; } return s; } };
+template <class T> T power(T b, unsigned e, T r) { for (; e; e >>= 1, b = b * b) if (e & 1) r = r * b; return r; }
+template <class T, int N> struct Mat { T a[N][N]{}; static Mat id() { Mat m; for (int i = 0; i < N; ++i) m.a[i][i] = 1; return m; } friend Mat operator*(const Mat& x, const Mat& y) { Mat m; for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) for (int k = 0; k < N; ++k) m.a[i][j] = m.a[i][j] + x.a[i][k] * y.a[k][j]; return m; } };
+struct Poly { std::vector<double> c; double operator()(double x) const { return std::accumulate(c.rbegin(), c.rend(), 0.0, [x](double s, double k) { return s * x + k; }); } Poly d() const { Poly p; for (std::size_t i = 1; i < c.size(); ++i) p.c.push_back(c[i] * i); return p; } std::pair<double, int> root(double x) const { auto f = d(); int n = 0; for (double s; n < 50 && std::abs(s = (*this)(x) / f(x)) > 1e-12; ++n) x -= s; return {x, n}; } };
+int main() {
+  Frac h; for (int i = 1; i <= 10; ++i) h += Frac(1, i); std::cout << h << ' ' << std::setprecision(10) << double(h) << ' ' << Frac(3, -6) * 4 - 1 << ' ' << (Frac(1, 3) < Frac(2, 5)) << (Frac(2, 4) == Frac(1, 2)) << '\n'; try { std::cout << Frac(1) / 0; } catch (const std::domain_error& e) { std::cout << e.what() << '\n'; } constexpr Frac k = Frac(1, 2) + Frac(1, 3); static_assert(k == Frac(5, 6));
+  Big f = 1; for (unsigned i = 2; i <= 30; ++i) f *= i; std::cout << f.str() << '\n'; Big x = 999999999999999999ull; x += 1; std::cout << x.str() << '\n'; Mat<long long, 2> q; q.a[0][0] = q.a[0][1] = q.a[1][0] = 1; std::cout << power(q, 30, Mat<long long, 2>::id()).a[0][1] << '\n'; Mat<Frac, 2> mf; mf.a[0][0] = Frac(1, 2); mf.a[0][1] = mf.a[1][0] = mf.a[1][1] = 1; std::cout << power(mf, 5, Mat<Frac, 2>::id()).a[0][0] << '\n';
+  auto [r, n] = Poly{{-2, 0, 1}}.root(1); std::cout << r << ' ' << n << '\n'; std::cout << std::fixed << std::setprecision(2) << std::round(-2.5) << std::nearbyint(2.5) << std::trunc(-2.7) << std::fmod(-7, 3) << std::remainder(7, 4) << ' ' << std::hypot(3, 4) << std::defaultfloat << std::setprecision(3) << ' ' << 1234567.0 << ' ' << 0.0001234 << ' ' << 1e-5 << '\n'; std::cout << INT_MAX << ' ' << (unsigned char)(300) + 0 << ' ' << (-7 / 2) << (-7 % 2) << (-7 >> 1) << ' ' << std::int8_t(200) + 0 << ' ' << (5u - 6u) << ' ' << std::midpoint(1, 4) << std::lerp(1.0, 3.0, 0.25) << ' ' << std::abs(std::complex<double>(3, -4)) << std::polar(2.0, 0.0) << '\n'; std::cout << std::scientific << 12345.678 << ' ' << std::hexfloat << 1.0 << std::defaultfloat << ' ' << std::numeric_limits<double>::epsilon() << ' ' << 1.0 / 3 << ' ' << float(1) / 3 << '\n';
+}

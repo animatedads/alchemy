@@ -1,0 +1,2 @@
+ #include <chrono>
+int main(){ using namespace std::chrono_literals; auto d = 90min + 30s; auto h = std::chrono::duration_cast<std::chrono::hours>(d); std::chrono::duration<double, std::ratio<60>> fm = d; std::chrono::milliseconds ms = 2s; std::cout << d.count() << ' ' << h.count() << ' ' << fm.count() << ' ' << ms.count() << (1h > 59min) << (d % 1h).count() << std::chrono::duration_cast<std::chrono::seconds>(1500ms).count() << std::chrono::floor<std::chrono::minutes>(d).count() << std::chrono::round<std::chrono::hours>(d).count() << '\n'; return 0; }

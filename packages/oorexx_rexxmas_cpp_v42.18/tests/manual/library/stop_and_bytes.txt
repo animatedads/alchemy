@@ -1,0 +1,7 @@
+std::stop_source s; { std::stop_callback a(s.get_token(),[]{std::cout<<"a";}); std::stop_callback b(s.get_token(),[]{std::cout<<"b";}); { std::stop_callback c(s.get_token(),[]{std::cout<<"c";}); } std::cout<<s.request_stop()<<s.request_stop(); } std::stop_callback d(s.get_token(),[]{std::cout<<"d";}); std::stop_token e; std::cout<<e.stop_possible();
+std::stop_source s; auto t=s; std::thread k([tok=s.get_token()]{ std::cout<<tok.stop_requested(); }); t.request_stop(); k.join(); std::cout<<s.stop_requested();
+std::mutex m; std::condition_variable c; bool ok=false; std::unique_lock<std::mutex> l(m); auto d=std::chrono::steady_clock::now()+std::chrono::milliseconds(2); while(!ok) if(c.wait_until(l,d)==std::cv_status::timeout) break; std::cout<<ok<<(std::chrono::steady_clock::now()>=d);
+int x; auto* p=(unsigned char*)&x; p[3]=0; p[2]=0; p[1]=1; *p=4; std::cout<<x; x=5; std::cout<<(int)p[0];
+int a[2]; auto* p=reinterpret_cast<std::byte*>(a); for(int i=0;i<8;++i) p[i]=std::byte(i); std::cout<<a[0]<<' '<<a[1];
+int a[2]={1,2},b[2]; auto* p=reinterpret_cast<const char*>(a); auto* q=reinterpret_cast<char*>(b); std::copy(p,p+sizeof a,q); std::cout<<b[0]<<b[1];
+ap([](int x){return x>1;}); ap([](int){return std::string("s");}); ||| template<class F> void ap(F f){ if constexpr(std::is_invocable_r_v<bool,F,int>) std::cout<<"pred"; else std::cout<<"no"; }
