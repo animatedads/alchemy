@@ -1,0 +1,52 @@
+-- Every example sentence of docs/PROMPT_TOOL_LIBRARY_3.md: the engine must read
+-- each one. Checked by tests/test_statements.rex.
+Make me a class tank in the package plant.
+A tank has a label, a note, a level, a visits and a state.
+The label is text from 1 to 30 letters.
+The level is a number from 0 to 9000 with 1 decimal places.
+The note is text from 0 to 200 letters.
+The visits is a number from 0 to 99999 with 0 decimal places.
+A new tank starts with a visits of 0.
+The volume is a number from 0 to 500 with 1 decimal places.
+The state is one of empty, filling and full.
+A new tank starts with a state of empty.
+A new tank starts with a level of 0.
+I can pour water into a tank. The level goes up by the volume. Call it fill.
+I can let water out of a tank. The level goes down by the volume. Call it drain.
+I can close a tank. The state becomes full. Call it close.
+The level must not go under 0.
+A volume must be more than zero.
+I keep a list of tanks.
+I can add a tank to the list.
+The list is in the order of the label.
+A tank remembers the day and the time it was added.
+After I add a tank the screen says One more tank to look after.
+The title of the screen is Tanks of the plant.
+The screen shows the list of tanks.
+Call the note What the tank is for on the screen.
+The room left is 9000 minus the level.
+Make me a class reading in the package plant.
+A reading has a depth.
+The depth is a number from 0 to 9000 with 1 decimal places.
+I keep a list of readings.
+I can add a reading to the list.
+A reading belongs to a tank.
+The screen shows how many readings a tank has.
+I can find a tank by the label.
+A tank is marked on the screen when the level is over 8000.
+In a close the level must not be under 100.
+Need: the level must not go over 9000.
+What does a drain do in a tank?
+In a close the state must be filling.
+In a drain the state must not be empty.
+Make me a class inspector in the package plant.
+An inspector has a name.
+The name is text from 1 to 40 letters.
+I keep a list of inspectors.
+I can add an inspector to the list.
+A reading belongs to an inspector.
+In a new reading the state of the tank must not be empty.
+In a new reading the level of the tank must not be under 10.
+When the level is over 8900 the state becomes full.
+The screen shows the total of the level of the tanks.
+When I add a reading I fill the tank with the depth.
