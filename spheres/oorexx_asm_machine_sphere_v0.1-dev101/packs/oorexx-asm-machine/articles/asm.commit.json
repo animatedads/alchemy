@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "asm.commit",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev101",
+ "title": "RPG: COMIT and ROLBK go to the commander of the host",
+ "section": "start",
+ "summary": "Since 0.1-dev40, asked for by the AS/400 platform (REQ-00016049). Commitment control is the host's. COMIT in RPG III, COMMIT and ROLBK in RPG IV, in fixed form and free form, give the commands COMMIT and ROLLBACK to QCMDEXC, and that gives them to machine~environment~commander.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Without a commander the command is refused by name when it is reached",
+  "What the host refuses is status 804 for COMMIT and 805 for ROLBK (IBM, ILE RPG Reference, Program Status Codes): the indicator in 73 and 74, a MONITOR group, or the run ends with the message",
+  "Status 802 and 803 are not given",
+  "Refused by name: a boundary in factor 1"
+ ],
+ "procedure": [
+  "rexx tests/test_commit.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev101/src/IbmRpg.cls",
+   "sha256": "5cc7b32f26908fefe47cb820aee6a2317d79d26a057ff9f608f916edee3449b8",
+   "claim": "RpgTranslator: commitment"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev101/src/IbmRpgFree.cls",
+   "sha256": "9599d7a497d6151d3743d209e3167141ada213d51c0d28d3918baafd34e85df9",
+   "claim": "RpgFreeForm: COMMIT and ROLBK"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev101/tests/test_commit.rex",
+   "sha256": "fb3d40637dfb331f52f5f25345e4a5f19ab173752b168112700bc0f978d215b8",
+   "claim": "13 checks; with tests/data/WRKSCR.dspf and WRKCUST.rpgle of the screen designer"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
