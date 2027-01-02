@@ -1,0 +1,2 @@
+using System;
+class P { static void Main() { foreach (var t in new[] { new DateTime(2026, 11, 3, 9, 5, 7), new DateTime(2026, 11, 30, 15, 45, 0) }) { Console.WriteLine(t); foreach (char c in "dDtTgGfFmMyYsuRrO") Console.Write(c + "=" + t.ToString(c.ToString()) + "|"); Console.WriteLine(t.ToString("dd/MM/yy") + " " + 1234.5.ToString("N1") + 1.5 + " " + t.ToShortDateString() + " " + t.ToLongDateString() + t.ToShortTimeString() + t.ToLongTimeString()); } Console.WriteLine(DateTime.Parse("03/11/2026").Month + " " + TimeSpan.FromHours(30)); } }
