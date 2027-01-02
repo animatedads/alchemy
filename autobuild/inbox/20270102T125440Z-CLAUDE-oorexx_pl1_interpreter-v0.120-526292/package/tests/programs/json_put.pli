@@ -1,0 +1,31 @@
+/*# flavour: zos */
+/* the examples of JSONPUTMEMBER and JSONPUTVALUE in the Language Reference 5.3 */
+ jput: proc options(main);
+   dcl buffer char(1000);
+   dcl p pointer, (n, written) fixed bin(31);
+   dcl b(3) fixed bin init(2,3,5);
+   dcl 1 c, 2 d fixed bin init(2), 2 e fixed bin init(3);
+   dcl 1 cc(2), 2 d fixed bin init(2,3), 2 e fixed bin init(5,7);
+   dcl x fixed bin(31) init(11), y fixed bin(31) init(13);
+   p = addr(buffer); n = length(buffer);
+   written = jsonPutMember(p, n, b);   call show;   /* 11 */
+   written = jsonPutMember(p, n, c);   call show;   /* 17 */
+   written = jsonPutMember(p, n, cc);  call show;   /* 33 */
+   written = 0;
+   written += jsonPutObjectStart(p+written, n-written);
+   written += jsonPutMember(p+written, n-written, x);
+   written += jsonPutComma(p+written, n-written);
+   written += jsonPutMember(p+written, n-written, y);
+   written += jsonPutObjectEnd(p+written, n-written);
+   call show;                                       /* 15 */
+   written = jsonPutValue(p, n, b);    call show;   /* 7 */
+   written = jsonPutValue(p, n, c);    call show;   /* 13 */
+   written = jsonPutValue(p, n, c, 'lower'); call show;
+   put skip list('needed', jsonPutValue(sysnull(), 0, cc));
+ show: proc;
+   dcl text char(200) var;
+   text = utf8tochar(substr(buffer, 1, written));
+   put skip edit(written, text) (f(4), x(1), a);
+   if jsonvalid(p, written) ^= 0 then put edit(' no whole JSON text, byte', jsonvalid(p, written)) (a, f(4));
+ end;
+ end jput;

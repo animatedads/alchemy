@@ -1,0 +1,12 @@
+/*# flavour: zos */
+ M: PROC OPTIONS(MAIN);
+  /* a string that gets its value piece by piece, and a COMPLEX variable part by part */
+  DCL G(2) BIT(5), W CHAR(6), Z COMPLEX FLOAT DEC(6), (J, K) FIXED BIN(15), X FLOAT DEC(16);
+  SUBSTR(G(1), 1, 1) = '1'B;
+  DO J = 2 TO 5; SUBSTR(G(1), J, 1) = ^SUBSTR(G(1), J - 1, 1); END;
+  PUT SKIP LIST(G(1));
+  K = 0;
+  DO J = 1 TO 6; IF SUBSTR('A1B2C3', J, 1) >= '0' THEN; ELSE DO; K = K + 1; SUBSTR(W, K, 1) = SUBSTR('A1B2C3', J, 1); END; END;
+  PUT SKIP LIST(SUBSTR(W, 1, K), LENGTH(W), LENGTH(UNSPEC(X)));
+  REAL(Z) = 1.5; IMAG(Z) = -2; PUT SKIP LIST(Z, FIXED(Z, 5, 1));
+ END M;

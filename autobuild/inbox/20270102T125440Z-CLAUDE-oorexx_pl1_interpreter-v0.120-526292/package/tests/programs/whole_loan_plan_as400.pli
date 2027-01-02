@@ -1,0 +1,19 @@
+/*# flavour: as400 */
+ /* A loan of 1000.00 at 1.5 percent a month, 220.00 a month; interest is cut   */
+ /* to cents. Answers from Python before the first run.                        */
+ LOAN: PROC OPTIONS(MAIN);
+    DCL SYSPRINT FILE STREAM OUTPUT PRINT;
+    DCL (BALANCE, PAYMENT) FIXED DEC(9,2), INTEREST FIXED DEC(7,2), TOTAL FIXED DEC(7,2), N FIXED BIN(15), OPEN BIT(1);
+    BALANCE = 1000; TOTAL = 0; N = 0; OPEN = '1'B;
+    DO WHILE(OPEN);
+       N = N + 1;
+       INTEREST = BALANCE * 0.015;
+       PAYMENT = MIN(220.00, BALANCE + INTEREST);
+       BALANCE = BALANCE + INTEREST - PAYMENT;
+       TOTAL = TOTAL + INTEREST;
+       PUT EDIT(N, PAYMENT, INTEREST, BALANCE)(F(3), F(10,2), F(9,2), F(10,2));
+       PUT SKIP;
+       IF BALANCE = 0 | N = 12 THEN OPEN = '0'B;
+    END;
+    PUT EDIT('INTEREST', TOTAL)(A, F(8,2));
+ END LOAN;

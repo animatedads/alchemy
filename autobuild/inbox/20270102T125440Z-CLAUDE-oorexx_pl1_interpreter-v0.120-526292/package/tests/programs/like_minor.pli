@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/* LIKE of a minor structure, by its path and by its name, of an array's element structure, and of one that is LIKE another */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 A, 2 B FIXED BIN(31) INIT(1), 2 G(2), 3 X FIXED BIN(31) INIT(7, 8), 3 H, 4 Y CHAR(2) INIT('yy', 'zz');
+ DCL 1 C LIKE A.G, 1 D LIKE G, 1 E LIKE A.G.H, 1 F LIKE C, 1 K, 2 L LIKE A.G.H, 2 N FIXED BIN(31) INIT(3);
+ PUT SKIP DATA(C); PUT SKIP DATA(D); PUT SKIP DATA(E); PUT SKIP DATA(F); PUT SKIP DATA(K);
+ CALL P;
+ P: PROC; DCL 1 H, 2 Q FIXED BIN(31) INIT(5); DCL 1 R LIKE H; PUT SKIP DATA(R); END P;
+ END M;

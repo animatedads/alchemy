@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/*# note: CICS_MAP_UNSET */
+/*# include: M=cics_bms_unset.bms */
+/*# cics: cics_empty.cics */
+ T: PROC OPTIONS(MAIN);
+  %INCLUDE M;
+  FO = 'ABC'; EXEC CICS SEND MAP('A') MAPSET('M');
+  EXEC CICS RETURN;
+ END;

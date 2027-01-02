@@ -1,0 +1,49 @@
+/*# flavour: zos */
+/*# input: whole_stock_moves.in */
+ /* Stock moves at average cost, kept in a list in order of part. Answers from */
+ /* Python before the first run.                                               */
+ STOCK: PROC OPTIONS(MAIN);
+    DCL 1 CARD, 2 PART CHAR(4), 2 KIND CHAR(1), 2 QTY FIXED DEC(5), 2 COST FIXED DEC(5);
+    DCL 1 ITEM BASED(P), 2 NEXT POINTER, 2 NAME CHAR(4), 2 HELD FIXED DEC(7), 2 VALUE FIXED DEC(11,2);
+    DCL (HEAD, P, LAST) POINTER, AVERAGE FIXED DEC(11,4), TOTAL FIXED DEC(11,2) INIT(0), MORE BIT(1) INIT('1'B);
+    DCL (NULL, MOD, TRIM, EDIT) BUILTIN;
+    ON ENDFILE(SYSIN) MORE = '0'B;
+    HEAD = NULL();
+    GET EDIT(CARD)(COL(1), A(4), A(1), F(4), F(5));
+    DO WHILE(MORE);
+       CALL FIND;
+       SELECT(KIND);
+          WHEN('I') DO; HELD += QTY; VALUE += QTY * COST / 100; END;
+          WHEN('O') IF QTY > HELD THEN
+                PUT SKIP EDIT('SHORT ', PART, QTY - HELD, ' OF', QTY)(A, A, F(5), A, F(5));
+             ELSE DO;
+                AVERAGE = DIVIDE(VALUE, HELD, 15, 4);
+                HELD -= QTY;
+                VALUE -= QTY * AVERAGE;
+             END;
+          OTHERWISE PUT SKIP LIST('WHAT IS ' || KIND);
+       END;
+       GET EDIT(CARD)(COL(1), A(4), A(1), F(4), F(5));
+    END;
+    DO P = HEAD REPEAT(NEXT) WHILE(P ^= NULL());
+       PUT SKIP EDIT(NAME, HELD, VALUE)(A(6), F(6), X(1), P'ZZ,ZZ9V.99');
+       IF HELD < 150 THEN PUT EDIT('  REORDER')(A);
+       TOTAL += VALUE;
+    END;
+    PUT SKIP EDIT('TOTAL', TOTAL)(A(13), P'ZZ,ZZ9V.99');
+
+    FIND: PROC;
+       DCL Q POINTER;
+       LAST = NULL();
+       DO P = HEAD REPEAT(NEXT) WHILE(P ^= NULL());
+          IF NAME >= PART THEN LEAVE;
+          LAST = P;
+       END;
+       IF P ^= NULL() THEN IF NAME = PART THEN RETURN;
+       Q = P;
+       ALLOCATE ITEM SET(P);
+       NAME = PART; HELD = 0; VALUE = 0; NEXT = Q;
+       IF LAST = NULL() THEN HEAD = P;
+       ELSE LAST->NEXT = P;
+    END FIND;
+ END STOCK;

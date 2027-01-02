@@ -1,0 +1,3 @@
+/*# flavour: f */
+/*# expect: REFUSE FLAVOUR */
+ T: PROC OPTIONS(MAIN); DCL N FIXED BIN(31), B CHAR(4), (ADDR,JSONVALID) BUILTIN; B='1'; N = JSONVALID(ADDR(B), 4); END;

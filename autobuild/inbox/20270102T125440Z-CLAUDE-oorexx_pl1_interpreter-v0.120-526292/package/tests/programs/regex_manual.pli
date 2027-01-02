@@ -1,0 +1,25 @@
+/*# flavour: zos */
+/*# note: REGEX_BAD */
+/* the examples of REGEX in the Language Reference 5.3, and the rules of POSIX extended expressions */
+ rx: proc options(main);
+   dcl (i, j, n, rc) fixed bin(31), p char(40) var, x char(60) var;
+   p = 'All(a|e)n'; x = '12Allan3Allen4Alan5Allan678';
+   do n = 1, 4, 10, 21; rc = regex(i, j, p, x, n); put skip list(rc, i, j); end;
+   n = 1;
+   do loop;
+     rc = regex(i, j, p, x, n);
+     if rc <> 0 then leave;
+     put skip list(substr(x, i, j));
+     n = i + j;
+   end;
+   p = '[hc]+at'; x = 'the cat in the hat';
+   rc = regex(i, j, p, x); put skip list(rc, substr(x, i, j)); rc = regex(i, j, p, x, 8); put list(rc, substr(x, i, j));
+   call t('a|ab|abc', 'xabcd'); call t('(a|ab)(c|bcd)', 'abcd'); call t('a*', 'baaa'); call t('a{2,3}', 'aaaaa'); call t('a{3}', 'aa');
+   call t('^ab$', 'ab'); call t('^ab$', 'xab'); call t('b$', 'abab'); call t('[[:digit:]]+', 'ab123c'); call t('[^a-c]+', 'abcxyz');
+   call t('[]a]+', 'x]a]'); call t('a.c', 'abbc abc'); call t('a\.c', 'abc a.c'); call t('(ab)?c', 'abc'); call t('(a*)*b', 'aaab'); call t('', 'abc');
+   call t('a(b', 'ab'); call t('a)', 'a)'); call t('*a', 'a'); call t('[a', 'a'); call t('a{3,2}', 'aaa'); call t('[z-a]', 'a'); call t('x{1,}y', 'zxxxy');
+   on stringrange put skip list('stringrange'); (stringrange): rc = regex(i, j, p, x, 99); put skip list(rc);
+ t: proc(p, x); dcl (p, x) char(*);
+   rc = regex(i, j, (p), (x)); put skip edit(p, ' on ', x, rc, i, j) (a, a, a, col(36), 3 f(4));
+ end;
+ end rx;

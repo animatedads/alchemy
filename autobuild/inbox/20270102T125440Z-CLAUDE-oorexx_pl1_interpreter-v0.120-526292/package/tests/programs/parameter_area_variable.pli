@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* the size of an AREA parameter is * or a constant */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) INIT(500), A AREA(500); CALL S(A); S: PROC(X); DCL X AREA(N); PUT LIST(1); END S;
+ END M;

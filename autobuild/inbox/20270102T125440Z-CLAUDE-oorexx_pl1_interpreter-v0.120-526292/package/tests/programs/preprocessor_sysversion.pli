@@ -1,0 +1,8 @@
+/*# flavour: zos */
+*PROCESS MACRO;
+ T: PROC OPTIONS(MAIN);
+  %DCL V CHAR, N FIXED;
+  %V = '''' || SYSVERSION || '''';
+  %N = LENGTH(SYSVERSION);
+  PUT SKIP LIST(V, N);
+ END;

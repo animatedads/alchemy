@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/* DCL A(*) INIT(...): as many elements as values; '...'A and '...'E are bytes of ASCII and EBCDIC (LR) */
+ M: PROC OPTIONS(MAIN);
+ DCL C(*) CHAR(1) INIT('A','B'), D(*) FIXED BIN INIT(2,3,(2)(5,(3)(7,11)),13), S(*) STATIC CHAR(2) INIT((3)(1)'AB'), E CHAR(3);
+ PUT LIST(HBOUND(C), HBOUND(D), D(17), DIM(S), S(3)); E = '123'A; PUT SKIP LIST(HEX(E)); E = '123'E; PUT LIST(HEX(E), E); END M;

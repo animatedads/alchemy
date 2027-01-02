@@ -1,0 +1,11 @@
+/*# flavour: zos */
+ /* a VARYING string passed to CHAR(*) has its current length; a structure goes to every element of an array of them */
+ M: PROC OPTIONS(MAIN);
+ DCL V CHAR(9) VAR INIT('XYZ'), A(2,3) FIXED DEC(5) INIT(5, 10, 8, 12, 11, 3);
+ DCL 1 S(2), 2 X FIXED DEC(3) INIT(1, 2), 2 Y FIXED DEC(3) INIT(5, 6), 1 T(3) LIKE S;
+ CALL P(V); CALL Q(V); PUT SKIP LIST(V);
+ P: PROC(C); DCL C CHAR(*); PUT SKIP LIST(LENGTH(C), '<' || C || '>'); C = ' '; END P;      /* 3 <XYZ> */
+ Q: PROC(C); DCL C CHAR(*) VAR; PUT SKIP LIST(LENGTH(C), MAXLENGTH(C)); C = 'LONGER'; END Q; /* 3 9 */
+ T = S(2); PUT SKIP DATA(T);
+ A = A * A(1,2); PUT SKIP EDIT(A)(F(6));                            /* the manual: 50 100 800 1200 1100 300 */
+ END M;

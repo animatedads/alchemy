@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNSUPPORTED */
+/*# says: has 5 left */
+ t: proc options(main); dcl b char(20), x(4) fixed bin init(1,2,3,4), n fixed bin(31); n = jsonputvalue(addr(b), 5, x); end;

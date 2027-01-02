@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/*# says: --cics REGION */
+ t: proc(p) options(main); dcl p ptr; exec cics return; end;

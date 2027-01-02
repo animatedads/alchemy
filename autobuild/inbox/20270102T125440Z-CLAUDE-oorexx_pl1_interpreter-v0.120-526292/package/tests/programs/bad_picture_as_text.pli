@@ -1,0 +1,14 @@
+/*# flavour: f */
+/*# note: PICTURE_MOVED */
+/*# expect: CONDITION CONVERSION */
+ M: PROC OPTIONS(MAIN);
+  /* the usual check of a punched card: the field is numeric by its PICTURE and blank on the card. As characters */
+  /* it can be looked at, moved and printed; the data exception comes when the number is wanted                 */
+  DCL CARD CHAR(10) INIT('AB12 X 007'), 1 C DEFINED(CARD), 2 CODE PIC'AA', 2 QTY PIC'99999', 2 NO PIC'999';
+  DCL SAVE PIC'99999', T CHAR(5), N FIXED DEC(5);
+  IF VERIFY(QTY, '0123456789') ^= 0 THEN PUT SKIP LIST('NOT NUMERIC: ' || QTY);
+  IF VERIFY(NO, '0123456789') = 0 THEN PUT SKIP LIST('NUMERIC', NO + 1);
+  T = QTY; SAVE = QTY; PUT SKIP LIST(T, SAVE, TRANSLATE(QTY, '00', ' X'));
+  N = QTY;
+  PUT SKIP LIST('NOT HERE');
+ END M;

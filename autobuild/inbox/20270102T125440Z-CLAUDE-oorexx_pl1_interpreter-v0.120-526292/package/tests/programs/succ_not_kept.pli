@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNSUPPORTED */
+/*# says: differs in the last bit */
+ t: proc options(main); dcl a float init(1); put list(succ(a)); end;

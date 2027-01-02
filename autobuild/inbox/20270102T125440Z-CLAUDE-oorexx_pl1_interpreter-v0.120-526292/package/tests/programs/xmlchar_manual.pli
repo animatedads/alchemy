@@ -1,0 +1,34 @@
+/*# flavour: zos */
+/*# options: XML(CASE(ASIS)) */
+/*# note: XML_CUT */
+/* the examples of XMLCHAR, XMLATTR and XMLOMIT in the Language Reference 5.3, and XMLSCRUB */
+ xml: proc options(main);
+   dcl buffer char(800), written fixed bin(31), next pointer, left fixed bin(31);
+   dcl 1 A, 2 A1, 3 B1 char(8), 3 B2 char(8), 2 A2, 3 C1 fixed bin, 3 C2 fixed dec(5,1);
+   dcl 1 order,
+         2 orderNr char(20) init('1729'),
+         2 customer,
+           3 id        xmlattr fixed bin(31) init(2917),
+           3 name      xmlattr char(32) init('jakob'),
+           3 firstname xmlattr char(24) init('michael'),
+           3 partno    fixed bin(31) init(1367),
+           3 special   xmlomit char(35) init('');
+   dcl 1 letter, 2 to char(4) xmlname('to-whom') init('me'), 2 * char(2) init('??'), 2 n(3) fixed bin init(1,2,3), 2 words xmlcontent char(9) init('hello');
+   dcl src char(20) var, out char(60), m fixed bin(31);
+   b1 = ' t1'; b2 = 't2'; c1 = 17; c2 = -29;
+   next = addr(buffer); left = stg(buffer);
+   written = xmlchar(a, next, left);
+   next += written; left -= written;
+   put skip edit(written, substr(buffer, 1, written)) (f(4), x(1), a);      /* 72 */
+   written = xmlchar(order, next, left);
+   put skip edit(written, substr(buffer, 73, written)) (f(4), x(1), a);
+   written = xmlchar(letter, addr(buffer), 800);
+   put skip edit(written, substr(buffer, 1, written)) (f(4), x(1), a);
+   buffer = '';
+   written = xmlchar(a, addr(buffer), 10);
+   put skip edit(written, trim(buffer)) (f(4), x(1), a);
+   src = '<a b="c">&''' || '0D'x || '01'x;
+   m = xmlscrub(addr(out), 60, addrdata(src), length(src));
+   put skip edit(m, substr(out, 1, m)) (f(4), x(1), a);
+   put skip list(xmlscrub(sysnull(), 0, addrdata(src), length(src)), xmlscrub(addr(out), 5, addrdata(src), length(src)));
+ end xml;

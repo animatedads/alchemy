@@ -1,0 +1,24 @@
+*PROCESS RESPECT(DATE) WINDOW(1970);
+/*# flavour: zos */
+/*# input: whole_invoices.in */
+/* invoices with six-digit dates from both sides of 2000: sorted by date, and how old they are on a day */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 INV(20), 2 NO CHAR(4), 2 DUE PIC'(6)9' DATE, 2 AMOUNT FIXED DEC(9,2),
+     1 T, 2 NO CHAR(4), 2 DUE PIC'(6)9' DATE, 2 AMOUNT FIXED DEC(9,2),
+     TODAY CHAR(8) DATE('YYYYMMDD') INIT('20000315'), FULL CHAR(8) DATE('YYYYMMDD'), LIMITS(*) FIXED BIN(31) INIT(0, 30, 90),
+     SUMS(0:3) FIXED DEC(11,2) INIT((4)0), (N, I, J, K, AGE) FIXED BIN(31) INIT(0), EOF BIT(1) INIT('0'B), TEXT CHAR(8);
+ ON ENDFILE(SYSIN) EOF = '1'B;
+ DO FOREVER; GET SKIP(1) EDIT(T)(A(4), X(1), P'(6)9', F(9,2)); IF EOF THEN LEAVE; N += 1; INV(N) = T; END;
+ DO I = 2 TO N; T = INV(I);
+   DO J = I - 1 TO 1 BY -1 WHILE(INV(J).DUE > T.DUE); INV(J + 1) = INV(J); END;
+   INV(J + 1) = T;
+ END;
+ DO I = 1 TO N;
+   FULL = INV(I).DUE; AGE = DAYS(TODAY, 'YYYYMMDD') - DAYS(FULL, 'YYYYMMDD');
+   DO K = 0 TO HBOUND(LIMITS) - 1 WHILE(AGE > LIMITS(K + 1)); END;
+   SUMS(K) += INV(I).AMOUNT;
+   PUT SKIP EDIT(INV(I).NO, FULL, AGE, INV(I).AMOUNT, K)(A(6), A(10), F(5), F(10,2), F(3));
+ END;
+ PUT SKIP EDIT(SUMS)(F(10,2));
+ IF INV(1).DUE < TODAY & INV(N).DUE > TODAY THEN PUT SKIP LIST('PAST AND FUTURE');
+ END M;

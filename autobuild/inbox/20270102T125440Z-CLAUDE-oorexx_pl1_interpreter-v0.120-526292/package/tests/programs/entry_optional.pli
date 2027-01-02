@@ -1,0 +1,5 @@
+/*# flavour: zos */
+/* the last parameter is OPTIONAL and the declaration of the entry has it not */
+ M: PROC OPTIONS(MAIN);
+ DCL E ENTRY(FIXED BIN(31)) VARIABLE; E = P; CALL E(4); P: PROC(A, B); DCL A FIXED BIN(31), B FIXED BIN(31) OPTIONAL; PUT LIST(A, OMITTED(B)); END P;
+ END M;

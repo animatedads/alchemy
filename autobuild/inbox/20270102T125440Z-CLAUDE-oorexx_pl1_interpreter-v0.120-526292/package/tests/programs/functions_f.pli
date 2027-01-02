@@ -1,0 +1,12 @@
+/*# flavour: f */
+/*# note: ROUND_FLOAT */
+ /* PL/I (F), C28-8201-1 section G: SUM and PROD are floating-point, FLOAT(X)  */
+ /* has 6 digits or 21 bits, ROUND leaves a string and a floating-point value  */
+ /* as they are, ALLOCATION answers with a bit, POLY converts its array.       */
+ M: PROC OPTIONS(MAIN);
+ DCL A(3) FIXED DEC(5,2) INIT(1.5, 2.5, 3), B(3) FIXED BIN INIT(1, 2, 3), D FIXED DEC(9,2) INIT(1234567.55),
+     F FLOAT DEC(6) INIT(2.55), K FIXED CONTROLLED;
+ PUT LIST(SUM(A), PROD(A), SUM(B), FLOAT(D), FLOAT(B(1)));
+ PUT SKIP LIST(ROUND(F, 1), '<' || ROUND('1.55', 1) || '>', POLY(B, 2));
+ PUT SKIP LIST(ALLOCATION(K)); ALLOCATE K; PUT LIST(ALLOCATION(K)); ALLOCATE K; PUT LIST(ALLOCATION(K));
+ END M;

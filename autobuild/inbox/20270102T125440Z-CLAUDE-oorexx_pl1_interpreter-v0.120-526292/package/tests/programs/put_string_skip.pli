@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* SKIP belongs to a file, not to a string */
+P: PROC OPTIONS(MAIN);
+ DCL S CHAR(20);
+ PUT STRING(S) SKIP LIST('x');
+END P;
