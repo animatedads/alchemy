@@ -1,0 +1,61 @@
+{
+ "id": "ob.kept",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.38",
+ "title": "What is kept from page to page",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6) and, from dev23, Claude (Fable 5.2); from dev27, Claude (Sonnet 5.6); from dev32, Claude (Opus 5.6), lane cornerman-browser, 31 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: fetch style sheets and common scripts once and hold them, and keep blocks in the page that repeat; Gemini suggested keeping parsed scripts. Three stores. 1 Files: the transport keeps style sheets and scripts that a page asks for as long as Cache-Control's max-age allows, then asks with the ETag. 2 Rules: a page with the same style sheets and blocks, at the same width, gets the rules and index of the page before. 3 Programs: scripts of 200 characters or more stay parsed. 2 and 3 are found by the whole text, never by the address: GOV.UK serves the same script under two addresses. In a script of 5,000 characters or more the body of a function is read at its first call; about 30% of a parsed script was ever used on eight pages. Prepared pages, live, dev14 and dev15, seconds: third GOV.UK page 0.83 and 0.27, second python.org page 0.73 and 0.42. With all scripts on these stores gained about a tenth; see ob.speed for the rest.",
+ "invariants": [
+  "Each account has its own files: from the time a file takes, nobody can tell what another customer has read. browser.close forgets them.",
+  "Not kept: pages, answers to a page's scripts, no-store, no-cache, Set-Cookie, Vary by cookie. The rules file is asked first, kept or not.",
+  "All of it is in memory: a new process or µMI begins with nothing, except the files, which the MI holds.",
+  "A grammar mistake inside a large script's function is told when it is called."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev46/oorexx_web_transport_v0.1-dev17/src/WebTransport.cls",
+   "sha256": "416a96663f8bda9e345e3b37811a56c16ee4953a86b96083a2ca51be85b35bd1"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev46/oorexx_web_browser_v0.1-dev35/src/DOMCSS.cls",
+   "sha256": "364c45afacd875810d89c900626067e2405d76868ce6aa0c701bb415e8366ba4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev46/oorexx_js_engine_v0.9-dev26/src/JSParser.cls",
+   "sha256": "cb13729cbaf6c520de66a992e7ad0eb23c362eba3a7c31702741b7c41bbcbb44"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev46/oorexx_js_engine_v0.9-dev26/tests/test_later.rex",
+   "sha256": "ccecc48cd0ecc7f34e3791873bd9668421028e0843013e06fb586b97581e83c2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev46/oorexx_web_transport_v0.1-dev17/tests/test_transport.rex",
+   "sha256": "a63862fca1eb89bd23d20260e03436b05d6a9905031723fbc808240a6fdd397e"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.live",
+  "ob.waiting",
+  "ob.memory",
+  "ob.searches",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
