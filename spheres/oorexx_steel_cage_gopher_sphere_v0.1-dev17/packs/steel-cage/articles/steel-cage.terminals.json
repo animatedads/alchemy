@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.terminals",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev17",
+ "title": "The 5250 and the 3270 at the network",
+ "summary": "terminal PC1 10.0.10.30 vlan 10 port 5 is a 5250; terminal3270 is a 3270. PC1: connect PROD (a name of the cage or an address), then keys with fields: PC1: ENTER 8 52 QSECOFR / 9 52 SESAME, each field as row column text. A text may be hexadecimal, x'0E42'. PC1: show gives the screen as text; cage~thing(\"PC1\")~screen gives rows, fields and cursor as an object, for a page that draws it. The session goes through the switch's own TCP to AlchemyOS4's telnet server, so a cut cable, an access list or lost power is felt at the terminal. For a 3270 there is no partner in the package yet: the S/370 is in lane ibm-4361-emulator. Architecture: Tom Dyer. Code and article: Claude (Fable 5.2), 30 December 2026.",
+ "invariants": [
+  "A password that is typed in a match is in its log: use the ones of the sample shop only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/src/Os4.cls",
+   "sha256": "3449fb74b685fe4d3c95d627d05701ffeac673cba2149f49c3df0101eff8a745"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/models/terminals.cage",
+   "sha256": "f6027a6288a653140a930da548ad2b15d8311b2d127b5173bece98f63eeaa458"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev8/tests/terminals.rex",
+   "sha256": "903fc45feb963a75ebfec986f3864b7b0e6e089b17eee5f7bd12d60b1fe4fdb1"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.ring",
+  "steel-cage.pair",
+  "steel-cage.till",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
