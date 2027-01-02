@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+ M: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(15) STATIC INIT(1), (X, Y) FIXED DEC(5), B BIT(3) STATIC INIT('001'B);
+ IF I THEN X = 1;
+ END M;

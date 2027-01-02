@@ -1,0 +1,6 @@
+ /*# expect: REFUSE ARGUMENTS */
+ /* an argument is left off for a parameter that has no DECLARE, so no OPTIONAL either */
+ A: PROC OPTIONS(MAIN);
+ CALL P(1);
+ P: PROC(X, Y); DCL X FIXED BIN(31); PUT LIST(X); END P;
+ END A;

@@ -1,0 +1,7 @@
+/*# note: PUT_DATA_LEFT_OUT */
+/*# says: has left out B, C */
+/* what has no storage now is left out of PUT DATA, and a note names it */
+ M: PROC OPTIONS(MAIN);
+ DCL P PTR INIT(NULL()), B CHAR(1) BASED(P), C CHAR(2) CONTROLLED, X CHAR(1) INIT('x');
+ PUT DATA;
+ END M;

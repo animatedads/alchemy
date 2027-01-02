@@ -1,0 +1,60 @@
+/*# flavour: zos */
+ LAYOUT: PROCEDURE OPTIONS(MAIN);
+ /* ONE DESCRIPTION OF A RECORD GIVES THE DECLARE, THE OFFSETS, THE PRINTING AND THE CHECKS */
+ %DECLARE DESC CHARACTER;
+ %DESC = 'ACCT:C:6;NAME:C:12;OPENED:D:8;BALANCE:P:9.2;RATE:P:5.3;FLAGS:B:8;VISITS:F:15;';
+ %PART: PROCEDURE(S, K, SEP) RETURNS(CHARACTER);
+   /* THE K-TH PIECE OF S, EACH PIECE ENDED BY SEP; EMPTY WHEN THERE IS NONE */
+   DECLARE (S, SEP, T) CHARACTER, (K, AT, N) FIXED;
+   T = S || SEP; N = 1;
+   DO WHILE(N < K & LENGTH(T) > 0); AT = INDEX(T, SEP); IF AT = 0 THEN RETURN(''); IF AT = LENGTH(T) THEN T = ''; ELSE T = SUBSTR(T, AT + 1); N = N + 1; END;
+   AT = INDEX(T, SEP); IF AT <= 1 THEN RETURN(''); RETURN(SUBSTR(T, 1, AT - 1));
+ %END PART;
+ %FIELDS: PROCEDURE RETURNS(FIXED); DECLARE N FIXED; N = 0; DO WHILE(PART(DESC, N + 1, ';') ^= ''); N = N + 1; END; RETURN(N); %END FIELDS;
+ %BYTES: PROCEDURE(F) RETURNS(FIXED);
+   DECLARE (F, K, L) CHARACTER, N FIXED;
+   K = PART(F, 2, ':'); L = PART(PART(F, 3, ':'), 1, '.'); N = L;
+   SELECT(K); WHEN('C', 'D') RETURN(N); WHEN('P') RETURN(N / 2 + 1); WHEN('B') RETURN((N + 7) / 8); OTHERWISE DO; IF N > 15 THEN RETURN(4); RETURN(2); END; END;
+ %END BYTES;
+ %DECLARE_IT: PROCEDURE(NAME) RETURNS(CHARACTER);
+   DECLARE (NAME, R, F, K, L, A) CHARACTER, I FIXED;
+   R = 'DCL 1 ' || NAME || ' UNALIGNED';
+   DO I = 1 TO FIELDS;
+     F = PART(DESC, I, ';'); K = PART(F, 2, ':'); L = PART(F, 3, ':');
+     SELECT(K); WHEN('C', 'D') A = 'CHAR(' || L || ')'; WHEN('P') A = 'FIXED DEC(' || PART(L, 1, '.') || ',' || PART(L, 2, '.') || ')'; WHEN('B') A = 'BIT(' || L || ')'; WHEN('F') A = 'FIXED BIN(' || L || ')'; END;
+     R = R || ', 2 ' || PART(F, 1, ':') || ' ' || A;
+   END;
+   RETURN(R);
+ %END DECLARE_IT;
+ %SHOW: PROCEDURE(NAME);
+   DECLARE (NAME, F, K, Q) CHARACTER, (I, AT) FIXED;
+   AT = 0;
+   DO I = 1 TO FIELDS;
+     F = PART(DESC, I, ';'); K = PART(F, 2, ':'); Q = NAME || '.' || PART(F, 1, ':');
+     ANSWER('PUT SKIP EDIT(' || QUOTE(PART(F, 1, ':')) || ', ' || TRIM(AT) || ', ' || TRIM(BYTES(F)) || ', ') SKIP;
+     IF K = 'D' THEN ANSWER('SUBSTR(' || Q || ', 7) || ''.'' || SUBSTR(' || Q || ', 5, 2) || ''.'' || SUBSTR(' || Q || ', 1, 4)') NOSCAN;
+     ELSE IF K = 'B' THEN ANSWER('''X'' || HEX(' || Q || ')') NOSCAN;
+     ELSE ANSWER('TRIM(' || Q || ')') NOSCAN;
+     ANSWER(')(A, COL(10), F(4), F(4), X(2), A);') NOSCAN;
+     AT = AT + BYTES(F);
+   END;
+   ANSWER('PUT SKIP LIST(' || QUOTE('LENGTH ' || TRIM(AT)) || ', STG(' || NAME || ') = ' || TRIM(AT) || ');') NOSCAN;
+ %END SHOW;
+ %CHECK: PROCEDURE(NAME);
+   DECLARE (NAME, F, Q) CHARACTER, (I, N) FIXED; N = 0;
+   DO I = 1 TO FIELDS; F = PART(DESC, I, ';');
+     IF PART(F, 2, ':') ^= 'D' THEN ITERATE;
+     N = N + 1; Q = NAME || '.' || PART(F, 1, ':');
+     ANSWER('IF ^VALIDDATE(' || Q || ', ''YYYYMMDD'') THEN PUT SKIP LIST(' || QUOTE('BAD DATE IN ' || PART(F, 1, ':')) || ');') NOSCAN;
+   END;
+   IF N = 0 THEN ANSWER(';');
+ %END CHECK;
+ %ACTIVATE DECLARE_IT, SHOW, CHECK, FIELDS;
+ DECLARE_IT(REC);
+ DCL COPY_ CHAR(STG(REC)) BASED(ADDR(REC));
+ ACCT = '004711'; NAME = 'O''HARA'; OPENED = '20040229'; BALANCE = -1234567.89; RATE = 4.125; FLAGS = '10100101'B; VISITS = 321;
+ SHOW(REC)
+ CHECK(REC)
+ OPENED = '20050229'; CHECK(REC)
+ PUT SKIP EDIT(FIELDS, ' FIELDS, ', HEX(SUBSTR(COPY_, 27)))(F(2), A, A);
+ END LAYOUT;

@@ -1,0 +1,6 @@
+/*# flavour: f */
+/* COMPLEX in PL/I (F), which has it by its Reference Manual; refused here up to v0.101. By hand: (1.2+0.3I)*(3-4I) = 4.8-3.9I; conjugate 3+4I; 5; 1 and 2 */
+P: PROC OPTIONS(MAIN);
+ DCL (X, Y, Z) COMPLEX FIXED DEC(5,1), (REAL, IMAG, CONJG, COMPLEX, ABS) BUILTIN;
+ X = 1.2 + 0.3I; Y = COMPLEX(3, -4); Z = X * Y; PUT SKIP LIST(Z); PUT SKIP LIST(CONJG(Y)); PUT SKIP LIST(ABS(Y)); REAL(Z) = 1; IMAG(Z) = 2; PUT SKIP LIST(Z);
+END P;

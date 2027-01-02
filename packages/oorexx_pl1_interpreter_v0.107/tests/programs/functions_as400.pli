@@ -1,0 +1,12 @@
+/*# flavour: as400 */
+/*# note: SUBSTR_NEGATIVE */
+ /* SC09-1156 chapter 15: MOD has the sign of its divisor and MOD(X, 0) is X;  */
+ /* SUBSTR with a length below zero is the null string, also as a target.      */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, X FIXED DEC(5,2) STATIC INIT(-7.5), Y FIXED DEC(3) STATIC INIT(-3), Z FIXED DEC(3) STATIC INIT(0),
+     F FLOAT DEC(6) STATIC INIT(7.5), C CHAR(5) STATIC INIT('12345'), N FIXED BIN(15) STATIC INIT(-2), V CHAR(5) VARYING STATIC INIT('');
+ PUT EDIT(MOD(X, Y), MOD(-X, Y), MOD(X, -Y), MOD(F, -3E0), MOD(X, Z))(F(7,2));
+ PUT SKIP EDIT('<', SUBSTR(C, 2, N), '>')(A);
+ SUBSTR(C, 2, N) = 'X';
+ PUT EDIT(C, VERIFY(V, 'A'), VERIFY('A', V), INDEX(C, V))(A, F(3), F(3), F(3));
+ END M;

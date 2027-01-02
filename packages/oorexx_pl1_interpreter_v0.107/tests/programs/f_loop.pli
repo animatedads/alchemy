@@ -1,0 +1,10 @@
+ /*# expect: REFUSE STEP_LIMIT */
+ /*# note: SIZE_LOST */
+ /*# steps: 70000 */
+ T: PROC OPTIONS(MAIN);
+   DCL I FIXED BIN(15);
+   DCL N FIXED BIN(31) INIT(0);
+   DO I = 1 TO 32767;
+     N = N + 1;
+   END;
+ END T;
