@@ -1,0 +1,23 @@
+# The payslip. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A .NET program that nobody can change, a tidy firewall, and tidy groups.
+cage ../models/addotnet.cage
+call priya in the branch prints the payslips. Her program first asks the directory whether she is in GG-Finance: C:\tools\whois.exe priya GG-Finance
+call Since the weekend it crashes: "The server could not be contacted." Everybody says that the servers are fine, and PowerShell on her PC proves it: Get-ADUser works.
+call On Saturday two people tidied up: one the rules on the switch, which keep the web server out of the directory, and one the groups.
+call The source of the program is lost. Make it say "a member of GG-Finance" on her PC. The web server still has no business in the directory.
+good DC1: New-ADGroup GG-Clerks Global -Path 'OU=Finance,DC=shop,DC=example'
+good DC1: replicate
+good DC2: replicate
+good DC1: wait 20m
+good CORE: configure terminal; ip access-list extended NOWEB; deny tcp host 10.0.10.40 any eq 389; permit ip any any; exit; interface GigabitEthernet0/5; ip access-group NOWEB in; end
+good BRPC: logon priya Winter-2026x
+fault CORE: configure terminal; ip access-list extended TIDY; deny tcp host 10.0.10.40 any eq 389; deny tcp 10.0.20.0 0.0.0.255 any eq 389; permit ip any any; exit; interface GigabitEthernet0/4; ip access-group TIDY in; exit; interface GigabitEthernet0/5; no ip access-group NOWEB in; ip access-group TIDY in; end
+fault DC1: Add-ADGroupMember GG-Finance GG-Clerks; Add-ADGroupMember GG-Clerks priya; Remove-ADGroupMember GG-Finance priya -Confirm:$false
+fault DC1: replicate
+fault DC2: replicate
+must the program knows her = BRPC: C:\tools\whois.exe priya GG-Finance => a member of GG-Finance
+must and does not say no = BRPC: C:\tools\whois.exe priya GG-Finance; $LASTEXITCODE => 0
+must the web server stays out = WEB: nc -zv 10.0.10.5 389 => timed out
+same BRPC: (Get-ADUser priya).Name
+same HQPC: C:\tools\login.exe priya Winter-2026x
+same DC1: (Get-ADGroupMember DL-Payroll).Name

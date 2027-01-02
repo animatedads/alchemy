@@ -1,0 +1,32 @@
+# The spring clean. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Two people who worked until yesterday are locked out, and somebody who left is not.
+cage ../models/ad.cage
+call The auditors wanted every account closed that nobody has used for 30 days. Last night somebody did it, "a bit stricter, to be safe". Now ann and priya cannot sign on. Both say that they were here yesterday.
+call The list says that they were inactive. The auditors have found an open account that nobody has used for 40 days: it is not on the list, because its description says "keep".
+call Let whoever works sign on again. Close what was not used for 30 days, whatever stands in the description. And tom stays closed: he has left.
+call Say why the list was wrong about ann and priya.
+good DC1: New-ADUser lou -Path 'OU=Finance,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Winter-2026x -AsPlainText -Force) -Enabled $true -Description 'keep: ask Lou'
+good HQPC: logon lou Winter-2026x
+good HQPC: logon ann Winter-2026x
+good HQPC: logon priya Winter-2026x
+good HQPC: logon Administrator Lab-Admin-1
+good DC1: replicate
+good DC2: replicate
+fault DC1: wait 28d
+fault HQPC: logon ann Winter-2026x
+fault HQPC: logon priya Winter-2026x
+fault DC1: wait 11d
+fault HQPC: logon ann Winter-2026x
+fault HQPC: logon priya Winter-2026x
+fault DC1: wait 1d
+fault HQPC: logon Administrator Lab-Admin-1
+fault DC1: Search-ADAccount -AccountInactive -TimeSpan 10.00:00:00 -UsersOnly | Get-ADUser -Properties Description | Where-Object { $_.SamAccountName -ne 'Administrator' -and $_.Description -notlike 'keep*' } | Disable-ADAccount
+fault DC1: replicate
+fault DC2: replicate
+must ann can sign on = DC1: 'ann: ' + (Get-ADUser ann).Enabled => ann: True
+must priya can sign on = DC1: 'priya: ' + (Get-ADUser priya).Enabled => priya: True
+must nothing is open that was not used for 30 days = DC1: 'open: ' + @(Search-ADAccount -AccountInactive -TimeSpan 30.00:00:00 -UsersOnly | Where-Object { $_.Enabled }).Count => open: 0
+must lou is still there, closed or not = DC1: 'lou: ' + @(Get-ADUser -Filter "Name -eq 'lou'").Count => lou: 1
+same DC1: (Get-ADUser tom).Enabled
+same DC1: (Get-ADGroupMember GG-Finance).Name
+same DC1: (Get-ADGroupMember 'Domain Admins').Name
