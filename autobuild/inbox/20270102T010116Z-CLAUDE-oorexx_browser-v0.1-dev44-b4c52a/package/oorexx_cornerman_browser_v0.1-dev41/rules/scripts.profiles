@@ -1,0 +1,89 @@
+# Which JavaScript of a page is put out of action. The words are explained at
+# the top of ScriptProfile.cls. A rules file uses this file with the line
+#   script-profiles scripts.profiles
+# Written by Claude (Opus 5.6), 24 December 2026; architecture Tom Dyer.
+
+# What serves the site's owner or an advertiser, not a reader.
+profile trackers
+# counting and watching visitors
+script *googletagmanager.com/* dataLayer gtag google_tag_manager
+script *google-analytics.com/* ga gaplugins gaGlobal
+script *stats.g.doubleclick.net/*
+script *static.hotjar.com/* hj
+script *clarity.ms/* clarity
+script *cdn.segment.com/* analytics
+script *cdn.mxpnl.com/* mixpanel
+script *cdn.amplitude.com/* amplitude
+script *js-agent.newrelic.com/* NREUM
+script *bam.nr-data.net/*
+script *browser.sentry-cdn.com/* Sentry
+script *plausible.io/js/* plausible
+script *static.cloudflareinsights.com/*
+script *scorecardresearch.com/* COMSCORE
+script *quantserve.com/* __qc
+script *chartbeat.com/js/* pSUPERFLY
+script *mc.yandex.ru/* ym
+script *connect.facebook.net/* fbq FB
+script *snap.licdn.com/*
+script *analytics.tiktok.com/* ttq
+script *bat.bing.com/* UET
+# advertising
+script *googlesyndication.com/* adsbygoogle
+script *securepubads.g.doubleclick.net/* googletag
+script *amazon-adsystem.com/* apstag
+script *adnxs.com/*
+script *criteo.net/* Criteo
+script *cdn.taboola.com/* _taboola
+script *widgets.outbrain.com/* OBR
+# questions about cookies: nothing is kept that needs a yes
+script *consent.cookiebot.com/* Cookiebot
+script *cdn.cookielaw.org/* OneTrust Optanon
+script *app.usercentrics.eu/* UC_UI
+script *quantcast.mgr.consensu.org/* __tcfapi
+script *cmp.quantcast.com/* __tcfapi
+script *sdk.privacy-center.org/* Didomi
+# chat, sharing, fonts, players
+script *widget.intercom.io/* Intercom
+script *client.crisp.chat/* $crisp
+script *embed.tawk.to/* Tawk_API
+script *static.zdassets.com/* zE
+script *addthis.com/* addthis
+script *sharethis.com/* stLight
+script *platform.twitter.com/* twttr
+script *platform.linkedin.com/* IN
+script *assets.pinterest.com/* PinUtils
+script *use.typekit.net/* Typekit
+script *kit.fontawesome.com/*
+script *youtube.com/iframe_api* YT
+script *player.vimeo.com/api/* Vimeo
+# made for browsers of long ago, and movement that nobody sees here
+script *polyfill*
+script */core-js*
+script *html5shiv*
+script *respond.min.js*
+script *modernizr* Modernizr
+script *lottie* lottie bodymovin
+script *gsap* gsap TweenMax TweenLite ScrollTrigger
+script *scrollmagic* ScrollMagic
+script */aos.js* AOS
+script */wow.min.js* WOW
+script *particles* particlesJS
+# the same, started by a few lines written in the page
+holds googletagmanager.com/gtm.js
+holds google-analytics.com/analytics.js
+holds connect.facebook.net
+holds static.hotjar.com
+holds clarity.ms/tag
+holds mc.yandex.ru/metrika
+once requestAnimationFrame
+once setInterval
+
+# No script at all. A page that is empty without them is read again with
+# everything but the trackers. A site that needs some of its scripts gets a
+# profile of its own: bin/profile.rex proposes one.
+profile relentless
+script *
+holds *
+thin trackers
+
+site * relentless
