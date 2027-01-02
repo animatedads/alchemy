@@ -1,0 +1,8 @@
+ /*# input: get_copy.sysin */
+ /* GET with COPY writes the input it went over, as it stands, on SYSPRINT or on a file */
+ C: PROC OPTIONS(MAIN);
+ DCL (A, B, D) FIXED BIN(31), T CHAR(4), LOG FILE STREAM OUTPUT;
+ GET LIST(A, B) COPY; PUT SKIP LIST('SUM', A + B);
+ GET SKIP EDIT(T, D)(A(4), X(1), F(3)) COPY(LOG); GET SKIP(2) LIST(A) COPY(LOG); CLOSE FILE(LOG);
+ PUT SKIP LIST(T, D, A);
+ END C;

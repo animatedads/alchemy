@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE FLAVOUR */
+/*# says: PLICOMMIT is a subroutine of AS/400 PL/I */
+P: PROC OPTIONS(MAIN);
+ DCL PLICOMMIT BUILTIN;
+ CALL PLICOMMIT;
+END P;

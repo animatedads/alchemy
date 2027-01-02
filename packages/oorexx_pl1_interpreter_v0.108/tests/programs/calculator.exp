@@ -1,0 +1,29 @@
+
+* ARITHMETIC
+1 + 2 * 3                    7.0000
+(1 + 2) * 3                  9.0000
+-7 / 2 + 10                  6.5000
+1.5 * 1.5                    2.2500
+10 / 3                       3.3333
+X IS          2.4000
+Y IS          4.7600
+MAX(X, Y) - MIN(X,Y)         2.3600
+AVG(3, 4) * ABS(-2)          7.0000
+FACT(10) / FACT(8)          90.0000
+-(-(3))                      3.0000
+* FAULTS
+1 / (X - 2.4)       DIVISION BY ZERO IN TERM AT 14
+Q + 1               UNKNOWN: VARIABLE Q AT  2
+Q + 1               (IN UNKNOWN) AT  2
+SIN(3)              UNKNOWN: FUNCTION SIN AT  4
+SIN(3)              (IN UNKNOWN) AT  4
+2 * (3 + 4          SYNTAX: ) EXPECTED AT 81
+2 3                 SYNTAX: END EXPECTED AT  3
+1.2.3 + 1           SYNTAX: NUMBER 1.2.3 AT  1
+FACT(20)            TOO BIG, CODE 340 AT  9
+99999999 * 9999999  TOO BIG, CODE 340 AT 19
+* +
+7 -                 SYNTAX: OPERAND EXPECTED AT 81
+5 = 3               SYNTAX: END EXPECTED AT  3
+X * 2                        4.8000
+ 25 LINES,  12 BAD

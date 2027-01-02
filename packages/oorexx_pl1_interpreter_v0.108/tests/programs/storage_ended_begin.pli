@@ -1,0 +1,14 @@
+ /*# expect: REFUSE USE_AFTER_FREE */
+ I: PROCEDURE OPTIONS(MAIN);
+   DCL (P, Q) POINTER, X FIXED BIN(15) BASED(P), Y FIXED BIN(15) BASED(Q), I FIXED BIN(15);
+   DCL R(3) FIXED BIN(15), K FIXED BIN(15);
+   DCL M FIXED BIN(15) INIT(7);
+   BEGIN; DCL L FIXED BIN(15) INIT(3); Q = ADDR(L); PUT SKIP LIST(Y); END;   /* 3 */
+   R = F();                  PUT SKIP LIST(R(1), R(3));                     /* 4 4: a copy is returned */
+   DO I = 1 TO 2; K = G(I); PUT SKIP LIST(K); END;                            /* 2 4: fresh each call */
+   CALL S(M);                PUT SKIP LIST(X);                              /* 7: the argument lives on */
+   PUT SKIP LIST(Y);         /* L ended with its BEGIN block */
+   F: PROCEDURE RETURNS(FIXED BIN(15)); DCL A FIXED BIN(15) INIT(4), Z POINTER; Z = ADDR(A); RETURN(A); END F;
+   G: PROCEDURE(N) RETURNS(FIXED BIN(15)); DCL N FIXED BIN(15), T FIXED BIN(15); T = N * 2; RETURN(T); END G;
+   S: PROCEDURE(A); DCL A FIXED BIN(15); P = ADDR(A); END S;
+ END I;

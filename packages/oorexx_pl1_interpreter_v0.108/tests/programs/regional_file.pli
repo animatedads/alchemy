@@ -1,0 +1,6 @@
+/*# expect: REFUSE SYNTAX */
+/* a REGIONAL(3) file is refused, not read as a sequential one */
+P: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD ENV(REGIONAL(3));
+ OPEN FILE(F) OUTPUT;
+END P;

@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE PICTURE */
+/* Z after 9: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL P PIC'9Z'; P = 1; PUT LIST(P);
+ END M;

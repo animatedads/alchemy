@@ -1,0 +1,7 @@
+/*# expect: REFUSE OVERLAY */
+P: PROC OPTIONS(MAIN);
+ DCL A(3) CHAR(2) INIT('AB','CD','EF');
+ DCL W CHAR(5) BASED(R), R PTR;
+ R = ADDR(A(2));
+ PUT SKIP LIST(W);
+END P;

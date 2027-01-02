@@ -1,0 +1,6 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/* attribute of a minor structure: accepted without a word up to v0.94 */
+ M: PROCEDURE OPTIONS(MAIN);
+ DECLARE 1 S, 2 T ALIGNED, 3 X CHARACTER(3); X = 'a'; PUT SKIP EDIT(X)(A);
+ END M;

@@ -1,0 +1,14 @@
+/*# flavour: zos */
+/*# note: INIT_ONE_STRING */
+/*# note: DECLARED_BARE */
+/*# note: FRACTION_IS_FALSE */
+/*# note: DIGITS_AS_TEXT */
+ /* Four things that every compiler takes and that are seldom meant.           */
+ M: PROC OPTIONS(MAIN);
+ DCL T(3) CHAR(3) INIT((3)'A'), A, B FIXED DEC(5) INIT(1);
+ DCL X FIXED DEC(5,2) INIT(.1), C CHAR(5) INIT('10'), D CHAR(5) INIT('9');
+ A = 1;
+ PUT LIST(T(1), A, B);
+ IF X THEN PUT SKIP LIST('TRUE'); ELSE PUT SKIP LIST('FALSE');
+ IF C > D THEN PUT LIST('GREATER'); ELSE PUT LIST('LESS');
+ END M;

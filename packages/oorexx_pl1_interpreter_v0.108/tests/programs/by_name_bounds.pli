@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# expect: REFUSE AGGREGATE */
+ /*# says: have different bounds in dimension 1: 1:2 and 0:1 */
+ N: PROC OPTIONS(MAIN);
+ DCL 1 B(2), 2 X FIXED BIN(31) INIT(9, 9), 1 C(0:1), 2 X FIXED BIN(31) INIT(0, 0);
+ B = C, BY NAME; PUT LIST(B);
+ END N;
