@@ -1,0 +1,153 @@
+{
+ "schema": "oorexx.foreign/0.14",
+ "library": {
+  "provider": "native",
+  "path": "./libmusicvoice.so",
+  "threading": "thread-safe",
+  "affinity": "none"
+ },
+ "functions": {
+  "mv_version": {
+   "return": "i64",
+   "args": []
+  },
+  "mv_why": {
+   "return": "i64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64"
+   ]
+  },
+  "mv_start": {
+   "return": "i64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    }
+   ]
+  },
+  "mv_close": {
+   "return": "i64",
+   "args": [
+    "i64"
+   ]
+  },
+  "mv_open": {
+   "return": "i64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64"
+   ]
+  },
+  "mv_has": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    }
+   ]
+  },
+  "mv_put": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "i64"
+   ]
+  },
+  "mv_same": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64"
+   ]
+  },
+  "mv_pass": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    }
+   ]
+  },
+  "mv_run": {
+   "return": "i64",
+   "args": [
+    "i64"
+   ]
+  },
+  "mv_size": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    }
+   ]
+  },
+  "mv_take": {
+   "return": "i64",
+   "args": [
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64"
+   ]
+  },
+  "mv_reals": {
+   "return": "i64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64"
+   ]
+  }
+ }
+}
