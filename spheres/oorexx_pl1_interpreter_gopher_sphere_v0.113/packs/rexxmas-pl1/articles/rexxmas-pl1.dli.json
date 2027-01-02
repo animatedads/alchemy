@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.dli",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "DL/I: CALL PLITDLI with hierarchical databases in memory",
+ "version": "0.113",
+ "summary": "Since v0.99 a batch program for IMS runs without IMS. Databases, their segments and the PCBs are made from a text; every call can be seen with its SSAs and its status. Code of this part and article: Claude (Opus 5.6), 1 January 2027. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "pl1.rex --dli FILE [--dli-log] [--dli-dump]. In FILE: DBD name; SEGM name bytes [parent]; KEY name start,length [MULTIPLE]; FIELD name start,length; RULES FIRST, LAST or HERE; IOPCB; PCB name [PROCOPT]; LOAD segment text, in hierarchical order; LOADX segment hex.",
+  "e~dliHost = .PlDliDatabases~new(text); its problem is blank when the text is good. The main procedure gets a POINTER to each PCB in the order of the text. r[\"dli\"] lists (line, function, database, SSAs, status, segment).",
+  "GU, GN, GNP, GHU, GHN, GHNP, ISRT, REPL, DLET; SSAs with & and |; command codes D F L N P U V; CHKP, SYNC, ROLB, XRST on the I/O PCB.",
+  "Not there: messages, alternate PCBs, AIBTDLI, EXEC DLI, DL/I under CICS, secondary indexes, logical relations, GSAM. Refused in the as400 flavour.",
+  "Since v0.100 the position after GE and the hold, which lasts over several REPL and DLET, follow IBM's chapter on current position; its examples are dli_position.pli. The details of F, L and V are from my own knowledge. No IMS judged it; 151 generated programs agree with a model that has the same reading."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.113/src/PlDli.cls",
+   "sha256": "63e89e7ea547938ec45b6b0e1bf5bbed20bc75dd9f1e3ee48b87a5da465c2c6d"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.113/src/PlEngine.cls",
+   "sha256": "c980682b0fe14554feff8fee5a2e62ed556e8cbe696fe8294759ac62135f1563"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.113/bin/pl1.rex",
+   "sha256": "9ee66c42d63ebd85e4c233434fa2c93f19b76660b5862386e392c3d305f6be60"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.sql",
+  "rexxmas-pl1.cics",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.limits"
+ ]
+}
