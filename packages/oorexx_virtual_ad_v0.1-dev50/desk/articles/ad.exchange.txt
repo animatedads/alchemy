@@ -1,0 +1,19 @@
+id: ad.exchange
+title: The directory as a file: ldifde and csvde
+section: use
+summary: Write the directory out as LDIF or as a table, read it in again, and learn why an export is no backup.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- An export holds no password, no rights and no SID that could be used again; who is read in is somebody else
+- Only an export with -m goes in again
+- A file is taken entry after entry and stops at the first error; what came before stays
+- csvde only adds
+- A modify in an LDIF file ends with a line "-"
+commands:
+- DC1: ldifde -m -f C:\finance.ldf -d "OU=Finance,DC=shop,DC=example"
+- DC1: ldifde -i -f C:\finance.ldf
+- DC1: csvde -f C:\people.csv -r "(objectClass=user)" -l "DN,objectClass,sAMAccountName"
+files:
+- src/AdExchange.cls: the two programs
+- tests/test_exchange.rex: 69 checks
+- matches/nobackup.match: The file was no backup

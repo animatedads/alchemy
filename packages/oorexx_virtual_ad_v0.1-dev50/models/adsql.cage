@@ -1,0 +1,8 @@
+# The same shop, with a database. Architecture: Tom Dyer. Model: Claude (Opus 5.6)
+switch    CORE
+vlan      10  HQ
+uses      AdSql.cls
+dc        DC1     10.0.10.5 vlan 10 port 1    shop.example admin Lab-Admin-1 load ./people.ps1
+sqlserver SQL1    10.0.10.80 vlan 10 port 7    shop.example script ./payroll.sql
+adpc      HQPC    10.0.10.50 vlan 10 port 3   shop.example Windows 11 with PowerShell 7.4.
+adpc      SRV1    10.0.10.60 vlan 10 port 5   shop.example Windows Server 2022 with Windows PowerShell 5.1.
