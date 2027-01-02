@@ -1,0 +1,42 @@
+scalar closed WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteReader requires an open and available Connection. The connection's current state is closed.)] InvalidOperationException True
+nonquery closed WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteNonQuery requires an open and available Connection. The connection's current state is closed.)] InvalidOperationException True
+reader closed WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteReader requires an open and available Connection. The connection's current state is closed.)] InvalidOperationException True
+scalar none WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (Invalid operation. The connection is closed.)] InvalidOperationException True
+nonquery none Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (Invalid operation. The connection is closed.)] InvalidOperationException True
+reader none Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (Invalid operation. The connection is closed.)] InvalidOperationException True
+open empty Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (The ConnectionString property has not been initialized.)] InvalidOperationException True
+open WaitingForActivation FalseFalseFalseFalse
+open twice Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (The connection was not closed. The connection's current state is open.)] InvalidOperationException True
+scalar text WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteReader: CommandText property has not been initialized)] InvalidOperationException True
+nonquery text WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteNonQuery: CommandText property has not been initialized)] InvalidOperationException True
+reader text WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteReader: CommandText property has not been initialized)] InvalidOperationException True
+scalar error WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (Invalid object name 'Nope'.)] SqlException True
+nonquery error WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (Invalid object name 'Nope'.)] SqlException True
+reader error WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (Invalid object name 'Nope'.)] SqlException True
+busy WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (There is already an open DataReader associated with this Command which must be closed first.)] InvalidOperationException True
+busy nonquery WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (There is already an open DataReader associated with this Command which must be closed first.)] InvalidOperationException True
+True False 1 ann
+next error Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (Divide by zero error encountered.)] SqlException True
+read closed Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (Invalid attempt to call ReadAsync when reader is closed.)] InvalidOperationException True
+next closed Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (Invalid attempt to call NextResultAsync when reader is closed.)] InvalidOperationException True
+transaction WaitingForActivation FalseFalseFalseFalse AggregateException [One or more errors occurred. (BeginExecuteReader requires the command to have a transaction when the connection assigned to the command is in a pending local transaction.  The Transaction property of the command has not been initialized.)] InvalidOperationException True
+throws 0 Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (zero)] InvalidOperationException True
+throws 1 Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (one)] ArgumentException True
+no throw 2
+throws 2 RanToCompletion TrueFalseFalseTrue
+await gives zero
+in catch one
+12 111
+in finally
+InvalidOperationException
+fired
+box9! 9
+7
+ann,ben,priya,
+42
+3 128
+all InvalidOperationException zero
+RanToCompletion x
+2100.00
+from exception Faulted TrueTrueFalseFalse AggregateException [One or more errors occurred. (made)] Exception True
+Closed

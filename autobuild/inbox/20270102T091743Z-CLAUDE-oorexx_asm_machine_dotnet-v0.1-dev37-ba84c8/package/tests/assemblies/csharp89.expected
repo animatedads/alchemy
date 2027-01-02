@@ -1,0 +1,39 @@
+thread mtFalseStopped
+thread arg ThreadStateException Thread is dead; state cannot be accessed.
+thread state UnstartedFalseTrueFalse
+join late FalseTrue
+start2 ThreadStateException Thread is running or terminated; it cannot restart.
+lock 100
+interlocked 50 55545411966
+mre abTrueTrueFalse
+are TrueFalseTrueTrueFalse
+mres TrueTrue
+sem 1False03
+sem full SemaphoreFullException Adding the specified count to the semaphore would cause it to exceed its maximum count.
+sem async 11
+sem bad ArgumentOutOfRangeException The initialCount argument must be non-negative and less than or equal to the maximumCount. (Parameter 'initialCount')
+Actual value was -1.
+countdown 0True
+monitor 7
+tryenter FalseTrueFalse
+exit SynchronizationLockException Object synchronization method was called from an unsynchronized block of code.
+conc dict FalseTrue1133True22False0TrueTrue5a,c
+conc dict miss KeyNotFoundException The given key 'q' was not present in the dictionary.
+conc queue True1True11FalseTrueFalse0
+conc bag 36True2
+conc stack True21True1
+blocking 1234True
+parallel 36True
+parallel fail AggregateException One or more errors occurred. (p)
+pool 5
+timer True
+lazyinit qq
+threadlocal 74
+asynclocal 33
+static 05
+volatile 3
+rw True
+sleep bad ArgumentOutOfRangeException millisecondsTimeout ('-5') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -5.
+main ends
+foreground

@@ -1,0 +1,3 @@
+using System; using System.Data; using System.Data.SqlClient;
+class P { static void Main(string[] a) { using (var c = new SqlConnection(a[0])) { c.Open(); var r = new SqlCommand("SELECT CAST(5 AS SMALLMONEY) AS s, CAST(5.5 AS MONEY) AS m, CAST(NULL AS MONEY) AS n", c).ExecuteReader();
+ foreach (DataRow d in r.GetSchemaTable().Rows) Console.WriteLine(d["ColumnSize"] + " " + d["NumericPrecision"] + " " + d["NumericScale"] + " " + d["DataType"] + " " + d["ProviderType"] + " " + d["ProviderSpecificDataType"] + " " + d["DataTypeName"]); r.Read(); for (int i = 0; i < 3; i++) Console.WriteLine(r.GetDataTypeName(i) + " " + r.GetFieldType(i) + " " + r[i] + " " + r.IsDBNull(i)); Console.WriteLine(r.GetDecimal(1)); } } }
