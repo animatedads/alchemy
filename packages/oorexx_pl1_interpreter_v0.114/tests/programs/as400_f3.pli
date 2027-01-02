@@ -1,0 +1,8 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FLAVOUR */
+ T: PROCEDURE OPTIONS(MAIN);
+   DECLARE (I, J) FIXED BINARY(15) STATIC INITIAL(0);
+   ON ZERODIVIDE GO TO OUT;
+   I = 1 / J;
+ OUT:
+ END T;

@@ -1,0 +1,5 @@
+/*# expect: CONDITION ABEND MINE */
+/*# cics: cics_empty.cics */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS WRITEQ TS QUEUE('Q') FROM(X); EXEC CICS ABEND ABCODE('MINE');
+ END M;

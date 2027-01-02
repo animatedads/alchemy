@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* WRITE with INTO: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD OUTPUT, C CHAR(3) INIT('a'); WRITE FILE(F) INTO(C);
+ END M;

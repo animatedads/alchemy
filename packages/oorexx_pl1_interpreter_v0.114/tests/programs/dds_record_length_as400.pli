@@ -1,0 +1,12 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FILE */
+ /*# says: has a record of 10 bytes, and its DDS gives 18 */
+ /*# include: ORDFILE=dds_ordfile.dds */
+ /*# include: FIELDS=dds_fields.dds */
+ /*# dd: ORDFILE=dds_short.hex */
+ /* records that are not those of the DDS */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE SYSPRINT FILE STREAM OUTPUT PRINT;
+   DECLARE ORDFILE FILE RECORD INPUT ENV(INDEXED DESCRIBED), R CHARACTER(18);
+   OPEN FILE(ORDFILE);
+ END M;

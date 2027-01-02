@@ -1,0 +1,9 @@
+/*# flavour: f */
+/* %DECLARE with the parameters of a preprocessor procedure, %PROCEDURE with bare attributes and two names */
+ M: PROC OPTIONS(MAIN);
+ %DCL (G, H) ENTRY(FIXED) RETURNS(FIXED), N ENTRY(CHARACTER, FIXED) RETURNS(CHARACTER);
+ %G: H: PROC(A) FIXED; DCL A FIXED; RETURN(A + 1); %END;
+ %N: PROC(S, K) CHARACTER; DCL S CHAR, K FIXED; IF K = 1 THEN RETURN('''' || S || ''''); RETURN(S); %END N;
+ DCL ABC FIXED INIT(42);
+ PUT LIST(G(4), H(8), N(ABC,1), N(ABC,2));
+ END M;

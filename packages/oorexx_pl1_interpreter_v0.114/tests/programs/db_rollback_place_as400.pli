@@ -1,0 +1,34 @@
+ /*# flavour: as400 */
+ /*# include: ORDFILE=dds_ordfile.dds */
+ /*# include: FIELDS=dds_fields.dds */
+ /*# include: ORDITEM=dds_bycust.dds */
+ /*# dd: ORDFILE=dds_orders.hex */
+ /* PLIROLLBACK sets each file to its place at the last boundary (SC09-1156    */
+ /* p. 8-61); a logical file finds its physical one in a library; a rollback   */
+ /* behind CLOSE is seen in the file that is left                              */
+ PLACES: PROCEDURE OPTIONS(MAIN);
+   DECLARE BYITEM FILE RECORD INPUT ENV(INDEXED DESCRIBED COMMITTABLE),
+           BYCUST FILE RECORD KEYED UPDATE ENV(INDEXED DESCRIBED COMMITTABLE);
+   DECLARE SYSPRINT FILE STREAM OUTPUT PRINT, (PLICOMMIT, PLIROLLBACK) BUILTIN;
+   DECLARE 1 R, %INCLUDE ORDFILE(ORDFMT, RECORD);
+   ON ENDFILE(BYITEM) PUT SKIP EDIT('END')(A);
+   OPEN FILE(BYITEM) TITLE('ORDITEM');            /* the physical file is not open yet */
+   READ FILE(BYITEM) INTO(R); CALL SHOW;
+   CLOSE FILE(BYITEM);
+   OPEN FILE(BYCUST) TITLE('SHOP/ORDFILE');
+   READ FILE(BYCUST) INTO(R); CALL SHOW;
+   CALL PLICOMMIT;                                /* one record has been read */
+   READ FILE(BYCUST) INTO(R); CALL SHOW;
+   READ FILE(BYCUST) INTO(R); CALL SHOW;
+   CALL PLIROLLBACK;
+   READ FILE(BYCUST) INTO(R); CALL SHOW;          /* the second again */
+   SEQ = 77; REWRITE FILE(BYCUST) FROM(R);
+   OPEN FILE(BYITEM) TITLE('SHOP/ORDITEM');
+   READ FILE(BYITEM) INTO(R) OPTIONS(POSITION(LAST)); CALL SHOW;
+   READ FILE(BYITEM) INTO(R) OPTIONS(POSITION(PREVIOUS)); CALL SHOW;
+   CLOSE FILE(BYITEM), FILE(BYCUST);
+   CALL PLIROLLBACK;
+ SHOW: PROCEDURE;
+   PUT SKIP EDIT(CUSTOMER_NUMBER, ITEM, SEQ)(F(3), X(1), A, F(4));
+ END SHOW;
+ END PLACES;
