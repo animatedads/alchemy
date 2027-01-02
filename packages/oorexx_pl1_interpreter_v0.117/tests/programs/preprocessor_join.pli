@@ -1,0 +1,7 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# flavour: zos */
+ /* %; puts a value next to a name; a FIXED value has blanks before it, so there is nothing to join */
+ P: PROC OPTIONS(MAIN);
+ %DCL A FIXED; %A = 1; DCL B%;A FIXED;
+ PUT LIST('NO');
+ END P;

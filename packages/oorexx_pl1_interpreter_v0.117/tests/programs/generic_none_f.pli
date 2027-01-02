@@ -1,0 +1,5 @@
+/*# flavour: f */
+/*# expect: REFUSE GENERIC */
+/* 1 is FIXED DECIMAL(1) and no FIXED BINARY: nothing is converted for a generic name */
+ M: PROC OPTIONS(MAIN); DCL G GENERIC(A ENTRY(FIXED BIN), B ENTRY(FLOAT)); CALL G(1);
+ A: PROC(I); DCL I FIXED BIN; PUT LIST('NO'); END; B: PROC(I); DCL I FLOAT; PUT LIST('NO'); END; END M;

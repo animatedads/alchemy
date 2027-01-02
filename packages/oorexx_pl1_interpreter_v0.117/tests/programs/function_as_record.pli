@@ -1,0 +1,3 @@
+/*# expect: REFUSE TYPE */
+/* FROM takes a variable: a function there stopped the interpreter itself up to v0.100 */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD; OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(Q); Q: PROC RETURNS(CHAR(4)); RETURN('A'); END Q; END M;

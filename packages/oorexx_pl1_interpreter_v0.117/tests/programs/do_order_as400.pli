@@ -1,0 +1,10 @@
+/*# flavour: as400 */
+ /* SC09-1156 p. 13-7: the variable has its first value before TO and BY are   */
+ /* worked out. 1 TO I is 1 TO 1; 2 TO I*3 BY I is 2 TO 6 BY 2.                */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, I FIXED BIN(15);
+ I = 3;
+ DO I = 1 TO I; PUT EDIT(I)(F(3)); END;
+ PUT EDIT('|')(A);
+ DO I = 2 TO I * 3 BY I; PUT EDIT(I)(F(3)); END;
+ END M;

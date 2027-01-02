@@ -1,0 +1,13 @@
+P: PROC OPTIONS(MAIN);
+ DCL N FIXED DEC(7,2), M FIXED DEC(7,2);
+ DCL A PIC'ZZ,ZZ9V.99', B PIC'$$$,$$9V.99', C PIC'**,**9V.99', D PIC'-ZZ9V.99', E PIC'S999V99', F PIC'999V99CR', G PIC'ZZZ.ZZ', H PIC'ZZZVZZ', I PIC'99/99/99', J PIC'ZZ,ZZZ', K PIC'+++9V.99';
+ DO N = 0, 5.5, -1234.56;
+   PUT SKIP EDIT('N=', N) (A, F(9,2));
+   A = N; B = N; C = N; D = N; E = N; F = N;
+   PUT SKIP EDIT('[',A,'][',B,'][',C,'][',D,'][',E,'][',F,']') (A);
+ END;
+ G = 0.05; H = 0; I = 123126; J = 0; 
+ PUT SKIP EDIT('[',G,'][',H,'][',I,'][',J,']') (A);
+ G = 12.3; J = 1005; M = -3.5; K = M;
+ PUT SKIP EDIT('[',G,'][',J,'][',K,']') (A);
+END P;

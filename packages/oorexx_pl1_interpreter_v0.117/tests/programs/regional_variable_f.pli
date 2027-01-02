@@ -1,0 +1,5 @@
+/*# flavour: f */
+/*# expect: REFUSE FILE */
+/*# regional: F=4,3,2 */
+/* V records: how many go on a track depends on each of them */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD KEYED ENV(V(84,80) REGIONAL(3)); OPEN FILE(F) DIRECT OUTPUT; END M;
