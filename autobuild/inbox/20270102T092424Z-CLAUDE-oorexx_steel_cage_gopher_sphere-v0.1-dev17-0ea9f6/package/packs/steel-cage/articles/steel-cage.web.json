@@ -1,0 +1,70 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.web",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev17",
+ "title": "Web pages in a cage: the AS/400 administration server and a PC with a browser",
+ "summary": "Core v0.1-dev10 and builder v0.1-dev12 (Claude (Opus 5.6), 1 January 2027; Autobuild PASS, runs 20270101T135933Z-32db6612385c-a581e730 and 20270101T140856Z-ba27929e5443-98d9708c). Tom Dyer asked that the AS/400 admin web server can be reached. Each AS/400 of a cage has its administration server at port 2001 of its own address, and starts it by itself. TO SEE IT: open the example web, start it, and use the tool cage.web at the machine PCW: open = PROD:2001, then fields = [{number 1, QSECOFR}, {number 2, the cage password}], click = Sign on. The answer has the page as text and what can be used on it with numbers. As lines in a check or with cage.type: open ADDRESS, page, back, click WHAT, fill WHAT = TEXT, choose WHAT = OPTION. The browser is the engine of oorexx_browser v0.1-dev34, unchanged, with a transport that goes over the cables of the cage: src/CageWeb.cls. HTTP servers that are made on those pages are reached at their own port. IN A PLAIN CAGE without the builder: put src/CageWeb.cls and the folders of bin/last.txt in CAGE_FIRST and write uses CageWeb.cls. TRIED BY AN LLM on builder dev11: Claude Haiku 5.5 built the example build (3 of 3 checks, 7 turns, 0.3 cents) and solved 3am (10 of 10, faults not read, 10 turns, 0.7 cents), one run each.",
+ "invariants": [
+  "The browser reaches only its own network: no public name, no https, no file, nothing of the host.",
+  "No HTML of a machine is parsed by the builder page: it gets a list of elements and builds those that are known.",
+  "A text typed in a password field is in no answer, no step and no setup.",
+  "Before a submit, run the suite as an ordinary user with an empty environment: core dev9 had FAIL because a library was only in the shell of its maker."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20270101T140706Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev12-74e87c.json",
+   "sha256": "c78a9c48021dc759e7292f1738bdb92f2f88d670455a84bb3cce2ad9ab331abd"
+  },
+  {
+   "artifact": "autobuild/receipts/20270101T135140Z-CLAUDE-oorexx_steel_cage-v0.1-dev10-6a50e2.json",
+   "sha256": "8b19d03ab98d705a70aede6e6a0a2beca33d935baf023103d1fbb5fba348841f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev12/src/CageWeb.cls",
+   "sha256": "a3ce8ee35e9a31542f89da90a36a06ae682fa6046ec6beeaa39d9fb5092cca28"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev12/README.md",
+   "sha256": "5cf1a68f8fa2b2b240f89a78227c6c3bd0062a729a6f53d1e9df8ea632fae21b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev12/tests/expected.txt",
+   "sha256": "f1773cfe891cb2b852249de612c1d15fba61c64375da387679da7368d6f45f2e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev12/tests/web.rex",
+   "sha256": "b1de69fc9cacb2614e3927ef7d268af8ff75ae04263a5342e887ad2316241683"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev12/examples/web.cage",
+   "sha256": "5cc941a6d2ed9978b71e04a403108e0adfc8b425f68c694826355ab75a548670"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev10/src/Os4.cls",
+   "sha256": "8d7c8383251775da836a6fd3aa56a387e9b87d696e953be4bf90149051143e12"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev10/bin/env.sh",
+   "sha256": "5a1788ec4c1e0d98be21ce25003c05702ef42f89bf6b945f1112b8d1af49d5d4"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev10/tests/web.rex",
+   "sha256": "dd12b0a9b9f3b4c2acce4f5ec30411ff213eb22499a34953ed5a0edaecf5196d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev10/tests/expected/dev9.txt",
+   "sha256": "314bf73a83b57fa2ec804e5fee28ccc9623be04dd236b54aeac858c5b75e7378"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev10/tests/expected/dev10.txt",
+   "sha256": "73164f25a0b3f6ddedc8a78b4a267d7a47c7c9c2da6988767cb303c2a5e96a96"
+  }
+ ],
+ "related": [
+  "steel-cage.builder",
+  "steel-cage.sheet"
+ ]
+}
