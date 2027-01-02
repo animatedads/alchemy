@@ -1,0 +1,288 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "trade",
+ "version": "0.1-dev6",
+ "title": "Trade codes: UK, EU, US and Australia",
+ "summary": "For importers and exporters, for the UK, the EU, the US and Australia. Say in plain words what the goods are and get the commodity codes that may fit, with the reason; go down to the code that can be declared; then get for a country the duty, lower rates, anti-dumping duties, prohibitions, licences and certificates, and what changes later; and the schemes of preference with their proofs and rules of origin. For Australia: imports, with the rate of every trade agreement step by step. For the US: imports, the normal and special rates, and the additional duties to check, without a total. From the official lists. It gives candidates and facts of the list, no classification and no customs advice. No language model.",
+ "surface": "CmTradeSurface",
+ "placement": "OWN_MI",
+ "requires": {
+  "core": ">=0.1-dev54"
+ },
+ "scopes": {
+  "trade.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "trade.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-trade",
+ "seals": {
+  "posted": "REQ-00018525, REQ-00018579 and REQ-00018657 (TO01 to TO09); these approved by Tom Dyer, 1 January 2027, 19:52; REQ-00018915 (TA01 to TA11) and REQ-00018939 (TO10 to TO14), approved by Tom Dyer, 2 January 2027, 09:50; REQ-00019209 (TO15 to TO20) and REQ-00019217 (TO21 to TO24), drafts",
+  "prefix": "TR"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-effects"
+ },
+ "package": {
+  "main": "CmTradeSurface.cls",
+  "files": [
+   {
+    "path": "CmTradeSurface.cls",
+    "sha256": "96c19d56228fcb537af9f78c637d540246ad861115cd78b6adf5a3dcd1d2bc38"
+   },
+   {
+    "path": "TradeDoor.cls",
+    "sha256": "7842dee76eccd27a18ba1f693f5a61433f751f41e1e0f089e6293a161e489554"
+   },
+   {
+    "path": "TradeWords.cls",
+    "sha256": "345810d76ba564d38d1839ff39b7cc6d2f4fc602d5c7a688059469f0cff575e4"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorTrade",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "trade",
+   "path": "/api/trade/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "trade.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.find",
+   "method": "toolFind",
+   "title": "Which commodity code may fit",
+   "description": "Start here when goods have no code yet. Say what the thing is in plain English, without a brand name. It gives headings that may fit, the best first, with the words of the official list that led there. They are candidates: compare them, ask the person what tells them apart, then go down with trade.below. Do not tell anybody that a code is right because it came first.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "goods"
+    ],
+    "properties": {
+     "goods": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "What the thing is, what it is made of, what it is for. Example: knitted cotton t-shirts for men."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "How many candidates; 5 when left out."
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "UK",
+       "EU",
+       "US",
+       "AU"
+      ],
+      "description": "Whose list: where the goods are imported to or exported from. UK when left out. Codes differ after six digits."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.below",
+   "method": "toolBelow",
+   "title": "The codes under a code",
+   "description": "Shows the next level under a code and says of each line whether it can be declared. 'Other' means none of the lines beside it. Go down until canBeDeclared is true.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "2 to 10 digits; spaces and dots do not matter."
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "UK",
+       "EU",
+       "US",
+       "AU"
+      ],
+      "description": "Whose list: where the goods are imported to or exported from. UK when left out. Codes differ after six digits."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.details",
+   "method": "toolDetails",
+   "title": "Duty, bans, licences for a code",
+   "description": "For one code, IMPORT or EXPORT and one country: the normal duty, lower rates, anti-dumping duties, prohibitions, licences and certificates with what follows without them, and what starts later. Ask the person for the country; never assume it. For the US and Australia read warning first and never give normalDuty as the whole duty. Only this one counts for the bill, and only for a code that can be declared.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "way",
+     "country"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "2 to 10 digits; spaces and dots do not matter."
+     },
+     "way": {
+      "type": "string",
+      "enum": [
+       "IMPORT",
+       "EXPORT"
+      ],
+      "description": "Into or out of the place. For the US and Australia only IMPORT."
+     },
+     "country": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Import: where the goods were made. Export: where they go. Two letters or the English name."
+     },
+     "day": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "A date like 2027-01-31; today when left out."
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "UK",
+       "EU",
+       "US",
+       "AU"
+      ],
+      "description": "Whose list: where the goods are imported to or exported from. UK when left out. Codes differ after six digits."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.note",
+   "method": "toolNote",
+   "title": "The legal notes of a chapter",
+   "description": "The notes of a chapter say what it covers and what it does not. Read them before a code of that chapter is used: they can send goods elsewhere.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "chapter"
+    ],
+    "properties": {
+     "chapter": {
+      "type": "string",
+      "maxLength": 2,
+      "description": "The first two digits of the code."
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "UK",
+       "EU",
+       "US",
+       "AU"
+      ],
+      "description": "Whose list: where the goods are imported to or exported from. UK when left out. Codes differ after six digits."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.origin",
+   "method": "toolOrigin",
+   "title": "Rules and proofs of origin",
+   "description": "Before anybody counts on a lower duty for goods from a country: which trade agreement or scheme the UK, the EU or Australia has with it, which proofs of origin it takes, and the product rule for the code where it is here. It never says that goods qualify: read the rule to the person and ask about materials, values and work done. RULES_NOT_HERE means look at the address, not that there is no rule; rulesWhy gives the reason. Say whose text it is (rulesFrom), and read decided to the person. SCHEME_NOT_HERE: the tariff has lower rates for that country, so do not say that origin gives nothing.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "country"
+    ],
+    "properties": {
+     "country": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The other side of the trade: two letters or the English name."
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 20,
+      "description": "At least six digits. Left out: only schemes and proofs."
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "UK",
+       "EU",
+       "US",
+       "AU"
+      ],
+      "description": "Whose list: where the goods are imported to or exported from. UK when left out. Codes differ after six digits."
+     }
+    }
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "trade.read",
+   "asOf": true,
+   "name": "trade.words",
+   "method": "toolWords",
+   "title": "Fields, answers and examples of trade",
+   "description": "Every field, every status and an example for each question. Needed only when an answer is not clear.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {}
+   }
+  }
+ ]
+}
