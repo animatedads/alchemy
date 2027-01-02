@@ -1,0 +1,33 @@
+{
+ "authority": "project-artifact",
+ "id": "trade-tariff.origin",
+ "kind": "article",
+ "section": "use",
+ "sphere": "trade-tariff",
+ "version": "0.1-dev6",
+ "title": "Rules of origin",
+ "summary": "TariffOrigin names the schemes of preference of the UK or the EU for a country, with the proofs of origin and the texts, and the product rule of a code for all 43 schemes of the UK and most of the EU. rulesFrom says whose text it is. It never says that goods qualify. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "rules gives .nil when the product rules of a scheme are not here, and an empty list when the source has none: neither means that there is no condition.",
+  "In a set one rule is enough; ended holds alternatives whose last day has passed, which the source still lists: batteries and electric vehicles with the EU, batteries with Turkey, heading 8401 with three countries.",
+  "From 1 January 2027 the easier rules for electric vehicles and batteries have ended; Decision 2/2026 of the Partnership Council eases their use and is named by notes.",
+  "110 random codes for each of the 43 schemes had the same ranges, parts and words as the API of HMRC. A special rule inside a heading can still be missing in a scheme that was not asked in full.",
+  "To renew: a key for the API of HMRC for registered users, in a file that TRADE_TARIFF_KEY names and never in a package; about four hours.",
+  "For the EU: the revised pan-Euro-Mediterranean list and the GSP list are read from the Official Journal and read again by other code; 18 agreements have the text of HMRC for Northern Ireland, which has no date and has holes (chapters 95 to 97, most of 94, codes new in 2022).",
+  "Compared with the API: 3,310 of 3,310 random codes the same in the 18 agreements.",
+  "Chile, Turkey, New Zealand, Mercosur, the United States and others of the EU have no list here; why says the reason. linesWithout counts lower rates of a country that has no scheme here.",
+  "tools/origin_by_hand.tsv decides for each EU scheme the source, the countries and the reason.",
+  "notes are written by hand; other decisions may be missing."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_trade_tariff_v0.1-dev7.zip",
+   "sha256": "c1d62756fd60704d4aea7feaec8cef3b07828b9121bd0a17adefdd8b3d9f314d"
+  }
+ ],
+ "related": [
+  "trade-tariff.details",
+  "trade-tariff.data",
+  "trade-tariff.next"
+ ]
+}
