@@ -1,0 +1,104 @@
+{
+  "artifact_path": "autobuild/artifacts/mssqlshim/0.1-dev29/5f738959b513fae86586134c382f9b47aa81018ce168978859b3671e8e5c3db5.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "mssqlshim",
+    "version": "0.1-dev29"
+  },
+  "published_tree": "packages/mssqlshim_v0.1-dev29",
+  "run": {
+    "elapsed_ms": 231938.333,
+    "ended_at": "2027-01-02T05:02:39.027Z",
+    "started_at": "2027-01-02T04:58:47.089Z"
+  },
+  "run_id": "20270102T045847Z-5f738959b513-7557ae23",
+  "runner": {
+    "started_at": "2027-01-01T11:48:30.356Z",
+    "started_ns": 1798804110356970781
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "5f738959b513fae86586134c382f9b47aa81018ce168978859b3671e8e5c3db5",
+    "size": 188426,
+    "source_branch": "autobuild-submit/20270102T045820Z-CLAUDE-mssqlshim-v0.1-dev29-f9950f",
+    "source_commit": "3559c6a9cc3b672a7406f1c3c91ccd7cb8099f59",
+    "source_path": "autobuild/inbox/20270102T045820Z-CLAUDE-mssqlshim-v0.1-dev29-f9950f/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T045820Z-CLAUDE-mssqlshim-v0.1-dev29-f9950f",
+    "submission_id": "20270102T045820Z-CLAUDE-mssqlshim-v0.1-dev29-f9950f",
+    "tree_sha256": "5f738959b513fae86586134c382f9b47aa81018ce168978859b3671e8e5c3db5"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/test_dialect.rex"
+      ],
+      "elapsed_ms": 201408.224,
+      "ended_at": "2027-01-02T05:02:08.504Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/nosqlserver_v0.94-dev20/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "dialect",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T04:58:47.095Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/01-dialect.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/01-dialect.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_functions.rex"
+      ],
+      "elapsed_ms": 8928.331,
+      "ended_at": "2027-01-02T05:02:17.443Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/nosqlserver_v0.94-dev20/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "functions",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T05:02:08.515Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/02-functions.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/02-functions.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_wire.rex"
+      ],
+      "elapsed_ms": 21554.851,
+      "ended_at": "2027-01-02T05:02:39.007Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/2/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/2/staging/run-tnfy2cbg/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/nosqlserver_v0.94-dev20/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/2/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "wire",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T05:02:17.452Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/03-wire.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T045847Z-5f738959b513-7557ae23/logs/03-wire.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
