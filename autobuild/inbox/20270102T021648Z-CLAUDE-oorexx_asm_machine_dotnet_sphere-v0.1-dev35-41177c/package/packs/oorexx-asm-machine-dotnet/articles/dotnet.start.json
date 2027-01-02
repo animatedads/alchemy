@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "dotnet.start",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev35",
+ "title": "What it is: CIL (ECMA-335) as one more chip of oorexx_asm_machine",
+ "section": "start",
+ "summary": "oorexx_asm_machine_dotnet is the .NET flavour. It is a package of its own beside oorexx_asm_machine and changes nothing in it. Source in the notation of ilasm, or a compiled assembly (.dll, .exe, from 0.1-dev2), is run on the same AsmMachine as every other chip, with the tape: step, back, forward. It does integers, branches, calls, pointers, strings, arrays, and from 0.1-dev4 objects of the classes of a program with virtual calls, static fields, boxes and text joined with values, from 0.1-dev5 exceptions (try, catch, finally, throw), from 0.1-dev6 structs, enums, List<T>, Dictionary<K,V> and texts with holes, and from 0.1-dev7 floating point (float, double), Math, the formats of numbers and the names of enum values; programs that the C# compiler wrote run when they stay inside that. From 0.1-dev3 it is also the processor of the Windows machines of Steel Cage: a .NET program typed by its path at the virtual PowerShell runs. From 0.1-dev8 nothing that can be laid down is refused: a program is run as a .NET runtime (8, 9, 10 or 11), and what the standard leaves open is what that runtime does (article dotnet.personality). From 0.1-dev9 Math.Pow, Sin, Log and the other functions that have no exact result give the correctly rounded one, worked out in the arithmetic of Rexx (article dotnet.math). From 0.1-dev10 decimal of C# runs (article dotnet.decimal). From 0.1-dev11 DateTime and TimeSpan run, and the time is state of the machine that the host sets (article dotnet.time). From 0.1-dev12 the methods of string, char and StringBuilder (article dotnet.strings). From 0.1-dev13 type objects (typeof, GetType) and System.Enum (article dotnet.types).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "It needs src of oorexx_asm_machine on REXX_PATH and nothing else",
+  "Nothing in oorexx_asm_machine is changed and nothing is asked of its lane",
+  "CATCH and FINALLY are not used: most installed ooRexx do not have them"
+ ],
+ "procedure": [
+  "REXX_PATH=$PWD/src:../oorexx_asm_machine_v0.1-dev71/src",
+  "rexx cil.rex run examples/factorial.il",
+  "rexx cil.rex run tests/assemblies/csharp2.dll --input 'tom\\n'",
+  "rexx cil.rex run tests/assemblies/csharp6.dll",
+  "rexx cil.rex run tests/assemblies/csharp9.dll",
+  "rexx cil.rex run tests/assemblies/csharp11.dll --runtime 11",
+  "rexx cil.rex run tests/assemblies/csharp13.dll",
+  "rexx cil.rex run tests/assemblies/csharp14.dll",
+  "rexx cil.rex run tests/assemblies/csharp15.dll",
+  "rexx cil.rex run tests/assemblies/csharp16.dll",
+  "rexx cil.rex run tests/assemblies/csharp17.dll",
+  "rexx cil.rex list tests/assemblies/csharp1.dll",
+  "rexx cil.rex modelled",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev35/README.md",
+   "sha256": "a5c337543d890623df6af9220a72920a63a0d0ead0d0eb629a5c24eb3ebe2abb",
+   "claim": "what it does, what it does not, the evidence"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev35/cil.rex",
+   "sha256": "ae729f49a17f1f39f9fca513c60f41961c2845c7a3f9ec271cd5d7cfa4ff561a",
+   "claim": "the command"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev35/src/DotNetMachines.cls",
+   "sha256": "709b7e527cdffa03c4708521169b83038494c747dca502868ed7d9f1333fab6b",
+   "claim": "the catalogue of the flavour"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev35: 437 suite checks, 131 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 30 on immutable collections, channels, Uri and the texts of exceptions, 16 on BigInteger, Int128 and UInt128, 13 on streams and encodings, 10 on the session for a host, 12000 random formats, 16000 random dates, 24 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev19; witness on .NET 8: 0 unexplained; 22 defects planted, all caught; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
