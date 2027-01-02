@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.server",
+ "version": "0.16",
+ "sphere": "notnotes-oodialog",
+ "title": "The server: companies apart, a key for each person, one engineer's own work",
+ "summary": "notNotesServer.rex FOLDER serve. A folder for each company holds its documents, a file company (application, GOOD or LAPSED, until) and a file keys. A key is a sharing code of its own for one person on one device. The device says a badge (16 characters of an HMAC of the code) with its proof; the server finds company and key by it and asks the company's workspace with that code in place of the company's own (NotNotesServerWorkspace~with). Scope OWN gives what NotNotesOwnWork finds: documents assigned to the person (field kind ASSIGNED) or naming them (PERSON), all that refers to assigned ones, and what these refer to. Both files are read again at each call.",
+ "authority": "project-artifact",
+ "invariants": [
+  "An approval comes in only in its own person's name and with a key that has APPROVER; other documents of the same call come in. A changed design needs DESIGNER.",
+  "CANCELLED and LAPSED are proved answers; the device keeps everything and says why it does not send.",
+  "No TLS, no outside review, never run on the internet. The codes stand readable in the file keys.",
+  "Where it runs, its address and its price are Tom Dyer's."
+ ],
+ "procedure": [
+  "Anything new that a device may not do: refusedOf or wrongWith in NotNotesServerWorkspace, and a check in t26_server.",
+  "A document file is written beside the old one and renamed (saveState): keep that.",
+  "Session checks use SHA256 of crypto.cls: NotNotesHashSwitch in NotNotesKeys.cls puts checksum.cls under it by crypto.cls's referenceSwitch, unless the Android app's CryptoNative is there.",
+  "Use fastCipher for anything over a few hundred bytes: ChaCha20 in Rexx takes 25 seconds for 1 MB."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "08c3bd8507efcddfb3380a8a922e413b94d8b51ec85926816baa03a72fb462a5",
+   "member": "SERVER.md",
+   "claim": "How to start it, what a key may do, limits, measurements."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "91db3ff5563de068893c7669b9c4830b54fac24ac158c969b22138be0dba017d",
+   "member": "src/NotNotesServer.cls",
+   "claim": "All of it."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "46c5b768e3e2f72df535dd4127f2bde4c847f02835f9a52da036de896ae41a48",
+   "member": "src/notNotesServer.rex",
+   "claim": "Commands."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev19",
+   "sha256": "1268ffba591fd58e7468429fd61a9ff68fa2bb46031a645a450dae230955b0a5",
+   "member": "tests/t26_server.rex",
+   "claim": "38 checks."
+  }
+ ]
+}
