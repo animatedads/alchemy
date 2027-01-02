@@ -1,0 +1,298 @@
+$ useradd -m bob
+= 0
+$ useradd bob
+useradd: user 'bob' already exists
+= 9
+$ useradd -m -s /bin/bash -c 'Carla Diaz' -G sudo carla
+= 0
+$ useradd -m -u 1500 -U dan
+= 0
+$ useradd -u 1500 eve
+useradd: UID 1500 is not unique
+= 4
+$ useradd -G nosuch eve
+useradd: group 'nosuch' does not exist
+= 6
+$ useradd -g sudo eve
+= 0
+$ useradd -d /srv/eva eva
+= 0
+$ useradd -r svc
+= 0
+$ useradd 9x
+= 0
+$ useradd Bob
+= 0
+$ useradd sudo
+useradd: group sudo exists - if you want to add this user to that group, use -g.
+= 9
+$ useradd
+Usage: useradd [options] LOGIN
+= 2
+$ useradd -s nosuch fay
+useradd: invalid shell 'nosuch'
+= 3
+$ useradd -M gil
+= 0
+$ show
+bob:x:1002:1002::/home/bob:/bin/sh
+carla:x:1003:1003:Carla Diaz:/home/carla:/bin/bash
+dan:x:1500:1500::/home/dan:/bin/sh
+eve:x:1501:27::/home/eve:/bin/sh
+eva:x:1502:1502::/srv/eva:/bin/sh
+svc:x:999:999::/home/svc:/bin/sh
+9x:x:1503:1503::/home/9x:/bin/sh
+Bob:x:1504:1504::/home/Bob:/bin/sh
+gil:x:1505:1505::/home/gil:/bin/sh
+sudo:x:27:user,admin,carla
+user:x:1000:
+admin:x:1001:
+bob:x:1002:
+carla:x:1003:
+dan:x:1500:
+eva:x:1502:
+svc:x:999:
+9x:x:1503:
+Bob:x:1504:
+gil:x:1505:
+bob
+carla
+dan
+$ groupadd devs
+= 0
+$ groupadd devs
+groupadd: group 'devs' already exists
+= 9
+$ groupadd -g 1500 x
+groupadd: GID '1500' already exists
+= 4
+$ groupadd -g 2000 ops
+= 0
+$ groupadd -r sysg
+= 0
+$ groupadd 9x
+groupadd: group '9x' already exists
+= 9
+$ groupadd
+Usage: groupadd [options] GROUP
+= 2
+$ usermod -aG devs,ops bob
+= 0
+$ usermod -aG nosuch bob
+usermod: group 'nosuch' does not exist
+= 6
+$ usermod -aG sudo nobodyhere
+usermod: user 'nobodyhere' does not exist
+= 6
+$ usermod -G ops bob
+= 0
+$ usermod -a bob
+usermod: -a flag is only allowed with the -G flag
+Usage: usermod [options] LOGIN
+= 2
+$ usermod -s /bin/bash bob
+= 0
+$ usermod -c 'Bob B' bob
+= 0
+$ usermod -l robert gil
+= 0
+$ usermod -d /home/bob2 -m bob
+= 0
+$ usermod -u 1000 bob
+usermod: UID '1000' already exists
+= 4
+$ usermod bob
+usermod: no changes
+= 0
+$ usermod
+Usage: usermod [options] LOGIN
+= 2
+$ show
+bob:x:1002:1002:Bob B:/home/bob2:/bin/bash
+carla:x:1003:1003:Carla Diaz:/home/carla:/bin/bash
+dan:x:1500:1500::/home/dan:/bin/sh
+eve:x:1501:27::/home/eve:/bin/sh
+eva:x:1502:1502::/srv/eva:/bin/sh
+svc:x:999:999::/home/svc:/bin/sh
+9x:x:1503:1503::/home/9x:/bin/sh
+Bob:x:1504:1504::/home/Bob:/bin/sh
+robert:x:1505:1505::/home/gil:/bin/sh
+sudo:x:27:user,admin,carla
+user:x:1000:
+admin:x:1001:
+bob:x:1002:
+carla:x:1003:
+dan:x:1500:
+eva:x:1502:
+svc:x:999:
+9x:x:1503:
+Bob:x:1504:
+gil:x:1505:
+devs:x:1506:
+ops:x:2000:bob
+sysg:x:998:
+bob2
+carla
+dan
+$ groupdel bob
+groupdel: cannot remove the primary group of user 'bob'
+= 8
+$ groupdel devs
+= 0
+$ groupdel devs
+groupdel: group 'devs' does not exist
+= 6
+$ groupdel nosuch
+groupdel: group 'nosuch' does not exist
+= 6
+$ groupmod -n staff ops
+= 0
+$ groupmod -n root staff
+groupmod: group 'root' already exists
+= 9
+$ userdel -r bob
+= 0
+$ userdel carla
+= 0
+$ userdel carla
+userdel: user 'carla' does not exist
+= 6
+$ userdel nosuch
+userdel: user 'nosuch' does not exist
+= 6
+$ userdel -f dan
+= 0
+$ show
+eve:x:1501:27::/home/eve:/bin/sh
+eva:x:1502:1502::/srv/eva:/bin/sh
+svc:x:999:999::/home/svc:/bin/sh
+9x:x:1503:1503::/home/9x:/bin/sh
+Bob:x:1504:1504::/home/Bob:/bin/sh
+robert:x:1505:1505::/home/gil:/bin/sh
+sudo:x:27:user,admin
+user:x:1000:
+admin:x:1001:
+eva:x:1502:
+svc:x:999:
+9x:x:1503:
+Bob:x:1504:
+gil:x:1505:
+sysg:x:998:
+staff:x:2000:
+carla
+dan
+$ useradd -N nora
+= 0
+$ useradd -g 2000 olga
+= 0
+$ useradd -u 1x pia
+useradd: invalid user ID '1x'
+= 3
+$ useradd -u 3000 -g user pia
+= 0
+$ useradd -z pia
+useradd: invalid option -- 'z'
+useradd: invalid option -- 'z'
+useradd: invalid option -- 'z'
+Usage: useradd [options] LOGIN
+= 2
+$ useradd -r sv2
+= 0
+$ groupadd -g 1x y
+groupadd: invalid group ID '1x'
+= 3
+$ groupadd -f sudo
+= 0
+$ groupadd a:b
+groupadd: 'a:b' is not a valid group name
+= 3
+$ usermod -u 1002 nora
+= 0
+$ usermod -l eva nora
+usermod: user 'eva' already exists
+= 9
+$ usermod -l nell nora
+= 0
+$ usermod -z nell
+usermod: invalid option -- 'z'
+usermod: invalid option -- 'z'
+usermod: invalid option -- 'z'
+Usage: usermod [options] LOGIN
+= 2
+$ groupadd -z
+groupadd: invalid option -- 'z'
+groupadd: invalid option -- 'z'
+groupadd: invalid option -- 'z'
+Usage: groupadd [options] GROUP
+= 2
+$ userdel -z
+userdel: invalid option -- 'z'
+userdel: invalid option -- 'z'
+userdel: invalid option -- 'z'
+Usage: userdel [options] LOGIN
+= 2
+$ groupdel -z
+groupdel: invalid option -- 'z'
+groupdel: invalid option -- 'z'
+groupdel: invalid option -- 'z'
+Usage: groupdel [options] GROUP
+= 2
+$ groupmod -z a
+groupmod: invalid option -- 'z'
+groupmod: invalid option -- 'z'
+groupmod: invalid option -- 'z'
+Usage: groupmod [options] GROUP
+= 2
+$ useradd -s /opt/mysh sam
+useradd: Warning: missing or non-executable shell '/opt/mysh'
+= 0
+$ usermod -G '' nell
+= 0
+$ usermod -m nell
+usermod: -m flag is only allowed with the -d flag
+Usage: usermod [options] LOGIN
+= 2
+$ usermod -s /bin/bash,x nell
+usermod: Warning: missing or non-executable shell '/bin/bash,x'
+= 0
+$ usermod -s bash nell
+usermod: invalid shell 'bash'
+= 3
+$ groupdel
+Usage: groupdel [options] GROUP
+= 2
+$ userdel
+Usage: userdel [options] LOGIN
+= 2
+$ userdel -r nell
+userdel: nell home directory (/home/nora) not found
+= 0
+$ userdel sv2
+= 0
+$ useradd after
+= 0
+$ show
+eve:x:1501:27::/home/eve:/bin/sh
+eva:x:1502:1502::/srv/eva:/bin/sh
+svc:x:999:999::/home/svc:/bin/sh
+9x:x:1503:1503::/home/9x:/bin/sh
+Bob:x:1504:1504::/home/Bob:/bin/sh
+robert:x:1505:1505::/home/gil:/bin/sh
+olga:x:1507:2000::/home/olga:/bin/sh
+pia:x:3000:1000::/home/pia:/bin/sh
+sam:x:3001:3001::/home/sam:/opt/mysh
+after:x:3002:3002::/home/after:/bin/sh
+sudo:x:27:user,admin
+user:x:1000:
+admin:x:1001:
+eva:x:1502:
+svc:x:999:
+9x:x:1503:
+Bob:x:1504:
+gil:x:1505:
+sysg:x:998:
+staff:x:2000:
+sam:x:3001:
+after:x:3002:
+carla
+dan

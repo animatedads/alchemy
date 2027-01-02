@@ -1,0 +1,304 @@
+cage> WEB: date; uptime; echo one > a; ls -l a; date +%F; crontab -l
+Mon Jan  4 08:00:00 UTC 2027
+ 08:00:00 up 0 min,  1 user,  load average: 0.00, 0.00, 0.00
+-rw-r--r-- 1 admin admin 4 Jan  4 08:00 a
+2027-01-04
+no crontab for admin
+cage> MAC: date; date +%H:%M; date -v-1d; echo one > a; ls -l a
+Mon Jan  4 08:00:00 UTC 2027
+08:00
+-rw-r--r-- 1 admin admin     4 Jan  4 08:00 a
+virtual shell: date: the option -v-1d of this system is not modelled; nothing was done
+cage> AIX: date
+Mon Jan  4 08:00:00 UTC 2027
+cage> OFFICE: Get-Date -Format 'yyyy-MM-dd HH:mm'
+2027-01-04 08:00
+cage> wait 10 minutes
+It is 2027-01-04 08:10:00 UTC.
+cage> WEB: date; uptime; uptime -p; uptime -s; echo two > b; ls -lt; stat -c '%y %Y %n' a b; find . -type f -mmin -5; find . -type f -newer a; [ b -nt a ] && echo newer; touch -d '2 days ago' a; ls -l a; date -r a; cp -u a b; cat b; diff -u a b
+Mon Jan  4 08:10:00 UTC 2027
+ 08:10:00 up 10 min,  1 user,  load average: 0.00, 0.00, 0.00
+up 10 minutes
+2027-01-04 08:00:00
+total 8
+-rw-r--r-- 1 admin admin 4 Jan  4 08:10 b
+-rw-r--r-- 1 admin admin 4 Jan  4 08:00 a
+2027-01-04 08:00:00.000000000 +0000 1799049600 a
+2027-01-04 08:10:00.000000000 +0000 1799050200 b
+./b
+./b
+newer
+-rw-r--r-- 1 admin admin 4 Jan  2 08:10 a
+Sat Jan  2 08:10:00 UTC 2027
+two
+--- a	2027-01-02 08:10:00.000000000 +0000
++++ b	2027-01-04 08:10:00.000000000 +0000
+@@ -1 +1 @@
+-one
++two
+cage> WEB: echo '60 3 * * *' | crontab -; printf '*/5 * * * * date >> /home/admin/log; echo hi\n7 * * * * nosuch\n' | crontab -; crontab -l; crontab -e
+*/5 * * * * date >> /home/admin/log; echo hi
+7 * * * * nosuch
+"-":0: bad minute
+errors in crontab file, can't install.
+virtual shell: crontab: the option -e (it opens an editor). crontab FILE, or: echo '0 3 * * * COMMAND' | crontab -, does it here; is not modelled; nothing was done
+cage> WEB: printf '#!/bin/sh\ndate +%%H:%%M >> /home/admin/night\necho done\n' | sudo tee /etc/cron.daily/night > /dev/null; sudo cp /etc/cron.daily/night /etc/cron.daily/other.sh; sudo chmod +x /etc/cron.daily/*; run-parts --test /etc/cron.daily; sudo run-parts --report /etc/cron.daily; echo '* * * * * root date > /var/minute' | sudo tee /etc/cron.d/minute > /dev/null
+/etc/cron.daily/night
+/etc/cron.daily/night:
+done
+cage> wait 12 minutes
+It is 2027-01-04 08:22:00 UTC.
+cage> WEB: cat log /var/minute; sudo journalctl -u cron -S '5 minutes ago'; ls -l night /var/minute; sudo rm /etc/cron.d/minute
+Mon Jan  4 08:15:00 UTC 2027
+Mon Jan  4 08:20:00 UTC 2027
+Mon Jan  4 08:22:00 UTC 2027
+Jan 04 08:17:00 web CRON[780]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)
+Jan 04 08:17:00 web CRON[800]: (root) CMD (date > /var/minute)
+Jan 04 08:18:00 web CRON[820]: (root) CMD (date > /var/minute)
+Jan 04 08:19:00 web CRON[840]: (root) CMD (date > /var/minute)
+Jan 04 08:20:00 web CRON[860]: (root) CMD (date > /var/minute)
+Jan 04 08:20:00 web CRON[880]: (admin) CMD (date >> /home/admin/log; echo hi)
+Jan 04 08:20:00 web CRON[880]: (CRON) info (No MTA installed, discarding output)
+Jan 04 08:21:00 web CRON[900]: (root) CMD (date > /var/minute)
+Jan 04 08:22:00 web CRON[920]: (root) CMD (date > /var/minute)
+-rw-r--r-- 1 root root 29 Jan  4 08:22 /var/minute
+-rw-r--r-- 1 root root  6 Jan  4 08:10 night
+cage> WEB: crontab -r; crontab -l; printf '[Unit]\nDescription=Backup\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/backup\n' | sudo tee /etc/systemd/system/backup.service > /dev/null; printf '[Unit]\nDescription=Nightly backup\n[Timer]\nOnCalendar=*-*-* 03:00\nPersistent=true\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/backup.timer > /dev/null; printf '#!/bin/sh\necho backup at $(date +%%F_%%T)\ncp /etc/hosts /var/backup-$(date +%%d)\n' | sudo tee /usr/local/bin/backup > /dev/null; sudo chmod +x /usr/local/bin/backup; sudo systemctl enable --now backup.timer; systemctl list-timers; systemctl status backup.timer
+NEXT                        LEFT     LAST PASSED UNIT         ACTIVATES
+Tue 2027-01-05 03:00:00 UTC 18h left n/a  n/a    backup.timer backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+● backup.timer - Nightly backup
+     Loaded: loaded (/etc/systemd/system/backup.timer; enabled; preset: enabled)
+     Active: active (waiting) since Mon 2027-01-04 08:22:00 UTC; now
+    Trigger: Tue 2027-01-05 03:00:00 UTC; 18h left
+   Triggers: ○ backup.service
+no crontab for admin
+Created symlink /etc/systemd/system/timers.target.wants/backup.timer → /etc/systemd/system/backup.timer.
+
+Warning: some journal files were not opened due to insufficient permissions.
+cage> WEB: printf '[Timer]\nOnBootSec=2min\nOnUnitActiveSec=10min\n' | sudo tee /etc/systemd/system/ten.timer > /dev/null; printf '[Service]\nExecStart=/bin/date\n' | sudo tee /etc/systemd/system/ten.service > /dev/null; sudo systemctl start ten.timer; printf '[Timer]\nOnCalendar=99:00\n' | sudo tee /etc/systemd/system/no.timer > /dev/null; sudo systemctl start no.timer; sudo journalctl -u no.timer
+Jan 04 08:22:00 web systemd[1]: /etc/systemd/system/no.timer: Failed to parse calendar specification, ignoring: 99:00
+Jan 04 08:22:00 web systemd[1]: no.timer: Timer unit lacks value setting. Refusing.
+Failed to start no.timer: Unit no.timer has a bad unit file setting.
+See system logs and 'systemctl status no.timer' for details.
+cage> wait 25 minutes
+It is 2027-01-04 08:47:00 UTC.
+cage> WEB: sudo journalctl -u ten; systemctl list-timers; sudo systemctl stop ten.timer; systemctl list-timers --all; systemctl is-active ten.timer
+Jan 04 08:22:00 web systemd[1]: Started ten.service.
+Jan 04 08:22:00 web date[940]: Mon Jan  4 08:22:00 UTC 2027
+Jan 04 08:22:00 web systemd[1]: ten.service: Deactivated successfully.
+Jan 04 08:32:00 web systemd[1]: Started ten.service.
+Jan 04 08:32:00 web date[960]: Mon Jan  4 08:32:00 UTC 2027
+Jan 04 08:32:00 web systemd[1]: ten.service: Deactivated successfully.
+Jan 04 08:42:00 web systemd[1]: Started ten.service.
+Jan 04 08:42:00 web date[980]: Mon Jan  4 08:42:00 UTC 2027
+Jan 04 08:42:00 web systemd[1]: ten.service: Deactivated successfully.
+NEXT                        LEFT      LAST                        PASSED   UNIT         ACTIVATES
+Mon 2027-01-04 08:52:00 UTC 5min left Mon 2027-01-04 08:42:00 UTC 5min ago ten.timer    ten.service
+Tue 2027-01-05 03:00:00 UTC 18h left  n/a                         n/a      backup.timer backup.service
+
+2 timers listed.
+Pass --all to see loaded but inactive timers, too.
+NEXT                        LEFT     LAST                        PASSED   UNIT         ACTIVATES
+Tue 2027-01-05 03:00:00 UTC 18h left n/a                         n/a      backup.timer backup.service
+n/a                         n/a      n/a                         n/a      no.timer     no.service
+n/a                         n/a      Mon 2027-01-04 08:42:00 UTC 5min ago ten.timer    ten.service
+
+3 timers listed.
+inactive
+cage> wait until 03:00
+It is 2027-01-05 03:00:00 UTC.
+cage> WEB: systemctl status backup.timer; systemctl status backup.service; sudo journalctl -u backup; ls /var; systemctl list-timers
+● backup.timer - Nightly backup
+     Loaded: loaded (/etc/systemd/system/backup.timer; enabled; preset: enabled)
+     Active: active (waiting) since Mon 2027-01-04 08:22:00 UTC; 18h ago
+    Trigger: Wed 2027-01-06 03:00:00 UTC; 24h left
+   Triggers: ○ backup.service
+○ backup.service - Backup
+     Loaded: loaded (/etc/systemd/system/backup.service; static)
+     Active: inactive (dead) since Tue 2027-01-05 03:00:00 UTC; now
+TriggeredBy: ● backup.timer
+    Process: 1360 ExecStart=/usr/local/bin/backup (code=exited, status=0/SUCCESS)
+   Main PID: 1360 (code=exited, status=0/SUCCESS)
+Jan 05 03:00:00 web systemd[1]: Starting backup.service - Backup...
+Jan 05 03:00:00 web backup[1360]: backup at 2027-01-05_03:00:00
+Jan 05 03:00:00 web systemd[1]: Finished backup.service - Backup.
+Jan 05 03:00:00 web systemd[1]: backup.service: Deactivated successfully.
+backup-05
+cache
+lib
+log
+minute
+spool
+tmp
+NEXT                        LEFT     LAST                        PASSED UNIT         ACTIVATES
+Wed 2027-01-06 03:00:00 UTC 24h left Tue 2027-01-05 03:00:00 UTC now    backup.timer backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+
+Warning: some journal files were not opened due to insufficient permissions.
+
+Warning: some journal files were not opened due to insufficient permissions.
+cage> power off WEB
+WEB is off.
+cage> wait 30 hours
+It is 2027-01-06 09:00:00 UTC.
+cage> power on WEB
+WEB is on.
+cage> WEB: date; uptime; sudo journalctl -u backup -b; ls /var; cat night; ps -ef
+Wed Jan  6 09:00:00 UTC 2027
+ 09:00:00 up 0 min,  1 user,  load average: 0.00, 0.00, 0.00
+Jan 06 09:00:00 web systemd[1]: Starting backup.service - Backup...
+Jan 06 09:00:00 web backup[600]: backup at 2027-01-06_09:00:00
+Jan 06 09:00:00 web systemd[1]: Finished backup.service - Backup.
+Jan 06 09:00:00 web systemd[1]: backup.service: Deactivated successfully.
+backup-05
+backup-06
+cache
+lib
+log
+minute
+spool
+tmp
+08:10
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 09:00 ?        00:00:00 /sbin/init
+root         620       1  0 09:00 ?        00:00:00 /usr/sbin/cron -f
+root         640       1  0 09:00 ?        00:00:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+admin       4242       1  0 09:00 pts/0    00:00:00 -bash
+admin       4243    4242  0 09:00 pts/0    00:00:00 ps -ef
+cage> WEB: printf '[Service]\nExecStart=/bin/false\nRestart=on-failure\nRestartSec=5\n' | sudo tee /etc/systemd/system/bad.service > /dev/null; sudo systemctl start bad; systemctl is-active bad; echo '@reboot date > /home/admin/booted' | crontab -
+activating
+cage> wait 12 seconds
+It is 2027-01-06 09:00:12 UTC.
+cage> WEB: systemctl status bad; sudo journalctl -u bad -n 4; systemctl show -p NRestarts bad; sudo systemctl stop bad; systemctl is-active bad
+● bad.service
+     Loaded: loaded (/etc/systemd/system/bad.service; static)
+     Active: activating (auto-restart) (Result: exit-code) since Wed 2027-01-06 09:00:10 UTC; 2s ago
+    Process: 700 ExecStart=/bin/false (code=exited, status=1/FAILURE)
+   Main PID: 700 (code=exited, status=1/FAILURE)
+Jan 06 09:00:10 web systemd[1]: bad.service: Scheduled restart job, restart counter is at 2.
+Jan 06 09:00:10 web systemd[1]: Started bad.service.
+Jan 06 09:00:10 web systemd[1]: bad.service: Main process exited, code=exited, status=1/FAILURE
+Jan 06 09:00:10 web systemd[1]: bad.service: Failed with result 'exit-code'.
+NRestarts=2
+inactive
+
+Warning: some journal files were not opened due to insufficient permissions.
+cage> power off WEB
+WEB is off.
+cage> wait 1 hour
+It is 2027-01-06 10:00:12 UTC.
+cage> power on WEB
+WEB is on.
+cage> WEB: cat booted; sudo systemctl stop cron; echo '* * * * * echo x >> minute' | crontab -
+Wed Jan  6 10:00:12 UTC 2027
+cage> wait 5 minutes
+It is 2027-01-06 10:05:12 UTC.
+cage> WEB: ls minute; sudo systemctl start cron; systemctl status cron
+● cron.service - Regular background program processing daemon
+     Loaded: loaded (/lib/systemd/system/cron.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2027-01-06 10:05:12 UTC; now
+   Main PID: 660 (cron)
+      Tasks: 1
+     CGroup: /system.slice/cron.service
+             └─660 /usr/sbin/cron -f
+ls: cannot access 'minute': No such file or directory
+
+Warning: some journal files were not opened due to insufficient permissions.
+cage> wait 3 minutes
+It is 2027-01-06 10:08:12 UTC.
+cage> WEB: cat minute; ps aux; sudo apt-get install -y nginx > /dev/null; curl -sI http://localhost/; sudo tail -1 /var/log/nginx/access.log
+x
+x
+x
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0      0     0 ?        Ss   10:00   0:00 /sbin/init
+root         660  0.0  0.0      0     0 ?        Ss   10:05   0:00 /usr/sbin/cron -f
+root         620  0.0  0.0      0     0 ?        Ss   10:00   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+admin       4242  0.0  0.0      0     0 pts/0    Ss   10:00   0:00 -bash
+admin       4244  0.0  0.0      0     0 pts/0    R+   10:08   0:00 ps aux
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Wed, 06 Jan 2027 10:08:12 GMT
+Content-Type: text/html
+Content-Length: 119
+Last-Modified: Wed, 06 Jan 2027 10:08:12 GMT
+ETag: "6b3e128c-77"
+Accept-Ranges: bytes
+Connection: keep-alive
+
+127.0.0.1 - - [06/Jan/2027:10:08:12 +0000] "HEAD / HTTP/1.1" 200 0 "-" "curl/7.88.1"
+cage> WEB: python3 -m http.server 8080 > web.log 2>&1 &
+[1] 4245
+cage> OFFICE: curl.exe -sI http://WEB:8080/minute
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.11.2
+Date: Wed, 06 Jan 2027 10:08:12 GMT
+Content-type: application/octet-stream
+Content-Length: 6
+Last-Modified: Wed, 06 Jan 2027 10:08:00 GMT
+
+cage> WEB: cat web.log; cat /etc/crontab
+10.0.10.50 - - [06/Jan/2027 10:08:12] "HEAD /minute HTTP/1.1" 200 -
+# /etc/crontab: system-wide crontab. Unlike a crontab of a person it has a field with the user.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+17 *   * * *   root    cd / && run-parts --report /etc/cron.hourly
+25 6   * * *   root    test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.daily; }
+47 6   * * 7   root    test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.weekly; }
+52 6   1 * *   root    test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.monthly; }
+cage> MAC: date; ls -l a; crontab -l
+Wed Jan  6 10:08:12 UTC 2027
+-rw-r--r-- 1 admin admin     4 Jan  4 08:00 a
+crontab: not modelled here; nothing was done: crontab -l
+cage> OFFICE: Get-Date -Format 'yyyy-MM-dd HH:mm'
+2027-01-06 10:08
+cage> WEB: crontab -r
+
+cage> wait until 2027-02-01 03:00
+It is 2027-02-01 03:00:00 UTC.
+cage> WEB: wc -l minute; ls -l a minute; ls /var; date
+3 minute
+-rw-r--r-- 1 admin admin 4 Jan  2 08:10 a
+-rw-r--r-- 1 admin admin 6 Jan  6 10:08 minute
+backup-01
+backup-05
+backup-06
+backup-07
+backup-08
+backup-09
+backup-10
+backup-11
+backup-12
+backup-13
+backup-14
+backup-15
+backup-16
+backup-17
+backup-18
+backup-19
+backup-20
+backup-21
+backup-22
+backup-23
+backup-24
+backup-25
+backup-26
+backup-27
+backup-28
+backup-29
+backup-30
+backup-31
+cache
+lib
+log
+minute
+spool
+tmp
+www
+Mon Feb  1 03:00:00 UTC 2027

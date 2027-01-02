@@ -1,0 +1,141 @@
+>>> New-TimeSpan -Minutes 5
+
+Days              : 0
+Hours             : 0
+Minutes           : 5
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 3000000000
+TotalDays         : 0.00347222222222222
+TotalHours        : 0.0833333333333333
+TotalMinutes      : 5
+TotalSeconds      : 300
+TotalMilliseconds : 300000
+
+>>> New-TimeSpan -Days 1 -Hours 2 -Seconds 3
+
+Days              : 1
+Hours             : 2
+Minutes           : 0
+Seconds           : 3
+Milliseconds      : 0
+Ticks             : 936030000000
+TotalDays         : 1.08336805555556
+TotalHours        : 26.0008333333333
+TotalMinutes      : 1560.05
+TotalSeconds      : 93603
+TotalMilliseconds : 93603000
+
+>>> New-TimeSpan -Hours -30
+
+Days              : -1
+Hours             : -6
+Minutes           : 0
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : -1080000000000
+TotalDays         : -1.25
+TotalHours        : -30
+TotalMinutes      : -1800
+TotalSeconds      : -108000
+TotalMilliseconds : -108000000
+
+>>> "$(New-TimeSpan -Hours -30)"; "$(New-TimeSpan -Seconds 61)"; (New-TimeSpan -Hours 30).ToString()
+-1.06:00:00
+00:01:01
+1.06:00:00
+>>> $d=Get-Date '2027-01-05 03:00'; $e=Get-Date '2027-01-04 08:10:30'; $d-$e
+
+Days              : 0
+Hours             : 18
+Minutes           : 49
+Seconds           : 30
+Milliseconds      : 0
+Ticks             : 677700000000
+TotalDays         : 0.784375
+TotalHours        : 18.825
+TotalMinutes      : 1129.5
+TotalSeconds      : 67770
+TotalMilliseconds : 67770000
+
+>>> $d=Get-Date '2027-01-05 03:00'; $e=Get-Date '2027-01-04 08:10:30'; "$($d-$e)"; ($d-$e).TotalHours; ($d-$e).Hours + 1; $d-gt$e; ($d-$e) -gt (New-TimeSpan -Hours 1); ($d-$e) -eq '18:49:30'
+18:49:30
+18.825
+19
+True
+True
+True
+>>> $d=Get-Date '2027-01-05 03:00'; "$($d + (New-TimeSpan -Minutes 90))"; "$($d - (New-TimeSpan -Days 6))"; $d + (New-TimeSpan -Minutes 90)
+01/05/2027 04:30:00
+12/30/2026 03:00:00
+
+Tuesday, 05 January 2027 04:30:00
+
+>>> New-TimeSpan -Start '2027-01-04 08:10:30' -End '2027-01-05 03:00' | Select-Object Days,Hours,TotalMinutes
+
+Days Hours TotalMinutes
+---- ----- ------------
+   0    18      1129.50
+
+>>> New-TimeSpan '2027-01-04 08:10:30' '2027-01-05' | % TotalSeconds
+56970
+>>> (New-TimeSpan -Seconds 5).GetType().Name; "{0}" -f (New-TimeSpan -Seconds 61)
+TimeSpan
+00:01:01
+>>> @((New-TimeSpan -Minutes 5),(New-TimeSpan -Minutes 6))
+
+Days              : 0
+Hours             : 0
+Minutes           : 5
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 3000000000
+TotalDays         : 0.00347222222222222
+TotalHours        : 0.0833333333333333
+TotalMinutes      : 5
+TotalSeconds      : 300
+TotalMilliseconds : 300000
+
+Days              : 0
+Hours             : 0
+Minutes           : 6
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 3600000000
+TotalDays         : 0.00416666666666667
+TotalHours        : 0.1
+TotalMinutes      : 6
+TotalSeconds      : 360
+TotalMilliseconds : 360000
+
+>>> 1; New-TimeSpan -Minutes 5; 2
+1
+
+Days              : 0
+Hours             : 0
+Minutes           : 5
+Seconds           : 0
+Milliseconds      : 0
+Ticks             : 3000000000
+TotalDays         : 0.00347222222222222
+TotalHours        : 0.0833333333333333
+TotalMinutes      : 5
+TotalSeconds      : 300
+TotalMilliseconds : 300000
+
+2
+>>> New-TimeSpan -Minutes 90 | Format-List TotalHours
+
+TotalHours : 1.5
+
+>>> "$((New-TimeSpan -Hours 2) + (New-TimeSpan -Minutes 5))"; "$((New-TimeSpan -Hours 2) - (New-TimeSpan -Hours 3))"
+02:05:00
+-01:00:00
+>>> '2027-03-01','2026-12-31','2027-02-01' | % { Get-Date $_ } | Sort-Object | % { "$_" }
+12/31/2026 00:00:00
+02/01/2027 00:00:00
+03/01/2027 00:00:00
+>>> (New-TimeSpan -Hours 3),(New-TimeSpan -Hours 1) | Sort-Object | % { "$_" }
+01:00:00
+03:00:00
+>>> end

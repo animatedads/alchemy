@@ -1,0 +1,30 @@
+OFFICE: 'hi' > a.txt; 'x' > z.txt; gci
+wait 90 minutes
+OFFICE: Get-Uptime | % TotalMinutes; 'new' > b.txt; Copy-Item a.txt c.txt; Move-Item z.txt y.txt; mkdir d | Out-Null; gci | sort LastWriteTime -Descending
+OFFICE: gci -File | ? LastWriteTime -lt (Get-Date).AddMinutes(-30) | select Name,LastWriteTime,CreationTime
+OFFICE: (Get-Item a.txt).LastWriteTime = '2026-12-01'; "$((Get-Date) - (Get-Item a.txt).LastWriteTime)"; gci *.txt | ? { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item; gci *.txt
+OFFICE: (Get-Item C:\Users\user).LastWriteTime; "$(Get-Uptime -Since)"
+OFFICE: Get-Uptime
+OFFICE: mkdir C:\jobs | Out-Null; "'run ' + (Get-Date -Format 'HH:mm') + ' ' + `$env:USERNAME + ' ' + (Get-Location) | Add-Content C:\jobs\log.txt" | Set-Content C:\jobs\job.ps1; cat C:\jobs\job.ps1; powershell -ExecutionPolicy Bypass -File C:\jobs\job.ps1; $LASTEXITCODE; cat C:\jobs\log.txt
+OFFICE: powershell -File C:\jobs\job.ps1; $LASTEXITCODE; powershell -File C:\no.ps1; $LASTEXITCODE; pwsh -Command "Get-Date -Format HH:mm; exit 4"; $LASTEXITCODE
+OFFICE: $a = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\jobs\job.ps1'; $t = New-ScheduledTaskTrigger -Daily -At 3am; Register-ScheduledTask -TaskName Nightly -Action $a -Trigger $t -User SYSTEM
+OFFICE: $b = New-ScheduledTaskAction -Execute powershell.exe -Argument '-File C:\jobs\job.ps1'; Register-ScheduledTask Blocked -Action $b -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 10)); Get-ScheduledTaskInfo Blocked
+OFFICE: schtasks /create /tn Ten /tr "cmd /c echo %TIME% ten >> C:\jobs\ten.txt" /sc minute /mo 10 /st 08:05; schtasks /query; schtasks /query /tn Nightly /fo list; schtasks /run /tn Nope
+wait 30 minutes
+OFFICE: cat C:\jobs\ten.txt; Get-ScheduledTask; Get-ScheduledTask Blocked | Get-ScheduledTaskInfo; Disable-ScheduledTask Blocked; Get-ScheduledTaskInfo Ten
+wait until 03:01
+OFFICE: cat C:\jobs\log.txt; Get-ScheduledTaskInfo Nightly; Unregister-ScheduledTask Ten -Confirm:$false; Get-ScheduledTask | select TaskName,State; Get-ScheduledTask Nope
+OFFICE: Start-ScheduledTask Nightly; (Get-ScheduledTaskInfo Nightly).LastRunTime
+power off OFFICE
+wait 2 days
+power on OFFICE
+OFFICE: Get-Uptime | % TotalSeconds; cat C:\jobs\log.txt; Get-ScheduledTaskInfo Nightly
+OFFICE: cmd /c "echo [%DATE%] [%TIME%] %DATE:~-4%%DATE:~4,2%%DATE:~7,2% %USERNAME:us=x% %NOPE:~1%"; cmd /c "date /t"; cmd /c "time /t"
+OFFICE: Set-Content C:\b.bat 'copy C:\Windows\x.txt C:\bak-%DATE:~-4%%DATE:~4,2%%DATE:~7,2%.txt','exit /b 5'; Set-Content C:\Windows\x.txt 'x'; schtasks /create /tn Bak /tr C:\b.bat /sc daily /st 03:10; schtasks /create /tn Ps /tr "powershell -File C:\no.ps1" /sc onstart; schtasks /create /tn Scr /tr C:\x.ps1 /sc once /st 03:11; schtasks /create /tn Gone /tr C:\gone.exe /sc weekly /d THU,SUN /st 03:12 /ru SYSTEM; Set-Content C:\x.ps1 '1'; $s = New-ScheduledTaskSettingsSet -StartWhenAvailable; $p = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -RunLevel Highest; Register-ScheduledTask Late -Action (New-ScheduledTaskAction -Execute cmd.exe -Argument '/c echo late %TIME% >> C:\late.txt') -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Friday -At 06:00) -Settings $s -Principal $p | Out-Null
+wait 15 minutes
+OFFICE: dir C:\*.txt; 'Bak','Scr','Gone','Late' | % { $i = Get-ScheduledTaskInfo $_; "$_ $($i.LastTaskResult) $($i.NextRunTime)" }; Get-ScheduledTask L* ; (Get-ScheduledTask Late).Actions; (Get-ScheduledTask Late).Triggers[0].StartBoundary
+power off OFFICE
+wait 40 hours
+power on OFFICE
+OFFICE: cat C:\late.txt; $i = Get-ScheduledTaskInfo Ps; "$($i.LastTaskResult) $($i.LastRunTime)"; Unregister-ScheduledTask Late; schtasks /delete /tn Gone /f; schtasks; New-ScheduledTaskTrigger -Daily -At 3am; Register-ScheduledTask Ps -Action (New-ScheduledTaskAction -Execute x)
+quit

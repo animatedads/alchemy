@@ -1,0 +1,130 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> a
+b
+x is []
+1
+2
+True
+virtual PowerShell: the cmdlet Get-Volume is not modelled
+virtual PowerShell: the cmdlet Get-Disk is not modelled
+virtual PowerShell: the time since the start: this machine has no clock, so Get-Uptime is not modelled
+virtual PowerShell: the cmdlet Get-Culture is not modelled
+virtual PowerShell: the cmdlet Get-Culture is not modelled
+The term 'Get-Foo' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+virtual PowerShell: the program git is not modelled
+The term 'ver' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+cage> 
+LocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting
+------------                        --------- -------------                       ---------- -----       --------------
+0.0.0.0                             53        0.0.0.0                             0          Listen
+0.0.0.0                             445       0.0.0.0                             0          Listen
+0.0.0.0                             5985      0.0.0.0                             0          Listen
+
+
+LocalPort State
+--------- -----
+      445 Listen
+3
+
+Get-NetTCPConnection: No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '99'.  Verify the value of the property and retry.
+cage> 
+InterfaceAlias AddressFamily ServerAddresses
+-------------- ------------- ---------------
+Ethernet       IPv4          {}
+10.0.20.40
+Windows IP Configuration
+
+Ethernet adapter Ethernet:
+
+   Connection-specific DNS Suffix  . : lab.local
+   Description . . . . . . . . . . : Virtual Ethernet Adapter
+   Physical Address. . . . . . . . : 0200-0B00-0005
+   DHCP Enabled. . . . . . . . . . : No
+   Media State . . . . . . . . . . : connected
+   IPv4 Address. . . . . . . . . . : 10.0.10.50
+   Subnet Mask . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . : 10.0.10.1
+   DNS Servers . . . . . . . . . . : 10.0.20.40
+
+Set-DnsClientServerAddress: One or more of the server addresses are not valid IP addresses.
+cage> 
+Name                           Value
+----                           -----
+APPDATA                        C:\Users\user\AppData\Roaming
+A_B                            1
+COMPUTERNAME                   OFFICE
+HOMEDRIVE                      C:
+HOMEPATH                       \Users\user
+LOCALAPPDATA                   C:\Users\user\AppData\Local
+OS                             Windows_NT
+PATH                           C:\Windows\System32;C:\Windows
+PROGRAMFILES                   C:\Program Files
+SYSTEMROOT                     C:\Windows
+TEMP                           C:\Users\user\AppData\Local\Temp
+TMP                            C:\Users\user\AppData\Local\Temp
+USERNAME                       user
+USERPROFILE                    C:\Users\user
+WINDIR                         C:\Windows
+
+
+Name                           Value
+----                           -----
+APPDATA                        C:\Users\user\AppData\Roaming
+A_B                            1
+
+1
+True
+False
+
+Name         Value
+----         -----
+COMPUTERNAME OFFICE
+
+Get-Item: Cannot find path 'Env:\NOSUCH' because it does not exist.
+cage> C:\Windows\System32\ping.exe
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+INFO: Could not find files for the given pattern(s).
+0
+INFO: Could not find files for the given pattern(s).
+1
+True
+False
+False
+up
+WARNING: TCP connect to (10.0.20.40 : 99) failed
+WARNING: Name resolution of nosuch failed
+cage> 
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  W32Time            Windows Time
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   1        0.000 'a'; Get-Volume; 'b'; $x = Get-Disk; "x is [$x]"; if (Get-Uptime) { 1 }; foreach ($i in 1..2) { Get-Culture; $i }; $?; Get-Foo; git status; ver
+   2        0.000 Get-NetTCPConnection; Get-NetTCPConnection -State Listen -LocalPort 445 | Select-Object LocalPort, State; Get-NetTCPConnection -LocalPort 99; (Get-NetTCPConnection).Count
+   3        0.000 Get-DnsClientServerAddress; Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.0.20.40; Get-DnsClientServerAddress -InterfaceAlias Ethernet | Select-Object -ExpandProperty ServerAddresses; Set-DnsClientServerAddress Ethernet -ServerAddresses 1.2.3; ipconfig /all
+   4        0.000 $env:A_B = 1; Get-ChildItem Env:; dir env:A*; (Get-Item Env:A_B).Value; Test-Path Env:A_B; Remove-Item Env:A_B; Test-Path Env:A_B; Get-Item Env:NOSUCH; Get-ChildItem Env: | Where-Object Name -like 'COMP*' | Select-Object Name, Value
+   5        0.000 where.exe ping powershell git; $LASTEXITCODE; where.exe git; $LASTEXITCODE; Test-NetConnection web -Port 22 -InformationLevel Quiet; Test-NetConnection web -Port 99 -InformationLevel Quiet; Test-NetConnection nosuch -InformationLevel Quiet; if (Test-NetConnection web -InformationLevel Quiet) { 'up' }
+
+cage> 
+cage> v is []
+
+Path
+----
+C:\Users\user
+
+
+  Id     Duration CommandLine
+  --     -------- -----------
+   6        0.000 $v = 5; function f { 7 }; Set-Service W32Time -StartupType Automatic; Get-Service W32Time; cd C:\; Get-History
+   7        0.000 Restart-Computer
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  W32Time            Windows Time
+
+The term 'f' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+cage> 
