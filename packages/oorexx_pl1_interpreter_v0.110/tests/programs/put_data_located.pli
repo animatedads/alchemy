@@ -1,0 +1,7 @@
+ /*# expect: REFUSE PUT */
+ C: PROC OPTIONS(MAIN);
+ DCL A FIXED BIN(15) BASED(P), (P, Q) PTR;
+ ALLOCATE A; A = 1; Q = P;
+ PUT DATA(A);
+ PUT DATA(Q->A);
+ END C;

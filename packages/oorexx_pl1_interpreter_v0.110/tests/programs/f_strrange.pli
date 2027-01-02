@@ -1,0 +1,5 @@
+ /*# expect: REFUSE STRING_RANGE */
+ T: PROC OPTIONS(MAIN);
+   DCL S CHAR(5) INIT('ABCDE');
+   PUT LIST(SUBSTR(S, 4, 5));
+ END T;

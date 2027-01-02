@@ -1,0 +1,25 @@
+ /*# expect: REFUSE NULL_POINTER */
+ C: PROCEDURE OPTIONS(MAIN);
+   DCL A CHAR(8) INIT('ABCDEFGH');
+   DCL B CHAR(4) BASED(P);
+   DCL D CHAR(3) DEFINED A POSITION(3);
+   DCL N FIXED BIN(15) INIT(5);
+   DCL X CHAR(2) BASED(Q);
+   DCL (P, Q) POINTER;
+   P = ADDR(A);
+   PUT SKIP LIST(B);                    /* ABCD */
+   B = 'wxyz';
+   PUT SKIP LIST(A);                    /* wxyzEFGH */
+   PUT SKIP LIST(D);                    /* yzE */
+   D = '123';
+   PUT SKIP LIST(A, B);                 /* wx123FGH wx12 */
+   Q = ADDR(N);
+   PUT SKIP LIST(UNSPEC(N));            /* 0000000000000101 */
+   UNSPEC(N) = '0000000100000000'B;
+   PUT SKIP LIST(N);                    /* 256 */
+   PUT SKIP LIST(UNSPEC(X));            /* 0000000100000000 */
+   IF P = NULL THEN PUT SKIP LIST('NULL'); ELSE PUT SKIP LIST('SET');  /* SET */
+   P = NULL;
+   IF P = NULL THEN PUT SKIP LIST('NULL'); ELSE PUT SKIP LIST('SET');  /* NULL */
+   PUT SKIP LIST(B);                    /* refused: NULL pointer */
+ END C;

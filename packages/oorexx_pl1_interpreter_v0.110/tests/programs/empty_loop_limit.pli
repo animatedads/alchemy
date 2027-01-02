@@ -1,0 +1,4 @@
+/*# expect: REFUSE STEP_LIMIT */
+/*# steps: 1000 */
+/* a loop with nothing in it runs no statement; its turns count, so that the limit ends it: up to v0.101 it never did */
+ M: PROC OPTIONS(MAIN); DO WHILE('1'B); END; END M;

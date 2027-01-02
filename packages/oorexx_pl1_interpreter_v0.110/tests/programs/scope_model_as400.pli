@@ -1,0 +1,134 @@
+/*# flavour: as400 */
+ /*# flavour: as400 */
+ M: PROC OPTIONS(MAIN);
+ DCL Z FIXED BIN(31) ;
+ Z = 7;
+
+ DCL 1 Y, 2 V FIXED BIN(31) ;
+ Y.V = 14;
+
+ V = Z + 5;
+ PUT SKIP EDIT(V, Z)(2 F(9));
+ Z = V + 3;
+ BEGIN;
+ DCL 1 X, 2 Z FIXED BIN(31) , 2 Y FIXED BIN(31) ;
+ X.Z = 98;
+ X.Y = 105;
+
+ DCL 1 S2, 2 Z, 3 V FIXED BIN(31) ;
+ S2.Z.V = 112;
+
+ DCL Z FIXED BIN(31) ;
+ Z = 119;
+
+ PUT SKIP EDIT(X.Y, Z)(2 F(9));
+ Y = X.Z + 2;
+ Z = Z + 2;
+ S2.Z.V = Y + 5;
+ CALL P4(Y, V);
+ BEGIN;
+ DCL 1 S2, 2 V FIXED BIN(31) , 2 X FIXED BIN(31) ;
+ S2.V = 154;
+ S2.X = 161;
+
+ DCL 1 W, 2 V, 3 W FIXED BIN(31) , 3 X FIXED BIN(31) ;
+ W.V.W = 168;
+ W.V.X = 175;
+
+ W.V.W = W.V.X + 2;
+ PUT SKIP EDIT(Z, Y)(2 F(9));
+ PUT SKIP EDIT(W.V.W, Z, S2.V)(3 F(9));
+ PUT SKIP EDIT(Z, Y, S2.V, W.V.X)(4 F(9));
+ BEGIN;
+ DCL X FIXED BIN(31) ;
+ X = 182;
+
+ DCL Z FIXED BIN(31) ;
+ Z = 189;
+
+ DCL W FIXED BIN(31) INIT(196) STATIC;
+ PUT SKIP EDIT(Y, Z, W, X)(4 F(9));
+ PUT SKIP EDIT(X, W)(2 F(9));
+ END;
+ END;
+ P4: PROC(X, V);
+ DCL W FIXED BIN(31) ;
+ W = 126;
+
+ DCL Z FIXED BIN(31) INIT(133) STATIC;
+ DCL X FIXED BIN(31);
+ DCL V FIXED BIN(31);
+ CALL P5(X);
+ CALL P5(V);
+ PUT SKIP EDIT(Y)(1 F(9));
+ CALL P5(Y);
+ P5: PROC(W);
+ DCL 1 S1, 2 Y FIXED BIN(31) ;
+ S1.Y = 140;
+
+ DCL Y FIXED BIN(31) ;
+ Y = 147;
+
+ DCL W FIXED BIN(31);
+ PUT SKIP EDIT(S1.Y, Y, V, X)(4 F(9));
+ END P5;
+ END P4;
+ END;
+ CALL P1(Y.V, Y.V);
+ P1: PROC(V, Z);
+ DCL 1 S2, 2 X, 3 Z FIXED BIN(31) , 2 Y FIXED BIN(31) ;
+ S2.X.Z = 21;
+ S2.Y = 28;
+
+ DCL W FIXED BIN(31) ;
+ W = 35;
+
+ DCL X FIXED BIN(31) ;
+ X = 42;
+
+ DCL V FIXED BIN(31);
+ DCL Z FIXED BIN(31);
+ CALL P2(X);
+ PUT SKIP EDIT(V, Y)(2 F(9));
+ PUT SKIP EDIT(W, S2.Y, X, V)(4 F(9));
+ CALL P2(S2.Y);
+ CALL P2(S2.X.Z);
+ P2: PROC(Y);
+ DCL X FIXED BIN(31) ;
+ X = 49;
+
+ DCL W FIXED BIN(31) ;
+ W = 56;
+
+ DCL 1 S2, 2 Z FIXED BIN(31) , 2 Y FIXED BIN(31) ;
+ S2.Z = 63;
+ S2.Y = 70;
+
+ DCL Y FIXED BIN(31);
+ CALL P3(S2.Z, S2.Y);
+ PUT SKIP EDIT(Z, S2.Z, X, W)(4 F(9));
+ CALL P3(Z, Y);
+ BEGIN;
+ DCL V FIXED BIN(31) INIT(77) STATIC;
+ Z = X + 2;
+ PUT SKIP EDIT(Z, V, W)(3 F(9));
+ PUT SKIP EDIT(Y)(1 F(9));
+ END;
+ CALL P3(Z, V);
+ P3: PROC(W, Y);
+ DCL V FIXED BIN(31) ;
+ V = 84;
+
+ DCL X FIXED BIN(31) ;
+ X = 91;
+
+ DCL W FIXED BIN(31);
+ DCL Y FIXED BIN(31);
+ PUT SKIP EDIT(W)(1 F(9));
+ PUT SKIP EDIT(Z)(1 F(9));
+ Y = Z + 2;
+ W = Z + 2;
+ END P3;
+ END P2;
+ END P1;
+ END M;

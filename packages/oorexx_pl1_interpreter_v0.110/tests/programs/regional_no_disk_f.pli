@@ -1,0 +1,5 @@
+/*# flavour: f */
+/*# expect: REFUSE FILE */
+/*# says: --regional */
+/* where a record of REGIONAL(3) lands depends on the disk, and nobody has said how it is: not guessed */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD KEYED ENV(F(8) REGIONAL(3)), R CHAR(8) INIT('A'); OPEN FILE(F) DIRECT OUTPUT; WRITE FILE(F) FROM(R) KEYFROM('A      1'); END M;
