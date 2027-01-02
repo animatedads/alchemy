@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "asm.x86flags",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev100",
+ "title": "x86-64: PUSHFQ, POPFQ, LAHF, SAHF",
+ "section": "architecture",
+ "summary": "Since 0.1-dev83. Code: Claude (Sonnet 5.6). Source: Intel SDM volume 2; compared with a real processor.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The four instructions that carry the flags to and from the stack and AH. RFLAGS is as a user program sees it; IF is set.",
+  "Refused by name: POPFQ setting TF, NT, AC or ID; POPFQ of memory nothing wrote. PUSHF and POPF are the 16-bit names."
+ ],
+ "procedure": [
+  "Write PUSHFQ and POPFQ in 64-bit code."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/X86_64.cls",
+   "sha256": "990128238fe96852111750f1894cc5e2fc45b6e5195c515798711af4ecd1bfa3",
+   "claim": "op_pushfq, op_popfq, op_lahf, op_sahf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/tests/test_x86_flags.rex",
+   "sha256": "285d9f96ae130d9983db142ab9921ad5d9c0af9c1b5f91c0a9ead255b1483b5f",
+   "claim": "64 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

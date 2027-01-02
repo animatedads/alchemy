@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.rpg100",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev100",
+ "title": "RPG: enumerations, assertions, numbers from characters",
+ "section": "architecture",
+ "summary": "Since 0.1-dev100. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The free form knows which field is like an enumeration (likeEnum in IbmRpgFree.cls) and checks every assignment to it before the statement is translated.",
+  "edge finds the highest or lowest constant; characters are compared as EBCDIC.",
+  "xCharNumber turns characters into a number; EXPROPTS changes what it takes.",
+  "An exception of a CPF message puts its identifier into .E.ID, and ON-EXCP compares 7, 5 or 3 characters of it."
+ ],
+ "procedure": [
+  "*HIVAL into an unsigned or an 8-byte integer was wrong in dev92 to dev98.",
+  "Assertions inside of MONITOR are refused."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/IbmRpgFree.cls",
+   "sha256": "dcbe7627d354626f645ed250a2c1e7c436a443d28cf3f18607bc19c8494d07a5",
+   "claim": "likeEnum"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/IbmRpg.cls",
+   "sha256": "55d3a90f6b57a23c84bef0331cb9a06a88beac1d7bc8358708faf2b5c08162e3",
+   "claim": "assertion"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/IbmRpg.cls",
+   "sha256": "55d3a90f6b57a23c84bef0331cb9a06a88beac1d7bc8358708faf2b5c08162e3",
+   "claim": "xCharNumber"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/IbmRpg.cls",
+   "sha256": "55d3a90f6b57a23c84bef0331cb9a06a88beac1d7bc8358708faf2b5c08162e3",
+   "claim": "xCharOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/tests/test_rpg_dev100.rex",
+   "sha256": "74fa7a9a0267999e46bf429dd5d6905eaff7c61c297adeb7f463222422ea81c9",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
