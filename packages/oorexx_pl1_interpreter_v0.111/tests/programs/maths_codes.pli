@@ -1,0 +1,18 @@
+/*# flavour: zos */
+ /* an argument outside the function raises ERROR; the code tells short, long and extended */
+ M: PROC OPTIONS(MAIN);
+ DCL S FLOAT DEC(6) INIT(-1), L FLOAT DEC(16) INIT(-1), E FLOAT DEC(33) INIT(-1), N FIXED BIN(15), X FLOAT DEC(33);
+ ON ERROR BEGIN; PUT SKIP LIST(N, ONCODE()); GOTO AGAIN; END;
+ N = 0;
+ AGAIN: N = N + 1;
+ SELECT (N);
+   WHEN (1) X = SQRT(S);    WHEN (2) X = SQRT(L);    WHEN (3) X = SQRT(E);
+   WHEN (4) X = LOG(S);     WHEN (5) X = LOG(L);     WHEN (6) X = LOG(E);
+   WHEN (7) X = ASIN(2*S);  WHEN (8) X = ACOS(2*L);
+   WHEN (9) X = ATANH(S);   WHEN (10) X = ATANH(L);
+   WHEN (11) X = ATAN(0*S, 0*S);  WHEN (12) X = ATAND(0*L, 0*L);
+   OTHERWISE GOTO DONE;
+ END;
+ PUT SKIP LIST(N, 'NO ERROR');
+ DONE: PUT SKIP LIST('DONE');
+ END M;

@@ -1,0 +1,19 @@
+/*# note: DANGLING_ELSE */
+/*# note: YEAR_OF_TWO_DIGITS */
+/* An ELSE under the outer IF that belongs to the inner one, and DATE with  */
+/* its year of two digits in a comparison: both are legal and seldom meant  */
+T: PROC OPTIONS(MAIN);
+  DCL (A, B) FIXED BIN(15) INIT(1), LAST CHAR(6) INIT('991231');
+  IF A = 2 THEN
+    IF B = 1 THEN PUT SKIP LIST('BOTH');
+  ELSE PUT SKIP LIST('A IS NOT 2?');
+  PUT SKIP LIST('NOTHING WAS SAID FOR A = 2');
+  IF A = 1 THEN
+    IF B = 2 THEN PUT SKIP LIST('NO');
+    ELSE PUT SKIP LIST('THIS LAYOUT IS HONEST');
+  IF A = 1 THEN
+    IF B = 2 THEN PUT SKIP LIST('NO');
+    ELSE;
+  ELSE PUT SKIP LIST('AND THIS ONE TOO');
+  IF LAST > DATE() THEN PUT SKIP LIST('1999 COMES AFTER TODAY');
+END T;

@@ -1,0 +1,5 @@
+/* compound assignments with several targets: the source is worked out once; ^= and <> are exclusive-or */
+ M: PROC OPTIONS(MAIN); DCL (A, B) FIXED BIN(31) INIT(7), C FIXED BIN(31) INIT(1), X BIT(4) INIT('1100'B), Z(3) FIXED INIT(1,2,3), N FIXED BIN(31) INIT(0);
+ A, B += 2; PUT LIST(A, B); C, C += C; PUT LIST(C); X ^= '1010'B; PUT LIST(X); X <> '0001'B; PUT LIST(X);
+ Z(F()), A -= F(); PUT SKIP LIST(Z(1), Z(2), A, N); IF X ^= '0'B THEN PUT LIST('IF');
+ F: PROC RETURNS(FIXED BIN(31)); N = N + 1; RETURN(N); END; END M;

@@ -1,0 +1,24 @@
+ /*# expect: REFUSE USE_AFTER_FREE */
+ A: PROCEDURE OPTIONS(MAIN);
+   DCL 1 NODE BASED(P), 2 VAL FIXED BIN(31), 2 NEXT POINTER;
+   DCL (HEAD, P, Q) POINTER, I FIXED BIN(31);
+   HEAD = NULL;
+   DO I = 1 TO 4;                       /* push 1,2,3,4: list reads 4 3 2 1 */
+     ALLOCATE NODE SET(Q);
+     Q->VAL = I * 10;
+     Q->NEXT = HEAD;
+     HEAD = Q;
+   END;
+   DO P = HEAD REPEAT P->NEXT WHILE(P ^= NULL);
+     PUT SKIP LIST(VAL);                /* 40 30 20 10 */
+   END;
+   /* unlink the node holding 30 */
+   P = HEAD;
+   Q = P->NEXT;
+   P->NEXT = Q->NEXT;
+   FREE Q->NODE;
+   DO P = HEAD REPEAT P->NEXT WHILE(P ^= NULL);
+     PUT SKIP LIST(VAL);                /* 40 20 10 */
+   END;
+   PUT SKIP LIST(Q->VAL);               /* freed: refused */
+ END A;

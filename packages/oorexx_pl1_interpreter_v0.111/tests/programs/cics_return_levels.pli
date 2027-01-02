@@ -1,0 +1,5 @@
+/*# cics: cics_return_levels.cics */
+/*# program: PROGB=cics_progs.pl1 */
+/* IBM: RETURN with TRANSID is allowed at every link level; COMMAREA only at the highest, else INVREQ with RESP2 2 (16, 2) */
+ A: PROC OPTIONS(MAIN); DCL H CHAR(1) INIT('A'), OUT CHAR(30); EXEC CICS LINK PROGRAM('PROGB') COMMAREA(H) LENGTH(1);
+ OUT = 'BACK IN A WITH ' || H; EXEC CICS SEND TEXT FROM(OUT); EXEC CICS RETURN; END A;

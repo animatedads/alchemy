@@ -1,0 +1,9 @@
+/*# flavour: as400 */
+ /* The range is that of the normal values, 2**-1022 and 2**-126 (p. 12-14)    */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, F FLOAT DEC(16), G FLOAT DEC(6);
+ F = 1E-154; G = 1E-18; F = F * F; G = G * G;
+ PUT EDIT(F, G)(E(14,3), E(14,3));
+ F = 1E-160; G = 1E-20; F = F * F; G = G * G;
+ PUT SKIP EDIT(F, G)(E(14,3), E(14,3));
+ END M;

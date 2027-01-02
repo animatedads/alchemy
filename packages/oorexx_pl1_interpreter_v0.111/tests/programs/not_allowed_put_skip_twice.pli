@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* PUT SKIP twice: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ PUT SKIP SKIP LIST(1);
+ END M;

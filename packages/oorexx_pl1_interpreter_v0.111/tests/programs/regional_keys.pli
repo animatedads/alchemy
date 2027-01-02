@@ -1,0 +1,15 @@
+/*# flavour: f */
+/* keys of regions: more than two digits, a blank that ends the number, all blanks, one above the largest region there can be */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD KEYED ENV(F(4) REGIONAL(1)), R CHAR(4), N FIXED BIN(31) INIT(0), K CHAR(8), DONE BIT(1) INIT('0'B);
+ ON KEY(F) PUT SKIP LIST('KEY', ONCODE, '<' || ONKEY || '>'); ON ENDFILE(F) DONE = '1'B;
+ OPEN FILE(F) DIRECT OUTPUT;
+ R = 'high'; WRITE FILE(F) FROM(R) KEYFROM('150');
+ R = 'one'; WRITE FILE(F) FROM(R) KEYFROM('1 2');
+ R = 'zero'; WRITE FILE(F) FROM(R) KEYFROM(' ');
+ WRITE FILE(F) FROM(R) KEYFROM('16777216');
+ CLOSE FILE(F); OPEN FILE(F) SEQUENTIAL INPUT;
+ READ FILE(F) INTO(R) KEYTO(K);
+ DO WHILE(^DONE); N = N + 1; IF UNSPEC(SUBSTR(R, 1, 1)) ^= (8)'1'B THEN PUT SKIP LIST(K, R); READ FILE(F) INTO(R) KEYTO(K); END;
+ PUT SKIP LIST(N);
+ END M;
