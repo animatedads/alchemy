@@ -1,0 +1,67 @@
+{
+ "kind": "article",
+ "id": "as4.pase",
+ "sphere": "as400-platform",
+ "version": "0.1-dev90",
+ "title": "PASE for i and the integrated file system: three components joined",
+ "section": "architecture",
+ "summary": "PASE is the virtual AIX machine of oorexx_steel_cage_machines (system PaseForI, Korn shell dialect ksh) inside a job of AlchemyOS4. Its file system is the integrated file system. /QSYS.LIB is a view of the libraries. A program for the processor is an ELF file that runs on the ppc64 chip of oorexx_asm_machine, whose system calls for files go through a door into the same file system.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; the join with the stream files Claude (Opus 5.6); 2026-12-29)",
+ "invariants": [
+  "The platform loads As400Pase.cls at the first use of PASE only; where the two packages are absent a PASE command answers ALC0395 and nothing else changes",
+  "world~programs is the program door: a name with a slash is a file; a script runs in the shell of its first line; As400PaseDoor adds the command system and answers binary with the chip",
+  "A program of IBM's PASE is XCOFF for AIX; here it is ELF for Power (64-bit, big-endian, ELF V2) with Linux system calls. XCOFF is refused by name",
+  "/QSYS.LIB is mounted before each entry and read back after it: only members of source files are bytes; writes are done with the authority of the job's user",
+  "system 'CL' runs job~perform in the same job; PASE cannot be entered again from inside (ALC0396)",
+  "A failed system call sets SO of CR0 and leaves the error number in R3; what went through the door is not taken back by stepping back",
+  "IBM AIX 7.3 Commands Reference (ksh, lssrc, startsrc, stopsrc, oslevel, uname, lslpp) and IBM i 7.5 documentation of PASE for i for the rules; no AIX and no IBM i were at hand, nothing was compared",
+  "The stream files are those of As400Ifs (as4.ifs), on disk. As400Pase~bring puts them into the machine before each entry, ~take writes back what changed, with the authority of the user. FOLDER/ifs.txt holds links only",
+  "What a user may not read is not there for him; a change that is not allowed is taken back and a line says so",
+  "The dialect ksh is the POSIX part of the existing shell with named differences; it is not a full ksh88",
+  "Awake since v0.1-dev43: oorexx_steel_cage_machines v0.1-dev5 (ShellAix.cls) and oorexx_asm_machine (the door for files) are in integration.json. Without them a command of PASE answers ALC0395 and nothing else changes",
+  "Since v0.1-dev45 a CL command inside of PASE finds what the shell has written so far, and the shell finds what the command made (As400Pase~handOver and ~takeBack). Before, only at the end of the session",
+  "Floating point runs when oorexx_asm_machine has the patch of 29 December 2026 for it: 89 checks then, 84 without",
+  "Since v0.1-dev48 the door has stat, readdir, getcwd, chdir, access, mkdir, rmdir, rename and readlink for a C program (Claude (Fable 5.2)); they need an oorexx_asm_machine with the patch for directories, after v0.1-dev59. Nothing is made, renamed or removed in /QSYS.LIB this way, also not through a link",
+  "An oorexx_asm_machine after v0.1-dev57 gets the user, the number of the job, the time and random bytes from the door; before, every program was user 1000 on 21 June 1988 with the same random bytes",
+  "Each call of QP2SHELL is a new shell since v0.1-dev49: variables, options and status do not stay, the directory of the user does. Before, they stayed, also for another user",
+  "The time of a file is that of the disk since v0.1-dev49; ls -l of the shell still says December 21",
+  "Only the owner of a file, or who has *ALLOBJ, changes its rights: in the shell and in a C program",
+  "chmod, truncate, dup, pread, symlink and uname for a C program: Claude (Fable 5.2); they need an oorexx_asm_machine with the patch for everyday calls, after v0.1-dev59",
+  "Lua 5.4.7, a program that was not written for us, runs since v0.1-dev50 with oorexx_asm_machine v0.1-dev67: ELF for Power, 64 bits, big-endian, ABI V2, static, with musl. tests/witness/pase_lua.sh builds it",
+  "There are no libraries of AIX: a program is compiled against musl. XCOFF is refused by name",
+  "longjmp works; setjmp of musl needs the vector registers of the chip left out, as pase_lua.sh does",
+  "About 6,000 instructions in a second: print(6*7) in Lua takes half a minute",
+  "Random bytes for a program come from /dev/urandom of the host: read as a stream, and where the build of ooRexx reads nothing from a device that way, by the tool od (v0.1-dev52). v0.1-dev48 to v0.1-dev51 failed one check in Autobuild for that reason and are not on main"
+ ],
+ "procedure": [
+  "CALL QP2SHELL PARM('/QOpenSys/usr/bin/sh' '-c' 'command')",
+  "Check: rexx tests/test_pase.rex, 95 checks with oorexx_asm_machine v0.1-dev67, which the package names since v0.1-dev56 (90 with v0.1-dev59)",
+  "The door alone: rexx tests/test_pasefiles.rex, 101 checks"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/src/As400Pase.cls",
+   "sha256": "4330b67a199342c2e918a4f405e93b6c5211a01a1fa7e3bc41cb7235098b6b0e",
+   "claim": "the join of machine, chip, libraries and stream files"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/tests/test_pase.rex",
+   "sha256": "9c87eea344610f3262a86fbc4c4c4a2af9c788b189327e74a4665ba33570e702",
+   "claim": "84 checks, on the published packages"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/tests/test_pasefiles.rex",
+   "sha256": "663217d02906a70d53e824daa77cdc33c4296b6d179e192a7e3718c7d7e041ea",
+   "claim": "101 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/tests/witness/pase_lua.sh",
+   "sha256": "f00f95154884b8f0d5592a0e6c87ec8686498d14d97f1add863f62229f7091a2",
+   "claim": "builds Lua for PASE"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

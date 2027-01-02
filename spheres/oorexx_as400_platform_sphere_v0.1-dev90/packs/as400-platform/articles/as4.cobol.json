@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "as4.cobol",
+ "sphere": "as400-platform",
+ "version": "0.1-dev90",
+ "title": "COBOL/400: CRTCBLPGM, files, COPY and EXEC CICS",
+ "section": "architecture",
+ "summary": "COBOL/400 programs compile and run on the platform. The compiler is the translator IbmCobol.cls of oorexx_asm_machine (since v0.1-dev49): COBOL to Machine Interface. The platform adds CRTCBLPGM and CRTCICSCBL, files of the database, COPY of members, and EXEC CICS ... END-EXEC as IBM writes it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-29)",
+ "invariants": [
+  "A COBOL program is an As400Program of language ibm-cobol, attribute CBL; CRTCBLPGM compiles a member of QLBLSRC",
+  "SELECT ... ASSIGN TO DATABASE-NAME names the file; as400FilesOf reads the mode from OPEN (INPUT reads, I-O and OUTPUT write); the emulator keeps the file's block as MI object .F.NAME",
+  "As400CicsTranslator does COPY and EXEC CICS before the emulator sees the source: the emulator refuses both by name",
+  "EXEC CICS in COBOL becomes CALL '@stand-in' USING ...; types of the arguments come from CobolTranslator~layout; the stand-ins are those of CL and RPG",
+  "EIB fields are items of an inserted 01 DFHEIBLK; 77 DFHGO is the switch of LINK and XCTL; DFHCOMMAREA in LINKAGE gets USING",
+  "A CALL by command and each CICS task begin with the storage as the program was made (job~forget)",
+  "CRTCICSMAP with LANG=COBOL writes the symbolic map to QLBLSRC as IBM makes it: 01 <map>I with nameL, nameF, nameA and nameI for each field, and 01 <map>O REDEFINES <map>I with nameO (since v0.1-dev56; level 01 REDEFINES is in oorexx_asm_machine from v0.1-dev67). Until v0.1-dev55 it was one record <map>I with both names. A symbolic map made before must be made again",
+  "IBM COBOL/400 reference and CICS/400 Application Programming Guide for the rules; no program was compared with IBM's compiler or with a real CICS/400",
+  "Not here: ILE COBOL, System/36 COBOL, display and printer files in COBOL, SORT, MERGE, Report Writer, EXEC SQL, COPY REPLACING, HANDLE CONDITION, CANCEL",
+  "Witness: 191 cases of the translator also run with GnuCOBOL 3.1.2 -std=ibm: 144 the same, 11 differ (README, COBOL/400). Files, calls and CICS were not compared",
+  "A record that another job holds: As400Run~markHeld sets DBn.HELD before each run; COBOL with FILE STATUS gets 9D, RPG status 1218"
+ ],
+ "procedure": [
+  "CRTSRCPF QLBLSRC, CRTCBLPGM PGM(X), CALL X; with EXEC CICS: CRTCICSCBL",
+  "A new rule of the language belongs to IbmCobol.cls in oorexx_asm_machine (lane rexxmas-asm); files, COPY and CICS belong here, with a check in tests/test_cobol.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/src/As400CicsText.cls",
+   "sha256": "6e05651ceb2860d734fd76ee59dbb4d15f2e3b2ea956d6764932fed0380d4c51",
+   "claim": "COPY and EXEC CICS of COBOL"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev90/tests/test_cobol.rex",
+   "sha256": "3fc72693a4d953ca059770529ad0d0fb6c4b02674cb34c524a180f9b34a748d8",
+   "claim": "75 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 80 SQL service, 61 host server, 194 System/36, 270 cluster, 60 split-brain, 240 CICS, 43 modules, 140 PL/I, 75 COBOL, 74 stream file, 31 character, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 120 FTP, 71 MQ, 105 lock, 52 commander, 122 journal, 607 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
