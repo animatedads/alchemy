@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "asm.rpg104",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev105",
+ "title": "RPG: what real programs ask for",
+ "section": "architecture",
+ "summary": "Since 0.1-dev104. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A copy member of the other form has a mark in front of each line, X'01' for free and X'02' for columns; the reader of the free form and the binder go by it.",
+  "safely keeps the refusal of a prototype, and statement says it at the first statement that has the name.",
+  "inOrder puts a structure that LIKEDS names, and a constant with a literal, in front of the definition that wants it. Every line keeps its number.",
+  "Large fields of a procedure that never calls itself stand outside of the piece that one call owns. %ADDR of a field of such a procedure is allowed; reaches says at the end whether the procedure calls itself."
+ ],
+ "procedure": [
+  "A name of more than 14 characters in a place for names is refused and never cut."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpgFree.cls",
+   "sha256": "2b51ef6afe2e049d6c7e46c140f88f3ee980509661d7b57ff9ce6c553efb55b4",
+   "claim": "inOrder"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpgFree.cls",
+   "sha256": "2b51ef6afe2e049d6c7e46c140f88f3ee980509661d7b57ff9ce6c553efb55b4",
+   "claim": "safely"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "conditional"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "sortArray"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/test_rpg_dev104.rex",
+   "sha256": "049130d8db77a018faa9c6491be94840863dc0133b2d65dc9db95056b5e6cb6e",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

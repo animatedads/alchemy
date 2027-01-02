@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "asm.readpe",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev105",
+ "title": "RPG: READPE (REDPE in RPG III) reads the record before, if its key is the one asked for",
+ "section": "start",
+ "summary": "Since 0.1-dev61. Code: Claude (Fable 5.2). Source: IBM i 7.2, ILE RPG Reference, READPE (Read Prior Equal). The search argument of factor 1 (one field, a part of the key, or a list) is compared with the key of the record before. Equal: the record is read, and locked in a file for update. Another key, or the file at its beginning: the end is told (%EOF, or the indicator of 58 and 59, in ILE RPG 75 and 76), no record is read, and the place in the file stays. READPE(N) takes no lock. In free form: readpe key FILE; readpe (a : b) FILE; readpe(n) key FILE. FOR A HOST THAT ANSWERS MIFILEIO ITSELF: two operations more, READPE and READPEN, with the key in parameter 4 as READE has it; result 0 (read) or 1 (no record). NOT MODELLED: READPE without a search argument (IBM then compares with the key of the current record). Not checked against IBM's compiler.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "READPE after SETGT reads a part of a keyed file backwards",
+  "The record before has another key: the end is told, no record is read, the place stays",
+  "READPE(N) reads and does not lock",
+  "RPG III writes REDPE; ILE RPG refuses that name and takes READPE",
+  "MIFILEIO has the operations READPE and READPEN"
+ ],
+ "procedure": [
+  "rexx tests/test_readpe.rex",
+  "rexx tests/test_rpg.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmMi.cls",
+   "sha256": "9d7ea24bfa7d080f27e0f28f4f70795efa1621ad15dc6726c28d7662c51ecc6f",
+   "claim": "fileIo: READPE, READPEN"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "readFile: REDPE; unlocked"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpgFree.cls",
+   "sha256": "2b51ef6afe2e049d6c7e46c140f88f3ee980509661d7b57ff9ce6c553efb55b4",
+   "claim": "fileOperation: READPE"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/test_readpe.rex",
+   "sha256": "9a0e0abaadda5a72574da9569b304e9bb22d156cdac830f94d82d111d22f8c36",
+   "claim": "10 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/test_rpg.rex",
+   "sha256": "6e37d6bc472504187411b0f801f412505a55d7688a0257240c6cfad04283a8a8",
+   "claim": "REDPE in RPG III"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

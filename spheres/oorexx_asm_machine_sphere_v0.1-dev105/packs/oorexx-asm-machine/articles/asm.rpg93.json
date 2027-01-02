@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "asm.rpg93",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev105",
+ "title": "RPG: 63 digits, pointers to procedures, errors of files",
+ "section": "architecture",
+ "summary": "Since 0.1-dev93. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Intermediate results of an expression have up to 63 digits, as in IBM's table Precision of Intermediate Results. The machine allows that in a program with the statement DCL WIDE, which is this machine's own; every ILE RPG program has it.",
+  "What %CHAR, %EDITC, %EDITW, %LEN and %DECPOS show of an expression follows DECPREC: 30 digits, or 31 when a field has 31.",
+  "A pointer to a procedure is the place of one byte that stands for the procedure. A call by a pointer compares it with the procedures of the source that take these parameters.",
+  "INFSR names the subroutine for the errors of a file."
+ ],
+ "procedure": [
+  "An error of a file goes to *PSSR only when the file has INFSR(*PSSR). Before dev93 it always went there, in RPG III too. A program that relied on that needs INFSR(*PSSR).",
+  "An intermediate result of more than 63 digits is status 103. Before dev93 its first digits were lost in silence.",
+  "An expression with a field of more than 31 digits is shown only with CTL-OPT DECPREC(63)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "xArith"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "xShown"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "invokeBy"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "fileError"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/test_rpg_dev93.rex",
+   "sha256": "9c9d0a31be5085e9bc92161bc771eba8fa1bb19371247e248bb63c0a008fc47b",
+   "claim": "the tests"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/witness/precision.py",
+   "sha256": "42ea96f2616258984d39bc38186e72c3e26cbb6c13bfe585617f4adf82c60aa3",
+   "claim": "the second model"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
