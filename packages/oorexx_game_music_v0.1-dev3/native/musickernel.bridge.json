@@ -1,0 +1,809 @@
+{
+ "schema": "oorexx.foreign/0.14",
+ "library": {
+  "provider": "native",
+  "path": "./libmusickernel.so",
+  "threading": "thread-safe",
+  "affinity": "none"
+ },
+ "functions": {
+  "mk_version": {
+   "return": "i64",
+   "args": []
+  },
+  "mk_peek": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64"
+   ]
+  },
+  "mk_poke": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_noise": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "i64"
+   ]
+  },
+  "mk_ring": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_copy": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_resonate": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_highpass": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_lowpass": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_add": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "i64"
+   ]
+  },
+  "mk_add_dying": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_ramp": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_rise": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_letgo": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_loudest": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64"
+   ]
+  },
+  "mk_top": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64"
+   ]
+  },
+  "mk_string": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_tremolo": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_section": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_bow": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_brass": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_reed": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_uneven": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_flute": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_cone": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_pipe": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_tine": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_pulse": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_throat": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_skin": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_wires": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_two_ways": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_swell": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_grain": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_lag": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "i64",
+    "i64"
+   ]
+  },
+  "mk_press": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64"
+   ]
+  },
+  "mk_lay": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_mix": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_line": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_room": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_power": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64"
+   ]
+  },
+  "mk_bend": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_towav": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "inout"
+    }
+   ]
+  },
+  "mk_fromwav": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "i64",
+    {
+     "type": "pointer",
+     "direction": "inout"
+    }
+   ]
+  },
+  "mk_halve": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64"
+   ]
+  },
+  "mk_biquad": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_squeeze": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_env": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_warm": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_chorus": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "in"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64",
+    "f64",
+    "f64",
+    "f64",
+    "f64"
+   ]
+  },
+  "mk_width": {
+   "return": "void",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "f64"
+   ]
+  },
+  "mk_limit": {
+   "return": "f64",
+   "args": [
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    {
+     "type": "pointer",
+     "direction": "inout"
+    },
+    "i64",
+    "i64",
+    "f64",
+    "i64",
+    "f64"
+   ]
+  }
+ }
+}
