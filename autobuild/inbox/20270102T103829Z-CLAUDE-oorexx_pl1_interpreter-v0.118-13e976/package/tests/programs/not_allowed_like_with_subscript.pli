@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* LIKE with subscript: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 A(2), 2 B FIXED BIN(31) INIT((2)1), 1 C LIKE A(1); PUT LIST(C.B);
+ END M;
