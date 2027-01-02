@@ -1,0 +1,42 @@
+SCRIPT echo /fullname:"Bo Berg" x
+OUT 2f66756c6c6e616d653a426f20426572670a780a
+SCRIPT echo a"b c"d'e f'g
+OUT 6162206364652066670a
+SCRIPT $v='V W'; echo p:"$v $(1+1)"q z
+OUT 703a5620572032710a7a0a
+SCRIPT echo p:'$v x' y
+OUT 703a247620780a790a
+SCRIPT echo "a b"c
+OUT 6120620a630a
+SCRIPT echo 'a b'c
+OUT 6120620a630a
+SCRIPT echo a"b;c|d,e"f g
+OUT 61623b637c642c65660a670a
+SCRIPT echo x""y a"b""c"d
+OUT 78790a61622263640a
+SCRIPT echo a"`"q`""b
+OUT 61227122620a
+SCRIPT function f($p){"[$p]"}; f q:"1 2"; f -p:"3 4"; f /a:"x y","z w"
+OUT 5b713a3120325d0a5b3320345d0a5b2f613a782079207a20775d0a
+SCRIPT function g { $args.Count; $args }; g /a:"b c" -b:"d e" --c="f g"
+OUT 340a2f613a6220630a2d623a0a6420650a2d2d633d6620670a
+SCRIPT echo C:\"Program Files"\x
+OUT 433a5c50726f6772616d2046696c65735c780a
+SCRIPT echo k=`"v
+OUT 6b3d22760a
+SCRIPT echo 1"2"
+OUT 31320a
+SCRIPT echo ab'c''d'e
+OUT 6162632764650a
+SCRIPT echo it"s ok"
+OUT 697473206f6b0a
+SCRIPT 'a b' | ForEach-Object { echo "$_"x y"$_ z" }
+OUT 6120620a780a79612062207a0a
+SCRIPT if (1) { echo a"}"b }
+OUT 617d620a
+SCRIPT echo (1+1)"x y"
+OUT 320a7820790a
+SCRIPT echo /x:""
+OUT 2f783a0a
+SCRIPT $p='C:\Program Files'; echo /d:$p\x /e:"$p\y"
+OUT 2f643a433a5c50726f6772616d2046696c65735c780a2f653a433a5c50726f6772616d2046696c65735c790a

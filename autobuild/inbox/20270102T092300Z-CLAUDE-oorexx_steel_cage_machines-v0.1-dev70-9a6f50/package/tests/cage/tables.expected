@@ -1,0 +1,94 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> [1] 4243
+cage> 0 upgraded, 8 newly installed, 0 to remove and 0 not upgraded.
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain FORWARD (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+bash: iptables: command not found
+iptables v1.8.9 (nf_tables): Could not fetch rule set generation id: Permission denied (you must be root)
+cage> Chain INPUT (policy ACCEPT)
+num  target     prot opt source               destination         
+1    DROP       tcp  --  10.0.10.41           anywhere             tcp dpt:8080
+2    REJECT     tcp  --  anywhere             anywhere             tcp dpt:http reject-with icmp-port-unreachable
+
+Chain FORWARD (policy ACCEPT)
+num  target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+num  target     prot opt source               destination         
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+DROP       tcp  --  10.0.10.41           0.0.0.0/0            tcp dpt:8080
+REJECT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:80 reject-with icmp-port-unreachable
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-A INPUT -s 10.0.10.41/32 -p tcp -m tcp --dport 8080 -j DROP
+-A INPUT -p tcp -m tcp --dport 80 -j REJECT --reject-with icmp-port-unreachable
+cage> 28
+nc: connect to web (10.0.20.40) port 80 (tcp) failed: Connection refused
+cage> hi
+cage> 28
+PING dev (10.0.10.41) 56(84) bytes of data.
+
+--- dev ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss
+hi
+ssh: connect to host dev port 22: Connection timed out
+cage> PING web (10.0.20.40) 56(84) bytes of data.
+
+--- web ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss
+cage> Chain INPUT (policy DROP)
+target     prot opt source               destination         
+ACCEPT     all  --  anywhere             anywhere             
+ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ESTABLISHED
+ACCEPT     tcp  --  anywhere             anywhere             multiport dports ssh,8080
+ACCEPT     icmp --  anywhere             anywhere             icmp echo-request
+
+Chain FORWARD (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+PING dev (10.0.10.41) 56(84) bytes of data.
+64 bytes from 10.0.10.41: icmp_seq=1 ttl=64 time=0.1 ms
+--- dev ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss
+7
+-P INPUT DROP
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -p tcp -m multiport --dports 22,8080 -j ACCEPT
+-A INPUT -p icmp -m icmp --icmp-type 8 -j ACCEPT
+cage> PING web (10.0.20.40) 56(84) bytes of data.
+64 bytes from 10.0.20.40: icmp_seq=1 ttl=64 time=0.1 ms
+--- web ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss
+hi
+Connection to web (10.0.20.40) 22 port [tcp/ssh] succeeded!
+cage> 0
+iptables: Index of deletion too big.
+iptables: Bad rule (does a matching rule exist in that chain?).
+iptables: No chain/target/match by that name.
+iptables v1.8.9 (nf_tables): unknown option "--dport"
+Try `iptables -h' or 'iptables --help' for more information.
+virtual shell: iptables -j LOG is not modelled; nothing was done
+cage> WEB is off.
+cage> WEB is on.
+cage> -P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+cage> tcp   LISTEN 0      128          0.0.0.0:9100       0.0.0.0:*
+Dec 21 12:00:00 web systemd[640]: app.service: Failed at step EXEC spawning /usr/bin/python3: No such file or directory
+Dec 21 12:00:00 web systemd[1]: app.service: Main process exited, code=exited, status=203/EXEC
+Dec 21 12:00:00 web systemd[1]: app.service: Failed with result 'exit-code'.
+cage> 

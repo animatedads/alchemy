@@ -1,0 +1,249 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> 
+Name               Enabled Description
+----               ------- -----------
+Administrator      False   Built-in account for administering the computer/domain
+DefaultAccount     False   A user account managed by the system.
+Guest              False   Built-in account for guest access to the computer/domain
+user               True    
+WDAGUtilityAccount False   A user account managed and used by the system for Windows Defender Application Guard scenar…
+
+cage> 
+Name Enabled Description
+---- ------- -----------
+ann  True    Till 4
+
+cage> 
+ObjectClass Name             PrincipalSource
+----------- ----             ---------------
+User        PC\Administrator Local
+User        PC\user          Local
+
+cage> 
+Name             ObjectClass
+----             -----------
+PC\Administrator User
+PC\ann           User
+PC\user          User
+
+cage> Add-LocalGroupMember: PC\ann is already a member of group Administrators.
+Add-LocalGroupMember: Principal nobody was not found.
+Add-LocalGroupMember: Group Nogroup was not found.
+cage> 
+Name        : ann
+FullName    : Ann Smith
+Enabled     : True
+Description : Till 4
+SID         : [not modelled]
+
+cage> False
+user
+cage> New-LocalUser: User ann already exists.
+Get-LocalUser: User nobody was not found.
+cage> 
+User accounts for \\PC
+
+-------------------------------------------------------------------------------
+Administrator            ann                      DefaultAccount           
+Guest                    user                     WDAGUtilityAccount       
+The command completed successfully.
+
+cage> User name                    ann
+Full Name                    Ann Smith
+Comment                      Till 4
+User's comment
+Country/region code          000 (System Default)
+Account active               No
+Account expires              Never
+
+Password last set            [not modelled]
+Password expires             [not modelled]
+Password changeable          [not modelled]
+Password required            [not modelled]
+User may change password     [not modelled]
+
+Workstations allowed         All
+Logon script
+User profile
+Home directory
+Last logon                   [not modelled]
+
+Logon hours allowed          All
+
+Local Group Memberships      *Administrators      
+Global Group memberships     *None
+The command completed successfully.
+
+cage> The command completed successfully.
+
+0
+cage> 2
+The account already exists.
+
+More help is available by typing NET HELPMSG 2224.
+
+cage> The user name could not be found.
+
+More help is available by typing NET HELPMSG 2221.
+
+System error 1376 has occurred.
+
+The specified local group does not exist.
+
+cage> The command completed successfully.
+
+The command completed successfully.
+
+Alias name     Tills
+Comment        
+
+Members
+
+-------------------------------------------------------------------------------
+ann
+bob
+The command completed successfully.
+
+System error 1378 has occurred.
+
+The specified account name is already a member of the group.
+
+cage> The command completed successfully.
+
+
+ObjectClass Name   PrincipalSource
+----------- ----   ---------------
+User        PC\bob Local
+Alias name     Tills
+Comment        
+
+Members
+
+-------------------------------------------------------------------------------
+bobby
+The command completed successfully.
+
+
+cage> Alias name     Tills
+Comment        
+
+Members
+
+-------------------------------------------------------------------------------
+The command completed successfully.
+
+The user name could not be found.
+
+More help is available by typing NET HELPMSG 2221.
+
+cage> virtual PowerShell: net user with a password (none is kept here; net user NAME /add makes an account without one) is not modelled
+cage> virtual PowerShell: asking at the keyboard for a password (-NoPassword makes an account without one) is not modelled
+cage> 
+Name           Description
+----           -----------
+Administrators Administrators have complete and unrestricted access to the computer/domain
+Users          Users are prevented from making accidental or intentional system-wide changes and can run most applicat…
+Tills          
+20
+
+cage> virtual PowerShell: ConvertTo-Json of an object of the type localuser (Select-Object with the names of the properties makes one that can be written) is not modelled
+cage> {"Name":"ann","Enabled":false}
+cage> The command completed successfully.
+
+The user name could not be found.
+
+More help is available by typing NET HELPMSG 2221.
+2
+Ann S
+The command completed successfully.
+
+True
+System error 1371 has occurred.
+
+Cannot perform this operation on built-in accounts.
+
+cage> 
+Aliases for \\PC
+
+-------------------------------------------------------------------------------
+*Access Control Assistance Operators
+*Administrators
+*Backup Operators
+*Cryptographic Operators
+*Device Owners
+*Distributed COM Users
+*Event Log Readers
+*Guests
+*Hyper-V Administrators
+*IIS_IUSRS
+*Network Configuration Operators
+*Performance Log Users
+*Performance Monitor Users
+*Power Users
+*Remote Desktop Users
+*Remote Management Users
+*Replicator
+*System Managed Accounts Group
+*Tills
+*Users
+The command completed successfully.
+
+cage> drwxr-xr-x 2 root root 4096 Dec 21 12:00 /srv/www
+mkdir: cannot create directory '/srv/www': Permission denied
+bash: /srv/www/a: Permission denied
+[1] 4243
+cage> 
+id name  price
+-- ----  -----
+ 1 Milk   1.25
+ 2 Bread  0.90
+Bread
+              
+
+cage> 2
+cage> bob-notes
+total 4
+-rw-r--r-- 1 root root 10 Dec 21 12:00 n
+ls: cannot open directory '/home/bob': Permission denied
+bash: cd: /home/bob: Permission denied
+cat: /home/bob/n: Permission denied
+cage> 10.1.1.9 far
+drwx------ 2 bob  bob  4096 Dec 21 12:00 /home/bob
+drwx------ 2 root root 4096 Dec 21 12:00 /root
+drwxrwxrwt 2 root root 4096 Dec 21 12:00 /tmp
+rm: cannot remove '/etc/motd': No such file or directory
+bash: /etc/hosts: Permission denied
+cage> total 0
+-rw-r--r-- 1 root root 0 Dec 21 12:00 r
+rm: cannot remove '/tmp/r': Operation not permitted
+cage> 
+cage> root
+/root
+bob : bob sudo
+cage> /home/bob
+bob
+web
+logout
+cage> logout
+cage> 
+cage> 
+cage> /etc
+root
+cage> exit
+cage> exit
+cage> /etc
+cage> eve is not in the sudoers file.
+logout
+cage> 
+cage>     PID TTY          TIME CMD
+   4242 pts/0    00:00:00 bash
+   4243 pts/0    00:00:00 python3
+   4244 pts/0    00:00:00 ps
+4243 python3 -m http.server 8000 --directory www
+admin       4243    4242  0 12:00 pts/0    00:00:00 python3 -m http.server 8000 --directory www
+1
+cage> the line goes on: 126
+[1]+  Terminated             python3 -m http.server 8000 --directory www > /dev/null 2>&1
+virtual shell: su: the password that su asks for is not modelled (sudo -i, or sudo su - root, does not ask); nothing was done
+bash: kill: (1) - Operation not permitted
+cage> 
