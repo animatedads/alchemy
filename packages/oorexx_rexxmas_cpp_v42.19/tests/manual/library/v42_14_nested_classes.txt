@@ -1,0 +1,37 @@
+std::cout<<W<int>::f(); ||| template<class T> struct H{ static int mk(int a){return a+(int)sizeof(T);} }; template<class T> struct W{ using Z=H<T>; static int f(){ return Z::mk(1); } };
+std::cout<<W<int>::f(); ||| template<class T> struct H{ static int mk(int a){return a+(int)sizeof(T);} }; template<class T> struct W{ struct P{int q; int g(){ return Z::mk(1);} }; using Z=H<P>; static int f(){ return P{}.g(); } };
+std::cout<<W::f(); ||| template<class T> struct H{ static int mk(int a){return a+(int)sizeof(T);} }; struct W{ struct P{int q; int g(){ return Z::mk(1);} }; using Z=H<P>; static int f(){ return P{}.g(); } };
+std::cout<<W<int>().f(); ||| template<class T> struct H{ static H mk(int a){return H{a};} int v; }; template<class T> struct W{ struct P{int q; W g(){ return W(Z::mk(1));} }; using Z=H<P>; W(){} explicit W(Z z):z(z){} Z z; int f(){ return P{}.g().z.v; } };
+std::cout<<Q{}.f(); ||| namespace d { struct B{ int f(){return 3;} }; } struct W{ struct P: d::B{}; }; using Q=W::P;
+typename T<int>::P p; std::cout<<p.f(); ||| namespace d { struct B{ int f(){return 3;} }; } template<class X> struct T{ struct P: d::B{ X a=1; }; };
+typename T<int>::P p; T<void>::P q; std::cout<<p.f()<<q.f()<<p.a<<q.b; ||| namespace d { struct B{ int f(){return 3;} }; } template<class X=void> struct T; template<class X> struct T{ struct P: d::B{ X a=1; }; }; template<> struct T<void>{ struct P: d::B{ int b=5; }; };
+auto t=f(); t.h.resume(); std::cout<<t.h.done(); t.h.destroy(); ||| namespace d { struct B{ std::suspend_always initial_suspend(){return {};} std::suspend_always final_suspend() noexcept {return {};} void unhandled_exception(){} }; } template<class X=void> struct T; template<class X> struct T{ struct promise_type: d::B{ X a; T get_return_object(){ return {std::coroutine_handle<promise_type>::from_promise(*this)}; } void return_value(X x){a=x;} }; std::coroutine_handle<promise_type> h; }; template<> struct T<void>{ struct promise_type: d::B{ T get_return_object(){ return {std::coroutine_handle<promise_type>::from_promise(*this)}; } void return_void(){} }; std::coroutine_handle<promise_type> h; }; T<> f(){ co_return; } T<int> g(){ co_return 4; }
+auto t=g(); t.h.resume(); std::cout<<t.h.done()<<t.h.promise().a; t.h.destroy(); ||| namespace d { struct B{ std::suspend_always initial_suspend(){return {};} std::suspend_always final_suspend() noexcept {return {};} void unhandled_exception(){} }; } template<class X=void> struct T; template<class X> struct T{ struct promise_type: d::B{ X a; T get_return_object(){ return {std::coroutine_handle<promise_type>::from_promise(*this)}; } void return_value(X x){a=x;} }; std::coroutine_handle<promise_type> h; }; template<> struct T<void>{ struct promise_type: d::B{ T get_return_object(){ return {std::coroutine_handle<promise_type>::from_promise(*this)}; } void return_void(){} }; std::coroutine_handle<promise_type> h; }; T<> f(){ co_return; } T<int> g(){ co_return 4; }
+P p; std::cout<<p.f(); ||| namespace d { struct B{ int f(){return 3;} }; } struct P: d::B{};
+W::P p; std::cout<<p.f(); ||| namespace d { struct B{ int f(){return 3;} }; } struct W{ struct P: d::B{}; };
+W::P p; std::cout<<p.f(); ||| namespace d { struct B{ int f(){return 3;} }; } struct W{ struct P: public d::B{ int a; }; };
+W::P p; std::cout<<p.f(); ||| struct B{ int f(){return 3;} }; struct W{ struct P: B{}; };
+T<int>::P p; std::cout<<p.f(); ||| struct B{ int f(){return 3;} }; template<class X> struct T{ struct P: B{ X a=1; }; };
+P p; std::cout<<p.f(); ||| namespace d { struct B{ int f(){return 3;} }; } struct P: public d::B{ int q=1; };
+P p; std::cout<<p.f(); ||| namespace dd { class B{ public: int f(){return 3;} }; } class P: public dd::B{};
+P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} }; } class P: public dd::Bx{};
+P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} }; } class P: public dd::Bx{ public: int g(){return 1;} };
+P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} int h(){return 1;} }; } class P: public dd::Bx{};
+P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} Bx(){} }; } class P: public dd::Bx{};
+P p; dd::Bx b; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} }; } class P: public dd::Bx{};
+using namespace dd; P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} }; class P: public dd::Bx{}; }
+dd::P p; std::cout<<p.f(); ||| namespace dd { class Bx{ public: int f(){return 3;} }; class P: public Bx{}; }
+P p; std::cout<<p.v; ||| namespace dd { struct Bx{ int v=4; }; } struct P: dd::Bx{};
+Tk<int>::P p; std::cout<<p.f(); ||| struct B{ int f(){return 3;} }; template<class X> struct Tk{ struct P: B{ X a=1; }; };
+Tk<int>::P p; std::cout<<p.a; ||| template<class X> struct Tk{ struct P{ X a=1; }; };
+Tk<int>::P p{}; std::cout<<p.a; ||| template<class X> struct Tk{ struct P{ X a=1; }; };
+Tk<int> t; std::cout<<t.p.f()<<t.p.a; ||| struct B{ int f(){return 3;} }; template<class X> struct Tk{ struct P: B{ X a=1; }; P p; };
+Tk<int> t; std::cout<<t.p.f()<<t.p.a; ||| namespace d{ struct B{ int f(){return 3;} }; } template<class X> struct Tk{ struct P: d::B{ X a=1; }; P p; };
+Tk<int> t; Tk<void> u; std::cout<<t.p.f()<<t.p.a<<u.p.f()<<u.p.b; ||| struct B{ int f(){return 3;} }; template<class X> struct Tk; template<class X> struct Tk{ struct P: B{ X a=1; }; P p; }; template<> struct Tk<void>{ struct P: B{ int b=5; }; P p; };
+Tk<int> t; Tk<void> u; std::cout<<t.p.f()<<t.p.a<<u.p.f()<<u.p.b; ||| struct B{ int f(){return 3;} }; template<class X> struct Tk{ struct P: B{ X a=1; }; P p; }; template<> struct Tk<void>{ struct P: B{ int b=5; }; P p; };
+Tk<int> t; Tk<void> u; std::cout<<t.p.a<<u.p.b; ||| template<class X> struct Tk{ struct P{ X a=1; }; P p; }; template<> struct Tk<void>{ struct P{ int b=5; }; P p; };
+auto p=a::f(); auto q=b::f(); std::cout<<p.g()<<q.g(); ||| namespace a{ struct N{ int g(){return 1;} }; N f(){return {};} } namespace b{ struct N{ int g(){return 2;} }; N f(){return {};} }
+std::cout<<f()<<g(); ||| int f(){ struct A{int v=1;}; return A{}.v; } int g(){ struct A{int v=2;}; return A{}.v; }
+std::cout<<X<int>{}.f()<<X<void>{}.f(); ||| template<class T> struct X{ int f(){ struct A{int v=1;}; return A{}.v; } }; template<> struct X<void>{ int f(){ struct A{int v=2;}; return A{}.v; } };
+std::cout<<X<int>{}.f().v<<X<void>{}.f().v; ||| template<class T> struct X{ auto f(){ struct A{T v=1;}; return A{}; } }; template<> struct X<void>{ auto f(){ struct A{int v=2;}; return A{}; } };
+std::cout<<X<int>{}.f().v<<X<double>{}.f().v<<X<int>{}.g().w; ||| template<class T> struct X{ auto f(){ struct A{T v=T(3)/2;}; return A{}; } auto g(){ struct A{T w=7;}; return A{}; } };

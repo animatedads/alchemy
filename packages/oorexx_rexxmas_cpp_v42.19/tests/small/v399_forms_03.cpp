@@ -1,0 +1,1 @@
+int main(){ int x = 1; std::optional<std::reference_wrapper<int>> o = x; o->get() = 6; std::cout << x << o.has_value(); int y = 3; o = y; o->get()++; std::cout << x << y << o.value().get() << (*o).get(); o.reset(); std::cout << o.has_value(); return 0; }
