@@ -1,0 +1,165 @@
+1 Int32:12
+2 Int32:12
+3 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an Int32.
+4 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an Int32.
+5 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 10.|$|0|10|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an Int32.
+6 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+7 JsonException|The JSON value could not be converted to System.Int32. Path: $ | LineNumber: 0 | BytePositionInLine: 4.|$|0|4|InvalidOperationException|Cannot get the value of a token type 'Null' as a number.
+8 null
+9 Int32:4
+10 Int64:-9223372036854775808
+11 JsonException|The JSON value could not be converted to System.Byte. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an unsigned byte.
+12 Double:1500
+13 Double:Infinity
+14 Single:0.1
+15 Decimal:1.10
+16 Boolean:True
+17 JsonException|The JSON value could not be converted to System.Boolean. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|InvalidOperationException|Cannot get the value of a token type 'Number' as a boolean.
+18 'aé
+"/😀'
+19 JsonException|The JSON value could not be converted to System.String. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|InvalidOperationException|Cannot get the value of a token type 'Number' as a string.
+20 null
+21 Char:x
+22 JsonException|The JSON value could not be converted to System.Char. Path: $ | LineNumber: 0 | BytePositionInLine: 4.|$|0|4|InvalidOperationException|Cannot get the value of a token type 'String' as a char.
+23 Colour:Green
+24 JsonException|The JSON value could not be converted to Colour. Path: $ | LineNumber: 0 | BytePositionInLine: 7.|$|0|7||
+25 Colour:Green
+26 JsonException|The JSON value could not be converted to Colour. Path: $ | LineNumber: 0 | BytePositionInLine: 6.|$|0|6||
+27 Colour:Green
+28 DateTime:01/02/2027 03:04:05
+29 DateTime:01/02/2027 00:00:00
+30 DateTime:01/02/2027 03:04:05
+31 JsonException|The JSON value could not be converted to System.DateTime. Path: $ | LineNumber: 0 | BytePositionInLine: 12.|$|0|12|FormatException|The JSON value is not in a supported DateTime format.
+32 DateTimeOffset:01/02/2027 03:04:05 +02:00
+33 TimeSpan:1.02:03:04
+34 Guid:00112233-4455-6677-8899-aabbccddeeff
+35 JsonException|The JSON value could not be converted to System.Guid. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|The JSON value is not in a supported Guid format.
+36 DateOnly:01/02/2027
+37 TimeOnly:03:04
+38 Uri:http://a.b/
+39 Version:1.2.3
+40 Byte[][Byte:1,Byte:2,Byte:250]
+41 JsonException|The JSON value could not be converted to System.Byte[]. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|FormatException|Cannot decode JSON text that is not encoded as valid Base64 to bytes.
+42 Int32[][Int32:1,Int32:2,Int32:3]
+43 Int32[][]
+44 JsonException|The JSON array contains a trailing comma at the end which is not supported in this mode. Change the reader options. Path: $[1] | LineNumber: 0 | BytePositionInLine: 3.|$[1]|0|3|JsonReaderException|The JSON array contains a trailing comma at the end which is not supported in this mode. Change the reader options. LineNumber: 0 | BytePositionInLine: 3.
+45 Int32[][Int32:1]
+46 JsonException|'2' is invalid after a value. Expected either ',', '}', or ']'. Path: $[1] | LineNumber: 0 | BytePositionInLine: 3.|$[1]|0|3|JsonReaderException|'2' is invalid after a value. Expected either ',', '}', or ']'. LineNumber: 0 | BytePositionInLine: 3.
+47 JsonException|The JSON value could not be converted to System.Int32. Path: $[1] | LineNumber: 0 | BytePositionInLine: 6.|$[1]|0|6|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+48 Int32[][Int32:1,Int32:2]
+49 JsonException|'/' is invalid after a value. Expected either ',', '}', or ']'. Path: $[1] | LineNumber: 0 | BytePositionInLine: 2.|$[1]|0|2|JsonReaderException|'/' is invalid after a value. Expected either ',', '}', or ']'. LineNumber: 0 | BytePositionInLine: 2.
+50 Int32[][Int32:1,Int32:2]
+51 JsonException|The JSON value could not be converted to System.Int32[]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1||
+52 List`1['a',null]
+53 List`1[List`1[Int32:1],List`1[],List`1[Int32:2,Int32:3]]
+54 Dictionary`2[KeyValuePair`2:[a, 3],KeyValuePair`2:[b, 2]]
+55 Dictionary`2[KeyValuePair`2:[1, x]]
+56 JsonException|The JSON value could not be converted to System.Int32. Path: $.y | LineNumber: 0 | BytePositionInLine: 5.|$.y|0|5|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an Int32.
+57 List`1[Int32:1]
+58 List`1[Int32:1]
+59 List`1[Int32:1]
+60 Dictionary`2[KeyValuePair`2:[a, b]]
+61 HashSet`1[Int32:1,Int32:2]
+62 Queue`1[Int32:1,Int32:2]
+63 Stack`1[Int32:2,Int32:1]
+64 EObject{"a":1}
+65 ENumber5
+66 null
+67 Object[][ENumber1,EString"a",null]
+EArray[1,{}]
+68 EArray[1,2]
+69 Person('Ann'5,Double:1.5List`1['x']Person('B'0,nullList`1['old']nullRed328)Green328)
+70 Person(null0,nullList`1['old']nullRed328)
+71 Person('Ann'5,nullList`1['old']nullRed328)
+72 Person(null0,nullList`1['old']nullRed328)
+73 null
+74 JsonException|The JSON value could not be converted to Person. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1||
+75 JsonException|The JSON value could not be converted to System.Int32. Path: $.Age | LineNumber: 0 | BytePositionInLine: 11.|$.Age|0|11|InvalidOperationException|Cannot get the value of a token type 'Null' as a number.
+76 JsonException|The JSON value could not be converted to System.Int32. Path: $.Age | LineNumber: 0 | BytePositionInLine: 10.|$.Age|0|10|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+77 JsonException|The JSON value could not be converted to System.String. Path: $.Boss.Tags[1] | LineNumber: 0 | BytePositionInLine: 22.|$.Boss.Tags[1]|0|22|InvalidOperationException|Cannot get the value of a token type 'Number' as a string.
+78 Person(null0,nullnullnullRed328)
+79 Person(null2,nullList`1['old']nullRed328)
+80 JsonException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 11.|$|0|11|JsonReaderException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 11.
+81 Point:Point { X = 1, Y = 2 }
+82 Point:Point { X = 0, Y = 2 }
+83 Point:Point { X = 0, Y = 0 }
+84 Point:Point { X = 1, Y = 0 }
+85 Spot:Spot { Lat = 1.5, Lon = 0 }
+86 Opt:Opt { A = q, B = 7, C = c, Extra = 3 }
+87 Opt:Opt { A = , B = 7, C = c, Extra = 0 }
+88 Plain:Plain
+89 Init:Init
+90 Init:Init
+91 Box`1:Box`1[System.Int32]
+92 Box`1:Box`1[Point]
+93 Box`1[][Box`1:Box`1[System.Int32],null]
+94 Ctor:Ctor
+95 System.NotSupportedException|Deserialization of types without a parameterless constructor, a singular parameterized constructor, or a parameterized constructor annotated with 'JsonConstructorAttribute' is not supported. Type 'TwoCtor'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|NotSupportedException
+96 System.NotSupportedException|Deserialization of types without a parameterless constructor, a singular parameterized constructor, or a parameterized constructor annotated with 'JsonConstructorAttribute' is not supported. Type 'Abs'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|NotSupportedException
+97 System.NotSupportedException|Deserialization of interface types is not supported. Type 'IFace'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|NotSupportedException
+98 JsonException|JSON deserialization for type 'Needs' was missing required properties, including the following: A, B|$|0|2||
+99 JsonException|JSON deserialization for type 'Needs' was missing required properties, including the following: B|$|0|9||
+100 Needs:Needs
+101 System.InvalidOperationException|no 1|
+102 ValueTuple`2:(0, )
+103 KeyValuePair`2:[a, 1]
+q167BlueEArray[1]1
+9 3z!
+104 JsonException|The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine: 0.
+105 JsonException|The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine: 1.
+106 JsonException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 1.
+107 JsonException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 1.
+108 JsonException|'1' is an invalid end of a number. Expected a delimiter. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'1' is an invalid end of a number. Expected a delimiter. LineNumber: 0 | BytePositionInLine: 2.
+109 JsonException|Expected a value, but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 4.|$|0|4|JsonReaderException|Expected a value, but instead reached end of data. LineNumber: 0 | BytePositionInLine: 4.
+110 JsonException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInLine: 5.|$|0|5|JsonReaderException|Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+111 JsonException|'1' is an invalid end of a number. Expected a delimiter. Path: $ | LineNumber: 0 | BytePositionInLine: 6.|$|0|6|JsonReaderException|'1' is an invalid end of a number. Expected a delimiter. LineNumber: 0 | BytePositionInLine: 6.
+112 JsonException|Expected start of a property name or value, but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 6.|$|0|6|JsonReaderException|Expected start of a property name or value, but instead reached end of data. LineNumber: 0 | BytePositionInLine: 6.
+113 JsonException|The JSON object contains a trailing comma at the end which is not supported in this mode. Change the reader options. Path: $ | LineNumber: 0 | BytePositionInLine: 7.|$|0|7|JsonReaderException|The JSON object contains a trailing comma at the end which is not supported in this mode. Change the reader options. LineNumber: 0 | BytePositionInLine: 7.
+114 JsonException|'a' is an invalid start of a property name. Expected a '"'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|'a' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.
+115 JsonException|''' is an invalid start of a property name. Expected a '"'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|''' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.
+116 JsonException|'tru' is an invalid JSON literal. Expected the literal 'true'. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|JsonReaderException|'tru' is an invalid JSON literal. Expected the literal 'true'. LineNumber: 0 | BytePositionInLine: 3.
+117 JsonException|'nul' is an invalid JSON literal. Expected the literal 'null'. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|JsonReaderException|'nul' is an invalid JSON literal. Expected the literal 'null'. LineNumber: 0 | BytePositionInLine: 3.
+118 JsonException|'trux' is an invalid JSON literal. Expected the literal 'true'. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|JsonReaderException|'trux' is an invalid JSON literal. Expected the literal 'true'. LineNumber: 0 | BytePositionInLine: 3.
+119 JsonException|Invalid leading zero before '1'. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|Invalid leading zero before '1'. LineNumber: 0 | BytePositionInLine: 1.
+120 JsonException|Expected a digit ('0'-'9'), but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|Expected a digit ('0'-'9'), but instead reached end of data. LineNumber: 0 | BytePositionInLine: 1.
+121 JsonException|Expected a digit ('0'-'9'), but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|Expected a digit ('0'-'9'), but instead reached end of data. LineNumber: 0 | BytePositionInLine: 2.
+122 JsonException|Expected a digit ('0'-'9'), but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|Expected a digit ('0'-'9'), but instead reached end of data. LineNumber: 0 | BytePositionInLine: 2.
+123 JsonException|'+' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'+' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+124 JsonException|'.' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'.' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+125 JsonException|'2' is invalid after a single JSON value. Expected end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'2' is invalid after a single JSON value. Expected end of data. LineNumber: 0 | BytePositionInLine: 2.
+126 JsonException|']' is invalid after a single JSON value. Expected end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|JsonReaderException|']' is invalid after a single JSON value. Expected end of data. LineNumber: 0 | BytePositionInLine: 3.
+127 JsonException|Expected end of string, but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 4.|$|0|4|JsonReaderException|Expected end of string, but instead reached end of data. LineNumber: 0 | BytePositionInLine: 4.
+128 JsonException|'0x0A' is invalid within a JSON string. The string should be correctly escaped. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'0x0A' is invalid within a JSON string. The string should be correctly escaped. LineNumber: 0 | BytePositionInLine: 2.
+129 JsonException|'x' is an invalid escapable character within a JSON string. The string should be correctly escaped. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'x' is an invalid escapable character within a JSON string. The string should be correctly escaped. LineNumber: 0 | BytePositionInLine: 2.
+130 JsonException|'g' is not a hex digit following '\u' within a JSON string. The string should be correctly escaped. Path: $ | LineNumber: 0 | BytePositionInLine: 5.|$|0|5|JsonReaderException|'g' is not a hex digit following '\u' within a JSON string. The string should be correctly escaped. LineNumber: 0 | BytePositionInLine: 5.
+131 JsonException|Expected end of string, but instead reached end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 5.|$|0|5|JsonReaderException|Expected end of string, but instead reached end of data. LineNumber: 0 | BytePositionInLine: 5.
+132 JsonException|']' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|']' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+133 JsonException|'}' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'}' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+134 JsonException|':' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|':' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+135 JsonException|',' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|',' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+136 JsonException|',' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|',' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 1.
+137 JsonException|',' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 3.|$|0|3|JsonReaderException|',' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 3.
+138 JsonException|'1' is invalid after a property name. Expected a ':'. Path: $ | LineNumber: 0 | BytePositionInLine: 5.|$|0|5|JsonReaderException|'1' is invalid after a property name. Expected a ':'. LineNumber: 0 | BytePositionInLine: 5.
+139 JsonException|'"' is invalid after a value. Expected either ',', '}', or ']'. Path: $ | LineNumber: 0 | BytePositionInLine: 7.|$|0|7|JsonReaderException|'"' is invalid after a value. Expected either ',', '}', or ']'. LineNumber: 0 | BytePositionInLine: 7.
+140 JsonException|'N' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'N' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+141 JsonException|'0xC3' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'0xC3' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+142 JsonException|'x' is an invalid start of a value. Path: $ | LineNumber: 2 | BytePositionInLine: 2.|$|2|2|JsonReaderException|'x' is an invalid start of a value. LineNumber: 2 | BytePositionInLine: 2.
+143 EString"\ud800"
+144 JsonException|'/' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.|$|0|0|JsonReaderException|'/' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+145 JsonException|'a' is an invalid end of a number. Expected a delimiter. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|'a' is an invalid end of a number. Expected a delimiter. LineNumber: 0 | BytePositionInLine: 1.
+146 JsonException|'}' is invalid without a matching open. Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'}' is invalid without a matching open. LineNumber: 0 | BytePositionInLine: 2.
+147 JsonException|'x' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|'x' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). LineNumber: 0 | BytePositionInLine: 1.
+148 JsonException|'-' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). Path: $ | LineNumber: 0 | BytePositionInLine: 1.|$|0|1|JsonReaderException|'-' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). LineNumber: 0 | BytePositionInLine: 1.
+149 JsonException|'x' is invalid within a number, immediately after a decimal point ('.'). Expected a digit ('0'-'9'). Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'x' is invalid within a number, immediately after a decimal point ('.'). Expected a digit ('0'-'9'). LineNumber: 0 | BytePositionInLine: 2.
+150 JsonException|'x' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). Path: $ | LineNumber: 0 | BytePositionInLine: 2.|$|0|2|JsonReaderException|'x' is invalid within a number, immediately after a sign character ('+' or '-'). Expected a digit ('0'-'9'). LineNumber: 0 | BytePositionInLine: 2.
+151 JsonException|The JSON value could not be converted to System.Int32. Path: $[0][0] | LineNumber: 0 | BytePositionInLine: 3.|$[0][0]|0|3|InvalidOperationException|Cannot get the value of a token type 'StartArray' as a number.
+152 System.ArgumentNullException|Value cannot be null. (Parameter 'json')|
+System.Int32[] 7
+153 JsonException|The JSON value could not be converted to System.Int32. Path: $['k.x'].Age | LineNumber: 0 | BytePositionInLine: 18.|$['k.x'].Age|0|18|InvalidOperationException|Cannot get the value of a token type 'True' as a number.
+154 JsonException|The JSON value could not be converted to System.Int32. Path: $.kx[1] | LineNumber: 0 | BytePositionInLine: 13.|$.kx[1]|0|13|InvalidOperationException|Cannot get the value of a token type 'Null' as a number.
+155 JsonException|The JSON value could not be converted to System.Int32. Path: $.Value.Boss.Age | LineNumber: 0 | BytePositionInLine: 27.|$.Value.Boss.Age|0|27|FormatException|Either the JSON value is not in a supported format, or is out of bounds for an Int32.
+156 JsonException|The JSON value could not be converted to System.Int32. Path: $[1] | LineNumber: 2 | BytePositionInLine: 6.|$[1]|2|6|InvalidOperationException|Cannot get the value of a token type 'String' as a number.
+157 JsonException|The JSON value could not be converted to System.Collections.Generic.List`1[System.String]. Path: $.Tags | LineNumber: 0 | BytePositionInLine: 9.|$.Tags|0|9||
+158 JsonException|The JSON value could not be converted to Colour. Path: $.Colour | LineNumber: 0 | BytePositionInLine: 15.|$.Colour|0|15||
+159 System.NotSupportedException|Deserialization of interface types is not supported. Type 'IFace'. Path: $[0] | LineNumber: 0 | BytePositionInLine: 2.|NotSupportedException
+160 System.NotSupportedException|Serialization and deserialization of 'System.Action' instances is not supported. Path: $ | LineNumber: 0 | BytePositionInLine: 1.|NotSupportedException

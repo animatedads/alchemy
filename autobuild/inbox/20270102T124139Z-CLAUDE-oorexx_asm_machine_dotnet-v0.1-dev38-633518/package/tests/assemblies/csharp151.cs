@@ -1,0 +1,4 @@
+using System; using System.Collections.Generic; using System.Text.Json;
+record Pt(int X, int? Y, string S, List<int> L, Pt In, DateTime D, Dictionary<string, int> M) { public int Extra { get; set; } } class Box { public Pt P { get; set; } }
+class P { static void D<T>(string t) { try { JsonSerializer.Deserialize<T>(t); Console.WriteLine("ok"); } catch (Exception e) { Console.WriteLine(e.GetType().Name + "|" + e.Message + "|" + e.InnerException?.Message); } }
+static void Main() { D<Pt>("{\"X\":\"a\"}"); D<Pt>("{\"Y\":\"a\"}"); D<Pt>("{\"S\":5}"); D<Pt>("{\"L\":[1,\"x\"]}"); D<Pt>("{\"L\":5}"); D<Pt>("{\"In\":{\"X\":true}}"); D<Pt>("{\"In\":5}"); D<Pt>("{\"D\":\"x\"}"); D<Pt>("{\"M\":{\"a\":\"b\"}}"); D<Pt>("{\"Extra\":\"b\"}"); D<Pt>("{\"X\":null}"); D<Pt>("{\"X\":1.5}"); D<Box>("{\"P\":{\"X\":\"a\"}}"); D<List<Pt>>("[{\"S\":1}]"); D<Pt>("{\"X\":x}"); } }
