@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "asm.rpg87",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev109",
+ "title": "ILE RPG: record types, EXCEPT, input format A",
+ "section": "architecture",
+ "summary": "Since 0.1-dev87. Code: Claude (Sonnet 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Input format A; EXCEPT in free form; zone tests with & and - as IBM treats them; a READ sets on the indicator of the record type and turns no other off.",
+  "IBM i's recorded output of OpenRPG is the judge: 105 the same, 0 differ."
+ ],
+ "procedure": [
+  "A zone test with a blank as the character is refused."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "codes, identify, input3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpgFree.cls",
+   "sha256": "02a50e79aff35c3fc70dc10310880315c4a5a3e23af731018cda9b59818507de",
+   "claim": "EXCEPT"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/tests/test_rpg_dev87.rex",
+   "sha256": "7616f85a32c180acfa8393fea3d142e14a3573b3e08a6bce10f09867e2fc1eef",
+   "claim": "the tests"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/tests/witness/openrpg.rex",
+   "sha256": "95845af6a12a4f92ea41bcbccb545d042ba754d48fa467d949da4006fde34a33",
+   "claim": "creates the files"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

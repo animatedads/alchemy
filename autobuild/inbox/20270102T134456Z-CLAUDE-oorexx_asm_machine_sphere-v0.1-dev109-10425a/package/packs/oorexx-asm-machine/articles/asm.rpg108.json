@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.rpg108",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev109",
+ "title": "RPG: long strings, SORTA in one step, the call stack counter",
+ "section": "architecture",
+ "summary": "Since 0.1-dev108. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The word WIDE at the head of a program lets CHAR have up to 16,773,104 bytes. QPRCRTPG programs keep 32,767.",
+  "In the object table the length has three bytes: offset 10, then offsets 2 and 3.",
+  "RpgField~ahead is how many bytes stand before the characters of a varying field, and ~counted is how the machine declares them.",
+  "sortedHow writes what MIRPGRT needs for SORT, or nothing. When SORT gives back 1, nothing has changed and the loop behind it sorts.",
+  "stackCounter turns the counter of a call stack entry into one that counts programs. intoProcedure keeps how deep a procedure stands, only in programs that name one of the three APIs."
+ ],
+ "procedure": [
+  "Program entry procedure and procedures count as entries: from IBM's description of the stack, not measured."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmMi.cls",
+   "sha256": "7221fb9b6c9abeabed8b9c2dcd87ffb7b21db78a91db3cd45db067d54f44f687",
+   "claim": "sortedAtOnce"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "sortedHow"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "stackCounter"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/src/IbmRpg.cls",
+   "sha256": "a734e45158b029d5643752ff364ab10d277a232e8044ee78ed0ad9b364eb53db",
+   "claim": "aheadOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev109/tests/test_rpg_dev108.rex",
+   "sha256": "7a465f490d6ade533098647467cb1793aa8bc71923c5fa42c2e8616a71207ab5",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
