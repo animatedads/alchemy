@@ -1,0 +1,7 @@
+std::packaged_task<int()> t([]{return 1;}); auto f=t.get_future(); t(); std::cout<<f.get();
+auto t=std::make_shared<std::packaged_task<int()>>([]{return 2;}); auto f=t->get_future(); (*t)(); std::cout<<f.get();
+auto p=std::make_unique<std::packaged_task<int(int)>>([](int x){return x+2;}); auto f=p->get_future(); (*p)(1); std::cout<<f.get();
+std::function<int()> x=[]{return 7;}; auto g=[&]{return x();}; auto t=std::make_shared<std::packaged_task<int()>>(std::move(g)); auto f=t->get_future(); (*t)(); std::cout<<f.get();
+switch(1){ int y; case 1: y=2; std::cout<<y; }
+switch(2){ using enum E; case 2: std::cout<<(int)A; } ||| enum class E{A};
+switch(1){ using T=int; typedef char C; static int s=4; case 1: { T a=s; C c='x'; std::cout<<a<<c; } }

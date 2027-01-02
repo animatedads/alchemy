@@ -1,0 +1,1 @@
+template<int M,int S> struct Q{ double v; }; template<int A,int B,int C,int D> Q<A+C,B+D> mul(Q<A,B> x,Q<C,D> y){ return Q<A+C,B+D>{x.v*y.v}; } template<int A,int B> int code(Q<A,B>){ return A*10+B; } int main(){ Q<1,0> a{2}; Q<2,3> b{4}; auto c=mul(a,b); std::cout<<c.v<<code(c); return 0; }

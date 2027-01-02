@@ -1,0 +1,16 @@
+D d; std::cout<<d.x; ||| struct A{int x=0; A(){std::cout<<"A";}}; struct B:virtual A{B(){x+=1;std::cout<<"B";}}; struct C:virtual A{C(){x+=2;std::cout<<"C";}}; struct D:B,C{D(){std::cout<<"D";}};
+X a(1),b(2); std::cout<<(a+b)<<(-a)<<(a*3)<<(3*a)<<(a<b)<<(a==a); a+=b; std::cout<<a; ||| class X{ int v; public: X(int v):v(v){} friend X operator+(X a,X b){return X(a.v+b.v);} X operator-() const {return X(-v);} friend X operator*(X a,int k){return a.v*k;} friend X operator*(int k,X a){return a*k;} friend bool operator<(const X&a,const X&b){return a.v<b.v;} friend bool operator==(const X&,const X&)=default; X& operator+=(const X&o){v+=o.v;return *this;} friend std::ostream& operator<<(std::ostream&o,const X&x){return o<<'['<<x.v<<']';} };
+Box<> a; Box<double,3> b; std::cout<<a.n()<<sizeof(a.d)<<b.n(); ||| template<class T=int,int N=2> struct Box{ T d[N]{}; int n(){return N;} };
+std::cout<<T<int>().f()<<T<bool>().f()<<T<int*>().f(); ||| template<class X> struct T{int f(){return 0;}}; template<> struct T<bool>{int f(){return 1;}}; template<class X> struct T<X*>{int f(){return 2;}};
+W w; w.go(); ||| struct W{ int n=2; void go(){ auto f=[this]{ n*=5; }; f(); auto g=[*this]() mutable { n++; return n; }; std::cout<<g()<<n; } };
+H a; H b=std::move(a); std::cout<<a.p<<','<<*b.p; ||| struct H{ std::unique_ptr<int> p=std::make_unique<int>(4); H()=default; H(H&&)=default; };
+std::vector<std::unique_ptr<int>> v; auto p=std::make_unique<int>(1); v.push_back(std::move(p)); std::cout<<(p?1:0)<<*v[0]; auto q=v.back().release(); std::cout<<(v[0]==nullptr)<<*q; delete q;
+Y y = 5; Y z = y; z = 7; std::cout<<y.v<<z.v; ||| struct Y{ int v; Y(int v):v(v){std::cout<<'c';} Y(const Y&o):v(o.v){std::cout<<'k';} };
+S<int> s; s.add(1); s.add(2); std::cout<<s.total()<<S<int>::made; ||| template<class T> struct S{ static int made; std::vector<T> v; void add(T x){v.push_back(x); ++made;} T total() const; }; template<class T> int S<T>::made=0; template<class T> T S<T>::total() const { T t{}; for(auto x:v) t+=x; return t; }
+Derived d; Base& b=d; std::cout<<b.f()<<d.f()<<d.f(1)<<d.Base::f(); ||| struct Base{ virtual int f(){return 1;} virtual ~Base()=default; }; struct Derived:Base{ using Base::f; int f() override {return 2;} int f(int x){return x+10;} };
+const P p{3}; std::cout<<p.get()<<P::twice(4)<<p.*(&P::v); ||| struct P{int v; int get() const {return v;} static int twice(int x){return 2*x;}};
+int (P::*m)() const = &P::get; P p{8}; P* q=&p; std::cout<<(p.*m)()<<(q->*m)(); ||| struct P{int v; int get() const {return v;}};
+std::cout<<apply(add,2,3)<<apply(std::plus<>{},4,5); ||| int add(int a,int b){return a+b;} template<class F,class... A> decltype(auto) apply(F&& f,A&&... a){ return std::forward<F>(f)(std::forward<A>(a)...); }
+int n=0; g(n); g(5); ||| void g(int&){std::cout<<"L";} void g(int&&){std::cout<<"R";}
+fwd(1); int x=0; fwd(x); ||| void g(int&){std::cout<<"L";} void g(int&&){std::cout<<"R";} template<class T> void fwd(T&& t){ g(std::forward<T>(t)); g(t); }
+A a; B b; a.hi(b); ||| struct B; struct A{ void hi(B&); }; struct B{ int k=9; friend struct A; private: int s=1; }; void A::hi(B& b){ std::cout<<b.k<<b.s; }

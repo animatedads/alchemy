@@ -1,0 +1,2 @@
+ 
+int main(){ std::string s="a,b,,c"; std::stringstream ss(s); std::string t; std::vector<std::string> v; while(std::getline(ss,t,',')) v.push_back(t); std::cout<<v.size(); for(auto& x:v) std::cout<<'['<<x<<']'; std::cout<<std::stoi("42abc")<<std::stod("2.5e1")<<std::stol("-7")<<std::to_string(3.5)<<std::to_string(-2); try{ std::stoi("x"); }catch(std::invalid_argument&){ std::cout<<"I"; } try{ std::stoi("99999999999"); }catch(std::out_of_range&){ std::cout<<"O"; } return 0; }

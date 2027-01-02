@@ -1,0 +1,5 @@
+try{ std::stoi("x"); }catch(const std::invalid_argument& e){ std::cout<<"bad "<<e.what(); } try{ std::stoi("99999999999"); }catch(const std::out_of_range&){ std::cout<<" range"; }
+try{ std::stod("q"); }catch(const std::exception& e){ std::cout<<e.what(); }
+try{ std::stoll("999999999999999999999"); }catch(std::out_of_range e){ std::cout<<e.what(); }
+try{ std::stoul("z"); }catch(const std::logic_error& e){ std::string w=e.what(); std::cout<<w.size()<<w; }
+try{ try{ std::stoi(""); }catch(const std::exception&){ throw; } }catch(const std::exception& e){ std::cout<<e.what(); }

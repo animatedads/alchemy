@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{1, 2, 3, 4, 5, 6}; std::rotate(v.begin(), v.begin() + 2, v.end()); for (int x : v) std::cout<<x; std::reverse(v.begin() + 1, v.end() - 1); for (int x : v) std::cout<<x; auto it = std::partition(v.begin(), v.end(), [](int x){ return x % 2 == 0; }); std::cout<<(it - v.begin()); return 0; }

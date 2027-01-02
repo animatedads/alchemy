@@ -1,0 +1,19 @@
+int i=0; auto f=[i]() mutable { return ++i; }; std::cout<<f()<<f()<<i; auto g=f; std::cout<<g()<<f();
+std::cout<<g<int>(2)<<g<int*>(nullptr); ||| template<class T> int g(T){return 1;} template<class T> int g(T*){return 2;}
+S a; S b=a; S c=std::move(a); b=c; c=S(); ||| struct S{ S(){std::cout<<'d';} S(const S&){std::cout<<'c';} S(S&&){std::cout<<'m';} S& operator=(const S&){std::cout<<'=';return *this;} S& operator=(S&&){std::cout<<'M';return *this;} ~S(){std::cout<<'~';} };
+std::vector<S> v; v.reserve(3); v.emplace_back(); v.push_back(S()); ||| struct S{ S(){std::cout<<'d';} S(const S&){std::cout<<'c';} S(S&&)noexcept{std::cout<<'m';} ~S(){std::cout<<'~';} };
+B* p=new D; std::cout<<p->n()<<p->m(); delete p; ||| struct B{ virtual int n(){return 1;} int m(){return 2;} virtual ~B(){std::cout<<"b";} }; struct D:B{ int n()override{return 3;} int m(){return 4;} ~D(){std::cout<<"d";} };
+std::cout<<a()<<a()<<a(); ||| int a(){ static int n=10; return n++; }
+std::cout<<d(1)<<d(1L)<<d('c')<<d(1.0f)<<d(true); ||| int d(int){return 1;} int d(long){return 2;} int d(double){return 3;}
+std::map<int,std::string> m; m[3]="c"; m[1]="a"; auto it=m.lower_bound(2); std::cout<<it->first; m.insert_or_assign(3,"z"); for(auto&[k,v]:m) std::cout<<k<<v;
+std::set<int> s{3,1,4,1,5}; auto n=s.extract(3); n.value()=9; s.insert(std::move(n)); for(int x:s) std::cout<<x;
+std::string s="hello world"; std::cout<<s.find_first_of("ow")<<' '<<s.rfind('o')<<' '<<s.substr(6)<<' '<<s.compare("help");
+unsigned u=0; --u; std::cout<<u<<' '<<-7/2<<' '<<-7%2<<' '<<(1u<<31)<<' '<<(5<-1u);
+std::cout<<sizeof(char)<<sizeof(int)<<sizeof(double)<<sizeof(S)<<alignof(S); ||| struct S{char a; int b; char c;};
+try { try { throw std::out_of_range("x"); } catch(std::logic_error& e){ std::cout<<"L"<<e.what(); throw; } } catch(const std::exception& e){ std::cout<<"E"<<e.what(); }
+std::cout<<std::boolalpha<<std::hex<<255<<std::oct<<' '<<8<<std::dec<<' '<<true<<std::setw(6)<<std::setfill('*')<<42<<std::left<<std::setw(4)<<7<<'|';
+std::cout<<std::setprecision(3)<<3.14159<<' '<<std::fixed<<2.0/3<<' '<<std::scientific<<1234.5;
+int x=5; int& r=x; int* p=&r; const int* const q=p; *p=7; std::cout<<x<<r<<*q;
+std::vector<int> v{1,2,3,4,5}; std::erase_if(v,[](int x){return x%2;}); auto [mn,mx]=std::ranges::minmax(v); std::cout<<v.size()<<mn<<mx;
+std::deque<int> d{1,2,3}; d.push_front(0); d.pop_back(); for(auto it=d.rbegin(); it!=d.rend(); ++it) std::cout<<*it;
+std::stack<int> s; s.push(1); s.emplace(2); std::queue<int> q; q.push(1); q.push(2); std::cout<<s.top()<<q.front()<<q.back();

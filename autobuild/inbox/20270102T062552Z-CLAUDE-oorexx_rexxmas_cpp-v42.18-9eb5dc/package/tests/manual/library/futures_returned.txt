@@ -1,0 +1,15 @@
+auto f=go([]{return 3;}); std::cout<<f.get(); ||| template<class F> auto go(F f) -> std::future<decltype(f())> { std::promise<decltype(f())> p; auto fut=p.get_future(); p.set_value(f()); return fut; }
+auto f=go([]{return 3;}); std::cout<<f.get(); ||| template<class F> auto go(F f){ std::promise<decltype(f())> p; auto fut=p.get_future(); p.set_value(f()); return fut; }
+std::vector<std::future<int>> v; for(int i=0;i<2;++i) v.push_back(go(i)); for(auto& f:v) std::cout<<f.get(); ||| std::future<int> go(int i){ std::promise<int> p; auto fut=p.get_future(); p.set_value(i); return fut; }
+auto p=go(4); std::cout<<*p; ||| template<class T> auto go(T t) -> std::unique_ptr<decltype(t)> { auto u=std::make_unique<T>(t); return u; }
+auto f=go(3); std::cout<<f.get(); ||| template<class F> auto go(F f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+auto f=go(3); std::cout<<f.get(); ||| auto go(int f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+auto f=go([]{return 3;}); std::cout<<f.get(); ||| template<class F> auto go(F f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f()); return fut; }
+auto f=go(3); std::cout<<f.get(); ||| template<class F> auto go(F f){ std::promise<F> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+auto f=go(3); std::cout<<f.get(); ||| std::future<int> go(int f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+std::future<int> f=go(3); std::cout<<f.get(); ||| auto go(int f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+std::cout<<go(3).get(); ||| auto go(int f){ std::promise<int> p; auto fut=p.get_future(); p.set_value(f); return fut; }
+auto f=go(3); std::cout<<f.get(); ||| auto go(int f){ return std::async([f]{return f;}); }
+auto f=[]<int N>(){ return N; }; std::cout<<f.operator()<7>()<<f.operator()<2>(); auto g=[](int x){return x;}; std::cout<<g.operator()(4);
+auto f=[]<class T>(T x){ return sizeof(T); }; std::cout<<f('a')<<f(1.0);
+std::promise<int> p; auto f=p.get_future(); std::thread t([&]{p.set_value(4);}); std::cout<<f.get(); t.join();
