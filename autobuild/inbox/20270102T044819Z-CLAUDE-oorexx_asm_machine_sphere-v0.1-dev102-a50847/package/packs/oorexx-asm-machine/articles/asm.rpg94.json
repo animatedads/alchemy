@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "asm.rpg94",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev102",
+ "title": "RPG: records through structures, files of procedures, integers",
+ "section": "architecture",
+ "summary": "Since 0.1-dev94. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A record moves between a file, or a screen, and a data structure that LIKEREC or EXTNAME made of its format; the fields of the program stay as they are.",
+  "A file can be QUALIFIED, a TEMPLATE, LIKEFILE of another one, or belong to a procedure: then it is open for one call, or to the end with STATIC.",
+  "+, - and * of whole numbers give an integer or an unsigned number of 8 bytes, as IBM's page For the operators +, -, and * says. RpgValue~binary holds S or U with 10 or 20 digits.",
+  "DECEDIT, a floating currency sign in %EDITW, and data areas of TYPE(*DEC)."
+ ],
+ "procedure": [
+  "An unsigned number minus a larger one is status 103. Before dev94 it was a negative number.",
+  "EXTFILE with a literal was taken and ignored in dev92 and dev93.",
+  "The value of %LEN, %SCAN, %SIZE, %ELEM, %DIV and %REM is calculated as a packed number."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev102/src/IbmRpg.cls",
+   "sha256": "7a030d99cb1b515594d8c28979045ae22b789ccbd8e14bd71a0229cbf0a3b549",
+   "claim": "recordDs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev102/src/IbmRpg.cls",
+   "sha256": "7a030d99cb1b515594d8c28979045ae22b789ccbd8e14bd71a0229cbf0a3b549",
+   "claim": "screenDs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev102/src/IbmRpg.cls",
+   "sha256": "7a030d99cb1b515594d8c28979045ae22b789ccbd8e14bd71a0229cbf0a3b549",
+   "claim": "integerOf"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev102/src/IbmRpg.cls",
+   "sha256": "7a030d99cb1b515594d8c28979045ae22b789ccbd8e14bd71a0229cbf0a3b549",
+   "claim": "xArith"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev102/tests/test_rpg_dev94.rex",
+   "sha256": "730d0470e8b5fd1edf9108df4329efff66c60da5af1e1ef0a03d26eacffccef0",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
