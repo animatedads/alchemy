@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# input: two_strings.in */
+ M: PROC OPTIONS(MAIN);
+  DCL (A, B) CHAR(6), N FIXED DEC(3) INIT(7);
+  GET (A, B);
+  PUT (A, B, N + 1); PUT ('NEXT LINE') SKIP;
+ END M;

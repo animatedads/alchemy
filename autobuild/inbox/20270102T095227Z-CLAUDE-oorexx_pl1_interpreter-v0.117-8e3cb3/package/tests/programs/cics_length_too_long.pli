@@ -1,0 +1,6 @@
+/*# expect: REFUSE CICS */
+/*# cics: cics_empty.cics */
+/*# says: LENGTH is 9 */
+ M: PROC OPTIONS(MAIN); DCL X CHAR(3) INIT('abc');
+ EXEC CICS SEND TEXT FROM(X) LENGTH(9);
+ END M;

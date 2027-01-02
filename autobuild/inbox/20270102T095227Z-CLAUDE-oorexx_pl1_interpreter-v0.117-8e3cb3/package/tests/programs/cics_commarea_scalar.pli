@@ -1,0 +1,3 @@
+/*# cics: cics_commarea_scalar.cics */
+/* wrong in v0.98 to v0.100: a COMMAREA seen as one CHARACTER variable of just its length was empty */
+ M: PROC(P) OPTIONS(MAIN); DCL P POINTER, C CHAR(5) BASED(P), B CHAR(3) BASED(P); PUT SKIP LIST('<' || C || '>', B); C = 'XY'; PUT SKIP LIST(C, B); EXEC CICS RETURN; END;

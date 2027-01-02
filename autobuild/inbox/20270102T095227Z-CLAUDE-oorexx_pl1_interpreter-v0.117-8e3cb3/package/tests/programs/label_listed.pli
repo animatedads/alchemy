@@ -1,0 +1,8 @@
+/*# nonote: LABEL_NOT_LISTED */
+/* a label that is in the list of the variable: nothing to say */
+P: PROC OPTIONS(MAIN);
+ DCL L LABEL(X, Y);
+ L = Y; GO TO L;
+X: PUT SKIP LIST('X');
+Y: PUT SKIP LIST('Y');
+END P;

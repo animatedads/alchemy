@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# note: BINARY_SCALE */
+ /* 60.00 over 500 is .12. With a binary divisor the result has 4 bits after the */
+ /* point, not 4 digits: .0625. Legal, silent, seldom meant.                     */
+ M: PROC OPTIONS(MAIN);
+ DCL VALUE FIXED DEC(11,2) INIT(60), HELD FIXED BIN(31) INIT(500);
+ PUT LIST(DIVIDE(VALUE, HELD, 15, 4), DIVIDE(VALUE, DEC(HELD), 15, 4));
+ END M;

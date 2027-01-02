@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/* one %DECLARE carried out twice is no second declaration; a name of a procedure and one outside are two */
+ M: PROC OPTIONS(MAIN);
+ %DCL (I, X) FIXED, P ENTRY; %DO I = 1 TO 2; %DCL Y CHAR; %Y = 'PUT LIST(' || I || ');'; Y %END;
+ %P: PROC(A) RETURNS(FIXED); DCL (A, X) FIXED; X = A * 2; RETURN(X); %END; %X = 7; PUT LIST(P(5), X);
+ END M;

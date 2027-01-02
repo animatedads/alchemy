@@ -1,0 +1,5 @@
+/*# expect: REFUSE AGGREGATE */
+/* arrays of structures with other nesting in an expression */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 A(2), 2 B FIXED BIN(31) INIT(1,2), 2 C, 3 D FIXED BIN(31) INIT(3,4), 1 X(2), 2 P, 3 Q FIXED BIN(31), 3 R FIXED BIN(31); X = A + 1; PUT LIST(X);
+ END M;

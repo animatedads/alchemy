@@ -1,0 +1,2 @@
+ RATE(I) = BASE * I;
+ IF I > 1 THEN SUM = SUM + RATE(I);

@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# ebcdic: 1 */
+/*# dli: dli_ebcdic_order.dli */
+/* keys in the order of EBCDIC: A1, Z9, 1A, 9A; the last was loaded in hexadecimal */
+ M: PROC(PT) OPTIONS(MAIN); DCL PT POINTER, 1 PCB BASED(PT), 2 F CHAR(10), 2 STAT CHAR(2), PLITDLI ENTRY EXTERNAL, IO CHAR(8), N3 FIXED BIN(31) INIT(3), N4 FIXED BIN(31) INIT(4);
+ CALL PLITDLI(N3, 'GN  ', PT, IO); DO WHILE(STAT = '  '); PUT SKIP LIST('<' || IO || '>'); CALL PLITDLI(N3, 'GN  ', PT, IO); END;
+ CALL PLITDLI(N4, 'GU  ', PT, IO, 'PART    (PARTNO   >Z9)'); PUT SKIP LIST('BEHIND Z9: ' || IO); END M;

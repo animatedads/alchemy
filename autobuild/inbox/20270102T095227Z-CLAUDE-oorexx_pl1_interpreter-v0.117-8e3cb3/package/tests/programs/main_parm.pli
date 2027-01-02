@@ -1,0 +1,9 @@
+/*# flavour: f */
+/*# parm: 1971/APRIL */
+/*# reply: GO */
+ M: PROC(PARM) OPTIONS(MAIN);
+  DCL PARM CHAR(100) VARYING, ANSWER CHAR(3);
+  PUT LIST(LENGTH(PARM), PARM);
+  DISPLAY('READY FOR' || PARM || '? GO OR NO') REPLY(ANSWER);
+  PUT LIST(ANSWER);
+ END M;

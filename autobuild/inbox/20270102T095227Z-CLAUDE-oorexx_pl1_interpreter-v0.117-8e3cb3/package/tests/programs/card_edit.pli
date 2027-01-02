@@ -1,0 +1,35 @@
+/*# flavour: zos */
+/*# input: card_edit.in */
+ /* the answers were worked out by a Python program first, and compared */
+ EDITOR: PROC OPTIONS(MAIN);
+ /* a card edit: each field is checked, bad ones are mended by ONSOURCE or ONCHAR, and the faults are counted by kind */
+ DCL CARD CHAR(80), EOF BIT(1) INIT('0'B), (I, K) FIXED BIN(15), FAULTS(5) FIXED BIN(15) INIT((5)0), N FIXED BIN(15) INIT(0);
+ DCL (QTY, TOTQ) FIXED DEC(5), PRICE FIXED DEC(7,2), TOTAL FIXED DEC(11,2) INIT(0), PART CHAR(6), DATE_ CHAR(8), FLAGS BIT(4), P PIC 'AA9999', MSG CHAR(60) VAR;
+ DCL KIND(5) CHAR(9) STATIC INIT('PART', 'QUANTITY', 'PRICE', 'DATE', 'FLAGS'), FIELD FIXED BIN(15) INIT(0);
+ NOTE_: PROC(F, WHAT); DCL F FIXED BIN(15), WHAT CHAR(*); FAULTS(F) = FAULTS(F) + 1; MSG = MSG || ' ' || TRIM(KIND(F)) || ':' || WHAT; END NOTE_;
+ ON ENDFILE(SYSIN) EOF = '1'B;
+ ON CONVERSION BEGIN;
+   CALL NOTE_(FIELD, TRIM(ONSOURCE()));
+   SELECT(FIELD);
+     WHEN(1) ONSOURCE = 'ZZ0000';
+     WHEN(2, 3) DO; IF ONCHAR() = 'O' THEN ONCHAR = '0'; ELSE ONSOURCE = '0'; END;
+     WHEN(5) ONSOURCE = '0000';
+   END;
+ END;
+ TOTQ = 0;
+ GET EDIT(CARD)(A(80));
+ DO WHILE(^EOF);
+   MSG = ''; N = N + 1;
+   PART = SUBSTR(CARD, 1, 6);  FIELD = 1; P = PART;
+   FIELD = 2; QTY = SUBSTR(CARD, 7, 5);
+   FIELD = 3; PRICE = SUBSTR(CARD, 12, 8);
+   DATE_ = SUBSTR(CARD, 20, 8); IF ^VALIDDATE(DATE_, 'YYYYMMDD') THEN DO; CALL NOTE_(4, DATE_); DATE_ = '20000101'; END;
+   FIELD = 5; FLAGS = SUBSTR(CARD, 28, 4);
+   IF QTY < 0 THEN DO; CALL NOTE_(2, 'NEGATIVE'); QTY = 0; END;
+   TOTQ = TOTQ + QTY; TOTAL = TOTAL + QTY * PRICE;
+   PUT SKIP EDIT(P, QTY, PRICE, QTY * PRICE, DAYS(DATE_, 'YYYYMMDD') - DAYS('20000101', 'YYYYMMDD'), FLAGS, MSG)(A, F(7), F(10,2), F(13,2), F(7), X(1), B, A);
+   GET EDIT(CARD)(A(80));
+ END;
+ PUT SKIP EDIT(N, TOTQ, TOTAL)(F(6), F(7), F(23,2));
+ PUT SKIP EDIT((KIND(I), FAULTS(I) DO I = 1 TO 5))(A, F(3));
+ END EDITOR;

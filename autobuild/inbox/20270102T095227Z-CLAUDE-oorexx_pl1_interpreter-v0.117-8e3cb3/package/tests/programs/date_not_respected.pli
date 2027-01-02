@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# note: DATE_NOT_RESPECTED */
+/* without RESPECT(DATE) the attribute changes nothing */
+ M: PROC OPTIONS(MAIN); DCL (A, C) CHAR(6) DATE, N CHAR(8) DATE('YYYYMMDD'); A = '670101'; C = '010101'; N = A; PUT LIST(A < C, N); END M;

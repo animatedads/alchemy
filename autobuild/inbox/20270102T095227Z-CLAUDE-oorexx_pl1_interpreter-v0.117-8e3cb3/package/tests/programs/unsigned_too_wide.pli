@@ -1,0 +1,7 @@
+/*# limits: bin31 */
+/*# expect: REFUSE UNSUPPORTED */
+/* arithmetic on a precision that no signed number has */
+P: PROC OPTIONS(MAIN);
+ DCL C UNSIGNED FIXED BIN(32) INIT(4000000000);
+ PUT SKIP LIST(C + 1);
+END P;
