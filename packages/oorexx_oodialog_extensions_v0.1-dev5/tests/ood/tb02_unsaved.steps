@@ -1,0 +1,24 @@
+# tb02_unsaved: a note typed in has its dot; closing it asks; No keeps it, Yes closes it.
+# The page and Qt, as it is.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=Save
+sleep 800
+mouse click .ood-dlg @ 100 120
+type bring the list
+sleep 500
+shot tb_2
+mouse move .ood-dlg button >> text=note tabs @ 250 12
+mouse down .ood-dlg button >> text=note tabs @ 250 12
+mouse up .ood-dlg button >> text=note tabs @ 250 12
+press Delete
+wait .ood-msgbox >> text=Yes
+click .ood-msgbox >> text=No
+sleep 600
+mouse move .ood-dlg button >> text=note tabs @ 250 12
+mouse down .ood-dlg button >> text=note tabs @ 250 12
+mouse up .ood-dlg button >> text=note tabs @ 250 12
+press Delete
+wait .ood-msgbox >> text=Yes
+click .ood-msgbox >> text=Yes
+sleep 600
+shot tb_3
+click .ood-dlg button >> text=Close

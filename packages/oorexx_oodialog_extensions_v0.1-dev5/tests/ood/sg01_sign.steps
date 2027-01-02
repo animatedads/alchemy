@@ -1,0 +1,38 @@
+# sg01_sign: signed with the mouse, a stroke undone, cleared, a dot refused, saved and shown again in a smaller box.
+# The page and Qt, as it is.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=Save
+sleep 500
+click .ood-dlg button >> text=Save
+wait .ood-static >> text=The signature has to be signed.
+shot sg_1
+mouse move .ood-dlg button >> text=sign here @ 40 60
+mouse down .ood-dlg button >> text=sign here @ 40 60
+mouse move .ood-dlg button >> text=sign here @ 80 20
+sleep 60
+mouse move .ood-dlg button >> text=sign here @ 90 70
+sleep 60
+mouse move .ood-dlg button >> text=sign here @ 140 30
+sleep 60
+mouse up .ood-dlg button >> text=sign here @ 140 30
+sleep 400
+mouse move .ood-dlg button >> text=sign here @ 150 50
+mouse down .ood-dlg button >> text=sign here @ 150 50
+mouse move .ood-dlg button >> text=sign here @ 260 55
+sleep 60
+mouse up .ood-dlg button >> text=sign here @ 260 55
+sleep 400
+shot sg_2
+click .ood-dlg button >> text=Save
+sleep 500
+shot sg_3
+click .ood-dlg button >> text=Undo
+sleep 300
+click .ood-dlg button >> text=Clear
+sleep 300
+mouse move .ood-dlg button >> text=sign here @ 40 60
+mouse down .ood-dlg button >> text=sign here @ 40 60
+mouse up .ood-dlg button >> text=sign here @ 40 60
+sleep 400
+click .ood-dlg button >> text=Save
+wait .ood-static >> text=The signature is only a dot. Please sign again.
+click .ood-dlg button >> text=Close
