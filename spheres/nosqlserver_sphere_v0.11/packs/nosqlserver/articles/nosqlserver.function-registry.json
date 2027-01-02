@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.function-registry",
+ "sphere": "nosqlserver",
+ "version": "0.11",
+ "title": "SQL functions from another package, and their index path (dev1, dev9)",
+ "section": "v094",
+ "summary": "SQLFunctionRegistry lets a package add a scalar function to SQL. The text extender (oorexx_text_extender) is its first user: CONTAINS(column, 'words'). A provider that has an index of its own can also name the rows that can fit, so SQLite reads only those.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "Register: .SQLFunctionRegistry~register(name, provider, fewestArguments, mostArguments). A name may have a schema (DB2TX.CONTAINS). A built-in name cannot be registered.",
+  "The provider has: sqlFunction(name, values, references). values are worked out for the row, NULL is .nil. It returns the value. What it raises as syntax 93.900 becomes the message of the failed statement.",
+  "The registry is one for the process. NoSQLServer knows nothing of any provider.",
+  "Index path: the provider may have sqlRowids(name, engine, tableName, columnName, values, operator, wanted). It answers an array of rowids, or .nil for 'read them all'.",
+  "Too many rowids is allowed, too few is not: the engine evaluates the whole WHERE on each row it reads, and a row that is not named is not seen.",
+  "It is not asked under OR or NOT, for a column in place of a literal, or while a transaction is being committed. If it raises an error, all rows are read.",
+  "accessPath is SQLITE_NATIVE_PROVIDER_ROWIDS when it was used."
+ ],
+ "procedure": [
+  "Read SQL_FUNCTION_REGISTRY_v0.94-dev1.md in the package.",
+  "rexx tests/v094_sql_function_registry.rex <folder>",
+  "rexx tests/v094_provider_rowids.rex <file.sqlite>"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/SQL_FUNCTION_REGISTRY_v0.94-dev1.md",
+   "claim": "The contract and the index path."
+  }
+ ]
+}

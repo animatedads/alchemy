@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.change-journal",
+ "sphere": "nosqlserver",
+ "version": "0.11",
+ "title": "The change journal of a SQLite table (dev5, dev9)",
+ "section": "v094",
+ "summary": "An index over a SQLite table must know which rows changed since it was made, also when another program wrote with raw sqlite3. The journal is in the database file and changes in the same transaction as the rows. Design and code: Muse. Two repairs in dev9: Claude (Opus 5.6).",
+ "authority": "summary of Muse's document CHANGE_JOURNAL_v0.94-dev5.md (architecture Tom Dyer; design and code Muse; this article Claude (Fable 5.2); 2026-12-31)",
+ "invariants": [
+  "In the file: __nosql_gen (one generation for each table), __nosql_journal (generation, table, rowid, op), and three triggers for each table. They are hidden from tableNames and readCatalog.",
+  "It is installed with the first write of the engine to a table, or by ensureChangeTracking(table). Opening or reading never changes the file.",
+  "generation(table): the generation now, or .nil when not tracked. changedSince(table, N): status OK with the rowids, or SCAN with a reason (NO_BASELINE, NEWLY_TRACKED, BASELINE_AHEAD, JOURNAL_TRIMMED, TABLE_NOT_FOUND, WITHOUT_ROWID).",
+  "After SCAN read all rows. Then keep the generation of the reply as the next baseline.",
+  "The generation goes up by one for each changed row, not for each transaction.",
+  "DROP TABLE does not set the generation back (dev9): a table made again goes on counting, and every baseline of the old one is JOURNAL_TRIMMED.",
+  "Not journalled: a DROP TABLE or RENAME by another program; a WITHOUT ROWID table."
+ ],
+ "procedure": [
+  "Read CHANGE_JOURNAL_v0.94-dev5.md in the package.",
+  "pruneChangeJournal(table, keepGenerations) makes the journal shorter."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/CHANGE_JOURNAL_v0.94-dev5.md",
+   "claim": "Design, API and limits."
+  }
+ ]
+}

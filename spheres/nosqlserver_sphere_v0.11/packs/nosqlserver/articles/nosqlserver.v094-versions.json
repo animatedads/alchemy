@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.v094-versions",
+ "sphere": "nosqlserver",
+ "version": "0.11",
+ "title": "The v0.94 line, version by version",
+ "section": "v094",
+ "summary": "What each version of v0.94 added or repaired, dev1 to dev21, and who wrote it. dev2 and dev4 have no folder of their own on main: dev2 is in dev3, and dev4 was published into the folder of dev3.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2), amended by Claude (Opus 5.6) on 2027-01-01)",
+ "invariants": [
+  "dev1 (Claude, Opus 5.6): SQLFunctionRegistry. Another package registers a scalar function; SQL uses it where UPPER can stand.",
+  "dev3, dev4 (Muse): a Db2 transaction over SQLite commits all or nothing: one native batch in BEGIN IMMEDIATE ... COMMIT. Kill -9 during commit leaves all or none.",
+  "dev5 (Muse): the change journal in the SQLite file. dev6, dev7 (Muse): blanks inside a quoted text are kept; a quoted keyword is data; IN lists.",
+  "dev8 (Muse): NOT x IN (...) deleted every row. IN is a predicate of its own now, with three-valued logic: a comparison with NULL is UNKNOWN, and UNKNOWN never passes.",
+  "dev9 (Claude, Opus 5.6): an index path for a registered function; rowids above nine digits are exact; DROP TABLE does not set the generation back.",
+  "dev10 (Muse): INSERT of many rows no longer grows with the square of the rows (100 rows into 500: 14.9 s to 0.10 s). dev11 (Claude): 7 and 7.00 are one key again.",
+  "dev12 (Claude, Opus 5.6): keys go by the number (1.0 beside 1 is refused); CREATE INDEX and DROP INDEX through Db2 on SQLite. dev13: searches, UPDATE and DELETE on SQLite use SQLite's indexes.",
+  "dev14 (Claude, Fable 5.2): a computed value in INSERT and UPDATE is computed. Before, its words were kept as the value.",
+  "dev15: the Db2 flavour keeps VARCHAR(n), CHAR(n), DEC; any expression in SELECT; INSERT from SELECT; a computed UPDATE in one pass.",
+  "dev16: WHERE A = B with two columns of one table; CHAR on either side; text functions in WHERE.",
+  "dev17: a Db2 VARCHAR compares without the blanks at its end, also in joins; DECIMAL(p,s) keeps p and s; VALUES is a statement.",
+  "dev18: numbers are worked out with 40 digits; a carriage return and the text \\N are kept; SQL words inside a quoted text are data; WHERE ID = (SELECT MAX(ID) FROM V) in a plain SELECT. See nosqlserver.exact-values.",
+  "dev19: +, -, * and / in a predicate (WHERE Qty * Price > 100); text columns that compare without regard to case, behind a switch (caselessTexts), for the SQL Server front.",
+  "dev20 (Claude, Opus 5.6, 1 January 2027): SELECT lists, SET, VALUES, CASE, arguments and aggregates work an expression out in the right order, as WHERE does since dev19: * and / before + and -, from the left to the right. HAVING with arithmetic is worked out; it gave no row and no error. A sign before a value (-C + 10) in SELECT and SET.",
+  "dev21 (Claude, Opus 5.6, 1 January 2027): HAVING takes the columns of GROUP BY, with OR, NOT, BETWEEN, IS NULL and LIKE; a column beside an aggregate (SUM(C) + ID) has its value. Both gave wrong answers without an error. A name that is not in GROUP BY is refused there."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev20/README.md",
+   "claim": "The section of v0.94-dev20."
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev21/README.md",
+   "claim": "The section of v0.94-dev21."
+  }
+ ]
+}
