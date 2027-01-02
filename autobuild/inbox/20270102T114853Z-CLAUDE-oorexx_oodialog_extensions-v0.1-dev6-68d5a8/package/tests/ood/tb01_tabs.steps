@@ -1,0 +1,26 @@
+# tb01_tabs: notes in tabs: selected, moved with the mouse and the keys, typed in, closed with a question, a new one.
+# The page and Qt, as it is.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=Save
+sleep 800
+mouse move .ood-dlg button >> text=note tabs @ 30 12
+mouse down .ood-dlg button >> text=note tabs @ 30 12
+mouse up .ood-dlg button >> text=note tabs @ 30 12
+wait .ood-static >> text=In front: Shopping
+mouse move .ood-dlg button >> text=note tabs @ 30 12
+mouse down .ood-dlg button >> text=note tabs @ 30 12
+mouse move .ood-dlg button >> text=note tabs @ 60 12
+sleep 80
+mouse move .ood-dlg button >> text=note tabs @ 150 12
+sleep 80
+mouse up .ood-dlg button >> text=note tabs @ 150 12
+wait .ood-static >> text=The order now: note2 note1 note3
+press Control+ArrowRight
+wait .ood-static >> text=The order now: note2 note3 note1
+shot tb_1
+press ArrowLeft
+wait .ood-static >> text=In front: Questions for Friday
+press Home
+wait .ood-static >> text=In front: Build server
+press Delete
+wait .ood-static >> text=In front: Questions for Friday
+click .ood-dlg button >> text=Close

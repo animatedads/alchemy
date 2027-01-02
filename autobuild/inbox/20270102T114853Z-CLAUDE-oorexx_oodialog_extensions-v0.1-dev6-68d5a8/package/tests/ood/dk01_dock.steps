@@ -1,0 +1,54 @@
+# dk01_dock: a tab dragged to another side, one let go nowhere, a bar dragged, a side folded, panels closed and opened.
+# Plays on the page (oodialog-wasm's oodtest.py) and on Qt as it is.  The expected layouts are in dk01_dock.expect.
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.6).
+wait .ood-dlg button >> text=dock left
+sleep 1000
+shot dk_1
+mouse move .ood-dlg button >> text=dock left @ 20 10
+mouse down .ood-dlg button >> text=dock left @ 20 10
+mouse move .ood-dlg button >> text=dock left @ 60 40
+sleep 400
+mouse move .ood-dlg button >> text=dock right @ 10 120
+sleep 400
+shot dk_2
+mouse up .ood-dlg button >> text=dock right @ 10 120
+sleep 600
+shot dk_3
+# let go over the centre: nothing changes
+mouse move .ood-dlg button >> text=dock bottom @ 20 10
+mouse down .ood-dlg button >> text=dock bottom @ 20 10
+mouse move .ood-dlg button >> text=dock bottom @ 60 -40
+sleep 400
+mouse move .ood-dlg button >> text=dock bottom @ 100 -100
+sleep 300
+mouse up .ood-dlg button >> text=dock bottom @ 100 -100
+sleep 500
+# the second tab at the bottom
+mouse move .ood-dlg button >> text=dock bottom @ 85 10
+mouse down .ood-dlg button >> text=dock bottom @ 85 10
+mouse up .ood-dlg button >> text=dock bottom @ 85 10
+sleep 500
+# the left bar 40 pixels to the right (aimed at places of the window: the bar itself moves under the pointer)
+mouse move .ood-dlg .ood-client @ 177 60
+mouse down .ood-dlg .ood-client @ 177 60
+mouse move .ood-dlg .ood-client @ 217 60
+sleep 300
+mouse up .ood-dlg .ood-client @ 217 60
+sleep 500
+# folded, by the chevron of the right side (180 wide, the cross in the last 22)
+mouse move .ood-dlg button >> text=dock right @ 146 10
+mouse down .ood-dlg button >> text=dock right @ 146 10
+mouse up .ood-dlg button >> text=dock right @ 146 10
+sleep 500
+shot dk_4
+# the program opens a folded side's panel; the cross closes it; the program opens it again
+click .ood-dlg button >> text=Views
+sleep 500
+mouse move .ood-dlg button >> text=dock right @ 169 10
+mouse down .ood-dlg button >> text=dock right @ 169 10
+mouse up .ood-dlg button >> text=dock right @ 169 10
+sleep 500
+click .ood-dlg button >> text=Views
+sleep 500
+shot dk_5
+click .ood-dlg button >> text=Close
