@@ -1,0 +1,14 @@
+#import "Paths.h"
+#import "../Core/Graph+Private.h"
+#include "Heap.h"
+NSErrorDomain const PathsErrorDomain = @"Paths";
+@implementation Graph (Paths)
+- (NSArray *)routeFrom:(NSString *)a to:(NSString *)b by:(Weigher)w cost:(double *)c error:(NSError *__autoreleasing *)err {
+  w = w ?: ^(Edge *e) { return e.weight; }; NSMapTable<Node *, Edge *> *came = [NSMapTable strongToStrongObjectsMapTable]; NSMutableDictionary<Node *, NSNumber *> *best = [@{ self[a]: @0 } mutableCopy]; heap *h = heap_new(1); heap_push(&h, 0, (__bridge void *)self[a]); double k; Node *n;
+  while ((n = (__bridge Node *)heap_pop(h, &k))) { if (k > best[n].doubleValue) continue; if ([n.name isEqualToString:b]) break; for (Edge *e in n->_out) { double d = k + w(e); NSNumber *old = best[e.to]; if (!old || d < old.doubleValue) { best[e.to] = @(d); [came setObject:e forKey:e.to]; heap_push(&h, d, (__bridge void *)e.to); } } } free(h);
+  if (!n) { if (err) *err = [NSError errorWithDomain:PathsErrorDomain code:PathsErrorNoRoute userInfo:@{ NSLocalizedDescriptionKey: [NSString stringWithFormat:@"no way from %@ to %@", a, b] }]; return nil; }
+  if (c) *c = k; NSMutableArray *r = [NSMutableArray arrayWithObject:n]; Edge *e; while ((e = [came objectForKey:r.firstObject])) [r insertObject:e.from atIndex:0]; return r; }
+- (NSArray *)components { NSMutableArray<NSMutableArray *> *all = [NSMutableArray array]; __block NSInteger next = 0; __block __weak void (^weakVisit)(Node *, NSInteger); void (^visit)(Node *, NSInteger); NSMutableDictionary<NSString *, NSMutableSet<Node *> *> *both = [NSMutableDictionary dictionary]; [self eachNode:^(Node *n, BOOL *s) { n->_mark = -1; both[n.name] = both[n.name] ?: [NSMutableSet set]; for (Edge *e in n.edges) { [both[n.name] addObject:e.to]; if (!both[e.to.name]) both[e.to.name] = [NSMutableSet set]; [both[e.to.name] addObject:n]; } }];
+  weakVisit = visit = ^(Node *n, NSInteger m) { if (n->_mark >= 0) return; n->_mark = m; [all[m] addObject:n]; for (Node *x in [both[n.name] sortedArrayUsingDescriptors:@[ [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES] ]]) weakVisit(x, m); }; [self eachNode:^(Node *n, BOOL *s) { if (n->_mark < 0) { [all addObject:[NSMutableArray array]]; visit(n, next++); } }]; return all; }
+- (NSArray *)order { NSCountedSet *in_ = [NSCountedSet set]; [self eachNode:^(Node *n, BOOL *s) { for (Edge *e in n->_out) [in_ addObject:e.to]; }]; NSMutableArray *ready = [NSMutableArray array], *out = [NSMutableArray array]; [self eachNode:^(Node *n, BOOL *s) { if (![in_ countForObject:n]) [ready addObject:n]; }]; while (ready.count) { Node *n = ready[0]; [ready removeObjectAtIndex:0]; [out addObject:n]; for (Edge *e in n->_out) { [in_ removeObject:e.to]; if (![in_ containsObject:e.to]) [ready addObject:e.to]; } } return out.count == self.nodes.count ? out : nil; }
+@end

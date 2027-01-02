@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+static char*rev(char*s){ for(char*a=s,*b=s+strlen(s)-1;a<b;a++,b--){ char t=*a; *a=*b; *b=t; } return s; }
+static int words(const char*s){ int n=0,in=0; for(;*s;s++) if(isspace((unsigned char)*s)) in=0; else if(!in){ in=1; n++; } return n; }
+int main(){ @autoreleasepool{ char b[32]; strcpy(b,"hello"); puts(rev(b)); printf("%d\n",words("  a bc  d ")); char*p=strdup("k=v;q=w"); for(char*t=strtok(p,";");t;t=strtok(NULL,";")){ char*e=strchr(t,'='); *e=0; printf("%s:%s ",t,e+1); } puts(""); free(p); int c[26]={0}; for(const char*s="banana";*s;s++) c[*s-'a']++; for(int i=0;i<26;i++) if(c[i]) printf("%c%d",'a'+i,c[i]); puts(""); char o[16]; int w=snprintf(o,sizeof o,"%s-%d",@"id".UTF8String,1234567890); printf("%d %s\n",w,o); const char*tb[]={"zero","one","two"}; printf("%s %zu\n",tb[2],sizeof tb/sizeof*tb); } return 0; }

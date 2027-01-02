@@ -1,0 +1,2 @@
+#import <Foundation/Foundation.h>
+int main(void) { @autoreleasepool { NSHost *h = [NSHost hostWithName:@"localhost"], *a = [NSHost hostWithAddress:@"127.0.0.1"]; printf("%s %s %d\n", h.name.UTF8String, a.address.UTF8String, [h isEqualToHost:a]); printf("%d %d %d\n", [h.addresses containsObject:@"127.0.0.1"], [h.names containsObject:@"localhost"], [NSHost currentHost] != nil); NSHost *n = [NSHost hostWithName:@"nosuch.invalid"]; printf("%d %d\n", n != nil, n.address != nil); printf("%d\n", [[NSHost currentHost] isEqual:[NSHost currentHost]]); } return 0; }
