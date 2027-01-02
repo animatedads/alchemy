@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# note: CHECK_IGNORED */
+ (CHECK(A)): M: PROC OPTIONS(MAIN);
+ DCL A FIXED BIN(31);
+ ON CHECK(A) PUT LIST('NEVER');
+ A = 1;
+ PUT LIST(A);
+ END M;

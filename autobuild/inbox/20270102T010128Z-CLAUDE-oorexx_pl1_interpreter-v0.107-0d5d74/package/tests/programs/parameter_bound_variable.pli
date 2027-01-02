@@ -1,0 +1,7 @@
+/*# expect: REFUSE DECLARE */
+/*# says: N is not one */
+/* the bound of a parameter is * or a constant (LR, Simple parameter bounds); up to v0.92 N was passed over and all three elements summed */
+ M: PROC OPTIONS(MAIN);
+ DCL A(3) FIXED BIN(31) INIT(1,2,3), K FIXED BIN(31) INIT(2); CALL S(A, K);
+ S: PROC(X, N); DCL N FIXED BIN(31), X(N) FIXED BIN(31); PUT LIST(SUM(X)); END S;
+ END M;

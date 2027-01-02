@@ -1,0 +1,3 @@
+/*# expect: REFUSE ARGUMENTS */
+/* SUBSTR of a constant as a target stopped the interpreter itself up to v0.101 */
+ M: PROC OPTIONS(MAIN); SUBSTR('ABC', 1, 1) = 'X'; END M;

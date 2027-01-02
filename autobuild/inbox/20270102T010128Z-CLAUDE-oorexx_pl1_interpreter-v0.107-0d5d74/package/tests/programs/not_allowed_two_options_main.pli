@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE MAIN */
+/* two OPTIONS(MAIN): accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ CALL Q; Q: PROC OPTIONS(MAIN); PUT LIST('q'); END Q;
+ END M;

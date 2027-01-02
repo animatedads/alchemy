@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# dli: dli_rules.dli */
+/* parentage set higher by P, a parent behind the position, equal keys under RULES FIRST and with *L. */
+/* The answers were written down before the run                                                        */
+ M: PROC(IOP, P) OPTIONS(MAIN); DCL (IOP, P) POINTER, PLITDLI ENTRY EXTERNAL, IO CHAR(40) INIT(''), 1 PCB BASED(P), 2 F CHAR(10), 2 S CHAR(2), I FIXED BIN(31);
+ CALL PLITDLI(5, 'GU  ', P, IO, 'COURSE  *P ', 'CLASS   (CLNO     =02)'); DO I = 1 TO 4; CALL PLITDLI(3, 'GNP ', P, IO); CALL SHOW; END;
+ CALL PLITDLI(4, 'GU  ', P, IO, 'STUDENT (NAME     =DAVIS   )'); IO = '0002MUSIC'; CALL PLITDLI(4, 'ISRT', P, IO, 'COURSE   '); CALL PLITDLI(3, 'GNP ', P, IO); CALL SHOW;
+ IO = 'BAKER   11'; CALL PLITDLI(6, 'ISRT', P, IO, 'COURSE  (CRSNO    =0001)', 'CLASS   (CLNO     =01)', 'STUDENT  ');
+ IO = 'BAKER   99'; CALL PLITDLI(6, 'ISRT', P, IO, 'COURSE  (CRSNO    =0001)', 'CLASS   (CLNO     =01)', 'STUDENT *L ');
+ CALL PLITDLI(4, 'GU  ', P, IO, 'CLASS    '); DO I = 1 TO 5; CALL PLITDLI(3, 'GNP ', P, IO); CALL SHOW; END;
+ SHOW: PROC; PUT SKIP EDIT('<', S, '> ', IO)(A, A, A, A(12)); END SHOW;
+ END M;

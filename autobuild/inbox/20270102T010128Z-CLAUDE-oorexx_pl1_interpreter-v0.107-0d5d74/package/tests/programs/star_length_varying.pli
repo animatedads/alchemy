@@ -1,0 +1,5 @@
+/*# expect: REFUSE ARGUMENTS */
+/* an array of VARYING strings is not one of fixed length */
+ M: PROC OPTIONS(MAIN);
+ DCL A(2) CHAR(5) VARYING INIT('a','b'); CALL S(A); S: PROC(X); DCL X(*) CHAR(*); PUT LIST(X(1) || '|'); END S;
+ END M;

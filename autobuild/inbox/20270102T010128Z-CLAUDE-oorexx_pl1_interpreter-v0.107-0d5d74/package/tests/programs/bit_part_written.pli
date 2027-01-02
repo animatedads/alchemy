@@ -1,0 +1,8 @@
+/*# flavour: zos */
+/*# expect: REFUSE RECORD */
+ /* B shares a byte with A: an unaligned bit string is no record variable */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A BIT(3), 2 B BIT(5), OUT FILE RECORD OUTPUT;
+ S = '1'B;
+ WRITE FILE(OUT) FROM(S.B);
+ END M;

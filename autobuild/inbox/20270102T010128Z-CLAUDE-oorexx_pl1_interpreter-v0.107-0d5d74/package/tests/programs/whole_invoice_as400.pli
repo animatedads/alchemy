@@ -1,0 +1,20 @@
+/*# flavour: as400 */
+ /* Lines of an invoice with pictures; prices of three and four decimals are    */
+ /* cut in an F field. Answers from Python before the first run.                */
+ INVOICE: PROC OPTIONS(MAIN);
+    DCL SYSPRINT FILE STREAM OUTPUT PRINT;
+    DCL NAME(4) CHAR(8) STATIC INIT('PAPER', 'INK', 'STAPLES', 'RETURN'),
+        QUANTITY(4) FIXED DEC(5) STATIC INIT(125, 7, 2400, -3),
+        PRICE(4) FIXED DEC(7,4) STATIC INIT(1.995, 23.5, .0125, 23.5);
+    DCL AMOUNT FIXED DEC(9,2), TOTAL FIXED DEC(9,2), SHOWN PIC '$$$,$$9V.99CR', I FIXED BIN(15);
+    TOTAL = 0;
+    DO I = 1 TO 4;
+       AMOUNT = QUANTITY(I) * PRICE(I);
+       TOTAL = TOTAL + AMOUNT;
+       SHOWN = AMOUNT;
+       PUT EDIT(NAME(I), QUANTITY(I), PRICE(I), SHOWN)(A(8), F(6), F(7,2), A);
+       PUT SKIP;
+    END;
+    SHOWN = TOTAL;
+    PUT EDIT('TOTAL', SHOWN)(A(21), A);
+ END INVOICE;
