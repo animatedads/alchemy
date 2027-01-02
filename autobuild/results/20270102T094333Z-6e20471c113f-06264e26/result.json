@@ -1,0 +1,520 @@
+{
+  "artifact_path": "autobuild/artifacts/nosqlserver/0.94-dev21/6e20471c113f7e948f6050f4badb60202be177712a1017f749289f29e7fee7ec.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "nosqlserver",
+    "version": "0.94-dev21"
+  },
+  "published_tree": "packages/nosqlserver_v0.94-dev21",
+  "run": {
+    "elapsed_ms": 344624.082,
+    "ended_at": "2027-01-02T09:49:17.717Z",
+    "started_at": "2027-01-02T09:43:33.093Z"
+  },
+  "run_id": "20270102T094333Z-6e20471c113f-06264e26",
+  "runner": {
+    "started_at": "2027-01-01T11:48:30.356Z",
+    "started_ns": 1798804110356970781
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "6e20471c113f7e948f6050f4badb60202be177712a1017f749289f29e7fee7ec",
+    "size": 597941,
+    "source_branch": "autobuild-submit/20270102T094310Z-CLAUDE-nosqlserver-v0.94-dev21-c1eb93",
+    "source_commit": "8776f955da9265a21891bbde76cfaf5bacd880d1",
+    "source_path": "autobuild/inbox/20270102T094310Z-CLAUDE-nosqlserver-v0.94-dev21-c1eb93/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T094310Z-CLAUDE-nosqlserver-v0.94-dev21-c1eb93",
+    "submission_id": "20270102T094310Z-CLAUDE-nosqlserver-v0.94-dev21-c1eb93",
+    "tree_sha256": "6e20471c113f7e948f6050f4badb60202be177712a1017f749289f29e7fee7ec"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_db2_personality_sqlite.rex create $d/t.sqlite && LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_db2_personality_sqlite.rex reopen $d/t.sqlite"
+      ],
+      "elapsed_ms": 2068.659,
+      "ended_at": "2027-01-02T09:43:35.220Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-personality-sqlite",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:43:33.152Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/01-db2-personality-sqlite.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/01-db2-personality-sqlite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d)\nmake -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1\nexport LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH\nrexx tests/v094_db2_personality_sqlite_atomic.rex setup $d/t.sqlite || exit 1\nrexx tests/v094_db2_personality_sqlite_atomic.rex halfway $d/t.sqlite || exit 1\nrexx tests/v094_db2_personality_sqlite_atomic.rex child $d/t.sqlite 3000 $d/ready &\npid=$!\nfor i in $(seq 1 2000); do [ -f $d/t.sqlite-journal ] && break; kill -0 $pid 2>/dev/null || break; sleep 0.01; done\nkill -9 $pid 2>/dev/null\nwait $pid 2>/dev/null\nrexx tests/v094_db2_personality_sqlite_atomic.rex verify $d/t.sqlite 3000"
+      ],
+      "elapsed_ms": 23774.022,
+      "ended_at": "2027-01-02T09:43:59.009Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-personality-sqlite-atomic",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:43:35.235Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/02-db2-personality-sqlite-atomic.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/02-db2-personality-sqlite-atomic.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_literal_whitespace.rex $d/t.sqlite"
+      ],
+      "elapsed_ms": 815.134,
+      "ended_at": "2027-01-02T09:43:59.833Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "literal-whitespace",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:43:59.018Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/03-literal-whitespace.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/03-literal-whitespace.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_quoted_keywords.rex $d/t.sqlite"
+      ],
+      "elapsed_ms": 765.372,
+      "ended_at": "2027-01-02T09:44:00.608Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "quoted-keywords",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:43:59.843Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/04-quoted-keywords.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/04-quoted-keywords.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_not_in_3vl.rex $d/t.sqlite"
+      ],
+      "elapsed_ms": 4274.221,
+      "ended_at": "2027-01-02T09:44:04.892Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "not-in-3vl",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:00.617Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/05-not-in-3vl.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/05-not-in-3vl.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; export LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH; rexx tests/v094_change_journal.rex main $d/t.sqlite && rexx tests/v094_change_journal.rex restart $d/t.sqlite && cp tests/fixtures/v074_sqlite_native_fixture.sqlite $d/f.sqlite && rexx tests/v094_change_journal.rex fixture $d/f.sqlite"
+      ],
+      "elapsed_ms": 2368.777,
+      "ended_at": "2027-01-02T09:44:07.270Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "change-journal",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:04.902Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/06-change-journal.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/06-change-journal.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_sql_function_registry.rex $d"
+      ],
+      "elapsed_ms": 615.282,
+      "ended_at": "2027-01-02T09:44:07.897Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "function-registry",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:07.282Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/07-function-registry.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/07-function-registry.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_provider_rowids.rex $d/t.sqlite"
+      ],
+      "elapsed_ms": 1066.139,
+      "ended_at": "2027-01-02T09:44:08.973Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "provider-rowids",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:07.907Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/08-provider-rowids.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/08-provider-rowids.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_decimal_keys.rex $d"
+      ],
+      "elapsed_ms": 32426.774,
+      "ended_at": "2027-01-02T09:44:41.409Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "decimal-keys",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:08.982Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/09-decimal-keys.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/09-decimal-keys.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_computed_values.rex $d $d/t.sqlite"
+      ],
+      "elapsed_ms": 4021.422,
+      "ended_at": "2027-01-02T09:44:45.440Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "computed-values",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:41.419Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/10-computed-values.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/10-computed-values.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_db2_columns.rex $d"
+      ],
+      "elapsed_ms": 3822.885,
+      "ended_at": "2027-01-02T09:44:49.272Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-columns",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:45.449Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/11-db2-columns.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/11-db2-columns.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_db2_values.rex $d"
+      ],
+      "elapsed_ms": 5323.22,
+      "ended_at": "2027-01-02T09:44:54.605Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-values",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:49.282Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/12-db2-values.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/12-db2-values.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_exact_values.rex $d"
+      ],
+      "elapsed_ms": 3473.287,
+      "ended_at": "2027-01-02T09:44:58.088Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "exact-values",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:54.614Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/13-exact-values.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/13-exact-values.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_where_arithmetic.rex $d"
+      ],
+      "elapsed_ms": 2118.868,
+      "ended_at": "2027-01-02T09:45:00.216Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "where-arithmetic",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:44:58.097Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/14-where-arithmetic.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/14-where-arithmetic.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_arithmetic_order.rex $d"
+      ],
+      "elapsed_ms": 40988.118,
+      "ended_at": "2027-01-02T09:45:41.216Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "arithmetic-order",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:45:00.228Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/15-arithmetic-order.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/15-arithmetic-order.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_grouped_columns.rex $d"
+      ],
+      "elapsed_ms": 2218.387,
+      "ended_at": "2027-01-02T09:45:43.443Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "grouped-columns",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:45:41.225Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/16-grouped-columns.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/16-grouped-columns.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; export LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH; rexx tests/v094_db2_sqlite_index.rex file $(mktemp -d) && rexx tests/v094_db2_sqlite_index.rex sqlite $(mktemp -d)"
+      ],
+      "elapsed_ms": 1468.078,
+      "ended_at": "2027-01-02T09:45:44.921Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-index",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:45:43.453Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/17-db2-index.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/17-db2-index.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/v094_sqlite_index_path.sh",
+        "1 2 3 5 7 14"
+      ],
+      "elapsed_ms": 135550.818,
+      "ended_at": "2027-01-02T09:48:00.481Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "sqlite-index-path",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:45:44.930Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/18-sqlite-index-path.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/18-sqlite-index-path.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; export LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH; rexx tests/v094_sqlite_index_write.rex $(mktemp -d) 2"
+      ],
+      "elapsed_ms": 27169.35,
+      "ended_at": "2027-01-02T09:48:27.660Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "sqlite-index-write",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:48:00.491Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/19-sqlite-index-write.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/19-sqlite-index-write.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; export LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH; rexx tests/v094_db2_sqlite_folder.rex $(mktemp -d)"
+      ],
+      "elapsed_ms": 865.021,
+      "ended_at": "2027-01-02T09:48:28.536Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "db2-names",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:48:27.671Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/20-db2-names.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/20-db2-names.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run_autobuild_smokes.sh"
+      ],
+      "elapsed_ms": 49062.44,
+      "ended_at": "2027-01-02T09:49:17.608Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/slots/1/staging/run-b8w40f2f/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/slots/1/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "smokes",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T09:48:28.545Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/21-smokes.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T094333Z-6e20471c113f-06264e26/logs/21-smokes.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
