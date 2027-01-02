@@ -1,0 +1,15 @@
+WEB: mkdir www; echo hi > www/index.html; cd www; python3 -m http.server 8080 > /dev/null 2>&1 &
+WEB: iptables -L; sudo apt-get install -y iptables | tail -1; iptables -L; sudo iptables -L; sudo iptables -S
+WEB: sudo iptables -A INPUT -p tcp --dport 8080 -s 10.0.10.41 -j DROP; sudo iptables -A INPUT -p tcp --dport 80 -j REJECT; sudo iptables -L --line-numbers; sudo iptables -nL INPUT; sudo iptables -S
+DEV: curl -s -m 2 http://web:8080; echo $?; nc -zv -w 2 web 80
+MAC: curl -s -m 2 http://web:8080
+WEB: sudo iptables -F; sudo iptables -P INPUT DROP; curl -s -m 2 http://dev:80; echo $?; ping -c 1 dev; ssh dev hostname; curl -s localhost:8080
+DEV: ping -c 1 web; curl -s -m 2 http://web:8080
+WEB: sudo iptables -A INPUT -i lo -j ACCEPT; sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT; sudo iptables -A INPUT -p tcp -m multiport --dports 22,8080 -j ACCEPT; sudo iptables -A INPUT -p icmp --icmp-type echo-request -j ACCEPT; sudo iptables -L; ping -c 1 dev; curl -s -m 2 http://dev:80; echo $?; sudo iptables -S INPUT
+DEV: ping -c 1 web; curl -s -m 2 http://web:8080; nc -zv -w 2 web 22
+WEB: sudo iptables -D INPUT 9; sudo iptables -D INPUT -p tcp --dport 1 -j DROP; sudo iptables -D INPUT 4; sudo iptables -I INPUT 1 -p tcp --dport ssh -j ACCEPT; sudo iptables -A NOSUCH -j DROP; sudo iptables -A INPUT --dport 80 -j DROP; sudo iptables -A INPUT -p tcp --dport 80 -j LOG; sudo iptables -C INPUT -i lo -j ACCEPT; echo $?
+power off WEB
+power on WEB
+WEB: sudo iptables -S; which iptables
+WEB: printf 'PORT=9100\n# x\nNAME="a b"\n' | sudo tee /etc/default/app > /dev/null; printf '[Service]\nEnvironmentFile=/etc/default/app\nExecStart=/usr/bin/python3 -m http.server $PORT\n' | sudo tee /etc/systemd/system/app.service > /dev/null; sudo systemctl start app; ss -ltn | grep 9100; sudo rm /etc/default/app; sudo systemctl restart app; sudo journalctl -u app -n 3
+quit

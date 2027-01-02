@@ -1,0 +1,10 @@
+# Files between machines with scp
+switch   CORE
+vlan     10  SHOP
+router   EDGE    10.0.10.1 vlan 10 port 23
+uses     CageMachines.cls
+linux    PC      10.0.10.30 vlan 10 port 2
+linux    WEB     10.0.10.40 vlan 10 port 3
+windows  OFFICE  10.0.10.50 vlan 10 port 4
+mac      STUDIO  10.0.10.60 vlan 10 port 5 macOS 15 with zsh.
+aix      LEDGER  10.0.10.70 vlan 10 port 7 AIX 7.3 with ksh.
