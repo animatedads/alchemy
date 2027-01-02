@@ -1,0 +1,9 @@
+; hello.z80 - Zilog Z80 under CP/M
+BDOS    equ 5
+        org 100h
+        ld   c, 9            ; print up to the $
+        ld   de, text
+        call BDOS
+        xor  a
+        ret
+text:   db   "Merry Rexxmas from the Z80", 13, 10, "$"
