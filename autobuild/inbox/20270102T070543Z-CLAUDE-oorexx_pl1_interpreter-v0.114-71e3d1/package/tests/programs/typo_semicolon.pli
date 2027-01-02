@@ -1,0 +1,8 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# says: Is a ; missing at the end of line 6? */
+ /* a semicolon is missing at the end of a line */
+ T: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31);
+ I = 1
+ PUT LIST(I);
+ END T;

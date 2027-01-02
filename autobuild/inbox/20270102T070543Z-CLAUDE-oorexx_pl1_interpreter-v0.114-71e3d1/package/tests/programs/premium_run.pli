@@ -1,0 +1,38 @@
+/*# flavour: zos */
+/*# input: premium_run.in */
+/*# note: BINARY_OVERFLOW */
+ PREMRUN: PROC OPTIONS(MAIN);
+  /* Premiums from sums insured. A premium that is too large for its field is set aside: the         */
+  /* assignment raises FIXEDOVERFLOW, as DECIMAL(FOFLONASGN) has it. The check number over the       */
+  /* policy numbers runs over the end of a fullword and goes on, as FIXED BINARY does.               */
+  /* The answers come from a Python program that was written and run first.                          */
+  DCL SYSIN FILE STREAM INPUT, SYSPRINT FILE STREAM OUTPUT PRINT;
+  DCL 1 CARD, 2 POLICY FIXED DEC(5), 2 HOLDER CHAR(12), 2 SUM_INSURED FIXED DEC(9), 2 RATE FIXED DEC(5);
+  DCL PREMIUM FIXED DEC(7,2), TOTAL FIXED DEC(11,2) INIT(0), ASIDE FIXED BIN(15) INIT(0);
+  DCL CHECK_NO FIXED BIN(31) INIT(17), MORE BIT(1) INIT('1'B), (ADDR, NULL) BUILTIN;
+  ON ENDFILE(SYSIN) MORE = '0'B;
+  ON FIXEDOVERFLOW BEGIN;
+    ASIDE = ASIDE + 1;
+    PUT SKIP EDIT(POLICY, HOLDER, 'TOO LARGE FOR THE FIELD') (F(5), X(1), A, X(1), A);
+    GO TO NEXT;
+  END;
+  CALL CENTRED('PREMIUM RUN');
+  GET EDIT(CARD) (COL(1), F(5), A(12), F(9), F(5));
+  DO WHILE(MORE);
+    CHECK_NO = CHECK_NO * 31 + POLICY;
+    PREMIUM = DIVIDE(SUM_INSURED * RATE, 100000, 15, 2);
+    TOTAL = TOTAL + PREMIUM;
+    PUT SKIP EDIT(POLICY, HOLDER, PREMIUM) (F(5), X(1), A, F(12,2));
+   NEXT:
+    GET EDIT(CARD) (COL(1), F(5), A(12), F(9), F(5));
+  END;
+  PUT SKIP EDIT('TOTAL', TOTAL) (A, F(25,2));
+  PUT SKIP EDIT('SET ASIDE', ASIDE) (A, F(4));
+  PUT SKIP EDIT('CHECK NUMBER', CHECK_NO) (A, F(13));
+
+  CENTRED: PROC(T);
+   DCL T CHAR(*), COLUMN_NO FIXED BIN(15);
+   COLUMN_NO = (20 - LENGTH(T)) / 2;
+   PUT SKIP EDIT(T) (X(COLUMN_NO), A);
+  END CENTRED;
+ END PREMRUN;

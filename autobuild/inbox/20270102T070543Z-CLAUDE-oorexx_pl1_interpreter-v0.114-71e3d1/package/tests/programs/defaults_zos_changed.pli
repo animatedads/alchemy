@@ -1,0 +1,21 @@
+/*# flavour: zos */
+/*# options: BIFPREC(31) DECIMAL(NOFOFLONASGN) USAGE(UNSPEC(ANS)) */
+/*# note: BINARY_OVERFLOW */
+ DEFAULTS: PROC OPTIONS(MAIN);
+  /* what the compiler options do when nobody names them: BIFPREC(15), DECIMAL(FOFLONASGN NOFOFLONMULT), */
+  /* USAGE(UNSPEC(IBM)), and FIXEDOVERFLOW, which is for FIXED DECIMAL only                              */
+  DCL TEXT CHAR(7) INIT('ABCDEFG'), (SMALL INIT(0), KEPT INIT(5)) FIXED DEC(3), LARGE FIXED DEC(7) INIT(1234567);
+  DCL N FIXED BIN(31) INIT(2147483647), A(3) BIT(4) INIT('1'B, '01'B, '001'B), HITS FIXED BIN(15) INIT(0);
+  ON FIXEDOVERFLOW BEGIN; HITS = HITS + 1; GO TO AFTER; END;
+  PUT SKIP LIST(LENGTH(TEXT), INDEX(TEXT, 'C'), DIM(A));   /* 9 wide, 9 wide, 14 wide */
+  PUT SKIP LIST(LENGTH(TEXT) / 2);                         /* FIXED BIN(15) / FIXED DEC(1): it keeps the half */
+  PUT SKIP LIST(MULTIPLY(LARGE, 10, 7));                   /* cut, and not raised */
+  N = N + 1;
+  PUT SKIP LIST(N, HITS);
+  PUT SKIP LIST(UNSPEC(A));
+  SMALL = LARGE;
+  PUT SKIP LIST('NOT REACHED');
+  AFTER: PUT SKIP LIST(HITS);
+  (NOFOFL): KEPT = LARGE;
+  PUT SKIP LIST(KEPT);
+ END DEFAULTS;

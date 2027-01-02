@@ -1,0 +1,6 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ %DCL N FIXED; %N = 99999; %N = N + 1;
+ PUT LIST('NO');
+ END P;

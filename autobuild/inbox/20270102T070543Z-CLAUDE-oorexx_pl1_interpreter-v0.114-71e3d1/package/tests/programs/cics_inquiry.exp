@@ -1,0 +1,20 @@
+--- task 1, transaction CUSI, key ENTER
+SEND MAP CUST ERASE
+  MSG = 'ENTER A NUMBER'
+  cursor at KEY
+--- task 2, transaction CUSI, key ENTER, COMMAREA of 7 byte(s)
+RECEIVE MAP CUST: ENTER KEY='00007'
+SEND MAP CUST DATAONLY
+  KEY = '00007'
+  NAME = 'O'HARA'
+  MSG = 'VISIT 1'
+--- task 3, transaction CUSI, key ENTER, COMMAREA of 7 byte(s)
+RECEIVE MAP CUST: ENTER KEY='00009'
+SEND MAP CUST DATAONLY
+  KEY = '00009'
+  NAME = ''
+  MSG = 'NOT FOUND' attribute 'H'
+--- task 4, transaction CUSI, key PF3, COMMAREA of 7 byte(s)
+RECEIVE MAP CUST: PF3
+SEND TEXT ERASE
+  GOOD BYE

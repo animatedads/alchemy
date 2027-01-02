@@ -1,0 +1,10 @@
+ /*# note: DEFAULT_PRECISION */
+ /* DEFAULT: names without attributes, a parameter, members; a structure and a LIKE keep what they are */
+ D: PROC OPTIONS(MAIN);
+ DEFAULT RANGE(*) FIXED BIN(31) VALUE(CHAR(3));
+ DCL X1, 1 S(2), 2 P FIXED BIN(15) INIT((2) 1), 2 Q CHAR INIT((2)(1)'qqqqq'), 2 R INIT((2) 7.9), 1 T LIKE S;
+ X1 = 7.9; T.P = 2; T.Q = 'tttt'; T.R = 3.9;
+ PUT LIST(X1, S(1).P, S(1).Q, S(1).R, T.P, T.Q, T.R);
+ CALL C(7.9);
+ C: PROC(Y1); DCL Y1; PUT SKIP LIST(Y1, LENGTH(HEX(Y1))); END C;
+ END D;

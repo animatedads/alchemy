@@ -1,0 +1,13 @@
+# the staff of ENG
+SQL SELECT COUNT(*) FROM STAFF
+ROW 3
+SQL select name, pay, bonus from staff where dept = 'ENG'
+ROW 'ADAMS' | 1200.50 | 10
+ROW 'BAKER' | 900 | NULL
+ROW 'O''HARA' | 1000.25 | 7.5
+SQL UPDATE STAFF
+COUNT 3
+SQL INSERT INTO STAFF
+CODE -803
+STATE 23505
+MESSAGE duplicate key

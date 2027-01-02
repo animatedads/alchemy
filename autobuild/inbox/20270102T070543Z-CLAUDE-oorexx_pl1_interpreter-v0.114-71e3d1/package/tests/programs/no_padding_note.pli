@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+/*# options: USAGE(UNSPEC(ANS)) */
+ /*# nonote: PADDING_SEEN */
+ /* HEX and UNSPEC of storage without padding say nothing about padding */
+ N: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A CHAR(2) INIT('AB'), 2 B FIXED BIN(15) INIT(258), C FIXED BIN(31) INIT(1);
+ PUT LIST(HEX(C), UNSPEC(C)); PUT SKIP LIST(HEX(S), UNSPEC(S));
+ END N;

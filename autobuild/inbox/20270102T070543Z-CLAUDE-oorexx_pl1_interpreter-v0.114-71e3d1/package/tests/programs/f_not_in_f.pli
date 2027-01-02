@@ -1,0 +1,5 @@
+/*# flavour: f */
+/*# note: NOT_IN_F */
+/* declarations that the manual of PL/I (F) does not take: they run here and are noted */
+ M: PROC OPTIONS(MAIN); DCL P POINTER, X FIXED BIN BASED(P) INIT(3), E ENTRY VARIABLE, C(2) CHAR(4) INIT('ABCD','EFGH'), D CHAR(2) DEFINED C(2), Q(2) POINTER, Y FIXED BIN BASED(Q(1));
+ ALLOCATE X; E = S; CALL E; PUT LIST(X, D); FREE X; S: PROC; PUT LIST('S'); END S; END M;

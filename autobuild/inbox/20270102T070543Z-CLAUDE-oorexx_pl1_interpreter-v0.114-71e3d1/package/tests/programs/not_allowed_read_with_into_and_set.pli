@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* READ with INTO and SET: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD, C CHAR(3), P PTR; READ FILE(F) INTO(C) SET(P);
+ END M;
