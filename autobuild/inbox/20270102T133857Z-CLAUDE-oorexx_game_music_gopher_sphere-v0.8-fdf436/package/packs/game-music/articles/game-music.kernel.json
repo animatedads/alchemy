@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "game-music.kernel",
+ "version": "0.8",
+ "sphere": "game-music",
+ "title": "The kernel and the desk: C through the Foreign Runtime, and ooRexx when it is not there",
+ "summary": "Tom Dyer's word of 2 January 2027: effects, and \"ideal use of some foreign runtimes\". MusicKernel.cls has every loop that touches every sample, twice: MusicKernelNative calls native/libmusickernel.so through oorexx_foreign_runtime 0.22.6 on buffers of binary64 (a MusicTape); MusicKernelRexx does the same sums on arrays. .MusicKernel~current takes the native one where it can be had; use(\"REXX\") or the environment's MUSIC_KERNEL chooses. A game's music takes 24 s instead of 1966. MusicDesk.cls is the mixing desk on the same kernel: strip for an instrument, space for the room, master for the whole; PLAIN CONCERT STUDIO TAPE CHIP ARENA.",
+ "authority": "project-artifact",
+ "invariants": [
+  "A new loop over samples goes into both kernels, and into tests/kerneltest.rex, which holds them to one sound.",
+  "A filter or an envelope that hears silence must come to a true 0 (quiet() in musickernel.c): numbers near 1E-308 made the desk five times slower.",
+  "The bank: MusicRenderer~new(rate, channels, folder) keeps every note it makes there. When a model sounds otherwise, change MusicRenderer~BANKED, or old notes are played.",
+  "An amplifier is the desk's, not the guitar's: desk~plug(instrument, name); names in MusicDesk~ampNames.",
+  "The garbage collector does not see memory of the Foreign Runtime: mark = kernel~mark, work, kernel~sweep(mark).",
+  "Never name a method STRING on an object that is used as a stem's tail or in text: ooRexx calls it without arguments.",
+  "Compressors and levels are set by the first part and kept: a desk that sets itself anew every two bars pumps.",
+  "Peaks at full scale are not loudness: the first master gave -8 LUFS. It now aims at a mean strength."
+ ],
+ "procedure": [
+  "export LD_LIBRARY_PATH to the build folder of the Foreign Runtime and REXX_PATH to its rexx folder.",
+  "sh native/build.sh",
+  "rexx tests/kerneltest.rex NEED; rexx tests/desktest.rex"
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "src/MusicKernel.cls",
+   "claim": "Both kernels.",
+   "sha256": "1b89541ee10035611e22e7a27d57953a54a823d5e63c3c8ed296fac87dfa27cb"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "native/musickernel.c",
+   "claim": "The C.",
+   "sha256": "1a2df601bde308704c7044bb72343bdfdb1dad8b1b74712bc1ba1a6435fe1d66"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "src/MusicDesk.cls",
+   "claim": "The desk.",
+   "sha256": "dde9219af6478988cf71a42c10f18c1e8117b50f76fd7d91d47f6dc6d7b09f0d"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "tests/kerneltest.rex",
+   "claim": "One sound.",
+   "sha256": "707fd5d494fd4ea8a5ebe35954533eab14dc5f75be07cbdfc0b6f102ce2400db"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "tests/desktest.rex",
+   "claim": "Each effect by measure.",
+   "sha256": "088f35a500aa0887bb47fee472a78c7b301eccf783b990c7e2afb70496dacdaa"
+  }
+ ]
+}

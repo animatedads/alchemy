@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "game-music.singer",
+ "version": "0.8",
+ "sphere": "game-music",
+ "title": "The singer and the song: an option, and whose voice it is",
+ "summary": "Asked for by Tom Dyer on 2 January 2027. MusicSinger.cls: MusicLyric holds words to a tune (love:G4/.5 louder:E5/1.5,D5/.5), MusicWords how they are said (lexicon/songs.tsv, else Phonom SLAM), MusicSinger sings them with a DiffSinger voice, which is seven trained models and no set of recorded sounds. native/musicvoice.c runs the models in ONNX Runtime through the Foreign Runtime; all that knows of singing is ooRexx. MusicSong.cls has the song, chords that answer with a voice under a tune, and the studio; MusicSongs.cls has LOUDER, a power ballad. tools/song.rex makes the record. Without a voice an instrument has the tune. The voice used is CHiAKi 1.8.3 (Chiaki.zip, huggingface.co/chiakic/chiaki-diffsinger); Tom Dyer agreed to its terms on 2 January 2027.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The voice is never put into the estate or passed on by itself. Point to its maker's page: chiaki.ch/en/character/chiaki.",
+  "Credit it with its version wherever it is heard: Vocal: CHiAKi v1.8.3 (DiffSinger). Who charges players tells its maker. No weights are taken out of it.",
+  "A vowel falls on the beat; the consonants before it take their time from the note before. A group is a vowel and all up to the next vowel.",
+  "HH is a sound of all languages to this voice: its name has no en/ before it.",
+  "Sing when the game is made, not while it is played: two processors sing about as fast as the song goes."
+ ],
+ "procedure": [
+  "MUSIC_VOICE=folder MUSIC_ONNX=libonnxruntime.so MUSIC_KEEP=folder rexx tools/song.rex LOUDER out.wav",
+  "rexx tests/singertest.rex (with MUSIC_VOICE and MUSIC_ONNX set it sings a line and measures it)"
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "src/MusicSinger.cls",
+   "claim": "Words, lyric, singer.",
+   "sha256": "3b0cffeec72f5aadc8a4f0e9062872e44dc483ee7c174c26be5e14d3dbbd4b89"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "src/MusicSong.cls",
+   "claim": "Song, chords, studio.",
+   "sha256": "5376ed7ce5bdd89b1011afa7074ba6cf2caecd187e030485342860001787be8d"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "src/MusicSongs.cls",
+   "claim": "The song.",
+   "sha256": "fc1bf3e842baea99caa97be0cf6675131b68fde368444965826dbe3f3f9e079e"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "native/musicvoice.c",
+   "claim": "What runs the models.",
+   "sha256": "340ab2a657343d44375473c53cf2339b0a1a0aba8aeef8c1da519eacdf4dc344"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev8",
+   "member": "README.md",
+   "claim": "What to fetch, and the terms.",
+   "sha256": "8cc0ef9621f82450fc46ea2cbe284b67d69b2c5177bd1ac92a022c36eab16e35"
+  }
+ ]
+}
