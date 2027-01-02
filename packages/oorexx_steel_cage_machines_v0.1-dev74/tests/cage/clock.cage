@@ -1,0 +1,10 @@
+# The clock of the cage: what happens by itself on the machines while somebody waits
+switch   CORE
+vlan     10  SHOP
+vlan     20  DATA
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     CageMachines.cls
+linux    WEB     10.0.20.40 vlan 20 port 3
+mac      MAC     10.0.10.42 vlan 10 port 5
+aix      AIX     10.0.10.43 vlan 10 port 6
+windows  OFFICE  10.0.10.50 vlan 10 port 8   Windows 11 with PowerShell 7.4.
