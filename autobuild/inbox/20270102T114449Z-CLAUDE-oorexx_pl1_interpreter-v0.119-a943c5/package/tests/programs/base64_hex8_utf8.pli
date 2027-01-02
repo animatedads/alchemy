@@ -1,0 +1,34 @@
+/*# flavour: zos */
+/* the examples of BASE64ENCODE, ENCODE8 and ENCODE16, of HEX8 and of UTF8 in the Language Reference 5.3 */
+ b64: proc options(main);
+   dcl t char(8), t16 char(16), back char(6), word(3) char(6) var init('please', 'pleas', 'plea'), i fixed bin, n fixed bin(31);
+   dcl ascii char(6) var, sweet char(5) init('Sweet'), c char(1);
+   do i = 1 to 3;
+     n = base64encode(addr(t), 8, addrdata(word(i)), length(word(i)));
+     put skip list(n, t);
+     n = base64decode(addr(back), 6, addr(t), 8);
+     put list(n, substr(back, 1, n));
+     n = base64encode8(addr(t), 8, addrdata(word(i)), length(word(i)));
+     put list(utf8tochar(t));
+     n = base64decode8(addr(back), 6, addr(t), 8);
+     put list(substr(back, 1, n));
+     ascii = utf8(word(i));
+     n = base64encode(addr(t), 8, addrdata(ascii), length(ascii));
+     put skip list(t, base64encode(sysnull(), 0, addrdata(ascii), length(ascii)), base64encode(addr(t), 7, addrdata(ascii), length(ascii)));
+     n = base64encode16(addr(t16), 16, addrdata(ascii), length(ascii));
+     put list(heximage(addr(t16), n));
+     n = base64decode16(addr(back), 6, addr(t16), n);
+     put list(utf8tochar(substr(back, 1, n)));
+   end;
+   sweet = utf8(sweet);
+   put skip list(utf8tochar(hex8(sweet, utf8("-"))), utf8tochar(heximage8(addr(sweet), 5)), hex(hex8(258)));
+   t = utf8('0a1B2c');
+   n = hexdecode8(addr(back), 6, addr(t), 6);
+   put skip list(n, heximage(addr(back), n));
+   do c = '41'x, 'C3'x, 'E2'x, 'F0'x, '80'x, 'C0'x, 'F5'x;
+     put list(utf8stg(c));
+   end;
+   put skip list(hex(utf8('51'x)), hex(utf8(-1.5)), hex(utf8('101'b)), utf8tochar('C3A9'x) = '51'x);
+   on error begin; put skip list('ONCODE', oncode()); stop; end;
+   put list(utf8tochar('C328'x));
+ end b64;

@@ -1,0 +1,5 @@
+/*# flavour: zos */
+ /* DO in a data list: the limit before the variable changes, UPTHRU and DOWNTHRU */
+ M: PROC OPTIONS(MAIN); DCL A(3) FIXED BIN(15) INIT(1, 2, 3), I FIXED BIN(15) INIT(3);
+ PUT SKIP EDIT((A(I) DO I = 1 TO I))(F(3)); PUT SKIP EDIT((A(I) DO I = 3 DOWNTHRU 2))(F(3));
+ END M;

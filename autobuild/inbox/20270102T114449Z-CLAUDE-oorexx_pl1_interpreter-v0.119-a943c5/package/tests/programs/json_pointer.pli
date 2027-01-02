@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/*# says: only numbers and strings */
+ t: proc options(main); dcl b char(20), 1 u, 2 a ptr init(null()), n fixed bin(31); n = jsonputvalue(addr(b), 20, u); end;

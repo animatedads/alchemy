@@ -1,0 +1,7 @@
+/*# flavour: as400 */
+/*# expect: REFUSE FLAVOUR */
+/*# says: scalar variable */
+ M: PROCEDURE OPTIONS(MAIN);
+  DECLARE A(2) BIT(4);
+  UNSPEC(A) = '10100101'B;
+ END M;

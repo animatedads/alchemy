@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* a parameter has the value of its argument, INITIAL was passed over */
+ M: PROC OPTIONS(MAIN);
+ CALL S(1); S: PROC(X); DCL X FIXED BIN(31) INIT(5); PUT LIST(X); END S;
+ END M;

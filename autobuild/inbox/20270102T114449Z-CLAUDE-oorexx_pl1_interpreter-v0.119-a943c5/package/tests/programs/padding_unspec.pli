@@ -1,0 +1,9 @@
+/*# flavour: f */
+/*# expect: REFUSE PADDING_WRITTEN */
+P: PROC OPTIONS(MAIN);
+ DCL 1 T, 2 N FIXED BIN(31), 2 C CHAR(1), 2 M FIXED BIN(31);
+ UNSPEC(T) = ''B;
+ PUT SKIP LIST(T.M);
+ UNSPEC(T) = (96)'1'B;
+ PUT SKIP LIST('BAD');
+END P;

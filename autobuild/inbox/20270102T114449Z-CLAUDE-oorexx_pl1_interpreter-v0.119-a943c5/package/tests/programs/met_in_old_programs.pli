@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# note: JOINED_FIXED */
+/*# note: AREA_INITIAL */
+/*# note: LIST_IN_LIST */
+ t: proc options(main); // a line comment with an apostrophe's
+ default range(*) fixed binary static, descriptors aligned;
+ dcl ar area(200) init(empty), f file record input env(vsam bkwd), (i, k) fixed bin; /* f is never opened */
+ put edit((("a", k) do k = 1 to 3)) (a, f(3)); put edit((('b', k) do k = 1 to 3), ('c', 4)) (a, f(2));
+ put skip list(((k, k*k) do k = 1 to 2), '//');
+ %dcl n fixed; %do n = 1 to 2; dcl var%;n fixed init(n); %end;
+ put skip list(var1, var2);
+ end;

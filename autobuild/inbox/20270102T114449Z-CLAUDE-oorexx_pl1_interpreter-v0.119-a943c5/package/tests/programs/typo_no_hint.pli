@@ -1,0 +1,8 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# saysnot: missing at the end of line */
+ /* the line before ends with a semicolon: no advice about one */
+ T: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31);
+ I = 1;
+ ) = 2;
+ END T;

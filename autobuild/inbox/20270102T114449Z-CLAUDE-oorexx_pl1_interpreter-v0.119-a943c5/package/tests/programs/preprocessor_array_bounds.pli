@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+ T: PROCEDURE OPTIONS(MAIN);
+ %DECLARE A(3) FIXED;
+ %Q: PROCEDURE; A(4) = 1; %END Q;
+ %CALL Q;
+ END T;

@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE DECLARE */
+/*# says: depend on one another in a circle */
+ t: proc options(main); dcl a(b(1)) fixed, b(a(1)) fixed; put list(1); end;

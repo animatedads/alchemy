@@ -1,0 +1,5 @@
+*PROCESS SOURCE;
+*PROCESS LIMITS(FIXEDDEC(15) FIXEDBIN(31));
+/*# flavour: zos */
+/* the limits of the older compilers, named by the program itself */
+ M: PROC OPTIONS(MAIN); DCL H CHAR(3) INIT('12'), D FIXED DEC(10,2) INIT(1.5), I FIXED BIN(31) INIT(7); PUT LIST(H + 1, I + D); END M;

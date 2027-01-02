@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/* DIMACROSS and BY DIMACROSS (LR): the dimension lies with the members */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 A(2:4) DIMACROSS, 2 B FIXED INIT(1,2,3), 2 C, 3 D CHAR(1) INIT('X','Y','Z'), 3 E FIXED INIT(7,8,9), 1 R, 2 B FIXED, 2 C, 3 D CHAR(1), 3 E FIXED;
+ R = A, BY DIMACROSS(3); PUT LIST(R, LBOUNDACROSS(A), HBOUNDACROSS(A));
+ R.B = 55; A = R, BY DIMACROSS(4); PUT SKIP LIST(A.B, A.C.D(4), DIM(A.B)); END M;

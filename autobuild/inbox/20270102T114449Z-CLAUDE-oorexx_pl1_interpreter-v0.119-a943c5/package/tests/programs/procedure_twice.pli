@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* two procedures of one name in a block */
+ M: PROC OPTIONS(MAIN);
+ CALL P1; P1: PROC; PUT LIST(1); END P1; P1: PROC; PUT LIST(2); END P1;
+ END M;

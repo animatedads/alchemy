@@ -1,0 +1,1 @@
+ DCL A CHAR(3) INIT('ONE');

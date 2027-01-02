@@ -1,0 +1,6 @@
+*PROCESS INITAUTO;
+/*# flavour: zos */
+ M: PROC OPTIONS(MAIN);
+  DCL N FIXED DEC(5), C CHAR(3), B BIT(2);
+  PUT SKIP LIST(N, '<' || C || '>', B);
+ END M;

@@ -1,0 +1,5 @@
+/*# expect: REFUSE SYNTAX */
+/* REFER in the structures of an array: accepted before, and the elements would have different lengths */
+ M: PROC OPTIONS(MAIN);
+ DCL P PTR, N FIXED BIN(31) INIT(2), 1 S BASED(P), 2 T(2), 3 L FIXED BIN(31), 3 C CHAR(N REFER(L)); ALLOCATE S; PUT LIST(1);
+ END M;

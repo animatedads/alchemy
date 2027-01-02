@@ -1,0 +1,6 @@
+ /*# expect: REFUSE UNSUPPORTED */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ DCL A FILE RECORD INPUT ENV(VSAM BKWD);
+ OPEN FILE(A);
+ END P;

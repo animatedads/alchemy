@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* precision with a scale above: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL X FIXED DEC(5,200); PUT LIST(1);
+ END M;

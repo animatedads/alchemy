@@ -1,0 +1,9 @@
+/*# flavour: f */
+ M: PROC OPTIONS(MAIN);
+  DCL SYSPRINT FILE RECORD OUTPUT ENV(V(137) CTL360), 1 L, 2 C BIT(8) INIT('00001001'B), 2 T CHAR(5) INIT('ONE');
+  WRITE FILE(SYSPRINT) FROM(L);                         /* 09: print, one line on */
+  C = '00011001'B; T = 'TWO'; WRITE FILE(SYSPRINT) FROM(L);   /* 19: print, three lines on */
+  C = '00000001'B; T = 'THREE'; WRITE FILE(SYSPRINT) FROM(L); /* 01: print, stay */
+  C = '00010011'B; T = 'LOST'; WRITE FILE(SYSPRINT) FROM(L);  /* 13: two lines on, nothing printed */
+  C = '00001001'B; T = 'FOUR'; WRITE FILE(SYSPRINT) FROM(L);
+ END M;

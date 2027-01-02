@@ -1,0 +1,13 @@
+/*# flavour: zos */
+/*# note: DECIMAL_MOVED */
+/*# expect: CONDITION ERROR */
+ M: PROC OPTIONS(MAIN);
+  /* a record with blanks in a packed field: between fields with the same attributes the bytes are moved, and a */
+  /* sign F stays (Programming Guide, DECIMAL, NOFORCEDSIGN). The data exception comes with the arithmetic       */
+  DCL CARD CHAR(5), 1 IN DEFINED(CARD), 2 CODE CHAR(2), 2 QTY FIXED DEC(5), 1 SAVE LIKE IN, G FIXED DEC(5);
+  UNSPEC(CARD) = 'C1C212345F'BX;
+  SAVE = IN; PUT SKIP LIST(HEX(SAVE.QTY), SAVE.QTY + 1);
+  G = SAVE.QTY + 0; PUT SKIP LIST(HEX(G));
+  CARD = 'AB'; SAVE = IN; PUT SKIP LIST(SAVE.CODE, HEX(SAVE.QTY));
+  G = SAVE.QTY + 1; PUT SKIP LIST('NOT HERE');
+ END M;

@@ -1,0 +1,62 @@
+/*# flavour: zos */
+/*# limits: bin63 */
+/* linear equations by elimination with row exchange, in whole numbers kept as fractions; the same system solved for three right sides; */
+/* a check by multiplying out. Answers from Python (fractions)                                                                        */
+ LINEQ: PROC OPTIONS(MAIN);
+   DCL N FIXED BIN(31) VALUE(4), SIDES FIXED BIN(31) VALUE(3);
+   DCL 1 FRAC(N, N + SIDES), 2 NUM FIXED BIN(63), 2 DEN FIXED BIN(63);
+   DCL GIVEN(N, N + SIDES) FIXED BIN(31) INIT(
+     0,  2, -1,  3,   4,  1,  0,
+     2, -4,  0,  6,  -2,  0,  1,
+     3,  1,  5, -2,   7, -3,  0,
+    -1,  0,  2,  4,   1,  5, -6);
+   DCL (I, J, K, PIV) FIXED BIN(31), SIGN FIXED BIN(31) INIT(1);
+   DCL 1 DET, 2 NUM FIXED BIN(63) INIT(1), 2 DEN FIXED BIN(63) INIT(1);
+   DCL 1 HELD(N + SIDES) LIKE DET, 1 F LIKE DET, 1 T LIKE DET;
+   FRAC.NUM = GIVEN; FRAC.DEN = 1;
+   DO K = 1 TO N;
+     SEEK: DO PIV = K TO N UNTIL(FRAC(PIV, K).NUM ^= 0); END SEEK;
+     IF PIV > N THEN DO; PUT SKIP LIST('SINGULAR'); STOP; END;
+     IF PIV ^= K THEN DO;
+       HELD = FRAC(K, *), BY NAME; FRAC(K, *) = FRAC(PIV, *); FRAC(PIV, *) = HELD, BY NAME; SIGN = -SIGN;
+       PUT SKIP EDIT('ROWS', K, ' AND', PIV, ' EXCHANGED')(A, F(2), A, F(2), A);
+     END;
+     F = FRAC(K, K), BY NAME;
+     CALL TIMES(DET, F);
+     DO J = 1 TO N + SIDES; CALL OVER(FRAC(K, J), F); END;
+     DO I = 1 TO N;
+       IF I = K THEN ITERATE;
+       F = FRAC(I, K), BY NAME;
+       DO J = K TO N + SIDES;
+         T = FRAC(K, J), BY NAME; CALL TIMES(T, F); CALL MINUS(FRAC(I, J), T);
+       END;
+     END;
+   END;
+   PUT SKIP EDIT('DETERMINANT ', SHOW(DET, SIGN))(A, A);
+   DO J = 1 TO SIDES;
+     PUT SKIP EDIT('SIDE', J, (SHOW(FRAC(I, N + J), 1) DO I = 1 TO N))(A, F(2), (N) (X(2), A(12)));
+     DO I = 1 TO N;
+       T.NUM = 0; T.DEN = 1;
+       DO K = 1 TO N; F = FRAC(K, N + J), BY NAME; F.NUM = -F.NUM * GIVEN(I, K); CALL MINUS(T, F); END;
+       IF T.DEN ^= 1 | T.NUM ^= GIVEN(I, N + J) THEN PUT SKIP LIST('WRONG', I, J);
+     END;
+   END;
+   TIMES: PROC(A, B); DCL 1 A, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63), 1 B, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63);
+     A.TOP = A.TOP * B.TOP; A.LOW = A.LOW * B.LOW; CALL LOWEST(A);
+   END TIMES;
+   OVER: PROC(A, B); DCL 1 A, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63), 1 B, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63);
+     A.TOP = A.TOP * B.LOW; A.LOW = A.LOW * B.TOP; CALL LOWEST(A);
+   END OVER;
+   MINUS: PROC(A, B); DCL 1 A, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63), 1 B, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63);
+     A.TOP = A.TOP * B.LOW - B.TOP * A.LOW; A.LOW = A.LOW * B.LOW; CALL LOWEST(A);
+   END MINUS;
+   LOWEST: PROC(A); DCL 1 A, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63), (X, Y, R) FIXED BIN(63);
+     X = ABS(A.TOP); Y = ABS(A.LOW);
+     DO WHILE(Y > 0); R = MOD(X, Y); X = Y; Y = R; END;
+     IF A.LOW < 0 THEN X = -X;
+     A.TOP = A.TOP / X; A.LOW = A.LOW / X;
+   END LOWEST;
+   SHOW: PROC(A, S) RETURNS(CHAR(12) VARYING); DCL 1 A, 2 TOP FIXED BIN(63), 2 LOW FIXED BIN(63), S FIXED BIN(31);
+     IF A.LOW = 1 THEN RETURN(TRIM(S * A.TOP)); RETURN(TRIM(S * A.TOP) || '/' || TRIM(A.LOW));
+   END SHOW;
+ END LINEQ;

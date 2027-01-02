@@ -1,0 +1,7 @@
+/*# expect: REFUSE ARGUMENTS */
+/* BYVALUE is for single values only (LR, BYADDR or BYVALUE) */
+P: PROC OPTIONS(MAIN);
+ DCL A(2) FIXED BIN INIT(1, 2);
+ CALL F(A);
+ F: PROC(N) OPTIONS(BYVALUE); DCL N(2) FIXED BIN; N = 0; END F;
+END P;

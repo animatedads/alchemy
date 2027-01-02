@@ -1,0 +1,54 @@
+/*# flavour: zos */
+/*# options: JSON(CASE(ASIS)) */
+/* the examples of JSONGETMEMBER and JSONGETVALUE in the Language Reference 5.3 */
+ jget: proc options(main);
+   dcl buffer char(1000) var;
+   dcl (p, q) pointer, (n, read) fixed bin(31);
+   dcl b(3) fixed bin init((3) 0);
+   dcl 1 c, 2 D fixed bin, 2 E fixed bin;
+   dcl passes fixed bin(31);
+   dcl 1 info based(q),
+         2 count fixed bin(31),
+         2 data(passes refer(count)),
+           3 name char(20) varying,
+           3 elevation fixed bin(31);
+   dcl i fixed bin;
+   call fill(' [ 2, 3, 5 ]');
+   read = jsonGetValue(p, n, b);  put skip list(read, b);
+   b = 9;
+   call fill(' [ 2, 3 ]');
+   read = jsonGetValue(p, n, b);  put skip list(read, b);
+   call fill(' { "D" : 2, "E" : 3 } ');
+   read = jsonGetValue(p, n, c);  put skip list(read, c);
+   call fill(' { "E" : 4 } ');
+   read = jsonGetValue(p, n, c);  put skip list(read, c);
+   call fill('{ "passes" : 5, "data" : ['
+     || '{ "name" : "Muir", "elevation" : 11980 },'
+     || '{ "name" : "Mather", "elevation" : 12100 },'
+     || '{ "name" : "Pinchot", "elevation" : 12130 },'
+     || '{ "name" : "Glenn", "elevation" : 11940 },'
+     || '{ "name" : "Forester", "elevation" : 13100 } ] }');
+   read = 0;
+   read += jsonGetObjectStart(p+read, n-read);
+   read += jsonGetMember(p+read, n-read, passes);
+   allocate info;
+   read += jsonGetComma(p+read, n-read);
+   read += jsonGetValue(p+read, n-read);      /* "data", read over */
+   read += jsonGetColon(p+read, n-read);
+   read += jsonGetValue(p+read, n-read, data);
+   read += jsonGetObjectEnd(p+read, n-read);
+   put skip list(read, n, count);
+   do i = 1 to count;
+     put skip edit(name(i), elevation(i)) (a(12), f(6));
+   end;
+   /* nothing of the kind: 0 */
+   call fill('  ]');
+   put skip list(jsonGetArrayStart(p, n), jsonGetArrayEnd(p, n), jsonGetArrayEnd(p, 0));
+   free info;
+ fill: proc(t);
+   dcl t char(*);
+   buffer = utf8(t);
+   p = addrdata(buffer);
+   n = length(buffer);
+ end;
+ end jget;

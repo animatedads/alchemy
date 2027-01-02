@@ -1,0 +1,11 @@
+/*# flavour: zos */
+ /* a number in a string has no blank after its sign; a bit string of more than 31 bits keeps its last 31; FLOAT of one digit */
+ M: PROC OPTIONS(MAIN);
+ DCL D FIXED DEC(5), C CHAR(5), N FIXED BIN(31), B BIT(36) INIT('111100000000000000000000000000000101'B), F FLOAT DEC(1) INIT(5E11);
+ ON CONVERSION BEGIN; PUT SKIP LIST('<' || ONSOURCE() || '>', '<' || ONCHAR() || '>', ONCODE()); ONSOURCE = '1'; END;
+ C = '+ 3'; D = C; C = '1 2'; D = C; C = ' -4 '; D = C; PUT SKIP LIST(D);
+ N = B; PUT SKIP LIST(N, F);                                       /* 5, 5E+11 */
+ ON SIZE BEGIN; PUT SKIP LIST('SIZE', ONCODE()); GO TO LAST; END;
+ (SIZE): N = B;
+ LAST: PUT SKIP LIST('LAST');
+ END M;

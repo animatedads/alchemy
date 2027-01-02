@@ -1,0 +1,11 @@
+*PROCESS RULES(ANS) USAGE(ROUND(ANS));
+/*# flavour: zos */
+/*# note: OPTION_NOT_TAKEN */
+/*# note: SCALE_OUTSIDE */
+/*# note: END_CLOSES_MORE */
+/*# says: NOMULTICLOSE */
+/*# says: option RULES(ANS) */
+ M: PROC OPTIONS(MAIN);
+  DCL X FIXED DEC(3,5) INIT(0.00123);
+  L: DO; DO; PUT SKIP LIST(X); END L;
+ END M;
