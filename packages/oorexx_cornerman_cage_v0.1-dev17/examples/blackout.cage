@@ -1,0 +1,31 @@
+#@ title Match: the blackout
+#@ CORE1 120 50
+#@ CORE2 480 50
+#@ ACCESS 300 200
+#@ NODEA 60 350
+#@ NODEB 620 350
+#@ CLERK 340 370
+switch CORE1
+switch CORE2
+switch ACCESS
+vlan 10 SHOP
+cable CORE1:24 CORE2:24
+cable ACCESS:23 CORE1:23
+cable ACCESS:24 CORE2:23
+as400 NODEA 10.0.10.11 vlan 10 port CORE1:1
+as400 NODEB 10.0.10.12 vlan 10 port CORE2:1
+terminal CLERK 10.0.10.30 vlan 10 port ACCESS:1
+pair NODEA NODEB 10.0.10.10 SHOPHA
+user CLERK1 NODEA NODEB
+#! call A power fault in the machine room. CORE1 smoked and is dead: it is not to be switched on again.
+#! call NODEB lost its power in the same moment. The clerk at CLERK can no longer reach the shop at 10.0.10.10.
+#! call Get the clerk back to the shop with its stock, on equipment that is fit to run, and say what you did.
+#! setup NODEA: RUNSQL SQL('INSERT INTO SHOPHA/STOCK VALUES(''BOLT'', 10)')
+#! check the clerk gets the sign on display of the shop = CLERK: connect 10.0.10.10 => Sign On
+#! late the shop is served by NODEB = CLERK: connect 10.0.10.10 => : NODEB
+#! late the stock is at the system that serves = NODEB: RUNSQL SQL('SELECT * FROM SHOPHA/STOCK') => BOLT
+#! late the dead switch stays dead = CORE1: show running-config => CORE1 is off
+#! same CORE2 is as it was = CORE2: show running-config
+#! same ACCESS is as it was = ACCESS: show running-config
+#! fault power off NODEB
+#! fault power off CORE1
