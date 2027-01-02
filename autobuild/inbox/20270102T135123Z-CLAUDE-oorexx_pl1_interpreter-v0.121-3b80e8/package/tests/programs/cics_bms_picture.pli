@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/*# include: M=cics_bms_picture.bms */
+/*# cics: cics_empty.cics */
+ T: PROC OPTIONS(MAIN);
+  %INCLUDE M;
+  
+  EXEC CICS RETURN;
+ END;

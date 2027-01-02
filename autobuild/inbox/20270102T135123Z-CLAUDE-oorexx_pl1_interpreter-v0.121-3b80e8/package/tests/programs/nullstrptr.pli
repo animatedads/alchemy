@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# options: DEFAULT(NULLSTRPTR(SYSNULL),NULLINIT(NULL)) */
+/* what '' and NULLINIT give a pointer (Programming Guide, DEFAULT) */
+ t: proc options(main); dcl p ptr init(''), q ptr, 1 s nullinit, 2 r ptr; q = ''; put list(hex(p), hex(q), hex(r), hex(null())); if p = '' then put skip list('equal'); q = null(); if q ^= '' then put skip list('not equal'); end;

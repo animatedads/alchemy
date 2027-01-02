@@ -1,0 +1,38 @@
+/*# flavour: zos */
+/*# note: NOT_FREED */
+ h1: proc options(main);
+  define structure 1 child;
+  define structure 1 parent, 2 first_child handle child, 2 parent_data fixed bin(31);
+  define structure 1 child, 2 parent handle parent, 2 next_child handle(child), 2 child_data fixed bin(31), 2 v(3) fixed bin(15);
+  define ordinal color (red, green, blue);
+  define alias int fixed bin(31); define alias byte unsigned fixed bin(8); define alias money fixed dec(7,2);
+  define alias dbl float bin(53);
+  dcl p handle parent, (c, c2, nx) handle(32) child, q type parent, r type child, i fixed bin(31);
+  dcl ptr pointer, col ordinal color;
+  p = new(: parent :);
+  p => parent_data = 42; p => first_child = '';
+  do i = 1 to 3;
+    c = new(:child:);
+    c => parent = p; c => child_data = i*10; c=>v(2) = i;
+    c => next_child = p => first_child;
+    p => first_child = c;
+  end;
+  do c = p => first_child repeat (c => next_child) while (c ^= null());
+    put skip list(c => child_data, c => parent => parent_data, c=>v(2));
+  end;
+  q.first_child = null(); q.parent_data = 7;
+  p = handle(q);
+  p => parent_data = p => parent_data + 1;
+  put skip list(q.parent_data, p = handle(q), size(:parent:), size(:child:), stg(p));
+  r.child_data = 5; r.parent = p; r.next_child = ''; r.v = 1; c2 = handle(r);
+  c = new(:child:); c => child = r; c=>child_data = 6;
+  put skip list(r.child_data, c => child_data, c => child.parent => parent_data);
+  ptr = ptrvalue(c);
+  nx = bind(:child, ptr:); put skip list(nx = c, bind(:child, ptr:) => child_data);
+  call show(c);
+  call show(mk(99));
+  free c => child;
+  col = cast(:color, 2:); put skip list(ordinalname(col), cast(:int, 3.99:), cast(:int, -3.99e0:), cast(:byte, -1:), cast(:money, 12.345:), cast(:int, col:), cast(:dbl, 1:)/3);
+ show: proc(h); dcl h handle child; put skip list('show', h => child_data); end;
+ mk: proc(n) returns(handle child); dcl n fixed bin(31) byvalue, t handle child; t = new(:child:); t=>child_data = n; return(t); end;
+ end;

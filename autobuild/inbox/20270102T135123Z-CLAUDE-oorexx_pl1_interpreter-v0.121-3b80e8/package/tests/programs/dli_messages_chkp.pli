@@ -1,0 +1,16 @@
+/*# flavour: zos */
+/*# dli: dli_messages.dli */
+/* CHKP of a program that gets messages is a sync point and brings the next message, QC when there is none */
+ BMP: PROC(IOPTR, ALTPTR, PRTPTR, DBPTR) OPTIONS(MAIN);
+   DCL (IOPTR, ALTPTR, PRTPTR, DBPTR) POINTER, PLITDLI ENTRY EXTERNAL;
+   DCL 1 IOPCB BASED(IOPTR), 2 LTERM CHAR(8), 2 * CHAR(2), 2 STAT CHAR(2);
+   DCL 1 IO, 2 LLLL FIXED BIN(31), 2 ZZ FIXED BIN(15), 2 TEXT CHAR(60), ID CHAR(66) DEF IO;
+   DCL 1 OUT, 2 LLLL FIXED BIN(31) INIT(12), 2 ZZ FIXED BIN(15) INIT(0), 2 TEXT CHAR(8) INIT('DONE');
+   CALL PLITDLI(3, 'GU  ', IOPTR, IO);
+   DO WHILE(STAT = '  ');
+     PUT SKIP LIST(LTERM, SUBSTR(IO.TEXT, 1, IO.LLLL - 4));
+     CALL PLITDLI(3, 'ISRT', IOPTR, OUT);
+     ID = 'CHKP0001'; CALL PLITDLI(3, 'CHKP', IOPTR, ID);
+   END;
+   PUT SKIP LIST('END', STAT);
+ END;

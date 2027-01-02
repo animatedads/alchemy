@@ -1,0 +1,29 @@
+/*# flavour: zos */
+/* the examples of MEMREPLACE, MEMSQUEEZE and MEMCOLLAPSE, and of the TYPE pseudovariable, in the Language Reference 5.3 */
+ medit: proc options(main);
+   dcl ein char(50) var value('reserved from #date# till #date#.');
+   dcl in2 char(50) var init(ein), aus char(80) var, cx fixed bin(31), f char(6) init('#date#'), t char(10) init('2018/05/01');
+   dcl s char(20) init('...abc....def...gh..'), u char(20) init('');
+   define structure 1 p, 2 a fixed bin(31), 2 b char(4);
+   dcl (h1, h2) handle p, (d1, d2) type p, buf char(80);
+   cx = memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t));
+   put skip list(cx, substr(buf, 1, cx));     /* 37 */
+   cx = memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), 16, 1);
+   put skip list(cx, substr(buf, 1, cx));     /* 37 */
+   cx = memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), 1, 0);
+   put skip list(cx, substr(buf, 1, cx));     /* 41 */
+   cx = memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), , 0);
+   put skip list(cx, memreplace(addr(buf), 40, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), 1, 0));
+   cx = memsqueeze(sysnull(), 0, addr(s), stg(s), '.');  put skip list(cx);   /* 12 */
+   cx = memsqueeze(addr(u), stg(u), addr(s), stg(s), '.'); put list(cx, '<'||substr(u, 1, cx)||'>');
+   cx = memcollapse(sysnull(), 0, addr(s), stg(s), '.'); put skip list(cx);   /* 10 */
+   cx = memcollapse(addr(u), stg(u), addr(s), stg(s), '.'); put list(cx, '<'||substr(u, 1, cx)||'>');
+   cx = memcollapse(addr(u), stg(u), addr(s), stg(s), '.', 8); put list(cx, '<'||substr(u, 1, cx)||'>');
+   put skip list(memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), 0), memreplace(addr(buf), 80, addrdata(in2), length(in2), addr(f), length(f), addr(t), length(t), 99));   /* 0 0 */
+   h1 = new(:p:); h2 = new(:p:);
+   h1=>a = 5; h1=>b = 'abcd'; h2=>a = 6; h2=>b = 'efgh';
+   d1 = type(h2); put skip list(d1.a, d1.b);
+   type(h1) = type(h2); put skip list(h1=>a, h1=>b);
+   d2.a = 7; d2.b = 'ijkl'; type(h1) = d2; put skip list(h1=>a, h1=>b, h2=>a);
+   call plidelete(h1); call plidelete(h2);
+ end medit;

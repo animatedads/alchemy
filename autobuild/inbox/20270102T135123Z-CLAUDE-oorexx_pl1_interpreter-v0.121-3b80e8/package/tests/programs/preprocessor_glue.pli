@@ -1,0 +1,19 @@
+/*# flavour: zos */
+*PROCESS MACRO SYSPARM('Test it');
+ P: PROC OPTIONS(MAIN);
+ %DCL (A, J) CHAR, I FIXED;
+ %A = 'B';
+ /* LR, Execution of input text: %; puts replaced text next to the text beside it */
+ DCL A%;C FIXED BIN(31) INIT(3);
+ %DO I = 1 TO 3;
+   %J = TRIM(I);
+   DCL FIELD%;J%;_X FIXED BIN(31) INIT(1%;J);
+ %END;
+ PUT SKIP LIST(BC, FIELD1_X, FIELD2_X, FIELD3_X);
+ /* with a blank beside it %; is a null statement and joins nothing */
+ DCL D FIXED BIN(31) INIT(5);
+ PUT SKIP LIST(D) %; ;
+ %ENV: PROC RETURNS(CHAR); RETURN(QUOTE(SYSPARM() || '/' || LENGTH(SYSPARM))); %END ENV;
+ %DCL E CHAR; %E = ENV();
+ PUT SKIP LIST(E);
+ END P;

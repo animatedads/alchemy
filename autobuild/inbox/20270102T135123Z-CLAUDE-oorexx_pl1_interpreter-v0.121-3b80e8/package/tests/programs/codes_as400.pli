@@ -1,0 +1,9 @@
+/*# flavour: as400 */
+ /* Codes of appendix D: 310 for a field of F that is too narrow, 1004 for     */
+ /* SKIP below 0                                                               */
+ M: PROC OPTIONS(MAIN);
+ DCL SYSPRINT FILE STREAM OUTPUT PRINT, N FIXED DEC(4) STATIC INIT(1234), K FIXED BIN(15) STATIC INIT(0);
+ ON ERROR BEGIN; PUT SKIP EDIT('CODE', ONCODE())(A, F(6)); K = K + 1; IF K = 1 THEN GO TO L; STOP; END;
+ PUT EDIT(N)(F(2));
+ L: PUT SKIP(-1);
+ END M;

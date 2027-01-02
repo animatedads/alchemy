@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# note: AUTO_DEPENDS */
+/* LR, Block activation: J and K depend on other AUTOMATIC variables of the block; J had no note up to v0.118 */
+ t: proc options(main); dcl i init(10), j init(k), k init(i); put list(i,j,k); end;

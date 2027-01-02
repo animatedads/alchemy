@@ -1,0 +1,16 @@
+/*# flavour: zos */
+/*# note: NULL_AND_SYSNULL */
+/* SYSNULL() is the address zero; NULL() is X'FF000000' (Programming Guide, DEFAULT(NULL370)) */
+ t: proc options(main);
+  dcl (p,q) ptr, x fixed bin(31) init(7), c char(4) based(addr(p)), v fixed bin(31) based(p),
+      1 s, 2 h ptr init(sysnull()), 2 n ptr init(null()), sc char(8) based(addr(s)), a area(200), o offset(a);
+  p = sysnull(); q = null();
+  put skip list(hex(p), hex(q), hex(unspec(p)), heximage(addr(s),8));
+  put skip list(p = sysnull(), p = null(), q = null(), q = sysnull());
+  put skip list(binvalue(p), binvalue(q), ptrvalue(0) = sysnull(), p = ptrvalue(0));
+  c = low(4); put skip list(p = sysnull(), p = '');
+  unspec(q) = ''b; put skip list(q = p);
+  sc = low(8); put skip list(h = sysnull(), n = sysnull());
+  p = addr(x); put skip list(v, p = sysnull(), p = null());
+  o = sysnull(); put skip list(o = sysnull(), o = null());
+ end;

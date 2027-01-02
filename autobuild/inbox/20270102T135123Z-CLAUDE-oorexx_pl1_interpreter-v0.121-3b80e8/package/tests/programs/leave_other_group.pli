@@ -1,0 +1,3 @@
+/*# expect: REFUSE SYNTAX */
+/* the label of a group that the LEAVE does not stand in, and of a group around the procedure */
+ M: PROC OPTIONS(MAIN); DCL I FIXED BIN(31); A: DO I = 1 TO 2; CALL P; P: PROC; LEAVE A; END P; END; END M;

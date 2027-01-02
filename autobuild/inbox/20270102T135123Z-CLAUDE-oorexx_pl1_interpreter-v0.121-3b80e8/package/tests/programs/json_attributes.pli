@@ -1,0 +1,33 @@
+/*# flavour: zos */
+/*# note: JSON_TRIMMED */
+/* JSONNAME, JSONOMIT, escapes, blanks at the end, BIT, and a text written and read back */
+ jattr: proc options(main);
+   dcl buffer char(400), p pointer, w fixed bin(31), r fixed bin(31);
+   dcl 1 note,
+         2 comment_text char(20) jsonname('comment-text') init('say "hi" \ bye'),
+         2 empty        char(8)  jsonomit init(''),
+         2 zero         fixed dec(5,2) jsonomit init(0),
+         2 cost         fixed dec(5,2) jsonomit init(-0.5),
+         2 yes          bit(1) init('1'b),
+         2 no           bit(1) init('0'b),
+         2 grid(2,0:2)  fixed bin(15) init(1,2,3,4,5,6);
+   dcl 1 other like note;
+   dcl tab char(3) var init('a' || '05'x || 'b'), acute char(1) init('51'x);
+   dcl onlyzero fixed bin(15) init(0);
+   dcl 1 none, 2 a fixed bin jsonomit init(0);
+   p = addr(buffer);
+   w = jsonputvalue(p, 400, note);     call show;
+   other.comment_text = ''; other.empty = 'kept'; other.zero = 7; other.cost = 0; other.yes = '0'b; other.no = '1'b; other.grid = 0;
+   r = jsongetvalue(p, w, other);
+   put skip edit(r, other.comment_text, other.empty, other.zero, other.cost, other.yes, other.no) (f(4), x(1), a, a, f(7,2), f(7,2), x(1), b, b);
+   put edit(other.grid) (f(3));
+   w = jsonputvalue(p, 400, none);     call show;
+   w = jsonputmember(p, 400, tab);     call show;
+   w = jsonputmember(p, 400, acute);   put skip list(w, heximage(p, w));
+   on error begin; put skip list('ONCODE', oncode(), onsubcode()); goto out; end;
+   r = jsongetmember(p, w, tab);
+ out: ;
+ show: proc;
+   put skip edit(w, utf8tochar(substr(buffer, 1, w))) (f(4), x(1), a);
+ end;
+ end jattr;

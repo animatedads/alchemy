@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/* HEX of a value that is BIT: the whole bytes it fills. Refused up to v0.120 */
+ t: proc options(main); dcl b bit(32) init('1'b), x fixed bin(31) init(5);
+ put skip list(hex('1010'b)); put skip list(hex(b||'1'b)); put skip list(hex(unspec(x))); put skip list(hex(unspec('AB'),'-')); put skip list(hex(unspec(x)||unspec(x),'-')); end;

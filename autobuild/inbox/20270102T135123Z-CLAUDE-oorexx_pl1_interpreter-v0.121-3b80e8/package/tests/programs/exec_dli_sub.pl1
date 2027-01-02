@@ -1,0 +1,7 @@
+/*# flavour: zos */
+/*# expect: REFUSE CICS */
+/* called by exec_dli_cics: it goes on where its caller stands */
+ EDLSUB: PROC(P) OPTIONS(MAIN); DCL P PTR, C CHAR(8) BASED(P), 1 CLASS, 2 CLNO CHAR(2), 2 ROOM CHAR(4);
+  EXEC DLI GN USING PCB(1) SEGMENT(CLASS) INTO(CLASS);
+  C = ROOM || DIBSEGLV || DIBSTAT; EXEC CICS RETURN;
+ END;

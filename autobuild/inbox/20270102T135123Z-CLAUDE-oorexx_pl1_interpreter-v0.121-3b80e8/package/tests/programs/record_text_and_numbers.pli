@@ -1,0 +1,23 @@
+/*# flavour: zos */
+/*# note: RECORD_CODES */
+/* A record read into a CHARACTER variable and looked at through a structure: the numbers are those that were written, */
+/* whichever way the bytes go. Up to v0.120 they were wrong, without a word, unless the records were EBCDIC           */
+ T: PROC OPTIONS(MAIN);
+  DCL F FILE RECORD, 1 R UNALIGNED, 2 N FIXED BIN(31), 2 D FIXED DEC(5), 2 C CHAR(4);
+  DCL (BUF, BUF2, TAB(2)) CHAR(11), DF CHAR(11) DEFINED R, (P INIT(ADDR(BUF)), Q) PTR, (K, BAD INIT(0)) FIXED BIN(31), CUT CHAR(4);
+  DCL 1 S UNALIGNED BASED(P), 2 N FIXED BIN(31), 2 D FIXED DEC(5), 2 C CHAR(4), OTHER CHAR(11) BASED(Q);
+  OPEN FILE(F) OUTPUT;
+  DO K = 0 TO 300 BY 20; R.N = K; R.D = -K; R.C = 'AB' || K / 20; WRITE FILE(F) FROM(DF); END;
+  S.N = 20; S.D = 8; S.C = 'LAST'; WRITE FILE(F) FROM(BUF);          /* built up through the view */
+  CLOSE FILE(F); OPEN FILE(F) INPUT;
+  DO K = 0 TO 300 BY 20; READ FILE(F) INTO(BUF); IF S.N ^= K | S.D ^= -K THEN BAD = BAD + 1; END;
+  PUT SKIP LIST('WRONG', BAD);
+  READ FILE(F) INTO(BUF); PUT SKIP LIST(S.N, S.D, S.C);
+  BUF2 = BUF; P = ADDR(BUF2); PUT SKIP LIST('COPY', S.N, S.D);
+  TAB(2) = BUF2; P = ADDR(TAB(2)); SUBSTR(TAB(2), 8, 2) = 'XY'; PUT SKIP LIST('TABLE', S.N, S.D, S.C);
+  CALL PLIMOVE(ADDR(R), P, 11); PUT SKIP LIST('MOVED', R);
+  DF = TAB(2); PUT SKIP LIST('DEFINED', R);
+  CLOSE FILE(F); OPEN FILE(F) INPUT; DO K = 1 TO 3; READ FILE(F) SET(P); END; PUT SKIP LIST('SET', S);
+  CALL PLIMOVE(ADDR(BUF), P, 11); P = ADDR(BUF); S.D = S.D + 1; Q = P; BUF2 = OTHER; P = ADDR(BUF2); PUT SKIP LIST('LAST', S);
+  CUT = SUBSTR(BUF2, 1, 4); PUT SKIP LIST(HEX(CUT));
+ END;

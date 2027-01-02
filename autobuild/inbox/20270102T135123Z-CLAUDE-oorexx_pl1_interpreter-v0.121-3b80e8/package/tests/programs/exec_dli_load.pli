@@ -1,0 +1,18 @@
+/*# flavour: zos */
+/*# expect: CONDITION ABEND U0778 */
+/*# dli: dli_first.dli */
+/* LOAD, FIRST and LAST, a symbolic checkpoint, and ROLB, which backs out to it */
+ t: proc options(main);
+  dcl c char(14) init('0001AGAIN'), s char(10), k fixed bin(31) init(9), id char(8) init('X');
+  exec dli xrst id(id); put skip list('[' || id || ']');
+  exec dli load segment(course) from(c); put skip list(dibstat);
+  exec dli gu last segment(course) segment(class) segment(student) into(s); put skip list(dibstat, s);
+  exec dli gu segment(course) where(crsno='0001') segment(class) where(clno='01') last segment(student) into(s); put skip list(dibstat, s);
+  exec dli symchkp id('CP000001') area1(c) length1(k);
+  exec dli gu segment(student) into(s); exec dli delete segment(student) from(s);
+  exec dli get next segment(student) into(s) where(name='ADAMS   ' | name='BAKER   '); put skip list(dibstat);
+  exec dli rolb;
+  exec dli gu segment(course) setparent segment(class) where(clno='01');
+  do until(dibstat ^= ' '); exec dli get next in parent segment(student) into(s); put skip list(dibstat, s); end;
+  exec dli roll; put skip list('never');
+ end;

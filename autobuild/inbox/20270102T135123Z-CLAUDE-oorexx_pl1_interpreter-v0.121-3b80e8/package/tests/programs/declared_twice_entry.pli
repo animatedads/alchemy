@@ -1,0 +1,8 @@
+/*# expect: REFUSE DECLARE */
+/*# says: naming it in a DECLARE is invalid */
+/* an internal procedure is declared by its PROCEDURE statement (LR, Explicit declaration, note 1) */
+P: PROC OPTIONS(MAIN);
+ DCL Q ENTRY(FIXED DEC(5));
+ CALL Q(3);
+ Q: PROC(X); DCL X FIXED BIN(31); PUT LIST(X); END Q;
+END P;

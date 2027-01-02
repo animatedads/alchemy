@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# note: POINTER_PRINTED */
+/* PUT of a POINTER shows what HEX gives (LR 5.3, Data specification options); refused up to v0.119 */
+ t: proc options(main); dcl (p,q) ptr, x fixed bin(31), 1 s, 2 a fixed init(1), 2 b ptr init(null()); p=addr(x); q=sysnull(); put list(p, q, s, null()); put skip edit(p)(a); put skip data(p, s); put skip list(hex(p), hex(null())); end;

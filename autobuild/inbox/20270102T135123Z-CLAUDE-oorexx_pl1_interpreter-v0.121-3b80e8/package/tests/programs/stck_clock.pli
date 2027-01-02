@@ -1,0 +1,9 @@
+/*# flavour: zos */
+/*# note: CLOCK_STORED */
+/* the clock of the machine: 1 January 1900 is 0, 17 September 2042 23:53:47.370495 the last that fits 64 bits */
+ stckp: proc options(main);
+   dcl s unsigned fixed bin(64), e char(16), rc fixed bin(31);
+   rc = plistck(s); put skip list(rc, stcktodate(s), datetime());
+   rc = plistcke(e); put skip list(rc, stcketodate(e, 'YYYYMMDDHHMISS999'), heximage(addr(e), 16));
+   put skip list(stcktodate(0), stcktodate('FFFFFFFFFFFFFFFF'xu), stcktodate('7D91048BCA000000'xu, 'YYYY-MM-DD'));
+ end stckp;

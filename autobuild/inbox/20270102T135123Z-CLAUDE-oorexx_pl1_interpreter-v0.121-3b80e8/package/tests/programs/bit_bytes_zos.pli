@@ -1,0 +1,47 @@
+ /*# flavour: zos */
+/*# options: USAGE(UNSPEC(ANS)) */
+ BB: PROCEDURE OPTIONS(MAIN);
+   /* bit strings as bytes: those that follow one another share bytes.  */
+   /* LEAD shows the rule of the mapping that surprises: bits in front  */
+   /* of a byte-aligned member lie against it, low in their byte.       */
+   /* No compiler judged this; it is the rule of the manuals of IBM.    */
+   DCL 1 REC,
+         2 ID    CHAR(2),
+         2 FLAGS,
+           3 ACTIVE  BIT(1),
+           3 LOCKED  BIT(1),
+           3 LEVEL   BIT(3),
+           3 SPARE   BIT(3),
+         2 MASK  BIT(8),
+         2 N     FIXED BINARY(15);
+   DCL IMAGE CHAR(6) DEFINED REC;
+   DCL 1 LEAD, 2 F BIT(3), 2 C CHAR(1);
+   DCL 1 MID, 2 A CHAR(1), 2 F BIT(3), 2 C CHAR(1);
+   DCL 1 TAIL, 2 A CHAR(1), 2 F BIT(3);
+   DCL SW(16) BIT(1);
+   DCL WORD BIT(16) DEFINED SW;
+   DCL ONE BIT(5) INIT('10101'B);
+   DCL I FIXED BINARY(15);
+   DCL OUT FILE RECORD;
+   DCL 1 GOT LIKE REC;
+   REC.ID = 'AB'; REC.ACTIVE = '1'B; REC.LOCKED = '0'B; REC.LEVEL = '101'B; REC.SPARE = '000'B;
+   REC.MASK = '11110000'B; REC.N = 258;
+   PUT SKIP LIST(STORAGE(REC), STORAGE(LEAD), STORAGE(MID), STORAGE(TAIL), STORAGE(SW), STORAGE(ONE));
+   PUT SKIP LIST(UNSPEC(IMAGE));
+   LEAD.F = '111'B; LEAD.C = ' ';
+   MID.A = ' '; MID.F = '111'B; MID.C = ' ';
+   TAIL.A = ' '; TAIL.F = '111'B;
+   PUT SKIP LIST(UNSPEC(LEAD));
+   PUT SKIP LIST(UNSPEC(MID));
+   PUT SKIP LIST(UNSPEC(TAIL));
+   PUT SKIP LIST(UNSPEC(ONE));
+   SW = '0'B; SW(1) = '1'B; SW(16) = '1'B; SW(9) = '1'B;
+   PUT SKIP LIST(WORD);
+   WORD = '0101010101010101'B;
+   PUT SKIP LIST(SW(1), SW(2), SW(16));
+   SUBSTR(IMAGE, 3, 1) = SUBSTR(IMAGE, 4, 1);
+   PUT SKIP LIST(REC.ACTIVE, REC.LOCKED, REC.LEVEL, REC.SPARE);
+   OPEN FILE(OUT) OUTPUT; WRITE FILE(OUT) FROM(REC); CLOSE FILE(OUT);
+   OPEN FILE(OUT) INPUT; READ FILE(OUT) INTO(GOT); CLOSE FILE(OUT);
+   PUT SKIP LIST(GOT.ID, GOT.LEVEL, GOT.MASK, GOT.N);
+ END BB;

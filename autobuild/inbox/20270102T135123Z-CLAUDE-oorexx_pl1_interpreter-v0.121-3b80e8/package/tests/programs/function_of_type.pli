@@ -1,0 +1,11 @@
+/*# flavour: zos */
+ M: PROC OPTIONS(MAIN);
+  DEFINE STRUCTURE 1 VEC, 2 X FIXED DEC(5), 2 Y(2) FIXED DEC(5);
+  DCL (A, B) TYPE (VEC), C TYPE VEC;
+  ADD: PROC(P, Q) RETURNS(TYPE(VEC));
+   DCL (P, Q) TYPE VEC, R TYPE VEC;
+   R.X = P.X + Q.X; R.Y = P.Y + Q.Y; RETURN(R);
+  END ADD;
+  A.X = 1; A.Y = 2; B.X = 10; B.Y = 20;
+  C = ADD(A, B); PUT LIST(C.X, C.Y(2)); C = ADD(ADD(A, B), B); PUT LIST(C.X, C.Y(1));
+ END M;

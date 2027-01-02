@@ -1,0 +1,7 @@
+ /*# expect: REFUSE USE_AFTER_FREE */
+ H: PROCEDURE OPTIONS(MAIN);
+   DCL P POINTER, X FIXED BIN(15) BASED(P);
+   CALL S;
+   PUT SKIP LIST(X);       /* X of S is gone: the pointer dangles */
+   S: PROCEDURE; DCL L FIXED BIN(15) INIT(5); P = ADDR(L); END S;
+ END H;
