@@ -1,0 +1,18 @@
+/*# flavour: zos */
+/*# nonote: AUTO_DEPENDS */
+/*# nonote: RETURN_IN_BEGIN */
+/*# nonote: PREFIX_ON_DO */
+/*# nonote: CLOSE_IN_ENDFILE */
+/*# nonote: EXTENT_WITHOUT_REFER */
+/* the same things as they are allowed */
+ M: PROC OPTIONS(MAIN);
+ DCL N FIXED BIN(31) STATIC INIT(4), C CHAR(N) INIT('ABCDEF'), P PTR, EOF BIT(1) INIT('0'B), F FILE RECORD,
+     1 S BASED(P), 2 K FIXED BIN(31), 2 A CHAR(N REFER(K)), 2 B CHAR(1), Y CHAR(N) BASED(P), I FIXED BIN(31);
+ ALLOCATE S; S.A = 'WXYZ'; S.B = '!'; PUT LIST(C, S.A, S.B); FREE S;
+ (SIZE): I = 3;
+ DO I = 1 TO 2; END;
+ WRITE FILE(F) FROM(C); CLOSE FILE(F);
+ ON ENDFILE(F) EOF = '1'B;
+ DO WHILE(^EOF); READ FILE(F) INTO(C); END; CLOSE FILE(F);
+ BEGIN; DCL D CHAR(I) INIT('ABCDEF'); PUT LIST(D); END;
+ END M;

@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/*# says: is a UNION */
+ t: proc options(main); dcl b char(20), 1 u union, 2 a fixed bin(31) init(1), 2 c char(4), n fixed bin(31); n = jsonputvalue(addr(b), 20, u); end;

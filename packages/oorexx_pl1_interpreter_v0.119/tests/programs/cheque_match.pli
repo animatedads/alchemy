@@ -1,0 +1,69 @@
+*PROCESS PREFIX(SIZE STRINGRANGE SUBSCRIPTRANGE) NOT('%');
+/*# flavour: zos */
+/*# input: cheque_match.in */
+ CHQMAT: PROC OPTIONS(MAIN);
+  /* Cheques issued are matched with cheques paid: two lists in the order of their numbers, in one   */
+  /* input, each kept in a table of CONTROLLED storage that grows. Written for a shop whose sign for  */
+  /* NOT is the percent sign. The answers come from a Python program that was written and run first. */
+  DCL SYSIN FILE RECORD INPUT, EOF BIT(1) INIT('0'B);
+  DCL CARD CHAR(80), 1 C DEFINED(CARD), 2 KIND CHAR(1), 2 NUMBER PIC'(5)9', 2 AMOUNT PIC'(5)9V99';
+  DCL 1 SIDE(2), 2 COUNT FIXED BIN(15) INIT((2) 0), 2 AT FIXED BIN(15) INIT((2) 1),
+      2 ITEM(40), 3 NO FIXED DEC(5), 3 SUM FIXED DEC(9,2);
+  DCL (PAID, OUTST, STRAY, DIFFS) FIXED DEC(9,2) INIT(0), D FIXED DEC(9,2), W FIXED BIN(15);
+  DCL MONEY PIC'ZZZ,ZZ9V.99', (ISSUED INIT(1), BANK INIT(2)) FIXED BIN(15) STATIC;
+  ON ENDFILE(SYSIN) EOF = '1'B;
+  READ FILE(SYSIN) INTO(CARD);
+  DO WHILE(%EOF);
+    SELECT(KIND);
+      WHEN('I') W = ISSUED;
+      WHEN('P') W = BANK;
+    END;
+    COUNT(W) = COUNT(W) + 1;
+    NO(W, COUNT(W)) = NUMBER;
+    SIDE(W).ITEM(COUNT(W)).SUM = AMOUNT;
+    READ FILE(SYSIN) INTO(CARD);
+  END;
+  DO WHILE(KEY(ISSUED) %= 99999 | KEY(BANK) %= 99999);
+    SELECT;
+      WHEN(KEY(ISSUED) < KEY(BANK)) CALL SINGLE(ISSUED, 'OUTSTANDING', OUTST);
+      WHEN(KEY(BANK) < KEY(ISSUED)) CALL SINGLE(BANK, 'NEVER ISSUED', STRAY);
+      OTHERWISE DO;
+        D = SUM(BANK, AT(BANK)) - SUM(ISSUED, AT(ISSUED));
+        IF D %= 0 THEN DO;
+          CALL LINE(KEY(BANK), 'DIFFERS BY', ABS(D));
+          IF D > 0 THEN PUT EDIT(' OVER') (A); ELSE PUT EDIT(' UNDER') (A);
+        END;
+        DIFFS = DIFFS + D;
+        PAID = PAID + SUM(BANK, AT(BANK));
+        AT = AT + 1;
+      END;
+    END;
+  END;
+  CALL TOTAL('PAID', PAID);
+  CALL TOTAL('OUTSTANDING', OUTST);
+  CALL TOTAL('NEVER ISSUED', STRAY);
+  CALL TOTAL('DIFFERENCES', ABS(DIFFS));
+  IF DIFFS < 0 THEN PUT EDIT(' CR') (A);
+
+  KEY: PROC(S) RETURNS(FIXED DEC(5));
+    DCL S FIXED BIN(15);
+    IF AT(S) > COUNT(S) THEN RETURN(99999);
+    RETURN(NO(S, AT(S)));
+  END KEY;
+  SINGLE: PROC(S, WORDS, TOTAL);
+    DCL S FIXED BIN(15), WORDS CHAR(*), TOTAL FIXED DEC(9,2);
+    CALL LINE(KEY(S), WORDS, SUM(S, AT(S)));
+    TOTAL = TOTAL + SUM(S, AT(S));
+    AT(S) = AT(S) + 1;
+  END SINGLE;
+  LINE: PROC(N, WORDS, M);
+    DCL N FIXED DEC(5), WORDS CHAR(*), M FIXED DEC(9,2);
+    MONEY = M;
+    PUT SKIP EDIT(N, WORDS, MONEY) (P'(5)9', X(1), A(14), X(1), A);
+  END LINE;
+  TOTAL: PROC(WORDS, M);
+    DCL WORDS CHAR(*), M FIXED DEC(9,2);
+    MONEY = M;
+    PUT SKIP EDIT(WORDS, MONEY) (A(13), X(1), A);
+  END TOTAL;
+ END CHQMAT;

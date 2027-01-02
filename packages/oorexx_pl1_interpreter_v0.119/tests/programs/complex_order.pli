@@ -1,0 +1,6 @@
+/*# expect: REFUSE TYPE */
+/* complex numbers have no order */
+P: PROC OPTIONS(MAIN);
+ DCL X COMPLEX FIXED INIT(1+2I);
+ IF X > 1 THEN;
+END P;

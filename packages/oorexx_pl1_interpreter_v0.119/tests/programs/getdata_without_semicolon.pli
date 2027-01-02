@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# note: DATA_ENDS */
+/*# input: getdata_without_semicolon.txt */
+/* GET DATA: the end of the input stands for the semicolon (LR, GET data-directed) */
+ t: proc options(main); dcl a fixed init(1), b char(5) init('old'), (c, d) fixed init(7), (plisrta, plicanc, quicksort) builtin, done bit(1) init('0'b);
+ on endfile(sysin) done = '1'b;
+ get data(a, b); put skip list(a, b, done);
+ get data(a, b); put skip list(a, b, done);
+ get string('c=4') data(c, d); put skip list(c, d);
+ get string('') data(c, d); put skip list(c, d);
+ get string('d=5; c=9') data; put skip list(c, d);
+ end;

@@ -1,0 +1,53 @@
+/* a code of bits for a text (Huffman): a tree of based nodes, the codes by recursion, the text coded, kept in a file of bits, */
+/* read back and decoded. Answers from Python                                                                                */
+ HUFF: PROC OPTIONS(MAIN);
+   DCL TEXT CHAR(200) VARYING INIT('she sells sea shells on the sea shore; the shells she sells are sea shells, for sure');
+   DCL 1 NODE BASED(P), 2 (LEFT, RIGHT, NEXT) PTR INIT((3)NULL()), 2 COUNT FIXED BIN(31) INIT(0), 2 SYMBOL CHAR(1) INIT(' '), 2 LEAF BIT(1) ALIGNED INIT('0'B);
+   DCL (P, Q, HEAD, ROOT) PTR INIT(NULL()), HOW(0:255) FIXED BIN(31) INIT((256)0), CODES(0:255) BIT(20) VARYING;
+   DCL (I, NODES INIT(0), SUM8) FIXED BIN(31), ALLBITS BIT(2000) VARYING INIT(''B), BACK BIT(2000) VARYING, OUT CHAR(200) VARYING INIT('');
+   DCL BITS FILE RECORD, PIECE BIT(64), FIRST BIT(1) ALIGNED INIT('1'B), MORE BIT(1) INIT('1'B);
+   DO I = 1 TO LENGTH(TEXT); HOW(RANK(SUBSTR(TEXT, I, 1))) += 1; END;
+   DO I = 0 TO 255;
+     IF HOW(I) = 0 THEN ITERATE;
+     ALLOCATE NODE; NODE.COUNT = HOW(I); SYMBOL = BYTE(I); LEAF = '1'B; CALL INSERT(P);
+   END;
+   /* the two lightest at the head of the list become one, until one is left */
+   DO WHILE(HEAD->NEXT ^= NULL());
+     Q = HEAD; HEAD = Q->NEXT; ROOT = HEAD; HEAD = ROOT->NEXT;
+     ALLOCATE NODE; LEFT = Q; RIGHT = ROOT; NODE.COUNT = Q->NODE.COUNT + ROOT->NODE.COUNT; CALL INSERT(P);
+   END;
+   ROOT = HEAD;
+   CALL WALK(ROOT, ''B);
+   DO I = 1 TO LENGTH(TEXT); ALLBITS = ALLBITS || CODES(RANK(SUBSTR(TEXT, I, 1))); END;
+   PUT SKIP EDIT('NODES', NODES, '  BITS', LENGTH(ALLBITS), '  OF', 8 * LENGTH(TEXT))(A, F(4), A, F(5), A, F(5));
+   DO I = 1 TO LENGTH(ALLBITS) BY 64;
+     PIECE = SUBSTR(ALLBITS, I, MIN(64, LENGTH(ALLBITS) - I + 1)); WRITE FILE(BITS) FROM(PIECE);
+     IF FIRST THEN PUT SKIP EDIT(PIECE)(B(32), SKIP); FIRST = '0'B;
+   END;
+   CLOSE FILE(BITS);
+   BACK = ''B; ON ENDFILE(BITS) MORE = '0'B;
+   OPEN FILE(BITS) INPUT; READ FILE(BITS) INTO(PIECE);
+   DO WHILE(MORE); BACK = BACK || PIECE; READ FILE(BITS) INTO(PIECE); END;
+   P = ROOT;
+   DO I = 1 TO LENGTH(ALLBITS);
+     IF SUBSTR(BACK, I, 1) THEN P = RIGHT; ELSE P = LEFT;
+     IF LEAF THEN DO; OUT = OUT || SYMBOL; P = ROOT; END;
+   END;
+   PUT SKIP LIST(OUT); PUT SKIP LIST(OUT = TEXT);
+   INSERT: PROC(NEW);    /* before the first that is heavier; behind those of the same weight */
+     DCL (NEW, C, LAST) PTR;
+     NODES += 1; LAST = NULL();
+     DO C = HEAD REPEAT C->NEXT WHILE(C ^= NULL());
+       IF C->NODE.COUNT > NEW->NODE.COUNT THEN LEAVE; LAST = C;
+     END;
+     NEW->NEXT = C; IF LAST = NULL() THEN HEAD = NEW; ELSE LAST->NEXT = NEW;
+   END INSERT;
+   WALK: PROC(N, CODE) RECURSIVE;
+     DCL N PTR, CODE BIT(*) VARYING;
+     IF N->LEAF THEN DO;
+       CODES(RANK(N->SYMBOL)) = CODE;
+       PUT SKIP EDIT('<', N->SYMBOL, '>', N->NODE.COUNT, '  ', CODE)(A, A, A, F(4), A, B); RETURN;
+     END;
+     CALL WALK(N->LEFT, CODE || '0'B); CALL WALK(N->RIGHT, CODE || '1'B);
+   END WALK;
+ END HUFF;

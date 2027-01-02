@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE UNSUPPORTED */
+/*# says: is given null */
+ t: proc options(main); dcl b char(4), x fixed bin init(1), n fixed bin(31); b = utf8('null'); n = jsongetvalue(addr(b), 4, x); end;

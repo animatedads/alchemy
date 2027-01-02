@@ -1,0 +1,13 @@
+/*# flavour: zos */
+/*# options: USAGE(UNSPEC(ANS)) */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* the same bytes read as text are EBCDIC on the mainframe */
+   DCL HALF FIXED BINARY(15) INIT(258);
+   DCL N PIC '999' INIT(123);
+   DCL C CHAR(3) DEFINED N;
+   DCL 1 REC, 2 KIND CHAR(1) INIT('A'), 2 QTY FIXED DECIMAL(3) INIT(-7);
+   PUT SKIP LIST(UNSPEC(HALF));
+   PUT SKIP LIST(UNSPEC(N));
+   PUT SKIP LIST(UNSPEC(REC));
+   PUT SKIP LIST(C);
+ END P;

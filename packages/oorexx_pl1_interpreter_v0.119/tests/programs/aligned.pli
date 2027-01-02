@@ -1,0 +1,42 @@
+ /*# flavour: f */
+ /*# ebcdic: yes */
+ ALN: PROCEDURE OPTIONS(MAIN);
+   /* where the compiler puts the members of a structure: binary numbers */
+   /* on halfword and fullword boundaries, the unit before moved up to   */
+   /* them, UNALIGNED to have none of it                                 */
+   DCL WORK FILE RECORD OUTPUT;
+   DCL 1 A,
+         2 C1 CHARACTER(1) INITIAL('X'),
+         2 B1 FIXED BINARY(31) INITIAL(1),
+         2 C2 CHARACTER(1) INITIAL('Y'),
+         2 B2 FIXED BINARY(31) INITIAL(2);
+   DCL 1 U UNALIGNED,
+         2 C1 CHARACTER(1) INITIAL('X'),
+         2 B1 FIXED BINARY(31) INITIAL(1),
+         2 C2 CHARACTER(1) INITIAL('Y'),
+         2 B2 FIXED BINARY(31) INITIAL(2);
+   DCL 1 M,
+         2 K CHARACTER(3) INITIAL('KEY'),
+         2 INNER,
+           3 F CHARACTER(1) INITIAL('F'),
+           3 H FIXED BINARY(15) INITIAL(7),
+         2 T CHARACTER(1) INITIAL('T'),
+         2 W FIXED BINARY(31) INITIAL(9);
+   DCL 1 PACKED_ONLY,
+         2 CODE CHARACTER(4) INITIAL('A001'),
+         2 QTY FIXED DECIMAL(5) INITIAL(-50),
+         2 PRICE FIXED DECIMAL(7,2) INITIAL(12.25),
+         2 COUNT FIXED BINARY(15) INITIAL(-1),
+         2 BIG FIXED BINARY(31) INITIAL(100000);
+   DCL 1 A2 LIKE A;
+   PUT SKIP LIST('ALIGNED    ', UNSPEC(A));
+   PUT SKIP LIST('UNALIGNED  ', UNSPEC(U));
+   PUT SKIP LIST('WITH A MINOR STRUCTURE', UNSPEC(M));
+   PUT SKIP LIST('NO PADDING NEEDED', UNSPEC(PACKED_ONLY));
+   A2 = A;
+   A2.B2 = A2.B2 + 40;
+   PUT SKIP LIST(A2.C1, A2.B1, A2.C2, A2.B2);
+   WRITE FILE(WORK) FROM(A);
+   WRITE FILE(WORK) FROM(U);
+   WRITE FILE(WORK) FROM(M);
+ END ALN;

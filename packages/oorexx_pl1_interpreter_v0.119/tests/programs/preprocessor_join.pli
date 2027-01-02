@@ -1,0 +1,7 @@
+/*# note: JOINED_FIXED */
+ /*# flavour: zos */
+ /* %; puts a value next to a name; the blanks before a FIXED value are left out (refused up to v0.118) */
+ P: PROC OPTIONS(MAIN);
+ %DCL A FIXED; %A = 1; DCL B%;A FIXED;
+ B1 = 7; PUT LIST(B1);
+ END P;

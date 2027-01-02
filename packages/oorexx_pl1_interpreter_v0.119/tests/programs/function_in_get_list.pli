@@ -1,0 +1,3 @@
+/*# expect: REFUSE TYPE */
+/* a data list of GET takes variables */
+ M: PROC OPTIONS(MAIN); GET STRING('1') LIST(Q); Q: PROC RETURNS(CHAR(4)); RETURN('A'); END Q; END M;

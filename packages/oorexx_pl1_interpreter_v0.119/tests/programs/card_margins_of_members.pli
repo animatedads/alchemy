@@ -1,0 +1,8 @@
+ /*# flavour: zos */
+ /*# include: CARDSUB=card_member.inc */
+ /* the member has sequence numbers, and a 1 and a 0 for the printer */
+*PROCESS MARGINS(2,72);
+ CARDS: PROC OPTIONS(MAIN);                                             00010000
+     PUT SKIP LIST(TWICE(21));                                          00020000
+     %INCLUDE CARDSUB;                                                  00030000
+ END CARDS;                                                             00040000

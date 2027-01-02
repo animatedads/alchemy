@@ -1,0 +1,27 @@
+/*# flavour: f */
+/*# note: CHECK_ARRAY */
+ /* answers worked out by hand from C28-8201-1, CHECK, before the first run */
+ (CHECK(A, S, T, L, P, N)): M: PROC OPTIONS(MAIN);
+ DCL (A, B) FIXED DEC(3) INIT(1), 1 S, 2 X CHAR(3) INIT('abc'), 2 Y FIXED BIN(15) INIT(0),
+     T(3) FIXED DEC(2) INIT(1,2,3), N FIXED BIN(15) INIT(9), C CHAR(5) INIT('12345');
+ B = 5;
+ A = B;
+ S.Y = A + 1;
+ Y, A = 7;
+ T(2) = 20;
+ DO N = 1 TO 3; END;
+ SUBSTR(X, 2, 1) = 'Z';
+ L: B = B + 1;
+ CALL P(A);
+ CALL P((A));
+ GET STRING('44, 55') LIST(A, B);
+ GET STRING('A=8;') DATA(A);
+ BEGIN; DCL A CHAR(1); A = 'Q'; END;
+ (NOCHECK(A)): BEGIN; A = 3; S = S; END;
+ ON CHECK(S) PUT SKIP LIST('UNIT', ONCODE);
+ X = 'new';
+ SIGNAL CHECK(A);
+ REVERT CHECK(S);
+ Y = 1;
+ P: PROC(Q); DCL Q FIXED DEC(3); Q = Q + 1; END P;
+ END M;
