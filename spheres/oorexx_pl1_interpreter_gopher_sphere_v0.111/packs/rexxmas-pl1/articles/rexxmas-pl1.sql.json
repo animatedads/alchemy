@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-pl1.sql",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-pl1",
+ "title": "EXEC SQL: prepared answers from a file, or a database that the host gives",
+ "version": "0.111",
+ "summary": "Since v0.97 a PL/I program with EXEC SQL runs without a DB2 precompiler and without DB2. The engine keeps cursors, NULL and indicators, truncation, WHENEVER and the SQLCA; a database answers the statements. The database is a text file of prepared answers, or an object of the host. Code of this part and article: Claude (Opus 5.6), 1 January 2027. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "pl1.rex --sql FILE. In FILE: SQL and the beginning of a statement with its values written in, then CODE, STATE, COUNT, MESSAGE, WARN, ALWAYS, and ROW 'text' | 12.5 | NULL. The first answer that fits is given, once. No answer: REFUSE SQL_NO_ANSWER with the statement as it was asked. --sql-log shows all that was asked.",
+  "e~sqlHost = obj. The engine sends obj~sql(text, values, info): text with ? for each host variable and without INTO; values an array of text, .nil for NULL; info a directory: VERB, LITERAL, TYPES, LINE, CURSOR, POSITION, ROW. The answer: a directory with CODE and ROWS (an array of arrays of text or .nil), and STATE, MESSAGE, COUNT, WARN if wanted. .nil: no answer.",
+  "At OPEN the host answers with all the rows; FETCH takes them one by one and asks nobody. WHERE CURRENT OF c goes to the host as it stands, with the number of the row in POSITION and its values in ROW.",
+  "Codes the engine gives itself: 100, -303, -304, -305, -501, -502, -507, -508, -514, -811. WHENEVER holds in the order of the source.",
+  "Refused: SET :variable, CALL of a stored procedure, DESCRIBE, FETCH other than NEXT, arrays as host variables; all EXEC in the f flavour. The SQL text is not checked.",
+  "32 generated programs agree with sqlite. No DB2 precompiler judged it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.111/src/PlSql.cls",
+   "sha256": "d335684115d434a09a9b82912b3ab74ff720530d2fbca192fe81d501a27b0781"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.111/src/PlParser.cls",
+   "sha256": "1220824368dd433a1dd6784d9c522b95a0564cd1ab2851176182fd13a9b5e5a7"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.111/src/PlEngine.cls",
+   "sha256": "d1dd4c82fe611ee28710df9c20bfbc1e07cf38ff26a6d6aef8148092d37546bc"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.111/bin/pl1.rex",
+   "sha256": "f317f89652e4afdf10565c1d33f70e209336ee396b7e77fd44ab643a89175b22"
+  },
+  {
+   "artifact": "packages/oorexx_pl1_interpreter_v0.111/tests/test_host.rex",
+   "sha256": "2308a790003107351ff4767f6b32d4aee083b95a569e29b9c10ea5e1e3dfca65"
+  }
+ ],
+ "related": [
+  "rexxmas-pl1.start",
+  "rexxmas-pl1.host",
+  "rexxmas-pl1.flavours",
+  "rexxmas-pl1.limits"
+ ]
+}
