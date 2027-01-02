@@ -1,0 +1,20 @@
+WEB: mkdir www; echo hi > www/index.html; cd www; python3 -m http.server 8080 > /dev/null 2>&1 &
+WEB: python3 -m http.server 8081 > /dev/null 2>&1 &
+WEB: ufw status; sudo apt-get install -y ufw | tail -1; ufw status; sudo ufw status
+WEB: sudo ufw allow ssh; sudo ufw allow 8080/tcp; sudo ufw enable; sudo ufw status; sudo ufw allow 8080/tcp; sudo ufw status verbose
+DEV: curl -s http://web:8080/; echo $?; curl -s -m 5 http://web:8081/; echo $?; nc -zv -w 3 web 22; nc -zv -w 3 web 8081; ping -c 1 web
+WEB: curl -s localhost:8081; ping -c 1 dev; curl -s -m 3 http://dev:80; echo $?; sudo ufw reject 8081; sudo ufw allow from 10.0.10.50 to any port 8081 proto tcp; sudo ufw status numbered
+DEV: nc -zv -w 3 web 8081
+OFFICE: (Test-NetConnection web -Port 8081).TcpTestSucceeded; (Test-NetConnection web -Port 8080).TcpTestSucceeded; Invoke-WebRequest http://web:8082
+WEB: sudo ufw insert 1 allow from 10.0.10.0/24 to any port 8081; sudo ufw status numbered; sudo ufw delete reject 8081; sudo ufw delete allow 99; sudo ufw allow foo; sudo ufw allow 99999; sudo ufw app list; sudo ufw allow OpenSSH; sudo ufw default allow incoming; sudo ufw reload
+OFFICE: (Test-NetConnection web -Port 8081).TcpTestSucceeded; Invoke-WebRequest http://web:8082
+power off WEB
+power on WEB
+WEB: sudo ufw status; sudo ufw disable; sudo ufw status
+OFFICE: New-NetFirewallRule -DisplayName 'No ping' -Direction Inbound -Protocol ICMPv4 -Action Block; Get-NetFirewallRule | Select-Object DisplayName, Enabled, Action
+DEV: ping -c 1 -W 1 office; echo $?
+OFFICE: Disable-NetFirewallRule -DisplayName 'No ping'; New-NetFirewallRule -DisplayName 'RM' -LocalPort 5985 -Protocol TCP -Action Allow -Direction Inbound | Out-Null; Set-NetFirewallProfile -All -DefaultInboundAction Block; Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction; Get-NetFirewallRule -DisplayName RM | Get-NetFirewallPortFilter; Get-NetFirewallRule -DisplayName nosuch
+DEV: ping -c 1 -W 1 office; nc -zv -w 2 office 5985; nc -zv -w 2 office 445
+OFFICE: ping web; Remove-NetFirewallRule -DisplayName RM
+DEV: nc -zv -w 2 office 5985
+quit
