@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.bench",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "orphan-finder",
+ "title": "Opening dormant code",
+ "version": "0.1",
+ "summary": "With --bench the program is run again for each finding. The one condition is answered otherwise the first time it is asked, a switch is given the value of the case, an ON-unit has its condition signalled, and a whole routine is called with 1 for each parameter. The example wages.c has an overtime branch that divides by zero each time it is opened. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "ENDS: the program came to its end. It does not say that the answer is right.",
+  "BREAKS: names what stopped it. The state was made by hand, so look into it before calling it a fault.",
+  "survey~enter(finding, values) calls a routine with values of your own.",
+  "CANNOT: nothing to answer otherwise, or a parameter that the bench cannot make up, such as a pointer.",
+  "The runs of the bench are kept apart and never count as runs of the module."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanCore.cls",
+   "sha256": "e3cf8c8d9a73da201da7f7e5646c240183ebbac95576d489763d8abc3b3c07e4"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanC.cls",
+   "sha256": "9982e65d2cfec4e60b8261260a53d7d6fd78b58603e0d7cd78a2bf6c2459151d"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanPl1.cls",
+   "sha256": "a8e8ab172f3f929a7fbb526e38475cd01ac6f793b9237521dc1d89b1e7051ee5"
+  }
+ ],
+ "related": [
+  "orphan-finder.verdicts",
+  "orphan-finder.limits"
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.adapter",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "orphan-finder",
+ "title": "Adding a language",
+ "version": "0.1",
+ "summary": "The core knows no language. An adapter reads the source into an OrphanMap and gives each statement a number by walking the tree in a fixed order. In a run the same walk over the run's own tree gives the same numbers, so hits are keyed on the tree and not on lines. An adapter is a survey class, a builder class and a listening subclass of the engine. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "Survey: mapOf, runOnce, callOnce, cannotCall, plainValues, calledHow.",
+  "Engine: one method that every statement passes and one that every condition passes, overridden in a subclass.",
+  "A listener looks only at plain variables that are already there. PlEngine~inspect of a member behind a pointer without a value ends the program.",
+  "Compare output and outcome with a plain run over a whole corpus before trusting an adapter.",
+  "C++ is not done: a template body is read again for each instance, so its nodes are not the same."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanCore.cls",
+   "sha256": "e3cf8c8d9a73da201da7f7e5646c240183ebbac95576d489763d8abc3b3c07e4"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanC.cls",
+   "sha256": "9982e65d2cfec4e60b8261260a53d7d6fd78b58603e0d7cd78a2bf6c2459151d"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/src/OrphanPl1.cls",
+   "sha256": "a8e8ab172f3f929a7fbb526e38475cd01ac6f793b9237521dc1d89b1e7051ee5"
+  }
+ ],
+ "related": [
+  "orphan-finder.results",
+  "orphan-finder.limits"
+ ]
+}

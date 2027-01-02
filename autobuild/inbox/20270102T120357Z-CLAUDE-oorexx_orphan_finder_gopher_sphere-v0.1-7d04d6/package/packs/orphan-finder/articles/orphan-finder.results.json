@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "orphan-finder.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "orphan-finder",
+ "title": "What was checked",
+ "version": "0.1",
+ "summary": "The lines that ran were compared with judges that are not the finder, on 2 January 2027, with C interpreter v0.43 and PL/I interpreter v0.118. C was compared with gcov after each program was put one statement to a line, because most of the corpus stands on one line. PL/I was compared with the engine's own count. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 2 January 2027.",
+ "invariants": [
+  "C: 166 programs, 609 of 609 lines agree with gcov, 70 of them never ran.",
+  "C not compared: 71 programs that the interpreter stops on purpose and 3 that gcc does not take.",
+  "PL/I: 979 programs, 17032 lines, no difference, and the same output as a plain run.",
+  "PL/I not compared: 147 programs that the engine refuses. Three endless ones took longer than 100 seconds.",
+  "The suite has 30 checks; ORPHAN verdicts that looked doubtful in the PL/I corpus were read by hand and were right."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/tests/gcov_witness.sh",
+   "sha256": "6991e598675ef8548741ae2561ea8515f570953a99958bfa33e9bb846b579b9e"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/tests/test_orphan.rex",
+   "sha256": "9a7e8d2d730b0d953e7e43b027c037adb96bb057aa175409f78b27492931dfa3"
+  },
+  {
+   "artifact": "packages/oorexx_orphan_finder_v0.1-dev1/README.md",
+   "sha256": "20600a6a0549b19827557d63cdb785937c444123bfabb76ca966ebe3dcc1d96c"
+  }
+ ],
+ "related": [
+  "orphan-finder.start",
+  "orphan-finder.limits"
+ ]
+}
