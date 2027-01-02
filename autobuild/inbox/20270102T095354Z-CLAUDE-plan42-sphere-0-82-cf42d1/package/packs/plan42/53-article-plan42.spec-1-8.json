@@ -1,0 +1,105 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-8",
+ "version": "0.10",
+ "sphere": "plan42",
+ "title": "Node specification 1.8: posonly, strict concat, lazy imports, spec.entry, and the faults CPython's own tests found",
+ "authority": "Architecture: Tom Dyer. Code dev22 and dev23: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 1.8 (package dev23). CPython 3.15.3, built from the harvest's pinned commit, ran its own tests on the python3 lowering of eight standard-library targets (oorexx_plan42_harvest 0.1-dev7). On dev22 467 of the 3,814 tests that pass on the source failed on the lowering; on dev23 none, and none of 15,361 across all 17 checked targets. spec.entry is new on every target: a Python module that defines main and never calls it has entry null.",
+ "instruction": "Tom Dyer, 24 Dec 2026 09:04: continue (the dev22 update's open list).",
+ "decided": [
+  "param_kinds value posonly: the parameter is before Python's /; python3 writes the / after the last one, other targets ignore it.",
+  "concat strict:true is Python's +: the other operand is not made text. python3 writes a + b; other targets ignore the field and coerce, as Rexx || does.",
+  "import and import_from lazy:true is Python 3.15's lazy import; python3 writes lazy.",
+  "spec.entry names the routine a program starts at, or is null for none; without the field, main. Every backend asks Backend.entry_node(). py2plan42 writes main only when the guard is exactly main(); a spec with entry null and a routine named main is labelled 1.8.",
+  "Python metadata, no label: python.param_annotations and python.returns are written as annotations; python.doc and source.docstring are the docstrings as written, or null; the python3 lowering writes exactly those and invents none.",
+  "A method lifted from Python has its whole parameter list: python3 adds no self.",
+  "The python3 lowering writes from __future__ import annotations only when the program has it.",
+  "A Python program keeps its own entry guard: exactly main() is written back, any other guard is lifted with the module, and nothing is added."
+ ],
+ "faults_fixed": [
+  "python3 lowering (June framework): a class-body helper gained self; fractions did not import (statistics: 450 of 450 tests).",
+  "python3 lowering (June framework): a module docstring replaced by the writer's header with the source pasted in unescaped (json doctests); docstrings cleaned, and invented where there were none.",
+  "python3 lowering (June framework): an argparse parser with no arguments put in front of main(), and a lifted guard ran main twice (python -m json.tool --tab).",
+  "every backend (June framework): a Python module that defines main and never calls it had main called on every target.",
+  "py2plan42 (dev9): 'get' + key lifted as coercing concat; None accepted (configparser).",
+  "py2plan42 (dev20): the positional-only / dropped. py2plan42 (dev21): lazy import made eager.",
+  "python3 lowering (June framework): parameter and return annotations dropped; from __future__ import annotations added to every module."
+ ],
+ "measured": {
+  "behaviour_check_cpython_targets": {
+   "tests_passing_on_source": 3814,
+   "dev22_not_passing_on_lowering": 467,
+   "dev23_not_passing_on_lowering": 0,
+   "dev22_clean_targets": "4 of 8 (csv, logging, textwrap, hashlib)",
+   "dev23_clean_targets": "8 of 8"
+  },
+  "behaviour_check_all_targets_dev23": {
+   "targets": 17,
+   "tests_passing_on_source": 15361,
+   "not_passing_on_lowering": 0,
+   "modules_lowered": 154
+  },
+  "python_harvest_files_whose_python3_lowering_compiles": {
+   "dev22": "434 of 434",
+   "dev23": "434 of 434"
+  },
+  "conformance": "21 of 21 on every required route",
+  "unit_tests": {
+   "dev22": 200,
+   "dev23": 222
+  },
+  "autobuild": "run 20261224T095551Z-7caa5854b2d4-0d155e24: PASS, 5 of 5 tests (222 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "pytest and frictionless-py are skipped (partial or non-package scope).",
+  "The C lowering has no behaviour check: the C targets' tests need their build systems.",
+  "normalise_inline_block in plan42c.py (REQ-00014139) is unchanged."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; compatibility reports it high.",
+  "A lowering is checked against the source's own tests where the tests can run.",
+  "One spec has one meaning on every target."
+ ],
+ "related": [
+  "plan42.spec-1-7",
+  "plan42.spec-1-6",
+  "plan42.spec-1-5",
+  "plan42.spec-1-4",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "ca821241324f83f3776931e7012c080a5785109bbaa8bc634782654dd2291a37"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/docs/PLAN42_SPEC_1_8_DEV23.md",
+   "sha256": "be8a56318792f01dd483a45368ac258097038f120800aa135abe34cd3477fc31"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tools/plan42_v14.py",
+   "sha256": "27f3a951d328bc875fdbf638bf64ab5c9a6f6d4637510210faada5cb52b0e1c9"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tools/py2plan42.py",
+   "sha256": "0e7154bc6c354f272967e7b77d288195ae7dce13c3884b2943a3be3f03dc2c1c"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tools/plan42c.py",
+   "sha256": "21dc10401280db7ccaae03f61467a221370a277df89bc4d5b5c30deddc7d546e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/frontend/py_v18.py",
+   "sha256": "29139c89a0d9b4cae54d79a3eb8daf7bc962edd3d53c369ff5b869e18a9e26dc"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py",
+   "sha256": "493b197272b0a93be85abdb3d1202f4c12f318860293632a508b31c4f06bfc26"
+  }
+ ]
+}
