@@ -1,0 +1,44 @@
+PC: Get-LocalUser
+PC: New-LocalUser ann -NoPassword -FullName 'Ann Smith' -Description 'Till 4'
+PC: Get-LocalGroupMember Administrators
+PC: Add-LocalGroupMember -Group Administrators -Member ann; Get-LocalGroupMember Administrators | Select-Object Name, ObjectClass
+PC: Add-LocalGroupMember Administrators ann; Add-LocalGroupMember Administrators nobody; Add-LocalGroupMember Nogroup ann
+PC: Get-LocalUser ann | Format-List Name, FullName, Enabled, Description, SID
+PC: Disable-LocalUser ann; (Get-LocalUser ann).Enabled; Get-LocalUser | Where-Object Enabled | ForEach-Object Name
+PC: New-LocalUser ann -NoPassword; Get-LocalUser nobody
+PC: net user
+PC: net user ann
+PC: net user bob /add /fullname:"Bob Jones" /comment:Porter; $LASTEXITCODE
+PC: net user bob /add; $LASTEXITCODE
+PC: net user nobody; net localgroup Nogroup
+PC: net localgroup Tills /add; net localgroup Tills ann bob /add; net localgroup Tills; net localgroup Tills bob /add
+PC: net localgroup Tills ann /delete; Get-LocalGroupMember Tills; Rename-LocalUser bob bobby; net localgroup Tills
+PC: Get-LocalUser b* | Remove-LocalUser; net localgroup Tills; net user bobby
+PC: net user carl SomeWord /add
+PC: New-LocalUser carl
+PC: Get-LocalGroup Administrators, Users, Tills; Get-LocalGroup | Measure-Object | ForEach-Object Count
+PC: (Get-LocalGroup 'Remote Desktop Users').SID; Get-LocalUser ann | ConvertTo-Json
+PC: Get-LocalUser ann | Select-Object Name, Enabled | ConvertTo-Json -Compress
+PC: cmd /c "net user ann /fullname:""Ann S"" & net user nobody"; $LASTEXITCODE; (Get-LocalUser ann).FullName; net user ann /active:yes; (Get-LocalUser ann).Enabled; net user Guest /delete
+PC: net localgroup
+WEB: mkdir /srv/www; sudo mkdir /srv/www; echo x > /srv/www/a; ls -ld /srv/www; mkdir www; echo '{"items":[{"id":1,"name":"Milk","price":1.25},{"id":2,"name":"Bread","price":0.9}]}' > www/stock.json; python3 -m http.server 8000 --directory www > /dev/null 2>&1 &
+PC: $s = Invoke-RestMethod http://WEB:8000/stock.json; $s.items; $s.items | Where-Object price -lt 1 | ForEach-Object name; $s
+PC: $s | ConvertTo-Json -Depth 4 | Set-Content stock.json; (Get-Content stock.json -Raw | ConvertFrom-Json).items.Count
+WEB: sudo useradd -m bob; ls /home/bob; cd /home/bob; echo bob-notes | sudo tee /home/bob/n > /dev/null; cat /home/bob/n; sudo cat /home/bob/n; sudo ls -l /home/bob
+WEB: rm /etc/motd; echo x >> /etc/hosts; echo '10.1.1.9 far' | sudo tee -a /etc/hosts > /dev/null; tail -n 1 /etc/hosts; ls -ld /root /tmp /home/bob
+WEB: echo mine > /tmp/m; sudo touch /tmp/r; rm /tmp/m; rm -f /tmp/r; ls -l /tmp
+WEB: sudo -i
+WEB: whoami; pwd; usermod -aG sudo bob; groups bob; su - bob
+WEB: pwd; whoami; sudo cat /etc/hostname; exit
+WEB: exit
+WEB: exit
+WEB: cd /etc; sudo su
+WEB: pwd; whoami; cd /; su bob
+WEB: exit
+WEB: exit
+WEB: pwd; cd; sudo useradd -m eve; sudo su - eve
+WEB: sudo ls; exit
+WEB: exit
+WEB: sleep 1; ps; pgrep -a python3; ps -ef | grep [p]ython3; sudo pkill -f http.server; pgrep python3; echo $?
+WEB: su root; echo "the line goes on: $?"; kill 1
+quit
