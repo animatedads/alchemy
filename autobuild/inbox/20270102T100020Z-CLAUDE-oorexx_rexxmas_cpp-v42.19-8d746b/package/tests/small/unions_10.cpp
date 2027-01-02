@@ -1,0 +1,2 @@
+ union Node { struct { int value; } leaf; struct { int left, right; } pair; };
+int main(){ Node n; n.leaf.value = 5; std::cout << n.leaf.value; n.pair.left = 1; n.pair.right = 2; std::cout << n.pair.left + n.pair.right; Node m = n; m.pair.left = 7; std::swap(n, m); std::cout << n.pair.left << m.pair.left; std::vector<Node> v(2); v[0] = n; v[1].leaf.value = 8; std::cout << v[0].pair.right << v[1].leaf.value << v.size() << '\n'; return 0; }

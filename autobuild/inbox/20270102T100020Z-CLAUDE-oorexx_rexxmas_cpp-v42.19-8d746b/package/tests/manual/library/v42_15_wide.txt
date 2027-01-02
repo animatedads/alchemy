@@ -1,0 +1,8 @@
+std::wstring w=L"ab"; w+=L'c'; std::cout<<w.size()<<(w==L"abc")<<(int)w[2];
+std::wstring a=L"hello world"; auto p=a.find(L"wor"); std::cout<<p<<a.substr(6).size()<<(int)a.substr(p,1)[0]; std::wstring b(3,L'x'); std::cout<<b.length()<<(b<a); for(wchar_t c:b) std::cout<<(int)c<<' ';
+std::wcout<<L"wide "<<42<<L'!'<<std::endl;
+wchar_t b[]=L"abc"; std::cout<<sizeof(b)<<wcslen(b); wchar_t c=L'A'; c++; std::cout<<(int)c<<(c==L'B');
+char32_t c=U'\U0001F600'; std::cout<<std::hex<<(unsigned)c; char16_t d=u'\u20ac'; std::cout<<' '<<(unsigned)d;
+std::cout<<n(U"a\u00e9\u20ac\U0001F600"); ||| std::string enc(char32_t c){ std::string o; if(c<0x80) o+=(char)c; else if(c<0x800){ o+=(char)(0xC0|c>>6); o+=(char)(0x80|(c&63)); } else if(c<0x10000){ o+=(char)(0xE0|c>>12); o+=(char)(0x80|(c>>6&63)); o+=(char)(0x80|(c&63)); } else { o+=(char)(0xF0|c>>18); o+=(char)(0x80|(c>>12&63)); o+=(char)(0x80|(c>>6&63)); o+=(char)(0x80|(c&63)); } return o; } std::string n(std::u32string_view s){ std::string o; for(char32_t c:s) o+=enc(c); return o; }
+std::wstring w=L"caf\u00e9"; std::reverse(w.begin(),w.end()); std::cout<<(int)w[0]<<(w<L"zz"); w.insert(1,L"--").erase(0,1); std::cout<<w.size()<<(w==L"--fac")<<w.starts_with(L"--"); std::map<std::wstring,int> m; m[L"k"]=3; std::cout<<m[L"k"]<<m.count(L"z");
+std::u32string s; for(char32_t c=U'a';c<U'f';++c) s.push_back(c); std::cout<<s.size()<<(s.find(U'c'))<<(s.find(U"zz")==std::u32string::npos); auto r=s+U"xy"; std::cout<<r.length()<<s.length()<<r.ends_with(U"xy");

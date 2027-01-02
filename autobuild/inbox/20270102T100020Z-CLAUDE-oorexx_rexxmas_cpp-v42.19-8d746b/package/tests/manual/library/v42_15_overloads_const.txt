@@ -1,0 +1,31 @@
+V<int> v; v*=2; ||| template<class T> struct V{ V(){} explicit V(unsigned long n){} V(const T& a,int n){} V& operator*=(const V& b){std::cout<<"V";return *this;} V& operator*=(const T& b){std::cout<<"T";return *this;} };
+V<int> v; v*=2; ||| template<class T> struct V{ V(){} explicit V(unsigned long n){} V& operator*=(const T& b){std::cout<<"T";return *this;} V& operator*=(const V& b){std::cout<<"V";return *this;} };
+V v; v*=2; ||| struct V{ V(){} explicit V(unsigned long n){} V& operator*=(const V& b){std::cout<<"V";return *this;} V& operator*=(const int& b){std::cout<<"T";return *this;} };
+V<int> v; (void)(2*v); (void)(v*2); ||| template<class T> struct V{ V(){} explicit V(unsigned long n){} friend V operator*(const V& a,const V& b){std::cout<<"V";return a;} friend V operator*(const V& a,const T& b){std::cout<<"T";return a;} friend V operator*(const T& a,const V& b){std::cout<<"U";return b;} };
+V v; v[S{}]; v[1]; const V c; c[S{}]; c[1]; ||| struct S{}; struct V{ int operator[](const S&){std::cout<<"a";return 1;} int operator[](const S&) const {std::cout<<"b";return 1;} int operator[](int){std::cout<<"c";return 1;} int operator[](int) const {std::cout<<"d";return 1;} };
+for(int x:V<int>(3)) std::cout<<x; ||| template<class T> struct V{ std::vector<T> d; explicit V(int n):d(n,1){} auto begin(){return d.begin();} auto end(){return d.end();} auto begin() const {return d.begin();} auto end() const {return d.end();} };
+for(int x:mk<int>()) std::cout<<x; ||| template<class T> struct V{ std::vector<T> d; explicit V(int n):d(n,1){} auto begin(){return d.begin();} auto end(){return d.end();} auto begin() const {return d.begin();} auto end() const {return d.end();} V up(){return *this;} }; template<class T> V<T> mk(){ return V<T>(2).up(); }
+H h; h.o->f(); h.o->g(); (*h.o).f(); h.r(); ||| struct O{ void f(){std::cout<<"n";} void f() const {std::cout<<"c";} void g(){} }; struct H{ O* o=new O; const O* k=o; void r(){ o->f(); k->f(); (*o).f(); delete o; } };
+struct S{ std::unique_ptr<O> u=std::make_unique<O>(); std::shared_ptr<const O> c=u?std::make_shared<O>():nullptr; }; S s; s.u->f(); s.c->f(); (*s.u).f(); ||| struct O{ void f(){std::cout<<"n";} void f() const {std::cout<<"c";} };
+std::shared_ptr<const O> c=std::make_shared<O>(); c->f(); (*c).f(); std::shared_ptr<O> d=std::make_shared<O>(); d->f(); ||| struct O{ void f(){std::cout<<"n";} void f() const {std::cout<<"c";} };
+g(std::make_shared<O>()); ||| struct O{ void f(){std::cout<<"n";} void f() const {std::cout<<"c";} }; void g(const std::shared_ptr<const O>& p){ p->f(); }
+std::vector<std::unique_ptr<O>> v; v.push_back(std::make_unique<O>()); for(const auto& p:v) p->f(); v[0]->f(); v.front()->f(); ||| struct O{ void f(){std::cout<<"n";} void f() const {std::cout<<"c";} };
+std::valarray<int> a{1,2,3}; std::cout<<(2*a+1)[2];
+std::valarray<int> a{1,2,3}; std::cout<<(10-a)[0];
+std::valarray<int> a{1,2,3}; std::cout<<((a<<1)|1)[1];
+std::valarray<int> a{1,2,3},b(a); a=b; a[0]=9; std::cout<<a[0]<<b[0]; a=5; std::cout<<a.sum();
+V a,b; b.x=4; a=b; std::cout<<a.x; a=7; std::cout<<a.x; ||| struct V{ int x=0; V& operator=(const int& k){ x=k*2; return *this; } };
+V<int> a,b; b.x=4; a=b; std::cout<<a.x; a=7; std::cout<<a.x; a=V<int>(); std::cout<<a.x; ||| template<class T> struct V{ T x=0; V& operator=(const T& k){ x=k*2; return *this; } };
+V a,b; b.x=4; a=b; std::cout<<a.x; ||| struct V{ int x=0; template<class U> V& operator=(const U& k){ x=9; return *this; } };
+struct W{ V v; }; W a,b; b.v.x=3; a=b; std::cout<<a.v.x; ||| struct V{ int x=0; V& operator=(int k){ x=k*2; return *this; } };
+std::cout<<std::chrono::days{0}.count()<<std::chrono::days{3}.count(); auto d=std::chrono::hours{2}; std::cout<<d.count();
+D x{std::chrono::days{3}}; std::cout<<x.n; D y(std::chrono::days{4}); std::cout<<y.n; ||| struct D{ long n; explicit D(const std::chrono::days& d):n(d.count()){} };
+std::cout<<D{std::chrono::days{3}}.n; f(D{std::chrono::days{5}}); ||| struct D{ long n; explicit D(const std::chrono::days& d):n(d.count()){} }; void f(const D& d){std::cout<<d.n;}
+f(A{}); B b=A{}; std::cout<<b.v; ||| struct B{int v;}; struct A{ operator B() const {return B{4};} }; void f(const B& b){std::cout<<b.v;}
+f(A{}); f(3); ||| struct B{int v;}; struct A{ operator B() const {return B{4};} }; void f(const B& b){std::cout<<"B"<<b.v;} void f(int k){std::cout<<"i";}
+C c{A{}}; std::cout<<c.k; C d{5u}; std::cout<<d.k; C e(A{}); std::cout<<e.k; ||| struct B{int v;}; struct A{ operator B() const {return B{4};} }; struct C{ int k; explicit C(unsigned u):k(1){} C(const B& b):k(b.v){} };
+C c(A{}); std::cout<<c.k; ||| struct B{int v;}; struct Z{int q;}; struct A{ operator B() const {return B{4};} }; struct C{ int k; C(const Z& z):k(9){} C(const B& b):k(b.v){} };
+struct S{long n=3;}; auto f=[](const S& a){return a.n;}; S s; while(f(S{s})<5){ std::cout<<s.n; s.n++; }
+struct S{long n=3; S(long k):n(k){}}; S s(3); while(S{s}.n<5){ std::cout<<s.n; s.n++; }
+S s(3); while(S{s}<S(5)){ std::cout<<s.n; s.n++; } ||| struct S{long n; S(long k):n(k){} friend bool operator<(const S& a,const S& b){return a.n<b.n;} };
+S s(3); while(R{s}<R{S(5)}){ std::cout<<s.n; s.n++; } ||| struct S{long n; S(long k):n(k){} }; struct R{ S q; R(const S& x):q(x){} friend bool operator<(const R& a,const R& b){return a.q.n<b.q.n;} };

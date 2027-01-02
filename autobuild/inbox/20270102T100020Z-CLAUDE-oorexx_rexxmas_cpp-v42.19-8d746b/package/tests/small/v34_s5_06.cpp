@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::bitset<4>(255)<<std::bitset<8>("1011")<<std::bitset<8>(5).count(); std::bitset<5> b(std::string("10110")); b.flip(0); b.set(3); std::cout<<b<<b[1]<<b.any()<<b.to_ulong(); return 0; }

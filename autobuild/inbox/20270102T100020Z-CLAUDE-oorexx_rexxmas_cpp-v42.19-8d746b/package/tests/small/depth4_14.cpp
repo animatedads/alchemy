@@ -1,0 +1,2 @@
+ #include <iostream>
+int main(){ long long big = 9007199254740993LL; double d = big; float f = 16777217; int i = 2147483647; unsigned u = i; u += 1; short s = 32767; s += 1; unsigned char c = 255; c += 1; int neg = -7; std::cout << (long long)d << (int)f << u << s << (int)c << neg / 2 << neg % 2 << (neg >> 1) << (unsigned)neg % 10 << (5u - 6 > 0) << (-1 < 1u) << sizeof(long) << sizeof(long double) << (1 << 31 < 0) << '\n'; return 0; }

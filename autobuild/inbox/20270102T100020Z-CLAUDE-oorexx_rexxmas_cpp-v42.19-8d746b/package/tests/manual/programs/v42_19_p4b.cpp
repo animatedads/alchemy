@@ -1,0 +1,25 @@
+// allocators, memory resources, arena containers, small vector
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdlib>
+#include <initializer_list>
+#include <iostream>
+#include <iterator>
+#include <limits>
+#include <map>
+#include <memory>
+#include <new>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+struct Stats { std::size_t bytes = 0, calls = 0, live = 0; }; template <class T> class Tracking { public: using value_type = T; Stats* s; explicit Tracking(Stats* p) noexcept : s(p) {} template <class U> Tracking(const Tracking<U>& o) noexcept : s(o.s) {} T* allocate(std::size_t n) { if (n > std::numeric_limits<std::size_t>::max() / sizeof(T)) throw std::bad_array_new_length(); s->bytes += n * sizeof(T); ++s->calls; s->live += n; return static_cast<T*>(::operator new(n * sizeof(T))); } void deallocate(T* p, std::size_t n) noexcept { s->live -= n; ::operator delete(p); } template <class U> bool operator==(const Tracking<U>& o) const noexcept { return s == o.s; } };
+template <class T, std::size_t N> class SmallVec { std::size_t n_ = 0, cap_ = N; T* p_; alignas(T) std::byte raw_[N * sizeof(T)]; T* local() { return reinterpret_cast<T*>(raw_); } bool small() const { return cap_ == N; } void grow() { std::size_t c = cap_ * 2; T* q = static_cast<T*>(::operator new(c * sizeof(T))); std::uninitialized_move(p_, p_ + n_, q); std::destroy(p_, p_ + n_); if (!small()) ::operator delete(p_); p_ = q; cap_ = c; }
+public: SmallVec() : p_(local()) {} SmallVec(std::initializer_list<T> l) : SmallVec() { for (auto& x : l) push_back(x); } SmallVec(const SmallVec& o) : SmallVec() { for (auto& x : o) push_back(x); } SmallVec& operator=(const SmallVec&) = delete; ~SmallVec() { std::destroy_n(p_, n_); if (!small()) ::operator delete(p_); } template <class... A> T& emplace_back(A&&... a) { if (n_ == cap_) grow(); T* t = std::construct_at(p_ + n_, std::forward<A>(a)...); ++n_; return *t; } void push_back(T v) { emplace_back(std::move(v)); } void pop_back() { std::destroy_at(p_ + --n_); } T* begin() { return p_; } T* end() { return p_ + n_; } const T* begin() const { return p_; } const T* end() const { return p_ + n_; } std::size_t size() const { return n_; } bool inlined() const { return small(); } T& operator[](std::size_t i) { return p_[i]; } T* insert(T* at, T v) { std::size_t i = at - p_; push_back(std::move(v)); std::rotate(p_ + i, p_ + n_ - 1, p_ + n_); return p_ + i; } T* erase(T* f, T* l) { T* e = std::move(l, end(), f); std::destroy(e, end()); n_ = e - p_; return f; } };
+struct Life { static inline int made = 0, gone = 0; std::string name; Life(std::string s) : name(std::move(s)) { ++made; } Life(const Life& o) : name(o.name) { ++made; } Life(Life&& o) noexcept : name(std::move(o.name)) { ++made; } Life& operator=(const Life&) = default; Life& operator=(Life&&) noexcept = default; ~Life() { ++gone; } };
+template <class T> struct Deleter { int* n; void operator()(T* p) const { ++*n; delete p; } }; struct Node { int v; std::shared_ptr<Node> next; std::weak_ptr<Node> prev; ~Node() { std::cout << '~' << v; } }; struct Self : std::enable_shared_from_this<Self> { std::shared_ptr<Self> me() { return shared_from_this(); } };
+int main() {
+    { SmallVec<Life, 2> s{std::string("a"), std::string("b")}; std::cout << s.inlined(); s.emplace_back("c"); s.insert(s.begin() + 1, Life("x")); std::cout << s.inlined() << s.size(); for (auto& l : s) std::cout << l.name; auto t = s; s.erase(s.begin(), s.begin() + 2); s.pop_back(); std::cout << s.size() << s[0].name << t.size() << (Life::made - Life::gone) << '\n'; } std::cout << (Life::made == Life::gone) << '\n';
+  int dels = 0; { std::unique_ptr<int, Deleter<int>> u(new int(3), {&dels}); auto u2 = std::move(u); std::shared_ptr<int> s(new int(4), Deleter<int>{&dels}); std::shared_ptr<int> al(s, s.get()); std::cout << *u2 << !u << s.use_count() << u2.get_deleter().n[0]; } std::cout << dels << '\n'; { auto a = std::make_shared<Node>(Node{1, nullptr, {}}); std::cout << ' '; a->next = std::make_shared<Node>(); a->next->v = 2; a->next->prev = a; std::cout << a.use_count() << a->next->prev.lock()->v; } std::cout << '\n'; auto q = std::make_shared<Self>(); std::cout << (q->me() == q) << q.use_count(); try { Self z; z.me(); } catch (const std::bad_weak_ptr&) { std::cout << "weak"; } std::cout << '\n';
+  int raw[3] = {1, 2, 3}; std::unique_ptr<int[]> arr = std::make_unique<int[]>(3); std::copy(std::begin(raw), std::end(raw), arr.get()); std::cout << arr[0] + arr[2]; std::allocator<std::string> al; using Tr = std::allocator_traits<std::allocator<std::string>>; std::string* m = Tr::allocate(al, 2); Tr::construct(al, m, 3, 'z'); Tr::construct(al, m + 1, "two"); std::cout << m[0] << m[1]; std::destroy_n(m, 2); Tr::deallocate(al, m, 2); void* p = std::aligned_alloc(16, 32); std::size_t space = 31; void* mid = static_cast<char*>(p) + 1; std::cout << (std::align(8, 16, mid, space) != nullptr) << space << (static_cast<char*>(mid) - static_cast<char*>(p)) << '\n'; std::free(p); }

@@ -1,0 +1,29 @@
+int i=9; for(int i=0;i<2;++i) std::cout<<i; std::cout<<i;
+int x=9; if(int x=1; x) std::cout<<x; std::cout<<x; if(int x=0; x){} else std::cout<<x;
+int x=9; if(int x=3) std::cout<<x; std::cout<<x;
+int x=9; int n=2; while(int x=n--) std::cout<<x; std::cout<<x;
+int x=9; switch(int x=2; x){ case 2: std::cout<<x; } std::cout<<x;
+int x=9; for(int x : {1,2}) std::cout<<x; std::cout<<x;
+int x=9; do { int x=1; std::cout<<x; } while(x<0); std::cout<<x;
+int x=9; try{ int x=1; throw x; }catch(int x){ std::cout<<x; } std::cout<<x;
+int x=9; auto f=[x=1]{ return x; }; std::cout<<f()<<x; [&](){ int x=2; std::cout<<x; }(); std::cout<<x;
+for(int i=0;i<2;++i){ L a("a"); std::cout<<i; } std::cout<<"."; ||| struct L{ std::string n; L(std::string s):n(s){std::cout<<"+"<<n;} ~L(){std::cout<<"-"<<n;} };
+for(L a("a"); a.k<2; ++a.k){ L b("b"); } std::cout<<"."; ||| struct L{ std::string n; int k=0; L(std::string s):n(s){std::cout<<"+"<<n;} ~L(){std::cout<<"-"<<n;} };
+if(L a("a"); true){ L b("b"); std::cout<<1; } else {} std::cout<<"."; ||| struct L{ std::string n; L(std::string s):n(s){std::cout<<"+"<<n;} ~L(){std::cout<<"-"<<n;} };
+int n=2; while(n--){ L a("a"); if(n) continue; break; } std::cout<<"."; ||| struct L{ std::string n; L(std::string s):n(s){std::cout<<"+"<<n;} ~L(){std::cout<<"-"<<n;} };
+for(const auto& c : make().s) std::cout<<c; std::cout<<"."; ||| struct L{ std::string s="xy"; ~L(){std::cout<<"~";} }; L make(){ return {}; }
+for(int c : make()) std::cout<<c; std::cout<<"."; ||| struct V{ std::vector<int> v{1,2}; ~V(){std::cout<<"~";} auto begin(){return v.begin();} auto end(){return v.end();} }; V make(){ return {}; }
+std::cout<<make().v; std::cout<<"."; std::cout<<(make(),1); ||| struct L{ int v=3; ~L(){std::cout<<"~";} }; L make(){ return {}; }
+const L& r=make(); std::cout<<r.v<<"."; ||| struct L{ int v=3; ~L(){std::cout<<"~";} }; L make(){ return {}; }
+{ static L l; std::cout<<1; } std::cout<<2; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+f(); f(); std::cout<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} }; void f(){ static L l; L m; }
+auto g=[l=L()]{ return 1; }; std::cout<<g()<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+try{ L a("a"); { L b("b"); throw 1; } }catch(int){ std::cout<<"c"; } ||| struct L{ std::string n; L(std::string s):n(s){std::cout<<"+"<<n;} ~L(){std::cout<<"-"<<n;} };
+int k=0; while(k<2){ switch(k++){ case 0: { L a; break; } default: L b; std::cout<<"d"; } std::cout<<"|"; } ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+for(int i=0;i<1;++i) L l; std::cout<<"."; if(true) L m; std::cout<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+int x=1; { extern int y; } { int x=2; { int x=3; std::cout<<x; } std::cout<<x; } std::cout<<x<<::x; ||| int x=7;
+for(int i=0;i<2;++i) L l; std::cout<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+int k=0; while(k++<2) L l; std::cout<<"."; do L m; while(--k>0); std::cout<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+for(int c : {1,2}) L l; std::cout<<"."; if(false) L a; else L b; std::cout<<"."; ||| struct L{ L(){std::cout<<"+";} ~L(){std::cout<<"~";} };
+for(int i=0;i<2;++i) int a=i, b=a; int a=3; std::cout<<a; if(true) int z=1; int z=2; std::cout<<z;
+if(1) label: std::cout<<1; for(int i=0;i<2;++i) if(i) std::cout<<i; else std::cout<<"e";

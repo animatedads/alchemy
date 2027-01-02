@@ -1,0 +1,19 @@
+std::mutex m; std::condition_variable c; int turn=0; auto w=[&](int id){ for(int i=0;i<3;++i){ std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return turn==id;}); std::cout<<id<<i<<" "; turn=(turn+1)%2; c.notify_all(); } }; std::thread a(w,0),b(w,1); a.join(); b.join();
+std::mutex m; std::condition_variable c; std::queue<int> q; const std::size_t cap=2; int sum=0; std::thread p([&]{ for(int i=1;i<=6;++i){ std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return q.size()<cap;}); q.push(i); c.notify_all(); } }); std::thread k([&]{ for(int i=1;i<=6;++i){ std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return !q.empty();}); sum+=q.front(); q.pop(); c.notify_all(); } }); p.join(); k.join(); std::cout<<sum;
+std::promise<int> a,b; auto fa=a.get_future(); auto fb=b.get_future(); std::thread t([&]{ int x=fa.get(); b.set_value(x+1); }); a.set_value(4); std::cout<<fb.get(); t.join();
+std::latch l(3); std::atomic<int> n{0}; std::vector<std::thread> v; for(int i=0;i<3;++i) v.emplace_back([&]{ ++n; l.count_down(); }); l.wait(); std::cout<<n; for(auto& t:v) t.join();
+std::barrier b(2,[]() noexcept {std::cout<<"|";}); auto w=[&]{ for(int i=0;i<2;++i){ b.arrive_and_wait(); } }; std::thread a(w),c(w); a.join(); c.join(); std::cout<<"e";
+std::counting_semaphore<2> s(0); int x=0; std::thread t([&]{ s.acquire(); std::cout<<x; }); x=5; s.release(); t.join();
+std::binary_semaphore p(0),q(0); std::thread t([&]{ for(int i=0;i<3;++i){ p.acquire(); std::cout<<"pong "; q.release(); } }); for(int i=0;i<3;++i){ std::cout<<"ping "; p.release(); q.acquire(); } t.join();
+std::mutex m; std::condition_variable c; bool go=false,done=false; std::thread t([&]{ std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return go;}); std::cout<<"w"; done=true; c.notify_one(); }); { std::lock_guard<std::mutex> l(m); go=true; } c.notify_one(); { std::unique_lock<std::mutex> l(m); c.wait(l,[&]{return done;}); } std::cout<<"m"; t.join();
+std::atomic<bool> f{false}; int x=0; std::thread t([&]{ x=9; f.store(true); }); while(!f.load()) std::this_thread::yield(); std::cout<<x; t.join();
+std::shared_mutex m; int v=1; std::thread t([&]{ std::unique_lock<std::shared_mutex> l(m); v=2; }); t.join(); { std::shared_lock<std::shared_mutex> a(m),b(m); std::cout<<v; }
+L::q=3; std::cout<<L::q; ||| struct L{ inline static int q; };
+L::q=3; std::cout<<L::q; ||| struct L{ static inline int q; };
+L::q.push_back(3); std::cout<<L::q.size(); ||| struct L{ static inline std::vector<int> q{}; };
+L::q.push_back(3); std::cout<<L::q.size(); ||| struct L{ static std::vector<int> q; }; std::vector<int> L::q;
+Y{}.f(3); std::cout<<L::q.size()<<L::n<<L::s; ||| struct L{ static inline std::deque<void*> q; static inline int n; inline static std::string s; static void run(){ q.clear(); } }; struct Y{ void f(int a){ L::q.push_back(nullptr); } };
+std::recursive_mutex m; int n=0; auto f=[&](auto&& s,int k)->void{ std::lock_guard<std::recursive_mutex> g(m); ++n; if(k) s(s,k-1); }; std::thread a([&]{f(f,3);}),b([&]{f(f,2);}); a.join(); b.join(); std::cout<<n;
+using namespace std::chrono_literals; std::timed_mutex m; bool g=false; std::thread t([&]{ std::lock_guard l(m); std::this_thread::sleep_for(20ms); }); std::this_thread::sleep_for(5ms); std::cout<<m.try_lock(); g=m.try_lock_for(1s); std::cout<<g; m.unlock(); t.join();
+std::promise<int> p; auto f=p.get_future(); auto g=std::async(std::launch::async,[&]{ return f.get()+1; }); p.set_value(4); std::cout<<g.get();
+std::promise<void> p; auto f=p.get_future(); auto g=std::async([&]{ f.wait(); throw 7; return 1; }); p.set_value(); try{ g.get(); }catch(int e){ std::cout<<e; }

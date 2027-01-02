@@ -1,0 +1,2 @@
+ #include <algorithm>
+int main(){ std::vector<int> v{5,3,8,1,9,2}; std::nth_element(v.begin(), v.begin() + 2, v.end()); std::cout << v[2]; std::sort(v.begin(), v.end()); std::rotate(v.begin(), v.begin() + 2, v.end()); std::cout << v[0] << std::is_sorted(v.begin(), v.end()); v.erase(std::unique(v.begin(), v.end()), v.end()); std::cout << v.size() << std::next_permutation(v.begin(), v.end()) << v[0] << '\n'; return 0; }
