@@ -1,0 +1,10 @@
+ /*# flavour: as400 */
+ /*# expect: REFUSE FILE */
+ /*# says: give the key its length */
+ /* a key longer than those of the file: the manual is silent */
+ M: PROCEDURE OPTIONS(MAIN);
+   DECLARE F FILE RECORD KEYED ENV(INDEXED KEYDISP(0) KEYLENGTH(3));
+   DECLARE R CHARACTER(6);
+   R = 'ABCDEF';
+   OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(R); CLOSE FILE(F); READ FILE(F) INTO(R) KEY(R);
+ END M;

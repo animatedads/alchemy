@@ -1,0 +1,4 @@
+/* a file variable with INITIAL */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE STREAM OUTPUT, G FILE VARIABLE INIT(F); PUT FILE(G) LIST('through G');
+ END M;

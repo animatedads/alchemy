@@ -1,0 +1,4 @@
+/*# flavour: zos */
+/*# expect: REFUSE OVERLAY */
+/* the second of these bit strings begins inside a byte: a pointer cannot say that */
+ M: PROC OPTIONS(MAIN); DCL B(3) BIT(3), P POINTER, C CHAR(1) BASED(P); B = '101'B; P = ADDR(B(2)); PUT LIST(C); END M;

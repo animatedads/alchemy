@@ -1,0 +1,8 @@
+/*# fetch: COUNTER=fetch_counter.mod */
+/*# fetch: OTHER=fetch_other.mod */
+/*# flavour: f */
+/*# expect: REFUSE SYNTAX */
+/* FETCH is not in PL/I (F) */
+P: PROC OPTIONS(MAIN);
+ FETCH COUNTER;
+END P;

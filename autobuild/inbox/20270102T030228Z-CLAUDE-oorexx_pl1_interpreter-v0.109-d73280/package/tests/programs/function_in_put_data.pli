@@ -1,0 +1,3 @@
+/*# expect: REFUSE TYPE */
+/* PUT DATA takes variables */
+ M: PROC OPTIONS(MAIN); PUT DATA(Q); Q: PROC RETURNS(CHAR(4)); RETURN('A'); END Q; END M;

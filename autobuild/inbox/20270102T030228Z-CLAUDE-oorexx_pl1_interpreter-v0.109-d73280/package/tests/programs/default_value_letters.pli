@@ -1,0 +1,5 @@
+ /* DEFAULT ... VALUE gives the precision that belongs to what the first letter says */
+ D: PROC OPTIONS(MAIN);
+ DEFAULT RANGE(*) VALUE(FIXED BIN(31), FLOAT DEC(16));
+ DCL (NX, XN); NX = 100000.5; XN = 100000.5; PUT LIST(NX, XN);
+ END D;

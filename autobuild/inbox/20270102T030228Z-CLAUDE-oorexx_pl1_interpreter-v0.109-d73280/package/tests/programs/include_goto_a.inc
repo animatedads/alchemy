@@ -1,0 +1,2 @@
+ PUT LIST('IN');
+ %GOTO OUT;

@@ -1,0 +1,6 @@
+ /*# expect: REFUSE FILE */
+ /*# flavour: zos */
+ P: PROC OPTIONS(MAIN);
+ DCL A FILE STREAM OUTPUT;
+ OPEN FILE(A) PAGESIZE(20);
+ END P;

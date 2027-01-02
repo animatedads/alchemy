@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /* EXPORTS with more than one name and with EXTERNAL names */
+ P: PACKAGE EXPORTS(M EXTERNAL('MAINPGM'), B EXT('BEE'), C);
+ M: PROC OPTIONS(MAIN); CALL B; CALL C; END M;
+ B: PROC; PUT LIST('B'); END B;
+ C: PROC; PUT LIST('C'); END C;
+ END P;

@@ -1,0 +1,101 @@
+ /*# dd: MASTER=master_update.master */
+ /*# dd: TRANS=master_update.trans */
+ /*# key: MASTER=1,4 */
+ /*# note: RECORD_SHORT */
+ PAY: PROCEDURE OPTIONS(MAIN);
+   /* a whole program of the old kind: a master file with keys is brought  */
+   /* up to date from a file of transactions. Updates, additions and       */
+   /* deletions; ON KEY for what cannot be done; one layout laid over      */
+   /* another with DEFINED; counts in an EXTERNAL structure shared with a  */
+   /* procedure; the file read again in order for the report.              */
+   DCL MASTER FILE RECORD KEYED UPDATE ENV(INDEXED);
+   DCL TRANS  FILE RECORD INPUT;
+   DCL 1 MREC,
+         2 EMPNO  CHAR(4),
+         2 NAME   CHAR(10),
+         2 SALARY PIC'9999999';
+   DCL 1 TREC,
+         2 CODE   CHAR(1),
+         2 EMPNO  CHAR(4),
+         2 REST   CHAR(17);
+   DCL 1 UPD DEFINED TREC,
+         2 FILL1  CHAR(5),
+         2 SIGN   CHAR(1),
+         2 AMOUNT PIC'9999999',
+         2 FILL2  CHAR(9);
+   DCL 1 ADD DEFINED TREC,
+         2 FILL1  CHAR(5),
+         2 NAME   CHAR(10),
+         2 SALARY PIC'9999999';
+   DCL TLINE CHAR(22);
+   DCL 1 COUNTS STATIC EXTERNAL,
+         2 READ_IN  FIXED BIN(31) INIT(0),
+         2 APPLIED  FIXED BIN(31) INIT(0),
+         2 REJECTED FIXED BIN(31) INIT(0);
+   DCL MORE BIT(1) INIT('1'B);
+   DCL NEWSAL FIXED DEC(9);
+   ON ENDFILE(TRANS) MORE = '0'B;
+   ON KEY(MASTER) BEGIN;
+     CALL REJECT('KEY CONDITION ' || TRIM(CHAR(ONCODE())) || ' FOR ' || ONKEY());
+     GO TO NEXT;
+   END;
+   OPEN FILE(MASTER), FILE(TRANS);
+   READ FILE(TRANS) INTO(TLINE);
+   DO WHILE(MORE);
+     READ_IN = READ_IN + 1;
+     STRING(TREC) = TLINE;
+     SELECT(TREC.CODE);
+       WHEN('U') DO;
+         READ FILE(MASTER) INTO(MREC) KEY(TREC.EMPNO);
+         IF UPD.SIGN = '-' THEN NEWSAL = MREC.SALARY - UPD.AMOUNT;
+         ELSE NEWSAL = MREC.SALARY + UPD.AMOUNT;
+         IF NEWSAL < 0 THEN CALL REJECT('SALARY BELOW ZERO FOR ' || TREC.EMPNO);
+         ELSE DO;
+           MREC.SALARY = NEWSAL;
+           REWRITE FILE(MASTER) FROM(MREC) KEY(TREC.EMPNO);
+           APPLIED = APPLIED + 1;
+         END;
+       END;
+       WHEN('A') DO;
+         MREC.EMPNO = TREC.EMPNO; MREC.NAME = ADD.NAME; MREC.SALARY = ADD.SALARY;
+         WRITE FILE(MASTER) FROM(MREC) KEYFROM(TREC.EMPNO);
+         APPLIED = APPLIED + 1;
+       END;
+       WHEN('D') DO;
+         DELETE FILE(MASTER) KEY(TREC.EMPNO);
+         APPLIED = APPLIED + 1;
+       END;
+       OTHERWISE CALL REJECT('UNKNOWN CODE ' || TREC.CODE);
+     END;
+ NEXT:
+     READ FILE(TRANS) INTO(TLINE);
+   END;
+   CLOSE FILE(TRANS), FILE(MASTER);
+   CALL REPORT;
+ REJECT: PROCEDURE(WHY);
+   DCL WHY CHAR(*);
+   DCL 1 COUNTS STATIC EXTERNAL,
+         2 READ_IN  FIXED BIN(31) INIT(0),
+         2 APPLIED  FIXED BIN(31) INIT(0),
+         2 REJECTED FIXED BIN(31) INIT(0);
+   REJECTED = REJECTED + 1;
+   PUT SKIP EDIT('REJECTED: ', WHY)(A, A);
+ END REJECT;
+ REPORT: PROCEDURE;
+   DCL M2 FILE RECORD INPUT SEQUENTIAL;
+   DCL 1 R LIKE MREC;
+   DCL EOF BIT(1) INIT('0'B);
+   DCL TOTAL FIXED DEC(11) INIT(0);
+   ON ENDFILE(M2) EOF = '1'B;
+   OPEN FILE(M2) TITLE('MASTER');
+   PUT SKIP(2) EDIT('EMPNO', 'NAME', 'SALARY')(A(6), A(11), A);
+   READ FILE(M2) INTO(R);
+   DO WHILE(^EOF);
+     PUT SKIP EDIT(R.EMPNO, R.NAME, R.SALARY / 100)(A(6), A(11), P'ZZ,ZZ9V.99');
+     TOTAL = TOTAL + R.SALARY;
+     READ FILE(M2) INTO(R);
+   END;
+   PUT SKIP(2) EDIT('TOTAL', TOTAL / 100)(A(17), P'ZZ,ZZ9V.99');
+   PUT SKIP EDIT('READ', READ_IN, ' APPLIED', APPLIED, ' REJECTED', REJECTED)(3 (A, F(3)));
+ END REPORT;
+ END PAY;
