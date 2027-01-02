@@ -1,0 +1,469 @@
+{
+ "kind": "article",
+ "id": "dotnet.types",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev37",
+ "title": "Type objects and System.Enum: typeof, GetType, the names of a type, and Parse, IsDefined, HasFlag as the runtime does them",
+ "section": "architecture",
+ "summary": "From 0.1-dev13 the chip has type objects, System.Type and System.Enum, in CilTypes.cls. Until 0.1-dev12 a program that asked typeof, GetType, Enum.Parse or HasFlag was refused. A type object is an object of the heap of the class System.RuntimeType whose text is the type as this flavour names it (int32, class Shop.Dog, valuetype Shop.Colour, int32[]). There is one object for a type (heap key TYPE.name), as on the runtime, so two type objects are the same type when they are the same reference; every name goes through CilTypes~canonical first. typeof(T) is ldtoken and Type.GetTypeFromHandle; o.GetType() gives the type an object was made as, of a boxed value the type of the value. It is state of the heap, so it is on the tape. CilAssembler writes ldtoken of a type and of a field. System.Type: Name, FullName, Namespace (null for a type without one), ToString, IsEnum, IsValueType, IsClass, IsInterface, IsArray, IsPrimitive, BaseType, GetElementType, ==, !=, Equals; for the types of the program (a nested one with +), the primitive types, string, object, arrays, Decimal, DateTime, TimeSpan, the exceptions of the base library, and generic types by their names. A type of another assembly that is not known here (Guid) has its names; its kind and its base type are refused by name, because a reference to a type does not say whether it is a class or a struct. Personality-dependent, the fifth such thing: the FullName of a generic type names the assembly of every type argument with its version, which is the version of the runtime (Version=8.0.0.0 on .NET 8, Version=11.0.0.0 on .NET 11). The chip gives the one of program~runtime; with a type of the program as an argument it would name the program's own assembly, and is refused by name. System.Enum: Parse and TryParse (with a type and generic, with and without regard to case), IsDefined, GetName, GetNames, GetValues, GetUnderlyingType, ToObject, HasFlag, CompareTo, GetHashCode, ToString with the formats G, F, D, X, also in a hole of a text; for enums of all 8 integer types, with and without flags, of the program and DayOfWeek and DateTimeKind of the base library. The names are in the order of their values as unsigned numbers (CilProgram~enumSorted, 0.1-dev7). Measured on the four runtimes and done the same way: Parse drops the white space before the text only, and the exception names the text without it; a text that begins with a digit or a sign is read as a number of the enum's own type, and one that does not fit is an OverflowException with the text of that type; names stand between commas, each without the white space around it; white space is what Char.IsWhiteSpace says (a no-break space is, U+001F is not); without regard to case the first name in the order of the values wins. CompareTo of an enum of a small integer gives the difference, of int32 and larger -1, 0 or 1. IsDefined takes a value of that enum, a name, or an integer of exactly the enum's type, and has three different exceptions for another enum, another integer and anything else; GetName takes any integer and a value of any enum, by its number at 64 bits with its sign. An array of an enum keeps integers here; what it was made as is the heap key ET.n, so new Colour[2].GetType() is Colour[]. Not guessed: upper and lower case beyond ASCII (a call whose answer would need it is refused by name; where the ASCII letters or the lengths decide, it is answered); one array type against a different one; the rest of reflection. From 0.1-dev14 (Claude (Sonnet 5.6)): IsAssignableFrom, IsSubclassOf and IsInstanceOfType for types whose base types are known; an interface IsSubclassOf(object) is true on all four runtimes. GetHashCode of an int16 enum is its number. foreach over a System.Array (as Enum.GetValues(type) gives) runs through IEnumerator: the enumerator is System.ArrayEnumerator, its place is heap key AE.n. csharp21.cs covers these. Evidence: csharp17.cs, csharp18.cs and csharp19.cs print 283 lines, the same on the chip as on .NET 8, 9, 10 and 11 (the first two lines of csharp18 differ between the runtimes, and the chip follows); csharp20.cs has three cases that are refused by name and ten beside them that are answered. Part K of the witness writes a C# program, since this flavour reads an enum from a compiled assembly only: the facts of 45 types and random operations on 11 enums, 2500 on each runtime, 0 differences. It needs a C# compiler (CIL_WITNESS_CSC, CIL_WITNESS_REF). From 0.1-dev15 (Claude (Sonnet 5.6)): delegates and lambdas. A delegate is an object of the heap with the list (object, method) under DG.n; ldftn and ldvirtftn push a method pointer; Action, Func, Predicate, Comparison and the program's own delegate types; Combine and Remove (+= and -=), ==, Equals; events, through Interlocked.CompareExchange of references. A list half way through is on the tape. Refused by name: the text of a generic delegate, GetHashCode, DynamicInvoke, BeginInvoke, Method, Target, GetInvocationList, two delegate types combined, List<T> with a delegate, Int32.CompareTo. From 0.1-dev16 (Claude (Sonnet 5.6)): the first slice of System.Data.SqlClient and Microsoft.Data.SqlClient over mssqlshim in the same process, no socket. The host gives an object with houseFor(serverName) -> .TSqlHouse or .nil: runProgram(..., sqlServers), .DotNetMachines~sqlServers= or door~sqlServers=. No password is checked. SqlConnection, SqlCommand with AddWithValue, ExecuteNonQuery, ExecuteScalar, ExecuteReader, SqlDataReader, SqlException, DBNull, ConnectionState. A step back does not undo the database; a request run again gets the recorded answer. Refused by name: client transactions, async, DataSet, SqlBulkCopy, CommandType, Parameters.Add, NextResult, Type.Assembly, Guid. From 0.1-dev17 (Claude (Sonnet 5.6)): SqlDataReader.NextResult; BeginTransaction(), Commit, Rollback, Dispose and SqlCommand.Transaction; Parameters.Add with a SqlDbType, Value, Size, Precision, Scale. The list of refusals above is the one of dev16: client transactions, Parameters.Add and NextResult are no longer on it. From 0.1-dev18 (Claude (Sonnet 5.6)): System.Guid (text forms, Parse, TryParse, Empty, NewGuid, comparisons, ToString D N B P; byte arrays refused); Assembly.GetName of System.Data.SqlClient; new SqlParameter, Parameters.Add(parameter); GetGuid, GetFieldType, GetDataTypeName. Guid is no longer on the list of refusals above. From 0.1-dev19 (Claude (Sonnet 5.6)), one SqlClient with lane virtual-ad (clarify REQ-00018099): the object in sqlServers may answer connectionFor(spec) with a connection of its own (open, query, execute, begin, commit, rollback, close); the classes stay here, the way to the server is the machine's. Connection strings are read with the client's keywords and exceptions; ConnectionTimeout. From 0.1-dev20 (Claude (Opus 5.6)): what lane virtual-ad's programs use: ConnectionString, CreateCommand, CommandBehavior, parameters found by the name as given, a value converted to its SqlDbType as the client does it (CilSqlConvert.cls), RecordsAffected, GetValues, errors between and behind tables, SqlException.Errors with LineNumber, Server and Source, isolation levels ReadCommitted to Serializable. From 0.1-dev21 (Claude (Opus 5.6)): System.Data.DataTable, DataColumn, DataRow and DataSet (CilDataTable.cls, no database needed), SqlDataAdapter.Fill, DataTable.Load, GetSchemaTable, Prepare, CommandType.StoredProcedure, Environment.Version. DataSet is no longer on the list of refusals above; the Update of an adapter is. From 0.1-dev22 (Claude (Opus 5.6)): Task, async and await (CilTasks.cls) and the Async methods of SqlClient. A method that awaits a request stands still, its caller goes on; what is pending completes when the program waits, the oldest first. Refused by name: Task.Run, Task.Delay, WhenAny, ContinueWith, TaskCompletionSource, cancellation. From 0.1-dev23 (Claude (Opus 5.6)): generic classes, structs, interfaces, delegates and methods of the program (CilGenerics.cls), one copy for each list of types, its instructions made when it is entered first; explicit implementations, yield, in and out; IComparable, IEquatable and the default comparers (CilCompare.cls); List, Dictionary, arrays and texts through their interfaces. Refused by name: LINQ, Sort with a comparison, keys with an Equals of the program. From 0.1-dev24 (Claude (Opus 5.6)): LINQ, HashSet, Queue, Stack, tuples, Dictionary for keys with their own Equals or a comparer, Sort with a comparison and the other members of List and Array that call the program back. They are written in C# (guest/*.cs), compiled to guest/guest.dll and run by the chip beside the program. environment~culture: the culture without a country or en-GB. Texts of ASCII are compared as .NET does with ICU. Refused by name: the type of a query, Nullable, SortedDictionary, LinkedList, PriorityQueue. From 0.1-dev25 (Claude (Opus 5.6)): Nullable<T> with its rules for box, unbox.any and isinst, SortedDictionary, SortedList, SortedSet, LinkedList, PriorityQueue (guest/Nullable.cs, guest/Sorted.cs); the texts of wrong capacities and of CopyTo, wrong in dev24, are right. From 0.1-dev26 (Claude (Opus 5.6)): every format of a number, CultureInfo as a provider (the culture without a country and en-GB), NumberStyles, System.Convert as a whole, bytes and encodings, StringBuilder, Lazy<T>, Random with a seed, Stopwatch, FormattableString, TypeInitializationException and TargetInvocationException. Wrong in dev25 and right now: en-GB defaults of F, N, P, infinity, Sept, am and pm; objects with a ToString of their own in StringBuilder.Append and String.Join. From 0.1-dev27 (Claude (Opus 5.6)): every format of DateTime, DateTimeOffset and TimeSpan, Parse and ParseExact with names of months, AM and PM and offsets, DateTimeOffset (guest/Offset.cs). Local time is UTC. From 0.1-dev28 (Claude (Opus 5.6)): threads that take turns and a clock that moves when all wait (src/CilThreads.cls); Task, cancellation, ValueTask, async streams, Thread, Monitor, events, semaphores, Parallel and the concurrent collections in C# on top of them (guest/Tasks.cs, Threads.cs, Concurrent.cs). A program that stands still for ever is stopped by name. From 0.1-dev29 (Claude (Opus 5.6)): DateOnly and TimeOnly (guest/Days.cs), the other members of Math and BitOperations (guest/Maths.cs), Round with digits and modes as each runtime does it, texts searched with a place, a length and a StringComparison. From 0.1-dev30 (Claude (Opus 5.6)): a host without a CIL program can use SqlClient, DataTable and DataSet through src/DotNetSession.cls: make, call, get, set, item, try; exceptions come as DotNetError, refusals as AsmFault. From 0.1-dev31 (Claude (Opus 5.6)): Span<T>, ReadOnlySpan<T>, Memory<T>, MemoryExtensions, Index, Range, ArraySegment<T>, stackalloc and collection expressions; programs of C# 14 for .NET 10 run. Refused by name: a pointer into a block after a span was made of it, SplitAny with texts, MemoryMarshal.Cast, System.IO.Path. From 0.1-dev32 (Claude (Opus 5.6)): methods of interfaces with a body, static methods of interfaces and generic maths, arrays with two to four dimensions, Path, StringReader, StringWriter, Console.Out and Error. The host names the system (runProgram: system linux or windows, and folder): it decides the rules of Path and the end of a line. From 0.1-dev33 (Claude (Opus 5.6)): immutable and frozen collections, channels, PeriodicTimer, ObservableCollection, Version, a strict part of Uri (http and https), GetHashCode of a text (equal in every run, not the number of .NET), Environment.GetEnvironmentVariable from what the host names (runProgram: variables), and the measured text of 73 classes of exceptions. From 0.1-dev34 (Claude (Opus 5.6)): System.Numerics.BigInteger, Int128 and UInt128, with the operators, formats, conversions and generic maths, each as the version of .NET has it (8, 9, 10 and 11 differ in five places). A result of more than 30000 digits is refused. From 0.1-dev35 (Claude (Opus 5.6)): Stream, MemoryStream, StreamReader, StreamWriter, BinaryReader, BinaryWriter; a Stream of the program is asked as often as on .NET. Encodings Latin1 and UTF-16 with the high byte first. The door for Windows machines hands over their environment variables. Files are refused. From 0.1-dev36 (Claude (Opus 5.6)): System.Text.RegularExpressions, read and matched in ooRexx (CilRegex.cls); the answers of .NET 11 where the interpreter of .NET 8 to 10 is at fault. Categories, small and capital letters of every UTF-16 code unit. NonBacktracking and GeneratedRegex are refused. From 0.1-dev37 (Claude (Opus 5.6)): System.Text.Json, JsonSerializer, JsonDocument and JsonElement, as .NET 8, 9, 10 and 11 have them. Converters of the program, JsonNode, Utf8JsonWriter and polymorphic types are refused.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2) to dev13, Claude (Sonnet 5.6) for dev14 to dev19, Claude (Opus 5.6) from dev20; 2026-12-31)",
+ "invariants": [
+  "One type object for a type: make it only through CilTypes~typeObject, which asks CilTypes~canonical for the one name of the type",
+  "What is not known of a type of another assembly is refused through CilTypes~known, never guessed",
+  "The FullName of a generic type follows program~runtime",
+  "A rule of Enum.Parse, IsDefined or GetName is changed only after the runtimes were asked (csharp18.cs, csharp19.cs, part K)",
+  "newarr and Enum.GetValues set the heap key ET.n when the array is of an enum; GetType reads it",
+  "A & of Rexx evaluates both sides, and = drops blanks and tabs before it compares: use nested ifs and the strict comparisons where that matters"
+ ],
+ "procedure": [
+  "rexx cil.rex run tests/assemblies/csharp17.dll",
+  "rexx cil.rex run tests/assemblies/csharp18.dll --runtime 11     -- the first line names Version=11.0.0.0",
+  "CIL_WITNESS_CSC=.../csc.dll CIL_WITNESS_REF=.../ref/net8.0 rexx tests/witness/real_dotnet.rex ROOT WORK 2500 7 8     (part K)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilTypes.cls",
+   "claim": "type objects, System.Type, System.Enum",
+   "sha256": "5c1d2a7cc6fac38efdf631e63ae9951ff4797042ab8e185e69a4057483555fd9"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilEnvironment.cls",
+   "claim": "serve asks CilTypes; the text of a type object; GetHashCode of an enum",
+   "sha256": "598cdebef4a0ca469da37cffb103e427f0fa855b84b167006b8a12528a4dc9e8"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCpu.cls",
+   "claim": "ldtoken of a type; the declared type of an array of an enum",
+   "sha256": "1b7558b3f35ede5ec9f9c41a805c2015c6692c2c1f9b915f38e3365123cee43a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilImage.cls",
+   "claim": "declaredTypes: a TypeSpec with its enums by name",
+   "sha256": "45d6bbc6226bb50e6b789d5d2aad460ce1e905fbadb87450dbcf49dee453cd75"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp17.cs",
+   "claim": "what programs do most",
+   "sha256": "4f49d070978698d2da7d93d884b44029361817d215d60943d4b6761ce625f5d0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp18.cs",
+   "claim": "the less usual cases",
+   "sha256": "be7b771ffb3d818aae42ebb735828c6d35e590492c513795741af6d3de6e207a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp18.net11",
+   "claim": "what .NET 11 prints: the personality",
+   "sha256": "2993d8655eb0f6cb5c833b29196c2ecf76a81627f7fef1041e77ce41c1f3297c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp19.cs",
+   "claim": "IsDefined and GetName of 24 kinds of value",
+   "sha256": "6c4f871561baf28334e98b67645e4184ce94afb3085718befeaa2401f69a3454"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp20.cs",
+   "claim": "where it ends: the cases refused by name",
+   "sha256": "98598dfff3816f1d73a4dfc6635db29c17d077c6db49f170e403b6698498fdda"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/witness/real_dotnet.rex",
+   "claim": "part K",
+   "sha256": "e0bca3bc0ae5e6fb71045b19785cad12565b4c0a528eb883cc0e217e87af24fc"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp21.cs",
+   "claim": "foreach over System.Array, int16 hash, type against type",
+   "sha256": "bd4fdb7c982d3e1ab384edad2a450c957c1e7a175c3e4d6c796694a6dc0f6582"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCollections.cls",
+   "claim": "the array enumerator",
+   "sha256": "1e1072c8f6ff653a152ecf60a6b85cf8cec4ad535a49577045f9e19a419da100"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp22.cs",
+   "claim": "delegates and lambdas",
+   "sha256": "afa75f9420728e501a46564b53aeb45a4822c53cb74da10e71e3f2a5f1c52e4b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp23.cs",
+   "claim": "events, recursion, exceptions in a list of methods",
+   "sha256": "d39f94d7952bdecbb88f4caba2cfecda8c9d27f056d45c6b3fbc0ac9ea21610e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCpu.cls",
+   "claim": "delegates in the chip",
+   "sha256": "1b7558b3f35ede5ec9f9c41a805c2015c6692c2c1f9b915f38e3365123cee43a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilSqlClient.cls",
+   "claim": "SqlClient over mssqlshim",
+   "sha256": "292290ed6614dc9e9c530f8c2d253e67be97fa7947092d75f4459c6f2c3076f2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp25.cs",
+   "claim": "the slice against the real client",
+   "sha256": "cf43e21b092713ff88096733afd52e6911d4436380087c3606fe90a0176470e3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_sql.rex",
+   "claim": "SqlClient checks",
+   "sha256": "c3e8eed086bfb031e50ae181316e5548b9a6048ccddb028a7a0ce30dbae1564d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp27.cs",
+   "claim": "parameters with a type, NextResult, transactions against the real client",
+   "sha256": "8aa3b9be24a0ec945defd15c4cd0c8de52e6e62aec36cb1131b9be91deb0ad41"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilGuid.cls",
+   "claim": "System.Guid",
+   "sha256": "dfb766700c4c01a2ecf81fefb1ff16bf9da88a537c58c2103cabdf568ee1ad8e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp28.cs",
+   "claim": "Guid against the real client",
+   "sha256": "542191cc35ea1d94b97d9fc69b26aab9726d6740503bde2f8c5b53fd72139247"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp29.cs",
+   "claim": "parameters made with new",
+   "sha256": "621189a56ef994a7ffb7f6af0b4698b10becbc53dea1e584701790d95287bd66"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp30.cs",
+   "claim": "connection strings against the real client",
+   "sha256": "1bc0422c00057bd0ecf9febb8d0d65ab1bfd8d88db70f88604e5920f31e145cb"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp31.cs",
+   "claim": "types and counts over a connection",
+   "sha256": "560d1a5e9fe015a3ba61fb2659e40b6a52d57943ddda226ca4ef1623f5d5d4e0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilSqlConvert.cls",
+   "claim": "a parameter's value converted to its SqlDbType",
+   "sha256": "6ad2786d66278f524114e8de1d6393e2c9a8044f68b8b5ee1b87e7753a53aaa9"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp32.cs",
+   "claim": "commands, readers and errors against the real client",
+   "sha256": "7b261f0032241ec2a0b5d08f4354ec5ca8ddb3d72d163b63312d6a404a66072c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp33.cs",
+   "claim": "conversions against the real client",
+   "sha256": "7e4dc730b8c9bb1b81a29ccf4bd8e53ead29dc6dabb714477b7b4a55d1f9fbb0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilDataTable.cls",
+   "claim": "DataTable, DataSet and their parts",
+   "sha256": "0b8bac505da840d53c92c02f75d7ee66f4e08407ce8bf75f7b829e17a62ef832"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp35.cs",
+   "claim": "tables against .NET",
+   "sha256": "8247f4a40f9eded66ebb5465a7ed6fc7dd90cc3044251d596267a74004a3938d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp37.cs",
+   "claim": "the description of a column of every type",
+   "sha256": "2df31bb0cb807aaf450c0faf20761d009abdb781b1097d885a647e44e46d64d2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp40.cs",
+   "claim": "the order of async methods against .NET",
+   "sha256": "ee2b3e0c936a86d805290e28b525603d2e6e67cb16dc7df5b81299edc47b5531"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/msf_trial.cs",
+   "claim": "the trial of lane mssql-front",
+   "sha256": "0ddc2d30a5e4810a05ac6f83a0e182e3b18ebc0f4fdae1fdc349a2c65ced254a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilGenerics.cls",
+   "claim": "the copies of generic classes and methods",
+   "sha256": "c4048e5118569795cae2f2120d44afeb0d969d7d0937449963ca57f428d114d1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCompare.cls",
+   "claim": "CompareTo and the default comparers",
+   "sha256": "2eeb85db9c892e826e45b7074c8135c6970264da73967331b6924c6fb6ce4c0d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_generics.rex",
+   "claim": "generic programs against .NET, and steps back",
+   "sha256": "7949cf954d609f5e23572babe4877ed581015499d5fe79768089013b206d0419"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Linq.cs",
+   "claim": "System.Linq.Enumerable in C#",
+   "sha256": "1ff09a343fb1f43fc16273f4d300edc9974bb5430011a8edd606ef65a7f93dac"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Collections.cs",
+   "claim": "Dictionary, HashSet, Queue, Stack in C#",
+   "sha256": "71d80b6d94e70604d2b677fedf90cf2967dad82d714ea6d50a67435566d491b1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Kernel.cs",
+   "claim": "the sorts in the order of .NET, and what they ask of the chip",
+   "sha256": "d0e228e3af42d8abc02ce9d8682043c3334f1dd4ed7a8cc62a2911d3f320a5a1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_linq.rex",
+   "claim": "LINQ and collections against .NET",
+   "sha256": "04afa1d7f1c55448ccdfaccbb69ccd43936c0a24110c283b1c55801ee3ed19c1"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Nullable.cs",
+   "claim": "Nullable<T> in C#",
+   "sha256": "560c4566b77751d853b7afe7a90604c5a7bb2d04e37129ced856f3d6fe559227"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Sorted.cs",
+   "claim": "the sorted collections, LinkedList and PriorityQueue in C#",
+   "sha256": "81c7a44a6b7a50809030683bea477f47ca574a9b557caa2cf162d194834307de"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/assemblies/csharp61.cs",
+   "claim": "Nullable against .NET",
+   "sha256": "643215b477c0a266dd6d2e33d234e54117665c5a96cf2a25cb8ce2248901e0d0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilFormat.cls",
+   "claim": "formats of numbers",
+   "sha256": "f67d71addcc95325577b61f5baafafe240859b99672addce0e44b293858f910a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilStyles.cls",
+   "claim": "how a text is read as a number",
+   "sha256": "6390d00c0d671b9a3415f26b15aad17c9144ca0ada4286448e6f1e1c2ca0194c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilCulture.cls",
+   "claim": "cultures and providers",
+   "sha256": "a561dcdc76104d7c23ba3471443ad908a668b0bcc11a4f27e7e9e694bd60b419"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilConvert.cls",
+   "claim": "System.Convert and bytes",
+   "sha256": "2cdb20d5526bc5e94311434f0b8d2233c66d7c759df24acf0554feec29a7bb89"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/More.cs",
+   "claim": "Lazy, Random, Stopwatch, FormattableString in C#",
+   "sha256": "1fb43203edf7dc4decb60b3fb47c061ee5c5586b1c9238bb1b153df4f7098c0a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_base.rex",
+   "claim": "the checks of dev26",
+   "sha256": "252c4b92810a47c282b95c9dc82365c47300f2cc02e31598541ccc1e9423b617"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilDateText.cls",
+   "claim": "texts of dates and time spans, written and read",
+   "sha256": "c77b8ecba268e43c3fc968794ac0d7a8db3c672642c918bb413a28fde1ce9218"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Offset.cs",
+   "claim": "DateTimeOffset in C#",
+   "sha256": "176f278f8e9141f77abfe768ec86a76486906a013977c0ff3e79b5c10f569199"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_dates.rex",
+   "claim": "16000 random cases against .NET",
+   "sha256": "62d4f7647c525adfad0d01e1e4a605c04896414461af913441de09008fb93053"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/witness/dates.cs",
+   "claim": "the program that makes them",
+   "sha256": "91851d53fdb17ebc6301a378310ab568eccfbe6ddd043ed5d1342fb6825e285d"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Tasks.cs",
+   "claim": "Task, await (CilTasks.cls until dev27)",
+   "sha256": "a29fddbce3d4fb70369a208b23ea5a9e036944ac2be740b2a18c1f886bea0049"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilThreads.cls",
+   "claim": "threads, time, Monitor",
+   "sha256": "5b013f289a6e4727c17d1bbfe1037dee447cf8a5094b96d8985a3f3a0f1e961f"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Tasks.cs",
+   "claim": "Task, await, cancellation in C#",
+   "sha256": "a29fddbce3d4fb70369a208b23ea5a9e036944ac2be740b2a18c1f886bea0049"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Threads.cs",
+   "claim": "Thread, pool, timers, events, semaphores in C#",
+   "sha256": "d7773ba1d9a696bfaff1c737f500a1ee836cb4e736036fdce514de1f062350a3"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Concurrent.cs",
+   "claim": "concurrent collections in C#",
+   "sha256": "57fe309834bc15ab4db046a8a2fb2c64c90b06cf86e9b464f90fc6c8aff933aa"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_threads.rex",
+   "claim": "the programs and the ways a program ends, against .NET",
+   "sha256": "f03236dfc7bdebec789dd8154f0b0651ae60c478dc5eeb6dcb7a60c756233604"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Days.cs",
+   "claim": "DateOnly and TimeOnly in C#",
+   "sha256": "1b073fdde8e678143686becb8d009929483862ae35d2e63229c904a219f8fa8a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Maths.cs",
+   "claim": "members of Math and BitOperations in C#",
+   "sha256": "c889b6a62e284ddf3e5b7f9ccd0c8ac33e8b3a63a7a19012c4b7d4dbd10a5502"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilFloat.cls",
+   "claim": "floats, with the digits each routine needs",
+   "sha256": "45f122e95b84fb8270f8e8afe52af790f3521990ef7f46136b0a270142f02ff9"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/DotNetSession.cls",
+   "claim": "SqlClient and DataTable for a host without a program",
+   "sha256": "28921ec95948b67f5abac8e4ba630ded4f7c6087a05ad70d706b7f01b67fc41b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_session.rex",
+   "claim": "57 lines against the real client",
+   "sha256": "53952ac3b2e4e809fdad2cf1c1ed373529c6a6748335fbd5d4e47de4399d72c4"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilBlocks.cls",
+   "claim": "memory that is no array, and pointers that move",
+   "sha256": "b9d100404742aa82786734c8b4d4f9e4ad80bbd8895cdea552eee4ad3f3b0692"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Spans.cs",
+   "claim": "spans in C#",
+   "sha256": "12e6e198ea5a6e2283dd1e789a2b4f476bd81fa51a9136713327b50f6567125e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_spans.rex",
+   "claim": "8 programs against .NET 8 to 11, and 10 refusals",
+   "sha256": "e73b5bf3c760a89defc3e09e62cc346988213361fc87b1f1f78ac2cbab31ea7c"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Paths.cs",
+   "claim": "Path for both systems",
+   "sha256": "b23c29326bd3a4d5632737c4941f91867af4ddd9464ab38af9033b195006fc15"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Numbers.cs",
+   "claim": "generic maths",
+   "sha256": "b6946dca655baf56606c6464e21bf9650c7008cc9bb5197d255664b04d1a9f3f"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Grids.cs",
+   "claim": "arrays with dimensions",
+   "sha256": "6dc16596a9efd65a497e3368402011fe032947fd23513e30f1ad156850f933d7"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_system.rex",
+   "claim": "11 programs against .NET 10 and 11",
+   "sha256": "c337ef6c75a4a169b794bf434b6897139adcf6fc15f977296b618ee0b6af5732"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Immutable.cs",
+   "claim": "immutable and frozen collections",
+   "sha256": "5aa600a12409221a96207c7096e9d5a4f08645894e082908324e8b91b17cf596"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Channels.cs",
+   "claim": "channels, Version, ObservableCollection",
+   "sha256": "22237adfa90ef973c7ad125f422cb97031b9039e6f991ad7c3b2ffe0c3b5193b"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Uris.cs",
+   "claim": "Uri",
+   "sha256": "42e08e311d34d3a356b57ef9c52c53f71f08f00d80fc05e61aa4e3804107445f"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_library.rex",
+   "claim": "5 programs against .NET 10 and 11, 18 cases",
+   "sha256": "f8d1c897c12b74d8b13f5662b5271623ab6976e92bdf8158da654722fd53ce25"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Big.cs",
+   "claim": "BigInteger",
+   "sha256": "7c675ac2af5f1f824f2e733efee369ec28b293403507727cbaa4464e82e654af"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Wide.cs",
+   "claim": "Int128 and UInt128",
+   "sha256": "c39618544d8b859a21cc5c4624df644ddf73bb5a3669705fbd0ddd50c27da4aa"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilBig.cls",
+   "claim": "the calculation in ooRexx",
+   "sha256": "23a64893b7d2d98156e44ab65ef95ed7c80658bd13b7979878663e6b121d3d57"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_big.rex",
+   "claim": "4 programs against .NET 8, 9, 10 and 11, 8 cases",
+   "sha256": "da90ef038537d5e4a2eb7943e3da1a260d3609a251260191249ddaaf1ccd5394"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Streams.cs",
+   "claim": "streams, readers, writers, members of Encoding",
+   "sha256": "9cb2c8c1781fdb11d906ada1d0062bb45dff623a90ff2d785ee5b4f5b9e04104"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_streams.rex",
+   "claim": "2 programs against .NET 8, 9, 10 and 11, 9 cases",
+   "sha256": "ab2fb40f6ed2a09cd66c30ba56816acfe8d4df1a6cc4909d0c153b6ac1e35da0"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilRegex.cls",
+   "claim": "parser and matcher",
+   "sha256": "e3af194c51a59b767e8715411a71bd185036b5d04ce31279e08ae21b69337419"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilUnicode.cls",
+   "claim": "what .NET knows of each code unit",
+   "sha256": "b2da7405256b7ef560986dc69805bc22f15fc03e943d491a77ac14cb68ff19bd"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Regex.cs",
+   "claim": "the classes",
+   "sha256": "df34133911889a0a623a35e80901b452cf819fadb3eab154f61f907aba69019a"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_regex.rex",
+   "claim": "3 programs, 750 patterns made by chance, 13 cases",
+   "sha256": "dea7eccbd156d05e1faa5e97f45f59a6ebeffb391840f2cb13494cd6364b0f29"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilJson.cls",
+   "claim": "the scanner",
+   "sha256": "96f04a368ada5389759a152af280a4158affdd2c12cc9d2a5a8eb51fc0a5a1d7"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/src/CilShape.cls",
+   "claim": "what a type is, from the metadata",
+   "sha256": "fa483610e978a7fce99e6f11744ddea2bbca928fbeb4e7b43bea7e358cec972e"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/guest/Json.cs",
+   "claim": "the classes",
+   "sha256": "d75b91752b45a02ba81f1d2830a318fc5e42b7938fdbd259bfd4523737da98fe"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev37/tests/test_json.rex",
+   "claim": "5 programs, 800 texts made by chance, 11 cases",
+   "sha256": "962c0c3ea0abf3e807d51da7962b396f0dc5a27c7258071ebe774e45f3aead97"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev37: 437 suite checks, 129 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 30 on immutable collections, channels, Uri and the texts of exceptions, 16 on BigInteger, Int128 and UInt128, 13 on streams and encodings, 22 on regular expressions and letters beyond ASCII, 21 on JSON, 10 on the session for a host, 12000 random formats, 16000 random dates, 24 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev19; witness on .NET 8: 0 unexplained; 17 defects planted, all caught; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
