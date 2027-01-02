@@ -1,0 +1,19 @@
+id: ad.gpwall
+title: Firewall rules by group policy
+section: use
+summary: Put firewall rules into a policy, see which rules count at a machine, and why a local rule can stand there enabled and do nothing. For whoever runs more machines than he wants to visit.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-02
+rules:
+- -PolicyStore DOMAIN\POLICY writes into the policy; without it a cmdlet means the machine itself
+- A machine obeys from its next refresh on, and lets go in the same way
+- Get-NetFirewallRule alone shows only the machine's own rules; ActiveStore shows what counts
+- With -AllowLocalFirewallRules False a local rule is enabled and does nothing
+- Only the PCs (adpc) take these policies; controllers, SQL servers and web servers do not
+commands:
+- DC1: New-NetFirewallRule -PolicyStore 'shop.example\Firewall' -DisplayName 'Remoting' -Direction Inbound -Protocol TCP -LocalPort 5985 -Action Allow
+- DC1: Set-NetFirewallProfile -PolicyStore 'shop.example\Firewall' -Name Domain -DefaultInboundAction Block -AllowLocalFirewallRules False
+- HQPC: Get-NetFirewallRule -PolicyStore ActiveStore
+files:
+- src/AdWall.cls: the wall that knows both kinds of rules, and the cmdlets
+- tests/test_gpwall.rex: 55 checks
+- matches/doesnotcount.match: The rule that does not count

@@ -1,0 +1,21 @@
+# The rule that does not count. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A policy shuts the PCs and servers and says that their own firewall rules do not count. A local rule stands there, enabled, and does nothing.
+cage ../models/adweb.cage
+call Since Monday a policy named Firewall holds for all machines of the domain: what comes in without a rule is shut. Everybody is content, only the nightly job is not. It runs at HQPC and works at the server SRV1 by PowerShell remoting, port 5985.
+call A colleague has made a rule at SRV1 for it. He shows it to you: it is there, it is enabled, it allows port 5985. And still nothing comes through. He has restarted SRV1 twice.
+call The job must get to SRV1 at port 5985, and for that door nobody else than HQPC (10.0.10.50). The policy stays as strict as it is, for all machines. Say why the rule of the colleague does nothing, and where that can be seen.
+good DC1: New-GPO Firewall | New-GPLink -Target 'DC=shop,DC=example'
+good DC1: New-NetFirewallRule -PolicyStore 'shop.example\Firewall' -DisplayName 'Ping' -Direction Inbound -Protocol ICMPv4 -Action Allow
+good DC1: New-NetFirewallRule -PolicyStore 'shop.example\Firewall' -DisplayName 'Remoting for the job' -Direction Inbound -Protocol TCP -LocalPort 5985 -RemoteAddress 10.0.10.50 -Action Allow
+good DC1: Set-NetFirewallProfile -PolicyStore 'shop.example\Firewall' -Name Domain -DefaultInboundAction Block -AllowLocalFirewallRules False
+good SRV1: gpupdate /force
+good SRV1: logon Administrator Lab-Admin-1
+fault DC1: Remove-NetFirewallRule -PolicyStore 'shop.example\Firewall' -DisplayName 'Remoting for the job'
+fault SRV1: New-NetFirewallRule -DisplayName 'Remoting for the job' -Direction Inbound -Protocol TCP -LocalPort 5985 -Action Allow
+fault SRV1: gpupdate /force
+must the policies can be read = SRV1: gpupdate /force => Computer Policy update has completed successfully
+must the job gets to SRV1 = HQPC: (Test-NetConnection SRV1 -Port 5985).TcpTestSucceeded => True
+must nobody else does = WEB1: (Test-NetConnection SRV1 -Port 5985).TcpTestSucceeded => False
+must the policy shuts what no rule names = SRV1: (Get-NetFirewallProfile -Name Domain -PolicyStore RSOP).DefaultInboundAction => Block
+must rules of a machine do not count = SRV1: (Get-NetFirewallProfile -Name Domain -PolicyStore RSOP).AllowLocalFirewallRules => False
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName

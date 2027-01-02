@@ -1,0 +1,21 @@
+id: ad.wall
+title: A firewall at a controller, and who may change a machine
+section: use
+summary: Shut a port at a domain controller and see what the domain does; and what an ordinary user may not change at a PC. For whoever makes a domain safer.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-02
+rules:
+- A shut port is silence; the clients go to another controller and say nothing
+- Without the high ports only replication fails, with 1722; port 135 is needed too
+- All is open until somebody makes a rule or sets -DefaultInboundAction Block; a real Windows blocks at once
+- Services, HKLM, the firewall, C:\Windows, C:\Program Files and C:\inetpub take an administrator of the machine
+- The rest of the disk is open to everybody here, which Windows does not do
+commands:
+- DC1: New-NetFirewallRule -DisplayName "No RPC" -Direction Inbound -Protocol TCP -LocalPort 49152-65535 -Action Block
+- DC2: repadmin /showrepl
+- DC1: Set-NetFirewallProfile -All -DefaultInboundAction Block
+files:
+- src/AdController.cls: letsIn, the firewall at the card of a controller
+- src/AdRemote.cls: mayChange, who may change the machine
+- tests/test_wall.rex: 30 checks
+- tests/test_limits.rex: 102 checks
+- matches/onlyneeded.match: Only the ports we need

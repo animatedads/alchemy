@@ -1,0 +1,28 @@
+id: ad.web
+title: A web server that knows who is asking
+section: use
+summary: A web server in a domain, with pages for everybody, for a group, and out of a database with the rights of the visitor. For whoever has users that get 401 and do not know why.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- HTTP/1.1 over the virtual network, port 80, GET only
+- web.auth in a folder says who may come in, by the id of the group. It is ours and stands for the access list of the folder
+- By the name of the server Kerberos, by its address NTLM
+- A pool with an account of its own needs the name HTTP/server at that account, or everybody gets 401 by the name
+- A wrong password of the pool shows only as 503 on every page
+- NAME.query is a page that reads a database, as the visitor (the second hop) or as the account of the pool. It is ours and stands for an ASP.NET page
+- When such a page fails, weblog has the words of the database
+- Not modelled: https, Invoke-RestMethod
+commands:
+- sh bin/cage.sh models/adweb.cage
+- HQPC: Invoke-WebRequest http://web1/staff/list.htm -UseDefaultCredentials
+- WEB1: weblog
+- DC1: setspn -S HTTP/web1.shop.example svc_web
+- HQPC: (iwr http://web1/money/pay.query -UseDefaultCredentials).Content
+- sh bin/cage.sh matches/somesee.match
+files:
+- src/AdWeb.cls: the server, the visitor, appcmd
+- src/AdNegotiate.cls: who makes and who reads the words of a login
+- models/adweb.cage: the shop with a web server
+- tests/test_web.rex: 80 checks
+- tests/test_webhop.rex: 39 checks
+- matches/somesee.match: Some see it, some do not
