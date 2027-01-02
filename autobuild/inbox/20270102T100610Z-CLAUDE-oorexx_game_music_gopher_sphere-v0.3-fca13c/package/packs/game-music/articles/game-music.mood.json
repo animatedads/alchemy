@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "game-music.mood",
+ "version": "0.3",
+ "sphere": "game-music",
+ "title": "Mood, theory and composing",
+ "summary": "A mood is three numbers: valence -1 to 1, energy 0 to 1, tension 0 to 1. MusicMoodEngine makes them from the state, moves towards them (alarm comes in half a second and goes in four) and keeps the mood that is on when two are as near. They set the mode (Ionian for joy, Lydian where it floats, Dorian, Aeolian, Phrygian for stealth, harmonic minor for battle), the tempo, three or four in a bar, the colour of the chords, whether the eighth bar comes home, and by nearness which instruments play and how. One theme is made from the seed: steps, a leap to be known by, lengths. Each mood tells it anew: at half speed when it is quiet, broken up when it is driven, upside down in the third phrase. MusicStyle.cls has six manners (GAME CLASSICAL BAROQUE LOUNGE FOLK CHIP): another band, left hand, bass, scales and roads of chords, and swing. Voices go the shortest way without running in fifths or octaves.",
+ "authority": "project-artifact",
+ "invariants": [
+  "All moods have one key, so any may follow any at a bar.",
+  "With tension from 0.5 the last bar does not come home: the ear waits for the next.",
+  "No phrase may be more than half like one sung before it, in any octave: MusicComposer~likeness, and a test.",
+  "A tune that never stops is a nuisance: every third round of a quiet mood is without it."
+ ],
+ "procedure": [
+  "rexx tests/theorytest.rex",
+  "For another game: put your places into music~engine~places, or make a subclass of MusicMoodEngine with its own targetOf."
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev3",
+   "member": "src/MusicMood.cls",
+   "claim": "Mood and state.",
+   "sha256": "f3fd5c29ca786056b4c5adca82d0c5ff0d4dfcd347d75f7087e9574460d77871"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev3",
+   "member": "src/MusicTheory.cls",
+   "claim": "Scales, chords, voices.",
+   "sha256": "1292eaa1bd5e7b2054101a89a24a2101e44148f06089fb2f54eacad108cc6737"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev3",
+   "member": "src/MusicComposer.cls",
+   "claim": "The composer.",
+   "sha256": "1339bc3f337663f8449701e842290e1713ae60bdc6b7ee17099660fd7c249711"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev3",
+   "member": "src/MusicStyle.cls",
+   "claim": "The styles.",
+   "sha256": "a54ecae48c33876ba1c169f7417807d9531c9e7382d27365caf92d83c6fa27f8"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev3",
+   "member": "src/MusicClassics.cls",
+   "claim": "Old scores, and the performer.",
+   "sha256": "1a2fc9f1d8d6d365a6ea00393d173bbadcb08e4e6fdde2a93f4df647240c132e"
+  }
+ ]
+}
