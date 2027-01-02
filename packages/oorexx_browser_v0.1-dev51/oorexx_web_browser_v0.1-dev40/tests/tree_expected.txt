@@ -1,0 +1,116 @@
+parse table => <table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></tbody></table>
+parse foster => x<table><tbody><tr><td>a</td></tr></tbody></table>
+parse p in p => <p>a</p><p>b</p><div>c<p></p>d</div>
+parse li => <ul><li>a</li><li>b<ul><li>c</li></ul></li><li>d</li></ul>
+parse dl => <dl><dt>a</dt><dd>b</dd><dt>c</dt></dl>
+parse b i => <b>a<i>b</i></b><i>c</i>d
+parse a in a => <a href="1">x</a><a href="2">y</a>
+parse entities => &amp;&lt;©&nbsp;AB¬it;&amp;x&amp;unknown;…&amp;euro
+parse attr entities => <a href="?a=1&amp;copy=2&amp;b=3&lt;">x</a>
+parse attrs => <p a="1" b="2" c="" d="" e="f&quot;" =g="">x</p>
+parse comment => a<!--b-->c<!--d-->e<!--?f?-->g<!---->h
+parse script => <script>if(a<b)"</p>"</script>x
+parse void => <br>a<hr>b<img src="x">c<input>d<br>e
+parse select => <select><option>a</option><option>b</option><optgroup label="x"><option>c</option></optgroup></select>
+parse heading => <h1>a</h1><h2>b</h2>c
+parse button => <button>a</button><button>b</button>
+parse form nest => <form id="a"><input></form>
+parse svg => <svg viewBox="0 0 1 1"><path d="x"></path><foreignObject><p>a</p></foreignObject></svg>z
+parse svg props => ["http://www.w3.org/2000/svg","svg","linearGradient","0 0 1 1"]
+parse template => ["<template><tr><td>a</td></tr></template>",1,0]
+parse unclosed => <div><span>a</span></div>
+parse stray end => abc<p></p>d
+parse lt => a &lt; b &lt;3 &lt;&gt;c
+parse noscript => true
+parse nul => ab
+parse upper => <div class="Ab">x</div>
+parse th => <table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr></tbody></table>
+parse caption => <table><caption>a</caption><tbody><tr><td>b</td></tr></tbody></table>
+parse col => <table><colgroup><col></colgroup><colgroup><col></colgroup><tbody><tr><td></td></tr></tbody></table>
+parse nested table => <table><tbody><tr><td><table><tbody><tr><td>a</td></tr></tbody></table>b</td></tr></tbody></table>c
+parse pre => <pre>|a</pre>
+parse iframe => <iframe><p>a</iframe>b
+parse textarea => <textarea>&lt;p&gt;a&amp;</textarea>b
+parse option text => <option>a<b>c</b></option><b>d</b>
+serialize => <div t="&lt;&amp;&quot;&gt;&nbsp;">&lt;a&amp;b&gt;&nbsp;"</div>
+serialize comment => <!--x-->
+range => ["llo big wo",false,true,2]
+range extract => ["<p>herld</p>","llo big wo",true]
+range clone => ["a<b>b</b>c","<p>a<b>b</b>c</p>"]
+range insert => <p>ab<b></b>cd</p>
+range surround => <p>a<mark>bc</mark>d</p>
+range delete => <p>ad</p>
+range compare => [-1,true,true]
+selection => [1,"abc",false,"Range",true]
+split => [2,"cd","ab",1]
+chardata => ["ZZXbef!",7,"ZX"]
+chardata bad => !IndexSizeError
+treewalker => ["a","b","c"]
+treewalker filter => ["I"]
+treewalker moves => ["P","I","B","P",null]
+nodeiterator => ["DIV","P","B","B"]
+compare position => [20,10,4,2,0,1]
+isEqualNode => [true,false,true]
+cloneNode => ["b","a",null,null,""]
+hierarchy => !HierarchyRequestError
+insertBefore bad => !NotFoundError
+removeChild bad => !NotFoundError
+insertBefore undefined => <b></b><i></i>
+fragment move => ["a<i></i><b></b>",0]
+replaceChildren => x<i></i>
+moveto self => <b></b><i></i>
+classList => ["a c",2,true,"c",true,false,true,"z c","z c",["z","c"]]
+classList bad => !InvalidCharacterError
+classList empty => !SyntaxError
+dataset => ["1",["fooBar","aB","newOne"],"<p data-foo-bar=\"1\" data-a-b=\"3\" data-new-one=\"v\"></p>",true,null]
+style => ["margin: 1px 2px; font-size: 12px; --x: 1; background-color: blue;",7,"1px","1","12px","margin: 1px 2px; font-size: 12px; --x: 1; background-color: blue;"]
+style important => ["color: red !important;","important","red",""]
+style bad => ["","1"]
+attributes => [2,"a","2","1",null,true,true]
+toggleAttribute => [false,true,true,"<p b=\"\"></p>"]
+attributeNS => ["q","q","<div xlink:href=\"q\"></div>"]
+setAttribute bad => !InvalidCharacterError
+getAttribute none => [null,"","",""]
+closest => ["SECTION",true,null,true,true]
+selector bad => !SyntaxError
+selector escape => [true,true,"\\31 a\\:b",true]
+selector case => [0,1,1]
+live list => [2,1,2,2]
+getElementsByClassName => [1,2]
+collection named => [true,true,null]
+innerText set => 
+textContent null => [0,null]
+outerHTML set => <i></i>x
+innerHTML table => <tbody><tr><td>a</td></tr></tbody>
+innerHTML tr => <td>a</td><td>b</td>
+innerHTML td in div => a
+event order => ["cDIV1","cP1","cB2","bB2","bP3","bDIV3"]
+event stop => [1]
+event once remove => 3
+event passive => false
+event signal => 1
+event classes => [5,"a",1,"q",null,true,true]
+onclick attr => ["click",true,"function"]
+onclick set => [10,null]
+composedPath => B
+shadow => [true,"I",null,true,1,"<b slot=\"s\">x</b>",true]
+custom => [["c","anull1","in","a12","out"],true,0]
+custom bad => !SyntaxError
+domparser => ["t","<p>a</p>",true,null]
+domparser xml => ["a","1",2]
+xmlserializer => <p xmlns="http://www.w3.org/1999/xhtml" a="1">x</p>
+implementation => ["q",0,true]
+adopt => true
+importNode => [11,"<p>a</p>",true]
+doc props => ["CSS1Compat","UTF-8","text/html","#document","html","HTML","HEAD",true,9,false,"visible"]
+title => ["a b","  a   b "]
+mutation => ["childListnull1","attributesqnull0","attributesq10","characterDatanull0"]
+getComputedStyle => ["none","none","block","rgb(255, 0, 0)"]
+storage => ["1",2,null,"a",["a","b"],true,null]
+history => ["/z","?q","#h",1]
+location => ["http://a.test","http:","a.test",true,""]
+btoa => ["aOk=",true,"InvalidCharacterError","InvalidCharacterError"]
+names => ["HTMLInputElement","[object HTMLAnchorElement]","HTMLElement","HTMLUnknownElement","HTMLHeadingElement","Text","Document"]
+instanceof => [true,true,true,true,true,true,true,true]
+for in el => [2,true,true,false]
+expando => [1,["foo"],true]
