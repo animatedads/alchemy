@@ -1,0 +1,3 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+ M: PROC OPTIONS(MAIN); DCL N FIXED BIN(31) INIT(-1); PUT SKIP LIST(COPY('abc', N)); END M;

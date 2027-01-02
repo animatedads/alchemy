@@ -1,0 +1,4 @@
+/*# expect: REFUSE UNDEFINED */
+/* FREE after the member that REFER names has another value: it would give back another length */
+ M: PROC OPTIONS(MAIN); DCL P PTR, K FIXED BIN(15) INIT(3), 1 S BASED(P), 2 N FIXED BIN(15), 2 A(K REFER(N)) FIXED;
+ ALLOCATE S; K = 9; FREE S; K = 3; PUT LIST('GOOD'); ALLOCATE S; S.N = 2; FREE S; PUT LIST('BAD'); END M;

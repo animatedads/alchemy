@@ -1,0 +1,9 @@
+ %IF I2 = 1 %THEN
+   %DO;
+     %IF I2 < 1 %THEN
+       %I2 = 0;
+   %END;
+ %DO L13 = 1 TO 1;
+   %INCLUDE SYSLIB(MEM20), MEM10;
+   %INCLUDE SYSLIB(MEM20), MEM10, MEM20;
+ %END;

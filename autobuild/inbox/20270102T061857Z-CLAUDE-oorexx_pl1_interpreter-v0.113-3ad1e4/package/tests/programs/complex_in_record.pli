@@ -1,0 +1,22 @@
+/*# flavour: zos */
+/*# ebcdic: 1 */
+/* COMPLEX in storage and in a record: the real part, then the imaginary part. */
+/* Twice the storage of one part, and the same boundary (LR, Table 39, notes)  */
+P: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A CHAR(1), 2 Z COMPLEX FLOAT DEC(6), 2 Y COMPLEX FIXED BIN(15), 2 E CHAR(1);
+ DCL Q PTR, 1 V BASED(Q), 2 A CHAR(1), 2 R FLOAT DEC(6), 2 I FLOAT DEC(6), 2 (M, N) FIXED BIN(15), 2 E CHAR(1);
+ DCL D COMPLEX FIXED DEC(3), T COMPLEX FIXED DEC(3), L(3) COMPLEX FLOAT DEC(16), F FILE RECORD;
+ DCL 1 G, 2 Q COMPLEX FLOAT DEC(6), 2 C CHAR(1), 2 R COMPLEX FIXED BIN(31);
+ S.A = '<'; S.E = '>'; Z = 1.5-2I; Y = 3+4I; L = 1I;
+ Q = ADDR(S);
+ PUT SKIP LIST(V.R, V.I, V.M, V.N, V.E);
+ V.I = 7; V.M = 9;
+ PUT SKIP LIST(Z, Y);
+ PUT SKIP LIST(STG(S), STG(L), STG(L(1)), STG(D), STG(G));
+ D = 12-345I;
+ PUT SKIP LIST(HEX(D));
+ OPEN FILE(F) OUTPUT; WRITE FILE(F) FROM(D); CLOSE FILE(F);
+ OPEN FILE(F) INPUT; READ FILE(F) INTO(T); CLOSE FILE(F);
+ PUT SKIP LIST(T, REAL(T) + IMAG(T));
+ UNSPEC(T) = UNSPEC(D); IF T = D THEN PUT SKIP LIST('THE SAME BITS');
+END P;

@@ -1,0 +1,7 @@
+/*# include: GONE=include_goto_a.inc */
+/*# expect: REFUSE SYNTAX */
+ M: PROC OPTIONS(MAIN);
+ %INCLUDE GONE;
+ PUT LIST('PASSED');
+ %OUT: ;
+ END M;

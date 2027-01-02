@@ -1,0 +1,38 @@
+ /*# flavour: as400 */
+ P: PROCEDURE OPTIONS(MAIN);
+   /* data mapping as the manual has it, p. 5-12: each element of A is 6   */
+   /* bytes and begins 2 bytes past a word boundary; 2 bytes of padding    */
+   /* stand between elements; the array is 10*6 + 9*2 = 78 bytes           */
+   DECLARE 1 A(2,5),
+             5 B BINARY FIXED(15),
+             5 C BINARY FIXED(31);
+   /* a record format from DDS has its binary fields UNALIGNED (p. 8-77) */
+   DECLARE 1 REC,
+             15 NAME CHARACTER(3),
+             15 QTY  BINARY FIXED(31) UNALIGNED,
+             15 CODE CHARACTER(1),
+             15 NUM  BINARY FIXED(15) UNALIGNED;
+   /* and a structure of the program's own, ALIGNED by default */
+   DECLARE 1 OWN,
+             5 NAME CHARACTER(3),
+             5 QTY  BINARY FIXED(31),
+             5 CODE CHARACTER(1),
+             5 NUM  BINARY FIXED(15);
+   DECLARE (I, J) BINARY FIXED(15);
+   /* UNSPEC takes a scalar variable (p. 15-25), so a view of the bytes */
+   DECLARE VIEW CHARACTER(11) BASED(AT), AT POINTER;
+   DECLARE SYSPRINT FILE STREAM OUTPUT;
+   DO I = 1 TO 2;
+     DO J = 1 TO 5;
+       A.B(I, J) = I;
+       A.C(I, J) = J;
+     END;
+   END;
+   REC.NAME = 'ABC'; REC.QTY = 1; REC.CODE = 'D'; REC.NUM = 2;
+   OWN.NAME = 'ABC'; OWN.QTY = 1; OWN.CODE = 'D'; OWN.NUM = 2;
+   AT = ADDR(OWN);
+   PUT FILE(SYSPRINT) EDIT('BYTES OF A', STORAGE(A)) (A, F(4));
+   PUT FILE(SYSPRINT) SKIP EDIT('BYTES OF REC', STORAGE(REC)) (A, F(4));
+   PUT FILE(SYSPRINT) SKIP EDIT('BYTES OF OWN', STORAGE(OWN)) (A, F(4));
+   PUT FILE(SYSPRINT) SKIP EDIT(UNSPEC(VIEW)) (B(88));
+ END P;

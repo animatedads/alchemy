@@ -1,0 +1,11 @@
+/*# note: FLOAT_TINY */
+ /* On the workstation 8 bytes hold nothing nearer to 0 than 4.9E-324, and 4   */
+ /* bytes nothing nearer than 1.4E-45: UNDERFLOW, and 0.                       */
+ M: PROC OPTIONS(MAIN);
+ DCL F FLOAT DEC(16) INIT(1E-160), G FLOAT DEC(6) INIT(1E-25), N FIXED BIN(15) INIT(0);
+ ON UNDERFLOW N = N + 1;
+ F = F * F; G = G * G;
+ PUT EDIT(F, G, N)(E(13,3), X(1), E(13,3), F(4));
+ F = F * 1E-10;
+ PUT SKIP EDIT(F, N)(E(13,3), F(4));
+ END M;

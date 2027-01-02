@@ -1,0 +1,21 @@
+/*# flavour: zos */
+ /* Rights kept as bit strings. Answers from Python before the first run.       */
+ RIGHTS: PROC OPTIONS(MAIN);
+    DCL 1 USER(4), 2 NAME CHAR(4) INIT('ADA', 'BOB', 'CYD', 'DEE'),
+          2 MAY BIT(4) ALIGNED INIT('1101'B, '0001'B, '1111'B, '0100'B);
+    DCL 1 TASK(2), 2 WORD CHAR(4) INIT('READ', 'SIGN'), 2 NEEDS BIT(4) ALIGNED INIT('1000'B, '0101'B);
+    DCL (I, J, N) FIXED BIN(31), (SOME, EVERY) BIT(4), LINE CHAR(40) VARYING;
+    SOME = '0'B; EVERY = '1111'B;
+    DO I = 1 TO 4;
+       LINE = '';
+       DO J = 1 TO 2;
+          IF (MAY(I) & NEEDS(J)) = NEEDS(J) THEN LINE = LINE || ' ' || WORD(J);
+       END;
+       IF LINE = '' THEN LINE = ' NONE';
+       N = 0;
+       DO J = 1 TO 4; N = N + SUBSTR(MAY(I), J, 1); END;
+       PUT SKIP EDIT(NAME(I), MAY(I), BINARY(MAY(I)), N, LINE)(A, B(5), F(3), F(2), X(1), A);
+       SOME = SOME | MAY(I); EVERY = EVERY & MAY(I);
+    END;
+    PUT SKIP EDIT('ANY ', SOME, '  EVERY ', EVERY, '  BYTES ', STG(USER))(A, B, A, B, A, F(2));
+ END RIGHTS;

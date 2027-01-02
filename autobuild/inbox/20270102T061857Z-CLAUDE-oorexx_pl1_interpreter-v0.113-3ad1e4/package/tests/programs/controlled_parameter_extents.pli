@@ -1,0 +1,5 @@
+/* the length and the bounds of a CONTROLLED parameter may be expressions: they hold for its next ALLOCATE (LR, Controlled parameter bounds) */
+ M: PROC OPTIONS(MAIN);
+ DCL C(2) CHAR(3) CTL; ALLOCATE C; C = 'abc'; CALL S(C, 2); PUT SKIP LIST(C, LENGTH(C(1)), DIM(C)); FREE C; PUT SKIP LIST(C);
+ S: PROC(X, N); DCL N FIXED BIN(31), X(N) CHAR(N + 1) CTL; PUT SKIP LIST(X); ALLOCATE X; X = 'pqrst'; END S;
+ END M;

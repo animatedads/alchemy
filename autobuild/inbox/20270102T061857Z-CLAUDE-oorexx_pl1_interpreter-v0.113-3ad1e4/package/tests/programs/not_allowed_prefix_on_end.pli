@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* prefix on END: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DO; PUT LIST(1); (SIZE): END;
+ END M;

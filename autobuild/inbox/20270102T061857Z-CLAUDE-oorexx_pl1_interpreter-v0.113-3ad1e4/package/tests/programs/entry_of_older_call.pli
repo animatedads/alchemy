@@ -1,0 +1,12 @@
+/*# flavour: zos */
+/*# note: ENTRY_OLDER */
+/* an entry value keeps the call it was taken in: the inner procedure sees the N of that call */
+ M: PROC OPTIONS(MAIN);
+ DCL KEPT ENTRY VARIABLE;
+ CALL DOWN(3);
+ DOWN: PROC(N) RECURSIVE; DCL N FIXED BIN(31);
+  IF N = 2 THEN KEPT = SHOW;
+  IF N > 0 THEN CALL DOWN(N - 1); ELSE CALL KEPT;
+  SHOW: PROC; PUT SKIP LIST('N IS', N); END SHOW;
+ END DOWN;
+ END M;
