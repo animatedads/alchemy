@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* FLOAT with a scale: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL X FLOAT DEC(5,2); X = 1; PUT LIST(X);
+ END M;

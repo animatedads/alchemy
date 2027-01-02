@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ENTRY */
+/* ENTRY descriptor against the procedure: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL E ENTRY(CHAR(3)) VARIABLE; E = P; CALL E('123'); P: PROC(X); DCL X FIXED BIN(31); PUT LIST(X); END P;
+ END M;

@@ -1,0 +1,6 @@
+/*# expect: CONDITION ZERODIVIDE */
+/* division by 0+0I */
+P: PROC OPTIONS(MAIN);
+ DCL X COMPLEX FLOAT INIT(1);
+ PUT LIST(X / (0 + 0I));
+END P;

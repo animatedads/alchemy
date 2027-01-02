@@ -1,0 +1,26 @@
+/*# flavour: f */
+/*# note: DIGITS_AS_TEXT */
+ /* Marks with weights, in the order of a number that is kept as characters:   */
+ /* 10 and 100 come before 7. Answers from Python before the first run.        */
+ MARKS: PROC OPTIONS(MAIN);
+    DCL 1 PUPIL(4), 2 NAME CHAR(4) INIT('IVY', 'HAL', 'GUS', 'FAY'),
+          2 NUMBER CHAR(3) INIT('9', '10', '100', '7'),
+          2 MARK(3) FIXED DEC(3) INIT(61,72,80, 88,90,79, 55,58,49, 70,70,71);
+    DCL WEIGHT(3) FIXED DEC(3) INIT(2, 3, 5), AVERAGE(4) FIXED DEC(7,3), (I, J) FIXED BIN;
+    DCL 1 SPARE, 2 NAME CHAR(4), 2 NUMBER CHAR(3), 2 MARK(3) FIXED DEC(3), SWAPPED BIT(1);
+    SWAPPED = '1'B;
+    DO WHILE(SWAPPED);
+       SWAPPED = '0'B;
+       DO I = 1 TO 3;
+          IF PUPIL.NUMBER(I) > PUPIL.NUMBER(I + 1) THEN DO;
+             SPARE = PUPIL(I); PUPIL(I) = PUPIL(I + 1); PUPIL(I + 1) = SPARE;
+             SWAPPED = '1'B;
+          END;
+       END;
+    END;
+    DO I = 1 TO 4;
+       AVERAGE(I) = SUM(PUPIL.MARK(I, *) * WEIGHT) / SUM(WEIGHT);
+       PUT SKIP EDIT(PUPIL.NAME(I), PUPIL.NUMBER(I), ROUND(AVERAGE(I), 2))(A, A, F(7,2));
+    END;
+    PUT SKIP EDIT('MEAN', SUM(AVERAGE) / 4)(A(7), F(7,3));
+ END MARKS;

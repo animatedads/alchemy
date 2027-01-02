@@ -1,0 +1,16 @@
+/*# flavour: f */
+/*# note: DUMMY_ARGUMENT */
+/* C28-8201-1, chapter 14: an area goes to a parameter of another size by way of a dummy; the areas */
+/* named in two OFFSETs are not compared                                                             */
+ M: PROC OPTIONS(MAIN);
+ DCL A AREA(200), O OFFSET(A), P PTR, X FIXED BASED(P), T ENTRY(AREA(400), OFFSET(A)), S ENTRY(AREA(40)),
+     L(20) FIXED BASED(PL), PL PTR;
+ ALLOCATE X IN(A) SET(P); P->X = 5; O = P;
+ CALL T(A, O); PUT LIST('BACK', P->X); IF O = NULLO THEN PUT LIST('NULL');
+ ALLOCATE L IN(A) SET(PL);
+ ON AREA BEGIN; PUT SKIP LIST('AREA'); STOP; END;
+ CALL S(A);
+ T: PROC(R, Q); DCL R AREA(400), Q OFFSET(R), (PP, P2) PTR, Z(20) FIXED BASED(P2), X FIXED BASED(PP);
+    PP = Q; PUT LIST(X); X = 9; ALLOCATE Z IN(R) SET(P2); PUT LIST('IN'); Q = NULLO; END;
+ S: PROC(R); DCL R AREA(40); PUT LIST('NOT HERE'); END;
+ END M;

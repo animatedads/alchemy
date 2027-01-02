@@ -1,0 +1,5 @@
+/*# expect: REFUSE DECLARE */
+/* a parameter is always INTERNAL */
+ M: PROC OPTIONS(MAIN);
+ CALL S(1); S: PROC(X); DCL X FIXED BIN(31) EXTERNAL; PUT LIST(X); END S;
+ END M;

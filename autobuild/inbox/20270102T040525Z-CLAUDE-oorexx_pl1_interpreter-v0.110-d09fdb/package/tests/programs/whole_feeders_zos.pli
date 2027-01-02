@@ -1,0 +1,44 @@
+ /*# flavour: zos */
+ /*# ebcdic: 1 */
+ /*# dd: BRANCH=whole_feeders_zos.hex */
+ /* A whole program, its answers worked out first: branches of feeders as    */
+ /* COMPLEX FIXED DECIMAL in records, sums, currents and the whole in        */
+ /* parallel; the feeders go through a work file of COMPLEX FLOAT records    */
+ FEEDERS: PROC OPTIONS(MAIN);
+   DCL BRANCH FILE RECORD INPUT, WORK FILE RECORD;
+   DCL 1 B, 2 FEEDER CHAR(2), 2 Z FIXED DEC(5,1) COMPLEX;
+   DCL 1 T(10) BASED(P), 2 FEEDER CHAR(2), 2 N FIXED BIN(15), 2 Z COMPLEX FLOAT DEC(16);
+   DCL P PTR, KEPT(10) CHAR(24) INIT((10)(24)'00'X) ALIGNED;
+   DCL (K, USED INIT(0)) FIXED BIN(31), END_BR BIT(1) INIT('0'B);
+   DCL (Y INIT(0), ONE, AMPS, POWER) COMPLEX FLOAT DEC(16);
+   DCL (REAL, IMAG, CONJG, ADDR) BUILTIN;
+
+   ON ENDFILE(BRANCH) END_BR = '1'B;
+   P = ADDR(KEPT);
+   READ FILE(BRANCH) INTO(B);
+   DO WHILE(^END_BR);
+     DO K = 1 TO USED WHILE(T(K).FEEDER ^= B.FEEDER); END;
+     IF K > USED THEN DO;
+       USED = K; T(K).FEEDER = B.FEEDER; T(K).N = 0; T(K).Z = 0;
+     END;
+     T(K).N = T(K).N + 1;
+     T(K).Z = T(K).Z + B.Z;
+     READ FILE(BRANCH) INTO(B);
+   END;
+
+   OPEN FILE(WORK) OUTPUT;
+   DO K = 1 TO USED; WRITE FILE(WORK) FROM(T(K).Z); END;
+   CLOSE FILE(WORK);
+   OPEN FILE(WORK) INPUT;
+   DO K = 1 TO USED;
+     READ FILE(WORK) INTO(ONE);
+     AMPS = 230 / ONE;
+     Y = Y + 1 / ONE;
+     PUT SKIP EDIT(T(K).FEEDER, T(K).N, REAL(ONE), IMAG(ONE), REAL(AMPS), IMAG(AMPS))
+                  (A, F(3), 2 F(8,1), 2 F(9,2));
+   END;
+   ONE = 1 / Y;
+   POWER = 230 * 230 * CONJG(Y);
+   PUT SKIP EDIT('ALL IN PARALLEL', REAL(ONE), IMAG(ONE))(A, 2 F(9,3));
+   PUT SKIP EDIT('POWER', REAL(POWER), ' W', IMAG(POWER), ' VAR')(A, F(12,1), A, F(12,1), A);
+ END FEEDERS;

@@ -1,0 +1,7 @@
+/*# include: ONEPART=include_list_one.inc */
+/*# include: TWOPART=include_list_two.inc */
+/* %INCLUDE with several members (LR, %INCLUDE directive): each one is taken */
+P: PROC OPTIONS(MAIN);
+ %INCLUDE ONEPART, SYSLIB(TWOPART);
+ PUT SKIP LIST(A, B);
+END P;
