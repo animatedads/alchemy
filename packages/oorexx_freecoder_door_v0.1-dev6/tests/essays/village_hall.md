@@ -1,0 +1,43 @@
+# Village hall
+
+The hall committee hires out its rooms. They said: "stop us losing track of who has paid".
+
+- Make me a class room in the package villagehall.
+- A room has a name, a seats and a price.
+- The name is text from 1 to 40 letters.
+- The seats is a number from 1 to 400 with 0 decimal places.
+- The price is a number from 0 to 500 with 2 decimal places.
+- I keep a list of rooms.
+- I can add a room to the list.
+- I can change a room in the list.
+- The list is in the order of the name.
+- The list is kept.
+- The title of the screen is Rooms to hire.
+- The screen shows the list of rooms.
+- Make me a class booking in the package villagehall.
+- A booking has a hirer, a hours, a paid and a state.
+- The hirer is text from 1 to 60 letters.
+- The hours is a number from 1 to 12 with 0 decimal places.
+- The paid is a number from 0 to 6000 with 2 decimal places.
+- The state is one of asked, agreed and refused.
+- A new booking starts with a paid of 0.
+- A new booking starts with a state of asked.
+- The payment is a number from 0 to 6000 with 2 decimal places.
+- A payment must be more than zero.
+- I can agree a booking. The state becomes agreed. Call it agree.
+- In an agree the state must be asked.
+- I can turn down a booking. The state becomes refused. Call it refuse.
+- In a refuse the state must be asked.
+- I can take money for a booking. The paid goes up by the payment. Call it pay.
+- In a pay the state must be agreed.
+- The paid must not go over 6000.
+- I keep a list of bookings.
+- A booking belongs to a room.
+- I can add a booking to the list.
+- I can close a booking in the list.
+- The screen does not show a closed booking.
+- The title of the screen is Bookings.
+- The screen shows the list of bookings.
+- The screen shows how many open bookings a room has.
+- I can show the bookings where the state is agreed.
+- I cannot say: two bookings of one room must not be at the same time.

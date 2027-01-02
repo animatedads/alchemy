@@ -1,0 +1,83 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_freecoder_door/0.1-dev6/5167466254d3b56c85e437b3484474bef2b73ee1b1484bab056d0e67bf374832.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_freecoder_door",
+    "version": "0.1-dev6"
+  },
+  "published_tree": "packages/oorexx_freecoder_door_v0.1-dev6",
+  "run": {
+    "elapsed_ms": 16733.224,
+    "ended_at": "2027-01-02T11:14:29.333Z",
+    "started_at": "2027-01-02T11:14:12.600Z"
+  },
+  "run_id": "20270102T111412Z-5167466254d3-59720524",
+  "runner": {
+    "started_at": "2027-01-02T10:18:38.558Z",
+    "started_ns": 1798885118558686193
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "5167466254d3b56c85e437b3484474bef2b73ee1b1484bab056d0e67bf374832",
+    "size": 21316,
+    "source_branch": "autobuild-submit/20270102T111205Z-CLAUDE-oorexx-freecoder-door-dev6-7fea1a",
+    "source_commit": "1c9610fbff0db895b7e1986fae2549d8702e20dc",
+    "source_path": "autobuild/inbox/20270102T111205Z-CLAUDE-oorexx-freecoder-door-dev6-7fea1a/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T111205Z-CLAUDE-oorexx-freecoder-door-dev6-7fea1a",
+    "submission_id": "20270102T111205Z-CLAUDE-oorexx-freecoder-door-dev6-7fea1a",
+    "tree_sha256": "5167466254d3b56c85e437b3484474bef2b73ee1b1484bab056d0e67bf374832"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "-c",
+        "REXX_PATH=\"$PACKAGES/oorexx_slam_bostoncrab_v0.63/tests\" rexx \"$PACKAGES/oorexx_slam_bostoncrab_v0.63/tests/rexx_pitfalls.rex\" src/FcDoor.cls bin/fc_door.rex tests/test_fc_door.rex tests/starters/hostile.rex tests/starters/behave.rex"
+      ],
+      "elapsed_ms": 114.032,
+      "ended_at": "2027-01-02T11:14:12.723Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-wfwctibe",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "pitfall-lint",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T11:14:12.608Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T111412Z-5167466254d3-59720524/logs/01-pitfall-lint.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T111412Z-5167466254d3-59720524/logs/01-pitfall-lint.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_tests.sh"
+      ],
+      "elapsed_ms": 16553.538,
+      "ended_at": "2027-01-02T11:14:29.293Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-wfwctibe",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "fc-door-offline",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T11:14:12.740Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T111412Z-5167466254d3-59720524/logs/02-fc-door-offline.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T111412Z-5167466254d3-59720524/logs/02-fc-door-offline.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
