@@ -1,0 +1,13 @@
+text and comment have no name: (nil) (nil)
+comments are in the string value: xc
+CDATA is not kept unless asked for: <?xml version="1.0" encoding="UTF-8"?>
+<r><k>a&lt;b tail</k><j>x<!--c--></j></r>
+asked for: <?xml version="1.0" encoding="UTF-8"?>
+<r><k><![CDATA[a<b]]> tail</k> <j></j></r>, 3 children
+nothing found is an empty array: 0 1
+no attributes is nil, no children is an empty array: 1 1
+the second of a name replaces the first: <f z="2"></f>
+made with a URI: written <f xmlns:g="u:g" z="2"><w></w></f>, found as g:w 1, as w 1
+a number as object value: 1.2E1
+2 2 7 2 7 2 7 2 7 2 2 1 
+1 NSXMLParserErrorDomain 76

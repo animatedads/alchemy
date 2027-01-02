@@ -1,0 +1,28 @@
+[a objectsAtIndexes:n]: NSInvalidArgumentException *** -[NSArray objectsAtIndexes:]: nil argument
+[NSURL fileURLWithPath:n]: NSInvalidArgumentException *** +[NSURL fileURLWithPath:]: nil argument
+[a valueForKey:n]: NSInvalidArgumentException *** -[NSNumber valueForKey:]: attempt to retrieve a value for a nil key
+[[NSObject new] valueForKey:n]: NSInvalidArgumentException *** -[NSObject valueForKey:]: attempt to retrieve a value for a nil key
+[[NSUserDefaults standardUserDefaults] objectForKey:n]: nil
+@([[NSUserDefaults standardUserDefaults] integerForKey:n]): 0
+@([a respondsToSelector:NULL]): 0
+[NSDecimalNumber numberWithLongLong:5]: 5
+[[NSSet setWithObject:@1] setByAddingObjectsFromSet:n]: {(
+    1
+)}
+[a sortedArrayUsingDescriptors:n]: (
+    1
+)
+[@"x" stringByAppendingString:n]: NSInvalidArgumentException *** -[NSString stringByAppendingString:]: nil argument
+[NSJSONSerialization JSONObjectWithData:n options:0 error:NULL]: NSInvalidArgumentException data parameter is nil
+[@"abc" componentsSeparatedByCharactersInSet:s]: NSInvalidArgumentException -[NSString characterIsMember:]: unrecognized selector sent to instance
+[@"abc" stringByTrimmingCharactersInSet:s]: NSInvalidArgumentException -[NSString characterIsMember:]: unrecognized selector sent to instance
+[@"abc" stringByAppendingString:one]: NSInvalidArgumentException -[NSNumber length]: unrecognized selector sent to instance
+[@"abc" stringByAppendingString:u]: NSInvalidArgumentException -[NSNull length]: unrecognized selector sent to instance
+[NSData dataWithData:s]: NSInvalidArgumentException -[NSString bytes]: unrecognized selector sent to instance
+[NSData dataWithContentsOfURL:s]: NSInvalidArgumentException -[NSString absoluteURL]: unrecognized selector sent to instance
+[a componentsJoinedByString:one]: NSInvalidArgumentException -[NSNumber length]: unrecognized selector sent to instance
+[[NSArray alloc] initWithArray:[NSSet set]]: NSInvalidArgumentException -[NSSet objectAtIndex:]: unrecognized selector sent to instance
+[NSJSONSerialization JSONObjectWithData:s options:0 error:NULL]: NSInvalidArgumentException -[NSString bytes]: unrecognized selector sent to instance
+[[NSDecimalNumber one] decimalNumberByAdding:one]: 2
+c.string: http://a.b/c
+@(f.locale != nil): 1
