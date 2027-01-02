@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "notnotes-oodialog.desktop",
+ "version": "0.15",
+ "sphere": "notnotes-oodialog",
+ "title": "The desktop folder: notNotes in real windows on the Java/Swing renderer",
+ "summary": "tools/build_desktop.rex RENDERER BSF OOREXX OUT makes one folder: notNotes, the ooDialog layer, the Java renderer (packages/oorexx_oodialog_java, used unchanged), BSF4ooRexx 850 and ooRexx. The person needs Java 21 and starts ./notNotes. src/notNotesDesktop.rex sets the look (Nimbus on Linux, the system's elsewhere; NOTNOTES_LOOK), puts NotNotesJavaKeys in place, and calls notNotes.rex, which knows nothing of it. The folder is given to people as an archive and is not in git: 27 MB, most of it other people's binaries.",
+ "authority": "project-artifact",
+ "invariants": [
+  "The renderer belongs to the chat in lane oodialog_wasm. Reported to it: static texts and multi-line edits do not wrap (REQ-00018273).",
+  "BSF4ooRexx came from its public SVN, branch 850, as oodialog-wasm/tools/oodjava/README.md says."
+ ],
+ "procedure": [
+  "Another renderer (Qt6): a starter of its own beside notNotesDesktop.rex."
+ ],
+ "provenance": [
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev18",
+   "sha256": "c087fe22921638c13ac5f19dfc71e03c0ee0f39fc26760ac59fcab5f9711e9ac",
+   "member": "tools/build_desktop.rex",
+   "claim": "Makes the folder."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev18",
+   "sha256": "81fc59cfb160ba4c8f38169094b84c78492fc15abb8a5ff442594f00472d9d34",
+   "member": "desktop/notNotes",
+   "claim": "The starter."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev18",
+   "sha256": "2c74b60561665da39a99ec486ee0721ff333a018e79e049121b1375287a9c71a",
+   "member": "src/notNotesDesktop.rex",
+   "claim": "The look, then the program."
+  },
+  {
+   "artifact": "notnotes_oodialog_v0.1-dev18",
+   "sha256": "26a1cd527252be58d6062700a1e471076a95cd32fa832f877bb1c3400f24a467",
+   "member": "tests/DesktopPlayer.cls",
+   "claim": "Plays the page's steps in Swing windows."
+  }
+ ]
+}
