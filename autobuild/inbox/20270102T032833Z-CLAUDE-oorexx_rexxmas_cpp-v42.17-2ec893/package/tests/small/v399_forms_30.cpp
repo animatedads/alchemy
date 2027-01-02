@@ -1,0 +1,1 @@
+int main(){ std::function<int(int,int)> f; try { f(1, 2); } catch (const std::bad_function_call& e) { std::cout << "bad"; } std::cout << bool(f); if (!f) std::cout << "e"; f = std::plus<int>(); if (f) std::cout << f(1, 2); return 0; }

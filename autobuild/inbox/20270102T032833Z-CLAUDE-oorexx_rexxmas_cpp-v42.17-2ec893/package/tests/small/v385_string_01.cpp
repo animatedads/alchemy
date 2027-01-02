@@ -1,0 +1,1 @@
+int main(){ std::string s = "hello world"; std::cout<<s.find("o")<<s.rfind("o")<<s.find_first_of("lw")<<s.find_last_of("lw")<<s.find_first_not_of("hel")<<s.find_last_not_of("dl")<<(s.find("zz") == std::string::npos)<<s.substr(6)<<s.substr(0, 5)<<s.compare("hello")<<s.compare(0, 5, "hello")<<s.starts_with("he")<<s.ends_with('d'); return 0; }

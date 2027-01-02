@@ -1,0 +1,2 @@
+ using namespace std; template<class T> void show(const list<T>& l){ for (auto& x : l) cout<<x; } list<int> mk(){ list<int> r; r.push_back(5); return r; } struct H { list<int> items; unordered_set<string> seen; };
+int main(){ list<int> l{3,1,2}; show(l); list<string> q = {"a"}; show(q); forward_list<int> f{1, 2}; cout<<f.front(); unordered_set<int> u{4}; cout<<u.count(4); list<pair<int, int>> lp; lp.push_back({1, 2}); cout<<lp.front().second; list<int>::iterator it = l.begin(); cout<<*it; list<list<int>> ll{{1}}; cout<<ll.size(); cout<<mk().size(); return 0; }

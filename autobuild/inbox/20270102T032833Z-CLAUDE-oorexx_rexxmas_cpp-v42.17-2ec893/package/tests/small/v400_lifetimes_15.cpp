@@ -1,0 +1,2 @@
+ struct T { int n; T(int x) : n(x) { std::cout << "c" << n << " "; } T(const T& o) : n(o.n) { std::cout << "C" << n << " "; } T(T&& o) noexcept : n(o.n) { std::cout << "M" << n << " "; } T& operator=(const T&) = default; ~T() { std::cout << "d" << n << " "; } bool operator<(const T& o) const { return n < o.n; } };
+int main(){ { std::tuple<int, std::string> t{1, "a"}; auto u = std::make_tuple(2, 3.5); std::cout << std::get<0>(t) + std::get<0>(u) << "| "; } std::cout << '\n'; return 0; }
