@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "dotnet.door",
+ "sphere": "oorexx-asm-machine-dotnet",
+ "version": "0.1-dev38",
+ "title": "The chip as a processor of a Windows machine of Steel Cage: WinDotNetDoor",
+ "section": "architecture",
+ "summary": "oorexx_steel_cage_machines 0.1-dev25 gave its Windows machines a program door (WinProgramDoor in PsShell.cls): a file typed by its path goes to machine~world~programs, and without a processor nothing runs. WinDotNetDoor in src/SteelCageDotNet.cls is a processor: binary(shell, path, node, words, info) reads the bytes with CilImage, runs them on the CIL chip with the words as the arguments of Main, and returns the lines that were written. What Main returns goes to shell~exitOf, so $LASTEXITCODE and $? are right. An exception that no handler takes: the lines written before it are returned, the first line the .NET runtime writes goes to shell~fail, and the exit code is -532462766 (0xE0434352). A host that is not Steel Cage uses .DotNetMachines~runProgram(bytes, arguments, input, limit), which gives a Directory with status, output, exitCode, exception, stderr and fault. From oorexx_steel_cage_machines 0.1-dev31 one line makes it the door of every Windows machine of the process: .WinProgramDoor~standard = .WinDotNetDoor (tests/test_door.rex checks it).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Fable 5.2), who wrote this; 2026-12-31)",
+ "invariants": [
+  "SteelCageDotNet.cls is the only file here that needs oorexx_steel_cage_machines; nothing else requires it",
+  "A program that is not .NET, and a library, go to binary of the door above: the person gets the plain refusal of the machine",
+  "A .NET program that needs what the chip does not model is refused by shell~nm with the code and the reason of the chip",
+  "The door has no standard input: a program that reads the console gets the end of the input",
+  "The lines of a stack trace are not written",
+  "The files that ilasm writes with -dll are libraries: a Windows machine does not start them by their path",
+  "From 0.1-dev11 a program can ask the time. A Windows machine with a time of its own gives it to the program: the seventh argument of runProgram, or machine~environment~clock; without it the computer's clock is read once"
+ ],
+ "procedure": [
+  "::requires \"SteelCageDotNet.cls\"",
+  "machine~world~programs = .WinDotNetDoor~new     -- machine: a CageMachine of kind windows; for a WinPC alone: pc~programs = .WinDotNetDoor~new",
+  ".WinProgramDoor~standard = .WinDotNetDoor     -- every Windows machine made after this line, with oorexx_steel_cage_machines 0.1-dev31 or later",
+  "PS> C:\\tools\\app.exe one two; $LASTEXITCODE",
+  "door~limit = 5000000     -- instructions before a program is stopped",
+  "r=.DotNetMachines~runProgram(bytes,.array~of('one','two')); say r['status'] r['exitCode']; say r['output']",
+  "rexx tests/test_door.rex     -- with src of oorexx_steel_cage_machines on REXX_PATH"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev38/src/SteelCageDotNet.cls",
+   "sha256": "082ebe7f24c85e93bc351e54c0a4865e0613986031933a6d44d54fc02e4466f6",
+   "claim": "WinDotNetDoor"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev38/src/DotNetMachines.cls",
+   "sha256": "709b7e527cdffa03c4708521169b83038494c747dca502868ed7d9f1333fab6b",
+   "claim": "runProgram"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev38/tests/test_door.rex",
+   "sha256": "bfbbac225184d984a669310272d457a2df9037f2850a1ddb5d07901a3eef94b0",
+   "claim": "15 checks with the real PsShell"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_dotnet_v0.1-dev38/tests/assemblies/csharp3.cs",
+   "sha256": "57494906d282c9a54749750c566f42fee4d3e48b60add60c78c9dc01b2922f94",
+   "claim": "a program with arguments that can crash"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "dev38: 437 suite checks, 129 checks on compiled assemblies, 22 on generics, 26 on LINQ and collections, 40 on the base library, 20 on threads and tasks, 19 on spans, 21 on programs for .NET 10 and Path, 30 on immutable collections, channels, Uri and the texts of exceptions, 16 on BigInteger, Int128 and UInt128, 13 on streams and encodings, 22 on regular expressions and letters beyond ASCII, 33 on JSON, 10 on the session for a host, 12000 random formats, 16000 random dates, 24 door checks and 55 SqlClient checks pass with oorexx_asm_machine 0.1-dev76, steel_cage_machines 0.1-dev37 and mssqlshim 0.1-dev19; witness on .NET 8: 0 unexplained; 20 defects planted, 19 caught, 1 without any effect; Path on Windows is from the published source of .NET 10, not measured on Windows; not verified: ooRexx 5.3.0, Windows, ARM; the Autobuild receipt says whether it passed there",
+  "field": "ooRexx 5.4.0 built from the GitHub mirror on 2026-12-30; run with oorexx_asm_machine 0.1-dev71; not run on 5.3.0 r13196 or r13762; not run in Autobuild; the text of ECMA-335 was not read in the session; the exit code -532462766 of an unhandled exception on Windows is from knowledge, not from a run on Windows; numbers are written in the culture without a country only; the runtimes were run on Linux x64, not on Windows and not on ARM"
+ }
+}
