@@ -1,0 +1,44 @@
+SCRIPT printf 'a\nb\nc\n' > /tmp/i.txt; echo 'read x; echo "x=$x"; cat' > /tmp/r.sh; chmod +x /tmp/r.sh; sh /tmp/r.sh < /tmp/i.txt
+OUT 783d610a620a630a
+SCRIPT /tmp/r.sh < /tmp/i.txt
+OUT 783d610a620a630a
+SCRIPT cat /tmp/i.txt | sh -c 'read x; echo "$x"; wc -l | tr -d " "'
+OUT 610a320a
+SCRIPT cat /tmp/i.txt | sh -c 'cat'
+OUT 610a620a630a
+SCRIPT { read a; sh /tmp/r.sh; echo "a=$a"; } < /tmp/i.txt
+OUT 783d620a630a613d610a
+SCRIPT echo 'echo hi; cat' | sh
+OUT 68690a
+SCRIPT printf '1\n2\n' | while read n; do sh -c 'echo in $0' $n; done
+OUT 696e20310a696e20320a
+SCRIPT bash /tmp/r.sh <<< "one"
+OUT 783d6f6e650a
+SCRIPT { sh -c 'read q; echo $q'; read z; echo "z=$z"; } < /tmp/i.txt
+OUT 610a7a3d620a
+SCRIPT echo $((2147483647+1)) $((1234567890123*2)) $((9223372036854775807-1))
+OUT 32313437343833363438203234363931333537383032343620393232333337323033363835343737353830360a
+SCRIPT test 12345678901 -gt 12345678900 && echo gt; [ 12345678901 -eq 12345678900 ] || echo ne
+OUT 67740a6e650a
+SCRIPT echo $((12345678901 / 7)) $((12345678901 % 7)) $((2**40))
+OUT 31373633363638343134203320313039393531313632373737360a
+SCRIPT printf '%d %05d %x\n' 12345678901 42 4294967296
+OUT 3132333435363738393031203030303432203130303030303030300a
+SCRIPT printf '12345678902\n12345678901\n' | sort -n
+OUT 31323334353637383930310a31323334353637383930320a
+SCRIPT echo $((0x7fffffffff)) $((-12345678901 / 10))
+OUT 353439373535383133383837202d313233343536373839300a
+SCRIPT echo 'echo $0 $1' > /tmp/z.sh; sh /tmp/z.sh A; bash -c 'echo $0'; bash -c 'echo $0 $1' me you
+OUT 2f746d702f7a2e736820410a626173680a6d6520796f750a
+SCRIPT printf '%x %X %o %08x|%5x|%-5x|\n' 255 255 8 3735928559 15 15
+OUT 66662046462031302064656164626565667c20202020667c66202020207c0a
+SCRIPT echo $((9223372036854775807+1)) $((0xFF + 1)) $((1<2))
+OUT 2d393232333337323033363835343737353830382032353620310a
+SCRIPT { head -n 1; cat; } < /tmp/i.txt | wc -l | tr -d ' '
+OUT 330a
+SCRIPT while read a; do grep -c b /tmp/i.txt; done < /tmp/i.txt
+OUT 310a310a310a
+SCRIPT printf '3 4\n' | { read a b; echo $((a*b)); }
+OUT 31320a
+SCRIPT cat /tmp/i.txt - < /tmp/i.txt | wc -l | tr -d ' '
+OUT 360a

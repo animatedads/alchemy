@@ -1,0 +1,24 @@
+PC: mkdir -p site/css; echo "<h1>shop</h1>" > site/index.html; echo "h1 {}" > site/css/a.css; printf '#!/bin/sh\necho ran on $(hostname)\n' > run.sh; chmod 775 run.sh
+PC: scp run.sh WEB:; echo $?
+PC: ssh WEB "ls -l run.sh; ./run.sh"
+PC: scp -r site user@WEB:/tmp/www; ssh WEB "find /tmp/www -type f"
+PC: scp -r site WEB:; ssh WEB "cat site/css/a.css"
+PC: scp site WEB:; echo $?
+PC: scp nofile WEB:; echo $?
+PC: scp run.sh WEB:nodir/run.sh; echo $?
+PC: scp WEB:/etc/hosts web.hosts; diff /etc/hosts web.hosts; echo $?
+PC: scp WEB:nofile .; echo $?
+PC: scp run.sh site/index.html user@STUDIO:; ssh user@STUDIO "ls; pwd"
+STUDIO: echo from the Mac > m.txt; scp m.txt user@LEDGER:; ssh user@LEDGER "cat m.txt"
+LEDGER: scp admin@pc:run.sh .; ls -l run.sh | cut -c1-10
+PC: scp run.sh bob@WEB:; echo $?
+PC: scp run.sh NOBODY:; echo $?
+PC: scp run.sh OFFICE:; echo $?
+PC: scp "WEB:*.sh" .; echo $?
+PC: scp WEB:run.sh STUDIO:; echo $?
+PC: echo local > mine; scp mine PC:copy; cat copy; pwd
+cut WEB
+PC: scp run.sh WEB:; echo $?
+mend WEB
+PC: scp -q run.sh WEB:again.sh; ssh WEB "cmp run.sh again.sh; echo same \$?"
+quit
