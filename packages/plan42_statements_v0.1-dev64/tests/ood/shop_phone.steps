@@ -1,0 +1,104 @@
+# The owner: a wrong password, a product gets more stock, an order is paid and sent
+viewport 412 800
+wait .ood-dlg >> text=Log on
+shot p42_phone_1_logon
+fill .ood-dlg input >> nth=0 => boss
+fill .ood-dlg input >> nth=1 => wrong
+click .ood-dlg button >> text=Log on
+wait .ood-dlg >> text=The name or the password is not right
+fill .ood-dlg input >> nth=1 => boss password 1
+click .ood-dlg button >> text=Log on
+wait .ood-dlg >> text=3 products
+shot p42_phone_2_products
+click .ood-dlg button >> text=Open
+wait .ood-dlg >> text=Touch a row first
+click .ood-lv tbody tr >> text=Lavender candle
+click .ood-dlg button >> text=Open
+wait .ood-title >> text=Lavender candle
+shot p42_phone_3_product
+click .ood-dlg:has(.ood-title:has-text("Lavender candle")) button >> text=Restock
+wait .ood-title >> text=Restock Lavender candle
+fill .ood-dlg:has(.ood-title:has-text("Restock Lavender candle")) input => 500
+click .ood-dlg:has(.ood-title:has-text("Restock Lavender candle")) button >> text=OK
+wait .ood-dlg >> text=The quantity must be from 1 to 99
+shot p42_phone_4_refused
+fill .ood-dlg:has(.ood-title:has-text("Restock Lavender candle")) input => 20
+click .ood-dlg:has(.ood-title:has-text("Restock Lavender candle")) button >> text=OK
+wait .ood-dlg >> text=Done.
+expect [...document.querySelectorAll('textarea')].pop().value.includes('Stock: 25') ==> True
+click .ood-dlg:has(.ood-title:has-text("Lavender candle")) button >> text=Back
+sleep 300
+select .ood-dlg select >> nth=0 => Orders
+wait .ood-dlg >> text=2 orders
+click .ood-lv tbody tr >> text=Birthday present
+click .ood-dlg button >> text=Open
+wait .ood-title >> text=Birthday present
+expect [...document.querySelectorAll('textarea')].pop().value.includes('- Winter gift set, quantity 1') ==> True
+expect [...document.querySelectorAll('.ood-dlg button')].some(b => b.textContent == 'Send' && b.offsetParent) ==> False
+click .ood-dlg:has(.ood-title:has-text("Birthday present")) button >> text=Pay
+wait .ood-dlg >> text=Done.
+expect [...document.querySelectorAll('.ood-dlg button')].some(b => b.textContent == 'Pay' && b.offsetParent) ==> False
+shot p42_phone_5_order
+click .ood-dlg:has(.ood-title:has-text("Birthday present")) button >> text=Send
+sleep 400
+click .ood-dlg:has(.ood-title:has-text("Birthday present")) button >> text=Back
+sleep 300
+click .ood-dlg button >> text=Log off
+# A customer: only her own, and what was typed stays after a refusal
+wait .ood-title >> text=log on
+fill .ood-dlg input >> nth=0 => Ann@x.org
+fill .ood-dlg input >> nth=1 => ann password 1
+click .ood-dlg button >> text=Log on
+wait .ood-dlg >> text=ann@x.org (customer)
+expect [...document.querySelector('.ood-dlg select').options].map(o => o.text).join() ==> Products,Orders,Order products
+expect document.querySelectorAll('.ood-lv tbody tr').length ==> 1
+select .ood-dlg select >> nth=0 => Orders
+wait .ood-dlg >> text=1 order
+click .ood-dlg button >> text=Add an order
+wait .ood-title >> text=Add an order
+fill .ood-dlg:has(.ood-title:has-text("Add an order")) textarea, .ood-dlg:has(.ood-title:has-text("Add an order")) input => For my sister
+shot p42_phone_6_add
+click .ood-dlg:has(.ood-title:has-text("Add an order")) button >> text=OK
+wait .ood-dlg >> text=2 orders
+click .ood-lv tbody tr >> text=For my sister
+click .ood-dlg button >> text=Open
+wait .ood-title >> text=For my sister
+expect [...document.querySelectorAll('.ood-dlg button')].some(b => b.textContent == 'Pay' && b.offsetParent) ==> False
+click .ood-dlg button >> text=Add a product
+wait .ood-title >> text=Add a product
+shot p42_phone_7_part
+click .ood-dlg:has(.ood-title:has-text("Add a product")) button >> text=OK
+wait .ood-dlg >> text=Choose a product
+select .ood-dlg:has(.ood-title:has-text("Add a product")) select >> nth=1 => Oat and honey soap
+fill .ood-dlg:has(.ood-title:has-text("Add a product")) input => 9
+click .ood-dlg:has(.ood-title:has-text("Add a product")) button >> text=OK
+wait .ood-dlg >> text=not enough stock: 5 left
+expect document.querySelector('.ood-dlg:last-of-type input').value ==> 9
+fill .ood-dlg:has(.ood-title:has-text("Add a product")) input => 2
+click .ood-dlg:has(.ood-title:has-text("Add a product")) button >> text=OK
+sleep 600
+expect [...document.querySelectorAll('textarea')].pop().value.includes('- Oat and honey soap, quantity 2, price 4.25') ==> True
+shot p42_phone_8_mine
+click .ood-dlg:has(.ood-title:has-text("For my sister")) button >> text=Back
+sleep 300
+click .ood-dlg button >> text=Log off
+# Somebody new
+wait .ood-title >> text=log on
+click .ood-dlg button >> text=I am new
+wait .ood-title >> text=Make an account
+fill .ood-dlg:has(.ood-title:has-text("Make an account")) input >> nth=0 => Cat Cole
+fill .ood-dlg:has(.ood-title:has-text("Make an account")) input >> nth=1 => cat@x.org
+fill .ood-dlg:has(.ood-title:has-text("Make an account")) input >> nth=2 => short
+click .ood-dlg:has(.ood-title:has-text("Make an account")) button >> text=OK
+wait .ood-dlg >> text=A password has from 12 to 200 letters
+shot p42_phone_9_new
+fill .ood-dlg:has(.ood-title:has-text("Make an account")) input >> nth=2 => cat password 1
+click .ood-dlg:has(.ood-title:has-text("Make an account")) button >> text=OK
+wait .ood-dlg >> text=The account is made
+fill .ood-dlg input >> nth=0 => cat@x.org
+fill .ood-dlg input >> nth=1 => cat password 1
+click .ood-dlg button >> text=Log on
+wait .ood-dlg >> text=cat@x.org (customer)
+select .ood-dlg select >> nth=0 => Orders
+wait .ood-dlg >> text=0 orders
+click .ood-x
