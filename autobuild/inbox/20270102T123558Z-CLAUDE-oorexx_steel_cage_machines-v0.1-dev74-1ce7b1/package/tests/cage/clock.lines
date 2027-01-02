@@ -1,0 +1,40 @@
+WEB: date; uptime; echo one > a; ls -l a; date +%F; crontab -l
+MAC: date; date +%H:%M; date -v-1d; echo one > a; ls -l a
+AIX: date
+OFFICE: Get-Date -Format 'yyyy-MM-dd HH:mm'
+wait 10 minutes
+WEB: date; uptime; uptime -p; uptime -s; echo two > b; ls -lt; stat -c '%y %Y %n' a b; find . -type f -mmin -5; find . -type f -newer a; [ b -nt a ] && echo newer; touch -d '2 days ago' a; ls -l a; date -r a; cp -u a b; cat b; diff -u a b
+WEB: echo '60 3 * * *' | crontab -; printf '*/5 * * * * date >> /home/admin/log; echo hi\n7 * * * * nosuch\n' | crontab -; crontab -l; crontab -e
+WEB: printf '#!/bin/sh\ndate +%%H:%%M >> /home/admin/night\necho done\n' | sudo tee /etc/cron.daily/night > /dev/null; sudo cp /etc/cron.daily/night /etc/cron.daily/other.sh; sudo chmod +x /etc/cron.daily/*; run-parts --test /etc/cron.daily; sudo run-parts --report /etc/cron.daily; echo '* * * * * root date > /var/minute' | sudo tee /etc/cron.d/minute > /dev/null
+wait 12 minutes
+WEB: cat log /var/minute; sudo journalctl -u cron -S '5 minutes ago'; ls -l night /var/minute; sudo rm /etc/cron.d/minute
+WEB: crontab -r; crontab -l; printf '[Unit]\nDescription=Backup\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/backup\n' | sudo tee /etc/systemd/system/backup.service > /dev/null; printf '[Unit]\nDescription=Nightly backup\n[Timer]\nOnCalendar=*-*-* 03:00\nPersistent=true\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/backup.timer > /dev/null; printf '#!/bin/sh\necho backup at $(date +%%F_%%T)\ncp /etc/hosts /var/backup-$(date +%%d)\n' | sudo tee /usr/local/bin/backup > /dev/null; sudo chmod +x /usr/local/bin/backup; sudo systemctl enable --now backup.timer; systemctl list-timers; systemctl status backup.timer
+WEB: printf '[Timer]\nOnBootSec=2min\nOnUnitActiveSec=10min\n' | sudo tee /etc/systemd/system/ten.timer > /dev/null; printf '[Service]\nExecStart=/bin/date\n' | sudo tee /etc/systemd/system/ten.service > /dev/null; sudo systemctl start ten.timer; printf '[Timer]\nOnCalendar=99:00\n' | sudo tee /etc/systemd/system/no.timer > /dev/null; sudo systemctl start no.timer; sudo journalctl -u no.timer
+wait 25 minutes
+WEB: sudo journalctl -u ten; systemctl list-timers; sudo systemctl stop ten.timer; systemctl list-timers --all; systemctl is-active ten.timer
+wait until 03:00
+WEB: systemctl status backup.timer; systemctl status backup.service; sudo journalctl -u backup; ls /var; systemctl list-timers
+power off WEB
+wait 30 hours
+power on WEB
+WEB: date; uptime; sudo journalctl -u backup -b; ls /var; cat night; ps -ef
+WEB: printf '[Service]\nExecStart=/bin/false\nRestart=on-failure\nRestartSec=5\n' | sudo tee /etc/systemd/system/bad.service > /dev/null; sudo systemctl start bad; systemctl is-active bad; echo '@reboot date > /home/admin/booted' | crontab -
+wait 12 seconds
+WEB: systemctl status bad; sudo journalctl -u bad -n 4; systemctl show -p NRestarts bad; sudo systemctl stop bad; systemctl is-active bad
+power off WEB
+wait 1 hour
+power on WEB
+WEB: cat booted; sudo systemctl stop cron; echo '* * * * * echo x >> minute' | crontab -
+wait 5 minutes
+WEB: ls minute; sudo systemctl start cron; systemctl status cron
+wait 3 minutes
+WEB: cat minute; ps aux; sudo apt-get install -y nginx > /dev/null; curl -sI http://localhost/; sudo tail -1 /var/log/nginx/access.log
+WEB: python3 -m http.server 8080 > web.log 2>&1 &
+OFFICE: curl.exe -sI http://WEB:8080/minute
+WEB: cat web.log; cat /etc/crontab
+MAC: date; ls -l a; crontab -l
+OFFICE: Get-Date -Format 'yyyy-MM-dd HH:mm'
+WEB: crontab -r
+wait until 2027-02-01 03:00
+WEB: wc -l minute; ls -l a minute; ls /var; date
+quit
