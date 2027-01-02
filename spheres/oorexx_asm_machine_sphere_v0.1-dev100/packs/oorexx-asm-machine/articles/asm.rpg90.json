@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "asm.rpg90",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev100",
+ "title": "ILE RPG: arrays of data structures and varying subfields",
+ "section": "architecture",
+ "summary": "Since 0.1-dev90. Code: Claude (Sonnet 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "DS(I).SUB and %ELEM for a QUALIFIED structure with DIM; a subfield with VARYING.",
+  "Each subfield is held as an array of its own; IBM i's recorded output of OpenRPG is the judge: 122 the same, 0 differ."
+ ],
+ "procedure": [
+  "Using such a structure whole (DSPLY, CLEAR, %SIZE, as a parameter) is refused: it is not one piece of storage here.",
+  "Refused too: an array or a structure inside an element, and DIM(*VAR) or DIM(*AUTO)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/src/IbmRpg.cls",
+   "sha256": "55d3a90f6b57a23c84bef0331cb9a06a88beac1d7bc8358708faf2b5c08162e3",
+   "claim": "dsIndex"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev100/tests/test_rpg_dev90.rex",
+   "sha256": "5e1d9dc28c30f07308cd939fce92c56ba7d34de9bee0ada87b718b9981f8c06d",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
