@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "nosqlserver.select-and-where",
+ "sphere": "nosqlserver",
+ "version": "0.11",
+ "title": "SELECT items, INSERT from SELECT, and what WHERE can compare (dev7 to dev17)",
+ "section": "v094",
+ "summary": "What a SELECT list and a WHERE take since v0.94. Older grammar (joins, set operators, windows, CTEs) is in nosqlserver.sql-and-planner and in the README of the package.",
+ "authority": "read from the package and run offline (architecture Tom Dyer; this article Claude (Fable 5.2), amended by Claude (Opus 5.6) on 2027-01-01)",
+ "invariants": [
+  "Any expression is an item of SELECT, without AS: SELECT NAME || WIDE, SELECT N + 1, SELECT CONCAT(A, B). Before dev15 this said 'Invalid projection'.",
+  "An item may be named without AS (SELECT NAME SHORT). An AS inside parentheses is not the name of the item: CAST(N AS VARCHAR) || '!' AS T.",
+  "INSERT INTO t [(columns)] SELECT ... works (dev15), with * for one table, expressions, WHERE and DISTINCT. No row is taken when one is refused.",
+  "WHERE A = B with two columns of one table works from dev16. Before, it failed in every version with 'TABLEDEFINITION does not understand message RESOLVE'.",
+  "TRIM, LTRIM, RTRIM, CONCAT, LEFT, RIGHT, LENGTH work in WHERE from dev16.",
+  "IN and NOT IN have three-valued logic (dev8): no match and a NULL in the list or the operand is UNKNOWN; NOT UNKNOWN is UNKNOWN; a row passes only on TRUE. An empty subquery: IN is FALSE, NOT IN is TRUE.",
+  "A keyword inside quotes is data (dev7), and blanks inside a quoted text are kept (dev6).",
+  "From dev19 a value in a predicate may be a sum, a difference, a product or a quotient, with parentheses: WHERE Qty * Price > 100, WHERE (A + 1) * 2 > 5, also in ON, HAVING, BETWEEN and IN lists and over a join. Before, it said 'Unsupported predicate operator'. No index is used for such a comparison.",
+  "From dev19: NoSQLServerSQL~caselessTexts (also on the Db2 personality). While it is .true, a text column that CREATE TABLE makes is caseless (caseless: true in table.yaml): a and A are the same in =, <>, <, >, IN, LIKE and joins of the file engine. Off unless someone sets it; the SQL Server front (mssqlshim) sets it. PRIMARY KEY, UNIQUE, ORDER BY, DISTINCT and GROUP BY still go by the characters.",
+  "Still refused: a correlated scalar subquery in some places. It is named in the message.",
+  "Since dev20 an expression gives the same in SELECT, in SET and in WHERE. Until dev19 SELECT and SET went wrong with two or more operators: 10 - C - 1 was 10 - (C - 1).",
+  "Since dev21 HAVING takes a column of GROUP BY, alone or beside aggregates, and SUM(C) + ID gives the sum. Until dev20 the first gave no row and the second NULL."
+ ],
+ "procedure": [
+  "rexx tests/v094_db2_columns.rex <folder>   (96 checks)",
+  "rexx tests/v094_where_arithmetic.rex <folder>   (57 checks)",
+  "rexx tests/v094_not_in_3vl.rex <file.sqlite>",
+  "rexx tests/v094_arithmetic_order.rex <folder>   (935 checks; 349 of them fail on dev19)",
+  "rexx tests/v094_grouped_columns.rex <folder>   (114 checks; 88 of them fail on dev20)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev19/README.md",
+   "claim": "The sections of v0.94-dev1 to v0.94-dev18."
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev20/README.md",
+   "claim": "The section of v0.94-dev20."
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev21/README.md",
+   "claim": "The section of v0.94-dev21."
+  }
+ ]
+}
