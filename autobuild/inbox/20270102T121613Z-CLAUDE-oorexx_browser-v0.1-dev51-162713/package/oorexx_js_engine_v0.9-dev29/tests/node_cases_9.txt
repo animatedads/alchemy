@@ -1,0 +1,87 @@
+push 3 get push,get length,set 2=3,set length=3 [1,2,3]
+pop 3 get pop,get length,get 2,del 2,set length=2 [1,2]
+splice [1] get splice,get length,get constructor,get 0,get 1,set 2=2,set 0=a,set 1=b,set length=3 ["a","b",2]
+shift "a" get shift,get length,get 0,get 1,set 0=b,get 2,set 1=2,del 2,set length=2 ["b",2]
+unshift 3 get unshift,get length,get 1,set 2=2,get 0,set 1=b,set 0=0,set length=3 [0,"b",2]
+sort 3 get sort,get length,get 0,get 1,get 2,set 0=0,set 1=2,set 2=b,get length [0,2,"b"]
+reverse 3 get reverse,get length,get 0,get 2,set 0=b,set 2=0,get length ["b",2,0]
+idx 2 get indexOf,get length,get 0,get 1,get 2 ["b",2,0]
+map ["b",2,0] get map,get length,get constructor,get 0,get 1,get 2 ["b",2,0]
+join "b,2,0" get join,get length,get 0,get 1,get 2 ["b",2,0]
+len 1 set length=1 ["b"]
+fill 1 get fill,get length,set 0=9,get length [9]
+spread [9] get Symbol(Symbol.iterator),get length,get 0,get length [9]
+ent [["0",9]] get 0 [9]
+inc true get includes,get length,get 0 [9]
+forof [9] get Symbol(Symbol.iterator),get length,get 0,get length [9]
+push2 3 get length,set 1=4,set 2=5,set length=3 [9,4,5]
+concat 4 get concat,get constructor,get Symbol(Symbol.isConcatSpreadable),get length,get 0,get 1,get 2 [9,4,5]
+slice [4,5] get slice,get length,get constructor,get 1,get 2 [9,4,5]
+[1,2,3]
+[1]
+[1,5] 3 [1,5,6]
+[1,2]
+[] [1,2,3] 3
+[2,3] [1] 1
+[3] [1,2] 2
+[2] [1,"x","y",3] 4
+[] [1,2,3,"x"] 4
+[] [9,1,2,3] 4
+[1,null] [3] 1
+[] [1] 1
+[1,2,3] [] 0
+[] [1,2,3] 3
+[1,2,3] [] 0
+[1] [2,3] 2
+[2] [1,3] 2
+["b"] {"0":"a","1":"c","length":2}
+"a" {"0":"c","length":1}
+{"0":1,"1":2,"2":"c","length":3}
+{"0":"c","1":2,"2":1,"length":3}
+{"0":1,"1":2,"2":"c","length":3}
+TypeError
+true 2 splice
+-2,-1,-1,-10000,-0,-0,3,1,-10000,-2,0
+-10 -1 -0 -1
+bind true
+proxy true
+native true
+static object
+static5 object
+symInst true
+u8 true function TypedArray
+abort functionobject
+genF false
+own BYTES_PER_ELEMENT,constructor | BYTES_PER_ELEMENT,length,name,prototype
+tag [object Uint8Array]
+getter Int16Array undefined
+inst true
+call !TypeError: Abstract class TypedArray not directly constructable
+same true
+len 3
+from true
+f2 2,4 3,4
+class 3 truetruefalse
+buf hi322
+iter true
+with1 5,2,5
+with2 5
+with3 true
+with4 7
+af anonymous true [object AsyncFunction] true
+gf 3,4 [object GeneratorFunction]
+agf [object AsyncGeneratorFunction]
+date a NaN
+date x y NaN
+date b 1 978307200000
+date 2020-01-02 1577923200000
+date Jan 2 2020 10:00 GMT 1577959200000
+date Thu, 02 Jan 2020 10:00:00 GMT 1577959200000
+date 2020-01-02T03:04:05Z 1577934245000
+date  NaN
+concat1 [1,2,3]
+concat2 [0,1,2,3]
+concat3 2object1
+neg 0,true,true,-1,0
+nolen {"0":"q","length":1}00
+long 0,1,2,3,4,2995,2996,2997,2998,2999
