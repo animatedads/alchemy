@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "plan42.statements-rules",
+ "version": "0.79",
+ "sphere": "plan42",
+ "title": "Plan42 statements: the same facts as business rules for the estate's rules engine",
+ "authority": "Architecture: Tom Dyer. Code of plan42_statements: Claude (Fable 5.2). The rule engine oorexx_business_rules: ChatGPT. The declaration form and RulesDecide of oorexx_cornerman_rules: Claude (Opus 5.6). The Intention Service: ChatGPT. Earlier Plan42 core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Fable 5.2), plan42-harvest chat, 30 Dec 2026",
+ "summary": "Tom Dyer, 30 Dec 2026: different emitters could be extraordinarily helpful in dealing with business rules; we already have a lot of the necessary supporting code. Language 'rules' of bin/plan42.rex writes one decision endpoint for each action of each class, as a declaration for oorexx_cornerman_rules 0.1-dev27 over oorexx_business_rules 0.1-dev13. A rule said once in a sentence is then the same rule in Python, ooRexx, RPG III and in an endpoint that a web page or an agent can ask.",
+ "how_to_run": [
+  "rexx bin/plan42.rex examples/full.p42 OUT rules run   (REXX_PATH must reach RulesDecide.cls and what it needs)",
+  "rexx <oorexx_cornerman_rules>/bin/rules.rex check OUT/rules/bank_account_transfer.json",
+  "rexx <oorexx_cornerman_rules>/bin/rules.rex decide OUT/rules/bank_account_transfer.json facts.json"
+ ],
+ "what_is_written": {
+  "fields": "each value the action reads, with min and max from the statements",
+  "outputs": "permitted (PERMITTED or REFUSED, SEVEREST), because (COLLECT), new_X for each value changed",
+  "derived": "fee from a table of fees; due from 'before the date'",
+  "rules": "one FEEL rule for each rule of the statements, and one more that gives its words as the reason",
+  "otherwise": "permitted PERMITTED, because 'no rule refused'"
+ },
+ "decided": [
+  "The limits of a given value are on its field; the engine refuses a request outside them itself, so there is no rule for them. The engine's own check showed that such a rule never speaks.",
+  "A decision endpoint decides; it does not change another thing. A fee paid to a named thing is left out and the report says so.",
+  "The cases given to the rules engine are the ones the statements engine got by running the facts: what the thing held before, what was given, what happened, what it held after."
+ ],
+ "measured": {
+  "full_three_accounts": "9 endpoints, 45 cases, 69 checks: the rules engine and the facts agree on every answer and every new value",
+  "engine_check": "bin/rules.rex check says COMPATIBLE for all 9 declarations; it also lists gaps, which have not been gone through",
+  "package_test": "4 examples decided by the rules engine in tests/test_statements.rex"
+ },
+ "not_done": [
+  "The engine's FEEL profile has no rounding: a fee is not rounded in the declaration; the test allows 0.006.",
+  "An action on two things. Worked-out values. Publishing the declarations to a running Cornerman.",
+  "Going through the gaps the engine's check lists."
+ ],
+ "invariants": [
+  "The declaration is derived; the statements are the source.",
+  "Nothing in oorexx_business_rules or oorexx_cornerman_rules is changed."
+ ],
+ "related": [
+  "plan42.statements-dev1",
+  "plan42.statements-shapes",
+  "plan42.statements-clarify"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/src/Plan42EmitRules.cls",
+   "sha256": "24b8838b57445d58e6f42c58106a1e8417b760be377d62f3141e0d8b55ba205e"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/examples/full.p42",
+   "sha256": "997d552190cdc70ec41e9872a3fb469c7567029fd518f3d8e2f139b2db696954"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/tests/test_statements.rex",
+   "sha256": "57758c297e386b55282d13dfef1697c54a4d9f304f54eb54f9ac946244ebd084"
+  },
+  {
+   "artifact": "packages/plan42_statements_v0.1-dev6/docs/STATEMENTS.md",
+   "sha256": "9af14d38181cf35340527bc74bc2c2342e87da061223cca6a9f93477c3024580"
+  }
+ ]
+}
