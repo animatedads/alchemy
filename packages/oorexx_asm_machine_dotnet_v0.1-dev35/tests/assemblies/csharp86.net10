@@ -1,0 +1,29 @@
+row 01/01/0001 00:00:00 +00:00|True|7|09/07/2026 15:04:05 +02:00|True|00:05:00
+pair 2026 2027
+type System.DateTimeOffset|DateTimeOffset|True|TrueTrueFalse|2026|0
+cast InvalidCastException Unable to cast object of type 'System.DateTimeOffset' to type 'System.DateTime'.
+cmp ArgumentException Object must be of type DateTimeOffset.
+sort 07 12,07 15,09 15
+min 09/07/2026 15:04:05 +02:00True15
+sorta 7
+holes 09/07/2026 15:04:05 +02:00|2026-09-07T15:04:05.0000000+02:00|07 Sep|    09/07/2026 15:04:05 +02:00|02:00|1:6:00:00|  1.06:00:00|202607/09/2026 15:04:05 +02:00|07/09/202609/07/2026 15:04:05 +02:00x09/07/2026 15:04:05 +02:00
+bad FormatException Input string was not in a correct format.
+bad2 FormatException Input string was not in a correct format.
+bad3 FormatException Cannot find a matching quote character for the character '''.
+try TrueTrueTrueFalse01/01/0001 00:00:00 +00:00FalseTrue09/07/2026 00:00:00 +03:00True01/01/2026 00:00:00 +00:00
+p1 09/07/2026 13:04:05 +00:00
+p2 FormatException String '7/9/2026' was not recognized as a valid DateTime.
+p3 FormatException Input string was not in a correct format.
+p4 FormatException The string 'x y' was not recognized as a valid DateTime. There is an unknown word starting at index '0'.
+p5 ArgumentNullException Value cannot be null. (Parameter 'input')
+p6 ArgumentNullException Value cannot be null. (Parameter 'format')
+p7 FormatException The UTC representation of the date '0001-01-01T00:00:00+05:00' falls outside the year range 1-9999.
+arith 1.00:00:00|16|639243902450015000|14:59:08|00|120
+over ArgumentOutOfRangeException The added or subtracted value results in an un-representable DateTime. (Parameter 'value')
+over2 ArgumentOutOfRangeException The added or subtracted value results in an un-representable DateTime. (Parameter 't')
+ctor ArgumentException The UTC Offset of the local dateTime parameter does not match the offset argument. (Parameter 'offset')
+ctor2 ArgumentOutOfRangeException Ticks must be between DateTime.MinValue.Ticks and DateTime.MaxValue.Ticks. (Parameter 'ticks')
+ctor3 ArgumentOutOfRangeException Hour, Minute, and Second parameters describe an un-representable DateTime.
+unixms 2023-11-14T22:13:20.1230000+00:001788786245007 -1
+unix bad ArgumentOutOfRangeException Valid values are between -62135596800000 and 253402300799999, inclusive. (Parameter 'milliseconds')
+Actual value was -9223372036854775808.

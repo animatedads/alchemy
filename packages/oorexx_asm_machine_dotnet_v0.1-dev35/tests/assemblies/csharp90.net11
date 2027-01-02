@@ -1,0 +1,196 @@
+ode Cannot access a disposed object.
+Object name: 'X'.|Cannot access a disposed object.|m
+Object name: 'X'.|X||m|q
+plain Object synchronization method was called from an unsynchronized block of code.|Thread was in an invalid state for the operation being executed.|Adding the specified count to the semaphore would cause it to exceed its maximum count.|The operation has timed out.|z|q
+agg 0|m||m (1)|One or more errors occurred. (a) (b)
+agg null ArgumentNullException: Value cannot be null. (Parameter 'innerExceptions')
+agg null2 ArgumentException: An element of innerExceptions was null.
+agg null3 ArgumentNullException: Value cannot be null. (Parameter 'innerException')
+agg null4 ArgumentNullException: Value cannot be null. (Parameter 'innerExceptions')
+agg text System.AggregateException: m (1) (One or more errors occurred. (2))
+ ---> System.FormatException: 1
+   --- End of inner exception stack trace ---
+ ---> (Inner Exception #1) System.AggregateException: One or more errors occurred. (2)
+ ---> System.Exception: 2
+   --- End of inner exception stack trace ---<---
+
+agg base 1|AggregateException
+agg ro NotSupportedException: Collection is read-only.
+agg handle ArgumentNullException: Value cannot be null. (Parameter 'predicate')
+delay token Canceled
+delay 0 RanToCompletion
+delay neg ArgumentOutOfRangeException: The value needs to be either -1 (signifying an infinite timeout), 0 or a positive integer. (Parameter 'millisecondsDelay')
+delay span ArgumentOutOfRangeException: The value needs to translate in milliseconds to -1 (signifying an infinite timeout), 0, or a positive integer less than or equal to the maximum allowed timer duration. (Parameter 'delay')
+wait neg ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'millisecondsTimeout')
+wait span ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'timeout')
+wait token OperationCanceledException: The operation was canceled.
+wait done token 0
+wait later token OperationCanceledException: The operation was canceled.
+result fail AggregateException: One or more errors occurred. (q) FormatException: q
+waitall null ArgumentNullException: Value cannot be null. (Parameter 'tasks')
+waitall null2 ArgumentException: The tasks array included at least one null element. (Parameter 'tasks')
+waitall cancel AggregateException: One or more errors occurred. (A task was canceled.) (x) TaskCanceledException: A task was canceled.
+waitall 0 False
+waitall token OperationCanceledException: The operation was canceled.
+waitany 0 -1
+waitany null ArgumentException: The tasks array included at least one null element. (Parameter 'tasks')
+waitany late -1
+waitany fail 0
+any null ArgumentNullException: Value cannot be null. (Parameter 'tasks')
+any null2 ArgumentNullException: Value cannot be null. (Parameter 'task2')
+any null3 ArgumentException: The tasks argument included a null value. (Parameter 'tasks')
+any none ArgumentException: The tasks argument contains no tasks. (Parameter 'tasks')
+any T 2
+all T fail AggregateException: One or more errors occurred. (a) (b) FormatException: a
+all fail AggregateException: One or more errors occurred. (b) (a) FormatException: b
+all cancel Canceled
+all both 1
+all list 1,2
+all T null ArgumentException: The tasks argument included a null value. (Parameter 'tasks')
+fromex null ArgumentNullException: Value cannot be null. (Parameter 'exception')
+fromcan ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'cancellationToken')
+fromcan ex True
+run null f ArgumentNullException: Value cannot be null. (Parameter 'function')
+run null t ArgumentNullException: Value cannot be null. (Parameter 'function')
+run ret null AggregateException: One or more errors occurred. (A task was canceled.) TaskCanceledException: A task was canceled.
+run token Canceled
+run token2 Faulted
+run token3 TaskCanceledExceptionA task was canceled.Canceled
+run agg AggregateException: One or more errors occurred. (One or more errors occurred. (in)) AggregateException: One or more errors occurred. (in) FormatException: in
+run agg2 AggregateException: One or more errors occurred. (in) FormatException: in
+new CreatedFalseNone5
+new null ArgumentNullException: Value cannot be null. (Parameter 'action')
+new null f ArgumentNullException: Value cannot be null. (Parameter 'action')
+start 2 InvalidOperationException: Start may not be called on a task that was already started.
+start prom InvalidOperationException: Start may not be called on a promise-style task.
+start done InvalidOperationException: Start may not be called on a task that has completed.
+sync 5RanToCompletion
+sync prom InvalidOperationException: RunSynchronously may not be called on a task not bound to a delegate, such as the task returned from an asynchronous method.
+sync done InvalidOperationException: RunSynchronously may not be called on a task that has already completed.
+dispose InvalidOperationException: A task may only be disposed if it is in a completion state (RanToCompletion, Faulted or Canceled).
+dispose ok 3
+cont null ArgumentNullException: Value cannot be null. (Parameter 'continuationAction')
+cont null f ArgumentNullException: Value cannot be null. (Parameter 'continuationFunction')
+cont none ArgumentOutOfRangeException: The specified TaskContinuationOptions excluded all continuation kinds. (Parameter 'continuationOptions')
+cont state 7
+cont token Canceled
+cont sync cm
+await sync wm
+cont fail AggregateException: One or more errors occurred. (c) FormatException: c
+unwrap null ArgumentNullException: Value cannot be null. (Parameter 'task')
+tcs null ArgumentNullException: Value cannot be null. (Parameter 'exception')
+tcs none ArgumentException: The exceptions collection was empty. (Parameter 'exceptions')
+tcs nul ArgumentException: The exceptions collection included at least one null element. (Parameter 'exceptions')
+tcs two One or more errors occurred. (1) (2)
+tcs ct AggregateException: One or more errors occurred. (A task was canceled.) TaskCanceledException: A task was canceled.
+tcs state st
+cts neg ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'millisecondsDelay')
+cts span ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'delay')
+cts after ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'millisecondsDelay')
+cts 0 True
+reg null ArgumentNullException: Value cannot be null. (Parameter 'callback')
+reg gone x
+throw OperationCanceledException: The operation was canceled.
+cancel first Exception: 2
+linked none ArgumentException: No tokens were supplied.
+linked null ArgumentNullException: Value cannot be null. (Parameter 'tokens')
+reset TrueFalse
+unregister TrueFalseTrue
+token eq TrueTrueFalseTrue
+handle FalseTrue
+mon null ArgumentNullException: Value cannot be null. (Parameter 'obj')
+mon exit null ArgumentNullException: Value cannot be null. (Parameter 'obj')
+mon taken ArgumentException: Argument must be initialized to false (Parameter 'lockTaken')
+mon try TrueTrueTrueFalse
+mon try neg ArgumentOutOfRangeException: millisecondsTimeout ('-2') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+mon wait False
+mon wait no SynchronizationLockException: Object synchronization method was called from an unsynchronized block of code.
+mon pulse no SynchronizationLockException: Object synchronization method was called from an unsynchronized block of code.
+mon wait neg ArgumentOutOfRangeException: millisecondsTimeout ('-3') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -3.
+mon all 3
+mon null is ArgumentNullException: Value cannot be null. (Parameter 'obj')
+lock order ab
+try late False
+sem args ArgumentOutOfRangeException: The initialCount argument must be non-negative and less than or equal to the maximumCount. (Parameter 'initialCount')
+Actual value was 2.
+sem max ArgumentOutOfRangeException: The maximumCount argument must be a positive number. If a maximum is not required, use the constructor without a maxCount parameter. (Parameter 'maxCount')
+Actual value was 0.
+sem rel ArgumentOutOfRangeException: The releaseCount argument must be greater than zero. (Parameter 'releaseCount')
+Actual value was 0.
+sem neg ArgumentOutOfRangeException: The timeout must represent a value between -1 and Int32.MaxValue, inclusive. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+sem aneg ArgumentOutOfRangeException: The timeout must represent a value between -1 and Int32.MaxValue, inclusive. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+sem late False
+sem tok AggregateException: One or more errors occurred. (A task was canceled.) TaskCanceledException: A task was canceled.
+sem tok2 OperationCanceledException: The operation was canceled.
+sem gone Canceled
+sem disp ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Threading.SemaphoreSlim'.
+mres disp ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Threading.ManualResetEventSlim'.
+mres neg ArgumentOutOfRangeException: millisecondsTimeout ('-2') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+mre disp ObjectDisposedException: Cannot access a disposed object.
+Object name: 'Microsoft.Win32.SafeHandles.SafeWaitHandle'.
+mre neg ArgumentOutOfRangeException: millisecondsTimeout ('-2') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+waitall h False
+waitany h 1258
+waitany h0 ArgumentException: Waithandle array may not be empty. (Parameter 'waitHandles')
+waitany hn ArgumentNullException: At least one element in the specified array was null. (Parameter 'waitHandles[0]')
+waitany hnn ArgumentNullException: Value cannot be null. (Parameter 'waitHandles')
+cd neg ArgumentOutOfRangeException: initialCount ('-1') must be a non-negative value. (Parameter 'initialCount')
+Actual value was -1.
+cd sig InvalidOperationException: Invalid attempt made to decrement the event's count below zero.
+cd sig0 ArgumentOutOfRangeException: signalCount ('0') must be a non-negative and non-zero value. (Parameter 'signalCount')
+Actual value was 0.
+cd add InvalidOperationException: The event is already signaled and cannot be incremented.
+cd late False
+cd reset 422
+thr null ArgumentNullException: Value cannot be null. (Parameter 'start')
+thr join ThreadStateException: Thread has not been started.
+thr param InvalidOperationException: The thread was created with a ThreadStart delegate that does not accept a parameter.
+thr neg ArgumentOutOfRangeException: millisecondsTimeout ('-2') must be greater than or equal to '-1'. (Parameter 'millisecondsTimeout')
+Actual value was -2.
+thr me 1FalseFalseRunningNormalTrueTrue1
+thr pool TrueTrueTrueBackground
+thr long False
+thr sleeping WaitSleepJoin
+sleep span ArgumentOutOfRangeException: timeout ('-9') must be greater than or equal to '-1'. (Parameter 'timeout')
+Actual value was -9.
+timer null ArgumentNullException: Value cannot be null. (Parameter 'callback')
+timer neg ArgumentOutOfRangeException: dueTime ('-2') must be greater than or equal to '-1'. (Parameter 'dueTime')
+Actual value was -2.
+timer off 2True
+qnull ArgumentNullException: Value cannot be null. (Parameter 'callBack')
+spin False
+spin2 True
+par null ArgumentNullException: Value cannot be null. (Parameter 'body')
+par inv null ArgumentException: One of the actions was null.
+par inv fail AggregateException: One or more errors occurred. (1) (2) Exception: 1
+par deg ArgumentOutOfRangeException: MaxDegreeOfParallelism ('0') must be a non-zero value. (Parameter 'MaxDegreeOfParallelism')
+Actual value was 0.
+par gone OperationCanceledException: The operation was canceled.
+par each null ArgumentNullException: Value cannot be null. (Parameter 'source')
+par each 45
+par each fail AggregateException: One or more errors occurred. (pe) FormatException: pe
+par local 45
+lazyi null InvalidOperationException: ValueFactory returned null.
+tl null ArgumentNullException: Value cannot be null. (Parameter 'valueFactory')
+tl FalsevTruev
+vt False344True1
+vt null ArgumentNullException: Value cannot be null. (Parameter 'task')
+waitasync AggregateException: One or more errors occurred. (A task was canceled.) TaskCanceledException: A task was canceled.
+waitasync done 1
+waitasync 0 AggregateException: One or more errors occurred. (The operation has timed out.) TimeoutException: The operation has timed out.
+curid True
+sched True1
+sched ctx InvalidOperationException: The current SynchronizationContext may not be used as a TaskScheduler.
+when all later 2
+edi FormatException: d
+edi null ArgumentNullException: Value cannot be null. (Parameter 'source')
+roc 22True-11,2True
+arr roc 4
