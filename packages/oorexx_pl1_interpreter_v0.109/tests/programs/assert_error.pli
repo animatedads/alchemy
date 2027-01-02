@@ -1,0 +1,7 @@
+ /*# flavour: zos */
+ /*# expect: CONDITION ASSERTION */
+ /* no ON-unit for ASSERTION: ERROR */
+ A: PROC OPTIONS(MAIN);
+ ON ERROR PUT SKIP LIST(ONCODE(), ONTEXT());
+ ASSERT FALSE(1 = 1) TEXT('wrong');
+ END A;

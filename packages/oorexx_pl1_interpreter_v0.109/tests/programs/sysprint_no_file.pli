@@ -1,0 +1,3 @@
+/*# expect: REFUSE TYPE */
+/* PUT without FILE is PUT FILE(SYSPRINT), and SYSPRINT is a number here */
+ M: PROC OPTIONS(MAIN); DCL SYSPRINT FIXED; SYSPRINT = 1; PUT LIST('X'); END M;

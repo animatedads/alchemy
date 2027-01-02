@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# ebcdic: 1 */
+/* characters over an element of an array of bit strings, and over a member behind another bit string: refused up to v0.101 with "has 0 bytes" */
+ M: PROC OPTIONS(MAIN); DCL B(3) BIT(16) ALIGNED, P POINTER, C CHAR(2) BASED(P), 1 S UNALIGNED, 2 X BIT(8), 2 Y BIT(8), 2 Z CHAR(1), D CHAR(2) BASED(P);
+ B = '1100000111000010'B; P = ADDR(B(2)); PUT SKIP LIST(C); C = 'YZ'; PUT SKIP LIST(B(1), B(2), B(3)); B(2) = '1111000111110010'B; PUT SKIP LIST(C);
+ X = '0'B; Y = '11000011'B; Z = 'D'; P = ADDR(Y); PUT SKIP LIST(D); D = '12'; PUT SKIP LIST(X, Y, Z); END M;

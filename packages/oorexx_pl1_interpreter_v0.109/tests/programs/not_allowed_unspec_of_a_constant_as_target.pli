@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+/* UNSPEC of a constant as target: a failure of the interpreter itself up to v0.94 */
+ M: PROC OPTIONS(MAIN);
+ UNSPEC(5) = '1'B; PUT LIST(1);
+ END M;

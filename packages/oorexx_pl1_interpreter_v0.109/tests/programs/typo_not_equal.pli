@@ -1,0 +1,7 @@
+ /*# expect: REFUSE SYNTAX */
+ /*# says: PL/I writes ^= for not equal */
+ /* != is not PL/I */
+ T: PROC OPTIONS(MAIN);
+ DCL I FIXED BIN(31) INIT(1);
+ IF I != 2 THEN PUT LIST(I);
+ END T;

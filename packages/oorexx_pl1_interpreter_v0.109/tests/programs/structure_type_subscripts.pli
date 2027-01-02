@@ -1,0 +1,7 @@
+/*# expect: REFUSE SUBSCRIPT */
+/* the manual: with a typed structure x.b = 0 is invalid */
+P: PROC OPTIONS(MAIN);
+ DEFINE STRUCTURE 1 T, 2 A FIXED INIT(1), 2 Q, 3 R FIXED INIT(3);
+ DCL S TYPE T INIT(VALUE(:T:)), X(3) TYPE T;
+ X.A = 0;
+END P;
