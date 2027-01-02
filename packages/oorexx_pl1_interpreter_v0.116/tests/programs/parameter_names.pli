@@ -1,0 +1,12 @@
+/* a structure is known in the procedure by the names of the parameter's own declaration */
+ M: PROC OPTIONS(MAIN);
+ DCL 1 S, 2 A FIXED BIN(31) INIT(1), 2 B(2) CHAR(2) INIT('x','y'), 2 G, 3 H FIXED BIN(31) INIT(7); CALL P(S); PUT LIST(A, B, H); 
+ DCL 1 R(2), 2 A1 FIXED BIN(31) INIT(1,2), 2 B1 FIXED BIN(31) INIT(3,4);
+ CALL Q(R); PUT LIST(R); CALL W(7); CALL W2(8);
+ P: PROC(T); DCL 1 T, 2 C FIXED BIN(31), 2 D(2) CHAR(2), 2 X, 3 Y FIXED BIN(31), P PTR; T.C = 5; D(2) = 'yy'; Y = Y + 1; 
+   PUT LIST(T); PUT SKIP; PUT DATA(T); PUT SKIP; P = ADDR(T); DCL 1 Z BASED(P), 2 C1 FIXED BIN(31), 2 D1(2) CHAR(2); PUT LIST(C1, D1(2)); D1(1) = 'zz';
+   PUT LIST(P = ADDR(S)); END P;
+ Q: PROC(T); DCL 1 T(*), 2 C FIXED BIN(31), 2 D FIXED BIN(31); T(2).C = 9; C(1) = D(1); T.D = 0; END Q;
+ W: PROC(X); DCL X(3) FIXED BIN(31); PUT LIST(X); X = 0; END W;
+ W2: PROC(X); DCL 1 X, 2 U FIXED BIN(31), 2 V CHAR(9); PUT LIST(X); X = 0; END W2;
+ END M;

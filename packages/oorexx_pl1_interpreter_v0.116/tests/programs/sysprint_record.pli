@@ -1,0 +1,24 @@
+/*# flavour: f */
+/*# input: cards_short.in */
+ LISTER: PROC OPTIONS(MAIN);
+  /* SYSIN and SYSPRINT as RECORD files, as old listing programs have them: cards of 80 columns go in, */
+  /* and lines come out with an ASA character in front                                              */
+  DCL SYSIN FILE RECORD INPUT SEQUENTIAL ENV(F(80)),
+      SYSPRINT FILE RECORD OUTPUT ENV(F(121) CTLASA);
+  DCL CARD CHAR(80), 1 LINE, 2 CC CHAR(1) INIT('1'), 2 NO PIC'ZZ9' INIT(0), 2 * CHAR(1) INIT(' '), 2 TEXT CHAR(80), 2 * CHAR(36) INIT(' ');
+  DCL MORE BIT(1) INIT('1'B);
+  ON ENDFILE(SYSIN) MORE = '0'B;
+  TEXT = 'LISTING OF CARDS';
+  WRITE FILE(SYSPRINT) FROM(LINE);
+  CC = '0';
+  READ FILE(SYSIN) INTO(CARD);
+  DO WHILE(MORE);
+    NO = NO + 1; TEXT = CARD;
+    WRITE FILE(SYSPRINT) FROM(LINE);
+    IF NO = 2 THEN DO; CC = '+'; TEXT = '______'; WRITE FILE(SYSPRINT) FROM(LINE); END;
+    CC = ' ';
+    READ FILE(SYSIN) INTO(CARD);
+  END;
+  CC = '-'; TEXT = 'END'; WRITE FILE(SYSPRINT) FROM(LINE);
+  CLOSE FILE(SYSIN), FILE(SYSPRINT);
+ END LISTER;

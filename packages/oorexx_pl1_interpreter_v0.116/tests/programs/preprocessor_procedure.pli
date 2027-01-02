@@ -1,0 +1,40 @@
+ Q: PROCEDURE OPTIONS(MAIN);
+   %DECLARE (SQUARE, FACT, PICK, NAMEOF, COUNTUP) ENTRY;
+   %DECLARE N FIXED;
+   %N = SQUARE(5) + 1;
+   %SQUARE: PROCEDURE (X) RETURNS (FIXED);
+      DECLARE X FIXED;
+      RETURN (X * X);
+   %END;
+   %FACT: PROC (K) RETURNS (FIXED);
+      DCL K FIXED;
+      DCL (R, J) FIXED;
+      R = 1;
+      DO J = 1 TO K; R = R * J; END;
+      RETURN (R);
+   %END FACT;
+   %PICK: PROCEDURE (A, B) RETURNS (CHARACTER);
+      DECLARE (A, B) CHARACTER;
+      IF A = 'X' THEN RETURN (B);
+      ELSE RETURN ('0');
+   %END;
+   %NAMEOF: PROCEDURE (V) RETURNS (CHARACTER);
+      DECLARE V CHARACTER;
+      RETURN ('''' || V || '''');
+   %END;
+   %COUNTUP: PROCEDURE (M) RETURNS (CHARACTER);
+      DECLARE M FIXED, T CHARACTER, I FIXED;
+      T = '0';
+      I = 0;
+    AGAIN: I = I + 1;
+      T = T || '+' || I;
+      IF I < M THEN GOTO AGAIN;
+      RETURN (T);
+   %END;
+   DCL V FIXED BIN(31) INIT(7);
+   PUT SKIP LIST(N, SQUARE(12), FACT(5));       /* 26 144 120 */
+   PUT SKIP LIST(SQUARE(SQUARE(2)));            /* 16 */
+   PUT SKIP LIST(PICK(X, V+1), PICK(Y, V));     /* 8 0 */
+   PUT SKIP LIST(NAMEOF(HELLO));                /* HELLO */
+   PUT SKIP LIST(COUNTUP(4));                   /* 0+1+2+3+4 = 10 */
+ END Q;

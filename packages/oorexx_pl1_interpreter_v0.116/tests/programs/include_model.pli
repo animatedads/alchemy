@@ -1,0 +1,40 @@
+/*# include: MEM10=include_model_MEM10.inc */
+/*# include: MEM11=include_model_MEM11.inc */
+/*# include: MEM20=include_model_MEM20.inc */
+/*# include: MEM21=include_model_MEM21.inc */
+/*# include: MEM30=include_model_MEM30.inc */
+/*# include: MEM31=include_model_MEM31.inc */
+/*# include: MEM40=include_model_MEM40.inc */
+/*# include: MEM41=include_model_MEM41.inc */
+ M: PROC OPTIONS(MAIN);
+ %DCL (I1, I2, I3, I4, L01, L02, L03, L04, L09, L11, L12, L13, L14, L19, L21, L22, L23, L24, L29) FIXED;
+ %I1 = 0;
+ %I2 = 0;
+ %I3 = 0;
+ %I4 = 0;
+ PUT SKIP LIST('11');
+ %SELECT(I3);
+   %WHEN(3, 5)
+     %DO;
+       %I4 = I4 + 2;
+       %IF I4 = 0 %THEN
+         %I2 = I2 + 1;
+       %ELSE
+         PUT SKIP LIST('12');
+       PUT SKIP LIST('13 ' || I3);
+       PUT SKIP LIST('14');
+     %END;
+   %OTHERWISE
+     %DO;
+       PUT SKIP LIST('15');
+       %DO L19 = 1 TO 1;
+         %INCLUDE SYSLIB(MEM11);
+         PUT SKIP LIST('16');
+       %END;
+       %I1 = 0;
+     %END;
+ %END;
+ %INCLUDE MEM40, SYSLIB(MEM21);
+ PUT SKIP LIST('17');
+ %INCLUDE MEM41, MEM40;
+ ;END M;

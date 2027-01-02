@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE ARGUMENTS */
+ T: PROCEDURE OPTIONS(MAIN);
+ DECLARE 1 S(3), 2 A FIXED BINARY(31);
+ S.A = 1; CALL QUICKSORT(S);
+ END T;

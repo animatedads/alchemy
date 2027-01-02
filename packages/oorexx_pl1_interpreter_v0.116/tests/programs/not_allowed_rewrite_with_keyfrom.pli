@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/*# expect: REFUSE SYNTAX */
+/* REWRITE with KEYFROM: accepted without a word up to v0.93 */
+ M: PROC OPTIONS(MAIN);
+ DCL F FILE RECORD UPDATE KEYED, C CHAR(3) INIT('a'); REWRITE FILE(F) FROM(C) KEYFROM('a');
+ END M;
