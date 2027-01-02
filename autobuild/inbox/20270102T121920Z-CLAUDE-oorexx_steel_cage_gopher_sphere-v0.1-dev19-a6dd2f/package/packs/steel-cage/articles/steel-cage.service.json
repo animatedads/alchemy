@@ -1,0 +1,62 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.service",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev19",
+ "title": "Make a program a service, and test it with a power failure",
+ "summary": "Builder v0.1-dev15 on core v0.1-dev12 (Claude (Opus 5.6), 2 January 2027; Autobuild PASS, runs 20270102T091909Z-0fcf43b89213-1539217a and 20270102T084913Z-d8883cfef790-3c0c940b). The example service: a page at port 8080 of WEB was started by hand and is gone after each power failure. STEPS: 1. cage.open from = service, cage.start. 2. cage.type at WEB: pkill python3, as it holds the port. 3. Write /etc/systemd/system/stock.service with sudo tee. 4. sudo systemctl enable --now stock. 5. cage.break action off, then on, what = WEB. 6. cage.web at PCW: open = WEB:8080; the page is back. 7. cage.test, cage.keep. FILES HAVE OWNERS since machines v0.1-dev66: write outside the home with sudo tee, also in the example site. Services and owners are the work of lane steel-cage-machines (v0.1-dev68). NEIGHBOURS NOW: AlchemyOS4 v0.1-dev96, Virtual AD v0.1-dev50, Ganger v0.1-dev32, browser v0.1-dev47.",
+ "invariants": [
+  "Two networks of one customer run at one time; the refusal names the one to switch off.",
+  "Port 22 of a virtual Linux is checked with nc -zv from another Linux. The browser cannot tell an open port 22 from a blocked one.",
+  "systemctl show -p Restart is not modelled; systemctl cat NAME shows the unit."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20270102T091048Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev15-a1f68f.json",
+   "sha256": "835b8e3ea1d3fc1ce1eb46b0ddf11781cbb44f6fd8f603a816a8d2afd091b8ce"
+  },
+  {
+   "artifact": "autobuild/receipts/20270102T084602Z-CLAUDE-oorexx_steel_cage-v0.1-dev12-c1ce0e.json",
+   "sha256": "a11e60111d0c0578e2c1f318a6214b198c6130cc6d65a84fe6fbcb101977aee2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev15/examples/service.cage",
+   "sha256": "cb6a8f6bf0d2889b58dc31b57bab588bc647b64f4df6cb864daa8c5f374bc89c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev15/examples/site.cage",
+   "sha256": "51d862c28036dc3db066ce825487c02e9e448c58836813043800d91968beabe8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev15/tests/unit.rex",
+   "sha256": "c4edf600de5fa06129f95d36eecd97d37d337fe9c7081549d1f5029de57bf2a1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev15/README.md",
+   "sha256": "eab4939f911b071fbafcdd3ae6eb2b3eb5856e1b3e1269141e592df3b71b4c22"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev15/tests/expected.txt",
+   "sha256": "e7c749db3b7d9c09fe987198969f2aac8553e132b5a039813abdc91dee747cc1"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev12/tests/expected/dev12.txt",
+   "sha256": "bc4a190f4a3e72f9754d4eacece6455c8f1e1a62ef84fda88001d0ac749a4eb4"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev12/bin/needs.txt",
+   "sha256": "35e44aa94bf043f3f1864e8735d774d4edea6b3d5c3005eac9e5ce059ebcc04b"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev68/src/CageUnits.cls",
+   "sha256": "c024ac1e8a04d099c8049c909de0f877a254da672ec3e03f6ee8a7cc1a830da0"
+  }
+ ],
+ "related": [
+  "steel-cage.site",
+  "steel-cage.sheet",
+  "steel-cage.builder"
+ ]
+}

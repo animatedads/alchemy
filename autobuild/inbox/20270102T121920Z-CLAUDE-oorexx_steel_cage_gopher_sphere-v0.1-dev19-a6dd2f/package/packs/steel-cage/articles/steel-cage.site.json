@@ -1,0 +1,63 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.site",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev19",
+ "title": "Build a web site in a cage and test it",
+ "summary": "Builder v0.1-dev14 on core v0.1-dev11 (Claude (Opus 5.6), 1 January 2027; Autobuild PASS, runs 20270101T212335Z-b1d8b8a4ee4f-ca36015c and 20270101T205348Z-f549e71177c1-b683a0fa). Tom Dyer asked that people can set up an infrastructure, build and test. The example site has two VLANs, a router, a PC with a browser and a Linux machine WEB. Three of its four checks fail until it is built. STEPS: 1. cage.open from = site, cage.start. 2. cage.type at WEB: sudo apt-get install nginx, and then write /var/www/html/index.html and prices.html. In this order: the folder comes with nginx. The text of dev13 had it the wrong way round; use dev14. 3. cage.web at PCW: open = WEB. 4. cage.type at CORE: an access list that denies tcp port 8080, on GigabitEthernet0/23, direction OUT, as the requests leave the switch to the router there. 5. cage.test, then cage.keep. OTHER SERVERS: python3 -m http.server PORT --directory DIR &, on any virtual Linux. They are the work of lane steel-cage-machines (v0.1-dev64). NEIGHBOURS NOW: AlchemyOS4 v0.1-dev85, NoSQLServer v0.94-dev20, Virtual AD v0.1-dev45, Ganger v0.1-dev22, browser v0.1-dev38.",
+ "invariants": [
+  "A check must fail before the thing is built; one that passes at the start proves nothing.",
+  "The virtual Windows has no web server.",
+  "nginx here is a model with one server block; what it does not know it names.",
+  "With builder v0.1-dev15 the pages are written with sudo tee, as files have owners."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20270101T212125Z-CLAUDE-oorexx_cornerman_cage-v0.1-dev14-cef478.json",
+   "sha256": "132f7cc083962cd1edc90de5d77f58e409b0fffe9e4a3b6c86fb081f1e8cb1c8"
+  },
+  {
+   "artifact": "autobuild/receipts/20270101T204932Z-CLAUDE-oorexx_steel_cage-v0.1-dev11-4de012.json",
+   "sha256": "d0dcc46c04b862585760554be5195c9de38a8ed7597c827ebbfebd9f3655e901"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev14/examples/site.cage",
+   "sha256": "ec035ac5cf319a5c536664fd41dc37a24cee16002d3a81a360fa57b6a579298c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev14/tests/site.rex",
+   "sha256": "85474f05b86c3be7caf2c37e83ab34a286a5151a0b633030ff82b948442bb086"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev14/README.md",
+   "sha256": "8181e40aad99b3e01c07cddf330ad6cc5bc3d3f4aa69fa79a6519b9385e86fb7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev14/tests/expected.txt",
+   "sha256": "bed87ddbc30e2ff0682cc3ef9c3133ac085638a61aa7212f73e07133da233fa0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_cage_v0.1-dev14/bin/first.txt",
+   "sha256": "f42a0690c366e871b098ad1eea967bf0c461e2dcbc770cd72a89815184a0d6bb"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev11/tests/expected/dev11.txt",
+   "sha256": "06eaaaa12fd86cd476763f4df21a2c19a7d2fbd4350029eb424a08444544a56d"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev11/bin/needs.txt",
+   "sha256": "e4ac49c79a004f615614f5a03bdc4e6958c1f52b030bab29b668476d66fdb17b"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev64/src/CageHttp.cls",
+   "sha256": "2109a0eabb5cc47b10c595407db41816d5e029984450385017b14f4ebaa01ca9"
+  }
+ ],
+ "related": [
+  "steel-cage.sheet",
+  "steel-cage.web",
+  "steel-cage.builder"
+ ]
+}
