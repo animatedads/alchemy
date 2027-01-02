@@ -1,0 +1,20 @@
+std::string s(3,'a'); const char* p=s.c_str(); s+="bc"; std::cout<<p[4]<<p; s[0]='z'; std::cout<<*p; s="qq"; std::cout<<p; s.reserve(100); p=s.data(); s.append(60,'x'); std::cout<<p[30]<<(p==s.data());
+std::string s(40,'a'); char* p=&s[3]; s.resize(5); std::cout<<*p; s.append(20,'b'); std::cout<<*p<<p[5]<<(p==&s[3]); s.clear(); s="abcdef"; std::cout<<p;
+std::string s(20,'a'); const char* p=s.data(); s.pop_back(); s+='b'; std::cout<<p[19]; std::string t=std::move(s); std::cout<<(t.data()==p)<<*p;
+std::string a(20,'x'),b(30,'y'); const char* p=a.data(); std::swap(a,b); std::cout<<*p<<(p==b.data())<<(p==a.data());
+std::string s="short"; auto it=s.begin(); s+="er"; std::cout<<*it; s.insert(s.begin(),'!'); std::cout<<s;
+std::cout<<std::string("abc").c_str()<<std::strlen(std::string(30,'k').c_str()); const std::string& r=std::string("held"); const char* q=r.c_str(); std::cout<<q;
+std::vector<std::string> v{"one","two"}; const char* p=v[0].c_str(); v[1]+="x"; std::cout<<p; std::string_view w=v[1]; std::cout<<w;
+std::string s=f(); const char* p=s.c_str(); std::cout<<p<<f().c_str()<<g(f().c_str()); ||| std::string f(){ return "long enough to be on the heap, yes"; } int g(const char* p){ return p[0]; }
+struct S{ std::string n; const char* c() const { return n.c_str(); } }; S s{"name"}; const char* p=s.c(); std::cout<<p<<S{"tmp"}.c(); std::vector<S> v{{"a"},{"b"}}; std::cout<<v[1].c();
+std::map<std::string,int> m{{"k",1}}; const char* p=m.begin()->first.c_str(); m["z"]=2; std::cout<<p; std::string a="x",b="y"; a.swap(b); std::cout<<a.c_str()<<b.data();
+std::string s="a,b"; char* t=std::strtok(&s[0],","); while(t){ std::cout<<t<<';'; t=std::strtok(nullptr,","); } std::cout<<s.size();
+std::string a="ab",b="cd"; const char* p=a.data(); std::swap(a,b); std::cout<<p<<(p==a.data()); std::string c(20,'c'); const char* q=c.data(); a.swap(c); std::cout<<q<<(q==a.data())<<c<<a.size();
+std::vector<std::string> v{"bb","aa"}; std::sort(v.begin(),v.end()); std::cout<<v[0].c_str()<<v[1]; std::string& r=v[0]; r+="!"; std::cout<<v[0];
+std::string s="v"; puts((s+"x").c_str()); printf("%s-%d\n",std::to_string(5).c_str(),3); std::cout<<std::strlen((s+"abc").c_str()); int n=atoi(std::string("42").c_str()); std::cout<<n; std::string t=(s+"q").c_str(); std::cout<<t; std::ifstream f((s+".no").c_str()); std::cout<<f.is_open();
+const std::string& r=f(); const char* p=r.data(); std::cout<<p; auto&& q=f(); const char* k=q.c_str(); std::cout<<k; ||| std::string f(){ return "text"; }
+std::cout<<g(f().data())<<g(f().data()); for(const char* p=f().c_str(); false;){} std::vector<const char*> v; static std::string st=f(); v.push_back(st.c_str()); std::cout<<v[0]; ||| std::string f(){ return "text"; } std::string g(const char* p){ std::string s(p); return s+"!"; }
+struct P{ std::string n; P(const char* c):n(c){} }; P a(f().c_str()); std::cout<<a.n; std::string o=std::string("")+"z"; std::cout<<o.c_str(); std::ostringstream os; os<<5; std::cout<<os.str().c_str(); ||| std::string f(){ return "text"; }
+struct N{ std::string n; std::string get() const { return n; } const std::string& ref() const { return n; } }; N a{"abc"}; const char* p=a.ref().c_str(); std::cout<<p<<a.get().c_str(); static std::string g="st"; auto h=[&]()->std::string{ return g; }; std::cout<<h().c_str()<<g;
+std::cout<<f().c_str()<<f().c_str(); ||| std::string f(){ static std::string s="once"; return s; }
+std::string s(20,'a'); s.reserve(200); auto it=s.begin()+1; s+=std::string(100,'b'); std::cout<<(it!=s.end())<<*it; auto r=s.rbegin(); std::cout<<*r;

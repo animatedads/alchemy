@@ -1,0 +1,2 @@
+ template<class It> int k(It b,It e){ using P=typename std::iterator_traits<It>::value_type; std::vector<P> v(b,e); return v.size()*10+v[1].second; }
+int main(){ std::map<std::string,int> m{{"a",1},{"b",2}}; std::cout<<k(m.begin(),m.end()); std::cout<<std::is_same_v<std::iterator_traits<int*>::value_type,int><<std::is_same_v<std::vector<int>::iterator,std::vector<int>::iterator><<std::is_same_v<typename std::iterator_traits<std::vector<double>::iterator>::value_type,double>; return 0; }

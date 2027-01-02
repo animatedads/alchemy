@@ -1,0 +1,1 @@
+int main(){ const std::vector k{std::string("a")}; std::cout<<k[0]; std::deque d{1.5}; std::cout<<d[0]; std::pair q("a",2); std::cout<<q.first; std::vector p{std::pair{1,2.5}}; std::cout<<p[0].second; return 0; }

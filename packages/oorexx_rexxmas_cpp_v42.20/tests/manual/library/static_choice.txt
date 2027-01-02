@@ -1,0 +1,80 @@
+std::stringstream ss; ss<<42; int x; ss>>x; std::cout<<x+1<<ss.str(); ss.str(""); ss.clear(); ss<<"a b"; std::string s; ss>>s; std::cout<<s;
+int q[]={5,2,9}; std::sort(q,q+3); std::cout<<q[0]<<std::binary_search(q,q+3,5)<<*std::min_element(q,q+3)<<std::size(q)<<*std::rbegin(q);
+auto [lo,hi]=std::minmax({4,1,7}); std::cout<<lo<<hi<<std::clamp(9,0,5)<<std::abs(-3)<<std::gcd(12,18)<<std::lcm(4,6);
+std::vector<std::string> v{"bb","a","ccc"}; std::ranges::sort(v,{},&std::string::size); for(auto&s:v) std::cout<<s<<',';
+std::vector<P> v{{"b",2},{"a",2},{"c",1}}; std::ranges::stable_sort(v,{},&P::age); for(auto&p:v) std::cout<<p.n; ||| struct P{std::string n; int age;};
+std::vector<int> v{1,2,3,4}; auto it=std::remove_if(v.begin(),v.end(),[](int x){return x%2;}); std::cout<<v.end()-it; v.erase(it,v.end()); std::cout<<std::erase(v,2)<<v.size();
+std::string s="a1b2"; std::cout<<std::count_if(s.begin(),s.end(),::isdigit); std::transform(s.begin(),s.end(),s.begin(),::toupper); std::cout<<s;
+std::vector<std::pair<std::string,int>> v{{"x",1}}; for(auto& [n,c] : v) c+=5; std::cout<<v[0].second<<v.front().first;
+long long x=1LL<<40; unsigned y=-1; std::cout<<x<<' '<<y<<' '<<(x>y)<<' '<<static_cast<int>(3.9)<<' '<<static_cast<int>(-3.9)<<' '<<7/-2<<' '<<-7%3;
+double d=0.1+0.2; std::cout<<d<<' '<<(d==0.3)<<' '<<std::setprecision(17)<<d<<' '<<1e21<<' '<<100000.0<<' '<<1000000.0<<' '<<1.0f/3;
+char c='a'; c+=2; std::cout<<c<<int(c)<<c-'a'<<char(c+1)<<static_cast<char>(std::toupper(c));
+std::cout<<std::to_string(1e6)<<' '<<std::round(-2.5)<<' '<<std::floor(-1.5)<<' '<<std::ceil(1.2)<<' '<<std::trunc(-1.7)<<' '<<std::sqrt(2.0)<<' '<<std::pow(2,10)<<' '<<std::fmod(7.5,2.0)<<' '<<std::hypot(3.0,4.0);
+f(1); f('a'); f(1.5f); f(1L); f("s"); f(true); ||| void f(int){std::cout<<"i";} void f(double){std::cout<<"d";} void f(char){std::cout<<"c";} void f(long){std::cout<<"l";} void f(const std::string&){std::cout<<"s";} void f(bool){std::cout<<"b";}
+g("x"); ||| void g(bool){std::cout<<"b";} void g(std::string){std::cout<<"s";}
+short s=1; unsigned u=2; h(s); h(u); h(2.0f); h('c'); ||| void h(int){std::cout<<"i";} void h(unsigned){std::cout<<"u";} void h(double){std::cout<<"d";}
+int x=1; const int y=2; k(x); k(y); k(3); ||| void k(int&){std::cout<<"l";} void k(const int&){std::cout<<"c";} void k(int&&){std::cout<<"r";}
+std::string a="q"; w(a); w(std::move(a)); w(std::string("z")); w(a+a); ||| void p(const std::string&){std::cout<<"c";} void p(std::string&&){std::cout<<"r";} template<class T> void w(T&& t){ p(std::forward<T>(t)); }
+t(1); t(1.5); int i; t(&i); t<>(2); ||| template<class T> void t(T){std::cout<<"T";} template<class T> void t(T*){std::cout<<"P";} void t(int){std::cout<<"n";} template<> void t<double>(double){std::cout<<"S";}
+B b; D d; B& r=d; m(b); m(d); m(r); B s=d; s.v(); r.v(); ||| struct B{ virtual void v(){std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() override {std::cout<<"D";} }; void m(B&){std::cout<<"b";} void m(D&){std::cout<<"d";}
+D d; ||| struct B{ B(){who();} virtual ~B(){who();} virtual void who(){std::cout<<"B";} }; struct D:B{ D(){who();} ~D(){who();} void who() override {std::cout<<"D";} };
+B* p=new D; p->f(); p->f(5); static_cast<D*>(p)->f(1,2); delete p; ||| struct B{ virtual void f(int x=1){std::cout<<"B"<<x;} virtual ~B()=default; }; struct D:B{ void f(int x=2) override {std::cout<<"D"<<x;} void f(int a,int b){std::cout<<a+b;} };
+D d; d.f(1); d.f(1.5); d.g(); ||| struct B{ void f(int){std::cout<<"Bi";} void g(){std::cout<<"g";} }; struct D:B{ void f(double){std::cout<<"Dd";} };
+D d; d.f(1); d.f(1.5); ||| struct B{ void f(int){std::cout<<"Bi";} }; struct D:B{ using B::f; void f(double){std::cout<<"Dd";} };
+X a=5; X b(2.5); X c{'z'}; X d=a; d=7; std::cout<<d.v; ||| struct X{ int v; X(int x):v(x){std::cout<<"i";} X(double x):v(x){std::cout<<"d";} X(char x):v(x){std::cout<<"c";} X(const X&o):v(o.v){std::cout<<"k";} X& operator=(const X&o){v=o.v;std::cout<<"=";return *this;} };
+S a{1}, b{2}; std::cout<<(a<b)<<(a>b)<<(a<=b)<<(a>=a)<<(a==a)<<(a!=b); ||| struct S{ int v; std::strong_ordering operator<=>(const S&o)const{return v<=>o.v;} bool operator==(const S&o)const{return v==o.v;} };
+C<int> a; C<int*> b; C<const char*> c; C<double> d; std::cout<<a.n<<b.n<<c.n<<d.n; ||| template<class T> struct C{ static constexpr int n=1; }; template<class T> struct C<T*>{ static constexpr int n=2; }; template<> struct C<double>{ static constexpr int n=3; };
+std::cout<<sizeof(char)<<sizeof(short)<<sizeof(int)<<sizeof(long)<<sizeof(double)<<sizeof(bool)<<sizeof(S)<<alignof(S)<<sizeof(E)<<sizeof(int[3]); ||| struct S{ char a; int b; char c; }; struct E{};
+unsigned char a=250; a+=10; signed char b=127; b++; int c=INT_MAX; unsigned d=c; d+=1; std::cout<<+a<<' '<<+b<<' '<<d<<' '<<(-1>0u)<<' '<<(5u-6)<<' '<<(short)70000;
+int i=5; i=i++ + 0; std::cout<<i; int a[3]={1,2,3}; int j=0; a[j++]+=10; std::cout<<a[0]<<j; std::cout<<(i>0?"y":"n")<<(0,2);
+const char* c="x"; g(c); g("y"); ||| void g(bool){std::cout<<"b";} void g(std::string){std::cout<<"s";}
+D d; B* p=&d; m(*p); m(d); const B& c=d; n(c); n(d); ||| struct B{ virtual ~B()=default; }; struct D:B{}; void m(B&){std::cout<<"b";} void m(D&){std::cout<<"d";} void n(const B&){std::cout<<"B";} void n(const D&){std::cout<<"D";}
+D d; f(d); ||| struct B{ virtual ~B()=default; }; struct D:B{}; void m(const B&){std::cout<<"b";} void m(const D&){std::cout<<"d";} void f(const B& x){ m(x); }
+S s("x"); std::variant<std::string,bool> v="x"; std::cout<<v.index(); s.f("q"); std::string a="z"; s.f(a); ||| struct S{ S(bool){std::cout<<"b";} S(const std::string&){std::cout<<"s";} void f(bool){std::cout<<"B";} void f(std::string){std::cout<<"S";} };
+D d; B& r=d; t(r); ||| struct B{ char x; virtual ~B()=default; virtual void n() const {std::cout<<"B";} }; struct D:B{ void n() const override {std::cout<<"D";} }; template<class T> void t(const T& v){ T c=v; c.n(); v.n(); }
+D d; std::vector<B*> v{&d}; for(B* p : v) m(*p); ||| struct B{ virtual ~B()=default; }; struct D:B{}; void m(B&){std::cout<<"b";} void m(D&){std::cout<<"d";}
+D d; H h; m(h.get()); m(*h.p); ||| struct B{ virtual ~B()=default; }; struct D:B{}; struct H{ D d; B* p=&d; B& get(){ return d; } }; void m(B&){std::cout<<"b";} void m(D&){std::cout<<"d";}
+char a[]="x"; g(a); ||| void g(bool){std::cout<<"b";} void g(std::string){std::cout<<"s";}
+H h; m(h.p); m(*h.get2()); std::vector<B*> v{&h.d}; m(*v[0]); m(*v.front()); m(*std::make_unique<D>()); ||| struct B{ virtual ~B()=default; }; struct D:B{}; struct H{ D d; B* p=&d; B* get2(){ return &d; } }; void m(B&){std::cout<<"b";} void m(D&){std::cout<<"d";} void m(B*){std::cout<<"P";} void m(D*){std::cout<<"Q";}
+std::unique_ptr<B> u=std::make_unique<D>(); m(*u); B* p=u.get(); m(*p); m(static_cast<D&>(*p)); m(dynamic_cast<D&>(*p)); ||| struct B{ virtual ~B()=default; }; struct D:B{}; void m(const B&){std::cout<<"b";} void m(const D&){std::cout<<"d";}
+D d; B& r=d; m(r); m(d); B* p=&d; m(*p); ||| struct B{ virtual void v(){std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() override {std::cout<<"D";} }; void m(B x){x.v();}
+D d; B& r=d; t(r); t(d); ||| struct B{ static void who(){std::cout<<"B";} virtual ~B()=default; }; struct D:B{ static void who(){std::cout<<"D";} }; template<class T> void t(T& x){ T::who(); }
+D d; const B& r=d; auto a=r; auto& b=r; a.v(); b.v(); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+D d; B& r=d; std::cout<<(typeid(r)==typeid(D))<<(typeid(r)==typeid(B)); r.f(); ||| struct B{ virtual void f(){std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void f() override {std::cout<<"D";} };
+D d; B& r=d; H h; h.add(r); h.add(d); ||| struct B{ virtual ~B()=default; }; struct D:B{}; struct H{ void add(B&){std::cout<<"b";} void add(D&){std::cout<<"d";} };
+D d; B& r=d; C a(r); C b(d); ||| struct B{ virtual ~B()=default; }; struct D:B{}; struct C{ C(B&){std::cout<<"b";} C(D&){std::cout<<"d";} };
+D d; B& r=d; std::cout<<r; std::cout<<d; ||| struct B{ virtual ~B()=default; }; struct D:B{}; std::ostream& operator<<(std::ostream&s,const B&){return s<<"b";} std::ostream& operator<<(std::ostream&s,const D&){return s<<"d";}
+D d; B& r=d; std::cout<<(r==r)<<(d==d); ||| struct B{ virtual ~B()=default; }; struct D:B{}; bool operator==(const B&,const B&){std::cout<<"b";return true;} bool operator==(const D&,const D&){std::cout<<"d";return true;}
+D d; d.go(); ||| struct B; struct D; void m(B*); void m(D*); struct B{ virtual ~B()=default; void go(); }; struct D:B{}; void m(B*){std::cout<<"b";} void m(D*){std::cout<<"d";} void B::go(){ m(this); }
+D d; const B& r=d; B x=r; x.v(); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+D d; B* p=&d; auto a=*p; a.v(); p->v(); auto q=p; q->v(); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+D d; d.x=7; B& r=d; auto a=r; a.x=9; std::cout<<a.x<<d.x; ||| struct B{ int x=1; virtual ~B()=default; }; struct D:B{};
+D d; auto a=d; a.v(); const D& cr=d; auto e=cr; e.v(); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+std::vector<D> v(2); for(const B& b: v){ auto c=b; c.v(); b.v(); } ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+D d; f(d); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} }; void f(const B& r){ auto a=r; a.v(); r.v(); B b=r; b.v(); }
+D d; d.go(); ||| struct B; void m(const B&); struct B{ virtual ~B()=default; void go(); virtual void v(){std::cout<<"B";} }; struct D:B{ void v() override{std::cout<<"D";} }; void B::go(){ auto a=*this; a.v(); this->v(); }
+std::vector<D> v(2); for(B& b: v){ b.x=5; } for(auto& d: v) std::cout<<d.x; for(const B& b: v) std::cout<<b.x; ||| struct B{ int x=1; virtual ~B()=default; }; struct D:B{};
+std::vector<D> v(1); for(const B& b: v){ f(b); b.v(); } ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} }; void f(const B&){std::cout<<"fB";} void f(const D&){std::cout<<"fD";}
+D d; d.go(); ||| struct B; void m(const B&); void m(const struct D&); struct B{ virtual ~B()=default; void go(); }; struct D:B{}; void m(const B&){std::cout<<"b";} void m(const D&){std::cout<<"d";} void B::go(){ m(*this); }
+D d; t(d); ||| struct B{ static void who(){std::cout<<"B";} }; struct D:B{ static void who(){std::cout<<"D";} }; template<class T> void t(T& x){ T::who(); }
+t<D>(); ||| struct D{ static void who(){std::cout<<"D";} }; template<class T> void t(){ T::who(); }
+D::who(); ||| struct D{ static void who(){std::cout<<"D";} };
+t<D>(); ||| struct D{ static void who(){std::cout<<"D";} }; template<class T> void t(){ T::who(); std::cout<<"."; }
+std::cout<<t<D>(); ||| struct D{ static int who(){return 5;} }; template<class T> int t(){ return T::who(); }
+D d; t(d); ||| struct D{ static void who(){std::cout<<"D";} }; template<class T> void t(T&){ T::who(); std::cout<<"."; }
+t<D>(); ||| struct D{ static void who(){std::cout<<"D";} }; template<class U> void t(){ U::who(); }
+t<D>(); ||| struct D{ static void hi(){std::cout<<"D";} }; template<class T> void t(){ T::hi(); }
+t<D>(); ||| struct D{ static void who(){std::cout<<"D";} }; template<class T> struct W{ static void go(){ T::who(); } }; template<class T> void t(){ W<T>::go(); }
+t<D>(); t<E>(); ||| struct B{ static void who(){std::cout<<"B";} }; struct D:B{}; struct E{ static void who(){std::cout<<"E";} }; template<class T> void t(){ T::who(); }
+t<D>(3); ||| struct D{ static void who(int x){std::cout<<x;} static constexpr int k=4; }; template<class T> void t(int a){ T::who(a+T::k); }
+t<D>(); ||| struct D{ static int n; static void up(){++n; std::cout<<n;} }; int D::n=0; template<class T> void t(){ T::up(); T::up(); std::cout<<T::n; }
+t<S>(); ||| struct S{ using V=int; static V get(){return 3;} }; template<class T> void t(){ typename T::V x = T::get(); std::cout<<x+T::get(); }
+std::cout<<sum<P>(4); ||| struct P{ static int f(int i){return i*i;} }; template<class F> int sum(int n){ int s=0; for(int i=0;i<n;++i) s+=F::f(i); return s; }
+S<D> s; s.run(); ||| struct D{ static const char* name(){return "D";} }; template<class T> struct S{ void run(){ std::cout<<T::name(); } };
+t<D>(); ||| struct D{ static constexpr int N=3; static void f(){std::cout<<"f";} }; template<class T> void t(){ for(int i=0;i<T::N;++i) T::f(); }
+D d; d.tick(); ||| template<class T> struct Base{ void tick(){ static_cast<T*>(this)->impl(); T::kind(); } }; struct D:Base<D>{ void impl(){std::cout<<"i";} static void kind(){std::cout<<"k";} };
+t<D>(); ||| struct D{ struct In{ static void go(){std::cout<<"g";} }; }; template<class T> void t(){ T::In::go(); }
+D d; const B& r=d; std::vector<B> v; v.push_back(r); v[0].v(); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} };
+D d; B* p=&d; B b=*p; b.v(); take(*p); ||| struct B{ virtual void v() const {std::cout<<"B";} virtual ~B()=default; }; struct D:B{ void v() const override {std::cout<<"D";} }; void take(B x){x.v();}
+D d; B& r=d; std::cout<<(r+r)<<(r<r); ||| struct B{ virtual ~B()=default; }; struct D:B{}; int operator+(const B&,const B&){return 1;} int operator+(const D&,const D&){return 2;} bool operator<(const B&,const B&){return false;} bool operator<(const D&,const D&){return true;}
+D d; B& r=d; std::cout<<r.w(r); ||| struct B; struct D; struct B{ virtual ~B()=default; int w(const B&){return 1;} int w(const D&){return 2;} }; struct D:B{};

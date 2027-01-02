@@ -1,0 +1,12 @@
+auto f=[]<class T,std::size_t N>(const std::array<T,N>& a){ return N; }; std::cout<<f(std::array<int,4>{});
+auto t=std::make_tuple(1,'b',2.5); [&]<std::size_t... I>(std::index_sequence<I...>){ ((std::cout<<std::get<I>(t)<<' '),...); }(std::make_index_sequence<3>{});
+std::cout<<pr(std::make_tuple(1,2,3)); ||| template<class T> int pr(const T& t){ return [&]<std::size_t... I>(std::index_sequence<I...>){ return (std::get<I>(t)+...); }(std::make_index_sequence<std::tuple_size_v<T>>{}); }
+auto f=[]<class... A>(A... a){ return sizeof...(A)+(a+...); }; std::cout<<f(1,2,3);
+auto f=[k=3]<int N>(std::integral_constant<int,N>){ return N*k; }; std::cout<<f(std::integral_constant<int,5>{});
+std::array<int,3> a=[]<std::size_t... I>(std::index_sequence<I...>){ return std::array<int,3>{(int)(I*I)...}; }(std::make_index_sequence<3>{}); for(int x:a) std::cout<<x;
+std::cout<<f(std::vector<double>{1.5,2})<<f(std::list<int>{1,2}); ||| template<class R> auto f(R&& r){ std::ranges::range_value_t<R> s{}; for(auto x:r) s+=x; return s; }
+int a[]={1,2,3}; std::span s{a}; std::cout<<std::span{a}.size()<<s.back()<<std::span{s}.first(2)[1];
+std::cout<<n(std::vector<int>{1,2}); ||| auto n(const std::ranges::range auto& r){ return std::ranges::distance(r); }
+std::istringstream i("3 4 5"); std::vector<int> v{std::istream_iterator<int>{i},{}}; std::cout<<v.size();
+std::istringstream i("3 4 5"); std::vector<int> v(std::istream_iterator<int>{i},{}); std::cout<<v.size();
+std::istringstream i("hi yo"); std::string s(std::istreambuf_iterator<char>(i),{}); std::cout<<s; std::istringstream j("a b\n c"); std::string t((std::istreambuf_iterator<char>(j)),std::istreambuf_iterator<char>()); std::cout<<t.size()<<t;

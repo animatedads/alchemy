@@ -1,0 +1,2 @@
+ template <class T> class Stack { std::vector<T> d; public: void push(const T& x) { d.push_back(x); } void pop() { d.pop_back(); } const T& top() const { return d.back(); } bool empty() const { return d.empty(); } std::size_t size() const { return d.size(); } };
+int main(){ Stack<int> s; s.push(1); s.push(2); std::cout << s.top() << s.size(); s.pop(); std::cout << s.top() << s.empty() << '\n'; Stack<std::string> t; t.push("a"); std::cout << t.top().size() << '\n'; return 0; }

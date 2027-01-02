@@ -1,0 +1,2 @@
+ #include <chrono>
+int main(){ using namespace std::chrono_literals; std::chrono::duration<double, std::ratio<60>> fm = 5430s; std::cout << fm.count() << ' ' << std::chrono::duration<double, std::ratio<3600>>(45min).count() << '\n'; std::chrono::duration<long, std::ratio<1, 100>> cs = 2s; std::chrono::duration<double, std::ratio<1,1000>> m2 = 3s; std::chrono::duration<long, std::ratio<86400>> day{2}; std::cout << cs.count() << ' ' << m2.count() << ' ' << std::chrono::duration_cast<std::chrono::hours>(day).count() << '\n'; return 0; }

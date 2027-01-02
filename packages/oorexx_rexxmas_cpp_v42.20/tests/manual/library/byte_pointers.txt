@@ -1,0 +1,31 @@
+int a[2]={1,2}; auto* p=(unsigned char*)a; ++p; std::cout<<(int)*p;
+int a[2]={1,2}; auto* p=(unsigned char*)a; std::cout<<(int)*(p+4);
+int a[2]={1,2}; auto* p=(unsigned char*)a; std::cout<<(int)p[4];
+int x=3; int* p=&x; int* q=p; ++q; std::cout<<(q==p+1)<<(q-p); --q; std::cout<<*q; int* r=q++; std::cout<<*r<<(q!=r);
+char c[]="abc"; auto* p=(unsigned char*)c; ++p; std::cout<<*p<<p[1]; std::cout<<*(p+1);
+struct S{int a;}; S s{4}; S* p=&s; S* e=p+1; for(;p!=e;++p) std::cout<<p->a;
+int x=258; auto* p=reinterpret_cast<std::byte*>(&x); ++p; std::cout<<std::to_integer<int>(*p);
+int x=3; int* p=&x; p+=1; p-=1; std::cout<<*p; int* q=p; q++; std::cout<<(q>p)<<(q-p);
+int a[2]={1,2}; auto* p=(unsigned char*)a; p+=4; std::cout<<(int)*p;
+int a[2]={1,2}; auto* p=(unsigned char*)a; auto* q=p+8; std::cout<<(q-p);
+auto it=f(4); ||| int f(int v){ int s=0; int* p=&v; for(int* e=p+1;p<e;p++) s+=*p; std::cout<<s; return s; }
+char c='a'; char* p=&c; char* e=p+1; while(p!=e) std::cout<<*p++;
+float f=1.5f; auto* p=reinterpret_cast<unsigned char*>(&f); for(size_t i=0;i<sizeof f;++i) std::cout<<(int)p[i]<<' '; for(auto* q=p;q!=p+sizeof(f);++q) std::cout<<(int)*q<<' ';
+int x=0; auto* p=reinterpret_cast<unsigned char*>(&x); p[1]=1; *p=2; *(p+2)=1; std::cout<<x;
+int a[3]={1,2,3}; auto* p=reinterpret_cast<char*>(a); int* b=reinterpret_cast<int*>(p+8); std::cout<<*b<<(b==a+2)<<(b-a);
+std::vector<int> v{1,256}; const auto* p=reinterpret_cast<const std::byte*>(v.data()); int s=0; for(std::size_t i=0;i<v.size()*sizeof(int);++i) s+=std::to_integer<int>(p[i])*(int)(i+1); std::cout<<s;
+long long n=-2; auto* p=(signed char*)&n; std::cout<<(int)p[0]<<(int)p[7];
+std::uint32_t h=0x01020304; const unsigned char* p=(const unsigned char*)&h; std::cout<<(p[0]==4?"little":"big");
+std::cout<<fnv("x",1)<<' '; int k[2]={7,8}; std::cout<<fnv(k,sizeof k); ||| unsigned fnv(const void* d,std::size_t n){ auto p=static_cast<const unsigned char*>(d); unsigned h=2166136261u; while(n--) { h^=*p++; h*=16777619u; } return h; }
+double d=0.1; unsigned char b[8]; std::memcpy(b,&d,8); const auto* p=reinterpret_cast<const unsigned char*>(&d); std::cout<<std::equal(p,p+8,b)<<(int)p[7];
+short s[2]={258,772}; auto* p=(unsigned char*)s; std::vector<int> v(p,p+4); for(int x:v) std::cout<<x; std::cout<<std::accumulate(p,p+4,0);
+struct S{int a;short b;} s{1,2}; auto* p=reinterpret_cast<unsigned char*>(&s); std::cout<<(int)p[0]<<(int)p[4];
+int m[2][2]={{1,2},{3,4}}; auto* p=reinterpret_cast<unsigned char*>(m); std::cout<<(int)p[12];
+char c[4]={1,2,3,4}; auto* u=reinterpret_cast<unsigned char*>(c); u+=2; std::cout<<(int)*u;
+int n=65; char* p=(char*)&n; std::cout<<*p; p[0]='B'; std::cout<<n;
+std::array<int,2> a{1,2}; auto* p=reinterpret_cast<const unsigned char*>(a.data()); auto* e=p+sizeof(a); int s=0; while(p<e) s+=*p++; std::cout<<s;
+std::ostringstream o; int n=0x41424344; o.write(reinterpret_cast<const char*>(&n),4); std::cout<<o.str();
+int n=0; std::istringstream i(std::string("\1\0\0\0",4)); i.read(reinterpret_cast<char*>(&n),4); std::cout<<n;
+int m[2][2]={{1,2},{3,4}}; auto* p=reinterpret_cast<unsigned char*>(m[1]); std::cout<<(int)p[4]; auto* q=reinterpret_cast<unsigned char*>(&m); std::cout<<(int)*(q+4);
+int* h=new int[2]{5,6}; auto* p=reinterpret_cast<unsigned char*>(h); std::cout<<(int)p[4]; delete[] h;
+int a[3]={1,2,3}; void* v=a+1; auto* p=(unsigned char*)a; std::cout<<((void*)(p+4)==v)<<((void*)p==v)<<((void*)(p+12)==(void*)(a+3)); int x; void* y=&x; std::cout<<(y==(void*)(unsigned char*)&x)<<((void*)p==y);

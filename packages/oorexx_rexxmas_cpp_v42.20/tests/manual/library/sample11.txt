@@ -1,0 +1,23 @@
+byte b=200; std::cout<<(int)b; ||| typedef unsigned char byte;
+byte b=200; std::cout<<(int)b; ||| using byte=unsigned char;
+int byte=3; std::cout<<byte+1;
+Tree<int> t; for(int x:{5,2,8,1}) t.add(x); t.each([](int x){std::cout<<x;}); ||| template<class T> class Tree{ struct N{T v; std::unique_ptr<N> l,r; N(T x):v(std::move(x)){} }; std::unique_ptr<N> root; template<class F> static void go(const N* n,F& f){ if(!n) return; go(n->l.get(),f); f(n->v); go(n->r.get(),f);} public: void add(T x){ auto* p=&root; while(*p) p=x<(*p)->v?&(*p)->l:&(*p)->r; *p=std::make_unique<N>(std::move(x)); } template<class F> void each(F f) const { go(root.get(),f);} };
+std::cout<<std::visit([](auto&& a)->std::string{ using T=std::decay_t<decltype(a)>; if constexpr(std::is_same_v<T,int>) return "int"; else if constexpr(std::is_same_v<T,double>) return "dbl"; else return a; },std::variant<int,double,std::string>{2.5});
+auto c=compose([](int x){return x+1;},[](int x){return x*2;}); std::cout<<c(5); ||| template<class F,class G> auto compose(F f,G g){ return [=](auto x){ return f(g(x)); }; }
+std::cout<<sum(1,2.5,3); ||| template<class... T> auto sum(T... t){ return (t+...); }
+Matrix<2,2> a{{1,2,3,4}},b{{0,1,1,0}}; auto c=a*b; for(int x:c.d) std::cout<<x; ||| template<int R,int C> struct Matrix{ std::array<int,R*C> d; template<int K> Matrix<R,K> operator*(const Matrix<C,K>& o) const { Matrix<R,K> m{}; for(int i=0;i<R;++i) for(int j=0;j<K;++j) for(int k=0;k<C;++k) m.d[i*K+j]+=d[i*C+k]*o.d[k*K+j]; return m; } };
+std::map<std::string,std::function<double(double,double)>> ops{{"+",std::plus<>{}},{"max",[](double a,double b){return std::max(a,b);}}}; std::cout<<ops.at("+")(1,2)<<ops["max"](3,9);
+std::shared_ptr<A> a=std::make_shared<A>(); auto w=a->me(); std::cout<<a.use_count(); w.reset(); std::cout<<a.use_count(); ||| struct A:std::enable_shared_from_this<A>{ std::shared_ptr<A> me(){ return shared_from_this(); } };
+std::vector<int> v{3,1,2}; std::ranges::sort(v,std::greater{}); for(int x:v|std::views::transform([](int x){return x*x;})|std::views::take(2)) std::cout<<x<<' ';
+Logger::get().log("a"); Logger::get().log("b"); std::cout<<Logger::get().n(); ||| class Logger{ std::vector<std::string> v; Logger()=default; public: static Logger& get(){ static Logger l; return l; } void log(std::string s){v.push_back(std::move(s));} int n() const {return (int)v.size();} };
+std::cout<<fact<5>()<<F<6>::v; ||| template<int N> constexpr int fact(){ if constexpr(N<=1) return 1; else return N*fact<N-1>(); } template<int N> struct F{ static constexpr int v=F<N-1>::v+F<N-2>::v; }; template<> struct F<0>{ static constexpr int v=0; }; template<> struct F<1>{ static constexpr int v=1; };
+auto r=parse("12x"); std::cout<<(r?*r:-1)<<(parse("x")?1:0); ||| std::optional<int> parse(std::string_view s){ int n=0; auto [p,e]=std::from_chars(s.data(),s.data()+s.size(),n); if(e!=std::errc{}) return std::nullopt; return n; }
+Derived d; Base& b=d; b.run(); ||| struct Base{ virtual ~Base()=default; void run(){ pre(); body(); } private: virtual void pre(){std::cout<<"p";} virtual void body()=0; }; struct Derived:Base{ private: void body() override {std::cout<<"d";} };
+std::tuple t{1,"a",2.5}; std::apply([](auto... x){ ((std::cout<<x<<','),...); },t);
+std::array<int,5> a{}; std::iota(a.begin(),a.end(),1); std::cout<<std::accumulate(a.begin(),a.end(),0)<<std::inner_product(a.begin(),a.end(),a.begin(),0)<<std::reduce(a.begin(),a.end());
+Stack<std::string,2> s; s.push("a"); s.push("b"); try{ s.push("c"); }catch(const std::overflow_error& e){ std::cout<<e.what()<<s.top(); } ||| template<class T,std::size_t N> class Stack{ T d[N]; std::size_t n=0; public: void push(const T& x){ if(n==N) throw std::overflow_error("full"); d[n++]=x; } const T& top() const {return d[n-1];} };
+std::future<int> f=std::async(std::launch::async,[]{return 7;}); std::promise<int> p; auto g=p.get_future(); std::thread t([&p]{p.set_value(5);}); t.join(); std::cout<<f.get()+g.get();
+std::cout<<std::format("{:>5}|{:<4}|{:^5}|{:04d}|{:.2f}|{:x}",42,"ab",'c',7,3.14159,255);
+int x=5; auto l=[x]() mutable { return ++x; }; std::cout<<l()<<l()<<x; auto m=[y=std::make_unique<int>(4)]{return *y;}; std::cout<<m();
+std::string s="a,b,,c"; std::stringstream ss(s); std::string t; while(std::getline(ss,t,',')) std::cout<<'['<<t<<']';
+enum class C:char{A='a',B}; std::cout<<static_cast<char>(C::B)<<std::is_same_v<std::underlying_type_t<C>,char><<(C::A<C::B);

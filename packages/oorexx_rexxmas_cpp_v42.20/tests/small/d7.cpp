@@ -1,0 +1,1 @@
+struct L{ std::unique_ptr<int> c; int* p; L(int* q,std::unique_ptr<int> x):p(q),c(std::move(x)){} L(L&& o):p(o.p),c(std::move(o.c)){ o.p=nullptr; } ~L(){ if(p&&c) std::cout<<"~"<<*c; } }; L mk(int* q){ auto c=std::make_unique<int>(5); return L(q,std::move(c)); } int main(){ int k=1; { auto a=mk(&k); std::cout<<*a.c; } return 0; }
