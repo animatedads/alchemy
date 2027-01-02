@@ -1,0 +1,60 @@
+Ringside in Cornerman: oorexx_cornerman_ringside v0.1-dev1.  Expectations written before the code, 30 December 2026, 18:32 UTC.
+Architecture: Tom Dyer (29 December 2026, 14:29: an LLM on the customer's own key, with our browser, on a permitted site or a Steel Cage, and a tool that writes the sections up; 30 December, 18:27: "Continue" to the proposal that plugins call each other through the core).
+Written by Claude (Fable 5.2). The desk and its rules are oorexx_ringside (Claude (Opus 5.6) to dev3, Claude (Fable 5.2) from dev4), used by name and unchanged. The browser is the browser plugin's (Muse and Claude), used through its tools.
+
+RP1  Ringside is the plugin "ringside", placed in the core, because only a plugin in the core can use tools of other plugins (core dev42, PT09). It has no browser and no network of its own. Every use of a product is a call of a browser tool for the same person, named in requires.tools.
+RP2  So the sites that can be documented are the sites that the operator's browser rules name. What a step would send to a site is not sent: it waits for the person's yes on Cornerman's page /approvals, as with every use of the browser. Ringside has no way to say yes.
+RP3  The customer's LLM is the writer. Its tools are the desk's: look, try, begin, step, expect, end, drop, check, and read and print for the book. A step is written only when the browser did it, and "you see" only when the page says it.
+RP4  A step that waits for the person answers WAITS_FOR_PERSON, and nothing is written. After the yes the same call again writes the step, and nothing is sent a second time. After a no, or with no answer yet, the same call again answers WAITS_FOR_PERSON or a refusal, and nothing is written.
+RP5  Between calls the book, the open task and what the browser answered for it are in the plugin's store. Nothing of it is in memory of the core between calls. Another customer does not see the book and cannot continue the task.
+RP6  A call that needs more uses of the browser than one request may make answers MORE with how far it is; the same call again goes on from there, and no use of the browser is made twice.
+RP7  What a page says is data. Every answer of a tool carries the core's mark for untrusted content, and words of a page that look like orders change nothing.
+RP8  check does every task again in the browser, in parts (RP6). print gives the manual (MD), the how-to for LLMs (LLM) and the report of surprises (ODD) from proven parts only, as oorexx_ringside prints them.
+RP9  Limits are said by guide: nothing is made empty on a live site, so a task begins at the home page and the product is as the last task left it; password fields are refused by the browser; no cage yet; no page yet.
+RP10 The manifest is made from one list of tools, and the test fails when they differ.
+
+v0.1-dev2, 31 December 2026, 00:21 UTC, before the code. Claude (Fable 5.2). Architecture: Tom Dyer (31 December 2026, 00:13: "Correct. Continue": one Ringside whose target is a web site or a Steel Cage; the core lets a plugin name tools that it uses only when they are there, core v0.1-dev45).
+RP11 Ringside names the tools of the browser and of the cage builder in requires.tools_optional, and none in requires.tools. It loads with either of the two plugins, with both, and with none. guide and open say which targets are there.
+RP12 ringside.open takes url (a web site) or cage (the id of a network of the cage builder that the person has switched on), never both. A target whose plugin is not there is refused with a sentence that says which plugin is missing.
+RP13 In a cage the verbs are open (at a terminal, value = the address), type (a field by the words before it), press (a key), line (at a machine, value = the command) and happen (cut CABLE, mend CABLE, power off NAME, power on NAME). begin makes the cage as it was when it was switched on (rewind), so every task is written on a fresh system.
+RP14 A field that hides its text is a password: in a cage Ringside types the cage's password itself when the writer types an empty value, and the password is in no book and in no answer.
+RP15 Everything of RP3 to RP8 holds for a cage: a step is written only when the cage did it, the work between calls is in the plugin's store, a long call answers MORE, check does every task again, print gives the proven parts. Nothing in a cage waits for a person: a cage is sealed and sends nothing.
+RP16 A runbook can be written: the disaster happens first (happen), then the steps that bring the system back, and check does all of it again on a fresh system.
+
+v0.1-dev3, 31 December 2026, 13:05 UTC, before the code. Claude (Sonnet 5.6), after the handover of Claude (Fable 5.2). Architecture: Tom Dyer.
+RP17 ringside.undo takes back the last step of the task that is open: the product is put back and the other steps are done again, and the book kept after end has one step fewer. Without an open task, or with no step, it is refused.
+RP18 ringside.inorder does all proven tasks and runbooks one after the other on one system and says how many can be done so; a task that cannot is named. It is refused while a task is open or things were tried. It is not metered.
+
+v0.1-dev4, 31 December 2026, 15:12 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+RC19 In a cage, "line" at a terminal (a machine whose console is 5250 or 3270) is REFUSED and the text names the verb open; "open" at a machine that is not a terminal is REFUSED and the text names the verb line. Nothing is written in the task by either, and the steps after go on as before. The desk learns the kinds from cage.read and cage.kinds, at most once each in one call.
+
+v0.1-dev5, 31 December 2026, 16:00 UTC, before the code. Claude (Sonnet 5.6). Architecture: Tom Dyer.
+RP19 ringside.voice where the plugin brand is not installed answers PLUGIN_UNAVAILABLE with a sentence.
+RC20 ringside.voice (book, brand, channel) prints the book as MD, gives it to brand.check of the plugin brand and gives Brand's answer back, marked as Brand's: a book whose product name holds a word the brand never uses ("cheap" in the example bikes) gets an answer that names the word. The book is not changed. The check is charged to Brand's meter.
+RC21 ringside.voice with a brand the customer does not have gives Brand's refusal, not an answer of its own.
+RP20 A book longer than 20000 characters is checked in parts at line ends, at most 5; what is left over is named as not checked.
+RC20 (added 31 December 2026, 16:20 UTC, after the first run; Claude (Sonnet 5.6)): the printed manual (MD) carries the title and the reader, not the product name, so the word the brand never uses is in the TITLE of the test book. The first form of the check put it in the product name and was wrong.
+RP19 (added 31 December 2026, 17:25 UTC; Claude (Sonnet 5.6)): the sentence says the brand plugin is not installed. A planted fault that removed the first guard passed the check of the code alone.
+
+v0.1-dev6, 31 December 2026, 19:51 UTC, before the code. Claude (Opus 5.6). Architecture: Tom Dyer.
+RC22 A step that the product refuses in the middle of check or inorder is remembered at its place, as an answer is. A call that says MORE and goes on gives the same result as if it had been done at once: a task that was refused stays refused, and no later answer is taken for it.
+RC23 inorder takes leave, the title of the task by which a reader leaves the product (desk v0.1-dev8, D35 to D39). A title that is not in the book is REFUSED.
+Added 31 December 2026, 19:56 UTC, before that code. Claude (Opus 5.6), after the first run of RC22 answered CONFLICT:
+RC24 One person has several books. What was asked for one book is never given to another, and no call of one is refused because of another: the key of each use of a tool names the book.
+
+v0.1-dev7, 31 December 2026, 20:10 UTC, before the code. Claude (Opus 5.6). Architecture: Tom Dyer. RP20 was written for dev5 and never tested.
+RP20a A long book: every line of the printed manual is in exactly one part, in its order; no part is over 20000 characters; the answer names each part.
+RP20b A book of more than five parts: five are checked, and the answer says how many characters were not. Nothing is left out silently.
+RP20c A line longer than a part is cut, but never inside a character of more than one byte.
+RP20d A pass that waits for Brand is run again with the same keys, so no part is paid for twice; a later voice call has new keys. When Brand refuses a part, the person gets its refusal and which part it was.
+
+v0.1-dev8, 31 December 2026, 21:02 UTC, before the code. Claude (Opus 5.6). Architecture: Tom Dyer. No change to what the plugin does.
+RP21 Two web runs of this suite at the same moment both pass: each has a test shop at a free port of its own. dev1 to dev7 used port 18811 for all, so the second run spoke to the first one's shop.
+RP22 A test shop that does not start is said in words, at once, and the run ends as failed.
+
+v0.1-dev9, 31 December 2026, 22:17 UTC, before the test. Claude (Opus 5.6). Architecture: Tom Dyer. No change to what the plugin does. The suite uses Brand v0.1-dev2.
+RC25 A manual of more than 20000 characters goes to the real Brand in two parts. A word that the brand never uses, in the last task only, is found in part 2 and not in part 1. Each part is charged once.
+RC26 A channel that the brand does not know comes back as Brand's finding NO_CHANNEL (Brand v0.1-dev2, B19).
+
+v0.1-dev10, 2 January 2027, 09:40 UTC, before the change. Claude (Opus 5.6). Architecture: Tom Dyer. Reported by the ooDialog Designer chat (REQ-00019157). No change to the plugin.
+RC01 corrected: the cage builder grows, so its tools are "at least 23" and no number; Ringside's own stay 15 exactly. Everything else holds with cage builder v0.1-dev15 and oorexx_compress v0.1-dev6.
