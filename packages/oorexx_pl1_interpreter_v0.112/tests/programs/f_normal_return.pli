@@ -1,0 +1,8 @@
+ /*# flavour: f */
+ /*# expect: REFUSE UNINITIALIZED */
+ T: PROC OPTIONS(MAIN);
+   DCL (I, J) FIXED BIN(31) INIT(0);
+   ON ZERODIVIDE PUT SKIP LIST('LOGGED AND RETURNED');
+   I = 1 / J;
+   PUT SKIP LIST('WHAT IS I NOW?', I);
+ END T;

@@ -1,0 +1,16 @@
+/*# flavour: zos */
+ /* the expressions of a format list are worked out when the item is reached: a value just read is a width */
+ M: PROC OPTIONS(MAIN);
+ DCL (M, I) FIXED BIN(15), (S, U) CHAR(8) VAR, W LABEL, (A, B) CHAR(4) VAR;
+ GET STRING('03ABCZZZ02XY') EDIT(M, S, I, U)(F(2), A(M), X(M), F(2), A(I));   /* the example of the manual */
+ PUT SKIP LIST(M, S, I, U);                                 /* 3 ABC 2 XY */
+ GET STRING('2ABCD') EDIT(M, A, B)(F(1), (M) A(M));
+ PUT SKIP LIST(M, A, B);                                    /* 2 AB CD */
+ W = F2; PUT SKIP EDIT(1, 2, 3)(R(W));                      /* a LABEL variable: F2 */
+ F1: FORMAT(F(3)); F2: FORMAT(F(9));
+ DO I = 1 TO 2; PUT SKIP EDIT(I, 7)(R(CASE(I))); END;
+ CASE(1): FORMAT(F(4)); CASE(2): FORMAT(F(2), X(1), F(6,2));
+ CALL P;
+ P: PROC; PUT SKIP EDIT(1, 2, 3)(R(F1)); F1: FORMAT(F(5)); END P;   /* its own F1, five places */
+ PUT SKIP EDIT(1, 2, 3)(R(F1));                             /* three places */
+ END M;

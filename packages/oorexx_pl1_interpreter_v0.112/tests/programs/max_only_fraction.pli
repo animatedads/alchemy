@@ -1,0 +1,7 @@
+/*# flavour: zos */
+ /* MAX and MIN of numbers that are all fraction: (min(N, 0 + 4), 4), so the   */
+ /* character form has 7 places; 8 before v0.105.                              */
+ M: PROC OPTIONS(MAIN);
+ DCL A FIXED DEC(2,2) INIT(.29), B FIXED DEC(4,4) INIT(-.8475);
+ PUT LIST('<' || MIN(A, B) || '>', '<' || MAX(A, .3) || '>', '<' || MAX(A, 3) || '>');
+ END M;

@@ -1,0 +1,17 @@
+/*# flavour: f */
+/*# char48: 1 */
+/* The 48-character set of the card punches (C28-8201-1, section B): no < > ; .. % and so on */
+ M.. PROCEDURE OPTIONS(MAIN),.
+ DECLARE A FIXED BINARY INITIAL(3), B(0..4) FIXED DECIMAL(3,1), X FIXED BASED(P), P POINTER,
+         S CHAR(8) VARYING,.
+ DO I = 0 TO 4,. B(I) = I*1.5,. END,.
+ IF A GT 2 AND NOT (A GE 4) THEN PUT LIST ('GT ,. IN A STRING'),.
+ IF A LT 2 OR A NE 4 THEN PUT LIST ('OR'),.
+ IF A NG 3 AND A NL 3 AND A LE 3 THEN PUT LIST ('THREE'),.
+ S = 'AB' CAT 'CD',.  /* IT'S A COMMENT ,. WITH GT */
+ PUT SKIP LIST (S, B(1),.5),.
+ ALLOCATE X,. P PT X = 7,.
+ PUT SKIP LIST (X),. FREE X,.
+ // DECLARE N CHAR,. // N = '8',.
+ PUT SKIP LIST (N),.
+ END M,.

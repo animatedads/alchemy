@@ -1,0 +1,6 @@
+ /*# flavour: as400 */
+ /* E(w) takes its decimals from the type of the item (manual p. 11-35) */
+ E: PROC OPTIONS(MAIN);
+ DCL B BIT(8) STATIC INIT('00001101'B), D FIXED DEC(5) STATIC INIT(123), I FIXED BIN(15) STATIC INIT(7);
+ PUT EDIT(B)(E(20)); PUT SKIP EDIT(D)(E(20)); PUT SKIP EDIT(I)(E(20));
+ END E;

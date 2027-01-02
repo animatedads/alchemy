@@ -1,0 +1,6 @@
+/*# flavour: zos */
+/* two files that both read one data set: each has its own place */
+ M: PROC OPTIONS(MAIN); DCL F FILE RECORD OUTPUT, (G, H) FILE RECORD INPUT, C CHAR(3) INIT('ABC');
+ OPEN FILE(F) TITLE('ONE'); WRITE FILE(F) FROM(C); C = 'DEF'; WRITE FILE(F) FROM(C); CLOSE FILE(F);
+ OPEN FILE(G) TITLE('ONE'), FILE(H) TITLE('ONE');
+ READ FILE(G) INTO(C); READ FILE(G) INTO(C); PUT LIST(C); READ FILE(H) INTO(C); PUT LIST(C); END M;

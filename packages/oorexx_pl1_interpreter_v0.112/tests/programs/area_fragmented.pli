@@ -1,0 +1,7 @@
+/*# expect: REFUSE UNSUPPORTED */
+/* whether this fits depends on the chain of free storage */
+P: PROC OPTIONS(MAIN);
+ DCL A AREA(32), (Q,R) POINTER, V FIXED BIN(31) BASED(Q), C CHAR(20) BASED(R);
+ ALLOCATE V; ALLOCATE V IN(A); ALLOCATE V IN(A); ALLOCATE V IN(A) SET(R); ALLOCATE V IN(A);
+ FREE R->V; ALLOCATE C IN(A);
+END P;

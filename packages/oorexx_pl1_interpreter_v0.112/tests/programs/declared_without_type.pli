@@ -1,0 +1,7 @@
+ /* a name that DECLARE gives no data attributes has them from its first letter: I to N FIXED BIN(15), others FLOAT DEC(6) */
+ D: PROC OPTIONS(MAIN);
+ DCL (N1, X1, XN, NX) STATIC, 1 S, 2 MX, 2 XM, A(2) AUTOMATIC, K(2) AUTOMATIC;
+ N1, X1, XN, NX = 7.9; S.MX, S.XM = 7.9; A = 7.9; K = 7.9;
+ PUT LIST(N1, X1, XN, NX); PUT SKIP LIST(MX, XM, A(1), K(1)); CALL P(7.9, 7.9);
+ P: PROC(MY, YM); DCL (MY, YM) PARAMETER; PUT SKIP LIST(MY, YM); END P;
+ END D;
