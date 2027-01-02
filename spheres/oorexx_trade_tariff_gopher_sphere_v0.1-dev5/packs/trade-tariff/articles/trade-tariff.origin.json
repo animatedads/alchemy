@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "trade-tariff.origin",
+ "kind": "article",
+ "section": "use",
+ "sphere": "trade-tariff",
+ "version": "0.1-dev5",
+ "title": "Rules of origin",
+ "summary": "TariffOrigin names the schemes of preference of the UK or the EU for a country, with the proofs of origin and the texts, and the product rule of a code for all 43 schemes of the UK, and for the EU with the UK. It never says that goods qualify. Architecture: Tom Dyer. Article: Claude (Opus 5.6), 1 January 2027.",
+ "invariants": [
+  "rules gives .nil when the product rules of a scheme are not here, and an empty list when the source has none: neither means that there is no condition.",
+  "In a set one rule is enough; ended holds alternatives whose last day has passed, which the source still lists: batteries and electric vehicles with the EU, batteries with Turkey, heading 8401 with three countries.",
+  "From 1 January 2027 the easier rules for electric vehicles and batteries have ended; Decision 2/2026 of the Partnership Council eases their use and is named by notes.",
+  "110 random codes for each of the 43 schemes had the same ranges, parts and words as the API of HMRC. A special rule inside a heading can still be missing in a scheme that was not asked in full.",
+  "To renew: a key for the API of HMRC for registered users, in a file that TRADE_TARIFF_KEY names and never in a package; about four hours.",
+  "notes are written by hand; other decisions may be missing."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_trade_tariff_v0.1-dev6.zip",
+   "sha256": "59f83d058eecdf8742904441cc7981d3bff528bb26c5098a30b6532175a355f1"
+  }
+ ],
+ "related": [
+  "trade-tariff.details",
+  "trade-tariff.data",
+  "trade-tariff.next"
+ ]
+}
