@@ -1,0 +1,13 @@
+- Make me a class trip in the package school.
+- A trip has a label, a start and a size.
+- The label is text from 1 to 30 letters.
+- The start is a date.
+- The size is a number from 1 to 9 with 0 decimal places.
+- A new trip starts with a label of today.
+- I can go on a trip. The size becomes today. The start becomes empty. Call it go.
+- In a go the size must not be empty.
+- In a go the label must not be empty.
+- I keep a list of trips.
+- I can add a trip to the list.
+- The list is kept.
+- The screen shows the list of trips.
