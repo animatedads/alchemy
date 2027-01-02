@@ -1,0 +1,30 @@
+WEB: systemctl status ssh; systemctl list-units; systemctl status nosuch; echo $?; systemctl is-active nosuch; echo $?
+WEB: mkdir www; echo '<h1>app</h1>' > www/index.html; printf '[Unit]\nDescription=The shop\nAfter=network.target\n\n[Service]\nUser=admin\nWorkingDirectory=/home/admin/www\nExecStart=/usr/bin/python3 -m http.server 8080\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n' | sudo tee /etc/systemd/system/shop.service > /dev/null; systemctl cat shop
+WEB: systemctl start shop; echo $?; sudo systemctl enable --now shop; echo $?; systemctl is-enabled shop; systemctl is-active shop; curl -s localhost:8080
+WEB: systemctl status shop; echo $?; sudo systemctl status shop; sudo journalctl -u shop; journalctl -u shop; ps -ef; ss -ltnp
+power off WEB
+power on WEB
+WEB: curl -s localhost:8080; systemctl is-active shop; sudo pkill -9 python3; sudo journalctl -u shop -n 5; curl -s localhost:8080
+WEB: sudo sed -i 's/8080/9090/' /etc/systemd/system/shop.service; sudo systemctl restart shop; curl -s localhost:9090; echo $?; sudo systemctl daemon-reload; sudo systemctl restart shop; curl -s localhost:9090; echo $?
+WEB: sudo sed -i 's/python3/python9/' /etc/systemd/system/shop.service; sudo systemctl daemon-reload; sudo systemctl restart shop; echo $?; sudo systemctl status shop; echo $?
+WEB: printf '#!/bin/sh\necho hello from $USER in $PWD\necho bad >&2\nexit 3\n' | sudo tee /usr/local/bin/job.sh > /dev/null; printf '[Service]\nType=oneshot\nExecStart=/usr/local/bin/job.sh\n' | sudo tee /etc/systemd/system/job.service > /dev/null; sudo systemctl start job; echo $?; sudo journalctl -u job -o cat; sudo chmod +x /usr/local/bin/job.sh; sudo systemctl start job; echo $?; sudo journalctl -u job -o cat -n 6; sudo systemctl enable job; systemctl --failed
+WEB: sudo systemctl stop ssh; sudo systemctl disable --now shop; sudo systemctl mask job; sudo systemctl unmask job; systemctl list-unit-files; ss -ltn
+DEV: nc -zv web 22
+WEB: sudo systemctl start ssh
+DEV: nc -zv web 22
+WEB: sudo apt-get install -y nginx | tail -1; systemctl status nginx; sudo systemctl stop nginx; sudo journalctl -u nginx; systemctl edit x; sudo systemctl start nosuch
+WEB: printf '#!/bin/sh\ncd /srv\nexec /usr/bin/python3 -m http.server "$1"\n' | sudo tee /usr/local/bin/app > /dev/null; sudo chmod +x /usr/local/bin/app; printf '[Unit]\nDescription=App\n[Service]\nEnvironment=PORT=9000 "X=a b"\nExecStart=/usr/local/bin/app ${PORT}\n' | sudo tee /etc/systemd/system/app.service > /dev/null; sudo systemctl start app; ss -ltn | grep 9000; systemctl status app | head -7; sudo journalctl -u app
+WEB: printf '[Service]\nUser=nosuch\nExecStart=/bin/true\n' | sudo tee /etc/systemd/system/b.service > /dev/null; sudo systemctl start b; echo $?; systemctl is-failed b; printf '[Service]\nPrivateTmp=yes\nEnvironmentFile=x\nExecStart=/bin/true\n' | sudo tee /etc/systemd/system/b.service > /dev/null; sudo systemctl daemon-reload; sudo systemctl start b; printf '[Service]\nUser=admin\n' | sudo tee /etc/systemd/system/b.service > /dev/null;  sudo systemctl daemon-reload; sudo systemctl start b; echo $?; printf '[Service]\nWorkingDirectory=/nosuch\nExecStart=/bin/true\n' | sudo tee /etc/systemd/system/b.service > /dev/null;  sudo systemctl daemon-reload; sudo systemctl start b; systemctl show -p Result,ExecMainStatus b
+WEB: exec ls
+WEB: printf 'echo a\npython3 -m http.server 7000 > /dev/null 2>&1\necho never\n' > s.sh; bash s.sh &
+WEB: jobs; ss -ltn | grep 7000; kill %1; jobs; for i in 1 2; do python3 -m http.server 700$i & done
+WEB: mkdir w2; echo hi > w2/index.html; cd w2; python3 -m http.server 8088 > /dev/null 2>&1 &
+DEV: nc -w 2 web 22; echo $?; curl http://web:22/; echo $?; echo hello | nc -w 2 web 22; printf 'GET / HTTP/1.0\r\n\r\n' | nc -w 2 web 8088; nc -zv web 22; ssh web hostname; nc web 22; nc -vw 2 web 99
+WEB: nc -w 1 localhost 22; curl -s localhost:22; echo $?; sudo systemctl stop ssh; systemctl show -p Restart,Type,User ssh
+DEV: nc -w 1 web 22; echo $?; ssh web hostname
+WEB: sudo systemctl start ssh; sudo systemctl restart ssh
+power off WEB
+power on WEB
+DEV: nc -w 1 web 22; ssh web hostname
+OFFICE: Invoke-WebRequest http://web:22/; (Test-NetConnection web -Port 22).TcpTestSucceeded
+quit

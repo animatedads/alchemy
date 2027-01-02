@@ -1,0 +1,155 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> [1] 4243
+cage> [2] 4244
+cage> 0 upgraded, 11 newly installed, 0 to remove and 0 not upgraded.
+Status: inactive
+bash: ufw: command not found
+ERROR: You need to be root to run this script
+cage> Rules updated
+Rules updated (v6)
+Rules updated
+Rules updated (v6)
+Firewall is active and enabled on system startup
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere                  
+8080/tcp                   ALLOW       Anywhere                  
+22/tcp (v6)                ALLOW       Anywhere (v6)             
+8080/tcp (v6)              ALLOW       Anywhere (v6)             
+
+Skipping adding existing rule
+Skipping adding existing rule (v6)
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                  
+8080/tcp                   ALLOW IN    Anywhere                  
+22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+8080/tcp (v6)              ALLOW IN    Anywhere (v6)             
+
+cage> hi
+0
+28
+PING web (10.0.20.40) 56(84) bytes of data.
+64 bytes from 10.0.20.40: icmp_seq=1 ttl=64 time=0.1 ms
+--- web ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss
+Connection to web (10.0.20.40) 22 port [tcp/ssh] succeeded!
+nc: connect to web (10.0.20.40) port 8081 (tcp) failed: Connection timed out
+cage> hi
+PING dev (10.0.10.41) 56(84) bytes of data.
+64 bytes from 10.0.10.41: icmp_seq=1 ttl=64 time=0.1 ms
+--- dev ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss
+7
+Rule added
+Rule added (v6)
+Rule added
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                  
+[ 2] 8080/tcp                   ALLOW IN    Anywhere                  
+[ 3] 8081                       REJECT IN   Anywhere                  
+[ 4] 8081/tcp                   ALLOW IN    10.0.10.50                
+[ 5] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[ 6] 8080/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[ 7] 8081 (v6)                  REJECT IN   Anywhere (v6)             
+
+cage> nc: connect to web (10.0.20.40) port 8081 (tcp) failed: Connection refused
+cage> False
+True
+WARNING: TCP connect to (10.0.20.40 : 8081) failed
+A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond. (web:8082)
+cage> Rule inserted
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 8081                       ALLOW IN    10.0.10.0/24              
+[ 2] 22/tcp                     ALLOW IN    Anywhere                  
+[ 3] 8080/tcp                   ALLOW IN    Anywhere                  
+[ 4] 8081                       REJECT IN   Anywhere                  
+[ 5] 8081/tcp                   ALLOW IN    10.0.10.50                
+[ 6] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[ 7] 8080/tcp (v6)              ALLOW IN    Anywhere (v6)             
+[ 8] 8081 (v6)                  REJECT IN   Anywhere (v6)             
+
+Rule deleted
+Rule deleted (v6)
+Could not delete non-existent rule
+Could not delete non-existent rule (v6)
+Available applications:
+  OpenSSH
+Rule added
+Rule added (v6)
+Default incoming policy changed to 'allow'
+(be sure to update your rules accordingly)
+Firewall reloaded
+ERROR: Could not find a profile matching 'foo'
+ERROR: Bad port '99999'
+cage> True
+No connection could be made because the target machine actively refused it. (web:8082)
+cage> WEB is off.
+cage> WEB is on.
+cage> Status: active
+
+To                         Action      From
+--                         ------      ----
+8081                       ALLOW       10.0.10.0/24              
+22/tcp                     ALLOW       Anywhere                  
+8080/tcp                   ALLOW       Anywhere                  
+8081/tcp                   ALLOW       10.0.10.50                
+OpenSSH                    ALLOW       Anywhere                  
+22/tcp (v6)                ALLOW       Anywhere (v6)             
+8080/tcp (v6)              ALLOW       Anywhere (v6)             
+OpenSSH (v6)               ALLOW       Anywhere (v6)             
+
+Firewall stopped and disabled on system startup
+Status: inactive
+cage> 
+Name        : {rule-1}
+DisplayName : No ping
+Description : 
+Enabled     : True
+Profile     : Any
+Direction   : Inbound
+Action      : Block
+
+DisplayName : No ping
+Enabled     : True
+Action      : Block
+
+cage> PING office (10.0.10.50) 56(84) bytes of data.
+
+--- office ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss
+1
+cage> 
+Name    Enabled DefaultInboundAction
+----    ------- --------------------
+Domain  True    Block
+Private True    Block
+Public  True    Block
+                
+
+Get-NetFirewallRule: No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to 'nosuch'.  Verify the value of the property and retry.
+cage> PING office (10.0.10.50) 56(84) bytes of data.
+
+--- office ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss
+Connection to office (10.0.10.50) 5985 port [tcp/*] succeeded!
+nc: connect to office (10.0.10.50) port 445 (tcp) failed: Connection timed out
+cage> Pinging web [10.0.20.40] with 32 bytes of data:
+Reply from 10.0.20.40: bytes=32 time<1ms TTL=64
+Ping statistics for 10.0.20.40:
+    Packets: Sent = 1, Received = 1, Lost = 0 (0% loss)
+cage> nc: connect to office (10.0.10.50) port 5985 (tcp) failed: Connection timed out
+cage> 
