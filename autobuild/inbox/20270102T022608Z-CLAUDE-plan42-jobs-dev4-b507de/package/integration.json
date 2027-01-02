@@ -1,0 +1,59 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "plan42_jobs",
+    "version": "0.1-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src"
+      ]
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "plan42-jobs-releases",
+      "argv": [
+        "rexx",
+        "tests/test_releases.rex"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "name": "plan42-jobs-from-sentences",
+      "argv": [
+        "rexx",
+        "tests/test_job.rex"
+      ],
+      "timeout_seconds": 1200
+    },
+    {
+      "name": "plan42-jobs-new-library",
+      "argv": [
+        "rexx",
+        "tests/test_library.rex"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "name": "plan42-jobs-ready-to-submit",
+      "argv": [
+        "rexx",
+        "tests/test_submit.rex"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/plan42_jobs_v0.1-dev4"
+    }
+  }
+}
