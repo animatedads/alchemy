@@ -1,0 +1,100 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_compress/0.1-dev6/4a260ed8fdd0ddbddb9e2f3bd1a08b3feb4124e27a6e97f6d0def2561d128959.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_compress",
+    "version": "0.1-dev6"
+  },
+  "run": {
+    "elapsed_ms": 1730.775,
+    "ended_at": "2027-01-02T08:20:07.944Z",
+    "started_at": "2027-01-02T08:20:06.213Z"
+  },
+  "run_id": "20270102T082006Z-4a260ed8fdd0-efe0cf9d",
+  "runner": {
+    "started_at": "2027-01-01T11:48:30.356Z",
+    "started_ns": 1798804110356970781
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "4a260ed8fdd0ddbddb9e2f3bd1a08b3feb4124e27a6e97f6d0def2561d128959",
+    "size": 63026,
+    "source_branch": "autobuild-submit/20270102T081314Z-CLAUDE-oorexx_compress-v0.1-dev6-43ab63",
+    "source_commit": "58b1f7415a3c839520ba34149751b3a9cb5d64a3",
+    "source_path": "autobuild/inbox/20270102T081314Z-CLAUDE-oorexx_compress-v0.1-dev6-43ab63/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T081314Z-CLAUDE-oorexx_compress-v0.1-dev6-43ab63",
+    "submission_id": "20270102T081314Z-CLAUDE-oorexx_compress-v0.1-dev6-43ab63",
+    "tree_sha256": "4a260ed8fdd0ddbddb9e2f3bd1a08b3feb4124e27a6e97f6d0def2561d128959"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "tests/run_native.sh"
+      ],
+      "elapsed_ms": 1416.643,
+      "ended_at": "2027-01-02T08:20:07.637Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-zeykrlj_",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "native-and-purity",
+      "returncode": 0,
+      "started_at": "2027-01-02T08:20:06.221Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/01-native-and-purity.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/01-native-and-purity.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_inflate_buffer.rex"
+      ],
+      "elapsed_ms": 15.669,
+      "ended_at": "2027-01-02T08:20:07.662Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-zeykrlj_",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "inflate-in-one-buffer",
+      "returncode": 213,
+      "started_at": "2027-01-02T08:20:07.647Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/02-inflate-in-one-buffer.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/02-inflate-in-one-buffer.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run_png.sh"
+      ],
+      "elapsed_ms": 263.941,
+      "ended_at": "2027-01-02T08:20:07.935Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-zeykrlj_",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      },
+      "name": "png-pure-vs-foreign",
+      "returncode": 0,
+      "started_at": "2027-01-02T08:20:07.671Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/03-png-pure-vs-foreign.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T082006Z-4a260ed8fdd0-efe0cf9d/logs/03-png-pure-vs-foreign.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
