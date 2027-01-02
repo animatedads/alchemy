@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "game-music.start",
+ "version": "0.9",
+ "sphere": "game-music",
+ "title": "Start here: music that follows the state of a game",
+ "summary": "Tom Dyer asked for it on 1 January 2027: better models of musical instruments than the estate had, music theory, a mood engine, and a class that is given game state and makes music to suit it, behind the games API. Package oorexx_game_music 0.1-dev9, lane game-music, coded by Claude (Opus 5.6). The music is made once, when the game is made: tools/makepack.rex FOLDER KEY SEED writes a pack (WAV files and pack.txt), tools/mixpack.rex makes of it a small one for a phone. In a game of the gaming API (game-mobile 0.1-dev7), in its setup: self~musicTo(.GameMusic~new(folder)); musicState and announce are then heard. Elsewhere: .GameMusic~new(folder, sound), start, state = a directory (DANGER or TENSION, HEALTH, SPEED or ENERGY, PROGRESS, ENEMIES, PLACE, SCENE, MOOD), event(word), stop. examples/StarfallMusic.cls puts music to Starfall without a change to it; examples/adventure.rex plays a game that is not there and writes the music down.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Whoever hears a fault should say which file and second: Tom Dyer heard in one evening what no measurement had looked for (two parts of CALM the same).",
+  "The music is made before the game is played; in the game only the choosing is done. GameMusic.cls needs neither the instruments nor the kernel.",
+  "The music asks a game for nothing but MOOD, from its own thread; its EVENT is unguarded and quick. Two threads that wait for each other stop both.",
+  "Near misses are no siren: an alarm needs a third of a second of danger, and the next comes twelve seconds later at the soonest.",
+  "A word the music does not know is let go and is no error. A state that is not a number is an error, and ends the music, not the game."
+ ],
+ "procedure": [
+  "rexx tools/makepack.rex work/music D 7 44100 2 1 GAME",
+  "rexx tools/mixpack.rex work/music mygame/music 22050 1",
+  "Give your game a musicState that says what it knows; examples/StarfallMusic.cls shows the rest."
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "README.md",
+   "claim": "Use, costs, limits, what was not tested.",
+   "sha256": "c6e2748ace9cfa7cc537d798e3cc622d1af272f8d34579f2a6f60b36b404b32d"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "src/GameMusic.cls",
+   "claim": "The class that follows a game.",
+   "sha256": "2cd8421c4a48ee689bc51c6232dab80ba7a437718279ae2a5b5bf415273ce748"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "examples/StarfallMusic.cls",
+   "claim": "The example.",
+   "sha256": "2e1e2d26cb2df07dc8afab1b3a4acabd6846c3ece69bd1c341a6405859edbbfe"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "game-music.sketch",
+ "version": "0.9",
+ "sphere": "game-music",
+ "title": "From a hum to a band: the text file between the one who listens and the one who plays",
+ "summary": "Tom Dyer's idea of 2 January 2027: a person hums and taps the desk, and it becomes music. Muse turns the recording into notes; MusicSketch.cls turns the notes into music. Between them is a text file: tempo, key (or UNKNOWN), beats, downbeat, tune NOTE:BEATS, KICK SNARE HAT TOM FLOORTOM RIM as BEAT:STRENGTH, drift, reference. ~ is a slide, R a rest, ? not sure. examples/hum.txt is one. tools/sketch.rex FILE OUT.wav MANNER makes the sound; manners PIANO BALLAD LOUNGE FOLK CHIP.",
+ "authority": "project-artifact",
+ "invariants": [
+  "His timing is his: times as played, in decimals, never rounded by the one who listens. tight draws them to the clock later, if he wants it.",
+  "What is not sure is marked and asked about, and not passed off as his tune.",
+  "The recording is his voice: it stays out of the estate and out of the mailbox.",
+  "sketch~settled is the musicology: slides are no notes, the key draws long unsure notes in, the place in the bar makes drums of one sound. What was sure stays.",
+  "Many short unsure notes outside the key are not a bad singer: they are the voice between two notes. Look at their length before you correct them.",
+  "Measure the tempo; do not write down the one a record is known by. A remix may run at another.",
+  "The chords are weighed over the whole tune at once; a note that is not sure counts a third."
+ ],
+ "procedure": [
+  "rexx tools/sketch.rex examples/hum.txt out.wav LOUNGE",
+  "rexx tests/sketchtest.rex"
+ ],
+ "selectors": [],
+ "provenance": [
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "src/MusicSketch.cls",
+   "claim": "The format, at its head; key, chords, band.",
+   "sha256": "a7953e6c2123385e806e71d8bb8ab0e6c3a711fee821d27476778c95c7f281c6"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "examples/hum.txt",
+   "claim": "An example.",
+   "sha256": "5cefdc6b7b72cc99f663eb4865c62fab48869de42a6c9be262f94d69f0fb713a"
+  },
+  {
+   "artifact": "oorexx_game_music_v0.1-dev9",
+   "member": "tests/sketchtest.rex",
+   "claim": "What is held to.",
+   "sha256": "6b3f12e1ab0875651a9089c497c413b62c70e062b2507390e855fbf8c80539ea"
+  }
+ ]
+}
