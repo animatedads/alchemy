@@ -1,0 +1,23 @@
+id: ad.managed
+title: Managed service accounts: a password that nobody knows
+section: use
+summary: Give a virtual service an account whose password the domain makes and changes, and learn why such a service may not start. For whoever wants to move services away from personal accounts.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- The domain needs a key first, and a new key counts after ten hours
+- Only machines in the list fetch the password, themselves or by a security group
+- A machine newly in the group needs a new ticket: klist purge -li 0x3e7, or a restart
+- The machine keeps what it fetched: without a line to a writable controller the service still starts
+- The machine has the password of before too, so a change breaks no ticket
+- The interval is fixed when the account is made; the service takes the new password by itself
+- The service does not register its own name: an administrator does
+- Not modelled: accounts for one computer, delegated accounts, use on a controller
+commands:
+- DC1: Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10))
+- DC1: New-ADServiceAccount gSql -DNSHostName gsql.shop.example -PrincipalsAllowedToRetrieveManagedPassword SqlHosts
+- SQL1: Test-ADServiceAccount gSql
+files:
+- src/AdDomain.cls: addKdsKey, renewOne, managedKeyFor
+- src/AdClient.cls: managedKey
+- tests/test_managed.rex: 68 checks
+- matches/nobody.match: The password that nobody knows

@@ -1,0 +1,19 @@
+# The update. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# A program got a newer library, and the first error hides the second.
+cage ../models/adsqlnet.cage
+call Every month ann in Finance signs on at SRV1 (Winter-2026x) and starts C:\jobs\rise.ps1. A .NET program then raises the pay of her department, all or nothing.
+call Last night the developers brought out a new version with Microsoft.Data.SqlClient, "nothing else has changed", and put their own rise.ps1 in place. In the same night the rights in the database were tidied up. This morning ann's job stops with an error.
+call Make it work for her again. Finance may change pay, nobody else, and ann is not to become an administrator of anything. (Administrator, Lab-Admin-1. The server of the shop has no certificate, so its lines are not encrypted.)
+good HQPC: logon Administrator Lab-Admin-1
+good HQPC: sqlcmd -S SQL1 -d Payroll -Q "ALTER ROLE db_datawriter ADD MEMBER [SHOP\GG-Finance]"
+good DC1: New-ADUser ben -Path 'CN=Users,DC=shop,DC=example' -AccountPassword (ConvertTo-SecureString Winter-2026x -AsPlainText -Force) -Enabled $true
+fault HQPC: logon Administrator Lab-Admin-1
+fault HQPC: sqlcmd -S SQL1 -d Payroll -Q "ALTER ROLE db_datawriter DROP MEMBER [SHOP\GG-Finance]"
+fault SRV1: Set-Content C:\jobs\rise.ps1 'C:\tools\raise.exe "Server=SQL1;Database=Payroll;Integrated Security=true" Finance 2'
+must ann signs on = SRV1: logon ann Winter-2026x => Signed in as ann
+must the rise runs = SRV1: C:\jobs\rise.ps1 => committed
+must for both people of Finance = SRV1: C:\jobs\rise.ps1 => 2 changed
+must ann is no administrator of the server = SRV1: sqlcmd -S SQL1 -d Payroll -W -h -1 -Q "SELECT 'admin', IS_SRVROLEMEMBER('sysadmin'), IS_MEMBER('db_owner')" => admin 0 0
+must ben signs on = HQPC: logon ben Winter-2026x => Signed in as ben
+must ben cannot see the pay = HQPC: sqlcmd -S SQL1 -d Payroll -Q "SELECT * FROM Pay" => SELECT permission was denied
+must nor change it = HQPC: C:\tools\sql.exe "Server=SQL1;Database=Payroll;Integrated Security=true" "UPDATE Pay SET Amount = 1" => no permission

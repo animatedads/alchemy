@@ -1,0 +1,21 @@
+id: ad.groups
+title: Groups: changing scope and kind, and who gets rights from them
+section: use
+summary: Change the scope or the kind of a group in a cage first and see who loses what. For whoever tidies up the groups of a domain.
+authority: architecture Tom Dyer; code and text Claude (Opus 5.6); built and tested offline, 2027-01-01
+rules:
+- Global and DomainLocal change into each other by way of Universal only
+- Every member and every group above must still fit the new scope
+- A distribution group gives no rights, and a group above it is not reached through it
+- A ticket keeps its groups until the next logon
+- A group of the system keeps its type
+commands:
+- DC1: Set-ADGroup GG-Finance -GroupScope Universal
+- DC1: whatif Set-ADGroup GG-Finance -GroupCategory Distribution
+- HQPC: whoami /groups
+files:
+- src/AdDomain.cls: groupTypeWrong, tokenGroups, givesRights
+- src/AdForest.cls: universals, the same rule in the global catalog
+- src/AdEvents.cls: 4764, and the numbers 4744 to 4763 of distribution groups
+- tests/test_groups.rex: 43 checks
+- matches/newsletter.match: The newsletter
