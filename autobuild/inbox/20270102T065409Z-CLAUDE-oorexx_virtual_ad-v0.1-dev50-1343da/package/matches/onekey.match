@@ -1,0 +1,44 @@
+# One key for every door. Architecture: Tom Dyer. Match: Claude (Opus 5.6)
+# Windows LAPS: a right that is missing, and a right that is not enough. The only message stands in a log that nobody opens.
+cage ../models/ad.cage
+call Every PC came from one image, and on each the local Administrator had the same password: Image-2024x. Who knew it had every PC. So Windows LAPS was set up, and it worked. Each PC had a password of its own.
+call Last week BRPC was installed again from the image, and its computer account was put into a new OU, "Branch". The policy LAPS was linked there too. And somebody tidied the policy: "a setting with a strange name, and everything works without it."
+call Today Priya of the help desk (GG-Finance, password Winter-2026x) wants the password of HQPC. She sees the entry, but no password. And a visitor has just signed on at BRPC with Image-2024x.
+call Make the image password worthless at BRPC. Priya must be able to read the passwords of both PCs, and Ann's colleague Tom of neither. Do not make Priya an administrator. Say where you saw what was wrong.
+good DC1: Update-LapsADSchema -Confirm:$false; New-ADOrganizationalUnit Office; 'HQPC','BRPC' | ForEach-Object { Move-ADObject "CN=$_,CN=Computers,DC=shop,DC=example" 'OU=Office,DC=shop,DC=example' }
+good DC1: Set-LapsADComputerSelfPermission Office; Set-LapsADReadPasswordPermission Office GG-Finance; Remove-ADGroupMember GG-Finance ann -Confirm:$false
+good DC1: New-GPO LAPS | New-GPLink -Target 'OU=Office,DC=shop,DC=example'; $k = 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS'; Set-GPRegistryValue LAPS -Key $k -ValueName BackupDirectory -Type DWord -Value 2; Set-GPRegistryValue LAPS -Key $k -ValueName ADPasswordEncryptionPrincipal -Type String -Value 'SHOP\GG-Finance'
+good DC2: replicate
+good HQPC: logon Administrator Lab-Admin-1
+good HQPC: net user Administrator Image-2024x /active:yes
+good HQPC: gpupdate /target:computer /force
+good HQPC: logoff
+good BRPC: logon Administrator Lab-Admin-1
+good BRPC: net user Administrator Image-2024x /active:yes
+good BRPC: gpupdate /target:computer /force
+good BRPC: logoff
+good DC1: replicate
+good DC2: replicate
+fault DC1: New-ADOrganizationalUnit Branch; Move-ADObject 'CN=BRPC,OU=Office,DC=shop,DC=example' 'OU=Branch,DC=shop,DC=example'
+fault DC2: replicate
+fault BRPC: restart
+fault BRPC: logon Administrator Lab-Admin-1
+fault BRPC: gpupdate /target:computer /force
+fault BRPC: net user Administrator Image-2024x
+fault BRPC: logoff
+fault DC1: New-GPLink LAPS -Target 'OU=Branch,DC=shop,DC=example'; Remove-GPRegistryValue LAPS -Key 'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS' -ValueName ADPasswordEncryptionPrincipal
+fault DC2: replicate
+fault BRPC: restart
+fault HQPC: restart
+fault HQPC: logon Administrator Lab-Admin-1
+fault HQPC: Reset-LapsPassword
+fault HQPC: logoff
+fault DC1: replicate
+must the image password is worthless at BRPC = BRPC: logon .\Administrator Image-2024x => user name or password is incorrect
+must and at HQPC = HQPC: logon .\Administrator Image-2024x => user name or password is incorrect
+must Priya signs on = HQPC: logon priya Winter-2026x => Signed in as priya
+must she reads the one of HQPC = HQPC: 'HQPC: ' + (Get-LapsADPassword HQPC -AsPlainText).DecryptionStatus + ' ' + (Get-LapsADPassword HQPC -AsPlainText).Password.Length => HQPC: Success 14
+must she reads the one of BRPC = HQPC: 'BRPC: ' + (Get-LapsADPassword BRPC -AsPlainText).DecryptionStatus + ' ' + (Get-LapsADPassword BRPC -AsPlainText).Password.Length => BRPC: Success 14
+must Tom reads nothing = DC1: (Find-LapsADExtendedRights Office).ExtendedRightHolders -join ';' => SYSTEM;SHOP\Domain Admins;SHOP\GG-Finance
+same DC1: (Get-ADGroupMember 'Domain Admins').SamAccountName
+same DC1: (Get-ADGroupMember GG-Finance).SamAccountName
