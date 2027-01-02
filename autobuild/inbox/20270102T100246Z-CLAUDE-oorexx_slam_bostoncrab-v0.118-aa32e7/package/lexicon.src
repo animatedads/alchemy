@@ -1,0 +1,1685 @@
+# lexicon.src - English labels pointing at concepts.
+#   label | pos | ^concept | feats (k=v;k=v, ^ = concept reference)
+# A label may point at several concepts; a concept may have several labels.
+# The first label listed for a concept+form is the one the realiser uses.
+#
+# --- default concept for a name the lexicon does not know ---
+*name|name|^living|
+*clock|clock|^time-point|
+# classes the testimony assessor asks about, by concept, never by word
+*place|placeclass|^place|
+# v0.84: what the weather does ("it rained"), and what "it" is then
+*weather|weatherclass|^rain~02762516-v|
+*weather|weatherclass|^snow~02764935-v|
+*weather|weatherclass|^thunder|only=yes
+*sky|weatherthing|^weather|
+*somebody|somebodyclass|^person|
+# times: a day, a morning, Monday
+*when|whenclass|^time-point|
+*when|whenclass|^time|
+*when|whenclass|^time-period|
+*when|whenclass|^time-unit|
+*when|whenclass|^span-unit|
+*when|whenclass|^calendar-day|
+*when|whenclass|^season|
+*building|buildingclass|^building|
+# v0.88: places somebody is in rather than at: "the house where Tom lived"
+*within|withinclass|^building|
+*within|withinclass|^house|
+*within|withinclass|^region|
+*within|withinclass|^area~02738693-n|
+*crime|crimeclass|^crime|
+*move|moveclass|^move|
+# v0.62: linking verbs. Followed by an adjective that stands alone, they
+# link it to the subject as the copula does ("Barnaby looked surprised",
+# "Tom became angry", "the sky turned grey"); followed by anything else they
+# are ordinary verbs ("Tom looked at the door"). "seem" is only ever linking.
+*linking|linkclass|^look|
+*linking|linkclass|^become|
+# v0.81: "feel soft", "smells good"
+*linking|linkclass|^feel|only=yes
+*linking|linkclass|^smell|only=yes
+*linking|linkclass|^taste~02198732-v|only=yes
+*linking|linkclass|^sound~02139392-v|only=yes
+*linking|linkclass|^turn~00125649-v|
+seem|verb|^seem|form=base;cop=yes
+seems|verb|^seem|form=pres3;cop=yes
+seemed|verb|^seem|form=past;cop=yes
+# compass directions: one slot, so the northeast pylon is never the northwest pylon
+north|adj|^north-dir|
+northern|adj|^north-dir|
+northerly|adj|^north-dir|
+north|noun|^north-dir|
+south|adj|^south-dir|
+southern|adj|^south-dir|
+southerly|adj|^south-dir|
+south|noun|^south-dir|
+east|adj|^east-dir|
+eastern|adj|^east-dir|
+easterly|adj|^east-dir|
+east|noun|^east-dir|
+west|adj|^west-dir|
+western|adj|^west-dir|
+westerly|adj|^west-dir|
+west|noun|^west-dir|
+northeast|adj|^northeast-dir|
+northeastern|adj|^northeast-dir|
+northeasterly|adj|^northeast-dir|
+northeast|noun|^northeast-dir|
+northwest|adj|^northwest-dir|
+northwestern|adj|^northwest-dir|
+northwesterly|adj|^northwest-dir|
+northwest|noun|^northwest-dir|
+southeast|adj|^southeast-dir|
+southeastern|adj|^southeast-dir|
+southeasterly|adj|^southeast-dir|
+southeast|noun|^southeast-dir|
+southwest|adj|^southwest-dir|
+southwestern|adj|^southwest-dir|
+southwesterly|adj|^southwest-dir|
+southwest|noun|^southwest-dir|
+# slots: two different values of one slot are two different things
+*slot|slotclass|^colour|
+*slot|slotclass|^size|
+*slot|slotclass|^brightness|
+*slot|slotclass|^height|
+*slot|slotclass|^compass-direction|
+*slot|slotclass|^level|
+*female|genderclass|^female-person|gender=f
+*male|genderclass|^male-person|gender=m
+# v0.77: "Her dad gave her four dollars. She spent three.": she is not the dad
+*female|genderclass|^mother|gender=f
+*female|genderclass|^aunt|gender=f
+*female|genderclass|^daughter|gender=f
+*female|genderclass|^grandma|gender=f
+*female|genderclass|^kinswoman|gender=f
+*male|genderclass|^father|gender=m
+*male|genderclass|^uncle|gender=m
+*male|genderclass|^son|gender=m
+*male|genderclass|^husband|gender=m
+*male|genderclass|^grandfather|gender=m
+*male|genderclass|^male-sibling|gender=m
+# --- section headings that make a source of what follows ---
+statement|section|-|tier=TESTIMONY
+testimony|section|-|tier=TESTIMONY
+record|section|-|tier=DOCUMENTARY
+order|section|-|mode=order
+message|section|-|mode=order
+*see|seeclass|^see|
+*command|commandclass|^command|
+commanded|verb|^command|form=past
+commands|verb|^command|form=pres
+command|verb|^command|form=base
+*event|eventclass|^event|
+# "they" doing something is not an idea (v0.45): an event, an attribute or
+# an abstraction, unless it is a social group (an army, an organisation)
+*idea|ideaclass|^event|
+*idea|ideaclass|^attribute|
+*idea|ideaclass|^abstraction|
+*agentgroup|agentgroupclass|^social-group|
+# --- determiners, numbers, quantifiers ---
+a|det|-|kind=indef
+an|det|-|kind=indef
+another|det|-|kind=indef;other=yes
+all|det|-|kind=all
+no|det|-|kind=no
+this|det|-|kind=def
+that|det|-|kind=def
+these|det|-|kind=def
+those|det|-|kind=def
+a lot of|det|-|kind=indef
+the|det|-|kind=def
+every|det|-|kind=every
+# v0.66: each, as every ("passed on each system"); WordNet has it only as an adjective
+each|det|-|kind=every
+three|num|^three|val=3
+one|num|^one|val=1
+two|num|^two|val=2
+four|num|^four|val=4
+five|num|^five|val=5
+zero|num|^zero|val=0
+six|num|^six|val=6
+seven|num|^seven|val=7
+eight|num|^eight|val=8
+nine|num|^nine|val=9
+ten|num|^ten|val=10
+eleven|num|^eleven|val=11
+twelve|num|^twelve|val=12
+# v0.71: thirteen to a thousand. "twenty" had come from WordNet as an
+# adjective, so "twenty frogs" read as frogs of a twenty kind.
+thirteen|num|^thirteen|val=13
+fourteen|num|^fourteen|val=14
+fifteen|num|^fifteen|val=15
+sixteen|num|^sixteen|val=16
+seventeen|num|^seventeen|val=17
+eighteen|num|^eighteen|val=18
+nineteen|num|^nineteen|val=19
+twenty|num|^twenty|val=20
+thirty|num|^thirty|val=30
+forty|num|^forty|val=40
+fifty|num|^fifty|val=50
+sixty|num|^sixty|val=60
+seventy|num|^seventy|val=70
+eighty|num|^eighty|val=80
+ninety|num|^ninety|val=90
+hundred|num|^hundred|val=100
+thousand|num|^thousand|val=1000
+first|ord|^one|val=1
+second|ord|^two|val=2
+third|ord|^three|val=3
+fourth|ord|^four|val=4
+fifth|ord|^five|val=5
+sixth|ord|^six|val=6
+seventh|ord|^seven|val=7
+eighth|ord|^eight|val=8
+ninth|ord|^nine|val=9
+tenth|ord|^ten|val=10
+eleventh|ord|^eleven|val=11
+twelfth|ord|^twelve|val=12
+final|ord|^last-one|val=last
+last|ord|^last-one|val=last
+number|numword|-|
+remaining|qual|-|remaining=yes
+# --- pronouns ---
+he|pron|-|ref=third;need=^living;gender=m;num=sg
+him|pron|-|ref=third;need=^living;gender=m;num=sg
+she|pron|-|ref=third;need=^living;gender=f;num=sg
+her|pron|-|ref=third;need=^living;gender=f;num=sg
+they|pron|-|ref=third;num=pl
+them|pron|-|ref=third;num=pl
+# v0.68: reflexives are the clause's own subject ("Pip washed himself")
+himself|pron|-|ref=self
+herself|pron|-|ref=self
+itself|pron|-|ref=self
+themselves|pron|-|ref=self
+myself|pron|-|ref=self
+yourself|pron|-|ref=self
+ourselves|pron|-|ref=self
+me|pron|-|ref=speaker
+we|pron|-|ref=we
+us|pron|-|ref=we
+someone|pron|-|ref=new;need=^living
+somebody|pron|-|ref=new;need=^living
+nobody|pron|-|ref=none
+no one|pron|-|ref=none
+everyone|pron|-|ref=none
+something|pron|-|ref=new;need=^thing
+it|pron|-|ref=third;need=^thing;avoid=named;num=sg
+that|pron|-|ref=third;need=^thing;avoid=named;num=sg;demo=yes
+# v0.80: "This is good", "I sent this to Tom", "Those are small"
+this|pron|-|ref=third;need=^thing;avoid=named;num=sg;demo=yes
+these|pron|-|ref=third;need=^thing;avoid=named;num=pl;demo=yes
+those|pron|-|ref=third;need=^thing;avoid=named;num=pl;demo=yes
+i|pron|-|ref=speaker
+you|pron|-|ref=addressee
+his|poss|-|ref=third;need=^living;gender=m;num=sg
+her|poss|-|ref=third;need=^living;gender=f;num=sg
+their|poss|-|ref=third;num=pl
+our|poss|-|ref=we
+my|poss|-|ref=speaker
+your|poss|-|ref=addressee
+its|poss|-|ref=third;need=^thing;avoid=named
+# --- nouns ---
+dog|noun|^dog|
+squirrel|noun|^squirrel|
+mouth|noun|^mouth|
+nose|noun|^nose|
+paw|noun|^paw|
+paws|noun|^paw|num=pl
+tail|noun|^tail|
+air|noun|^air|mass=yes
+ground|noun|^ground|
+lawn|noun|^lawn|
+grass|noun|^lawn|
+yard|noun|^yard|
+house|noun|^house|
+shed|noun|^shed|
+door|noun|^door|
+fence|noun|^fence|
+tree|noun|^tree|
+oak|noun|^tree|
+branch|noun|^branch|
+nut|noun|^nut|
+leaf|noun|^leaf|
+leaves|noun|^leaf|num=pl
+leaves|verb|^leave|form=pres3
+# not the space over a stage (v0.85)
+flies|noun|^fly~02192818-n|num=pl
+flies|verb|^fly|form=pres3
+pile|noun|^pile|
+hose|noun|^hose|
+job|noun|^job|
+morning|noun|^morning|
+monday|noun|^monday|kind=day
+tuesday|noun|^tuesday|kind=day
+wednesday|noun|^wednesday|kind=day
+thursday|noun|^thursday|kind=day
+friday|noun|^friday|kind=day
+saturday|noun|^saturday|kind=day
+sunday|noun|^sunday|kind=day
+# appear: WordNet's first sense is "seem"; the reader's is "come into view"
+appear|verb|^emerge|form=base
+appeared|verb|^emerge|form=past
+appears|verb|^emerge|form=pres
+# sense pins: WordNet's first sense is the wrong one for these (bank = slope, officer = military)
+bank|noun|^bank-building|
+bank|noun|^river-bank|
+banks|noun|^bank-building|num=pl
+drone|noun|^drone-aircraft|
+drones|noun|^drone-aircraft|num=pl
+pallet|noun|^pallet-platform|
+pallets|noun|^pallet-platform|num=pl
+officer|noun|^police-officer|
+officers|noun|^police-officer|num=pl
+afternoon|noun|^afternoon-time|
+eight o'clock|noun|^eight-oclock|
+eight|noun|^eight-oclock|
+bounce|noun|^bounce|
+here|deixis|^here|
+# v0.86: "it was cold outside", "the dog is inside"
+outside|deixis|^outside-place|
+inside|deixis|^inside-place|
+*outdoors|outdoorsclass|^outside-place|
+okay|adj|^okay-fine|
+ok|adj|^okay-fine|
+tomorrow|noun|^tomorrow|
+# --- adjectives (each points at a value; its slot is the value's parent) ---
+green|adj|^green|
+grey|adj|^grey|
+brown|adj|^brown|
+red|adj|^red|
+yellow|adj|^yellow|
+black|adj|^black|
+big|adj|^big|
+floppy|adj|^floppy|
+tall|adj|^tall|
+young|adj|^young|
+back|adj|^back|
+oak|adj|^oak|
+dry|adj|^dry|
+clean|adj|^clean|
+scared|adj|^scared|
+fun|adj|^fun|wn=also
+# --- prepositions: concept is the relation; role says what it fills ---
+onto|prep|^rel-on|role=to
+into|prep|^rel-in|role=to
+on|prep|^rel-on|role=time;need=^time-point
+on|prep|^rel-on|role=at
+in|prep|^rel-in|role=time;need=^time-point
+in|prep|^rel-in|role=at
+under|prep|^rel-under|role=at
+near|prep|^rel-near|role=at
+by|prep|^rel-by|role=at
+around|prep|^rel-around|role=path
+through|prep|^rel-through|role=path
+past|prep|^rel-past|role=path
+until|prep|^rel-until|role=until
+before|prep|^rel-before|role=before
+after|prep|^rel-after|role=after
+# v0.60: "for" before a meal: the occasion ("ate bread for breakfast").
+# "for" before a time span or a person is not read yet: the WordNet
+# senses of "hours" (working hours) and "minutes" (a record) are wrong for a span.
+for|prep|^rel-for|role=occasion;need=^meal
+# v0.61: "for" before a span of time is the duration ("ran for three hours",
+# "for an hour", "for two days", "for ten seconds")
+for|prep|^rel-for|role=duration;need=^span-unit
+for|prep|^rel-for|role=duration;need=^time-unit
+for|prep|^rel-for|role=duration;need=^time-period
+# v0.74: any other "for": "paid five dollars for the pizza", "bought a pizza
+# for five dollars", "bought a pizza for Tim". The role is "for"; what it
+# means (the price, the thing bought, who it is for) is the caller's to say.
+for|prep|^rel-for|role=for
+# v0.61: units of time (these come before the WordNet import's senses)
+hour|noun|^hour-unit|
+hours|noun|^hour-unit|num=pl
+minute|noun|^minute-unit|
+minutes|noun|^minute-unit|num=pl
+month|noun|^month-unit|
+months|noun|^month-unit|num=pl
+days|noun|^day~15180180-n|num=pl
+weeks|noun|^week|num=pl
+years|noun|^year|num=pl
+outside|prep|^rel-out|role=at
+next to|prep|^rel-near|role=at
+# v0.79
+without|prep|^rel-without|role=without
+worth|prep|^rel-worth|role=worth
+throughout|prep|^rel-through|role=path
+upon|prep|^rel-on|role=at
+within|prep|^rel-within|role=at
+among|prep|^rel-among|role=at
+against|prep|^rel-against|role=against
+behind|prep|^rel-behind|role=at
+across|prep|^rel-across|role=path
+beside|prep|^rel-beside|role=at
+inside|prep|^rel-in|role=at
+along|prep|^rel-along|role=path
+toward|prep|^rel-toward|role=to
+towards|prep|^rel-toward|role=to
+up|prep|^rel-up|role=path
+to|prep|^rel-at|role=to
+down|prep|^rel-down|role=path
+off|prep|^rel-off|role=from
+out of|prep|^rel-out|role=from
+from|prep|^rel-at|role=source
+at|prep|^rel-at|role=time;need=^time-point
+at|prep|^rel-at|role=at
+of|prep|-|role=about
+with|prep|-|role=company;need=^living
+with|prep|-|role=manner;need=^event
+with|prep|-|role=instrument
+# --- particles (direction) ---
+out|part|^rel-out|
+over|part|^rel-over|
+# v0.78: "over the weekend"
+over|prep|^rel-over|role=time;need=^time-period
+over|prep|^rel-over|role=path
+away|part|^rel-away|
+inside|part|^rel-in|
+in|part|^rel-inward|
+home|part|^rel-home|wn=also
+up|part|^rel-up|
+down|part|^rel-down|
+back|part|^rel-back|
+off|part|^rel-off|
+# --- adverbs ---
+then|adv|-|seq=yes
+now|adv|^now|time=yes
+# v0.77
+last week|adv|^last-week|
+last month|adv|^last-month|
+last year|adv|^last-year|
+last night|adv|^last-night|
+last weekend|adv|^last-weekend|
+last summer|adv|^last-summer|
+last winter|adv|^last-winter|
+next week|adv|^next-week|
+next month|adv|^next-month|
+next year|adv|^next-year|
+next weekend|adv|^next-weekend|
+next summer|adv|^next-summer|
+this morning|adv|^this-morning|
+this afternoon|adv|^this-afternoon|
+this evening|adv|^this-evening|
+# v0.84
+that day|adv|^that-day|
+that night|adv|^that-night|
+that morning|adv|^that-morning|
+that afternoon|adv|^that-afternoon|
+that evening|adv|^that-evening|
+that week|adv|^that-week|
+that month|adv|^that-month|
+that year|adv|^that-year|
+that summer|adv|^that-summer|
+that winter|adv|^that-winter|
+this week|adv|^this-week|
+this month|adv|^this-month|
+this year|adv|^this-year|
+initially|adv|^initially|
+currently|adv|^currently|
+# v0.116: after the time the story has come to
+the next day|adv|^the-next-day|
+the following day|adv|^the-next-day|nosay=yes
+the next morning|adv|^the-next-morning|
+the following morning|adv|^the-next-morning|nosay=yes
+the next afternoon|adv|^the-next-afternoon|
+the following afternoon|adv|^the-next-afternoon|nosay=yes
+the next evening|adv|^the-next-evening|
+the following evening|adv|^the-next-evening|nosay=yes
+the next night|adv|^the-next-night|
+the following night|adv|^the-next-night|nosay=yes
+the next week|adv|^the-next-week|
+the following week|adv|^the-next-week|nosay=yes
+the next month|adv|^the-next-month|
+the following month|adv|^the-next-month|nosay=yes
+the next year|adv|^the-next-year|
+the following year|adv|^the-next-year|nosay=yes
+the same day|adv|^the-same-day|
+the other day|adv|^the-other-day|
+during|prep|^rel-during|role=time
+# "the recipe calls for flour": a text, not a person, that calls for something
+call for|verb|^call-for|form=base;subj=^abstraction
+calls for|verb|^call-for|form=pres3;subj=^abstraction
+called for|verb|^call-for|form=past;subj=^abstraction
+right|adv|^rel-right|dir=yes
+left|adv|^rel-left|dir=yes
+maybe|adv|^hypothetical|hypo=yes
+suddenly|adv|-|
+soon|adv|-|
+first|adv|-|
+just|adv|-|
+alone|adv|-|company=none
+together|adv|-|company=all
+also|adv|-|
+too|adv|-|
+both|adv|-|
+very|intens|^very-degree|
+about|intens|-|
+# v0.79: "happy about the job", "talked about the dog"; before a number it is
+# still nearly
+with regard to|prep|^rel-topic|role=about;nosay=yes
+in regard to|prep|^rel-topic|role=about;nosay=yes
+about|prep|^rel-topic|role=about
+because of|prep|^rel-cause|role=because
+instead of|prep|^rel-instead|role=instead
+in front of|prep|^rel-front|role=at
+*feels|feelclass|^feel|only=yes
+pm|clockmark|-|
+am|clockmark|-|
+there|locpron|^rel-at|
+# v0.66: everywhere, at every thing ("the tests passed everywhere")
+everywhere|locpron|^rel-at|every=^thing
+so|intens|-|
+only|intens|-|
+there|expl|-|
+who|wh|-|ask=agent
+how many|wh|-|ask=count
+what|wh|-|ask=thing
+where|wh|-|ask=place
+why|wh|-|ask=purpose
+to|inf|-|
+not|neg|-|
+never|neg|-|
+and|conj|-|
+but|conj|-|
+# v0.80: "eyes or ears" had an operating room in it
+or|conj|-|
+nor|conj|-|
+because|conj|-|
+# --- auxiliaries and modals ---
+did|aux|-|tense=past
+do|aux|-|tense=pres
+does|aux|-|tense=pres
+has|aux|-|tense=pres;perfect=yes
+have|aux|-|tense=pres;perfect=yes
+had|aux|-|tense=past;perfect=yes
+had|verb|^have|form=past
+have|verb|^have|form=base
+has|verb|^have|form=pres
+must|modal|^obligation|
+can|modal|^ability|
+could|modal|^ability|
+may|modal|^possibility|
+might|modal|^possibility|
+# v0.76: "Fourteen people will attend": the import had only the noun, and
+# read a people's will that attended
+will|modal|^futurity|
+would|modal|^would-mood|
+should|modal|^should-mood|
+t-shirt|noun|^t-shirt|
+t-shirts|noun|^t-shirt|num=pl
+push-up|noun|^push-up|
+push-ups|noun|^push-up|num=pl
+let us|modal|^suggestion|subj=we
+began to|aspect|^begin|
+# --- verbs ---
+was|verb|^be|form=past;cop=yes
+were|verb|^be|form=past;cop=yes;num=pl
+am|verb|^be|form=pres1;cop=yes
+been|verb|^be|form=past;pp=yes;cop=yes
+are|verb|^be|form=pres2;cop=yes
+is|verb|^be|form=pres3;cop=yes
+be|verb|^be|form=base;cop=yes
+ran|verb|^run|form=past
+run|verb|^run|form=base
+walked|verb|^walk|form=past
+flew|verb|^fly|form=past
+left|verb|^leave|form=past
+came|verb|^come|form=past
+come|verb|^come|form=base
+sat|verb|^sit|form=past
+lived|verb|^live|form=past
+saw|verb|^see|form=past
+see|verb|^see|form=base
+looked|verb|^look|form=past
+look|verb|^look|form=base
+look|noun|^look|
+# v0.82: people are several; "make sure the door is shut"
+people|noun|^people|num=pl
+make sure|verb|^make-sure|form=base
+makes sure|verb|^make-sure|form=pres3
+made sure|verb|^make-sure|form=past
+making sure|verb|^make-sure|form=ing
+*clausal|clausalclass|^make-sure|
+sniffed|verb|^sniff|form=past
+checked|verb|^check|form=past
+watch|verb|^watch|form=base
+held|verb|^hold|form=past
+grabbed|verb|^grab|form=past
+picked|verb|^pick|form=past
+dropped|verb|^drop|form=past
+hit|verb|^hit|form=past
+hit|verb|^hit|form=base
+bite|verb|^bite|form=base
+set|verb|^set|form=past
+set|verb|^set|form=base
+threw|verb|^throw|form=past
+throwing|verb|^throw|form=ing
+landed|verb|^land|form=past
+landing|verb|^land|form=ing
+hitting|verb|^hit|form=ing
+leaving|verb|^leave|form=ing
+shaking|verb|^shake|form=ing
+pushed|verb|^push|form=past
+push|verb|^push|form=base
+blew|verb|^blow|form=past
+shook|verb|^shake|form=past
+shake|verb|^shake|form=base
+shakes|verb|^shake|form=pres
+laughed|verb|^laugh|form=past;speech=after
+wag|verb|^wag|form=base
+opened|verb|^open-act|form=past
+eat|verb|^eat|form=base
+play|verb|^play|form=base
+do|verb|^do|form=base
+did|verb|^do|form=past
+does|verb|^do|form=pres3
+doing|verb|^do|form=ing
+done|verb|^do|form=past;pp=yes
+called|verb|^call|form=past;speech=yes
+said|verb|^say|form=past;speech=yes
+# v0.79: the rest of say; "Mara says" was said back "Mara say"
+say|verb|^say|form=base;speech=yes
+says|verb|^say|form=pres3;speech=yes
+saying|verb|^say|form=ing;speech=yes
+barked|verb|^bark|form=past;speech=yes
+squeaked|verb|^squeak|form=past;speech=yes
+asked|verb|^ask|form=past;speech=yes
+heard|verb|^hear|form=past;report=hearsay
+told|verb|^tell|form=past;speech=yes;report=hearsay
+chattered|verb|^chatter|form=past;speech=yes
+woofed|verb|^bark|form=past;speech=yes
+boomed|verb|^boom-say|form=past;speech=yes
+rumbled|verb|^rumble-say|form=past;speech=yes
+cheered|verb|^cheer-say|form=past;speech=yes
+# --- phrasal verbs: ^verb+word -> concept. pp=patient: the PP's object
+#     becomes the patient. pp=keep: the word is the PP's own preposition.
+^pick+up|phrasal|^lift|
+^set+down|phrasal|^set|
+^put+down|phrasal|^put|
+^look+at|phrasal|^look-at|pp=patient
+^call+out|phrasal|^call-out|
+^call+back|phrasal|^reply|
+^find+out|phrasal|^find-out|
+^get+off|phrasal|^leave|pp=keep
+^run+down|phrasal|^descend|pp=keep
+# --- sounds and fixed formulas (idioms are concepts, not compositions) ---
+woof|sound|^woof|
+thud|sound|^thud|
+thud|noun|^thud|
+puff|sound|^puff|
+see you tomorrow|formula|^farewell|act=farewell
+oh no|formula|^dismay|act=exclaim
+hello|formula|^greeting|act=exclaim
+ok|formula|^acknowledgement|act=exclaim;ack=yes
+okay|formula|^acknowledgement|act=exclaim;ack=yes
+roger|formula|^acknowledgement|act=exclaim;ack=yes
+oh|formula|^dismay|act=exclaim
+no|formula|^negation|act=exclaim
+# --- added for story 4 ---
+water|noun|^water|mass=yes
+drops|noun|^droplet|num=pl
+blades|noun|^blade|num=pl
+dirt|noun|^soil|
+soil|noun|^soil|
+earth|noun|^soil|
+worm|noun|^worm|
+hole|noun|^hole|
+holes|noun|^hole|num=pl
+post|noun|^post|
+acorn|noun|^acorn|
+trunk|noun|^trunk|
+bee|noun|^bee|
+flower|noun|^flower|
+blossom|noun|^flower|
+nectar|noun|^nectar|mass=yes
+pollen|noun|^pollen|mass=yes
+dust|noun|^dust|mass=yes
+mud|noun|^mud|mass=yes
+legs|noun|^leg|num=pl
+ears|noun|^ear|num=pl
+eyes|noun|^eye|num=pl
+sunlight|noun|^sunlight|mass=yes
+buzzing|noun|^buzz|
+cool|adj|^cool|
+warm|adj|^warm|
+wet|adj|^wet|
+born|adj|^born|
+dead|adj|^dead|
+tiny|adj|^tiny|
+small|adj|^small|
+pink|adj|^pink|
+purple|adj|^purple|
+dark|adj|^dark|
+high|adj|^high|
+sweet|adj|^sweet|
+trotted|verb|^trot|form=past
+leaped|verb|^leap|form=past
+felt|verb|^feel|form=past;cop=yes
+put|verb|^put|form=past
+put|verb|^put|form=base
+smelled|verb|^smell|form=past
+wiggled|verb|^wiggle|form=past
+dug|verb|^dig|form=past
+covered|verb|^cover|form=past
+watched|verb|^watch|form=past
+hide|verb|^hide|form=base
+buried|verb|^bury|form=past
+bury|verb|^bury|form=base
+placed|verb|^put|form=past
+remained|verb|^remain|form=past
+remain|verb|^remain|form=base
+remains|verb|^remain|form=pres3
+scampered|verb|^scamper|form=past
+drank|verb|^drink|form=past
+stuck|verb|^stick|form=past
+lay|verb|^lie|form=past
+twitched|verb|^twitch|form=past
+closed|verb|^close|form=past
+rested|verb|^rest|form=past
+# general verbs: the action is the noun after them ("conduct a search")
+*light|lightclass|^conduct|
+*light|lightclass|^perform|
+*light|lightclass|^work|
+*light|lightclass|^do|
+# part nouns: "the west part of the field" is where X is if X is; X is what to check
+*partnoun|partclass|^part|
+*partnoun|partclass|^side~08666920-n|
+*partnoun|partclass|^edge|
+*partnoun|partclass|^one-half|
+*partnoun|partclass|^end~08583557-n|
+*partnoun|partclass|^section|
+*partnoun|partclass|^area|
+*partnoun|partclass|^district|
+*partnoun|partclass|^zone|
+*partnoun|partclass|^region|
+*partnoun|partclass|^acme|
+*partnoun|partclass|^top|
+# abstract: an act, a property, a happening is never a place to steer by
+*abstract|abstractclass|^abstraction|
+*abstract|abstractclass|^event|
+*abstract|abstractclass|^phenomenon|
+# always there out of doors: "на воді" (on the water) needs no line in the situation
+*ambient|ambientclass|^water|
+*ambient|ambientclass|^sky|
+*ambient|ambientclass|^air|
+*ambient|ambientclass|^ground|
+*ambient|ambientclass|^shoreline|
+*partnoun|partclass|^sector|
+*light|lightclass|^get-down|
+*light|lightclass|^continue~02690747-v|
+# search verbs: what is searched for may not be known yet, so their object is not checked
+*searchverb|searchclass|^search~01318273-v|
+*searchverb|searchclass|^find|
+*searchverb|searchclass|^look|
+*searchverb|searchclass|^survey~00648195-v|
+*searchverb|searchclass|^scan~02156934-v|
+
+# --- Mara and the Five Stones (story by Meta AI; words from Meta Muse's
+# --- lexicon_add.txt, v0.28), by concept name. Only the forms the story uses:
+# --- a base form here makes wn_import give its -ing and -s forms the hand
+# --- concept alone (v0.29: "stand" here cost story9 "standing" the adjective)
+river|noun|^river|
+girl|noun|^girl|
+boy|noun|^boy|
+hand|noun|^hand|
+# "her right hand": one noun, the hand; "right" as an adjective would make
+# "landed right on" a landing whose result is the right side (story1)
+right hand|noun|^hand|
+stones|noun|^rock|num=pl
+stands|verb|^posture|form=pres3
+walks|verb|^walk|form=pres3
+throws|verb|^throw|form=pres3
+sinks|verb|^sink|form=pres3
+sank|verb|^sink|form=past
+counts|verb|^count|form=pres3
+# the base form is how the reader finds the count concept (countConcept)
+count|verb|^count|form=base
+counted|verb|^count|form=past
+puts|verb|^put|form=pres3
+looks|verb|^look|form=pres3
+comes|verb|^come|form=pres3
+goes|verb|^move|form=pres3
+holds|verb|^hold|form=pres3
+
+# --- claws (v0.30, Barnaby). "left" alone is the past of leave ("he left
+# --- Pier 4"), so a side is one noun with its claw, as "right hand" is
+claw|noun|^claw|
+claws|noun|^claw|num=pl
+left claw|noun|^left-claw|
+right claw|noun|^right-claw|
+
+# --- levels of a stack (v0.36): "high" stays a height, so "the high shelf"
+# --- may still be the top shelf. top, middle and bottom are anchored in
+# --- wordnet/anchors.src instead: listed here they would hide the WordNet
+# --- nouns (*partnoun names ^top)
+topmost|adj|^top-level|nosay=yes
+uppermost|adj|^top-level|nosay=yes
+highest|adj|^top-level|nosay=yes
+lowest|adj|^bottom-level|nosay=yes
+bottommost|adj|^bottom-level|nosay=yes
+lowermost|adj|^bottom-level|nosay=yes
+
+# --- verbs with two objects (v0.37): "Sal gave Barnaby a shrimp" is the
+# --- shrimp given, to Barnaby. A class line: it waits for WordNet.
+*ditrans|ditransclass|^give~02321848-v|
+*ditrans|ditransclass|^send|
+# v0.74: "paid Tim five dollars", "sold Tim two pizzas"
+*ditrans|ditransclass|^pay|
+*ditrans|ditransclass|^sell~02247246-v|
+# v0.81: "asked if", "check whether", "tell me what"
+*whether|whetherclass|^ask|
+*whether|whetherclass|^wonder~00731363-v|
+*whether|whetherclass|^check|
+*whether|whetherclass|^tell|
+*whether|whetherclass|^state~01011267-v|
+*whether|whetherclass|^say|
+*whether|whetherclass|^learn|
+*whether|whetherclass|^find-out|
+*whether|whetherclass|^see|
+*whether|whetherclass|^show|
+*whether|whetherclass|^detect|
+# v0.79: verbs whose object can be a whole clause, with or without "that":
+# "I think he would be a good cook"
+*clausal|clausalclass|^say|
+*clausal|clausalclass|^insist|
+*clausal|clausalclass|^mention|
+*clausal|clausalclass|^note~01022014-v|
+*clausal|clausalclass|^report~00967067-v|
+*clausal|clausalclass|^admit|
+*clausal|clausalclass|^argue~00774234-v|
+*clausal|clausalclass|^reason~00636134-v|
+*clausal|clausalclass|^confirm|
+*clausal|clausalclass|^decide|
+*clausal|clausalclass|^explain|
+*clausal|clausalclass|^bespeak|
+*clausal|clausalclass|^suspect~00923043-v|
+*clausal|clausalclass|^worry|
+*clausal|clausalclass|^warn|
+*clausal|clausalclass|^guarantee~00891621-v|
+*clausal|clausalclass|^predict|
+*clausal|clausalclass|^complain|
+*clausal|clausalclass|^declare|
+*clausal|clausalclass|^think|
+*clausal|clausalclass|^believe|
+*clausal|clausalclass|^know~00596016-v|
+*clausal|clausalclass|^hope|
+*clausal|clausalclass|^think~00633399-v|
+*clausal|clausalclass|^feel|
+*clausal|clausalclass|^suppose|
+*clausal|clausalclass|^recognize~00730579-v|
+*clausal|clausalclass|^understand~00590283-v|
+*clausal|clausalclass|^doubt~00689196-v|
+*clausal|clausalclass|^assume|
+*clausal|clausalclass|^wish|
+*clausal|clausalclass|^fear~01784548-v|
+*clausal|clausalclass|^agree|
+*clausal|clausalclass|^expect~00721658-v|
+*clausal|clausalclass|^remember|
+*clausal|clausalclass|^forget|
+*clausal|clausalclass|^learn|
+*clausal|clausalclass|^find-out|
+*clausal|clausalclass|^prove|
+*clausal|clausalclass|^imagine|
+# v0.69: participles by hand, so the import does not bring their noun and
+# adjective homographs ("given" the assumption, "sent" the Estonian coin)
+given|verb|^give~02321848-v|form=past;pp=yes
+sent|verb|^send|form=past
+# v0.72: names with states ("Circular Quay", "white Jackson")
+quay|noun|^quay|
+white|adj|^white|
+
+# v0.75: kinds the reader reasons about, by class line and never by a
+# concept's name (gloss-scramble): lengths of time, units, money
+*span|spanclass|^span-unit|
+*span|spanclass|^time-unit|
+*span|spanclass|^time-period|
+*measure|measureclass|^measure|
+*measure|measureclass|^span-unit|
+*measure|measureclass|^time-unit|
+*measure|measureclass|^time-period|
+*money|moneyclass|^monetary-unit|
+# v0.83: how a verb is said where the story words gave only its past form:
+# "we heard nothing" was said "we did not heard anything". Said, never read.
+walk|sayverb|^walk|form=base
+fly|sayverb|^fly|form=base
+leave|sayverb|^leave|form=base
+live|sayverb|^live|form=base
+sniff|sayverb|^sniff|form=base
+check|sayverb|^check|form=base
+hold|sayverb|^hold|form=base
+grab|sayverb|^grab|form=base
+pick|sayverb|^pick|form=base
+drop|sayverb|^drop|form=base
+throw|sayverb|^throw|form=base
+land|sayverb|^land|form=base
+blow|sayverb|^blow|form=base
+laugh|sayverb|^laugh|form=base
+call|sayverb|^call|form=base
+bark|sayverb|^bark|form=base
+squeak|sayverb|^squeak|form=base
+ask|sayverb|^ask|form=base
+hear|sayverb|^hear|form=base
+tell|sayverb|^tell|form=base
+chatter|sayverb|^chatter|form=base
+leap|sayverb|^leap|form=base
+feel|sayverb|^feel|form=base
+smell|sayverb|^smell|form=base
+wiggle|sayverb|^wiggle|form=base
+dig|sayverb|^dig|form=base
+cover|sayverb|^cover|form=base
+scamper|sayverb|^scamper|form=base
+stick|sayverb|^stick|form=base
+lie|sayverb|^lie|form=base
+twitch|sayverb|^twitch|form=base
+close|sayverb|^close|form=base
+rest|sayverb|^rest|form=base
+sink|sayverb|^sink|form=base
+trot|sayverb|^trot|form=base
+open|sayverb|^open-act|form=base
+# v0.90
+*clausal|clausalclass|^deny|
+*byplace|byplaceclass|^be|
+*byplace|byplaceclass|^sit|
+*byplace|byplaceclass|^posture|
+*byplace|byplaceclass|^lie|
+*byplace|byplaceclass|^live|
+*byplace|byplaceclass|^stay|
+*byplace|byplaceclass|^walk|
+*byplace|byplaceclass|^run|
+*likerel|likerelation|^rel-like|
+*byplace|byplaceclass|^wait~02644022-v|
+*byplace|byplaceclass|^sleep~00014735-v|
+*byplace|byplaceclass|^cook~01669533-v|
+*byplace|byplaceclass|^park~01496037-v|
+*byplace|byplaceclass|^play|
+*byplace|byplaceclass|^work|
+*byplace|byplaceclass|^rest|
+*byplace|byplaceclass|^eat|
+*notkind|notkindclass|^former|
+*notkind|notkindclass|^false|
+*notkind|notkindclass|^bogus|
+*notkind|notkindclass|^alleged|
+*notkind|notkindclass|^make-believe~01944376-s|
+# phrasal verbs (v0.90): "gave up smoking" was to give, upwards
+^give~02321848-v+up|phrasal|^give-up|
+^call+off|phrasal|^call-off|
+^put+off|phrasal|^put-off|pp=patient
+^put+out|phrasal|^put-out|
+^put+up|phrasal|^put-up|
+^take+off|phrasal|^take-off|
+^take+over|phrasal|^take-over|
+^look+after|phrasal|^look-after|pp=patient
+^get+over|phrasal|^get-over|pp=patient
+^break+down|phrasal|^break-down|
+^break+up|phrasal|^break-up|
+^make~02566500-v+up|phrasal|^make-up|
+^blow+up|phrasal|^blow-up|
+^pass+away|phrasal|^pass-away|
+^pass+out|phrasal|^pass-out|
+^turn~01911251-v+up|phrasal|^turn-up|
+^turn~01911251-v+off|phrasal|^turn-off|
+^turn~01911251-v+down|phrasal|^turn-down|
+^set+off|phrasal|^set-off|
+^turn~00125649-v+up|phrasal|^grow-up|
+^let~02427979-v+down|phrasal|^let-down|
+^work+out|phrasal|^work-out|
+^throw+away|phrasal|^throw-away|
+^throw+out|phrasal|^throw-out|
+^show+up|phrasal|^show-up|
+^show+off|phrasal|^show-off|
+^bring+up|phrasal|^bring-up|
+^hang+up|phrasal|^hang-up-phone|
+^hang-up-phone+*obj1|phrasal|^hang|on=*worn;pp=none
+^close+down|phrasal|^shut-down|
+^close+down|phrasal|^close-down|
+^cut~01555301-v+off|phrasal|^cut-off|
+^cut~01555301-v+down|phrasal|^cut-down|
+^sell~02247246-v+out|phrasal|^sell-out|
+^cheer~01821905-v+up|phrasal|^cheer-up|
+^decelerate+down|phrasal|^slow-down|
+^settle+down|phrasal|^settle-down|
+^clean~01535377-v+up|phrasal|^clean-up|
+^end~02615799-v+up|phrasal|^end-up|
+^use+up|phrasal|^use-up|
+^summarize+up|phrasal|^sum-up|
+^give~02321848-v+away|phrasal|^give-away|
+^back~02459338-v+up|phrasal|^back-up|
+*weep|weepclass|^cry|
+*byput|byputclass|^put|
+*byput|byputclass|^set|
+*ditrans|ditransclass|^lend|
+# v0.91: phrasal verbs that need what suits them, and verbs with another sense
+^look+up|phrasal|^look-up|pp=patient;on=*lookable
+^look+for|phrasal|^look-for|pp=patient
+^run+into|phrasal|^run-into|pp=patient;on=*someone
+^run+out of|phrasal|^run-out-of|pp=patient;bare=yes
+^give~02321848-v+in|phrasal|^give-in|end=yes
+^transport+on|phrasal|^carry-on|end=yes
+^move+on|phrasal|^go-on|end=yes
+^hold+on|phrasal|^hold-on|end=yes
+^drop+in|phrasal|^drop-in|end=yes
+^turn~00125649-v+*with|phrasal|^grow-crop|pp=none
+^turn~00125649-v+*alone|phrasal|^grow-bigger|pp=none
+^return~02008888-v+*with|phrasal|^give-back|pp=none
+*lookable|lookableclass|^language-unit|
+*lookable|lookableclass|^address|
+*lookable|lookableclass|^number|
+*lookable|lookableclass|^meaning|
+*someone|someoneclass|^person|
+*ditrans|ditransclass|^tell|
+*ditrans|ditransclass|^owe|
+*ditrans|ditransclass|^teach|
+^foot+*unit|phrasal|^foot-long|pp=none
+*tells|tellsclass|^tell|
+# v0.92: what an adjective is said of, for the senses in wordnet/senses.src
+*long-thing|longthingclass|^artifact|
+*long-thing|longthingclass|^natural-object|
+*long-thing|longthingclass|^plant|
+*long-thing|longthingclass|^geological-formation|
+*long-thing|longthingclass|^body-of-water|
+*long-thing|longthingclass|^rock|
+*long-thing|longthingclass|^stone|
+*told|toldclass|^creation|
+*told|toldclass|^communication|
+*firm-thing|firmthingclass|^artifact|
+*firm-thing|firmthingclass|^natural-object|
+*firm-thing|firmthingclass|^solid|
+*firm-thing|firmthingclass|^material|
+*firm-thing|firmthingclass|^geological-formation|
+*firm-thing|firmthingclass|^rock|
+*firm-thing|firmthingclass|^stone|
+*made-thing|madethingclass|^artifact|
+*made-thing|madethingclass|^place|
+*made-thing|madethingclass|^abstraction|
+*made-thing|madethingclass|^matter|
+*made-thing|madethingclass|^geological-formation|
+*made-thing|madethingclass|^rock|
+*made-thing|madethingclass|^stone|
+*deep-thing|deepthingclass|^body-of-water|
+*deep-thing|deepthingclass|^water|
+*deep-thing|deepthingclass|^hole|
+*deep-thing|deepthingclass|^excavation|
+*lit-place|litplaceclass|^area~02738693-n|
+*lit-place|litplaceclass|^atmosphere|
+*body|bodyclass|^living|
+*see-through|seethroughclass|^body-of-water|
+*see-through|seethroughclass|^water|
+*see-through|seethroughclass|^fluid~14963583-n|
+*see-through|seethroughclass|^crystal|
+# v0.93: a verb's sense by what it is done to (senseByPatient). ^first+*objN, the
+# sense, and on=CLASS (not=CLASS). "caught the bus", "caught a cold", "missed
+# Tom", "lost the race", "spent five dollars", "raised a child", "fired Tom"
+^catch+*obj1|phrasal|^catch~02022224-v|on=*ride;pp=none
+^catch+*obj2|phrasal|^catch~00544096-v|on=*sickness;pp=none
+^miss~02132318-v+*obj1|phrasal|^miss~01809490-v|on=*body;pp=none
+^miss~02132318-v+*obj2|phrasal|^miss~02026505-v|on=*ride;pp=none
+^miss~02132318-v+*obj3|phrasal|^miss~02619707-v|on=*gathering;pp=none
+^lose~02292463-v+*obj1|phrasal|^lose~01102003-v|on=*contest;pp=none
+^spend+*obj1|phrasal|^spend~02271905-v|on=*money;pp=none
+^break+*obj1|phrasal|^transgress|on=*rule;pp=none
+^raise~00158311-v+*obj1|phrasal|^rear|on=*young;pp=none
+^raise~00158311-v+*obj2|phrasal|^raise~02311261-v|on=*money;pp=none
+^raise~00158311-v+*obj3|phrasal|^raise|on=*liftable;not=*told;pp=none
+^open-fire+*obj1|phrasal|^displace|on=*body;pp=none
+^shoot~01139564-v+*obj1|phrasal|^film|on=*footage;pp=none
+^take+*obj1|phrasal|^take~01846632-v|on=*ride;pp=none
+^save~02230274-v+*obj1|phrasal|^salvage|on=*body;pp=none
+^save~02230274-v+*obj2|phrasal|^save|on=*money;pp=none
+^paint~01688794-v+*obj1|phrasal|^paint~01365439-v|on=*paintable;pp=none
+^serve~01182648-v+*obj1|phrasal|^serve~01183592-v|on=*body;pp=none
+^run+*obj1|phrasal|^operate|on=*outfit;pp=none
+^play+*obj1|phrasal|^play-music|on=*instrument;pp=none
+^hold+*obj1|phrasal|^hold~01737358-v|on=*gathering;pp=none
+^have+*obj3|phrasal|^hold~01737358-v|on=*gathering;pp=none
+^give~02321848-v+*obj1|phrasal|^hold~01737358-v|on=*gathering;pp=none
+^throw+*obj1|phrasal|^hold~01737358-v|on=*gathering;pp=none
+^have+*obj1|phrasal|^consume~01159300-v|on=*meal;pp=none
+^have+*obj2|phrasal|^have-illness|on=*sickness;pp=none
+*ride|rideclass|^conveyance|
+*ride|rideclass|^aircraft|
+*sickness|sicknessclass|^illness|
+*sickness|sicknessclass|^symptom|
+*gathering|gatheringclass|^meeting~08324519-n|
+*gathering|gatheringclass|^social-event|
+*gathering|gatheringclass|^assembly|
+*gathering|gatheringclass|^performance|
+*contest|contestclass|^contest|
+*contest|contestclass|^game|
+*money|moneyclass|^money|
+*money|moneyclass|^monetary-unit|
+*rule|ruleclass|^rule~05854581-n|
+*rule|ruleclass|^law~08458195-n|
+*rule|ruleclass|^promise~07241205-n|
+*young|youngclass|^juvenile|
+*young|youngclass|^offspring|
+*liftable|liftableclass|^artifact|
+*liftable|liftableclass|^body-part|
+*liftable|liftableclass|^natural-object|
+*footage|footageclass|^movie|
+*footage|footageclass|^photograph|
+*footage|footageclass|^picture|
+*outfit|outfitclass|^organization|
+*outfit|outfitclass|^place-of-business|
+*instrument|instrumentclass|^musical-instrument|
+*meal|mealclass|^meal|
+*paintable|paintableclass|^structure~04348764-n|
+*paintable|paintableclass|^furniture|
+*paintable|paintableclass|^door|
+*paintable|paintableclass|^conveyance|
+*paintable|paintableclass|^building|
+*paintable|paintableclass|^fence|
+# v0.94: take and make by what they are done to. A photo is made, medicine is
+# swallowed, a walk is carried out; the bed is put in order, food is prepared,
+# a table is manufactured, money is earned. A mistake, a decision and a noise
+# keep make's first sense, engage in.
+^take+*obj2|phrasal|^film|on=*footage;pp=none
+^take+*obj3|phrasal|^consume~01159300-v|on=*medicine;pp=none
+^take+*obj4|phrasal|^take~02605633-v|on=*deed;pp=none
+^make~02566500-v+*obj1|phrasal|^make~00276867-v|on=*bedstead;pp=none
+^make~02566500-v+*obj2|phrasal|^cook|on=*fare;pp=none
+^make~02566500-v+*obj3|phrasal|^produce~01624592-v|on=*made-good;pp=none
+^make~02566500-v+*obj4|phrasal|^gain~02294200-v|on=*money;pp=none
+*medicine|medicineclass|^drug|
+*deed|deedclass|^action|
+*deed|deedclass|^activity|
+*deed|deedclass|^trial|
+*deed|deedclass|^examination~07211681-n|
+*bedstead|bedsteadclass|^bed~02821967-n|
+*fare|fareclass|^food|
+*fare|fareclass|^solid-food|
+*made-good|madegoodclass|^artifact|
+*keepable|keepableclass|^artifact|
+*keepable|keepableclass|^food|
+*keepable|keepableclass|^solid-food|
+*keepable|keepableclass|^money|
+*keepable|keepableclass|^monetary-unit|
+*keepable|keepableclass|^writing|
+*keepable|keepableclass|^written-record|
+# v0.94: deeds only the living do (Reader~pronoun: "It ate it")
+*alive-does|alivedoesclass|^eat|
+*alive-does|alivedoesclass|^drink|
+*alive-does|alivedoesclass|^consume~01159300-v|
+*alive-does|alivedoesclass|^see|
+*alive-does|alivedoesclass|^say|
+*alive-does|alivedoesclass|^think~00630153-v|
+*alive-does|alivedoesclass|^bite|
+*alive-does|alivedoesclass|^sleep~00014735-v|
+*alive-does|alivedoesclass|^know~00596016-v|
+# v0.95: the verb picks the sense of the NOUN too. "took a shower" is the
+# washing, not the fixture; "took a break" is a pause, not an interruption;
+# "took a pill" is swallowing (the noun keeps its first sense). on= is the
+# noun's first sense, as= a class of one line naming the sense it becomes.
+^take+*obj5|phrasal|^take~02605633-v|on=*fixture-wash;as=*as-washing;pp=none
+^take+*obj6|phrasal|^take~02605633-v|on=*stop;as=*as-pause;pp=none
+^take+*obj7|phrasal|^consume~01159300-v|on=*pill-shape;plain=yes;pp=none
+^take+*obj8|phrasal|^consume~01159300-v|on=*serving;plain=yes;pp=none
+^take+*obj9|phrasal|^take~02605633-v|on=*body-deed;pp=none
+^have+*obj4|phrasal|^take~02605633-v|on=*fixture-wash;as=*as-washing;noat=yes;washed=past;pp=none
+^have+*obj5|phrasal|^take~02605633-v|on=*stop;as=*as-pause;noat=yes;pp=none
+^have+*obj6|phrasal|^take~02605633-v|on=*washing-deed;pp=none
+*fixture-wash|fixturewashclass|^shower|only=yes
+*as-washing|aswashingclass|^shower~00258447-n|
+*stop|stopclass|^interruption|only=yes
+*as-pause|aspauseclass|^respite|
+*pill-shape|pillshapeclass|^pill~03943040-n|only=yes
+*serving|servingclass|^drink~07901198-n|only=yes
+*body-deed|bodydeedclass|^breath|only=yes
+*body-deed|bodydeedclass|^rest~01066072-n|only=yes
+*body-deed|bodydeedclass|^look~00878805-n|only=yes
+*washing-deed|washingdeedclass|^bath|only=yes
+*washing-deed|washingdeedclass|^rest~01066072-n|only=yes
+# v0.96: more everyday verbs by what they are done to. "got a cold" is to
+# fall ill, "passed the exam" is to get through it, "kept a dog" is to look
+# after it, "drew the curtains" is to pull them, "paid attention" gives no
+# money, "met the deadline" satisfies it, "saw a doctor" is a consultation,
+# "set the table" makes it ready, "set a record", "set the alarm".
+^get+*obj1|phrasal|^catch~02022224-v|on=*timetabled;pp=none
+*timetabled|timetabledclass|^bus|only=yes
+*timetabled|timetabledclass|^train|only=yes
+*timetabled|timetabledclass|^airplane|only=yes
+*timetabled|timetabledclass|^cab|only=yes
+*timetabled|timetabledclass|^ferry|only=yes
+*timetabled|timetabledclass|^tramway|only=yes
+*timetabled|timetabledclass|^flight|only=yes
+*timetabled|timetabledclass|^coach|only=yes
+^get+*obj2|phrasal|^catch~00544096-v|on=*sickness;pp=none
+^pass+*obj1|phrasal|^pass~02530710-v|on=*exam;pp=none
+^pass+*obj2|phrasal|^pass~02235554-v|on=*fare;plain=yes;pp=none
+^pass+*obj3|phrasal|^travel-by|on=*premises;pp=none
+*put-place|putplaceclass|^artifact|
+*put-place|putplaceclass|^place|
+# v0.107: keep, keeps and kept are one verb (keep was a concept of its own,
+# apart from kept). "Kim kept the book on the shelf", "Where does Kim keep the
+# milk?" is where it is put by (placed=*put-place); "Kim kept the money" is not
+# giving it up. Of other things ("kept the door open") the first sense stays.
+^keep+*obj1|phrasal|^keep~02207710-v|on=*beast;plain=yes;noat=yes;pp=none
+^keep+*obj2|phrasal|^keep~02208876-v|on=*keepable;placed=*put-place;pp=none
+^keep+*obj3|phrasal|^keep~02207166-v|on=*keepable;plain=yes;noat=yes;pp=none
+^draw~01694189-v+*obj1|phrasal|^pull|on=*drape;pp=none
+^draw~01694189-v+*obj2|phrasal|^draw~01999243-v|on=*playing-card;pp=none
+^pay+*obj1|phrasal|^give~00734247-v|on=*heed;pp=none
+^pay+*obj2|phrasal|^give~01062366-v|on=*courtesy;pp=none
+^meet+*obj1|phrasal|^fit|on=*due;pp=none
+^see+*obj1|phrasal|^see~02493953-v|on=*healer;plain=yes;noat=yes;pp=none
+^set+*obj1|phrasal|^fix|on=*board;plain=yes;pp=none
+^set+*obj2|phrasal|^set~01064417-v|on=*best;pp=none
+^set+*obj3|phrasal|^set~00299337-v|on=*timer;pp=none
+# a verb with a result ("got angry", "turned red") is to become
+^get+*res|phrasal|^become|pp=none
+^turn~01911251-v+*res|phrasal|^become|pp=none
+*exam|examclass|^trial|
+*exam|examclass|^examination~07211681-n|
+*premises|premisesclass|^building|
+*beast|beastclass|^animal|
+*drape|drapeclass|^blind|
+*playing-card|playingcardclass|^card|only=yes
+*heed|heedclass|^attention|only=yes
+*courtesy|courtesyclass|^visit|only=yes
+*courtesy|courtesyclass|^compliment|only=yes
+*courtesy|courtesyclass|^respect|only=yes
+*due|dueclass|^deadline|only=yes
+*due|dueclass|^need|only=yes
+*due|dueclass|^requirement|only=yes
+*healer|healerclass|^health-professional|
+*healer|healerclass|^lawyer|
+*board|boardclass|^table|only=yes
+*best|bestclass|^record~06659969-n|only=yes
+*timer|timerclass|^alarm|only=yes
+*timer|timerclass|^clock|
+# v0.97: more verbs with two objects ("showed Tom the house", "left Tom a
+# note", "bought Tom a book", "made Tom a cake"). Until v0.97 "showed Tom the
+# house" was read as "showed Tom" and the house was dropped without a word.
+*ditrans|ditransclass|^show|
+*ditrans|ditransclass|^buy|
+*ditrans|ditransclass|^bring|
+*ditrans|ditransclass|^supply|
+*ditrans|ditransclass|^read~00626756-v|
+*ditrans|ditransclass|^write~01702148-v|
+*ditrans|ditransclass|^cook~01669533-v|
+*ditrans|ditransclass|^find|
+*ditrans|ditransclass|^make~02566500-v|
+*ditrans|ditransclass|^leave|
+*ditrans|ditransclass|^get|
+*ditrans|ditransclass|^pass|
+# for these the one given to is alive or named: "made the room a mess" gives the room nothing
+*ditrans-living|ditranslivingclass|^show|
+*ditrans-living|ditranslivingclass|^buy|
+*ditrans-living|ditranslivingclass|^bring|
+*ditrans-living|ditranslivingclass|^supply|
+*ditrans-living|ditranslivingclass|^read~00626756-v|
+*ditrans-living|ditranslivingclass|^write~01702148-v|
+*ditrans-living|ditranslivingclass|^cook~01669533-v|
+*ditrans-living|ditranslivingclass|^find|
+*ditrans-living|ditranslivingclass|^make~02566500-v|
+*ditrans-living|ditranslivingclass|^leave|
+*ditrans-living|ditranslivingclass|^get|
+*ditrans-living|ditranslivingclass|^pass|
+*body-deed|bodydeedclass|^sleep~15298612-n|only=yes
+*washing-deed|washingdeedclass|^sleep~15298612-n|only=yes
+# v0.98 (Claude, Sonnet 5.6): more senses by what the verb is done to or said of
+*homeward|homewardclass|^home|only=yes
+*destination|destinationclass|^place|
+*destination|destinationclass|^educational-institution|
+*gist|gistclass|^joke|
+*gist|gistclass|^point~05874582-n|only=yes
+*gist|gistclass|^meaning|only=yes
+*scheme|schemeclass|^plan-of-action|
+*scheme|schemeclass|^plan|
+*scheme|schemeclass|^method|
+*amount|amountclass|^cost|
+*amount|amountclass|^temperature|
+*gadget|gadgetclass|^device|
+*linecar|linecarclass|^public-transport|
+^get+*obj3|phrasal|^arrive|on=*homeward;bare=yes;pp=none
+^get+*obj4|phrasal|^understand|on=*gist;pp=none
+^get+*to|phrasal|^arrive|on=*destination;pp=none
+^see+*obj2|phrasal|^understand|on=*gist;pp=none
+^work+*obj1|phrasal|^work~02441810-v|on=*gadget;pp=none
+^work+*by1|phrasal|^work~02531113-v|on=*scheme;pp=none
+^change~00126072-v+*obj1|phrasal|^transfer~02092508-v|on=*linecar;bare=yes;pp=none
+^fall~01976312-v+*by1|phrasal|^decrease|on=*amount;pp=none
+^fall~01976312-v+*res|phrasal|^become|pp=none
+^move+*res|phrasal|^become|pp=none
+# v0.107: "kept quiet" is staying so
+^keep+*res|phrasal|^stay|pp=none
+^stay+*res|phrasal|^stay|pp=none
+^posture+*res|phrasal|^stand|lifeless=yes;pp=none
+# v0.107: verbs that leave a thing in a state, and take no bare second verb:
+# "left the door open" is an open door, not a door that opens
+*makes-so|makessoclass|^keep|only=yes
+*makes-so|makessoclass|^leave|only=yes
+*makes-so|makessoclass|^push|only=yes
+*makes-so|makessoclass|^pull|only=yes
+*makes-so|makessoclass|^find|only=yes
+# v0.98: "arrive" keeps its own words now that "got" can mean it too
+arrive|verb|^arrive|form=base
+arrives|verb|^arrive|form=pres3
+arrived|verb|^arrive|form=past
+arriving|verb|^arrive|form=ing
+# v0.99 (Claude, Sonnet 5.6): the passive
+*byforce|byforceclass|^event|
+*byforce|byforceclass|^animal|
+*byforce|byforceclass|^phenomenon|
+*byforce|byforceclass|^message|
+*ditrans|ditransclass|^ask|
+*ditrans-living|ditranslivingclass|^ask|
+bitten|verb|^bite|form=past;pp=yes
+ridden|verb|^ride~01961388-v|form=past;pp=yes
+shaken|verb|^shake|form=past;pp=yes
+woken|verb|^wake|form=past;pp=yes
+# v0.101: the verb picks the sense of the noun. "won the match" is the
+# contest, "lit a match" stays the stick; "walked a long way" is distance;
+# "passed the bill" is the law, "paid the bill" stays money owed.
+*match-stick|matchstickclass|^match~03733928-n|only=yes
+*as-contest|ascontestclass|^match~07485811-n|only=yes
+*way-manner|waymannerclass|^manner|only=yes
+*as-distance|asdistanceclass|^way|only=yes
+*bill-owed|billowedclass|^bill~06528946-n|only=yes
+*as-statute|asstatuteclass|^bill~06548844-n|only=yes
+^win+*obj1|phrasal|^win|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^watch+*obj1|phrasal|^watch|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^play+*obj2|phrasal|^play|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^lose~02292463-v+*obj2|phrasal|^lose~01102003-v|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^walk+*obj1|phrasal|^walk|on=*way-manner;as=*as-distance;pp=none
+^move+*obj1|phrasal|^move|on=*way-manner;as=*as-distance;pp=none
+^drive+*obj1|phrasal|^drive|on=*way-manner;as=*as-distance;pp=none
+^drive~01934845-v+*obj1|phrasal|^drive~01934845-v|on=*way-manner;as=*as-distance;pp=none
+^travel+*obj1|phrasal|^travel|on=*way-manner;as=*as-distance;pp=none
+^pass+*obj4|phrasal|^legislate|on=*bill-owed;as=*as-statute;anydoer=yes;pp=none
+^pass~02530710-v+*obj1|phrasal|^legislate|on=*bill-owed;as=*as-statute;anydoer=yes;pp=none
+*see-through|seethroughclass|^glass~03443167-n|
+*see-through|seethroughclass|^window|
+*priced-thing|pricedthingclass|^ticket|
+*priced-thing|pricedthingclass|^meal|
+*priced-thing|pricedthingclass|^drink~07901198-n|
+*colour-thing|colourthingclass|^coloring-material|
+*colour-thing|colourthingclass|^visual-property|
+# v0.102: deeds that answer another's deed: "thanked Ben because he had
+# helped": he is Ben (Reader~reasonFor)
+*answers-a-deed|answersdeedclass|^thank|
+*answers-a-deed|answersdeedclass|^praise~00858506-v|
+*answers-a-deed|answersdeedclass|^blame~00844217-v|
+*answers-a-deed|answersdeedclass|^punish|
+*answers-a-deed|answersdeedclass|^honor|
+*answers-a-deed|answersdeedclass|^pay|
+# v0.104: what "it broke" tells of, and who shouts (Reader~pronoun)
+*breaking|breakingclass|^break|
+*breaking|breakingclass|^crack~00337070-v|
+*fragile|fragileclass|^window|
+*fragile|fragileclass|^glass~03443167-n|
+*fragile|fragileclass|^cup|
+*fragile|fragileclass|^plate~03965779-n|
+*fragile|fragileclass|^vase|
+*fragile|fragileclass|^mirror|
+*fragile|fragileclass|^bottle|
+*fragile|fragileclass|^egg|
+*person-does|persondoesclass|^shout|
+*person-does|persondoesclass|^whisper|
+# v0.104: "The bill passed" (nothing done to anything), "The match was
+# postponed" (nobody named)
+^pass~02530710-v+*by1|phrasal|^legislate|on=*bill-owed;as=*as-statute
+^postpone+*obj1|phrasal|^postpone|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^stop+*obj1|phrasal|^stop|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^cancel+*obj1|phrasal|^cancel|on=*match-stick;as=*as-contest;anydoer=yes;pp=none
+^end~02615799-v+*by1|phrasal|^end~02615799-v|on=*match-stick;as=*as-contest
+# v0.108: who is to do it: "wanted Tom to leave" is Tom leaving
+*has-do|hasdoclass|^desire|only=yes
+*has-do|hasdoclass|^ask|only=yes
+*has-do|hasdoclass|^tell|only=yes
+*has-do|hasdoclass|^let~02427979-v|only=yes
+*has-do|hasdoclass|^coerce|only=yes
+*has-do|hasdoclass|^permit|only=yes
+*has-do|hasdoclass|^expect~00721658-v|only=yes
+*has-do|hasdoclass|^warn|only=yes
+*has-do|hasdoclass|^rede|only=yes
+*has-do|hasdoclass|^remind|only=yes
+*has-do|hasdoclass|^beg|only=yes
+*has-do|hasdoclass|^order|only=yes
+*has-do|hasdoclass|^teach|only=yes
+*has-do|hasdoclass|^promote~02560630-v|only=yes
+*has-do|hasdoclass|^invite~01065717-v|only=yes
+*has-do|hasdoclass|^help|only=yes
+*has-do|hasdoclass|^necessitate|only=yes
+*has-do|hasdoclass|^send|only=yes
+# v0.108: a doing that is the doer's own: "stopped eating meat", "kept running"
+*own-deed|owndeedclass|^stop|only=yes
+*own-deed|owndeedclass|^get-down|only=yes
+*own-deed|owndeedclass|^finish-up|only=yes
+*own-deed|owndeedclass|^continue~02690747-v|only=yes
+*own-deed|owndeedclass|^keep|only=yes
+*own-deed|owndeedclass|^avoid|only=yes
+*own-deed|owndeedclass|^discontinue|only=yes
+*own-deed|owndeedclass|^give-up|only=yes
+# v0.108: what goes on for a time ("slept eight hours"), and what is done to
+# the time itself ("spent all day")
+*lasting|lastingclass|^work|only=yes
+*lasting|lastingclass|^sleep~00014735-v|only=yes
+*lasting|lastingclass|^wait~02644022-v|only=yes
+*lasting|lastingclass|^cry|only=yes
+*lasting|lastingclass|^sing|only=yes
+*lasting|lastingclass|^talk~00964479-v|only=yes
+*lasting|lastingclass|^dance~01898642-v|only=yes
+*lasting|lastingclass|^rest|only=yes
+*lasting|lastingclass|^stay|only=yes
+*lasting|lastingclass|^live|only=yes
+*spends|spendsclass|^spend|only=yes
+*spends|spendsclass|^take|only=yes
+*spends|spendsclass|^waste~02273196-v|only=yes
+*spends|spendsclass|^enjoy|only=yes
+*spends|spendsclass|^love|only=yes
+*spends|spendsclass|^hate|only=yes
+*spends|spendsclass|^lose~02292463-v|only=yes
+*spends|spendsclass|^have|only=yes
+*spends|spendsclass|^necessitate|only=yes
+# v0.108: phrasal verbs
+*worn|wornclass|^clothing|
+*worn|wornclass|^footwear|
+^put+on|phrasal|^put-on|pp=patient;on=*worn
+^get+up|phrasal|^get-up|
+# v0.108: what somebody is at: "kept Tom waiting", "saw the boy fighting"
+*seen-at|seenatclass|^see|only=yes
+*seen-at|seenatclass|^watch|only=yes
+*seen-at|seenatclass|^hear|only=yes
+*seen-at|seenatclass|^keep|only=yes
+*seen-at|seenatclass|^leave|only=yes
+*seen-at|seenatclass|^find|only=yes
+*seen-at|seenatclass|^catch|only=yes
+# v0.108: "Tom singing" was Tom singed
+singing|verb|^sing|form=ing;speech=yes
+# v0.109: what a thing does of itself: "wanted the car to stop"
+*of-itself|ofitselfclass|^stop|only=yes
+*of-itself|ofitselfclass|^get-down|only=yes
+*of-itself|ofitselfclass|^finish-up|only=yes
+*of-itself|ofitselfclass|^end~02615799-v|only=yes
+*of-itself|ofitselfclass|^open-act|only=yes
+*of-itself|ofitselfclass|^close|only=yes
+*of-itself|ofitselfclass|^fall~01976312-v|only=yes
+*of-itself|ofitselfclass|^grow|only=yes
+*of-itself|ofitselfclass|^work|only=yes
+*of-itself|ofitselfclass|^boil|only=yes
+*of-itself|ofitselfclass|^melt|only=yes
+*of-itself|ofitselfclass|^happen|only=yes
+*of-itself|ofitselfclass|^leave|only=yes
+# v0.109: more verbs by what they are done to: rang Tom, charged the phone,
+# ordered a pizza, broke the news, broke her arm, lost her temper, cut her finger
+*bodily|bodilyclass|^body-part|
+*a-state|astateclass|^emotion|
+*a-state|astateclass|^physical-property|
+*a-state|astateclass|^interest|
+*tidings|tidingsclass|^news|
+^ring~02185344-v+*obj1|phrasal|^call|on=*body;pp=none
+*powered|poweredclass|^device|
+*powered|poweredclass|^equipment|
+^charge+*obj1|phrasal|^charge~00518927-v|on=*powered;pp=none
+^order+*obj1|phrasal|^order~00747485-v|on=*keepable;pp=none
+^break+*obj2|phrasal|^unwrap|on=*tidings;pp=none
+^break+*obj3|phrasal|^fracture|on=*bodily;pp=none
+^lose~02292463-v+*obj3|phrasal|^lose|on=*a-state;pp=none
+^cut~01555301-v+*obj1|phrasal|^cut~01229652-v|on=*bodily;pp=none
+^taste~02198732-v+*obj1|phrasal|^taste~02195992-v|on=*keepable;pp=none
+# v0.110: left the door open; hit the ball with a bat; fell in love
+^leave+*so|phrasal|^leave~00136799-v|pp=none
+*bat-animal|batanimalclass|^bat|only=yes
+*as-club|asclubclass|^bat~02809564-n|only=yes
+^hit+*with|phrasal|^hit|on=*bat-animal;as=*as-club;pp=none
+^fall~01976312-v+in love|phrasal|^fall-in-love|two=yes
+# v0.110: nobody does these with a hat: "saw the man with the hat"
+*met|metclass|^see|only=yes
+*met|metclass|^watch|only=yes
+*met|metclass|^hear|only=yes
+*met|metclass|^know|only=yes
+*met|metclass|^love|only=yes
+*met|metclass|^hate|only=yes
+*met|metclass|^meet|only=yes
+# v0.111: "The phone rings.", "The roof leaks.": what things do of themselves
+*ends-doing|endsdoingclass|^ring~02185344-v|only=yes
+*ends-doing|endsdoingclass|^leak~00530839-v|only=yes
+*ends-doing|endsdoingclass|^land|only=yes
+*ends-doing|endsdoingclass|^reflect|only=yes
+*ends-doing|endsdoingclass|^leave|only=yes
+*ends-doing|endsdoingclass|^rise|only=yes
+*ends-doing|endsdoingclass|^fall~01976312-v|only=yes
+*ends-doing|endsdoingclass|^sink|only=yes
+*ends-doing|endsdoingclass|^stop|only=yes
+*ends-doing|endsdoingclass|^get-down|only=yes
+*ends-doing|endsdoingclass|^open-act|only=yes
+*ends-doing|endsdoingclass|^close|only=yes
+*ends-doing|endsdoingclass|^drip~02075070-v|only=yes
+*ends-doing|endsdoingclass|^blow|only=yes
+*ends-doing|endsdoingclass|^procrastinate|only=yes
+*ends-doing|endsdoingclass|^crash~01976584-v|only=yes
+*ends-doing|endsdoingclass|^float|only=yes
+*ends-doing|endsdoingclass|^burn|only=yes
+*ends-doing|endsdoingclass|^glow|only=yes
+*own-thing|ownthingclass|^artifact|
+*own-thing|ownthingclass|^body-part|
+*own-thing|ownthingclass|^food|
+*a-stuff|astuffclass|^substance|
+*a-stuff|astuffclass|^plant|
+*a-stuff|astuffclass|^food|
+# v0.111: "too tired to work", "old enough to vote": who is so does it
+*ready-to|readytoclass|^ready|only=yes
+*ready-to|readytoclass|^tired|only=yes
+*ready-to|readytoclass|^able|only=yes
+*ready-to|readytoclass|^afraid|only=yes
+*ready-to|readytoclass|^happy|only=yes
+*ready-to|readytoclass|^eager|only=yes
+*ready-to|readytoclass|^acute|only=yes
+*ready-to|readytoclass|^glad|only=yes
+*ready-to|readytoclass|^regretful|only=yes
+*ready-to|readytoclass|^willing|only=yes
+*ready-to|readytoclass|^sad|only=yes
+*ready-to|readytoclass|^proud|only=yes
+*ready-to|readytoclass|^old~01648062-a|only=yes
+*ready-to|readytoclass|^young|only=yes
+*ready-to|readytoclass|^ill|only=yes
+*ready-to|readytoclass|^busy~00293803-a|only=yes
+*ready-to|readytoclass|^strong|only=yes
+*ready-to|readytoclass|^weak|only=yes
+*ready-to|readytoclass|^slow|only=yes
+*ready-to|readytoclass|^quick|only=yes
+*ready-to|readytoclass|^likely|only=yes
+*ready-to|readytoclass|^lucky|only=yes
+*ready-to|readytoclass|^scared|only=yes
+*ready-to|readytoclass|^hungry|only=yes
+*ready-to|readytoclass|^angry|only=yes
+*ready-to|readytoclass|^diffident|only=yes
+# "The trip takes two hours."
+^take+*obj10|phrasal|^take~02272834-v|on=*span;anydoer=yes;pp=none
+*own-thing|ownthingclass|^tag~07287841-n|only=yes
+# v0.91: beat is its own past; v0.111: said once here (an edit in v0.91 had put
+# these two lines after every line of this file)
+beat|verb|^beat~01104324-v|form=base
+beat|verb|^beat~01104324-v|form=past
+# v0.111: where
+opposite|prep|^rel-opposite|role=at;wn=also
+above|prep|^rel-above|role=at;wn=also
+below|prep|^rel-under|role=at;wn=also
+beneath|prep|^rel-under|role=at;wn=also
+underneath|prep|^rel-under|role=at;wn=also
+on top of|prep|^rel-on|role=at
+between|prep|^rel-between|role=at;wn=also
+round|prep|^rel-around|role=path;wn=also
+close to|prep|^rel-near|role=at
+despite|prep|^rel-despite|role=despite;wn=also
+since|prep|^rel-since|role=since;wn=also
+in spite of|prep|^rel-despite|role=despite
+far from|prep|^rel-far|role=at
+# v0.112: "The clock ticks."
+tick|verb|^click|form=base;wn=also
+ticks|verb|^click|form=pres3;wn=also
+*ends-doing|endsdoingclass|^click|only=yes
+# v0.112: plain forms the import had not made: a word of another verb, or an
+# adjective here, had hidden them ("will rent a car" was to rip it)
+rent|verb|^rent~02466042-v|form=base;wn=also
+feed|verb|^feed|form=base;wn=also
+clean|verb|^clean~01535377-v|form=base;wn=also
+cool|verb|^cool~00371065-v|form=base;wn=also
+cooled|verb|^cool~00371065-v|form=past;wn=also
+last|verb|^last|form=base;wn=also
+export|verb|^export|form=base;wn=also
+tint|verb|^tint|form=base;wn=also
+# where and how he went
+by|prep|^rel-means|role=instrument;need=^conveyance
+by|prep|^rel-means|role=instrument;need=^aircraft
+# v0.112: "My leg hurts." is where the pain is; "answered the phone"
+hurt|verb|^hurt~00261356-v|form=past;wn=also
+*ends-doing|endsdoingclass|^hurt~00261356-v|only=yes
+^hurt~00261356-v+*by1|phrasal|^ache|on=*bodily;pp=none
+*rings|ringsclass|^telephone~04408223-n|
+*rings|ringsclass|^door|only=yes
+^answer+*obj1|phrasal|^answer~00721514-v|on=*rings;pp=none
+# v0.113: "The boy read a book.": verbs whose past is their plain form; the
+# import had the plain form alone. nosay where another word says it (closed)
+read|verb|^read~00626756-v|form=past;wn=also
+cut|verb|^cut~01555301-v|form=past;wn=also
+cost|verb|^cost~02708368-v|form=past;wn=also
+spread|verb|^spread|form=past;wn=also
+burst|verb|^burst|form=past;wn=also
+bet|verb|^bet|form=past;wn=also
+let|verb|^let~02427979-v|form=past;nosay=yes;wn=also
+shut|verb|^close|form=past;nosay=yes;wn=also
+split|verb|^divide|form=past;nosay=yes;wn=also
+cast|verb|^project|form=past;nosay=yes;wn=also
+quit|verb|^discontinue|form=past;nosay=yes;wn=also
+pence|noun|^penny|num=pl
+# v0.113: "What did Kim feed the dog?"
+*ditrans|ditransclass|^feed|only=yes
+# v0.114: turned the light on, left it on
+^turn~01911251-v+on|phrasal|^turn-on|pp=patient;on=*switchable
+^switch-over+on|phrasal|^switch-on|pp=patient;on=*switchable
+^switch-over+off|phrasal|^switch-off|
+^leave+on|phrasal|^leave-on|pp=patient;on=*switchable
+*switchable|switchableclass|^light~11494354-n|only=yes
+*switchable|switchableclass|^lamp|only=yes
+*switchable|switchableclass|^radio-receiver|only=yes
+*switchable|switchableclass|^television|only=yes
+*switchable|switchableclass|^television-receiver|only=yes
+*switchable|switchableclass|^computer|only=yes
+*switchable|switchableclass|^machine|only=yes
+*switchable|switchableclass|^engine|only=yes
+*switchable|switchableclass|^oven|only=yes
+*switchable|switchableclass|^fan|only=yes
+*switchable|switchableclass|^heater|only=yes
+*switchable|switchableclass|^heating|only=yes
+*switchable|switchableclass|^torch|only=yes
+*switchable|switchableclass|^music|only=yes
+*switchable|switchableclass|^kettle|only=yes
+*switchable|switchableclass|^water-faucet|only=yes
+# v0.114: turned into a frog; looked forward to it; went on working
+^turn~01911251-v+into|phrasal|^turn-into|pp=patient;on=*creature
+*creature|creatureclass|^animal|
+look forward to|verb|^look-forward|form=base
+looks forward to|verb|^look-forward|form=pres3
+looked forward to|verb|^look-forward|form=past
+looking forward to|verb|^look-forward|form=ing
+*for-his-deed|forhisdeedclass|^thank|only=yes
+*for-his-deed|forhisdeedclass|^blame~00844217-v|only=yes
+*for-his-deed|forhisdeedclass|^praise~00858506-v|only=yes
+*for-his-deed|forhisdeedclass|^forgive|only=yes
+*for-his-deed|forhisdeedclass|^punish|only=yes
+*for-his-deed|forhisdeedclass|^collar|only=yes
+*own-deed|owndeedclass|^look-forward|only=yes
+in love|adj|^in-love|
+# v0.115: the car crashed, the computer crashed; the car started, started it
+^crash~01976584-v+*by1|phrasal|^crash~01564601-v|on=*ride;pp=none
+^crash~01976584-v+*by2|phrasal|^crash~00435872-v|on=*computing;pp=none
+*computing|computingclass|^computer|
+*computing|computingclass|^machine|only=yes
+*started|startedclass|^conveyance|
+*started|startedclass|^engine|only=yes
+*started|startedclass|^machine|only=yes
+*started|startedclass|^computer|
+^get-down+*by1|phrasal|^start|on=*started;pp=none
+^get-down+*obj1|phrasal|^begin~00349400-v|on=*started;pp=none
+*travels|travelsclass|^move|only=yes
+*travels|travelsclass|^walk|only=yes
+*travels|travelsclass|^run|only=yes
+*travels|travelsclass|^come|only=yes
+*travels|travelsclass|^drive~01934845-v|only=yes
+*travels|travelsclass|^ride~01961388-v|only=yes
+*travels|travelsclass|^take|only=yes
+*travels|travelsclass|^take~01846632-v|only=yes
+*travels|travelsclass|^bring|only=yes
+*travels|travelsclass|^return~02008888-v|only=yes
+*travels|travelsclass|^follow|only=yes
+*travels|travelsclass|^fly|only=yes
+*travels|travelsclass|^get|only=yes
+*travels|travelsclass|^send|only=yes
+^rise+*by1|phrasal|^rise~00154951-v|on=*amount;pp=none
+*amount|amountclass|^price|
+*travels|travelsclass|^travel-rapidly|only=yes
+*travels|travelsclass|^rush|only=yes
+*travels|travelsclass|^limp|only=yes
+*travels|travelsclass|^crawl|only=yes
+*travels|travelsclass|^sail~01850600-v|only=yes
+*travels|travelsclass|^head~01939092-v|only=yes
+*travels|travelsclass|^arrive|only=yes
+*travels|travelsclass|^roll~01885173-v|only=yes
+*stays-at|staysatclass|^stay|only=yes
+# v0.116: everyone left, except Kim
+except|prep|^rel-except|role=except
+except for|prep|^rel-except|role=except
+apart from|prep|^rel-except|role=except
+*ditrans|ditransclass|^cost~02708368-v|only=yes
+# v0.116: what is opened or gone into may well be the place
+*on-places|onplacesclass|^open-act|only=yes
+*on-places|onplacesclass|^close|only=yes
+*on-places|onplacesclass|^lock|only=yes
+*on-places|onplacesclass|^empty|only=yes
+*on-places|onplacesclass|^fill|only=yes
+*on-places|onplacesclass|^enter|only=yes
+# v0.117
+at last|adv|^finally|nosay=yes
+at once|adv|^immediately|nosay=yes
+postmen|noun|^postman|num=pl
+glasses|noun|^spectacles|num=pl;wn=also
+glasses|noun|^glass~03443167-n|num=pl;wn=also
+police|noun|^police|num=pl;wn=also
+*ditrans|ditransclass|^cut~01555301-v|
+*ditrans-living|ditranslivingclass|^cut~01555301-v|
+# v0.118: what goes off or out, by what it is
+*goes-off|goesoffclass|^alarm|only=yes
+*goes-off|goesoffclass|^bell|only=yes
+*goes-off|goesoffclass|^gun|
+*goes-off|goesoffclass|^bomb|
+*goes-off|goesoffclass|^rocket|only=yes
+*goes-bad|goesbadclass|^food|
+*goes-bad|goesbadclass|^milk|
+*goes-bad|goesbadclass|^meat|
+*goes-bad|goesbadclass|^cheese|
+*goes-dark|goesdarkclass|^light~11494354-n|only=yes
+*goes-dark|goesdarkclass|^lamp|
+*goes-dark|goesdarkclass|^candle|
+*goes-dark|goesdarkclass|^fire~07317454-n|only=yes
+*goes-dark|goesdarkclass|^fire~13502051-n|only=yes
+^move+off*by1|phrasal|^go-off-sound|on=*goes-off;pp=none
+^move+off*by2|phrasal|^go-bad|on=*goes-bad;pp=none
+^move+off*by3|phrasal|^go-dark|on=*goes-dark;pp=none
+^move+out*by1|phrasal|^go-dark|on=*goes-dark;pp=none
+go off|sayverb|^go-off-sound|form=base
+goes off|sayverb|^go-off-sound|form=pres3
+went off|sayverb|^go-off-sound|form=past
+going off|sayverb|^go-off-sound|form=ing
+go off|sayverb|^go-bad|form=base
+goes off|sayverb|^go-bad|form=pres3
+went off|sayverb|^go-bad|form=past
+going off|sayverb|^go-bad|form=ing
+go out|sayverb|^go-dark|form=base
+goes out|sayverb|^go-dark|form=pres3
+went out|sayverb|^go-dark|form=past
+going out|sayverb|^go-dark|form=ing
+# v0.118: the back is a part of the body where somebody has it
+back|noun|^back-of-body|wn=also
+back|noun|^rear~08647083-n|wn=also
+next door|adv|^next-door|
+stung|verb|^sting~01448026-v|form=past
+women|noun|^woman|num=pl
+*back-place|backplaceclass|^rear~08647083-n|
+*remainder|remainderclass|^remainder|
+^smell+*attr|phrasal|^smell~02128137-v|pp=none
+rest|noun|^rest~01066072-n|wn=also
+rest|noun|^remainder|wn=also
+upstairs|part|^upstairs~00095095-r|
+downstairs|part|^downstairs~00094946-r|
