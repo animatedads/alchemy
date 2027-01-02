@@ -1,0 +1,37 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.ha",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "High availability as a client sees it: a PC on the takeover address of a two-node AlchemyOS4",
+ "summary": "Tom Dyer noted on 29 December 2026 that AlchemyOS4 runs in HA mode if it is given a buddy. From v0.1-dev8 tests/test_ha.rex shows what an application on a virtual PC sees of that: a cluster of two systems in AlchemyOS4's own laboratory (PowerHA of oorexx_as400_platform v0.1-dev40: independent ASP IASP1, geographic mirroring, cluster resource group PAYCRG with the takeover address 10.0.10.50), and a PC of this package plugged into the laboratory's switch, whose ODBC data source names the takeover address. The host servers are the system's own, started with STRHOSTSVR; no front of this package is used, and the password is the one of that run (lab~door~text). AlchemyOS4 is unchanged. Architecture: Tom Dyer. Code: Claude (Fable 5.2); AlchemyOS4 and its PowerHA by Claude (Opus 5.6). Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "The PC joins the laboratory like any switch: net~add(lab~switch); net~add(card); net~link(card~port, lab~switch~port(4), .NetworkConnector~fibre). The card of oorexx_cisco_switch v3.5 and the line of AlchemyOS4 speak the same TCP on that switch.",
+  ".Os4LabTurns~join(room, lab) of src/CageOs4.cls: the laboratory's servers work in turns (lab~turn); the room gives them a turn whenever a client waits (room~pump).",
+  "1. Through the takeover address the PC reads PAYLIB.WAGES in the independent ASP and inserts a row. A wrong password of the run is refused with 28000.",
+  "2. CHGCRGPRI PAY PAYCRG (a planned switchover): RUNSQL at NODEB counts the row that the PC wrote; the address is NODEB's now and answers ping; the old node at its own address says CPF2110, there is no library PAYLIB.",
+  "3. twin NODEB off while NODEB is primary: failover. The same data source, nothing changed on the PC, reads both rows from the first node and writes again.",
+  "4. After STRCLUNOD PAY NODEB, CHGASPSSN PAYSSN *RESUME and CHGCRGPRI, the port of NODEB on the switch is shut: DSPCLUINF at the first node says NODEB PARTITION, the takeover address is silent (CWBCO1048), and the first node does not take the library by itself. With the port open again NODEB is ACTIVE.",
+  "A limit that the test states: a twin of the laboratory does not serve the host servers (STRHOSTSVR there answers ALC0021). While NODEB is primary the PC gets CWBCO1049, the server application is not started, at an address that answers ping. It is asked of lane as400-platform; when a twin serves them, checks 2b, 2c and 4e change to reading rows.",
+  "Not shown: a session that stays open across the switchover (isql connects for each run), performance, any comparison with a real cluster. The cage shows whether the behaviour is right, not how fast a real system would be.",
+  "Checked: tests/test_ha.rex, 19 checks, with oorexx_as400_platform v0.1-dev40, oorexx_cisco_switch v3.5, ooRexx 5.4.0.",
+  "FROM v0.1-dev17, with oorexx_as400_platform v0.1-dev46, this replaces every statement above that a twin serves no host servers: each twin has its own host servers, started by STRHOSTSVR *ALL typed at that node. tests/test_ha.rex (22 checks): after the planned switchover (CHGCRGPRI) the open session is still lost (08S01), and the application connects again at the takeover address, reads both rows and writes a third at NODEB. After NODEB is powered down ALCHEMY4 has all three rows. After NODEB is on again its servers wait until STRHOSTSVR *ALL is typed there again; the test types it after CHGCRGPRI. After the partition is mended the address answers at NODEB with all four rows. Both AS/400 tests need the Foreign Runtime's library (oorexx_foreign_runtime_v0.22.6/build) on LD_LIBRARY_PATH, because the password of the run comes from libcrypto.",
+  "From v0.1-dev22 the pin is oorexx_as400_platform v0.1-dev47 with oorexx_asm_machine v0.1-dev55 and oorexx_pl1_interpreter v0.10; tests/test_ibmi.rex (39) and tests/test_ha.rex (22) pass unchanged.",
+  "From v0.1-dev24 the pin is oorexx_as400_platform v0.1-dev52 with oorexx_asm_machine v0.1-dev59; both AS/400 tests pass unchanged.",
+  "v0.1-dev29: tests/test_ha.rex, 22 checks, passes unchanged with oorexx_as400_platform v0.1-dev60 (was v0.1-dev52).",
+  "v0.1-dev33: tests/test_ha.rex, 22 checks, passes unchanged with oorexx_as400_platform v0.1-dev63."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev73.zip",
+   "sha256": "8e12d83e44c83915da1792bc2c0dfe8eb7279ef7839d8b5a9284ed360d523320"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.db2",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.machine"
+ ],
+ "version": "0.54"
+}
