@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "asm.rpg101",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev108",
+ "title": "RPG: modules, and the older operations with every data type",
+ "section": "architecture",
+ "summary": "Since 0.1-dev101. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "RpgBinder works on the sources. collect reads the modules before anything is translated, bind changes each source when /COPY is done.",
+  "dispatcher makes a module with NOMAIN into a program: it takes the number of a procedure, the place of the result, and the parameters by reference. callers writes a procedure for each prototype that a module answers.",
+  "mixed turns an operation of the fixed form into expressions when a field has varying length, 1 or 8 bytes, floating point or a date. calculate stores integers of 1 and 8 bytes.",
+  "A procedure that owns pointers has its piece of storage at a multiple of 16, and it is put aside with CPYBWP (pointersIn).",
+  "userSpace makes an object of the type 1934 like CRTS, and keeps its number under US name."
+ ],
+ "procedure": [
+  "A module cannot be entered again while one of its procedures runs.",
+  "An error in a procedure of a module is status 202 for the caller, and the static storage of the module stays as it is."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpgBind.cls",
+   "sha256": "41e2446eee22a70ef101e0b39ec5f56f772685ab1391160fae27f69f51dcea2c",
+   "claim": "dispatcher"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpgBind.cls",
+   "sha256": "41e2446eee22a70ef101e0b39ec5f56f772685ab1391160fae27f69f51dcea2c",
+   "claim": "callers"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "mixed"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "pointersIn"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmMi.cls",
+   "sha256": "6b2a1149cf9d4b716dc734ddc87096c2e6a0d1416f625e444acf664f1f756573",
+   "claim": "userSpace"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/tests/test_rpg_dev101.rex",
+   "sha256": "6124d4d87fdc83fa85141494c2644b41fde424b2c72966c2542e4bc55d84686d",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

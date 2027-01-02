@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "asm.rpg106",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev108",
+ "title": "RPG: the cycle with more than one file",
+ "section": "architecture",
+ "summary": "Since 0.1-dev106. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "With a primary and secondary files manyNext stands in the place of the one READ of the cycle. Each file has a state: .PD is 0 when its next record must be read, 1 when one waits, E at its end.",
+  "The matching fields of a record become one string, M9 first, numbers as digits. The lowest string wins, and of equal ones the file that stands first; a record without matching fields goes first.",
+  ".NM is worked out at the choice and goes to MR behind total time.",
+  "A program with a primary file alone is translated as before."
+ ],
+ "procedure": [
+  "A record that waits is not in the fields of the program until it is chosen."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "manyNext"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "manyBegin"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "manyMove"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/src/IbmRpg.cls",
+   "sha256": "5e15c9af1f4401b3ca426d9bccb388d0d9e8336f77cd2d66497f976ae0a69140",
+   "claim": "force"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev108/tests/test_rpg_dev106.rex",
+   "sha256": "6636190b5c4b282e8e32af7c9c7c8b74f9ff6a0c8b536da5b0a2af72c5d78504",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
