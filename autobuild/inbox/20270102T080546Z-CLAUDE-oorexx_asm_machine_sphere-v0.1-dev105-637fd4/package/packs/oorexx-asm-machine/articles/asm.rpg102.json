@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "asm.rpg102",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev105",
+ "title": "RPG: joined logical files, whole arrays in output records",
+ "section": "architecture",
+ "summary": "Since 0.1-dev102. Code: Claude (Opus 5.6).",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "DdsJoined makes two physical files into one: the record of the second stands behind the one of the first. Keys, selection and the map of the fields work on that record.",
+  "recordAt gives a joined record by its number: 65536 times the number of the first record, and the number of the second, 0 for none. joinedRecords finds the pairs at each operation.",
+  "outputs turns a whole array in an output record into its elements, each with its place."
+ ],
+ "procedure": [
+  "A join is for reading only.",
+  "The number of a joined record is not a relative record number of IBM i."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmDds.cls",
+   "sha256": "d2f34e9a28fa76b22164137d41901b1dee09f64ac10cd4ff5e66283aacbee0ee",
+   "claim": "linked"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmMi.cls",
+   "sha256": "9d7ea24bfa7d080f27e0f28f4f70795efa1621ad15dc6726c28d7662c51ecc6f",
+   "claim": "recordAt"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmMi.cls",
+   "sha256": "9d7ea24bfa7d080f27e0f28f4f70795efa1621ad15dc6726c28d7662c51ecc6f",
+   "claim": "joinedRecords"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/src/IbmRpg.cls",
+   "sha256": "5adc656659c153d3422ea161233018492e609f620d61589e8b710646d8e579cb",
+   "claim": "outputs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev105/tests/test_rpg_dev102.rex",
+   "sha256": "fea16ada6263690358813fb740a7fcb1ec31133ca73cc29e517e2d72523699f7",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
