@@ -1,0 +1,84 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_game_music/0.1-dev6/a6e04297f065b7de9897f0b5a37c70e6f23d5b8092e24210125a1b43ec73ae4d.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_game_music",
+    "version": "0.1-dev6"
+  },
+  "published_tree": "packages/oorexx_game_music_v0.1-dev6",
+  "run": {
+    "elapsed_ms": 107310.243,
+    "ended_at": "2027-01-02T12:44:49.787Z",
+    "started_at": "2027-01-02T12:43:02.476Z"
+  },
+  "run_id": "20270102T124302Z-a6e04297f065-c6249647",
+  "runner": {
+    "started_at": "2027-01-02T10:18:38.558Z",
+    "started_ns": 1798885118558686193
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "a6e04297f065b7de9897f0b5a37c70e6f23d5b8092e24210125a1b43ec73ae4d",
+    "size": 151727,
+    "source_branch": "autobuild-submit/20270102T123905Z-CLAUDE-oorexx_game_music-v0.1-dev6-96543b",
+    "source_commit": "ad6a952744cd5e8cbd994184db42aa22f9bf2fe3",
+    "source_path": "autobuild/inbox/20270102T123905Z-CLAUDE-oorexx_game_music-v0.1-dev6-96543b/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20270102T123905Z-CLAUDE-oorexx_game_music-v0.1-dev6-96543b",
+    "submission_id": "20270102T123905Z-CLAUDE-oorexx_game_music-v0.1-dev6-96543b",
+    "tree_sha256": "a6e04297f065b7de9897f0b5a37c70e6f23d5b8092e24210125a1b43ec73ae4d"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 64.06,
+      "ended_at": "2027-01-02T12:43:02.552Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-qfuos7kt",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T12:43:02.488Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T124302Z-a6e04297f065-c6249647/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T124302Z-a6e04297f065-c6249647/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "run-tests.sh"
+      ],
+      "elapsed_ms": 107201.249,
+      "ended_at": "2027-01-02T12:44:49.763Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/slots/1/staging/run-qfuos7kt",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/slots/1/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "game-music",
+      "returncode": 0,
+      "rooms": "own /tmp, /dev/shm, IPC, network (loopback only)",
+      "started_at": "2027-01-02T12:43:02.561Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20270102T124302Z-a6e04297f065-c6249647/logs/02-game-music.stderr.txt",
+      "stdout_path": "autobuild/results/20270102T124302Z-a6e04297f065-c6249647/logs/02-game-music.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
