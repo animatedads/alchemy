@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "oodialog-extensions.sections",
+ "version": "0.5",
+ "sphere": "oodialog-extensions",
+ "title": "Sections that fold",
+ "summary": "OodSections.cls: a long form under headings; a click on a heading hides what is under it and everything below moves up. In defineDialog the form is laid out as it is when all is open, each heading with defineSurface(id, x, y, cx, cy, \"... heading\", keysId). In initDialog: parts = .OodSections~new(self); parts~add(key, title, id, keysId, controls) from the top down; parts~below = the controls under the last section. add attaches the heading itself. fold, unfold, toggle(key); folded (one line to keep, and to put back); single (one open at a time); shrink (the window follows); section(key) has title, note, isFolded. listener~sectionFolded(sections, section) after each change.",
+ "authority": "project-artifact",
+ "invariants": [
+  "Name every control of a section, its labels too: one that is not named stays where it is.",
+  "The places are taken in add and in below=. A program that moves these controls itself afterwards calls measure while all is open.",
+  "folded= does not call the listener."
+ ],
+ "procedure": [
+  "1. self~defineSurface(200, 4, 4, 232, 14, \"customer heading\", 201).",
+  "2. parts = .OodSections~new(self); parts~shrink = .true; parts~add(\"customer\", \"Customer\", 200, 201, .array~of(self~newStatic(301), self~newEdit(101))).",
+  "3. parts~below = .array~of(self~newPushButton(1), self~newPushButton(2)).",
+  "4. Before the program sends the person to a field: parts~unfold(its section)."
+ ],
+ "provenance": [
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev6",
+   "sha256": "9c5beaa7de6274f1b4b530e69623a9cde698c817866e661ea7b75ca3b534fc3e",
+   "member": "src/OodSections.cls",
+   "claim": "The sections."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev6",
+   "sha256": "15a435dd1db80d0966711c0b6be12b09e9da9c3ee62c082c07fae23b7fc6f227",
+   "member": "tests/t06_sections.rex",
+   "claim": "15 checks without a screen."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev6",
+   "sha256": "438e9b9dba8c60816c708c93dad4576064f0ed0e4f9a36222bd990ac96ed6a0d",
+   "member": "examples/sectionsdemo.rex",
+   "claim": "A job sheet."
+  },
+  {
+   "artifact": "oorexx_oodialog_extensions_v0.1-dev6",
+   "sha256": "2fbcaa5e3543cd94cc7b71a1c27a1a384931315b269f0c87f965e1ee1a8366e3",
+   "member": "tests/ood/fs01_sections.steps",
+   "claim": "Mouse and keys."
+  }
+ ]
+}
