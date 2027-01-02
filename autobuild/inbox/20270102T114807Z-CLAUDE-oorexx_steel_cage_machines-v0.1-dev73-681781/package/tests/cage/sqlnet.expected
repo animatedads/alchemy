@@ -1,0 +1,43 @@
+The cage is shut. NAME: line | cut NAME | mend NAME | spoil NAME fault | rematch [n] | judge | quit
+cage> 
+cage> made in shop
+exit 0
+cage> rows 1
+exit 0
+cage> rows 1
+exit 0
+cage> 1 Ann 10.50
+2 Bob 7.00
+count 2
+exit 0
+cage> moved
+exit 0
+cage> nobody called Zed, nothing moved
+exit 3
+cage> 1 Ann 8.25
+2 Bob 9.25
+count 2
+exit 0
+cage> SqlException 208 16 1 Invalid object name 'Nowhere'.
+exit 2
+cage> SqlException 4060 11 1 Cannot open database "nosuch" requested by the login. The login failed.
+Login failed for user 'sa'.
+exit 2
+cage> Name Total
+---- -----
+Ann 8.25
+Bob 9.25
+
+(2 rows affected)
+cage> SqlException 10061 20 0 A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - No connection could be made because the target machine actively refused it.)
+cage> SqlException 11001 20 0 A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - No such host is known.)
+cage> virtual PowerShell: running C:\apps\orders.exe on the CIL chip: NOT_MODELLED: a login by the Windows account (Integrated Security). This is not modelled
+cage> SqlException 20 20 0 The instance of SQL Server you attempted to connect to does not support encryption.
+cage> Fault link-down injected on SQL1-cable 
+cage> SqlException 53 20 0 A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: Named Pipes Provider, error: 40 - Could not open a connection to SQL Server)
+exit 2
+cage> All faults cleared on SQL1-cable
+cage> 1 Ann 8.25
+2 Bob 9.25
+count 2
+cage> 

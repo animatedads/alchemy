@@ -1,0 +1,10 @@
+# A web server on a Linux machine, used from the same switch, from behind the router, and from the machine itself
+switch   CORE
+vlan     10  SHOP
+vlan     20  DATA
+router   EDGE    10.0.10.1 vlan 10 port 23   10.0.20.1 vlan 20 port 22
+uses     CageMachines.cls
+linux    WEB     10.0.20.40 vlan 20 port 3
+linux    DEV     10.0.10.41 vlan 10 port 4
+mac      MAC     10.0.10.42 vlan 10 port 5
+windows  OFFICE  10.0.10.50 vlan 10 port 8   Windows 11 with PowerShell 7.4.
